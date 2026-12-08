@@ -1,0 +1,48 @@
+// 모든 시험을 한 번에 돌리고 결과를 요약합니다.
+// 실행: node tests/run-all.js            (전부)
+//       node tests/run-all.js license    (이름에 license가 든 시험만)
+// src/서가목록작성.html·관리자도구.html을 영문 이름 임시 폴더에 복사해 씁니다
+// (한글 경로는 Playwright 파일 고르기가 실패할 때가 있음).
+const { spawnSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'slr-test-'));
+const APP = path.join(TMP, 'app.html'), ADMIN = path.join(TMP, 'admin.html');
+fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성.html'), APP);
+fs.copyFileSync(path.join(ROOT, 'src', '관리자도구.html'), ADMIN);
+
+const SUITES = [
+  ['license', 'license.test.js', [TMP, 'all'], '사용 허가 (프로그램·관리자 도구)'],
+  ['bugfix', 'bugfix.test.js', [APP], '예전 버그 재발 방지'],
+  ['export', 'export.test.js', [APP], '엑셀·작업 파일 저장'],
+  ['features', 'features.test.js', [APP], '정렬·일일 보고·보존기간 경과·배정'],
+  ['merge', 'merge_shelf.test.js', [APP], '여러 PC 합치기 (서가 칸 정보)'],
+];
+const only = process.argv[2];
+const run = SUITES.filter(([k, f]) => !only || k.includes(only) || f.includes(only));
+if (!run.length) { console.error(`‘${only}’에 맞는 시험이 없습니다: ${SUITES.map(s => s[0]).join(', ')}`); process.exit(2); }
+
+// 실패 판정: 끝난 코드가 0이 아님, ‘FAIL ’로 시작하는 줄, ‘오류: …’가 ‘없음’이 아닌 줄
+const failLines = out => out.split('\n').filter(l => /^FAIL /.test(l) || /(^|\s)(페이지 )?오류:\s*(?!없음)\S/.test(l));
+const results = [];
+for (const [key, file, args, desc] of run) {
+  const t0 = Date.now();
+  process.stdout.write(`▶ ${key} — ${desc} … `);
+  const r = spawnSync(process.execPath, [path.join(__dirname, file), ...args], { encoding: 'utf8', timeout: 10 * 60e3, maxBuffer: 64 << 20 });
+  const out = (r.stdout || '') + (r.stderr || '');
+  const pass = (out.match(/^PASS /gm) || []).length, bad = failLines(out);
+  const ok = r.status === 0 && !bad.length && !r.error;
+  const sec = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(ok ? `통과 (${pass}항목, ${sec}초)` : `실패 (${sec}초)`);
+  if (!ok) {
+    for (const l of bad.slice(0, 20)) console.log('   ' + l);
+    if (r.error) console.log('   ' + r.error.message);
+    else if (r.status !== 0 && !bad.length) console.log(out.split('\n').filter(Boolean).slice(-15).map(l => '   ' + l).join('\n'));
+  }
+  results.push({ key, ok, pass, sec });
+}
+fs.rmSync(TMP, { recursive: true, force: true });
+const nBad = results.filter(r => !r.ok).length;
+console.log(`\n${'─'.repeat(40)}\n시험 ${results.length}개 중 ${nBad ? `실패 ${nBad}개: ${results.filter(r => !r.ok).map(r => r.key).join(', ')}` : '모두 통과'} · 확인 항목 ${results.reduce((a, r) => a + r.pass, 0)}개`);
+process.exit(nBad ? 1 : 0);
