@@ -1,182 +1,216 @@
-// 실행: 서가목록작성.html → <폴더>/app.html, 관리자도구.html → <폴더>/admin.html 로 복사한 뒤 node tests/license.test.js <폴더>
+// 사용 허가 (PC 파일 하나 방식) 시험
+// 실행: 서가목록작성.html → <폴더>/app.html, 관리자도구.html → <폴더>/admin.html 로 복사한 뒤
+//       node tests/license.test.js <폴더> [part]   (part: app | admin | all, 기본 all)
 // (Playwright 시험 도구가 한글 경로의 파일 올리기를 못 함)
+// 브라우저 컨텍스트 하나 = PC 한 대 (저장소가 따로)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const SRC = process.argv[2]; // app.html, admin.html 이 있는 영문 경로 폴더
+const { subtle } = require('crypto').webcrypto;
+const SRC = process.argv[2], PART = process.argv[3] || 'all';
 const OUT = path.join(require('os').tmpdir(), 'slr-lic-test');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const res = [];
-const ok = (name, v, extra) => { res.push([v, name, extra]); console.log((v === true ? 'PASS ' : v === false ? 'FAIL ' : '     ') + name + (extra !== undefined ? ': ' + extra : '')); };
-const show = () => { const f = res.filter(r => r[0] === false).length; console.log(`— ${res.length}개 중 실패 ${f}개`); };
-let N=0;const dl = async (pg, fn) => { const [d] = await Promise.all([pg.waitForEvent('download'), fn()]); const p = path.join(OUT, 'f'+(++N)+'.dat'); await d.saveAs(p); return p; };
+const ok = (name, v, extra) => { res.push([v, name, extra]); console.log((v === true ? 'PASS ' : v === false ? 'FAIL ' : '     ') + name + (extra !== undefined ? ': ' + String(extra).replace(/\s+/g, ' ').slice(0, 160) : '')); };
+const show = () => { const f = res.filter(r => r[0] === false).length; console.log(`— ${res.length}개 중 실패 ${f}개`); return f; };
+let N = 0; const dl = async (pg, fn) => { const [d] = await Promise.all([pg.waitForEvent('download'), fn()]); const p = path.join(OUT, 'f' + (++N) + '.dat'); await d.saveAs(p); return p; };
 const pickFile = async (pg, fn, files) => { const [fc] = await Promise.all([pg.waitForEvent('filechooser'), fn()]); await fc.setFiles(files); };
-// 관리자 도구가 요청 파일을 다 읽을 때까지 기다림
-const loadReq = async (adm, req) => { await adm.$eval('#rqInfo', e => { e.innerHTML = ''; }); await pickFile(adm, () => adm.click('#rqFile'), [req]); await adm.waitForFunction(() => /설치 ID/.test(document.querySelector('#rqInfo').innerText), null, { polling: 100, timeout: 10000 }); };
+const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const EC = { name: 'ECDSA', namedCurve: 'P-256' }, ECS = { name: 'ECDSA', hash: 'SHA-256' };
+const D = 864e5, NOW = Date.now();
+// ── 시험용 관리자 키·허가 (비정상 허가를 만들기 위해 관리자 도구 없이)
+async function mkKey() { const kp = await subtle.generateKey(EC, true, ['sign', 'verify']); return { priv: kp.privateKey, pub: b64u(await subtle.exportKey('raw', kp.publicKey)) }; }
+async function signLic(key, o) {
+  const p = Object.assign({ t: 'slr-lic2', v: 1, sid: 's1', gen: 1, lid: 'l' + Math.random().toString(36).slice(2), org: '시험청', who: '김등록', code: 'A', note: '', iat: NOW, exp: NOW + 60 * D, kfp: '' }, o);
+  const signed = 'SLRLIC2.' + b64u(Buffer.from(JSON.stringify(p)));
+  return signed + '.' + b64u(await subtle.sign(ECS, key.priv, Buffer.from(signed)));
+}
+const APP = () => fs.readFileSync(SRC + '/app.html', 'utf8');
+function pcFile(name, pub, tok) {
+  let s = APP(); const a = "const LIC_PUB='';", b = "const LIC_EMBED='';";
+  if (s.split(a).length !== 2 || s.split(b).length !== 2) throw new Error('자리표시가 없음');
+  s = s.replace(a, `const LIC_PUB='${pub}';`).replace(b, `const LIC_EMBED='${tok}';`);
+  const p = path.join(OUT, name); fs.writeFileSync(p, s); return p;
+}
 
 (async () => {
   const br = await chromium.launch();
   const errs = [], DLG = [];
-  const mk = async () => { const ctx = await br.newContext({ acceptDownloads: true }); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => { DLG.push(d.message()); pg._dm==='dismiss'?d.dismiss():d.accept(); }); return pg; };
-
-  // ── 관리자: 키 만들기, 프로그램에 공개키 넣기
-  const ad = await mk(); await ad.goto('file://' + SRC + '/admin.html');
-  await ad.fill('#nkName', '시험교육지원청 기록관'); await ad.fill('#nkP1', 'correct-horse-1'); await ad.fill('#nkP2', 'correct-horse-1');
-  const keyFile = await dl(ad, () => ad.click('#nkGo'));
-  await ad.waitForSelector('#keySt.on');
-  const fpAdmin = (await ad.innerText('#keyInfo .fp')).trim();
-  ok('관리자 키 파일 저장, 개인키는 암호화됨', !fs.readFileSync(keyFile, 'utf8').includes('"d"') && /"ct":/.test(fs.readFileSync(keyFile, 'utf8')), path.basename(keyFile));
-  const app0 = await dl(ad, () => pickFile(ad, () => ad.click('#emGo'), [SRC + '/app.html'])); const app = path.join(OUT,'app_keyed.html'); fs.renameSync(app0, app);
-  ok('공개키를 넣은 배포판 생성', /const LIC_PUB='[A-Za-z0-9_-]{80,}';/.test(fs.readFileSync(app, 'utf8')), path.basename(app));
-
-  // 키 다시 열기 (틀린 암호 / 맞는 암호)
-  const ad2 = await mk(); await ad2.goto('file://' + SRC + '/admin.html');
-  await pickFile(ad2, () => ad2.click('#okFile'), [keyFile]);
-  await ad2.fill('#okP', 'wrong-password'); await ad2.click('#okGo'); await ad2.waitForTimeout(1500);
-  ok('틀린 암호로 관리자 키 안 열림', !(await ad2.$('#keySt.on')));
-  await ad2.fill('#okP', 'correct-horse-1'); await ad2.click('#okGo'); await ad2.waitForSelector('#keySt.on');
-  ok('맞는 암호로 관리자 키 열림', true);
-
-  // ── PC1: 허가 없음 → 요청
-  const issue = async (adm, req, code, who, exp) => {
-    await loadReq(adm, req);
-    await adm.fill('#isWho', who); await adm.fill('#isCode', code); if (exp) await adm.fill('#isExp', exp);
-    return dl(adm, () => adm.click('#isGo'));
+  const mk = async () => { const ctx = await br.newContext({ acceptDownloads: true }); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => { DLG.push(d.message()); pg._dm === 'dismiss' ? d.dismiss() : d.accept(); }); return pg; };
+  const open = async (pg, file) => { await pg.goto('file://' + file); await pg.waitForFunction(() => { const g = document.querySelector('#licGate'); return (g && getComputedStyle(g).display !== 'none') || document.querySelector('#nsName') || document.querySelector('#stSave'); }, null, { polling: 100, timeout: 10000 }).catch(() => { }); await pg.waitForTimeout(300); };
+  const gated = async pg => pg.evaluate(() => { const g = document.querySelector('#licGate'); return !!g && getComputedStyle(g).display !== 'none'; });
+  const gateText = async pg => pg.evaluate(() => { const g = document.querySelector('#licGate'); return g ? g.innerText : ''; });
+  const L = pg => pg.evaluate(() => window.__slr.LICENSE && { ...window.__slr.LICENSE });
+  const startSurvey = async (pg, name) => { await pg.fill('#nsName', name || '시험 조사'); await pg.click('#nsGo'); await pg.waitForTimeout(200); };
+  const addItem = async (pg, shelf, title) => {
+    await pg.click('#tabs button[data-t=input]'); await pg.fill('#inShelf', shelf); await pg.press('#inShelf', 'Enter');
+    await pg.fill('#fTitle', title); await pg.fill('#fY1', '2010'); await pg.press('#fTitle', 'Enter'); await pg.waitForTimeout(200);
   };
-  const pc1 = await mk(); await pc1.goto('file://' + app);
-  await pc1.waitForSelector('#licGate'); ok('PC1: 허가 없으면 허가 화면으로 막힘', await pc1.isVisible('#licGate'));
-  ok('PC1: 허가 화면 키 지문 = 관리자 키 지문', (await pc1.innerText('#lgFp')).trim() === fpAdmin, fpAdmin);
-  await pc1.fill('#lgWho', '김등록');
-  const req1 = await dl(pc1, () => pc1.click('#lgReq'));
-  const lic1 = await issue(ad, req1, 'A', '김등록');
-  await pickFile(pc1, () => pc1.click('#lgFile'), [lic1]); await pc1.waitForTimeout(400);
-  ok('PC1: 허가 파일 넣으면 열림', !(await pc1.isVisible('#licGate')));
-  ok('PC1: 새 조사 라벨 기호·입력자가 허가대로 고정', (await pc1.inputValue('#nsCode')) === 'A' && await pc1.$eval('#nsCode', e => e.readOnly));
-  await pc1.fill('#nsName', '시험 조사'); await pc1.click('#nsGo');
-  await pc1.click('#tabs button[data-t=input]'); await pc1.fill('#inShelf', '01-01'); await pc1.press('#inShelf', 'Enter');
-  await pc1.fill('#fTitle', 'PC1 첫 철'); await pc1.fill('#fY1', '2010'); await pc1.press('#fTitle', 'Enter'); await pc1.waitForTimeout(200);
-  await pc1.click('#tabs button[data-t=start]');
-  const work1 = await dl(pc1, () => pc1.click('#stSave'));
-  ok('PC1: 작업 파일에 서명이 붙음', /,"sig":"[A-Za-z0-9_-]+"\}$/.test(fs.readFileSync(work1, 'utf8')));
-  // 다시 열어도 허가 유지
-  await pc1.reload(); await pc1.waitForTimeout(800);
-  ok('PC1: 다시 열어도 허가 유지', !(await pc1.isVisible('#licGate').catch(() => false)));
+  const saveWork = async pg => { await pg.click('#tabs button[data-t=start]'); return dl(pg, () => pg.click('#stSave')); };
+  const merge = async (pg, files) => { await pg.click('#tabs button[data-t=start]'); await pickFile(pg, () => pg.click('#stImport'), files); await pg.waitForSelector('#modal.on'); await pg.waitForTimeout(300); const t = await pg.innerText('#modalBox'); await pg.click('#modalBox .acts button'); await pg.waitForTimeout(150); return t; };
+  const count = pg => pg.evaluate(() => window.__slr.I.size);
 
-  // ── PC2: 남의 허가(PC1용) 넣기 → 거부, 자기 허가 → 열림
-  const pc2 = await mk(); await pc2.goto('file://' + app); await pc2.waitForSelector('#licGate');
-  await pickFile(pc2, () => pc2.click('#lgFile'), [lic1]); await pc2.waitForTimeout(300);
-  ok('PC2: PC1의 허가 파일은 거부', await pc2.isVisible('#licGate'), await pc2.innerText('#lgMsg'));
-  // 다른 관리자 키로 만든 허가
-  const adX = await mk(); await adX.goto('file://' + SRC + '/admin.html');
-  await adX.fill('#nkName', '가짜'); await adX.fill('#nkP1', 'other-key-123'); await adX.fill('#nkP2', 'other-key-123'); await dl(adX, () => adX.click('#nkGo'));
-  await pc2.fill('#lgWho', '박입력'); const req2 = await dl(pc2, () => pc2.click('#lgReq'));
-  const licFake = await issue(adX, req2, 'B', '박입력');
-  await pickFile(pc2, () => pc2.click('#lgFile'), [licFake]); await pc2.waitForTimeout(300);
-  ok('PC2: 다른 관리자 키로 만든 허가는 거부', await pc2.isVisible('#licGate'), await pc2.innerText('#lgMsg'));
-  // 같은 기호 경고 (confirm → 자동 '확인'이지만 경고 발생 여부 확인)
-  ad._dm='dismiss'; DLG.length=0;
-  await loadReq(ad, req2); await ad.fill('#isWho', '박입력'); await ad.fill('#isCode', 'A'); await ad.click('#isGo'); await ad.waitForTimeout(300); ad._dm='accept';
-  ok('관리자: 이미 준 라벨 기호를 다른 PC에 주면 경고', DLG.some(m=>/이미/.test(m)));
-  ok('관리자: 새 PC에는 안 쓴 기호(B)를 제안', await (async () => { await loadReq(ad, req2); return (await ad.inputValue('#isCode')) === 'B'; })());
-  const lic2 = await issue(ad, req2, 'B', '박입력');
-  await pickFile(pc2, () => pc2.click('#lgFile'), [lic2]); await pc2.waitForTimeout(400);
-  ok('PC2: 자기 허가로 열림', !(await pc2.isVisible('#licGate')));
+  if (PART === 'all' || PART === 'app') {
+    const K = await mkKey(), KX = await mkKey();
+    // ── 1단계: 처음 열 때 묶기
+    const t1 = await signLic(K, { iat: NOW - 2 * D, exp: NOW + 50 * D });
+    const f1 = pcFile('pc_A_1.html', K.pub, t1);
+    const pc1 = await mk(); await open(pc1, f1);
+    ok('L-first: PC 파일을 열면 허가 화면 없이 바로 사용', !(await gated(pc1)));
+    ok('L-first: 라벨 기호·자리가 허가대로', (await pc1.inputValue('#nsCode').catch(() => '')) === 'A' && (await pc1.evaluate(() => window.__slr.LIC_ST && window.__slr.LIC_ST.sid)) === 's1');
+    await startSurvey(pc1); await addItem(pc1, '01-01', 'PC1 첫 철');
+    const t1b = await signLic(K, { iat: NOW - 1 * D, exp: NOW + 59 * D });
+    const f1b = pcFile('서가_renamed_A.html'.replace('서가', 'x'), K.pub, t1b);
+    await open(pc1, f1b);
+    const lb = await L(pc1);
+    ok('L-rename: 이름 다른 새 PC 파일로 열어도 자료 유지', !(await gated(pc1)) && (await count(pc1)) === 1);
+    ok('L-rename: 더 새 허가로 저절로 바뀜(연장)', lb && lb.exp === NOW + 59 * D);
+    await open(pc1, f1);
+    ok('L-older: 옛 PC 파일을 다시 열어도 막지 않고 새 허가 유지', !(await gated(pc1)) && (await L(pc1)).exp === NOW + 59 * D);
+    // 다른 자리 파일
+    const t2 = await signLic(K, { sid: 's2', code: 'B', who: '박입력' });
+    const f2 = pcFile('pc_B_1.html', K.pub, t2);
+    await open(pc1, f2);
+    const g2 = await gateText(pc1);
+    ok('L-otherseat: 다른 자리 파일은 막고 두 자리를 알려 줌', (await gated(pc1)) && /A/.test(g2) && /김등록/.test(g2) && /B/.test(g2) && /박입력/.test(g2), g2);
+    ok('L-otherseat: 기호·자료 그대로', (await pc1.evaluate(() => window.__slr.M.dev.code)) === 'A' && (await count(pc1)) === 1);
+    // 다시 내 파일 열면 정상
+    await open(pc1, f1b); ok('L-otherseat: 내 PC 파일을 다시 열면 정상', !(await gated(pc1)));
+    // 자리 바꾸기 (별도 PC에서)
+    const pcS = await mk(); await open(pcS, f1); await startSurvey(pcS);
+    await open(pcS, f2); DLG.length = 0;
+    await pcS.click('#lgSwitch'); await pcS.waitForTimeout(500);
+    ok('L-otherseat: [이 PC를 B 자리로 바꾸기] 확인 두 번 뒤 B로 바뀜', DLG.length >= 2 && !(await gated(pcS)) && (await pcS.evaluate(() => window.__slr.M.dev.code)) === 'B', DLG.join(' / '));
+    // 만료
+    const te = await signLic(K, { sid: 's3', code: 'C', iat: NOW - 61 * D, exp: NOW - 1 * D });
+    const pcE = await mk(); await open(pcE, pcFile('pc_C_exp.html', K.pub, te));
+    ok('L-expired: 기간이 끝난 PC 파일은 막음', (await gated(pcE)) && /기간이 끝났습니다/.test(await gateText(pcE)), await gateText(pcE));
+    const tef = pcFile('pc_C_new.html', K.pub, await signLic(K, { sid: 's3', code: 'C' }));
+    await pickFile(pcE, () => pcE.click('#lgFile'), [tef]); await pcE.waitForTimeout(500);
+    ok('L-expired: [새 PC 파일에서 허가 불러오기]로 풀림', !(await gated(pcE)) && (await L(pcE)).code === 'C');
+    // 시계 되돌림
+    await pcE.evaluate(async () => { window.__slr.LIC_ST.maxT = Date.now() + 3 * 864e5; await window.__slr.licStSave(); });
+    await pcE.reload(); await pcE.waitForTimeout(800);
+    ok('L-clock: PC 시계가 뒤로 가면 막음', (await gated(pcE)) && /시계/.test(await gateText(pcE)));
+    await open(pcE, pcFile('pc_C_new2.html', K.pub, await signLic(K, { sid: 's3', code: 'C', iat: NOW + 1000 })));
+    ok('L-clock: 같은 자리 더 새 PC 파일로 풀림', !(await gated(pcE)));
+    // 비정상 허가
+    let nb = 0; const bad = async (name, tok, re) => { const pg = await mk(); await open(pg, pcFile('bad' + (++nb) + '.html', K.pub, tok)); const t = await gateText(pg); ok(name, (await gated(pg)) && re.test(t), t); await pg.context().close(); };
+    await bad('L-long: 2달 넘는 허가 거절', await signLic(K, { sid: 's9', iat: NOW, exp: NOW + 64 * D }), /2달을 넘거나/);
+    await bad('L-forged: 다른 관리자 키 허가 거절', await signLic(KX, { sid: 's9' }), /관리자 키로 만든 허가가 아닙니다/);
+    await bad('L-old: 옛 형식(SLRLIC1) 거절', 'SLRLIC1.e30.AAAA', /허가 파일 모양이 아닙니다/);
+    // 원본
+    const pcN = await mk(); await open(pcN, SRC + '/app.html'); ok('L-none: 원본(공개키 없음)은 제한 없음', !(await gated(pcN))); await pcN.context().close();
+    // 지우기 뒤에도 허가 유지
+    const pcW = await mk(); await open(pcW, f2); await startSurvey(pcW);
+    await pcW.click('#tabs button[data-t=start]'); await pcW.click('#stWipe'); await pcW.fill('#wipeT', '지우기'); await pcW.click('#modalBox .acts button.w'); await pcW.waitForTimeout(400);
+    await pcW.reload(); await pcW.waitForTimeout(800);
+    ok('L-wipe: 조사를 지워도 허가·자리 유지', !(await gated(pcW)) && (await pcW.evaluate(() => window.__slr.LIC_ST.sid)) === 's2');
+    // 쓰는 중 [새 PC 파일에서 허가 불러오기]
+    await open(pcW, f2); await pcW.waitForTimeout(200); await startSurvey(pcW);
+    const before = (await L(pcW)).lid;
+    await pcW.click('#tabs button[data-t=start]');
+    await pickFile(pcW, () => pcW.click('#stLic'), [pcFile('pc_B_2.html', K.pub, await signLic(K, { sid: 's2', code: 'B', who: '박입력', iat: NOW + 5000 }))]); await pcW.waitForTimeout(500);
+    ok('L-load: 쓰는 중 [새 PC 파일에서 허가 불러오기]로 연장', (await L(pcW)).lid !== before);
+    await pcW.context().close();
 
-  // PC2: PC1 작업 파일로 조사 이어받기 (서명 확인)
-  await pickFile(pc2, () => pc2.click('#nsImport'), [work1]); await pc2.waitForSelector('#modal.on');
-  ok('PC2: 이어받기 창에서 기호가 허가대로(B) 고정', (await pc2.inputValue('#adCode')) === 'B');
-  await pc2.click('#modalBox .acts button.p'); await pc2.waitForTimeout(600);
-  const rep = await pc2.innerText('#modalBox'); ok('PC2: PC1 작업 파일 서명 확인 후 합침', /서명 확인 A · 김등록/.test(rep) && /새 철 1/.test(rep), rep.replace(/\s+/g, ' ').slice(0, 120));
-  await pc2.click('#modalBox .acts button');
-  // 위조 파일
-  const t = fs.readFileSync(work1, 'utf8'); const forged = path.join(OUT, 'forged.json'); fs.writeFileSync(forged, t.replace('PC1 첫 철', 'PC1 바꾼 철'));
-  const unsigned = path.join(OUT, 'unsigned.json'); fs.writeFileSync(unsigned, t.replace(/,"sig":"[^"]+"\}$/, '}'));
-  await pc2.click('#tabs button[data-t=start]');
-  await pickFile(pc2, () => pc2.click('#stImport'), [forged, unsigned]); await pc2.waitForSelector('#modal.on'); await pc2.waitForTimeout(300);
-  const rep2 = await pc2.innerText('#modalBox');
-  ok('PC2: 내용 바뀐 작업 파일 거부', /forged\.json: 합치지 않음 — 작업 파일 내용이 서명한 뒤에 바뀌었습니다/.test(rep2));
-  ok('PC2: 서명 없는 작업 파일 거부', /unsigned\.json: 합치지 않음 — 서명이 없는/.test(rep2));
-  ok('PC2: 위조 내용이 목록에 안 들어감', await pc2.evaluate(() => window.__slr.I.get('A-0001').title) === 'PC1 첫 철');
-  await pc2.click('#modalBox .acts button');
-
-  // 조사 지우기 후에도 허가 유지
-  await pc2.click('#stWipe'); await pc2.fill('#wipeT', '지우기'); await pc2.click('#modalBox .acts button.w'); await pc2.waitForTimeout(400);
-  await pc2.reload(); await pc2.waitForTimeout(800);
-  ok('PC2: 조사를 지워도 허가는 남음', !(await pc2.isVisible('#licGate').catch(() => false)));
-
-  // ── PC3: 만료된 허가 / 시계 되돌림
-  const pc3 = await mk(); await pc3.goto('file://' + app); await pc3.waitForSelector('#licGate');
-  await pc3.fill('#lgWho', '이만료'); const req3 = await dl(pc3, () => pc3.click('#lgReq'));
-  const tomorrow = new Date(Date.now() + 864e5); const d = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-  const lic3 = await issue(ad, req3, 'C', '이만료', d);
-  await pickFile(pc3, () => pc3.click('#lgFile'), [lic3]); await pc3.waitForTimeout(400);
-  ok('PC3: 내일 끝나는 허가로 열림', !(await pc3.isVisible('#licGate')));
-  await pc3.fill('#nsName', '만료 시험'); await pc3.click('#nsGo'); await pc3.waitForTimeout(200);
-  await pc3.click('#tabs button[data-t=start]');
-  ok('PC3: 만료 7일 전 알림', /사용 허가가 .*에 끝납니다/.test(await pc3.innerText('#banner')));
-  // 시계를 사흘 뒤로 → 만료
-  await pc3.evaluate(() => { const o = Date.now; window.__off = 3 * 864e5; });
-  await pc3.addInitScript(() => { const o = Date.now; Date.now = () => o() + 3 * 864e5; });
-  await pc3.reload(); await pc3.waitForTimeout(800);
-  ok('PC3: 만료일이 지나면 다시 막힘', await pc3.isVisible('#licGate'), (await pc3.innerText('#licGate .warnbox').catch(() => '')).trim());
-
-  const pc4 = await mk(); await pc4.goto('file://' + app); await pc4.waitForSelector('#licGate');
-  await pc4.fill('#lgWho', '최시계'); const req4 = await dl(pc4, () => pc4.click('#lgReq'));
-  const lic4 = await issue(ad, req4, 'D', '최시계');
-  await pickFile(pc4, () => pc4.click('#lgFile'), [lic4]); await pc4.waitForTimeout(400);
-  await pc4.addInitScript(() => { const o = Date.now; Date.now = () => o() - 5 * 864e5; });
-  await pc4.reload(); await pc4.waitForTimeout(800);
-  ok('PC4: PC 시계를 닷새 되돌리면 막힘', await pc4.isVisible('#licGate'), (await pc4.innerText('#licGate .warnbox').catch(() => '')).trim());
-
-
-  // ── 2달 제한
-  {
-    const want = await ad.evaluate(() => { const d = window.__adm.maxExpDate(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
-    await loadReq(ad, req1);
-    ok('관리자: 만료일 기본값 = 오늘부터 2달', (await ad.inputValue('#isExp')) === want, want);
-    const far = new Date(Date.now() + 75 * 864e5); const fd = `${far.getFullYear()}-${String(far.getMonth()+1).padStart(2,'0')}-${String(far.getDate()).padStart(2,'0')}`;
-    await ad.$eval('#isExp', (e, v) => { e.max = ''; e.value = v; }, fd);
-    let got = false; const h = () => { got = true; }; ad.on('download', h); await ad.click('#isGo'); await ad.waitForTimeout(500); ad.off('download', h);
-    ok('관리자: 2달 넘는 만료일은 발급 안 됨', !got && /최대 2달/.test(await ad.innerText('#toast')));
-    await ad.$eval('#isExp', e => { e.value = ''; });
-    got = false; ad.on('download', h); await ad.click('#isGo'); await ad.waitForTimeout(400); ad.off('download', h);
-    ok('관리자: 만료일 비우면 발급 안 됨', !got);
+    // ── 2단계: 작업 파일 기기 공개키, 복사 적발
+    const pc2 = await mk(); await open(pc2, f2); await startSurvey(pc2, '시험 조사');
+    // 같은 조사로 맞추기: pc2는 pc1 작업 파일로 이어받음
+    const w1 = await saveWork(pc1);
+    await pc2.evaluate(() => 0);
+    const pc2b = await mk(); await open(pc2b, f2);
+    await pickFile(pc2b, () => pc2b.click('#nsImport'), [w1]); await pc2b.waitForSelector('#modal.on'); await pc2b.click('#modalBox .acts button.p'); await pc2b.waitForTimeout(600);
+    const r0 = await pc2b.innerText('#modalBox'); await pc2b.click('#modalBox .acts button');
+    ok('W-ok: 다른 PC(B)가 A 작업 파일을 서명 확인 후 이어받음', /서명 확인 A · 김등록/.test(r0) && /새 철 1/.test(r0), r0);
+    await addItem(pc2b, '01-02', 'PC2 철');
+    const w2 = await saveWork(pc2b);
+    ok('W-ok: 작업 파일에 기기 공개키와 서명', /"devpub":"[A-Za-z0-9_-]{60,}"/.test(fs.readFileSync(w2, 'utf8')) && /,"sig":"[A-Za-z0-9_-]+"\}$/.test(fs.readFileSync(w2, 'utf8')));
+    let r = await merge(pc1, [w2]);
+    ok('W-ok: A가 B 작업 파일을 합침', /서명 확인 B · 박입력/.test(r) && (await count(pc1)) === 2, r);
+    // 복사: 같은 A 파일을 다른 PC(pc3)에서
+    const pc3 = await mk(); await open(pc3, f1b);
+    await startSurvey(pc3, '복사 PC 조사'); await addItem(pc3, '09-09', '복사 PC 철');
+    const w3 = await saveWork(pc3);
+    r = await merge(pc1, [w3]);
+    ok('W-copy: 같은 PC 파일을 쓴 다른 PC의 작업 파일은 복사 의심으로 거절', /복사 의심/.test(r) && /A·김등록/.test(r) && (await count(pc1)) === 2, r);
+    // 먼저 본 것이 이김: pc2b(장부에 A=pc1 있음, 이어받기로)... 새 PC(pc5, D자리)가 w3 먼저, w1 나중
+    const f5 = pcFile('pc_D.html', K.pub, await signLic(K, { sid: 's5', code: 'D', who: '정입력' }));
+    const pc5 = await mk(); await open(pc5, f5);
+    await pickFile(pc5, () => pc5.click('#nsImport'), [w3]); await pc5.waitForSelector('#modal.on'); await pc5.click('#modalBox .acts button.p'); await pc5.waitForTimeout(600); await pc5.click('#modalBox .acts button');
+    r = await merge(pc5, [w1]);
+    ok('W-copy: 먼저 본 기기가 이김(나중 기기 파일 거절)', /복사 의심/.test(r), r);
+    // 세대: A gen 2 (포맷한 PC) — gen1·gen2 모두 합쳐짐
+    const f1g2 = pcFile('pc_A_gen2.html', K.pub, await signLic(K, { gen: 2, iat: NOW + 9000 }));
+    const pc4 = await mk(); await open(pc4, f1g2);
+    await pickFile(pc4, () => pc4.click('#nsImport'), [w1]); await pc4.waitForSelector('#modal.on'); await pc4.click('#modalBox .acts button.p'); await pc4.waitForTimeout(600); await pc4.click('#modalBox .acts button');
+    await addItem(pc4, '07-07', '새 PC 철');
+    const w4 = await saveWork(pc4);
+    r = await merge(pc2b, [w1, w4]);
+    ok('W-gens: 옛 세대(gen1)·새 세대(gen2) 파일 모두 합쳐짐', !/복사 의심/.test(r) && (r.match(/서명 확인 A · 김등록/g) || []).length === 2, r);
+    // 위조·서명 없음
+    const t = fs.readFileSync(w2, 'utf8');
+    const forged = path.join(OUT, 'forged.json'); fs.writeFileSync(forged, t.replace('PC2 철', 'PC2 바꾼 철'));
+    const pcU = await mk(); await open(pcU, SRC + '/app.html');
+    await pickFile(pcU, () => pcU.click('#nsImport'), [w1]); await pcU.waitForSelector('#modal.on'); await pcU.click('#modalBox .acts button.p'); await pcU.waitForTimeout(600); await pcU.click('#modalBox .acts button');
+    await addItem(pcU, '05-05', '원본 PC 철'); const wu = await saveWork(pcU);
+    const unsigned = path.join(OUT, 'unsigned.json'); fs.copyFileSync(wu, unsigned);
+    r = await merge(pc1, [forged, unsigned]);
+    ok('W-tamper: 내용 바뀐 작업 파일 거절', /forged\.json: 합치지 않음 — 작업 파일 내용이 서명한 뒤에 바뀌었습니다/.test(r), r);
+    ok('W-unsigned: 원본에서 저장한 서명 없는 파일 거절', /unsigned\.json: 합치지 않음 — 서명이 없는/.test(r), r);
+    ok('W-tamper: 위조 내용이 목록에 안 들어감', !(await pc1.evaluate(() => [...window.__slr.I.values()].some(i => /바꾼|원본 PC/.test(i.title)))));
   }
-  // 프로그램이 2달 넘는 허가·만료 없는 허가를 거부 (관리자 키로 직접 서명해 시험)
-  {
-    const r1 = JSON.parse(Buffer.from(fs.readFileSync(req1, 'utf8').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'), 'base64').toString());
-    const forge = async (exp) => ad.evaluate(async ({ r, exp }) => {
-      const enc = b => { const u = new Uint8Array(b); let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
-      const p = { t:'slr-lic', v:1, lid:'x'+Math.random(), iid:r.iid, pub:r.pub, org:'', who:'김등록', code:'A', iat:Date.now(), exp, note:'' };
-      const signed = 'SLRLIC1.' + enc(new TextEncoder().encode(JSON.stringify(p)));
-      return signed + '.' + enc(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'}, window.__adm.KEY.priv, new TextEncoder().encode(signed)));
-    }, { r: r1, exp });
-    for (const [label, exp] of [['3달짜리', Date.now() + 90 * 864e5], ['만료 없는', null]]) {
-      const tok = await forge(exp); const f = path.join(OUT, 'forge_' + (++N) + '.slrlic'); fs.writeFileSync(f, tok);
-      const pcx = await mk(); await pcx.goto('file://' + app); await pcx.waitForSelector('#licGate');
-      // PC1과 다른 PC지만, 검사 순서상 서명→기간을 먼저 보므로 기간 오류가 나와야 함
-      await pickFile(pcx, () => pcx.click('#lgFile'), [f]); await pcx.waitForTimeout(300);
-      ok(`프로그램: ${label} 허가 거부`, /2달을 넘거나 만료일이 없습니다/.test(await pcx.innerText('#lgMsg')), await pcx.innerText('#lgMsg'));
-    }
-  }
-  // 2달 연장 버튼 (요청 파일 없이 다시 발급)
-  {
-    await ad.reload(); await pickFile(ad, () => ad.click('#okFile'), [keyFile]); await ad.fill('#okP', 'correct-horse-1'); await ad.click('#okGo'); await ad.waitForSelector('#keySt.on');
-    const lid = await ad.evaluate(() => { const R = window.__adm.REG().filter(x => x.code === 'A' && x.who === '김등록'); return R[R.length - 1].lid; });
-    const renewed = await dl(ad, () => ad.click(`[data-renew="${lid}"]`));
-    const before = await pc1.evaluate(() => window.__slr.LICENSE.lid);
-    await pc1.click('#tabs button[data-t=start]');
-    await pickFile(pc1, () => pc1.click('#stLic'), [renewed]); await pc1.waitForTimeout(400);
-    ok('PC1: 쓰는 중에 [새 허가 파일 넣기]로 연장 허가 넣음', (await pc1.evaluate(() => window.__slr.LICENSE.lid)) !== before && /까지/.test(await pc1.innerText('#toast')));
-    await pc1.reload(); await pc1.waitForTimeout(800);
-    ok('PC1: 연장 허가로 다시 열어도 열림 (데이터 유지)', !(await pc1.isVisible('#licGate')) && (await pc1.evaluate(() => window.__slr.I.size)) === 1);
-    ok('관리자: 대장에 연장 기록, 옛 허가는 ‘새 허가로 바뀜’', /새 허가로 바뀜/.test(await ad.innerText('#rgTbl')) && /연장/.test(await ad.innerText('#rgTbl')));
-  }
-  // ── 공개키 없는 판은 제한 없이 열림
-  const pc5 = await mk(); await pc5.goto('file://' + SRC + '/app.html'); await pc5.waitForTimeout(600);
-  ok('공개키 안 넣은 판은 허가 없이 열림 (예전 방식)', !(await pc5.$('#licGate')) && await pc5.isVisible('#nsGo'));
 
-  // 발급 대장
-  ok('관리자: 발급 대장 기록', (await ad.evaluate(() => window.__adm.REG().length)) >= 4);
+  if (PART === 'all' || PART === 'admin') {
+    const ad = await mk(); await ad.goto('file://' + SRC + '/admin.html');
+    await ad.fill('#nkName', '시험교육지원청 기록관'); await ad.fill('#nkP1', 'correct-horse-1'); await ad.fill('#nkP2', 'correct-horse-1');
+    const keyFile = await dl(ad, () => ad.click('#nkGo')); await ad.waitForSelector('#keySt.on');
+    ok('A-key: 관리자 키 파일 저장, 개인키는 암호화됨', !fs.readFileSync(keyFile, 'utf8').includes('"d"') && /"ct":/.test(fs.readFileSync(keyFile, 'utf8')));
+    await ad.click('#isGo'); await ad.waitForTimeout(200);
+    ok('A-orig: 원본 없이 PC 파일 만들기는 원본 등록을 알림', /원본/.test(await ad.innerText('#toast')));
+    await pickFile(ad, () => ad.click('#ogFile'), [SRC + '/app.html']); await ad.waitForTimeout(500);
+    const ver = /const VER='([^']+)'/.exec(APP())[1];
+    ok('A-orig: 원본 등록, 판 표시', (await ad.innerText('#ogInfo')).includes(ver), await ad.innerText('#ogInfo'));
+    // PC 파일 만들기
+    await ad.fill('#isOrg', '시험청'); await ad.fill('#isWho', '김등록'); await ad.fill('#isNote', '지하서고 노트북 1');
+    ok('A-issue: 기본 기호 A, 만료 기본값 = 최대(2달)', (await ad.inputValue('#isCode')) === 'A' && (await ad.inputValue('#isExp')) === (await ad.evaluate(() => { const d = window.__adm.maxExpDate(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })));
+    const [dA] = await Promise.all([ad.waitForEvent('download'), ad.click('#isGo')]);
+    const fA = path.join(OUT, 'admA.html'); await dA.saveAs(fA);
+    ok('A-issue: 파일 이름 서가목록작성_A_김등록_<날짜>까지.html', /^서가목록작성_A_김등록_\d{4}-\d\d-\d\d까지\.html$/.test(dA.suggestedFilename()), dA.suggestedFilename());
+    const pcA = await mk(); await open(pcA, fA);
+    ok('A-issue: 만든 PC 파일을 열면 바로 사용(A·김등록)', !(await gated(pcA)) && (await L(pcA)).code === 'A' && (await L(pcA)).who === '김등록');
+    await pickFile(ad, () => ad.click('#ogFile'), [fA]); await ad.waitForTimeout(400);
+    ok('A-orig: PC 파일을 원본으로 고르면 거절', /원본 서가목록작성\.html이 아닙니다/.test(await ad.innerText('#toast')) && (await ad.innerText('#ogInfo')).includes(ver));
+    // 2달 초과
+    await ad.fill('#isWho', '박입력'); await ad.evaluate(() => { const d = window.__adm.maxExpDate(); d.setDate(d.getDate() + 1); document.querySelector('#isExp').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+    await ad.click('#isGo'); await ad.waitForTimeout(200);
+    ok('A-max: 2달 넘는 만료일 거절', /최대 2달/.test(await ad.innerText('#toast')));
+    // 같은 기호
+    await ad.evaluate(() => { const d = window.__adm.maxExpDate(); document.querySelector('#isExp').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+    ok('A-issue: 다음 자리에는 안 쓴 기호(B) 제안', (await ad.inputValue('#isCode')) === 'B');
+    await ad.fill('#isCode', 'A'); ad._dm = 'dismiss'; DLG.length = 0; const n0 = N;
+    await ad.click('#isGo'); await ad.waitForTimeout(400); ad._dm = 'accept';
+    ok('A-dupcode: 다른 자리에 같은 기호를 주면 경고(취소 시 파일 없음)', DLG.some(m => /이미/.test(m)) && (await ad.evaluate(() => window.__adm.REG().length)) === 1);
+    // 다시 열어도 원본 등록 유지
+    await ad.reload(); await ad.waitForTimeout(500);
+    ok('A-reload: 새로고침 뒤에도 원본 등록 유지', (await ad.innerText('#ogInfo')).includes(ver));
+    await pickFile(ad, () => ad.click('#okFile'), [keyFile]); await ad.fill('#okP', 'correct-horse-1'); await ad.click('#okGo'); await ad.waitForSelector('#keySt.on');
+    // 연장
+    await pcA.evaluate(() => 0); await startSurvey(pcA); await addItem(pcA, '01-01', '첫 철');
+    const lid0 = (await L(pcA)).lid;
+    const [dR] = await Promise.all([ad.waitForEvent('download'), ad.click('[data-renew]')]);
+    const fR = path.join(OUT, 'admA_renew.html'); await dR.saveAs(fR);
+    await open(pcA, fR);
+    ok('A-renew: [2달 연장] 파일을 덮어 열면 새 허가·자료 유지', !(await gated(pcA)) && (await L(pcA)).lid !== lid0 && (await count(pcA)) === 1);
+    ok('A-renew: 대장의 예전 줄은 “새 허가로 바뀜”', /새 허가로 바뀜/.test(await ad.innerText('#rgTbl')));
+    // 다시 발급
+    const [dG] = await Promise.all([ad.waitForEvent('download'), ad.click('[data-reissue]')]);
+    const fG = path.join(OUT, 'admA_gen2.html'); await dG.saveAs(fG);
+    ok('A-reissue: [다시 발급]은 같은 자리 gen 2', /const LIC_EMBED='SLRLIC2\./.test(fs.readFileSync(fG, 'utf8')) && (await ad.evaluate(() => Math.max(...window.__adm.REG().map(x => x.gen))) === 2));
+    const pcG = await mk(); await open(pcG, fG);
+    ok('A-reissue: 새 PC에서 gen 2 파일로 바로 사용', !(await gated(pcG)) && (await L(pcG)).gen === 2);
+  }
+
   ok('페이지 오류 없음', errs.length === 0, errs.join(' | ') || '없음');
-  show(); await br.close();
-})().catch(e => { show(); console.log('ERR', e.message.split('\n')[0]); process.exit(1); });
+  await br.close();
+  process.exit(show() ? 1 : 0);
+})().catch(e => { console.error(e); show(); process.exit(1); });
