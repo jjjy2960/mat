@@ -6,10 +6,12 @@ const SRC = process.argv[2]; // app.html, admin.html 이 있는 영문 경로 �
 const OUT = path.join(require('os').tmpdir(), 'slr-lic-test');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const res = [];
-const ok = (name, v, extra) => res.push([v, name, extra]);
-const show = () => { for (const [v, n, e] of res) console.log((v === true ? 'PASS ' : v === false ? 'FAIL ' : '     ') + n + (e !== undefined ? ': ' + e : '')); };
+const ok = (name, v, extra) => { res.push([v, name, extra]); console.log((v === true ? 'PASS ' : v === false ? 'FAIL ' : '     ') + name + (extra !== undefined ? ': ' + extra : '')); };
+const show = () => { const f = res.filter(r => r[0] === false).length; console.log(`— ${res.length}개 중 실패 ${f}개`); };
 let N=0;const dl = async (pg, fn) => { const [d] = await Promise.all([pg.waitForEvent('download'), fn()]); const p = path.join(OUT, 'f'+(++N)+'.dat'); await d.saveAs(p); return p; };
 const pickFile = async (pg, fn, files) => { const [fc] = await Promise.all([pg.waitForEvent('filechooser'), fn()]); await fc.setFiles(files); };
+// 관리자 도구가 요청 파일을 다 읽을 때까지 기다림
+const loadReq = async (adm, req) => { await adm.$eval('#rqInfo', e => { e.innerHTML = ''; }); await pickFile(adm, () => adm.click('#rqFile'), [req]); await adm.waitForFunction(() => /설치 ID/.test(document.querySelector('#rqInfo').innerText), null, { polling: 100, timeout: 10000 }); };
 
 (async () => {
   const br = await chromium.launch();
@@ -36,7 +38,7 @@ const pickFile = async (pg, fn, files) => { const [fc] = await Promise.all([pg.w
 
   // ── PC1: 허가 없음 → 요청
   const issue = async (adm, req, code, who, exp) => {
-    await pickFile(adm, () => adm.click('#rqFile'), [req]);
+    await loadReq(adm, req);
     await adm.fill('#isWho', who); await adm.fill('#isCode', code); if (exp) await adm.fill('#isExp', exp);
     return dl(adm, () => adm.click('#isGo'));
   };
@@ -72,9 +74,9 @@ const pickFile = async (pg, fn, files) => { const [fc] = await Promise.all([pg.w
   ok('PC2: 다른 관리자 키로 만든 허가는 거부', await pc2.isVisible('#licGate'), await pc2.innerText('#lgMsg'));
   // 같은 기호 경고 (confirm → 자동 '확인'이지만 경고 발생 여부 확인)
   ad._dm='dismiss'; DLG.length=0;
-  await pickFile(ad, () => ad.click('#rqFile'), [req2]); await ad.fill('#isWho', '박입력'); await ad.fill('#isCode', 'A'); await ad.click('#isGo'); await ad.waitForTimeout(300); ad._dm='accept';
+  await loadReq(ad, req2); await ad.fill('#isWho', '박입력'); await ad.fill('#isCode', 'A'); await ad.click('#isGo'); await ad.waitForTimeout(300); ad._dm='accept';
   ok('관리자: 이미 준 라벨 기호를 다른 PC에 주면 경고', DLG.some(m=>/이미/.test(m)));
-  ok('관리자: 새 PC에는 안 쓴 기호(B)를 제안', await (async () => { await pickFile(ad, () => ad.click('#rqFile'), [req2]); return (await ad.inputValue('#isCode')) === 'B'; })());
+  ok('관리자: 새 PC에는 안 쓴 기호(B)를 제안', await (async () => { await loadReq(ad, req2); return (await ad.inputValue('#isCode')) === 'B'; })());
   const lic2 = await issue(ad, req2, 'B', '박입력');
   await pickFile(pc2, () => pc2.click('#lgFile'), [lic2]); await pc2.waitForTimeout(400);
   ok('PC2: 자기 허가로 열림', !(await pc2.isVisible('#licGate')));
@@ -125,6 +127,50 @@ const pickFile = async (pg, fn, files) => { const [fc] = await Promise.all([pg.w
   await pc4.reload(); await pc4.waitForTimeout(800);
   ok('PC4: PC 시계를 닷새 되돌리면 막힘', await pc4.isVisible('#licGate'), (await pc4.innerText('#licGate .warnbox').catch(() => '')).trim());
 
+
+  // ── 2달 제한
+  {
+    const want = await ad.evaluate(() => { const d = window.__adm.maxExpDate(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
+    await loadReq(ad, req1);
+    ok('관리자: 만료일 기본값 = 오늘부터 2달', (await ad.inputValue('#isExp')) === want, want);
+    const far = new Date(Date.now() + 75 * 864e5); const fd = `${far.getFullYear()}-${String(far.getMonth()+1).padStart(2,'0')}-${String(far.getDate()).padStart(2,'0')}`;
+    await ad.$eval('#isExp', (e, v) => { e.max = ''; e.value = v; }, fd);
+    let got = false; const h = () => { got = true; }; ad.on('download', h); await ad.click('#isGo'); await ad.waitForTimeout(500); ad.off('download', h);
+    ok('관리자: 2달 넘는 만료일은 발급 안 됨', !got && /최대 2달/.test(await ad.innerText('#toast')));
+    await ad.$eval('#isExp', e => { e.value = ''; });
+    got = false; ad.on('download', h); await ad.click('#isGo'); await ad.waitForTimeout(400); ad.off('download', h);
+    ok('관리자: 만료일 비우면 발급 안 됨', !got);
+  }
+  // 프로그램이 2달 넘는 허가·만료 없는 허가를 거부 (관리자 키로 직접 서명해 시험)
+  {
+    const r1 = JSON.parse(Buffer.from(fs.readFileSync(req1, 'utf8').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'), 'base64').toString());
+    const forge = async (exp) => ad.evaluate(async ({ r, exp }) => {
+      const enc = b => { const u = new Uint8Array(b); let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+      const p = { t:'slr-lic', v:1, lid:'x'+Math.random(), iid:r.iid, pub:r.pub, org:'', who:'김등록', code:'A', iat:Date.now(), exp, note:'' };
+      const signed = 'SLRLIC1.' + enc(new TextEncoder().encode(JSON.stringify(p)));
+      return signed + '.' + enc(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'}, window.__adm.KEY.priv, new TextEncoder().encode(signed)));
+    }, { r: r1, exp });
+    for (const [label, exp] of [['3달짜리', Date.now() + 90 * 864e5], ['만료 없는', null]]) {
+      const tok = await forge(exp); const f = path.join(OUT, 'forge_' + (++N) + '.slrlic'); fs.writeFileSync(f, tok);
+      const pcx = await mk(); await pcx.goto('file://' + app); await pcx.waitForSelector('#licGate');
+      // PC1과 다른 PC지만, 검사 순서상 서명→기간을 먼저 보므로 기간 오류가 나와야 함
+      await pickFile(pcx, () => pcx.click('#lgFile'), [f]); await pcx.waitForTimeout(300);
+      ok(`프로그램: ${label} 허가 거부`, /2달을 넘거나 만료일이 없습니다/.test(await pcx.innerText('#lgMsg')), await pcx.innerText('#lgMsg'));
+    }
+  }
+  // 2달 연장 버튼 (요청 파일 없이 다시 발급)
+  {
+    await ad.reload(); await pickFile(ad, () => ad.click('#okFile'), [keyFile]); await ad.fill('#okP', 'correct-horse-1'); await ad.click('#okGo'); await ad.waitForSelector('#keySt.on');
+    const lid = await ad.evaluate(() => { const R = window.__adm.REG().filter(x => x.code === 'A' && x.who === '김등록'); return R[R.length - 1].lid; });
+    const renewed = await dl(ad, () => ad.click(`[data-renew="${lid}"]`));
+    const before = await pc1.evaluate(() => window.__slr.LICENSE.lid);
+    await pc1.click('#tabs button[data-t=start]');
+    await pickFile(pc1, () => pc1.click('#stLic'), [renewed]); await pc1.waitForTimeout(400);
+    ok('PC1: 쓰는 중에 [새 허가 파일 넣기]로 연장 허가 넣음', (await pc1.evaluate(() => window.__slr.LICENSE.lid)) !== before && /까지/.test(await pc1.innerText('#toast')));
+    await pc1.reload(); await pc1.waitForTimeout(800);
+    ok('PC1: 연장 허가로 다시 열어도 열림 (데이터 유지)', !(await pc1.isVisible('#licGate')) && (await pc1.evaluate(() => window.__slr.I.size)) === 1);
+    ok('관리자: 대장에 연장 기록, 옛 허가는 ‘새 허가로 바뀜’', /새 허가로 바뀜/.test(await ad.innerText('#rgTbl')) && /연장/.test(await ad.innerText('#rgTbl')));
+  }
   // ── 공개키 없는 판은 제한 없이 열림
   const pc5 = await mk(); await pc5.goto('file://' + SRC + '/app.html'); await pc5.waitForTimeout(600);
   ok('공개키 안 넣은 판은 허가 없이 열림 (예전 방식)', !(await pc5.$('#licGate')) && await pc5.isVisible('#nsGo'));
