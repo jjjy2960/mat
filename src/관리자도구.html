@@ -54,6 +54,12 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
 #toast{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:50}
 #toast div{background:#1e2328;color:#fff;border-radius:9px;padding:9px 14px;font-size:15px;max-width:min(520px,92vw);box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #toast div.w{background:#8a2b06}
+@media(max-width:700px){#hd>.sm{display:none}}
+/* 긴 설명: 첫 문장만 보이고 [자세히]로 펼침 */
+.fold .rest{display:none}.fold.open .rest{display:inline}
+.qbtn{border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:10px;font-size:12px;font-weight:700;padding:0 8px;margin-left:4px;min-height:22px;cursor:pointer;vertical-align:1px}
+.fold.open .qbtn{display:none}
+@media(pointer:coarse){.qbtn{min-height:32px;padding:0 12px}}
 </style>
 </head>
 <body>
@@ -107,7 +113,7 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
  <p class="sm mut">이 PC의 브라우저에 보관됩니다. 관리자 키 파일과 함께 [대장 저장]으로 백업하세요. 같은 라벨 기호를 두 PC에 주면 라벨 번호가 겹치므로, 발급할 때 대장과 대조해 알려 줍니다.</p>
  <div class="row" style="margin-bottom:8px"><button class="btn s" id="rgSave">대장 저장 (.json)</button><button class="btn s" id="rgCsv">엑셀용 CSV</button><button class="btn s" id="rgLoad">대장 불러와 합치기</button></div>
  <div id="rgTbl" style="overflow:auto"></div>
- <p class="xs mut" style="margin-top:8px">[2달 연장]: 같은 PC에 덮어쓸 새 파일. [다시 발급]: 포맷·교체한 PC에 줄 파일(예전 PC 자료도 계속 합쳐짐). ‘사용 중지’ 표시는 대장 기록용입니다. 인터넷이 없어 이미 준 허가를 원격으로 막을 수 없으므로, 연장하지 않으면 최대 2달 안에 저절로 끝납니다.</p>
+ <p class="fold xs mut" style="margin-top:8px">[2달 연장]: 같은 PC에 덮어쓸 새 파일. [다시 발급]: 포맷·교체한 PC에 줄 파일(예전 PC 자료도 계속 합쳐짐). <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">‘사용 중지’ 표시는 대장 기록용입니다. 인터넷이 없어 이미 준 허가를 원격으로 막을 수 없으므로, 연장하지 않으면 최대 2달 안에 저절로 끝납니다.</span></p>
 </section>
 </main>
 <div id="toast" aria-live="polite"></div>
@@ -261,6 +267,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 $('#isCode').value=nextCode();{const used=REG().length||localStorage.getItem('slr-admin-kmade');$('#nkBox').open=!used;$('#nkHint').hidden=!used}renderReg();renderKey();adbGet('orig').then(o=>{ORIG=o;renderOrig()});
 window.__adm={get KEY(){return KEY},REG,maxExpDate,issuePc,_idle:ms=>{lastAct=now()-ms},_tick:lockTick};
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qbtn');if(!b)return;const p=b.closest('.fold');if(p){p.classList.add('open');b.setAttribute('aria-expanded','true')}});
 </script>
 </body>
 </html>
