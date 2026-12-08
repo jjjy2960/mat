@@ -224,13 +224,16 @@ $('#isGo').onclick=async()=>{if(!ready())return;
 /* ---------- 발급 대장 ---------- */
 const REG=()=>{try{return JSON.parse(localStorage.getItem('slr-admin-reg')||'[]')}catch(e){return []}};
 const saveReg=r=>localStorage.setItem('slr-admin-reg',JSON.stringify(r));
+/* 마지막 [대장 저장] 시각: 그 뒤 새로 만든 PC 파일이 있으면 백업 알림 */
+const lastBk=()=>+localStorage.getItem('slr-admin-bk')||0;
 const daysLeft=x=>x.exp?Math.ceil((x.exp-now())/864e5):null;
 const seatOf=x=>x.sid||x.iid||x.lid;
 /* 자리마다 가장 최근 줄 */
 function latestRows(){const m=new Map();for(const x of REG().slice().sort((a,b)=>b.iat-a.iat))if(!m.has(seatOf(x)))m.set(seatOf(x),x);return [...m.values()]}
 function renderReg(){const R=REG().slice().sort((a,b)=>b.iat-a.iat);const latest=new Map();for(const x of R)if(!latest.has(seatOf(x)))latest.set(seatOf(x),x.lid);
   const soon=R.filter(x=>latest.get(seatOf(x))===x.lid&&!x.rev&&x.exp&&daysLeft(x)<=14);
-  $('#rgTbl').innerHTML=(soon.length?`<div class="warnbox" style="margin-bottom:8px"><b>2주 안에 끝나는 허가 ${soon.length}건</b>: ${soon.map(x=>`${esc(x.code)} ${esc(x.who)}(${daysLeft(x)<0?'지남':daysLeft(x)+'일 남음'})`).join(', ')} — [2달 연장]을 누르세요</div>`:'')+
+  const unsaved=R.filter(x=>x.iat>lastBk()).length;
+  $('#rgTbl').innerHTML=(unsaved?`<div class="warnbox" style="margin-bottom:8px"><b>대장을 백업하세요</b>: 마지막 백업 뒤 만든 PC 파일 ${unsaved}건. [대장 저장 (.json)]을 눌러 USB 두 곳에 복사하세요. 이 PC의 브라우저 데이터가 지워지면 대장도 사라집니다.</div>`:'')+(soon.length?`<div class="warnbox" style="margin-bottom:8px"><b>2주 안에 끝나는 허가 ${soon.length}건</b>: ${soon.map(x=>`${esc(x.code)} ${esc(x.who)}(${daysLeft(x)<0?'지남':daysLeft(x)+'일 남음'})`).join(', ')} — [2달 연장]을 누르세요</div>`:'')+
    (R.length?`<table><thead><tr><th>기호</th><th>입력자</th><th>메모</th><th>기관</th><th>발급</th><th>만료</th><th>자리</th><th></th></tr></thead><tbody>${R.map(x=>{const cur=latest.get(seatOf(x))===x.lid;const dl=daysLeft(x);
     return `<tr class="${x.rev?'rev':''}" style="${cur?'':'opacity:.55'}"><td><span class="code">${esc(x.code)}</span></td><td>${esc(x.who)}</td><td>${esc(x.note)}</td><td>${esc(x.org)}</td><td>${esc(fmtD(x.iat))}${x.renew?' <span class="xs mut">연장</span>':''}${x.reissue?' <span class="xs mut">다시 발급</span>':''}</td><td>${x.exp?esc(fmtD(x.exp))+(dl<0?' <b style="color:var(--warn)">(지남)</b>':dl<=14?` <b style="color:var(--warn)">(${dl}일 남음)</b>`:` <span class="xs mut">(${dl}일)</span>`):'없음'}</td><td class="xs">${esc(String(seatOf(x)).slice(0,6))}${x.gen>1?' · '+esc(x.gen)+'번째':''}</td><td style="white-space:nowrap">${cur?(x.sid&&!x.rev?`<button class="btn s p" data-renew="${esc(x.lid)}">2달 연장</button> <button class="btn s" data-reissue="${esc(x.lid)}">다시 발급</button> `:'')+`<button class="btn s" data-rev="${esc(x.lid)}">${x.rev?'사용 중지 풀기':'사용 중지 표시'}</button>`:'<span class="xs mut">새 허가로 바뀜</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm mut">아직 발급한 허가가 없습니다.</p>');
   const again=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{if(!ready())return;const x=REG().find(y=>y.lid===b.getAttribute(sel.slice(1,-1)));if(x)await f(x)});
@@ -241,11 +244,12 @@ function renderReg(){const R=REG().slice().sort((a,b)=>b.iat-a.iat);const latest
     if(!confirm(`${x.code} · ${x.who} 자리를 다시 발급합니다(${(x.gen||1)+1}번째).\n포맷·교체한 PC에 줄 파일입니다. 예전 PC의 자료는 계속 합쳐집니다.`))return;
     await issuePc({sid:x.sid,gen:(x.gen||1)+1,org:x.org,who:x.who,code:x.code,note:x.note,exp,reissue:1});toast('다시 발급한 PC 파일을 만들었습니다')});
   document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const R=REG();const x=R.find(y=>y.lid===b.dataset.rev);if(x){x.rev=x.rev?0:now();saveReg(R);renderReg()}})}
-$('#rgSave').onclick=()=>download(new Blob([JSON.stringify({t:'slr-admin-reg',v:1,at:now(),items:REG()},null,1)],{type:'application/json'}),`허가발급대장_${fmtD(now())}.json`);
-$('#rgCsv').onclick=()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['라벨기호','입력자','메모','기관','자리ID','세대','발급일','만료일','구분','사용중지','프로그램','키지문']].concat(REG().map(x=>[x.code,x.who,x.note,x.org,seatOf(x),x.gen||'',fmtD(x.iat),x.exp?fmtD(x.exp):'',x.renew?'연장':x.reissue?'다시 발급':'새 발급',x.rev?fmtD(x.rev):'',x.ver||'',x.kfp]));
+$('#rgSave').onclick=()=>{download(new Blob([JSON.stringify({t:'slr-admin-reg',v:1,at:now(),items:REG()},null,1)],{type:'application/json'}),`허가발급대장_${fmtD(now())}.json`);localStorage.setItem('slr-admin-bk',String(now()));renderReg()};
+$('#rgCsv').onclick=()=>{const q=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`};const rows=[['라벨기호','입력자','메모','기관','자리ID','세대','발급일','만료일','구분','사용중지','프로그램','키지문']].concat(REG().map(x=>[x.code,x.who,x.note,x.org,seatOf(x),x.gen||'',fmtD(x.iat),x.exp?fmtD(x.exp):'',x.renew?'연장':x.reissue?'다시 발급':'새 발급',x.rev?fmtD(x.rev):'',x.ver||'',x.kfp]));
   download(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),`허가발급대장_${fmtD(now())}.csv`)};
 $('#rgLoad').onclick=async()=>{const f=await pick('.json');if(!f)return;try{const o=JSON.parse(await readText(f));if(o.t!=='slr-admin-reg'||!Array.isArray(o.items))throw 0;
   const R=REG();const have=new Set(R.map(x=>x.lid));let n=0;for(const x of o.items)if(x&&x.lid&&!have.has(x.lid)){R.push(x);n++}saveReg(R);renderReg();toast(`${n}건을 합쳤습니다`)}catch(e){toast('발급 대장 파일이 아닙니다','w')}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 $('#isCode').value=nextCode();renderReg();renderKey();adbGet('orig').then(o=>{ORIG=o;renderOrig()});
 window.__adm={get KEY(){return KEY},REG,maxExpDate,issuePc,_idle:ms=>{lastAct=now()-ms},_tick:lockTick};
 }
