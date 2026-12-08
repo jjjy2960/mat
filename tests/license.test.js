@@ -159,6 +159,20 @@ function pcFile(name, pub, tok) {
     const w4 = await saveWork(pc4);
     r = await merge(pc2b, [w1, w4]);
     ok('W-gens: 옛 세대(gen1)·새 세대(gen2) 파일 모두 합쳐짐', !/복사 의심/.test(r) && (r.match(/서명 확인 A · 김등록/g) || []).length === 2, r);
+    // 건너뛴 파일의 기기는 장부에 남지 않음: 같은 자리의 진짜 파일이 나중에 와도 합쳐짐
+    const fY = pcFile('pc_Y.html', K.pub, await signLic(K, { sid: 'y1', code: 'Y', who: '윤입력' }));
+    const dY1 = await mk(); await open(dY1, fY); await startSurvey(dY1, '다른 조사'); await addItem(dY1, '03-03', '다른 조사 철');
+    const wY1 = await saveWork(dY1);
+    const dY2 = await mk(); await open(dY2, fY);
+    await pickFile(dY2, () => dY2.click('#nsImport'), [w1]); await dY2.waitForSelector('#modal.on'); await dY2.click('#modalBox .acts button.p'); await dY2.waitForTimeout(600); await dY2.click('#modalBox .acts button');
+    await addItem(dY2, '03-04', 'Y 진짜 철'); const wY2 = await saveWork(dY2);
+    await pc1.click('#tabs button[data-t=start]'); await pickFile(pc1, () => pc1.click('#stImport'), [wY1]);
+    await pc1.waitForSelector('#modal.on'); await pc1.waitForTimeout(200);
+    const skipQ = await pc1.innerText('#modalBox'); await pc1.click('#modalBox .acts button.p'); await pc1.waitForTimeout(400);
+    const skipR = await pc1.innerText('#modalBox'); await pc1.click('#modalBox .acts button'); await pc1.waitForTimeout(150);
+    ok('W-skip: 다른 조사 파일을 건너뜀', /다른 조사의 파일/.test(skipQ) && /건너뜀/.test(skipR), skipR);
+    r = await merge(pc1, [wY2]);
+    ok('W-skip: 건너뛴 파일의 기기는 장부에 안 남아, 같은 자리의 다른 기기 파일이 합쳐짐', /서명 확인 Y · 윤입력/.test(r) && !/복사 의심/.test(r), r);
     // 위조·서명 없음
     const t = fs.readFileSync(w2, 'utf8');
     const forged = path.join(OUT, 'forged.json'); fs.writeFileSync(forged, t.replace('PC2 철', 'PC2 바꾼 철'));

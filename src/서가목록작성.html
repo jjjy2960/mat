@@ -620,7 +620,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
    저장: IndexedDB 'shelf-register' (휴대폰 점검 앱의 'shelf-survey'·'ss-*' 와 겹치지 않음)
    여러 PC: [작업 파일 저장] → USB → 다른 PC에서 [불러오기]. 칸마다 나중에 바꾼 값이 이김. */
 const VER='2026-12-08-4';
-/* 관리자 공개키: 관리자도구.html의 [프로그램에 관리자 공개키 넣기]가 채움. 비어 있으면 사용 PC 제한 없이 돎 */
+/* 관리자 공개키·PC 자리 허가: 관리자도구.html의 [PC 파일 만들기]가 원본의 두 줄을 채움. 둘 다 비어 있으면(원본) 사용 PC 제한 없이 돎 */
 const LIC_PUB='';
 const LIC_EMBED='';
 const $=(s,r=document)=>r.querySelector(s);
@@ -803,9 +803,11 @@ function licApplyDev(){if(!LICENSE||!M)return;seatSelf();const {code,who}=LICENS
 /* 자리 장부: "sid:gen" → 처음 본 기기 공개키. 같은 자리·세대를 다른 기기가 쓰면 복사 */
 const seatKey=p=>p.sid+':'+p.gen;
 function seatSelf(){if(!LICENSE||!M)return;M.seats=M.seats||{};const k=seatKey(LICENSE);if(!M.seats[k]){M.seats[k]={devpub:DEVPUB,code:LICENSE.code,who:LICENSE.who,first:now()};markMeta()}}
-function seatCheck(p,devpub){seatSelf();M.seats=M.seats||{};const k=seatKey(p),c=M.seats[k];
-  if(c&&c.devpub!==devpub)return `${seatName(p)} 자리 파일이 두 PC에서 쓰이고 있습니다(복사 의심) — 관리자에게 알리세요`;
-  if(!c){M.seats[k]={devpub,code:p.code,who:p.who,first:now()};markMeta()}return null}
+/* 복사 의심이면 문구, 아니면 null (장부는 바꾸지 않음) */
+function seatCheck(p,devpub){seatSelf();M.seats=M.seats||{};const c=M.seats[seatKey(p)];
+  return c&&c.devpub!==devpub?`${seatName(p)} 자리 파일이 두 PC에서 쓰이고 있습니다(복사 의심) — 관리자에게 알리세요`:null}
+/* 실제로 합친 파일의 기기만 장부에 넣음 */
+function seatRecord(p,devpub){M.seats=M.seats||{};const k=seatKey(p);if(!M.seats[k]){M.seats[k]={devpub,code:p.code,who:p.who,first:now()};markMeta()}}
 /* 작업 파일: 본문 JSON 끝에 기기 키 서명을 붙임 (옛 판도 읽을 수 있는 모양) */
 async function workText(){const wf=workFile();if(!(LIC_PUB&&LICENSE&&DEVKEY))return JSON.stringify(wf);
   seatSelf();wf.seats=M.seats;wf.lic=LIC_ST.token;wf.devpub=DEVPUB;const body=JSON.stringify(wf);const sig=B64U.enc(await crypto.subtle.sign(ECS,DEVKEY.privateKey,utf8(body)));
@@ -934,6 +936,7 @@ async function importWork(files){
     if(!M){await adoptSurvey(w);if(!M)return}
     if(sv){const e=seatCheck(sv.p,sv.devpub);if(e){rep.files.push(`${f.name}: 합치지 않음 — ${e}`);continue}}
     if(w.sid!==M.sid){const v=await modal(`<h3>다른 조사의 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 조사: ${esc(w.name)}<br>지금 조사: ${esc(M.name)}</p><p class="sm mut">합치면 두 조사의 철이 한 목록에 섞입니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (다른 조사)`);continue}}
+    if(sv)seatRecord(sv.p,sv.devpub);
     const b={add:rep.add,chg:rep.chg,conf:rep.conf,same:rep.same};
     mergeMeta(w);for(const it of (w.items||[]))mergeItem(it,rep);
     for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
