@@ -703,6 +703,7 @@ async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermiss
 let autoBusy=false, autoDirtyAt=-1;
 async function autoWrite(force){
   if(!fsh||!fshOk||!M||autoBusy)return;
+  if(LIC_PUB&&!LICENSE)return; /* 허가 확인 전·막힌 동안에는 서명 없는 내용으로 덮지 않음 */
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;
   try{const w=await fsh.createWritable();await w.write(await workText());await w.close();fshLast=now();fshErr='';autoDirtyAt=M.dirty}
@@ -753,9 +754,13 @@ async function licCheckMine(tok){const r=await licVerify(tok);if(r.err)return r;
 async function licAdopt(tok,o={}){tok=String(tok||'').trim().replace(/\s+/g,'');const r=await licVerify(tok);if(r.err)return r;const p=r.p;
   const cur=LIC_ST.token?(await licVerify(LIC_ST.token)).p||null:null;
   if(cur&&cur.sid!==p.sid&&!o.force)return {err:`이 PC는 ${seatName(cur)} 자리입니다. 지금 연 파일은 ${seatName(p)} 자리용입니다. 이 PC용 파일을 여세요.`,other:p,cur,tok};
-  if(cur&&cur.sid===p.sid&&!o.force&&!(p.gen>cur.gen||(p.gen===cur.gen&&p.iat>cur.iat)))return {ok:true,p:cur,kept:true};
-  if(now()>p.exp)return {err:`사용 허가 기간이 끝났습니다 (${fmtT(p.exp).slice(0,10)}). 관리자에게 이 PC용 새 파일을 받으세요`,p};
-  LIC_ST.token=tok;LIC_ST.sid=p.sid;LIC_ST.gen=p.gen;LIC_ST.maxT=now();await licStSave();return {ok:true,p}}
+  const renew=!!cur&&cur.sid===p.sid&&(p.gen>cur.gen||(p.gen===cur.gen&&p.iat>cur.iat));
+  if(cur&&cur.sid===p.sid&&!o.force&&!renew)return {ok:true,p:cur,kept:true};
+  const t=now(),back=36*36e5;
+  /* 시계 되돌림: 같은 자리의 더 새 허가(관리자가 새로 준 것)만 풀어 줌. 자리 바꾸기로는 못 풂 */
+  if((LIC_ST.maxT&&t<LIC_ST.maxT-back&&!renew)||t<p.iat-back)return {err:`PC 시계가 뒤로 돌아갔습니다 (마지막 사용 ${fmtT(Math.max(LIC_ST.maxT||0,p.iat))}). 시계를 맞추거나 관리자에게 이 PC용 새 파일을 받으세요`,p};
+  if(t>p.exp)return {err:`사용 허가 기간이 끝났습니다 (${fmtT(p.exp).slice(0,10)}). 관리자에게 이 PC용 새 파일을 받으세요`,p};
+  LIC_ST.token=tok;LIC_ST.sid=p.sid;LIC_ST.gen=p.gen;LIC_ST.maxT=renew?t:Math.max(LIC_ST.maxT||0,t);await licStSave();return {ok:true,p}}
 /* PC 파일(HTML)에서 허가 글자 뽑기 */
 function licFromHtml(text){const m=/const LIC_EMBED='(SLRLIC2\.[A-Za-z0-9_\-.]+)'/.exec(String(text||''));return m?m[1]:null}
 async function licPickHtml(){const [f]=await pickFiles('.html,.htm');if(!f)return {none:true};const tok=licFromHtml(await readText(f));
@@ -1942,7 +1947,7 @@ async function boot(){
   const h=location.hash.slice(1);go(M?(['start','codes','labels','input','tidy','out'].includes(h)?h:'input'):'start');
   if(M&&!shelfList().length&&!I.size&&TAB==='input')go('codes')}
 setInterval(()=>{if(M){renderBanner()}licTick()},5*60000);
-window.__slr={get M(){return M},get LICENSE(){return LICENSE},get LIC_ST(){return LIC_ST},licStSave,licLoadFile,licAdopt,licFromHtml,workText,workVerify,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={get M(){return M},get LICENSE(){return LICENSE},get LIC_ST(){return LIC_ST},licStSave,licLoadFile,licAdopt,licFromHtml,autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,workVerify,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 

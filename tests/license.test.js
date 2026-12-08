@@ -93,6 +93,18 @@ function pcFile(name, pub, tok) {
     ok('L-clock: PC 시계가 뒤로 가면 막음', (await gated(pcE)) && /시계/.test(await gateText(pcE)));
     await open(pcE, pcFile('pc_C_new2.html', K.pub, await signLic(K, { sid: 's3', code: 'C', iat: NOW + 1000 })));
     ok('L-clock: 같은 자리 더 새 PC 파일로 풀림', !(await gated(pcE)));
+    // 시계 되돌림 상태에서 다른 자리로 바꿨다 돌아와도 풀리지 않음 (검토 지적 1)
+    const pcR = await mk(); await open(pcR, pcFile('pc_R1.html', K.pub, await signLic(K, { sid: 'r1', code: 'R' })));
+    await pcR.evaluate(async () => { window.__slr.LIC_ST.maxT = Date.now() + 3 * 864e5; await window.__slr.licStSave(); });
+    await open(pcR, pcFile('pc_R2.html', K.pub, await signLic(K, { sid: 'r2', code: 'S', who: '최입력' })));
+    if (await pcR.$('#lgSwitch')) { await pcR.click('#lgSwitch'); await pcR.waitForTimeout(400); }
+    ok('L-clockswitch: 시계를 되돌린 PC는 자리 바꾸기로도 풀리지 않음', (await gated(pcR)) && /시계/.test(await gateText(pcR)), await gateText(pcR));
+    await pcR.context().close();
+    // 막힌 동안 자동 저장 파일을 서명 없는 내용으로 덮지 않음 (검토 지적 2)
+    await open(pc1, f2);
+    const wrote = await pc1.evaluate(async () => { let n = 0; window.__slr._setFsh({ createWritable: async () => { n++; return { write: async () => { }, close: async () => { } }; } }); await window.__slr.autoWrite(true); return n; });
+    ok('L-autosave: 막힌 화면에서는 자동 저장 파일에 쓰지 않음', (await gated(pc1)) && wrote === 0, wrote);
+    await open(pc1, f1b);
     // 비정상 허가
     let nb = 0; const bad = async (name, tok, re) => { const pg = await mk(); await open(pg, pcFile('bad' + (++nb) + '.html', K.pub, tok)); const t = await gateText(pg); ok(name, (await gated(pg)) && re.test(t), t); await pg.context().close(); };
     await bad('L-long: 2달 넘는 허가 거절', await signLic(K, { sid: 's9', iat: NOW, exp: NOW + 64 * D }), /2달을 넘거나/);
