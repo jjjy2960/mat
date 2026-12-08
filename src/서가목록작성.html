@@ -709,7 +709,8 @@ const fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getFullYear()}-${p
 const fmtHM=t=>{if(!t)return'';const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`};
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
-const ncmp=(a,b)=>String(a??'').localeCompare(String(b??''),'ko',{numeric:true});
+/* 한 번 만든 비교기를 계속 씀 (localeCompare에 옵션을 주면 부를 때마다 새로 만들어 2만 철에서 1초 넘게 걸림) */
+const KOC=new Intl.Collator('ko',{numeric:true});const ncmp=(a,b)=>KOC.compare(String(a??''),String(b??''));
 const rid=()=>Math.random().toString(36).slice(2,8)+now().toString(36).slice(-4);
 const THIS_YEAR=new Date().getFullYear();
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -992,7 +993,7 @@ const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:
 function mergeMeta(w){
   /* 기준표: 더 나중 것 */
   if(w.codes&&(w.codes.t||0)>(M.codes.t||0))M.codes=clone(w.codes);
-  for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c||(s.t||0)>(c.t||0))M.shelves[k]=clone(s)}
+  for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
   for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
   for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
@@ -1207,7 +1208,14 @@ $('#cdFile').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xls,.xlsm,.csv,
       if(best)break}
     $('#cdMsg').textContent=best?takeCodes(best):'부서·단위과제 머리글을 찾지 못했습니다. 엑셀에서 열을 복사해 붙여 넣어 보세요.';renderCodes()}
   catch(e){$('#cdMsg').textContent='파일을 열지 못했습니다 (보안 걸린 파일이면 엑셀에서 복사해 붙여 넣으세요): '+e.message}};
-function addShelves(list){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]={id:k,t,order:c?c.order:o++,done:0};n++}markMeta();return n}
+/* 서가 칸: 필드마다 고친 시각(tf). 합칠 때 필드별로 더 새 값을 씀. tf 없는 예전 판 칸은 t를 모든 필드의 시각으로 봄 */
+const SHF=['done','by','asg','del','order'];
+function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};if(old){r.del=0;r.tf={del:t,done:t,by:t}}return r}
+function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;r.tf=r.tf||{};r.tf[f]=t;r.t=Math.max(r.t||0,t)}
+function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c);let ch=false;
+  for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)){if(s[f]===undefined)delete n[f];else n[f]=s[f];n.tf=n.tf||{};n.tf[f]=ts;ch=true}}
+  if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
+function addShelves(list){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);n++}markMeta();return n}
 $('#shPaste').onkeydown=e=>e.stopPropagation();
 $('#shPasteGo').onclick=()=>{const n=addShelves($('#shPaste').value.split(/\r?\n/));$('#shPaste').value='';toast(`서가 ${n}개를 추가했습니다`);renderCodes()};
 /* 서가 목록 + 다른 PC에서 합쳐 온 철에만 있는 서가 */
@@ -1259,7 +1267,7 @@ function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new S
     else{if(!ks.includes(part))return null;out.add(part)}}
   return G.filter(g=>out.has(g[0]))}
 function assign(q,who){const G=rackSel(q);if(!G||!G.length)return toast('서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
-  for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]={id:s.id,t,order:Object.keys(M.shelves).length,done:0});if(who)r.asg=who;else delete r.asg;r.t=t;n++}
+  for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]=shNew(s.id,t,Object.keys(M.shelves).length));shSet(r,'asg',who||undefined,t);n++}
   markMeta();toast(who?`서가 ${G.map(g=>g[0]).join(', ')} (${n}칸)을 ${who}에게 배정했습니다`:`서가 ${G.map(g=>g[0]).join(', ')}의 배정을 지웠습니다`);renderCodes()}
 $('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입력자 이름을 적으세요','w');assign($('#asRk').value,w)};
 $('#asClr').onclick=()=>assign($('#asRk').value,'');
@@ -1269,7 +1277,7 @@ function rackStep(rk,d){const a=(rackGroups().find(x=>x[0]===rk)||[null,[]])[1];
   if(d>0){const m=last&&/^(.+?)([-_.\s])(\d+)$/.exec(last.s.id);const f=rkState().fmt;const sep=m?m[2]:(f.sep??'-');const w=m?m[3].length:Math.max(+f.pc||0,1);addShelves([rk+sep+pad((m?+m[3]:0)+1,w)])}
   else{if(!last)return;if(L.some(x=>x.shelf===last.s.id))return toast(`${last.s.id} 칸에 입력한 철이 있어 뺄 수 없습니다`,'w');delShelf(last.s.id)}
   renderCodes()}
-function delShelf(k){const s=M.shelves[k];if(!s)return;s.del=1;s.t=now();if(M.cur.shelf===k)M.cur.shelf='';markMeta()}
+function delShelf(k){const s=M.shelves[k];if(!s)return;shSet(s,'del',1);if(M.cur.shelf===k)M.cur.shelf='';markMeta()}
 function wireRack(el,pick,after){
   $$('[data-go]',el).forEach(b=>b.onclick=()=>{setShelf(b.dataset.go);if(after)after();else go('input')});
   $$('[data-rk]',el).forEach(b=>b.onclick=()=>rackStep(b.dataset.rk,+b.dataset.d));
@@ -1478,10 +1486,10 @@ function nextVol(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return 
 function clearForm(){setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
 /* 서가 */
 function setShelf(s){s=String(s||'').trim();const prev=M.cur.shelf;M.cur.shelf=s;
-  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]={id:s,t:now(),order:Object.keys(M.shelves).length,done:0}}markMeta();$('#inShelf').value=s;renderList();renderShelfDone()}
+  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s])}markMeta();$('#inShelf').value=s;renderList();renderShelfDone()}
 function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return;let i=S.indexOf(M.cur.shelf);i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]);fEl('Title').focus()}
 function renderShelfDone(){const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'이 서가 끝';b.classList.toggle('p',!!(s&&s.done))}
-$('#shDone').onclick=()=>{const s=M.shelves[M.cur.shelf];if(!s)return toast('서가를 먼저 고르세요','w');s.done=s.done?0:now();s.t=now();s.by=M.dev.name;markMeta();renderShelfDone();
+$('#shDone').onclick=()=>{const s=M.shelves[M.cur.shelf];if(!s)return toast('서가를 먼저 고르세요','w');{const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
   if(s.done){const S=shelfList();const nx=S.find(x=>!x.done&&ncmp(x.id,s.id)>0);toast(`서가 ${s.id} 끝`,'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()}}:null)}};
 $('#shPick').onclick=()=>{modal(`<h3>서가 고르기</h3><p class="xs mut">칸의 작은 숫자: 입력한 철 수 · 초록: 끝낸 칸 · 파랑: 지금 칸</p><div class="scroll" style="max-height:62vh">${rackGrid(true)}</div>`,[{label:'닫기',v:null}]);wireRack($('#modalBox'),true,()=>{const b=$('#modalBox .acts button');if(b)b.click();setTimeout(()=>fEl('Title').focus(),60)})};
 $('#shPrevB').onclick=()=>shelfStep(-1);$('#shNextB').onclick=()=>shelfStep(1);
@@ -2125,7 +2133,7 @@ async function boot(){
   const h=location.hash.slice(1);go(M?(['start','codes','labels','input','tidy','out'].includes(h)?h:'input'):'start');
   if(M&&!shelfList().length&&!I.size&&TAB==='input')go('codes')}
 setInterval(()=>{if(M){renderBanner()}licTick()},5*60000);
-window.__slr={rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},get LICENSE(){return LICENSE},get LIC_ST(){return LIC_ST},licStSave,licLoadFile,licAdopt,licFromHtml,autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,workVerify,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={shMerge,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},get LICENSE(){return LICENSE},get LIC_ST(){return LIC_ST},licStSave,licLoadFile,licAdopt,licFromHtml,autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,workVerify,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 
