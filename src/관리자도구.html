@@ -136,7 +136,8 @@ async function aesKey(pass,salt,iter){const base=await crypto.subtle.importKey('
 async function renderKey(){const st=$('#keySt');
   if(!KEY){st.textContent='관리자 키 닫힘';st.className='';$('#keyInfo').innerHTML='';return}
   const fp=await fpr(KEY.pub);st.textContent=`관리자 키 열림 · ${KEY.name}`;st.className='on';
-  $('#keyInfo').innerHTML=`<div class="okbox"><b>${esc(KEY.name)}</b> 관리자 키가 열렸습니다 · 만든 날 ${esc(fmtD(KEY.at))}<br>키 지문 <span class="fp">${fp}</span> <span class="xs">— 프로그램의 허가 화면에 나오는 지문과 같아야 합니다</span></div>`}
+  $('#keyInfo').innerHTML=`<div class="okbox"><b>${esc(KEY.name)}</b> 관리자 키가 열렸습니다 · 만든 날 ${esc(fmtD(KEY.at))}<br>키 지문 <span class="fp">${fp}</span> <span class="xs">— 프로그램의 허가 화면에 나오는 지문과 같아야 합니다</span><br><span class="xs">10분 동안 아무 조작이 없으면 저절로 닫힙니다.</span> <button class="btn s" id="keyClose">키 닫기</button></div>`;
+  $('#keyClose').onclick=()=>lockKey('관리자 키를 닫았습니다')}
 $('#nkGo').onclick=async()=>{const name=$('#nkName').value.trim(),p1=$('#nkP1').value,p2=$('#nkP2').value;
   if(!name)return toast('키 이름을 적으세요','w');if(p1.length<10)return toast('암호는 10자 이상','w');if(p1!==p2)return toast('두 암호가 다릅니다','w');
   if(KEY&&!confirm('이미 열린 관리자 키가 있습니다. 새 키로 만든 PC 파일은 옛 키의 PC 파일과 서로 합쳐지지 않습니다. 새 키를 만들까요?'))return;
@@ -156,6 +157,12 @@ $('#okGo').onclick=async()=>{if(!keyFile)return toast('키 파일을 먼저 고�
     KEY={name:k.name,pub:k.pub,at:k.at,priv};$('#okP').value='';await renderKey();toast('관리자 키를 열었습니다')}
   catch(e){toast('암호가 틀렸거나 키 파일이 손상되었습니다','w')}};
 $('#okP').addEventListener('keydown',e=>{if(e.key==='Enter')$('#okGo').click()});
+/* 자리를 비운 사이 남이 PC 파일을 만들지 못하게: 10분 동안 조작이 없으면 키를 닫음 */
+const LOCK_MS=10*60e3;let lastAct=now();
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{lastAct=now()},true));
+function lockKey(msg){if(!KEY)return;KEY=null;renderKey();toast(msg,'w')}
+function lockTick(){if(KEY&&now()-lastAct>LOCK_MS)lockKey('10분 동안 조작이 없어 관리자 키를 닫았습니다. 다시 열어 쓰세요')}
+setInterval(lockTick,15000);
 
 /* ---------- 원본 프로그램 (관리자 도구의 IndexedDB에 보관) ---------- */
 let ORIG=null;
@@ -188,14 +195,20 @@ async function issuePc(o){
   const signed='SLRLIC2.'+B64U.enc(utf8(JSON.stringify(p)));
   const tok=signed+'.'+B64U.enc(await crypto.subtle.sign(ECS,KEY.priv,utf8(signed)));
   const html=ORIG.html.replace(PH_PUB,`const LIC_PUB='${KEY.pub}';`).replace(PH_EMB,`const LIC_EMBED='${tok}';`);
-  const fname=`서가목록작성_${o.code}_${fileSafe(o.who)}_${fmtD(o.exp)}까지.html`;
+  /* 이름에 날짜를 넣지 않음: 연장 파일을 같은 이름으로 덮어쓰면 바로 가기가 그대로 맞음 */
+  const fname=`서가목록작성_${o.code}_${fileSafe(o.who)}.html`;
   download(new Blob([html],{type:'text/html'}),fname);
   const R=REG();R.push({lid:p.lid,sid:p.sid,gen:p.gen,code:o.code,who:o.who,org:o.org,note:o.note,iat:p.iat,exp:o.exp,kfp:p.kfp,ver:ORIG.ver,renew:o.renew||0,reissue:o.reissue||0});saveReg(R);
-  const what=o.renew?' (연장 — 그 PC의 예전 파일에 덮어쓰세요)':o.reissue?` (다시 발급 ${p.gen}번째 — 포맷·교체한 PC에 복사하세요)`:'';
+  const what=o.renew?' (연장 — 그 PC의 같은 이름 파일에 덮어쓰세요)':o.reissue?` (다시 발급 ${p.gen}번째 — 포맷·교체한 PC에 복사하세요)`:'';
   $('#isOut').innerHTML=`<div class="okbox"><b>${esc(fname)}</b>을(를) 저장했습니다${what}.<br>USB로 그 PC에 복사해 크롬·엣지로 여세요. 기호 <span class="code">${esc(o.code)}</span> · ${esc(o.who)} · 만료 <b>${esc(fmtD(o.exp))}</b> · 프로그램 ${esc(ORIG.ver)}</div>`;
   renderReg();return fname}
 const ready=()=>{if(!KEY){toast('먼저 [1. 관리자 키]에서 키를 여세요','w');return false}if(!ORIG){toast('먼저 [2. 원본 프로그램 등록]에서 원본을 등록하세요','w');return false}return true};
 const expMax=()=>new Date(ymdL(maxExpDate())+'T23:59:59').getTime();
+const verCmp=(a,b)=>String(a||'').localeCompare(String(b||''),'en',{numeric:true});
+/* 그 자리에 지금까지 준 가장 새 판보다 등록 원본이 오래되었으면 경고 */
+function oldOrigOk(x){const mine=REG().filter(y=>seatOf(y)===seatOf(x)&&y.ver).map(y=>y.ver).sort(verCmp).pop();
+  if(!mine||verCmp(ORIG.ver,mine)>=0)return true;
+  return confirm(`등록한 원본(${ORIG.ver})이 이 PC가 쓰던 판(${mine})보다 오래된 판입니다.\n이대로 만들면 그 PC의 프로그램이 옛 판으로 돌아갑니다. [2. 원본 프로그램 등록]에서 새 판을 등록하는 것이 맞습니다.\n그래도 만들까요?`)}
 $('#isGo').onclick=async()=>{if(!ready())return;
   const org=$('#isOrg').value.trim(),who=$('#isWho').value.trim(),code=$('#isCode').value.trim().toUpperCase(),note=$('#isNote').value.trim(),ed=$('#isExp').value;
   if(!who)return toast('입력자 이름을 적으세요','w');if(!/^[A-Z]{1,2}$/.test(code))return toast('라벨 기호는 영문 1~2자','w');
@@ -221,10 +234,10 @@ function renderReg(){const R=REG().slice().sort((a,b)=>b.iat-a.iat);const latest
    (R.length?`<table><thead><tr><th>기호</th><th>입력자</th><th>메모</th><th>기관</th><th>발급</th><th>만료</th><th>자리</th><th></th></tr></thead><tbody>${R.map(x=>{const cur=latest.get(seatOf(x))===x.lid;const dl=daysLeft(x);
     return `<tr class="${x.rev?'rev':''}" style="${cur?'':'opacity:.55'}"><td><span class="code">${esc(x.code)}</span></td><td>${esc(x.who)}</td><td>${esc(x.note)}</td><td>${esc(x.org)}</td><td>${esc(fmtD(x.iat))}${x.renew?' <span class="xs mut">연장</span>':''}${x.reissue?' <span class="xs mut">다시 발급</span>':''}</td><td>${x.exp?esc(fmtD(x.exp))+(dl<0?' <b style="color:var(--warn)">(지남)</b>':dl<=14?` <b style="color:var(--warn)">(${dl}일 남음)</b>`:` <span class="xs mut">(${dl}일)</span>`):'없음'}</td><td class="xs">${esc(String(seatOf(x)).slice(0,6))}${x.gen>1?' · '+esc(x.gen)+'번째':''}</td><td style="white-space:nowrap">${cur?(x.sid&&!x.rev?`<button class="btn s p" data-renew="${esc(x.lid)}">2달 연장</button> <button class="btn s" data-reissue="${esc(x.lid)}">다시 발급</button> `:'')+`<button class="btn s" data-rev="${esc(x.lid)}">${x.rev?'사용 중지 풀기':'사용 중지 표시'}</button>`:'<span class="xs mut">새 허가로 바뀜</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm mut">아직 발급한 허가가 없습니다.</p>');
   const again=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{if(!ready())return;const x=REG().find(y=>y.lid===b.getAttribute(sel.slice(1,-1)));if(x)await f(x)});
-  again('[data-renew]',async x=>{const exp=expMax();
+  again('[data-renew]',async x=>{const exp=expMax();if(!oldOrigOk(x))return;
     if(!confirm(`${x.code} · ${x.who} (${x.note||'메모 없음'})의 허가를 ${fmtD(exp)}까지 연장한 PC 파일을 만듭니다.\n그 PC의 예전 파일에 덮어쓰세요.`))return;
     await issuePc({sid:x.sid,gen:x.gen,org:x.org,who:x.who,code:x.code,note:x.note,exp,renew:1});toast('연장 PC 파일을 만들었습니다')});
-  again('[data-reissue]',async x=>{const exp=expMax();
+  again('[data-reissue]',async x=>{const exp=expMax();if(!oldOrigOk(x))return;
     if(!confirm(`${x.code} · ${x.who} 자리를 다시 발급합니다(${(x.gen||1)+1}번째).\n포맷·교체한 PC에 줄 파일입니다. 예전 PC의 자료는 계속 합쳐집니다.`))return;
     await issuePc({sid:x.sid,gen:(x.gen||1)+1,org:x.org,who:x.who,code:x.code,note:x.note,exp,reissue:1});toast('다시 발급한 PC 파일을 만들었습니다')});
   document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const R=REG();const x=R.find(y=>y.lid===b.dataset.rev);if(x){x.rev=x.rev?0:now();saveReg(R);renderReg()}})}
@@ -234,7 +247,7 @@ $('#rgCsv').onclick=()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;cons
 $('#rgLoad').onclick=async()=>{const f=await pick('.json');if(!f)return;try{const o=JSON.parse(await readText(f));if(o.t!=='slr-admin-reg'||!Array.isArray(o.items))throw 0;
   const R=REG();const have=new Set(R.map(x=>x.lid));let n=0;for(const x of o.items)if(x&&x.lid&&!have.has(x.lid)){R.push(x);n++}saveReg(R);renderReg();toast(`${n}건을 합쳤습니다`)}catch(e){toast('발급 대장 파일이 아닙니다','w')}};
 $('#isCode').value=nextCode();renderReg();renderKey();adbGet('orig').then(o=>{ORIG=o;renderOrig()});
-window.__adm={get KEY(){return KEY},REG,maxExpDate,issuePc};
+window.__adm={get KEY(){return KEY},REG,maxExpDate,issuePc,_idle:ms=>{lastAct=now()-ms},_tick:lockTick};
 }
 </script>
 </body>

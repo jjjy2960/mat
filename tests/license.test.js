@@ -201,7 +201,7 @@ function pcFile(name, pub, tok) {
     ok('A-issue: 기본 기호 A, 만료 기본값 = 최대(2달)', (await ad.inputValue('#isCode')) === 'A' && (await ad.inputValue('#isExp')) === (await ad.evaluate(() => { const d = window.__adm.maxExpDate(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })));
     const [dA] = await Promise.all([ad.waitForEvent('download'), ad.click('#isGo')]);
     const fA = path.join(OUT, 'admA.html'); await dA.saveAs(fA);
-    ok('A-issue: 파일 이름 서가목록작성_A_김등록_<날짜>까지.html', /서가목록작성_A_김등록_\d{4}-\d\d-\d\d까지\.html을/.test(await ad.innerText('#isOut')), await ad.innerText('#isOut')); // blob 다운로드는 Playwright에서 이름이 'download'라 화면 글로 확인
+    ok('A-issue: 파일 이름은 연장해도 바뀌지 않는 서가목록작성_A_김등록.html', /서가목록작성_A_김등록\.html을/.test(await ad.innerText('#isOut')), await ad.innerText('#isOut')); // blob 다운로드는 Playwright에서 이름이 'download'라 화면 글로 확인
     const pcA = await mk(); await open(pcA, fA);
     ok('A-issue: 만든 PC 파일을 열면 바로 사용(A·김등록)', !(await gated(pcA)) && (await L(pcA)).code === 'A' && (await L(pcA)).who === '김등록');
     await pickFile(ad, () => ad.click('#ogFile'), [fA]); await ad.waitForTimeout(400);
@@ -234,6 +234,21 @@ function pcFile(name, pub, tok) {
     ok('A-reissue: [다시 발급]은 같은 자리 gen 2', /const LIC_EMBED='SLRLIC2\./.test(fs.readFileSync(fG, 'utf8')) && (await ad.evaluate(() => Math.max(...window.__adm.REG().map(x => x.gen))) === 2));
     const pcG = await mk(); await open(pcG, fG);
     ok('A-reissue: 새 PC에서 gen 2 파일로 바로 사용', !(await gated(pcG)) && (await L(pcG)).gen === 2);
+    // 연장 때 등록 원본이 그 PC가 쓰던 판보다 오래되면 경고 (취소하면 파일 없음)
+    const oldApp = path.join(OUT, 'old_app.html'); fs.writeFileSync(oldApp, APP().replace(/const VER='[^']+'/, "const VER='2026-12-01-1'"));
+    await pickFile(ad, () => ad.click('#ogFile'), [oldApp]); await ad.waitForTimeout(400);
+    const nReg = await ad.evaluate(() => window.__adm.REG().length); ad._dm = 'dismiss'; DLG.length = 0;
+    await ad.click('[data-renew]'); await ad.waitForTimeout(400); ad._dm = 'accept';
+    ok('A-oldorig: 연장 때 원본이 더 오래된 판이면 경고, 취소하면 만들지 않음', DLG.some(m => /오래된 판/.test(m) && /2026-12-01-1/.test(m)) && (await ad.evaluate(() => window.__adm.REG().length)) === nReg, DLG.join(' / '));
+    await pickFile(ad, () => ad.click('#ogFile'), [SRC + '/app.html']); await ad.waitForTimeout(400);
+    // 키 닫기, 자동 잠금
+    await ad.click('#keyClose'); await ad.waitForTimeout(200);
+    ok('A-lock: [키 닫기]로 관리자 키가 닫힘', !(await ad.$('#keySt.on')) && !(await ad.evaluate(() => !!window.__adm.KEY)));
+    await pickFile(ad, () => ad.click('#okFile'), [keyFile]); await ad.fill('#okP', 'correct-horse-1'); await ad.click('#okGo'); await ad.waitForSelector('#keySt.on');
+    await ad.evaluate(() => { window.__adm._idle(9 * 60e3); window.__adm._tick(); });
+    const still = await ad.evaluate(() => !!window.__adm.KEY);
+    await ad.evaluate(() => { window.__adm._idle(11 * 60e3); window.__adm._tick(); });
+    ok('A-lock: 10분 동안 아무 조작이 없으면 저절로 잠김 (9분에는 열려 있음)', still && !(await ad.evaluate(() => !!window.__adm.KEY)) && !(await ad.$('#keySt.on')));
   }
 
   ok('페이지 오류 없음', errs.length === 0, errs.join(' | ') || '없음');
