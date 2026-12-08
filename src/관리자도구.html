@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026-12-08-3">
+<meta name="app-version" content="2026-12-08-4">
 <title>서가 목록 작성 · 관리자 도구</title>
 <style>
 :root{--brand:#0f5552;--brand-d:#0a3f3d;--brand-l:#e2efed;--ink:#16191d;--mut:#59616a;--line:#d5dade;--line2:#e8ebee;--bg:#eef1f2;--lab:#ffd84a;--labk:#3a2e00;--warn:#b4390c;--warnb:#fff0e7;--ok:#17703f;--okb:#e5f4eb;--blue:#1d56d0;--blueb:#eaf0ff}
@@ -55,8 +55,8 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
 <header id="hd"><b>서가 목록 작성 · 관리자 도구</b><span class="sm">사용 PC 허가 발급 (인터넷 없이 씀)</span><span id="keySt">관리자 키 닫힘</span></header>
 <main>
 <div class="pan note" style="background:#fff8d6;border-color:#ecd98a">
- <b>흐름</b> ① 관리자 키를 한 번 만듭니다 → ② 프로그램(서가목록작성.html)에 공개키를 넣어 배포합니다 → ③ 각 PC가 보낸 <b>사용 요청 파일(.slrreq)</b>을 열어 <b>허가 파일(.slrlic)</b>을 만들어 돌려줍니다.
- 허가 파일은 그 PC에서만 열리고, 라벨 기호·입력자·만료일이 들어 있습니다. <b>허가 기간은 최대 2달</b>이며, 끝나기 전에 [4. 발급 대장]의 [2달 연장]으로 다시 줍니다. 허가 받은 PC의 작업 파일만 서로 합쳐집니다.
+ <b>흐름</b> ① 관리자 키를 한 번 만듭니다 → ② 원본 <b>서가목록작성.html</b>을 한 번 등록합니다 → ③ PC마다 <b>PC 파일</b>(허가가 든 프로그램 파일 하나)을 만들어 USB로 그 PC에 복사합니다. 그 PC에서 열면 바로 씁니다.
+ PC 파일은 처음 연 PC에 묶이고, 라벨 기호·입력자·만료일이 들어 있습니다. <b>허가 기간은 최대 2달</b>이며, 끝나기 전에 [4. 발급 대장]의 [2달 연장]으로 새 파일을 만들어 그 PC에 덮어씁니다. 허가 받은 PC의 작업 파일만 서로 합쳐지고, 같은 PC 파일을 두 PC에서 쓰면 합칠 때 드러납니다.
 </div>
 
 <section class="pan">
@@ -80,29 +80,19 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
 </section>
 
 <section class="pan">
- <h2>2. 프로그램에 관리자 공개키 넣기</h2>
- <p class="sm mut">배포할 <b>서가목록작성.html</b>을 고르면, 이 관리자 키를 믿는 판을 새 파일로 저장합니다. 그 판은 이 키로 만든 허가가 있는 PC에서만 열립니다. 공개키는 비밀이 아닙니다(허가를 만들 수는 없음).</p>
- <div class="row"><button class="btn p" id="emGo" disabled>서가목록작성.html 고르기</button></div>
- <p class="sm" id="emMsg" style="margin-top:8px"></p>
+ <h2>2. 원본 프로그램 등록 (한 번)</h2>
+ <p class="sm mut">관리자 키를 넣지 않은 원본 <b>서가목록작성.html</b>을 한 번 고르면 이 관리자 도구 안에 보관해, PC 파일을 만들 때마다 씁니다. 프로그램이 새 판으로 바뀌면 다시 등록하세요(그 뒤 만드는 PC 파일부터 새 판).</p>
+ <div class="row"><button class="btn p" id="ogFile">원본 서가목록작성.html 고르기</button></div>
+ <p class="sm" id="ogInfo" style="margin-top:8px"></p>
 </section>
 
 <section class="pan">
- <h2>3. 사용 허가 발급</h2>
- <div class="grid2">
-  <div>
-   <h3>사용 요청 받기</h3>
-   <div class="row"><button class="btn" id="rqFile">요청 파일(.slrreq) 열기</button></div>
-   <textarea id="rqTxt" style="margin-top:8px" placeholder="또는 요청 글자(SLRREQ1.…)를 붙여 넣기"></textarea>
-   <div id="rqInfo" class="sm" style="margin-top:8px"></div>
-  </div>
-  <div>
-   <h3>허가 내용</h3>
-   <label class="fld"><span>기관명</span><input id="isOrg"></label>
-   <div class="grid2" style="gap:8px"><label class="fld"><span>입력자 이름</span><input id="isWho"></label><label class="fld"><span>라벨 기호 (영문 1~2자)</span><input id="isCode" maxlength="2" style="text-transform:uppercase"></label></div>
-   <div class="grid2" style="gap:8px"><label class="fld"><span>만료일 (기본 2달 뒤 · 최대 2달)</span><input id="isExp" type="date"></label><label class="fld"><span>메모 (PC 위치 등)</span><input id="isNote" placeholder="예: 지하서고 노트북 2"></label></div>
-   <button class="btn p" id="isGo" disabled>허가 파일 만들기</button>
-  </div>
- </div>
+ <h2>3. PC 파일 만들기</h2>
+ <p class="sm mut">PC 한 대(자리)마다 하나씩 만듭니다. 만든 파일을 USB로 그 PC의 정해진 폴더(예: C:\서가목록작성\)에 복사해 크롬·엣지로 열면 끝입니다.</p>
+ <label class="fld"><span>기관명</span><input id="isOrg"></label>
+ <div class="grid2" style="gap:8px"><label class="fld"><span>입력자 이름</span><input id="isWho"></label><label class="fld"><span>라벨 기호 (영문 1~2자, 안 쓴 기호 자동 제안)</span><input id="isCode" maxlength="2" style="text-transform:uppercase"></label></div>
+ <div class="grid2" style="gap:8px"><label class="fld"><span>만료일 (기본 2달 뒤 · 최대 2달)</span><input id="isExp" type="date"></label><label class="fld"><span>메모 (PC 위치 등)</span><input id="isNote" placeholder="예: 지하서고 노트북 2"></label></div>
+ <button class="btn p" id="isGo">PC 파일 만들기</button>
  <div id="isOut" style="margin-top:12px"></div>
 </section>
 
@@ -111,7 +101,7 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
  <p class="sm mut">이 PC의 브라우저에 보관됩니다. 관리자 키 파일과 함께 [대장 저장]으로 백업하세요. 같은 라벨 기호를 두 PC에 주면 라벨 번호가 겹치므로, 발급할 때 대장과 대조해 알려 줍니다.</p>
  <div class="row" style="margin-bottom:8px"><button class="btn s" id="rgSave">대장 저장 (.json)</button><button class="btn s" id="rgCsv">엑셀용 CSV</button><button class="btn s" id="rgLoad">대장 불러와 합치기</button></div>
  <div id="rgTbl" style="overflow:auto"></div>
- <p class="xs mut" style="margin-top:8px">‘사용 중지’ 표시는 대장 기록용입니다. 인터넷이 없어 이미 준 허가를 원격으로 막을 수는 없으므로, 기간을 정해(만료일) 발급하고 필요할 때 다시 발급하는 방식을 권합니다.</p>
+ <p class="xs mut" style="margin-top:8px">[2달 연장]: 같은 PC에 덮어쓸 새 파일. [다시 발급]: 포맷·교체한 PC에 줄 파일(예전 PC 자료도 계속 합쳐짐). ‘사용 중지’ 표시는 대장 기록용입니다. 인터넷이 없어 이미 준 허가를 원격으로 막을 수 없으므로, 연장하지 않으면 최대 2달 안에 저절로 끝납니다.</p>
 </section>
 </main>
 <div id="toast" aria-live="polite"></div>
@@ -144,13 +134,12 @@ if(!(window.crypto&&crypto.subtle)){document.querySelector('main').innerHTML='<d
 let KEY=null, keyFile=null;
 async function aesKey(pass,salt,iter){const base=await crypto.subtle.importKey('raw',utf8(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function renderKey(){const st=$('#keySt');
-  if(!KEY){st.textContent='관리자 키 닫힘';st.className='';$('#keyInfo').innerHTML='';$('#emGo').disabled=true;$('#isGo').disabled=true;return}
+  if(!KEY){st.textContent='관리자 키 닫힘';st.className='';$('#keyInfo').innerHTML='';return}
   const fp=await fpr(KEY.pub);st.textContent=`관리자 키 열림 · ${KEY.name}`;st.className='on';
-  $('#keyInfo').innerHTML=`<div class="okbox"><b>${esc(KEY.name)}</b> 관리자 키가 열렸습니다 · 만든 날 ${esc(fmtD(KEY.at))}<br>키 지문 <span class="fp">${fp}</span> <span class="xs">— 프로그램의 허가 화면에 나오는 지문과 같아야 합니다</span></div>`;
-  $('#emGo').disabled=false;$('#isGo').disabled=!REQ}
+  $('#keyInfo').innerHTML=`<div class="okbox"><b>${esc(KEY.name)}</b> 관리자 키가 열렸습니다 · 만든 날 ${esc(fmtD(KEY.at))}<br>키 지문 <span class="fp">${fp}</span> <span class="xs">— 프로그램의 허가 화면에 나오는 지문과 같아야 합니다</span></div>`}
 $('#nkGo').onclick=async()=>{const name=$('#nkName').value.trim(),p1=$('#nkP1').value,p2=$('#nkP2').value;
   if(!name)return toast('키 이름을 적으세요','w');if(p1.length<10)return toast('암호는 10자 이상','w');if(p1!==p2)return toast('두 암호가 다릅니다','w');
-  if(KEY&&!confirm('이미 열린 관리자 키가 있습니다. 새 키로 만든 허가는 옛 키를 넣은 프로그램에서 열리지 않습니다. 새 키를 만들까요?'))return;
+  if(KEY&&!confirm('이미 열린 관리자 키가 있습니다. 새 키로 만든 PC 파일은 옛 키의 PC 파일과 서로 합쳐지지 않습니다. 새 키를 만들까요?'))return;
   const kp=await crypto.subtle.generateKey(EC,true,['sign','verify']);
   const pkcs8=await crypto.subtle.exportKey('pkcs8',kp.privateKey),pub=B64U.enc(await crypto.subtle.exportKey('raw',kp.publicKey));
   const salt=rnd(16),iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(p1,salt,ITER),pkcs8);
@@ -168,31 +157,24 @@ $('#okGo').onclick=async()=>{if(!keyFile)return toast('키 파일을 먼저 고�
   catch(e){toast('암호가 틀렸거나 키 파일이 손상되었습니다','w')}};
 $('#okP').addEventListener('keydown',e=>{if(e.key==='Enter')$('#okGo').click()});
 
-/* ---------- 프로그램에 공개키 넣기 ---------- */
-$('#emGo').onclick=async()=>{if(!KEY)return;const f=await pick('.html,.htm');if(!f)return;const msg=$('#emMsg');
-  const txt=await readText(f);const re=/const LIC_PUB='([^']*)';/g;const m=[...txt.matchAll(re)];
-  if(m.length!==1){msg.className='sm warnbox';msg.textContent='서가 목록 작성 프로그램 파일이 아니거나, 사용 허가를 지원하지 않는 옛 버전입니다 (2026-12-08-2 이상 필요).';return}
-  if(m[0][1]&&m[0][1]!==KEY.pub&&!confirm(`이 파일에는 다른 관리자 키(지문 ${await fpr(m[0][1])})가 들어 있습니다. 지금 키로 바꿀까요? 바꾸면 옛 키로 준 허가는 이 판에서 열리지 않습니다.`))return;
-  const out=txt.replace(re,`const LIC_PUB='${KEY.pub}';`);const ver=(/<meta name="app-version" content="([^"]+)"/.exec(txt)||[])[1]||'';
-  const name=`서가목록작성_${fileSafe(KEY.name)}${ver?'_'+ver:''}.html`;
-  download(new Blob([out],{type:'text/html'}),name);
-  msg.className='sm okbox';msg.innerHTML=`<b>${esc(name)}</b>을(를) 저장했습니다 (화면 버전 ${esc(ver||'?')}, 키 지문 <span class="fp">${await fpr(KEY.pub)}</span>). 이 파일을 각 PC에 나눠 주세요.`};
+/* ---------- 원본 프로그램 (관리자 도구의 IndexedDB에 보관) ---------- */
+let ORIG=null;
+function adb(){return new Promise(res=>{try{const rq=indexedDB.open('slr-admin',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)}catch(e){res(null)}})}
+async function adbGet(k){const d=await adb();if(!d)return null;return new Promise(res=>{const rq=d.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)})}
+async function adbPut(k,v){const d=await adb();if(!d)return false;return new Promise(res=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)})}
+const PH_PUB="const LIC_PUB='';", PH_EMB="const LIC_EMBED='';";
+const once=(s,x)=>s.split(x).length===2;
+function renderOrig(){const e=$('#ogInfo');if(!ORIG){e.className='sm warnmsg';e.textContent='아직 등록한 원본이 없습니다.';return}
+  e.className='sm';e.innerHTML=`등록한 원본: 화면 버전 <b>${esc(ORIG.ver)}</b> · ${esc(ORIG.name||'')} · 등록 ${esc(fmtT(ORIG.at))}`}
+$('#ogFile').onclick=async()=>{const f=await pick('.html,.htm');if(!f)return;const html=await readText(f);
+  if(!once(html,PH_PUB)||!once(html,PH_EMB))return toast('원본 서가목록작성.html이 아닙니다(이미 PC 파일이거나 다른 판). 관리자 키를 넣지 않은 원본(2026-12-08-4 이상)을 고르세요','w');
+  const ver=(/const VER='([^']+)'/.exec(html)||[])[1]||'?';
+  const o={html,ver,name:f.name,at:now()};if(!await adbPut('orig',o))return toast('원본을 보관하지 못했습니다(브라우저 저장소)','w');
+  ORIG=o;renderOrig();toast(`원본 ${ver}을(를) 등록했습니다`)};
 
-/* ---------- 허가 발급 ---------- */
-let REQ=null;
-function parseReq(s){s=String(s||'').trim().replace(/\s+/g,'');const p=s.split('.');if(p.length!==2||p[0]!=='SLRREQ1')return null;
-  try{const r=JSON.parse(unutf8(B64U.dec(p[1])));if(r.t!=='slr-req'||!/^[A-Za-z0-9_-]{8,64}$/.test(r.iid||'')||!/^[A-Za-z0-9_-]{80,100}$/.test(r.pub||''))return null;return r}catch(e){return null}}
-function setReq(r){REQ=r;const box=$('#rqInfo');
-  if(!r){box.innerHTML='<span class="warnbox" style="display:block">사용 요청 파일이 아닙니다</span>';$('#isGo').disabled=true;return}
-  const prev=REG().filter(x=>x.iid===r.iid);
-  box.innerHTML=`<div class="note">설치 ID <b>${esc(r.iid)}</b><br>요청자 <b>${esc(r.who||'(이름 없음)')}</b> · 요청 ${esc(fmtT(r.at))} · 프로그램 ${esc(r.app||'')}${prev.length?`<br><span style="color:var(--warn)">이 PC에 이미 발급한 허가 ${prev.length}건 (기호 ${[...new Set(prev.map(x=>x.code))].map(esc).join(', ')}) — 다시 발급이면 같은 기호를 쓰세요</span>`:''}</div>`;
-  $('#isWho').value=r.who||'';
-  $('#isCode').value=prev.length?prev[prev.length-1].code:nextCode();
-  $('#isGo').disabled=!KEY}
-$('#rqFile').onclick=async()=>{const f=await pick('.slrreq,.txt');if(!f)return;const t=await readText(f);$('#rqTxt').value=t.trim();setReq(parseReq(t))};
-$('#rqTxt').addEventListener('input',()=>{const v=$('#rqTxt').value.trim();if(v)setReq(parseReq(v))});
+/* ---------- PC 파일 만들기 ---------- */
 const live=x=>!x.rev&&(!x.exp||x.exp>now());
-function nextCode(){const used=new Set(REG().filter(live).map(x=>x.code));return 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('').find(c=>!used.has(c))||''}
+function nextCode(){const used=new Set(latestRows().filter(live).map(x=>x.code));return 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('').find(c=>!used.has(c))||''}
 $('#isOrg').value=localStorage.getItem('slr-admin-org')||'';
 /* 허가 기간: 발급일부터 2달 (그 달에 같은 날이 없으면 그 달 마지막 날) */
 const MONTHS=2;
@@ -200,48 +182,59 @@ const ymdL=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 function maxExpDate(from){const d=new Date(from||now());const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+MONTHS);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d}
 function setExpDefault(){const e=$('#isExp');const mx=ymdL(maxExpDate());e.max=mx;e.min=ymdL(new Date());e.value=mx}
 setExpDefault();
-/* 허가 하나 서명해서 저장 (새 발급·연장 같이 씀) */
-async function issueLic(o){
-  const p={t:'slr-lic',v:1,lid:B64U.enc(rnd(9)),iid:o.iid,pub:o.pub,org:o.org,who:o.who,code:o.code,iat:now(),exp:o.exp,note:o.note,kfp:await fpr(KEY.pub)};
-  const signed='SLRLIC1.'+B64U.enc(utf8(JSON.stringify(p)));
+/* PC 파일 하나: 허가에 서명해 원본에 넣고 저장 (새 발급·연장·다시 발급 같이 씀) */
+async function issuePc(o){
+  const p={t:'slr-lic2',v:1,sid:o.sid,gen:o.gen,lid:B64U.enc(rnd(9)),org:o.org,who:o.who,code:o.code,note:o.note,iat:now(),exp:o.exp,kfp:await fpr(KEY.pub)};
+  const signed='SLRLIC2.'+B64U.enc(utf8(JSON.stringify(p)));
   const tok=signed+'.'+B64U.enc(await crypto.subtle.sign(ECS,KEY.priv,utf8(signed)));
-  const fname=`허가_${o.code}_${fileSafe(o.who)}_${fmtD(o.exp)}까지.slrlic`;
-  download(new Blob([tok],{type:'text/plain'}),fname);
-  const R=REG();R.push({lid:p.lid,iid:p.iid,pub:p.pub,code:o.code,who:o.who,org:o.org,note:o.note,iat:p.iat,exp:o.exp,kfp:p.kfp,req:o.req||'',renew:o.renew||0});saveReg(R);
-  $('#isOut').innerHTML=`<div class="okbox"><b>${esc(fname)}</b>을(를) 저장했습니다${o.renew?' (연장)':''}. USB로 그 PC에 옮겨 [허가 파일 불러오기]로 여세요.<br>기호 <span class="code">${esc(o.code)}</span> · ${esc(o.who)} · 만료 <b>${esc(fmtD(o.exp))}</b></div><textarea readonly style="margin-top:8px">${esc(tok)}</textarea>`;
+  const html=ORIG.html.replace(PH_PUB,`const LIC_PUB='${KEY.pub}';`).replace(PH_EMB,`const LIC_EMBED='${tok}';`);
+  const fname=`서가목록작성_${o.code}_${fileSafe(o.who)}_${fmtD(o.exp)}까지.html`;
+  download(new Blob([html],{type:'text/html'}),fname);
+  const R=REG();R.push({lid:p.lid,sid:p.sid,gen:p.gen,code:o.code,who:o.who,org:o.org,note:o.note,iat:p.iat,exp:o.exp,kfp:p.kfp,ver:ORIG.ver,renew:o.renew||0,reissue:o.reissue||0});saveReg(R);
+  const what=o.renew?' (연장 — 그 PC의 예전 파일에 덮어쓰세요)':o.reissue?` (다시 발급 ${p.gen}번째 — 포맷·교체한 PC에 복사하세요)`:'';
+  $('#isOut').innerHTML=`<div class="okbox"><b>${esc(fname)}</b>을(를) 저장했습니다${what}.<br>USB로 그 PC에 복사해 크롬·엣지로 여세요. 기호 <span class="code">${esc(o.code)}</span> · ${esc(o.who)} · 만료 <b>${esc(fmtD(o.exp))}</b> · 프로그램 ${esc(ORIG.ver)}</div>`;
   renderReg();return fname}
-$('#isGo').onclick=async()=>{if(!KEY||!REQ)return;
+const ready=()=>{if(!KEY){toast('먼저 [1. 관리자 키]에서 키를 여세요','w');return false}if(!ORIG){toast('먼저 [2. 원본 프로그램 등록]에서 원본을 등록하세요','w');return false}return true};
+const expMax=()=>new Date(ymdL(maxExpDate())+'T23:59:59').getTime();
+$('#isGo').onclick=async()=>{if(!ready())return;
   const org=$('#isOrg').value.trim(),who=$('#isWho').value.trim(),code=$('#isCode').value.trim().toUpperCase(),note=$('#isNote').value.trim(),ed=$('#isExp').value;
   if(!who)return toast('입력자 이름을 적으세요','w');if(!/^[A-Z]{1,2}$/.test(code))return toast('라벨 기호는 영문 1~2자','w');
   if(!ed)return toast('만료일을 정하세요 (최대 2달)','w');
   const exp=new Date(ed+'T23:59:59').getTime();if(!(exp>now()))return toast('만료일이 지났습니다','w');
-  if(exp>new Date(ymdL(maxExpDate())+'T23:59:59').getTime())return toast(`허가 기간은 최대 ${MONTHS}달입니다 (${ymdL(maxExpDate())}까지)`,'w');
-  const clash=REG().filter(x=>live(x)&&x.code===code&&x.iid!==REQ.iid);
-  if(clash.length&&!confirm(`라벨 기호 ${code}는 이미 ${clash.map(x=>`${x.who}(${x.note||x.iid.slice(0,6)})`).join(', ')}에게 주었습니다.\n두 PC가 같은 기호를 쓰면 임시번호가 겹칩니다. 그래도 발급할까요?`))return;
-  await issueLic({iid:REQ.iid,pub:REQ.pub,org,who,code,note,exp,req:REQ.who||''});localStorage.setItem('slr-admin-org',org);setExpDefault();
-  toast('허가 파일을 만들었습니다')};
+  if(exp>expMax())return toast(`허가 기간은 최대 ${MONTHS}달입니다 (${ymdL(maxExpDate())}까지)`,'w');
+  const clash=latestRows().filter(x=>live(x)&&x.code===code);
+  if(clash.length&&!confirm(`라벨 기호 ${code}는 이미 ${clash.map(x=>`${x.who}(${x.note||'메모 없음'})`).join(', ')}에게 주었습니다.\n두 PC가 같은 기호를 쓰면 임시번호가 겹칩니다. 그래도 만들까요?`))return;
+  await issuePc({sid:B64U.enc(rnd(9)),gen:1,org,who,code,note,exp});localStorage.setItem('slr-admin-org',org);setExpDefault();
+  $('#isWho').value='';$('#isNote').value='';$('#isCode').value=nextCode();
+  toast('PC 파일을 만들었습니다')};
 
 /* ---------- 발급 대장 ---------- */
 const REG=()=>{try{return JSON.parse(localStorage.getItem('slr-admin-reg')||'[]')}catch(e){return []}};
 const saveReg=r=>localStorage.setItem('slr-admin-reg',JSON.stringify(r));
 const daysLeft=x=>x.exp?Math.ceil((x.exp-now())/864e5):null;
-function renderReg(){const R=REG().slice().sort((a,b)=>b.iat-a.iat);const latest=new Map();for(const x of R)if(!latest.has(x.iid))latest.set(x.iid,x.lid);
-  const soon=R.filter(x=>latest.get(x.iid)===x.lid&&!x.rev&&x.exp&&daysLeft(x)<=14);
+const seatOf=x=>x.sid||x.iid||x.lid;
+/* 자리마다 가장 최근 줄 */
+function latestRows(){const m=new Map();for(const x of REG().slice().sort((a,b)=>b.iat-a.iat))if(!m.has(seatOf(x)))m.set(seatOf(x),x);return [...m.values()]}
+function renderReg(){const R=REG().slice().sort((a,b)=>b.iat-a.iat);const latest=new Map();for(const x of R)if(!latest.has(seatOf(x)))latest.set(seatOf(x),x.lid);
+  const soon=R.filter(x=>latest.get(seatOf(x))===x.lid&&!x.rev&&x.exp&&daysLeft(x)<=14);
   $('#rgTbl').innerHTML=(soon.length?`<div class="warnbox" style="margin-bottom:8px"><b>2주 안에 끝나는 허가 ${soon.length}건</b>: ${soon.map(x=>`${esc(x.code)} ${esc(x.who)}(${daysLeft(x)<0?'지남':daysLeft(x)+'일 남음'})`).join(', ')} — [2달 연장]을 누르세요</div>`:'')+
-   (R.length?`<table><thead><tr><th>기호</th><th>입력자</th><th>메모</th><th>기관</th><th>발급</th><th>만료</th><th>설치 ID</th><th></th></tr></thead><tbody>${R.map(x=>{const cur=latest.get(x.iid)===x.lid;const dl=daysLeft(x);
-    return `<tr class="${x.rev?'rev':''}" style="${cur?'':'opacity:.55'}"><td><span class="code">${esc(x.code)}</span></td><td>${esc(x.who)}</td><td>${esc(x.note)}</td><td>${esc(x.org)}</td><td>${esc(fmtD(x.iat))}${x.renew?' <span class="xs mut">연장</span>':''}</td><td>${x.exp?esc(fmtD(x.exp))+(dl<0?' <b style="color:var(--warn)">(지남)</b>':dl<=14?` <b style="color:var(--warn)">(${dl}일 남음)</b>`:` <span class="xs mut">(${dl}일)</span>`):'없음'}</td><td class="xs">${esc(x.iid)}</td><td style="white-space:nowrap">${cur?(x.pub&&!x.rev?`<button class="btn s p" data-renew="${esc(x.lid)}">2달 연장</button> `:'')+`<button class="btn s" data-rev="${esc(x.lid)}">${x.rev?'사용 중지 풀기':'사용 중지 표시'}</button>`:'<span class="xs mut">새 허가로 바뀜</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm mut">아직 발급한 허가가 없습니다.</p>');
-  document.querySelectorAll('[data-renew]').forEach(b=>b.onclick=async()=>{if(!KEY)return toast('먼저 [1. 관리자 키]에서 키를 여세요','w');const x=REG().find(y=>y.lid===b.dataset.renew);if(!x)return;
-    const exp=new Date(ymdL(maxExpDate())+'T23:59:59').getTime();
-    if(!confirm(`${x.code} · ${x.who} (${x.note||x.iid.slice(0,6)})의 허가를 ${fmtD(exp)}까지 연장한 허가 파일을 만듭니다.`))return;
-    await issueLic({iid:x.iid,pub:x.pub,org:x.org,who:x.who,code:x.code,note:x.note,exp,req:x.req,renew:1});toast('연장 허가 파일을 만들었습니다. 그 PC에서 [허가 파일 불러오기]로 여세요')});
+   (R.length?`<table><thead><tr><th>기호</th><th>입력자</th><th>메모</th><th>기관</th><th>발급</th><th>만료</th><th>자리</th><th></th></tr></thead><tbody>${R.map(x=>{const cur=latest.get(seatOf(x))===x.lid;const dl=daysLeft(x);
+    return `<tr class="${x.rev?'rev':''}" style="${cur?'':'opacity:.55'}"><td><span class="code">${esc(x.code)}</span></td><td>${esc(x.who)}</td><td>${esc(x.note)}</td><td>${esc(x.org)}</td><td>${esc(fmtD(x.iat))}${x.renew?' <span class="xs mut">연장</span>':''}${x.reissue?' <span class="xs mut">다시 발급</span>':''}</td><td>${x.exp?esc(fmtD(x.exp))+(dl<0?' <b style="color:var(--warn)">(지남)</b>':dl<=14?` <b style="color:var(--warn)">(${dl}일 남음)</b>`:` <span class="xs mut">(${dl}일)</span>`):'없음'}</td><td class="xs">${esc(String(seatOf(x)).slice(0,6))}${x.gen>1?' · '+esc(x.gen)+'번째':''}</td><td style="white-space:nowrap">${cur?(x.sid&&!x.rev?`<button class="btn s p" data-renew="${esc(x.lid)}">2달 연장</button> <button class="btn s" data-reissue="${esc(x.lid)}">다시 발급</button> `:'')+`<button class="btn s" data-rev="${esc(x.lid)}">${x.rev?'사용 중지 풀기':'사용 중지 표시'}</button>`:'<span class="xs mut">새 허가로 바뀜</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm mut">아직 발급한 허가가 없습니다.</p>');
+  const again=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{if(!ready())return;const x=REG().find(y=>y.lid===b.getAttribute(sel.slice(1,-1)));if(x)await f(x)});
+  again('[data-renew]',async x=>{const exp=expMax();
+    if(!confirm(`${x.code} · ${x.who} (${x.note||'메모 없음'})의 허가를 ${fmtD(exp)}까지 연장한 PC 파일을 만듭니다.\n그 PC의 예전 파일에 덮어쓰세요.`))return;
+    await issuePc({sid:x.sid,gen:x.gen,org:x.org,who:x.who,code:x.code,note:x.note,exp,renew:1});toast('연장 PC 파일을 만들었습니다')});
+  again('[data-reissue]',async x=>{const exp=expMax();
+    if(!confirm(`${x.code} · ${x.who} 자리를 다시 발급합니다(${(x.gen||1)+1}번째).\n포맷·교체한 PC에 줄 파일입니다. 예전 PC의 자료는 계속 합쳐집니다.`))return;
+    await issuePc({sid:x.sid,gen:(x.gen||1)+1,org:x.org,who:x.who,code:x.code,note:x.note,exp,reissue:1});toast('다시 발급한 PC 파일을 만들었습니다')});
   document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const R=REG();const x=R.find(y=>y.lid===b.dataset.rev);if(x){x.rev=x.rev?0:now();saveReg(R);renderReg()}})}
 $('#rgSave').onclick=()=>download(new Blob([JSON.stringify({t:'slr-admin-reg',v:1,at:now(),items:REG()},null,1)],{type:'application/json'}),`허가발급대장_${fmtD(now())}.json`);
-$('#rgCsv').onclick=()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['라벨기호','입력자','메모','기관','설치ID','발급일','만료일','사용중지','키지문']].concat(REG().map(x=>[x.code,x.who,x.note,x.org,x.iid,fmtD(x.iat),x.exp?fmtD(x.exp):'',x.rev?fmtD(x.rev):'',x.kfp]));
+$('#rgCsv').onclick=()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;const rows=[['라벨기호','입력자','메모','기관','자리ID','세대','발급일','만료일','구분','사용중지','프로그램','키지문']].concat(REG().map(x=>[x.code,x.who,x.note,x.org,seatOf(x),x.gen||'',fmtD(x.iat),x.exp?fmtD(x.exp):'',x.renew?'연장':x.reissue?'다시 발급':'새 발급',x.rev?fmtD(x.rev):'',x.ver||'',x.kfp]));
   download(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),`허가발급대장_${fmtD(now())}.csv`)};
 $('#rgLoad').onclick=async()=>{const f=await pick('.json');if(!f)return;try{const o=JSON.parse(await readText(f));if(o.t!=='slr-admin-reg'||!Array.isArray(o.items))throw 0;
   const R=REG();const have=new Set(R.map(x=>x.lid));let n=0;for(const x of o.items)if(x&&x.lid&&!have.has(x.lid)){R.push(x);n++}saveReg(R);renderReg();toast(`${n}건을 합쳤습니다`)}catch(e){toast('발급 대장 파일이 아닙니다','w')}};
-renderReg();renderKey();
-window.__adm={get KEY(){return KEY},parseReq,REG,maxExpDate};
+$('#isCode').value=nextCode();renderReg();renderKey();adbGet('orig').then(o=>{ORIG=o;renderOrig()});
+window.__adm={get KEY(){return KEY},REG,maxExpDate,issuePc};
 }
 </script>
 </body>

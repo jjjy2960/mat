@@ -175,7 +175,7 @@ function pcFile(name, pub, tok) {
     ok('A-issue: 기본 기호 A, 만료 기본값 = 최대(2달)', (await ad.inputValue('#isCode')) === 'A' && (await ad.inputValue('#isExp')) === (await ad.evaluate(() => { const d = window.__adm.maxExpDate(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })));
     const [dA] = await Promise.all([ad.waitForEvent('download'), ad.click('#isGo')]);
     const fA = path.join(OUT, 'admA.html'); await dA.saveAs(fA);
-    ok('A-issue: 파일 이름 서가목록작성_A_김등록_<날짜>까지.html', /^서가목록작성_A_김등록_\d{4}-\d\d-\d\d까지\.html$/.test(dA.suggestedFilename()), dA.suggestedFilename());
+    ok('A-issue: 파일 이름 서가목록작성_A_김등록_<날짜>까지.html', /서가목록작성_A_김등록_\d{4}-\d\d-\d\d까지\.html을/.test(await ad.innerText('#isOut')), await ad.innerText('#isOut')); // blob 다운로드는 Playwright에서 이름이 'download'라 화면 글로 확인
     const pcA = await mk(); await open(pcA, fA);
     ok('A-issue: 만든 PC 파일을 열면 바로 사용(A·김등록)', !(await gated(pcA)) && (await L(pcA)).code === 'A' && (await L(pcA)).who === '김등록');
     await pickFile(ad, () => ad.click('#ogFile'), [fA]); await ad.waitForTimeout(400);
