@@ -1,0 +1,207 @@
+/* ---------------- 공통 화면 도구 ---------------- */
+function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
+  const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
+  if(act){$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{act.fn();d.remove()};d.appendChild(b)}
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?7000:(kind==='w'?6000:3200))}
+function modal(html,buttons){return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
+  b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
+  m.classList.add('on');const done=v=>{m.classList.remove('on');document.removeEventListener('keydown',kd,true);res(v)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};document.addEventListener('keydown',kd,true);
+  $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
+  const f=$('input,select,textarea',b)||$('.acts .btn.p',b)||$('.acts button',b);setTimeout(()=>f&&f.focus(),30)})}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.click()})}
+const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f,'utf-8')});
+const readBuf=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(f)});
+
+/* ---------------- 임시번호 ---------------- */
+function fmtId(code,n){return `${code}-${String(n).padStart(M.digits||4,'0')}`}
+function parseId(s){s=String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/[‐-―−]/g,'-');
+  const m=/^([A-Z]{1,2})-?(\d{1,7})$/.exec(s);if(!m)return null;return {code:m[1],n:+m[2],id:fmtId(m[1],+m[2])}}
+function nextFree(code,n){let k=n;while(I.has(fmtId(code,k))&&!I.get(fmtId(code,k)).del)k++;return fmtId(code,k)}
+
+/* ---------------- 철 ---------------- */
+function blankItem(id){const p=parseId(id);return {id,code:p.code,n:p.n,dev:M.dev.id,by:M.dev.name,at:now(),pos:now(),
+  shelf:'',title:'',y1:null,y2:null,dept:'',task:'',ret:'',vol:'',reg:'미등록',regNo:'',form:'일반문서',cond:[],note:'',box:null,serial:null,opinion:'',ok:false,del:false,x:{},ft:{}}}
+function setF(it,f,v,t){if(same(it[f],v))return false;it[f]=v;it.ft[f]=t||now();if(it.ok&&f!=='ok'&&f!=='okDev'&&M&&it.okDev===M.dev.id&&WATCH.includes(f))it.ft.ok=Math.max(it.ft.ok||0,it.ft[f]);return true}
+function setOk(it,v,t){t=t||now();if(v){it.ok=true;it.ft.ok=t;it.okDev=M.dev.id;it.ft.okDev=t}else setF(it,'ok',false,t)}
+const live=()=>[...I.values()].filter(x=>!x.del);
+const expiry=it=>{if(it.ret==='영구'||it.ret==='준영구')return it.ret;const y=+it.y2||+it.y1;if(!y||!/^\d+$/.test(it.ret||''))return '';return y+(+it.ret)};
+const okChanged=it=>it.ok&&WATCH.some(f=>(it.ft[f]||0)>(it.ft.ok||0));
+const titleV=it=>it.title+(it.vol?` (${it.vol})`:'');
+const normT=s=>String(s||'').toLowerCase().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\s\-_.,·ㆍ()\[\]{}「」『』<>〈〉《》"'“”‘’~]/g,'');
+const parseVol=v=>{const m=/^\s*(\d+)\s*[/／]\s*(\d+)\s*$/.exec(v||'');return m?{k:+m[1],n:+m[2]}:null};
+/* 제목 앞 연도: ‘2012.’, ‘2015년도’, ‘2014-2015.’, ‘2007년~2014년’ → [시작, 끝] */
+const tYear=t=>{const m=/^\s*[‘'"(\[]?((?:1[5-9]|20)\d{2})(?:\s*년?\s*[-~～]\s*((?:1[5-9]|20)\d{2}))?(?=\s*[.년·,\-)\]]|\s|$)/.exec(t||'');return m?[+m[1],+(m[2]||m[1])]:null};
+/* 귀속·학년도처럼 1년 차이는 흔함 → 2년 넘게 벗어날 때만 검사에 올림 */
+const tyOff=(ty,y1,y2,slack)=>{if(!ty||!(y1||y2))return false;const a=+(y1||y2),b=+(y2||y1);return ty[1]<a-slack||ty[0]>b+slack};
+const formList=()=>{const c=typeof fCol==='function'&&M?fCol('form'):null;return [...new Set([...FORMS,...((c&&c.opts)||[])])]};
+/* 옛 기록(조선·대한제국·일제강점기 문서 등)도 있으므로 1000년부터 받음. 1900년 이전은 저장은 되고 확인만 권함 */
+const YMIN=1000,YOLD=1900;
+const yOk=y=>y==null||y===''||y==='미상'||(Number.isInteger(+y)&&+y>=YMIN&&+y<=THIS_YEAR+1);
+/* 연도 칸: 숫자, 모르면 ‘미상’(? 로 쳐도 됨) — 보존문서기록대장에서 쓰는 표기 */
+const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
+const yNum=y=>typeof y==='number'?y:0;
+
+/* ---------------- 조사 만들기·불러오기 ---------------- */
+function newMeta(name,org,code,who){return {schema:'slr/1',sid:'S'+rid(),name,org,created:now(),
+  dev:{id:'D'+rid(),code,name:who},devs:{},digits:4,
+  codes:{depts:[],tasks:[],t:0},shelves:{},labels:{},boxes:{},tpl:null,tplT:0,forms:{},formId:'base',formT:0,
+  dupIgnore:{},conflicts:[],resolved:{},
+  cur:{shelf:'',box:null,boxOn:false,next:fmtIdRaw(code,1,4)},
+  lastExport:0,dirty:0,lbl:{preset:'F3105'}}}
+const fmtIdRaw=(c,n,d)=>`${c}-${String(n).padStart(d,'0')}`;
+function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
+
+/* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
+function workFile(){return {schema:'slr-work/1',app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
+  from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},
+  codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,forms:M.forms,formId:M.formId,formT:M.formT,
+  dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,items:[...I.values()]}}
+async function saveWork(){
+  const blob=new Blob([await workText()],{type:'application/json'});
+  download(blob,`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`);
+  M.lastExport=now();M.dirtyAtExport=M.dirty;markMeta();renderBanner();renderStart();
+  toast('작업 파일을 다운로드 폴더에 저장했습니다. USB나 공유폴더에 옮겨 두세요.')}
+function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
+function mergeFields(cur,inc){let ch=false;cur.ft=cur.ft||{};
+  for(const f of FIELDS){const ti=(inc.ft&&inc.ft[f])||0,tc=cur.ft[f]||0;
+    if(ti>tc||(ti===tc&&ti>0&&JSON.stringify(inc[f]??null)>JSON.stringify(cur[f]??null))){if(!same(cur[f],inc[f])||ti!==tc){cur[f]=clone(inc[f]??null);cur.ft[f]=ti;ch=true}}}
+  return ch}
+/* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
+function mergeItem(inc,rep){
+  if(!inc||!inc.id||!parseId(inc.id))return;
+  inc.ft=inc.ft||{};
+  const rk=M.resolved[itemKey(inc)];
+  if(rk){if(rk==='drop')return;if(rk.startsWith('to:')){const nid=rk.slice(3);const cur=I.get(nid);if(cur){if(mergeFields(cur,inc)){markItem(nid);rep.chg++}}return}
+    /* ‘나중 것이 맞음’으로 정한 철: 번호 겹침으로 다시 올리지 않고 그 철로 합침. 아직 옛 철을 가진 PC는 맞는 철로 바꿈 */
+    if(rk==='keep'){const cur=I.get(inc.id);
+      if(!cur){I.set(inc.id,clone(inc));markItem(inc.id);rep.add++;return}
+      if(itemKey(cur)!==itemKey(inc)){const n=clone(inc);n.ft=n.ft||{};for(const f of ['ok','okDev','serial']){if((cur.ft&&cur.ft[f]||0)>(n.ft[f]||0)){n[f]=clone(cur[f]??null);n.ft[f]=cur.ft[f]}}I.set(n.id,n);markItem(n.id);rep.chg++;return}
+      if(mergeFields(cur,inc)){markItem(inc.id);rep.chg++}else rep.same++;return}}
+  const cur=I.get(inc.id);
+  if(!cur){I.set(inc.id,clone(inc));markItem(inc.id);rep.add++;return}
+  if(cur.dev===inc.dev&&cur.at===inc.at){if(mergeFields(cur,inc)){markItem(inc.id);rep.chg++}else rep.same++;return}
+  /* 서로 다른 철 */
+  const [keep,other]=(inc.at<cur.at||(inc.at===cur.at&&inc.dev<cur.dev))?[clone(inc),cur]:[cur,clone(inc)];
+  if(keep!==cur){I.set(keep.id,keep);markItem(keep.id)}
+  const ok=itemKey(other);
+  const ex=M.conflicts.find(c=>itemKey(c)===ok);
+  if(ex){mergeFields(ex,other)}else{M.conflicts.push(clone(other));rep.conf++}
+  markMeta()}
+const BADK=new Set(['__proto__','constructor','prototype']);
+const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k])=>!BADK.has(k));
+function mergeMeta(w){
+  /* 기준표: 더 나중 것 */
+  if(w.codes&&(w.codes.t||0)>(M.codes.t||0))M.codes=clone(w.codes);
+  for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
+  for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
+  for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
+  for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
+  if(w.tpl&&(w.tplT||0)>(M.tplT||0)){M.tpl=clone(w.tpl);M.tplT=w.tplT}
+  M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
+  if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
+  for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
+  M.seats=M.seats||{};for(const [k,v] of safeEntries(w.seats))if(!M.seats[k]&&v&&typeof v.devpub==='string')M.seats[k]={devpub:v.devpub,code:String(v.code||''),who:String(v.who||''),first:+v.first||0};
+  for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
+  M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
+  regDev();markMeta()}
+function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
+async function importWork(files){
+  const rep={files:[],add:0,chg:0,same:0,conf:0};
+  for(const f of files){let w,txt;
+    try{txt=await readText(f);w=JSON.parse(txt)}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
+    if(!w||w.schema!=='slr-work/1'){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
+    let signer='',sv=null;if(LIC_PUB){sv=await workVerify(txt);if(sv.err){rep.files.push(`${f.name}: 합치지 않음 — ${sv.err}`);continue}signer=`${sv.p.code} · ${sv.p.who}`}
+    if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
+    if(!M){await adoptSurvey(w);if(!M)return}
+    if(sv){const e=seatCheck(sv.p,sv.devpub);if(e){rep.files.push(`${f.name}: 합치지 않음 — ${e}`);continue}}
+    if(w.sid!==M.sid){const v=await modal(`<h3>다른 조사의 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 조사: ${esc(w.name)}<br>지금 조사: ${esc(M.name)}</p><p class="sm mut">합치면 두 조사의 철이 한 목록에 섞입니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (다른 조사)`);continue}}
+    if(sv)seatRecord(sv.p,sv.devpub);
+    const b={add:rep.add,chg:rep.chg,conf:rep.conf,same:rep.same};
+    mergeMeta(w);for(const it of (w.items||[]))mergeItem(it,rep);
+    for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
+    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}${signer?', 서명 확인 '+signer:''}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}`)}
+  await flush();renderAll();
+  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
+async function adoptSurvey(w){
+  const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
+  const sug=['A','B','C','D','E','F','G','H','J','K','L','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
+  const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>
+   <p class="sm">이미 쓰는 라벨 기호: <b>${used.map(esc).join(', ')||'없음'}</b>. 이 기기는 다른 기호를 쓰세요.</p>
+   <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value="${esc(LICENSE?LICENSE.who:'')}" ${LICENSE?'readonly':''}></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${LICENSE?LICENSE.code:sug}" maxlength="2" style="text-transform:uppercase" ${LICENSE?'readonly':''}></label></div>`,
+   [{label:'취소',v:null},{label:'이 조사로 시작',v:1,cls:'p'}]);
+  if(!v)return;
+  let who=($('#adWho')&&$('#adWho').value.trim())||'입력자';let code=(($('#adCode')&&$('#adCode').value)||sug).trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)||sug;if(LICENSE){who=LICENSE.who;code=LICENSE.code}
+  M=newMeta(w.name,w.org,code,who);M.sid=w.sid;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev();
+  mergeMeta(w);markMeta()}
+
+/* ---------------- 검사 ---------------- */
+let CK=null, CKv=-1;
+function checks(){
+  if(CK&&CKv===ver)return CK;
+  const L=live(), flags=new Map(), add=(id,f)=>{let a=flags.get(id);if(!a)flags.set(id,a=[]);if(!a.includes(f))a.push(f)};
+  const taskRet=new Map();for(const t of M.codes.tasks)if(t.name&&t.ret)taskRet.set(t.name,t.ret);
+  const dupG=new Map(), volG=new Map(), boxG=new Map();
+  for(const it of L){
+    {const tt=String(it.title||'').trim();if(!tt||/[?？]/.test(tt)||!it.y2&&!it.y1)add(it.id,'need')}
+    if(!yOk(it.y1)||!yOk(it.y2)||(yNum(it.y1)&&yNum(it.y2)&&it.y1>it.y2))add(it.id,'year');
+    if(tyOff(tYear(it.title),it.y1,it.y2,1))add(it.id,'tyear');
+    if(!it.ret||it.ret==='모름')add(it.id,'ret');
+    else if(it.task&&taskRet.has(it.task)&&taskRet.get(it.task)!==it.ret)add(it.id,'retdiff');
+    if(it.box==null||it.box==='')add(it.id,'nobox');
+    if(!it.ok)add(it.id,'unok');
+    if(okChanged(it))add(it.id,'okchg');
+    const nt=normT(it.title);
+    if(nt){const k=nt+'|'+(it.y2||it.y1||'')+'|'+normT(it.dept);
+      if(!it.vol){let g=dupG.get(k);if(!g)dupG.set(k,g=[]);g.push(it)}
+      const pv=parseVol(it.vol);if(pv){let g=volG.get(k);if(!g)volG.set(k,g=[]);g.push(pv)}}
+    if(it.box!=null&&it.box!==''){let g=boxG.get(String(it.box));if(!g)boxG.set(String(it.box),g=[]);g.push(it)}
+  }
+  const dupGroups=[];
+  for(const [k,g] of dupG){if(g.length<2)continue;const gk=g.map(x=>x.id).sort().join(',');if(M.dupIgnore[gk])continue;dupGroups.push({k,items:g,gk});g.forEach(x=>add(x.id,'dup'))}
+  for(const [k,g] of volG){const n=Math.max(...g.map(v=>v.n));const have=new Set(g.map(v=>v.k));let gap=false;for(let i=1;i<=n;i++)if(!have.has(i))gap=true;
+    if(gap)for(const it of L){const kk=normT(it.title)+'|'+(it.y2||it.y1||'')+'|'+normT(it.dept);if(kk===k&&it.vol)add(it.id,'volgap')}}
+  const boxMix=new Map(), boxDev=new Map();
+  for(const [b,g] of boxG){const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret||'')),ts=new Set(g.map(x=>x.task||''));
+    if(ys.size>1||rs.size>1||ts.size>1){boxMix.set(b,{ys:[...ys],rs:[...rs],ts:[...ts]});g.forEach(x=>add(x.id,'boxmix'))}
+    const ds=new Set(g.map(x=>x.ft.box?devOfBox(x):x.dev));if(ds.size>1)boxDev.set(b,[...ds])}
+  CK={flags,dupGroups,boxMix,boxDev,boxG};CKv=ver;return CK}
+function devOfBox(x){return x.dev}
+const FLAGS={need:['보완 필요','w'],year:['연도 이상','w'],tyear:['제목 연도와 다름','w'],ret:['보존기간 미정','w'],retdiff:['기준표와 다름','w'],dup:['중복 후보','w'],volgap:['권호 빈틈','w'],boxmix:['상자 섞임','w'],nobox:['상자 없음','i'],unok:['미확정','i'],okchg:['확정 뒤 바뀜','w']};
+const flagHtml=(id,skip=[])=>{const f=(checks().flags.get(id)||[]).filter(x=>!skip.includes(x));return f.map(k=>`<span class="flag ${FLAGS[k][1]==='i'?'i':''}">${FLAGS[k][0]}</span>`).join('')};
+
+/* ---------------- 머리·배너 ---------------- */
+function showSave(){const e=$('#saveSt');if(!e)return;
+  if(saveErr){e.textContent=saveErr;e.className='savest bad';return}
+  let s=mode==='ls'?'이 PC에 저장(작은 저장소)':'이 PC에 저장됨';
+  if(flushT)s='저장 중…';else if(lastSaved)s+=' '+fmtHM(lastSaved);
+  if(fsh&&fshOk)s+=` · 자동 저장 파일 ${fshLast?fmtHM(fshLast):'연결됨'}`;
+  else if(fsh&&!fshOk)s+=' · 자동 저장 파일 끊김';
+  e.textContent=s;e.className='savest'}
+function renderHead(){const s=$('#svInfo');
+  if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');return}
+  $$('#tabs button').forEach(b=>b.disabled=false);
+  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><span class="chipdev">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</span>`}
+function renderBanner(){const b=$('#banner');if(!M){b.innerHTML='';return}
+  const parts=[];
+  const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
+  const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
+  if(unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'아직 작업 파일을 한 번도 저장하지 않았습니다.'} PC가 고장 나도 남도록 USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
+  if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
+  if(LICENSE&&LICENSE.exp&&LICENSE.exp-now()<7*864e5)parts.push(`<span>사용 허가가 ${fmtT(LICENSE.exp).slice(0,10)}에 끝납니다. 끝나면 이 PC에서 열리지 않으니 미리 작업 파일을 저장하고 관리자에게 이 PC용 새 파일을 받아 덮어쓰세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button><button class="btn s" data-a="lic">새 PC 파일에서 허가 불러오기</button>`);
+  if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
+  b.innerHTML=parts.map(p=>`<div class="banner">${p}</div>`).join('');
+  $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='lic')licLoadFile();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
+
+/* ---------------- 탭 ---------------- */
+let TAB='start';
+function go(t){if(!M&&t!=='start')t='start';TAB=t;
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  ({start:renderStart,codes:renderCodes,labels:renderLabels,input:renderInput,tidy:renderTidy,out:renderOut})[t]();
+  closeDrawer()}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function renderAll(){renderHead();renderBanner();go(TAB)}
+

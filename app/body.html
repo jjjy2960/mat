@@ -1,0 +1,303 @@
+<header id="hd">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
+  <div><b>서가 목록 작성</b><small>PC·태블릿용 · 대장 없이 목록 만들기</small></div>
+ </div>
+ <div class="sv" id="svInfo"></div>
+ <div class="savest" id="saveSt">불러오는 중…</div>
+</header>
+<nav id="tabs" role="tablist">
+ <button data-t="start" role="tab">시작</button>
+ <button data-t="codes" role="tab">양식·서가</button>
+ <button data-t="labels" role="tab">임시라벨 출력</button>
+ <button data-t="input" role="tab">입력</button>
+ <button data-t="tidy" role="tab">목록 정리</button>
+ <button data-t="out" role="tab">출력</button>
+</nav>
+<main>
+<div id="banner"></div>
+
+<!-- 시작 -->
+<section class="tab" id="t-start">
+ <div id="startNew" class="hide">
+  <div class="pan">
+   <h2>새 조사 시작</h2>
+   <p class="mut">대장이 없는 서고에서 기록물철 목록을 처음부터 만드는 화면입니다. 이 PC(또는 태블릿)의 브라우저 안에 저장되고, 인터넷이 없어도 됩니다.</p>
+   <div class="grid2">
+    <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
+    <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
+    <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" placeholder="예: 김등록"></label>
+    <label class="fld"><span>이 기기 라벨 기호 (영문 1~2자)</span><input id="nsCode" value="A" maxlength="2" style="text-transform:uppercase"></label>
+   </div>
+   <p class="sm mut" style="margin-top:8px">라벨 기호는 임시번호 앞 글자입니다(A-0001). 노트북마다 다른 기호를 쓰면 여러 대가 동시에 입력해도 번호가 겹치지 않습니다.</p>
+   <div class="row"><button class="btn p" id="nsGo">이 조사 만들기</button></div>
+  </div>
+  <div class="pan">
+   <h2>다른 PC에서 만든 조사를 이어서 하기</h2>
+   <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
+   <div class="row"><button class="btn" id="nsImport">작업 파일 불러와서 시작</button></div>
+  </div>
+ </div>
+ <div id="startHome" class="hide"></div>
+ <details class="pan more apphelp">
+  <summary>휴대폰 점검 화면과 무엇이 다른가요?</summary>
+  <div class="appsel">
+   <div class="me"><b>서가 목록 작성 (지금 화면)</b><br><span class="sm">PC·태블릿용. <b>대장이 없을 때</b> 철에 임시라벨을 붙이고 제목·연도를 입력해 목록을 만듭니다. 파일: 목록작성_PC태블릿/서가목록작성.html</span></div>
+   <div><b>서가 점검 (휴대폰)</b><br><span class="sm">휴대폰용. <b>대장이 있을 때</b> 관리자가 보낸 배정 파일로 ‘있음·없음’을 대조하고 박스에 담습니다. 파일: 주소방식/점검자웹, 관리자는 주소방식/서가전수조사.html</span></div>
+  </div>
+  <p class="sm mut" style="margin:8px 0 0">여기서 만든 목록은 [출력] &gt; ‘2차 대조용 대장’으로 저장하면 휴대폰 점검의 관리자 화면에 대장으로 그대로 불러올 수 있습니다.</p>
+ </details>
+</section>
+
+<!-- 양식·서가·기준표 -->
+<section class="tab" id="t-codes">
+ <div class="pan">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+   <div style="flex:1;min-width:280px"><h2 style="margin:0">목록 양식</h2>
+    <p class="fold sm mut" style="margin:4px 0 0">입력 칸 이름과 [출력] ‘목록대장 엑셀’이 이 양식을 따릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">기본은 <b>보존문서기록대장</b> 양식입니다. 기관 양식 엑셀(.xlsx)을 불러오면 머리글·병합·글꼴·열 너비를 그대로 쓰고, 열마다 들어갈 값을 자동으로 이어 줍니다. 파일 안의 기록 내용은 가져오지 않고 머리글·서식·값 목록(예: 유형, 이관구분)만 씁니다.</span></p></div>
+   <div class="row"><label class="fld"><span>쓰는 양식</span><select id="fmSel" style="min-width:15em;width:auto"></select></label><button class="btn" id="fmLoad">양식 엑셀 불러오기</button></div>
+  </div>
+  <div id="fmInfo" class="sm" style="margin:10px 0 8px"></div>
+  <div class="fmprev" id="fmPrev"></div>
+  <details class="more" id="fmMapBox" style="margin-top:8px"><summary>열마다 들어갈 값 보기·고치기</summary><div id="fmMap" class="scroll" style="max-height:520px"></div></details>
+ </div>
+ <div class="grid2">
+  <div class="pan">
+   <h2>서가·칸 만들기</h2>
+   <p class="sm mut">서가(한 면)마다 칸 수를 정하면 ‘서가-칸’ 번호(예: 01-04)가 만들어집니다. 칸 수가 다른 서가는 줄을 더 추가하세요. 미리 안 만들어도 입력 화면에서 새 번호를 치면 추가됩니다.</p>
+   <div id="rkRows" class="rkrows"></div>
+   <div class="row" style="margin-top:8px"><button class="btn s" id="rkAdd">+ 칸 수가 다른 서가 줄</button></div>
+   <details class="more"><summary>번호 모양 <span class="mut" id="rkFmtNow"></span></summary>
+    <div class="row" style="margin-top:6px">
+     <label class="fld"><span>서가 자릿수</span><input id="rkPa" inputmode="numeric" style="width:5em"></label>
+     <label class="fld"><span>사이 글자</span><input id="rkSep" style="width:5em"></label>
+     <label class="fld"><span>칸 자릿수</span><input id="rkPc" inputmode="numeric" style="width:5em"></label>
+     <label class="fld"><span>두 면 표시</span><input id="rkFaces" style="width:6em" placeholder="A,B"></label>
+    </div>
+    <p class="xs mut">두 면 서가는 서가 번호 뒤에 면 표시가 붙습니다 (예: 01A-03, 01B-03).</p>
+   </details>
+   <div id="rkPrev" class="rkprev"></div>
+   <div class="row" style="margin-top:8px"><button class="btn p" id="rkGo">이 서가·칸 추가</button></div>
+   <h3>붙여넣기 (한 줄에 하나)</h3>
+   <textarea id="shPaste" style="min-height:70px" placeholder="T-1&#10;T-2&#10;별관-1"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn" id="shPasteGo">붙여넣은 서가 추가</button></div>
+   <h3>입력자 배정</h3>
+   <p class="fold xs mut" style="margin:0 0 6px">서가(한 줄)를 입력자에게 나눠 줍니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">배정은 작업 파일로 다른 PC에 퍼집니다(아침에 한 번 합치세요). 배정되지 않은 사람이 그 서가를 입력하면 알림만 나오고 막지는 않습니다.</span></p>
+   <div class="row"><label class="fld"><span>서가 (예: 01, 03~05)</span><input id="asRk" style="width:9em" placeholder="01~03"></label><label class="fld"><span>입력자</span><input id="asWho" list="asWhoL" style="width:9em"></label><datalist id="asWhoL"></datalist>
+    <button class="btn" id="asGo">배정</button><button class="btn s" id="asClr">배정 지우기</button></div>
+   <h3>지금 서가 <span id="shCount" class="mut sm"></span></h3>
+   <p class="xs mut" style="margin:0 0 6px">칸을 누르면 그 칸으로 입력을 시작합니다. −/+는 그 서가의 끝 칸을 빼고 더합니다 (철이 들어간 칸은 빠지지 않음).</p>
+   <div id="shNow" class="scroll" style="max-height:440px"></div>
+  </div>
+  <div class="pan">
+   <h2>부서·단위과제 기준표</h2>
+   <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
+   <textarea id="cdPaste" placeholder="머리글 줄 포함해서 붙여넣기 (예: 부서명 ⇥ 단위과제명 ⇥ 보존기간)"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기</label></div>
+   <div id="cdMsg" class="sm" style="margin-top:8px"></div>
+   <h3>지금 기준표</h3>
+   <div id="cdNow"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 임시라벨 -->
+<section class="tab" id="t-labels">
+ <div class="grid2">
+  <div class="pan">
+   <h2>임시라벨 출력</h2>
+   <p class="sm mut">A4 라벨지에 임시번호를 차례로 찍습니다. 철 표지(오른쪽 위 등 정한 자리)에 붙인 뒤 입력 화면에서 그 번호로 입력합니다.</p>
+   <div class="grid2">
+    <label class="fld"><span>라벨 기호</span><input id="lbCode" maxlength="2" style="text-transform:uppercase"></label>
+    <label class="fld"><span>라벨 장 수</span><input id="lbSheets" value="1" inputmode="numeric"></label>
+    <label class="fld"><span>시작 번호</span><input id="lbFrom" inputmode="numeric"></label>
+    <label class="fld"><span>끝 번호</span><input id="lbTo" inputmode="numeric"></label>
+   </div>
+   <p class="sm" id="lbRangeMsg" style="margin-top:6px"></p>
+   <label class="fld" style="margin-top:6px"><span>라벨지 규격</span><select id="lbPreset"></select></label>
+   <p class="xs mut" style="margin:4px 0 0">폼텍 모델 번호(LS-3105 등)는 라벨지 상자 겉면에 있습니다. 폼텍 여백은 카탈로그에 없어 계산한 값이라, 처음 한 번은 [맞춤 시험 1장]으로 겹쳐 보고 어긋나면 위치 보정을 고치세요.</p>
+   <div id="lbCustom" class="grid3 hide" style="margin-top:8px">
+    <label class="fld"><span>가로 칸</span><input id="lcCols" inputmode="numeric"></label>
+    <label class="fld"><span>세로 칸</span><input id="lcRows" inputmode="numeric"></label>
+    <label class="fld"><span>라벨 가로(mm)</span><input id="lcW" inputmode="decimal"></label>
+    <label class="fld"><span>라벨 세로(mm)</span><input id="lcH" inputmode="decimal"></label>
+    <label class="fld"><span>위 여백(mm)</span><input id="lcTop" inputmode="decimal"></label>
+    <label class="fld"><span>왼쪽 여백(mm)</span><input id="lcLeft" inputmode="decimal"></label>
+    <label class="fld"><span>가로 간격(mm)</span><input id="lcGx" inputmode="decimal"></label>
+    <label class="fld"><span>세로 간격(mm)</span><input id="lcGy" inputmode="decimal"></label>
+   </div>
+   <div class="grid3" style="margin-top:8px">
+    <label class="fld"><span>첫 장 시작 칸</span><input id="lbSkip" value="1" inputmode="numeric" title="이미 일부 쓴 라벨지면 남은 첫 칸 번호"></label>
+    <label class="fld"><span>위치 보정 가로(mm)</span><input id="lbOx" value="0" inputmode="decimal"></label>
+    <label class="fld"><span>위치 보정 세로(mm)</span><input id="lbOy" value="0" inputmode="decimal"></label>
+   </div>
+   <div class="row" style="margin-top:10px">
+    <label class="row sm"><input type="checkbox" id="lbName" checked style="width:auto;min-height:0"> 조사 이름 작게 넣기</label>
+    <label class="row sm"><input type="checkbox" id="lbFrame" style="width:auto;min-height:0"> 칸 테두리 (맞춤 시험용)</label>
+   </div>
+   <h3>다시 찍기 (번호를 골라서)</h3>
+   <input id="lbList" placeholder="예: A-0042, A-0057 (떨어진·찢어진 라벨)">
+   <div class="row" style="margin-top:12px"><button class="btn p" id="lbPrint">라벨 인쇄</button><button class="btn" id="lbTest">맞춤 시험 1장 (테두리)</button></div>
+   <div class="note" style="margin-top:12px">인쇄 창에서 <b>배율 100%(실제 크기)</b>, <b>여백 없음</b>, <b>머리글·바닥글 끄기</b>를 고르세요. 처음엔 보통 종이에 [맞춤 시험]을 찍어 라벨지에 겹쳐 보고, 어긋나면 위치 보정을 고칩니다.</div>
+   <h3>찍은 번호 기록</h3>
+   <div id="lbLog" class="sm"></div>
+  </div>
+  <div class="pan">
+   <h3 style="margin-top:0">미리보기 (첫 장)</h3>
+   <div class="prev" id="lbPrev"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 입력 -->
+<section class="tab" id="t-input">
+ <div class="ibar">
+  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off"><button class="btn s" id="shNextB" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><button class="btn s" id="shDone">이 서가 끝</button></div>
+  <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="numeric" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
+  <div class="grp" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span></div>
+ </div>
+ <div class="iwrap">
+  <div class="form" id="form">
+   <div class="recent" id="recent"></div>
+   <div class="numrow">
+    <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false"></div>
+    <div class="numhint" id="numHint">철에 붙인 라벨 번호와 같은지 보세요</div>
+   </div>
+   <div class="fg">
+    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" class="titlein" autocomplete="off" spellcheck="false"></div>
+    <div class="fg3">
+     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span></div><input id="fY1" inputmode="numeric" maxlength="4" placeholder="모르면 ?" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" inputmode="numeric" maxlength="4" placeholder="비우면 시작과 같음" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_vol">권호</span></div><input id="fVol" placeholder="예: 1/2" autocomplete="off"></div>
+    </div>
+    <div class="fg2">
+     <div><div class="lbl"><span id="lb_dept">생산부서</span></div><input id="fDept" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_task">단위과제</span></div><input id="fTask" autocomplete="off"></div>
+    </div>
+    <div><div class="lbl"><span id="lb_ret">보존기간</span><span class="xs">칸에 1·3·5·10·30·준·영·? 입력도 됨</span></div>
+     <div class="row"><input id="fRet" style="width:6.5em" autocomplete="off"><div class="chips" id="retChips"></div></div></div>
+    <details class="more" id="moreBox"><summary>등록여부·형태·상태·비고·양식의 다른 칸<span id="moreSum" class="xs"></span></summary>
+     <div class="fg" style="margin-top:6px">
+      <div class="row"><div class="chips" id="regChips"></div><input id="fRegNo" placeholder="등록번호 (보이면)" style="width:14em"></div>
+      <div><div class="lbl"><span id="lb_form">형태</span></div><div class="chips" id="formChips"></div></div>
+      <div><div class="lbl"><span>상태</span></div><div class="chips" id="condChips"></div></div>
+      <div><div class="lbl"><span id="lb_note">비고</span></div><input id="fNote" autocomplete="off"><div class="chips" id="noteChips" style="margin-top:6px"></div></div>
+      <div id="xFields"></div>
+     </div>
+    </details>
+    <div class="inline-warn" id="fWarn"></div>
+    <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
+    <div class="quick" id="quickNew">
+     <button class="btn" id="qYear">앞 철에서 연도+1<br><span class="xs mut">Alt+↓</span></button>
+     <button class="btn" id="qVol">같은 철 다음 권<br><span class="xs mut">Alt+V</span></button>
+     <button class="btn" id="qClear">모두 비우기<br><span class="xs mut">Alt+X</span></button>
+    </div>
+    <div class="quick hide" id="quickEdit">
+     <button class="btn" id="eCancel">고치기 그만<br><span class="xs mut">Esc</span></button>
+     <button class="btn w" id="eDel">이 철 지우기</button>
+     <button class="btn" id="eNew">새 철 입력으로</button>
+    </div>
+    <div class="keys">
+     <kbd>Enter</kbd> 저장하고 다음 · <kbd>Tab</kbd> 다음 칸 · <kbd>Alt</kbd>+<kbd>↓</kbd> 연도+1 · <kbd>Alt</kbd>+<kbd>V</kbd> 다음 권 · <kbd>Alt</kbd>+<kbd>B</kbd> 상자 담기 켜기/끄기 · <kbd>Alt</kbd>+<kbd>N</kbd> 새 상자 · <kbd>Esc</kbd> 고치기 그만<br>
+     회색 바탕 칸은 앞 철 값을 이어받은 것입니다. 대개 제목만 바꾸고 Enter.
+    </div>
+   </div>
+  </div>
+  <div class="list">
+   <div class="listhd"><b id="listTitle">이 서가</b><span class="sm mut" id="listSum"></span></div>
+   <div class="listbody" id="listBody"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 목록 정리 -->
+<section class="tab" id="t-tidy">
+ <div class="tidy">
+  <div class="filters" id="tdFilters"></div>
+  <div>
+   <div class="tbar">
+    <input id="tdSearch" placeholder="번호·제목·부서 찾기">
+    <select id="tdSort" style="width:auto"><option value="shelf">서가 순</option><option value="id">임시번호 순</option><option value="serial">일련번호 순</option><option value="box">상자 순</option><option value="title">제목 순</option><option value="dept">부서 → 단위과제</option><option value="task">단위과제 → 부서</option></select>
+    <button class="btn s" id="tdSerial">일련번호 매기기</button>
+    <button class="btn s" id="tdBoxPlan">상자 자동 배정</button>
+    <span class="sm mut" id="tdCount" style="margin-left:auto"></span>
+   </div>
+   <div id="tdHelp"></div>
+   <p class="xs mut" id="tdSelHint" style="margin:0 0 6px">줄 앞 네모를 고르면 <b>확정</b>·한꺼번에 바꾸기·지우기 단추가 나옵니다. 줄을 누르면 그 철을 고칩니다.</p>
+   <div class="bulk hide" id="tdBulk">
+    <b id="bkN"></b>
+    <select id="bkField"></select>
+    <input id="bkVal" placeholder="바꿀 값">
+    <button class="btn s p" id="bkApply">적용</button>
+    <button class="btn s" id="bkOk">확정</button>
+    <button class="btn s" id="bkUnok">확정 풀기</button>
+    <button class="btn s w" id="bkDel">지우기</button>
+    <button class="btn s" id="bkNone">선택 해제</button>
+   </div>
+   <div class="tablewrap" id="tdWrap"></div>
+   <div class="pager" id="tdPager"></div>
+  </div>
+ </div>
+ <div class="drawer" id="drawer"></div>
+</section>
+
+<!-- 출력 -->
+<section class="tab" id="t-out">
+ <div class="grid2">
+  <div class="pan">
+   <h2>목록대장 엑셀 (양식대로)</h2>
+   <p class="sm mut">[양식·서가]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
+   <div class="row" style="margin-bottom:8px"><label class="row sm"><input type="radio" name="outScope" value="ok" checked style="width:auto;min-height:0"> <span id="osOk">확정된 철만</span></label><label class="row sm"><input type="radio" name="outScope" value="all" style="width:auto;min-height:0"> <span id="osAll">지운 것 빼고 전부</span></label></div>
+   <label class="fld"><span>줄 순서</span><select id="outSort" style="width:auto"><option value="auto">일련번호가 있으면 일련번호 순, 없으면 서가 순</option><option value="shelf">서가 → 서가 안 순서</option><option value="box">상자 → 서가</option><option value="serial">일련번호</option><option value="id">임시번호</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option></select></label>
+   <div class="row" style="margin-top:12px"><button class="btn p" id="outForm">목록대장 엑셀 저장</button></div>
+   <p class="sm" id="outMsg" style="margin-top:8px"></p>
+   <details class="more" style="margin-top:6px"><summary>이관목록 엑셀 (열을 직접 골라 따로 만들기)</summary>
+    <p class="sm mut">교육지원청 이관 사례의 이관목록 열이 기본입니다. 이름·순서를 바꾸면 이 PC에 저장되어 다음에도 씁니다.</p>
+    <div class="coltpl" id="colTpl"></div>
+    <div class="row" style="margin-top:10px"><button class="btn s" id="tplReset">기본 열로 되돌리기</button><button class="btn" id="outTransfer">이관목록 엑셀 저장</button></div>
+   </details>
+  </div>
+
+  <div>
+   <div class="pan">
+    <h2>보존상자표지·상자별 목록</h2>
+    <p class="sm mut">상자 번호가 있는 철만 나옵니다. 표지는 공공기록물 관리에 관한 법률 시행규칙 별표 6(보존상자표지)을 참고한 양식이며, 기관이 쓰는 현행 서식과 한 번 맞춰 보세요.</p>
+    <div class="row"><label class="fld"><span>상자 범위</span><input id="cvRange" placeholder="비우면 전부 · 예: 1-20, 25"></label><label class="fld"><span>한 장에</span><select id="cvPer" style="width:auto"><option value="1">표지 1개</option><option value="2">표지 2개 (반으로 잘라 씀)</option></select></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="cvPrint">보존상자표지 인쇄</button><button class="btn" id="blPrint">상자별 철 목록 인쇄</button></div>
+    <p class="sm" id="cvMsg" style="margin-top:8px"></p>
+   </div>
+   <div class="pan">
+    <h2>다른 저장</h2>
+    <div class="fg">
+     <div><button class="btn" id="outWork">전체 작업목록 엑셀</button> <span class="sm mut">모든 열 + 임시번호·서가·입력자·확정 여부. 사무실 검토용</span></div>
+     <div><button class="btn" id="outLedger">2차 대조용 대장 엑셀</button> <span class="sm mut">목록 양식에서 ‘전수조사 결과’ 칸을 뺀 대장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 바로 읽습니다. 서가관리번호(양식에 없으면 연번) 칸에 임시번호가 들어가 점검자가 라벨과 맞춰 봅니다</span></div>
+    </div>
+   </div>
+   <div class="pan" id="rpPan">
+    <h2>일일 작업 보고</h2>
+    <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 PC를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
+    <div class="row"><label class="fld"><span>날짜</span><input id="rpDate" type="date" style="width:auto"></label></div>
+    <label class="fld"><span>특이사항 (보고서에 들어감, 이 PC에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
+    <div id="rpSum" class="sm" style="margin:8px 0"></div>
+    <div class="row"><button class="btn p" id="rpPrint">보고서 인쇄</button><button class="btn" id="rpXlsx">보고서 엑셀</button></div>
+   </div>
+   <div class="pan" id="exPan">
+    <h2>보존기간 경과 목록 (평가 대상)</h2>
+    <p class="sm mut">보존기간은 종료연도 다음 해 1월 1일부터 셉니다. 예: 2015년 종결·5년 → 2020년 말까지, 2021년부터 경과. 영구·준영구와 연도·보존기간을 모르는 철은 빠집니다.</p>
+    <div class="row"><label class="fld"><span>기준 연도</span><input id="exYear" inputmode="numeric" maxlength="4" style="width:6em"></label>
+     <label class="fld"><span>넣을 것</span><select id="exWhat" style="width:auto"><option value="past">이미 경과한 철</option><option value="pastNow">경과 + 기준 연도 말에 끝나는 철</option></select></label></div>
+    <div id="exSum" class="sm" style="margin:8px 0"></div>
+    <div class="row"><button class="btn p" id="exXlsx">경과 목록 엑셀</button></div>
+   </div>
+   <div class="pan">
+    <h2>진행 현황</h2>
+    <div id="progress"></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<div id="toast" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
+<input type="file" id="filePick" class="hide">
+<div id="print"></div>

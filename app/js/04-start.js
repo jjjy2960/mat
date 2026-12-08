@@ -1,0 +1,75 @@
+/* ===================== 시작 ===================== */
+/* [시작] 순서 안내: 데이터로 끝난 단계를 보이고 다음 단계로 보냄 */
+function stepsHtml(L,shelves,okN){const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
+  const S=[['양식 확인','codes',!!M.formT||L.length>0,''],['서가·칸 만들기','codes',shelves.length>0,shelves.length?shelves.length+'개':''],
+    ['임시라벨 출력','labels',lab||L.length>0,''],['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
+    ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
+  let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;
+  return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+   <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
+function renderStart(){
+  if(LICENSE){const c=$('#nsCode'),w=$('#nsWho'),g=$('#nsOrg');c.value=LICENSE.code;c.readOnly=true;w.value=LICENSE.who;w.readOnly=true;if(!g.value&&LICENSE.org)g.value=LICENSE.org}
+  $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
+  if(!M)return;
+  const L=live(),ck=checks(),t0=dayStart();
+  const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
+  const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
+  const cnt=k=>[...ck.flags.values()].filter(a=>a.includes(k)).length;
+  const okN=L.filter(x=>x.ok).length;
+  $('#startHome').innerHTML=`
+  <div class="pan">
+   <h2>${esc(M.name)}</h2>
+   <p class="mut sm">${esc(M.org||'')} · 만든 날 ${fmtT(M.created).slice(0,10)} · 이 기기 라벨 기호 <b>${esc(M.dev.code)}</b> (${esc(M.dev.name)})</p>
+   <div class="kpis">
+    <div class="kpi"><b>${L.length.toLocaleString()}</b><span>입력한 철 (전체)</span></div>
+    <div class="kpi"><b>${mineToday.toLocaleString()}</b><span>오늘 이 기기</span></div>
+    <div class="kpi"><b>${done} / ${shelves.length}</b><span>끝낸 서가</span></div>
+    <div class="kpi"><b>${cnt('need')}</b><span>보완 필요</span></div>
+    <div class="kpi"><b>${okN.toLocaleString()}</b><span>확정</span></div>
+   </div>
+   ${stepsHtml(L,shelves,okN)}
+  </div>
+  ${shelves.length?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 끝</span></h3>
+   <p class="xs mut" style="margin:0 0 6px">초록: 끝낸 칸 · 테두리 진함: 입력 중 · 파랑: 지금 칸 · 숫자: 철 수 · 이름: 배정된 입력자. 칸을 누르면 그 칸으로 입력합니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
+   <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`:''}
+  <div class="grid2">
+   <div class="pan">
+    <h3 style="margin-top:0">여러 PC·백업</h3>
+    <p class="sm">마지막 작업 파일 저장: <b>${M.lastExport?fmtT(M.lastExport):'아직 없음'}</b></p>
+    <div class="row"><button class="btn p" id="stSave">작업 파일 저장 (USB용)</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button></div>
+    <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
+    ${fsSupported()?`<h3>자동 저장 파일</h3><p class="sm">${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'끊김: 다시 연결을 눌러 주세요'):'정하지 않음'}</p>
+    <div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button>${fsh&&!fshOk?'<button class="btn p" id="stFsRe">다시 연결</button>':''}</div>
+    <p class="fold sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</span></p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
+   </div>
+   <div class="pan">
+    <h3 style="margin-top:0">이 기기</h3>
+    <div class="grid2"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}" ${LICENSE?'readonly':''}></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase" ${LICENSE?'readonly':''}></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stDev" ${LICENSE?'disabled':''}>바꾸기</button></div>
+    ${LICENSE?`<p class="sm" style="margin-top:8px">사용 허가: <span class="idt">${esc(LICENSE.code)}</span> <b>${esc(LICENSE.who)}</b>${LICENSE.org?' · '+esc(LICENSE.org):''} · ${LICENSE.exp?'만료 '+fmtT(LICENSE.exp).slice(0,10):'만료 없음'}<br><span class="xs mut">라벨 기호와 입력자는 허가에 정해져 있습니다. 바꾸려면 관리자에게 새 PC 파일을 받으세요.</span></p><div class="row"><button class="btn s" id="stLic">새 PC 파일에서 허가 불러오기 (연장)</button></div>`:''}
+    <h3>조사</h3>
+    <div class="grid2"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
+    <p class="xs mut" style="margin-top:8px">화면 버전 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+   </div>
+  </div>`;
+  $$('#startHome .steps [data-go],#goNext,#goInput').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
+  $('#stSave').onclick=saveWork;if($('#stLic'))$('#stLic').onclick=licLoadFile;
+  $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
+  if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
+  $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+    if(LICENSE)return toast('라벨 기호와 입력자는 사용 허가에 정해져 있습니다. 바꾸려면 관리자에게 새 PC 파일을 받으세요','w');
+    if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
+    const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
+    if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');
+    const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
+    if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
+  $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();toast('저장했습니다')};
+  $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    if(v&&$('#wipeT').value.trim()==='지우기'){await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
+}
+$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=LICENSE?LICENSE.who:$('#nsWho').value.trim(),code=LICENSE?LICENSE.code:$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+  if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
+  M=newMeta(name,org,code,who);regDev();markMeta();flush();renderAll();go('codes');toast('조사를 만들었습니다. 기준표와 서가를 넣거나, 바로 [입력]으로 가도 됩니다.')};
+$('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
+

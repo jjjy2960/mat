@@ -1,0 +1,99 @@
+{
+'use strict';
+/* ===================== 서가 목록 작성 (PC·태블릿) =====================
+   대장 없는 서고에서 임시라벨을 붙인 철마다 목록을 만드는 화면.
+   저장: IndexedDB 'shelf-register' (휴대폰 점검 앱의 'shelf-survey'·'ss-*' 와 겹치지 않음)
+   여러 PC: [작업 파일 저장] → USB → 다른 PC에서 [불러오기]. 칸마다 나중에 바꾼 값이 이김. */
+const VER='@VER@';
+/* 관리자 공개키·PC 자리 허가: 관리자도구.html의 [PC 파일 만들기]가 원본의 두 줄을 채움. 둘 다 비어 있으면(원본) 사용 PC 제한 없이 돎 */
+const LIC_PUB='';
+const LIC_EMBED='';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+const pad=(n,k=2)=>String(n).padStart(k,'0');
+const fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtHM=t=>{if(!t)return'';const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`};
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+/* 한 번 만든 비교기를 계속 씀 (localeCompare에 옵션을 주면 부를 때마다 새로 만들어 2만 철에서 1초 넘게 걸림) */
+const KOC=new Intl.Collator('ko',{numeric:true});const ncmp=(a,b)=>KOC.compare(String(a??''),String(b??''));
+const rid=()=>Math.random().toString(36).slice(2,8)+now().toString(36).slice(-4);
+const THIS_YEAR=new Date().getFullYear();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+const fileSafe=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
+
+const RET=['1','3','5','10','30','준영구','영구','모름'];
+const retL=r=>r==null||r===''?'':/^\d+$/.test(r)?r+'년':r;
+const normRet=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return'';if(/^[?？]|^모/.test(v))return'모름';if(/^준/.test(v))return'준영구';if(/^영/.test(v))return'영구';const m=/^(\d+)/.exec(v);if(m&&RET.includes(String(+m[1])))return String(+m[1]);return null};
+const FORMS=['일반문서','대장','카드','도면','시험지','설문지','사진·필름','기타'];
+const CONDS=['훼손','곰팡이·얼룩','철침·클립','낱장 흩어짐','표지 없음'];
+const NOTES=['표지 훼손','제목 일부 안 보임','연도 추정','다른 기관 기록물 섞임','비밀 표시 있음','재확인 필요'];
+const REG=['미등록','등록'];
+/* 철 한 줄의 칸 */
+const FIELDS=['shelf','title','y1','y2','dept','task','ret','vol','reg','regNo','form','cond','note','box','serial','opinion','ok','okDev','del','x'];
+const WATCH=['shelf','title','y1','y2','dept','task','ret','vol','box','del'];   /* 확정 뒤 바뀌면 알릴 칸 */
+
+/* ---------------- 상태 ---------------- */
+let M=null;               /* 조사 설정(메타) */
+const I=new Map();        /* 임시번호 → 철 */
+let ver=0;                /* 바뀔 때마다 +1 (검사 다시 계산) */
+
+/* ---------------- 저장 (IndexedDB, 안 되면 localStorage) ---------------- */
+let DB=null, mode='idb';
+const pendMeta={v:false}, pendItems=new Set();
+let flushT=null, lastSaved=0, saveErr='';
+function dbOpen(){return new Promise(res=>{
+  try{const rq=indexedDB.open('shelf-register',1);
+    rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
+    rq.onsuccess=()=>{DB=rq.result;res(true)};rq.onerror=()=>res(false);rq.onblocked=()=>res(false);
+  }catch(e){res(false)}})}
+function idbGetAll(){return new Promise((res,rej)=>{const tx=DB.transaction(['kv','items']);const out={meta:null,items:[],fsh:null};
+  tx.objectStore('kv').get('meta').onsuccess=e=>{out.meta=e.target.result||null};
+  tx.objectStore('kv').get('fsh').onsuccess=e=>{out.fsh=e.target.result||null};
+  tx.objectStore('items').getAll().onsuccess=e=>{out.items=e.target.result||[]};
+  tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error)})}
+function markMeta(){pendMeta.v=true;schedule()}
+function markItem(id){pendItems.add(id);ver++;schedule()}
+function schedule(){M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);flushT=setTimeout(flush,120);showSave()}
+function flush(){
+  clearTimeout(flushT);flushT=null;
+  if(!M)return Promise.resolve();
+  if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;lastSaved=now();saveErr=''}catch(e){saveErr='저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
+  if(!DB)return Promise.resolve();
+  const ids=[...pendItems];pendItems.clear();const wm=pendMeta.v||true;pendMeta.v=false;
+  return new Promise(res=>{try{
+    const tx=DB.transaction(['kv','items'],'readwrite');
+    if(wm)tx.objectStore('kv').put(M,'meta');
+    const st=tx.objectStore('items');for(const id of ids){const it=I.get(id);if(it)st.put(it)}
+    tx.oncomplete=()=>{lastSaved=now();saveErr='';showSave();res()};
+    tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));showSave();res()};
+  }catch(e){saveErr='저장 오류: '+e.message;showSave();res()}})}
+function wipeAll(){return new Promise(res=>{if(mode==='ls'){localStorage.removeItem('slr-doc');return res()}
+  const tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear();tx.oncomplete=()=>res();tx.onerror=()=>res()})}
+function kvPut(k,v){if(!DB)return;try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k)}catch(e){}}
+addEventListener('pagehide',()=>{if(flushT)flush()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(flushT)flush();autoWrite()}});
+
+/* ---------------- 자동 저장 파일 (크롬·엣지 PC) ---------------- */
+let fsh=null, fshOk=false, fshLast=0, fshErr='';
+const fsSupported=()=>typeof window.showSaveFilePicker==='function';
+async function fsPick(){
+  try{const h=await window.showSaveFilePicker({suggestedName:`목록작성_자동저장_${fileSafe(M.name)}_${M.dev.code}.json`,types:[{description:'작업 파일',accept:{'application/json':['.json']}}]});
+    fsh=h;fshOk=true;kvPut('fsh',h);await autoWrite(true);toast('자동 저장 파일을 정했습니다. 바뀔 때마다 1분 안에 이 파일에도 저장합니다.')}
+  catch(e){if(e&&e.name!=='AbortError')toast('자동 저장 파일을 정하지 못했습니다: '+e.message,'w')}
+  renderStart();showSave()}
+async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermission({mode:'readwrite'});fshOk=p==='granted';if(fshOk)await autoWrite(true)}catch(e){fshOk=false}renderStart();showSave();renderBanner()}
+let autoBusy=false, autoDirtyAt=-1;
+async function autoWrite(force){
+  if(!fsh||!fshOk||!M||autoBusy)return;
+  if(LIC_PUB&&!LICENSE)return; /* 허가 확인 전·막힌 동안에는 서명 없는 내용으로 덮지 않음 */
+  if(!force&&autoDirtyAt===M.dirty)return;
+  autoBusy=true;
+  try{const w=await fsh.createWritable();await w.write(await workText());await w.close();fshLast=now();fshErr='';autoDirtyAt=M.dirty}
+  catch(e){fshErr=e.message;fshOk=false}
+  autoBusy=false;showSave()}
+setInterval(()=>autoWrite(),60000);
+

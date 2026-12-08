@@ -1,0 +1,78 @@
+/* ---- 2026-12-07-4 UI 가시성 ---- */
+/* 알림은 아래 오른쪽: 위쪽 서가 줄(상자 번호·오늘 철 수)과 탭을 가리지 않게 */
+#toast{top:auto;bottom:16px;right:16px;flex-direction:column}
+#toast .ts{max-width:min(520px,92vw)}
+/* 같은 화면을 두 창에서 연 경우 */
+#dupTab{position:fixed;inset:0;z-index:100;background:rgba(20,30,35,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+#dupTab .dupbox{background:#fff;border-radius:12px;padding:24px 28px;max-width:560px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#dupTab h2{margin:0 0 10px;font-size:21px;color:var(--warn)}
+#dupTab p{margin:0 0 8px;line-height:1.6}
+.warnmsg{color:var(--warn);font-weight:700}
+table.t td.nw{white-space:nowrap}
+.filters button{gap:10px}
+#progress .kpis{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){#progress .kpis{grid-template-columns:repeat(2,1fr)}}
+/* 태블릿(손가락) : 작은 단추·칩도 44px 이상 */
+@media(pointer:coarse){.btn.s{min-height:44px}.chip.sm{min-height:44px}#toast .ts button{min-height:44px}.stepper .btn.s{min-width:48px}}
+
+/* ---- 2026-12-08-2 사용 허가 ---- */
+#licGate{position:fixed;inset:0;z-index:110;background:rgba(10,63,61,.94);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#licGate .lgbox{background:#fff;border-radius:12px;padding:22px 26px;max-width:660px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#licGate h2{margin:0 0 10px}
+
+
+/* ---- 2026-12-08-5 화면 다듬기 ---- */
+.ferr{font-size:var(--fs-1);color:var(--warn);font-weight:700;margin-top:4px}
+#form input.bad,.ibar input.bad{border-color:var(--warn)!important;box-shadow:0 0 0 3px rgba(180,57,12,.2)!important}
+.recent{display:none}
+.recent h4{margin:0 0 4px;font-size:var(--fs-1);color:var(--mut)}
+.recent div[data-id]{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:var(--fs-3);cursor:pointer}
+.recent div[data-id] span.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){
+ #hd{gap:6px 12px;padding:6px 12px}
+ .brand small,.sv span:not(.chipdev){display:none}
+ .brand b{font-size:16px}.logo{width:30px;height:30px}
+ .sv b{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ibar{padding:8px 10px;gap:8px}
+ .ibar .grp>*,#tabs button{flex-shrink:0}
+ .recent{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-bottom:10px}
+ .recent:empty{display:none}
+ #toast{top:auto;bottom:12px;left:12px;right:12px;align-items:stretch}
+}
+@media(max-width:600px){
+ .brand>div{display:none}
+ .sv{flex-wrap:nowrap;min-width:0}.sv b{min-width:0}.chipdev{flex-shrink:0}
+ #tabs{padding:0 4px}#tabs button{padding:11px 11px}
+ .ibar .grp:last-child{margin-left:0!important}
+}
+[hidden]{display:none!important}
+/* 상자 담기 스위치 */
+.boxtg{gap:8px}.boxtg .sw{width:30px;height:18px;border-radius:9px;background:#c9d1d0;position:relative;flex-shrink:0;transition:background .15s}
+.boxtg .sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.boxtg.on{background:var(--boxb);border-color:var(--box);color:#2a1a07}.boxtg.on .sw{background:var(--box)}.boxtg.on .sw::after{left:14px}
+/* [시작] 순서 */
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.steps .stp{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:48px;font-size:var(--fs-2);font-weight:700;color:var(--ink,#1d2327)}
+.steps .stp small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.steps .n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e8ecec;color:var(--mut);font-size:var(--fs-1)}
+.steps li.ok .n{background:var(--brand);color:#fff}
+.steps li.now .stp{border:2px solid var(--brand);background:var(--brand-l)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
+.apphelp summary{font-weight:700;cursor:pointer;color:var(--mut)}
+/* [목록 정리] 걸러 보기: 0건은 흐리게(좁은 화면은 숨김), 문제 있는 것은 눈에 띄게 */
+.filters button.zero{color:var(--mut);font-weight:400}.filters button.zero b{font-weight:500}
+.filters button.hot{background:var(--warnb);color:#6b2304}.filters button.hot[aria-pressed=true]{background:#fde0cf}
+@media(max-width:1000px){.filters button.zero{display:none}}
+/* 긴 설명: 첫 문장만 보이고 [자세히]로 펼침 */
+.fold .rest{display:none}.fold.open .rest{display:inline}
+.qbtn{border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:10px;font-size:12px;font-weight:700;padding:0 8px;margin-left:4px;min-height:22px;cursor:pointer;vertical-align:1px}
+.fold.open .qbtn{display:none}
+@media(pointer:coarse){.qbtn{min-height:32px;padding:0 12px}}
+table.t tr.grph td{background:var(--brand-l);color:var(--brand-d);font-weight:700;font-size:var(--fs-2);padding:6px 10px;border-top:2px solid var(--brand)}
+.rpt h2{font-size:4.2mm;margin:5mm 0 2mm}.rpt th{background:#eee;white-space:nowrap}.rpt .rptnote{border:0.25mm solid #444;min-height:30mm;padding:2mm;font-size:3.4mm}.rpt .ft{font-size:2.8mm;color:#555;margin-top:4mm}
+table.rk th .asg{display:block;font-size:12px;font-weight:700;color:var(--brand-d);background:var(--brand-l);border-radius:4px;padding:0 4px;margin-top:2px;white-space:nowrap}
+table.rk th .asg.me{background:var(--lab);color:var(--labk)}
+.cell.has{border-color:var(--brand)}
+/* 손가락(태블릿): 키보드 단축키 안내 숨김 */
+@media(pointer:coarse){.keys,.kh,.quick br,.quick .xs{display:none}}

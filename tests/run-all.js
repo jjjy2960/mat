@@ -1,12 +1,16 @@
 // 모든 시험을 한 번에 돌리고 결과를 요약합니다.
 // 실행: node tests/run-all.js            (전부)
 //       node tests/run-all.js license    (이름에 license가 든 시험만)
+// 먼저 src/서가목록작성.html이 app/ 조각과 같은지 확인하고(tools/build_app.js --check),
 // src/서가목록작성.html·관리자도구.html을 영문 이름 임시 폴더에 복사해 씁니다
 // (한글 경로는 Playwright 파일 고르기가 실패할 때가 있음).
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
+// 0. src/서가목록작성.html이 app/ 조각에서 만든 그대로인지 (조각만 고치고 안 만든 채 시험하는 일 막기)
+{const c=spawnSync(process.execPath,[path.join(ROOT,'tools','build_app.js'),'--check'],{encoding:'utf8'});
+  if(c.status!==0){console.error((c.stdout||'')+(c.stderr||''));process.exit(1)}console.log('▶ 빌드 확인 — '+c.stdout.trim())}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'slr-test-'));
 const APP = path.join(TMP, 'app.html'), ADMIN = path.join(TMP, 'admin.html');
 fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성.html'), APP);

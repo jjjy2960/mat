@@ -1,0 +1,30 @@
+/* 인쇄 */
+#print{display:none}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff}
+.pg:last-child{page-break-after:auto;break-after:auto}
+.lb{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:#000}
+.lb.frame{outline:0.2mm dashed #888;outline-offset:-0.2mm}
+.lb .ln{font-weight:700;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.lb .ls{line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
+.lb svg{display:block}
+.cov{padding:14mm 14mm;box-sizing:border-box;height:100%;display:flex;flex-direction:column;color:#000;font-family:"Pretendard GOV","Malgun Gothic",sans-serif}
+.cov.half{height:148.5mm;border-bottom:0.3mm dashed #999}
+.cov table{border-collapse:collapse;width:100%;font-size:5mm}
+.cov th,.cov td{border:0.35mm solid #000;padding:2.5mm 3mm;text-align:left;vertical-align:middle}
+.cov th{width:38mm;background:#f2f2f2;font-weight:700}
+.cov .bn{font-size:22mm;font-weight:700;line-height:1}
+.cov .ft{margin-top:auto;font-size:3mm;color:#444;display:flex;justify-content:space-between;align-items:flex-end}
+.blist{padding:12mm 12mm;box-sizing:border-box;font-family:"Pretendard GOV","Malgun Gothic",sans-serif;color:#000}
+.blist h1{font-size:6mm;margin:0 0 2mm}
+.blist table{border-collapse:collapse;width:100%;font-size:3.1mm}
+.blist th,.blist td{border:0.25mm solid #444;padding:1mm 1.5mm;text-align:left}
+.blist th{background:#eee}
+.prev{background:#9aa1a8;padding:12px;overflow:auto;max-height:70vh;border-radius:8px}
+.prev .pg{transform-origin:top left;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+

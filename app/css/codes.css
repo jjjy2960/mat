@@ -1,0 +1,35 @@
+/* ---- 2차: 양식·서가 ---- */
+.fmprev{overflow:auto;border:1px solid var(--line);border-radius:7px;background:#fff;max-height:340px}
+table.fmt{border-collapse:collapse;table-layout:fixed;font-size:12px;min-width:100%}
+table.fmt td{border:1px solid #b9c0c6;padding:3px 4px;white-space:pre-line;word-break:break-all;vertical-align:middle;line-height:1.3;text-align:center}
+table.fmt tr.src td{background:var(--blueb);color:var(--blue);font-weight:700;font-size:11.5px}
+table.fmmap td{vertical-align:middle}
+table.fmmap select,table.fmmap input{min-height:34px;padding:3px 6px;font-size:var(--fs-2)}
+table.fmmap tbody tr{cursor:default}
+.rkrows{display:grid;gap:8px}
+.rkrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f6f8f9;border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
+.rkrow .rkl{font-size:var(--fs-1);font-weight:700;color:var(--mut)}
+.rkrow input.rkab{width:4.6em;text-align:center}
+.rkrow select{width:auto}
+.stepper{display:inline-flex;align-items:center;gap:4px}
+.stepper .btn.s{min-width:42px;font-size:20px;line-height:1;padding:4px 0}
+.rkrow input.rkn{width:3.6em;text-align:center;font-size:18px;font-weight:700;padding:4px}
+.rkq{display:inline-flex;gap:4px}
+.rkq .chip.sm{min-width:36px;padding:3px 6px}
+.rkprev{margin-top:10px;background:var(--blueb);border-radius:7px;padding:8px 10px}
+table.rk{border-collapse:collapse;width:100%}
+table.rk th{text-align:left;font-size:var(--fs-2);padding:6px 8px 6px 0;white-space:nowrap;vertical-align:middle;width:1%}
+table.rk td{padding:4px 0;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.rk td.rkctl{white-space:nowrap;text-align:right;padding-left:8px}
+table.rk td.rkctl b{min-width:3.2em;text-align:center;display:inline-block;font-size:var(--fs-2)}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{min-width:46px;min-height:40px;border:1.5px solid var(--ctl);background:#fff;border-radius:6px;font-weight:700;font-size:var(--fs-2);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px 6px;cursor:pointer}
+.cell small{font-size:10.5px;font-weight:400;color:var(--mut);min-height:11px}
+.cell.has{border-color:#8fb3b0}
+.cell.done{background:var(--okb);border-color:#8fcca7}
+.cell.now{background:var(--blue);border-color:var(--blue);color:#fff}
+.cell.now small{color:#dfe8ff}
+.notpl::after{content:' · 양식에 없음';font-weight:400;color:#9aa1a8}
+#moreSum{font-weight:400;color:var(--brand);margin-left:4px}
+#xFields input.carried{background:#eef1f3}
+

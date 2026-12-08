@@ -1,0 +1,223 @@
+/* ===================== 입력 ===================== */
+const F={mode:'new',id:'',reg:'미등록',form:'일반문서',cond:[],carried:{}};
+let lastNew=null;                /* 바로 앞에 새로 저장한 철 */
+const fEl=k=>$('#f'+k);
+/* 양식 이름으로 입력 칸 이름 바꾸기 + 양식의 다른 칸 */
+const LB0={title:'기록물철 제목',y1:'생산연도 시작',y2:'종료',vol:'권호',dept:'생산부서',task:'단위과제',ret:'보존기간',form:'형태',note:'비고'};
+function paintFormLabels(){for(const [k,d] of Object.entries(LB0)){const e=$('#lb_'+k);if(!e)continue;const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));e.textContent=c?c.nice:d;e.classList.toggle('notpl',!c&&k!=='vol')}
+  const X=xCols();const el=$('#xFields');const sig=X.map(c=>c.key+'|'+c.nice+'|'+(c.opts||[]).join(',')).join(';');
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;
+    el.innerHTML=X.length?`<div class="lbl" style="margin-top:4px"><span>양식의 다른 칸</span><span class="xs">앞 철 값을 이어받음</span></div><div class="fg2">${X.map(c=>`<div><div class="lbl"><span>${esc(c.nice)}</span></div><input data-x="${esc(c.key)}" autocomplete="off" placeholder="${esc(c.def||'')}" ${c.opts?`list="xo_${esc(c.key)}"`:''}>${c.opts?`<datalist id="xo_${esc(c.key)}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</div>`).join('')}</div>`:'';
+    setXVals(F.xv||{})}
+  moreSum()}
+function setXVals(x){$$('#xFields [data-x]').forEach(i=>{i.value=(x&&x[i.dataset.x])||'';i.classList.toggle('carried',!!F.xc&&F.mode==='new'&&!!i.value)});moreSum()}
+function getXVals(base){const o={...(base||{})};$$('#xFields [data-x]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.x]=v;else delete o[i.dataset.x]});return o}
+function moreSum(){const e=$('#moreSum');if(!e)return;const a=[];$$('#xFields [data-x]').forEach(i=>{if(i.value.trim()){const c=xCols().find(x=>x.key===i.dataset.x);a.push(`${c?c.nice:i.dataset.x} ${i.value.trim()}`)}});e.textContent=a.length?' · '+a.join(', '):''}
+function chipRow(el,vals,get,set,multi,lab=v=>v){el.innerHTML=vals.map(v=>`<button type="button" class="chip${multi?' sm':''}" data-v="${esc(v)}" aria-pressed="${multi?get().includes(v):get()===v}">${esc(lab(v))}</button>`).join('');
+  $$('button',el).forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(multi){const a=get().slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);set(a)}else set(get()===v&&el.id==='retChips'?'':v);chipRow(el,vals,get,set,multi,lab);paintCarried()})}
+function paintChips(){
+  chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);F.carried.ret=false;checkForm()},false,retL);
+  chipRow($('#regChips'),REG,()=>F.reg,v=>{F.reg=v||'미등록'},false);
+  chipRow($('#formChips'),formList(),()=>F.form,v=>{F.form=v||'일반문서'},false);
+  chipRow($('#condChips'),CONDS,()=>F.cond,v=>{F.cond=v},true);
+  $('#noteChips').innerHTML=NOTES.map(v=>`<button type="button" class="chip sm" data-v="${esc(v)}">${esc(v)}</button>`).join('');
+  $$('#noteChips button').forEach(b=>b.onclick=()=>{const n=fEl('Note');n.value=n.value?n.value+', '+b.dataset.v:b.dataset.v})}
+function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
+function setForm(v,mode){
+  F.mode=mode;F.id=v.id||'';fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
+  fEl('Dept').value=v.dept||'';fEl('Task').value=v.task||'';fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
+  F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
+  $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
+  $('#fSave').textContent=mode==='edit'?'고친 내용 저장':'저장하고 다음 철';
+  $('#moreBox').open=!!(v.regNo||v.note||(v.cond&&v.cond.length)||(v.reg&&v.reg!=='미등록')||(v.form&&v.form!=='일반문서'));
+  paintChips();paintCarried();moreSum();checkForm()}
+function formVals(){const y1=fEl('Y1').value.trim(),y2=fEl('Y2').value.trim();
+  return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:fEl('Vol').value.trim().replace(/\s/g,''),
+   dept:fEl('Dept').value.trim(),task:fEl('Task').value.trim(),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
+function checkForm(){const w=[];const v=formVals();const idp=parseId(fEl('Id').value);
+  if(!idp)w.push('임시번호 모양이 다릅니다 (예: A-0042)');
+  else if(F.mode==='new'){const ex=I.get(idp.id);if(ex&&!ex.del)w.push(`${idp.id}는 이미 입력했습니다 (${ex.title||'제목 없음'}, 서가 ${ex.shelf}). 저장하면 고치기로 엽니다`)}
+  else if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del)w.push(`${idp.id}는 다른 철이 씁니다`)}
+  if(fEl('Ret').value.trim()&&normRet(fEl('Ret').value)===null)w.push('보존기간은 1·3·5·10·30·준영구·영구·모름 중 하나');
+  {const ty=tYear(v.title);if(tyOff(ty,v.y1,v.y2,0))w.push(`제목의 연도(${ty[0]}${ty[1]!==ty[0]?'~'+ty[1]:''})와 생산연도가 다릅니다${tyOff(ty,v.y1,v.y2,1)?'':' (귀속·학년도라 맞으면 그대로 저장)'}`)}
+  if(!yOk(v.y1)||!yOk(v.y2))w.push(`연도는 ${YMIN}~${THIS_YEAR+1}`);else if(yNum(v.y1)&&yNum(v.y2)&&v.y1>v.y2)w.push('종료연도가 시작보다 앞입니다');
+  else if([v.y1,v.y2].some(y=>yNum(y)&&y<YOLD))w.push(`${YOLD}년 이전 연도입니다. 실물과 맞는지 한 번 더 보세요 (맞으면 그대로 저장)`);
+  if(v.title&&F.mode==='new'){const nt=normT(v.title),y=v.y2||v.y1;const d=live().find(x=>normT(x.title)===nt&&(x.y2||x.y1)===y&&!x.vol&&!v.vol);if(d)w.push(`같은 제목·연도 ${d.id}(서가 ${d.shelf})가 있습니다. 다른 권이면 [같은 철 다음 권]`)}
+  if(M.cur.boxOn&&M.cur.box!=null){const g=live().filter(x=>String(x.box)===String(M.cur.box)&&x.id!==F.id);if(g.length){const y=v.y2||v.y1;const mix=[];if(y&&g.some(x=>(x.y2||x.y1)&&(x.y2||x.y1)!==y))mix.push('종료연도');if(v.ret&&g.some(x=>x.ret&&x.ret!==v.ret))mix.push('보존기간');if(v.task&&g.some(x=>x.task&&x.task!==v.task))mix.push('단위과제');if(mix.length)w.push(`상자 ${M.cur.box}에 ${mix.join('·')}이(가) 다른 철이 있습니다`)}}
+  $('#fWarn').textContent=w.join(' · ');return w}
+function curShelf(){return M.cur.shelf||''}
+/* 저장을 막은 칸 바로 아래에 이유를 적고 그 칸으로 감 */
+function clearErr(){$$('input.bad').forEach(e=>e.classList.remove('bad'));const d=$('#ferr');if(d)d.remove()}
+function fieldErr(el,msg){clearErr();el.classList.add('bad');const d=document.createElement('div');d.className='ferr';d.id='ferr';d.setAttribute('role','alert');d.textContent=msg;
+  const at=el.closest('.row,.numbox,.grp')||el;at.insertAdjacentElement('afterend',d);el.focus();if(el.select)el.select();el.addEventListener('input',clearErr,{once:true})}
+async function saveForm(){
+  clearErr();const v=formVals();const idp=parseId(fEl('Id').value);
+  if(!idp)return fieldErr(fEl('Id'),'임시번호를 확인하세요 (예: A-0042)');
+  if(fEl('Ret').value.trim()&&normRet(fEl('Ret').value)===null)return fieldErr(fEl('Ret'),'보존기간은 1·3·5·10·30·준영구·영구·모름 중 하나');
+  if(!v.title&&!v.y1)return fieldErr(fEl('Title'),'제목이나 연도 중 하나는 적으세요 (못 읽으면 비고에 적고 제목 칸에 ? 하나)');
+  if(!yOk(v.y1)||!yOk(v.y2))return fieldErr(fEl(yOk(v.y1)?'Y2':'Y1'),`연도는 ${YMIN}~${THIS_YEAR+1} 사이 숫자 (모르면 미상 또는 ?)`);
+  if(!curShelf())return fieldErr($('#inShelf'),'위에서 서가를 먼저 고르세요');
+  if(v.y1&&v.y2&&v.y1>v.y2)return fieldErr(fEl('Y2'),'종료연도가 시작연도보다 앞입니다');
+  const t=now();
+  if(F.mode==='new'){
+    const ex=I.get(idp.id);
+    if(ex&&!ex.del){const a=await modal(`<h3>${esc(idp.id)}는 이미 입력한 번호입니다</h3><p>${esc(ex.title||'제목 없음')} · 서가 ${esc(ex.shelf)} · ${fmtT(ex.at)} ${esc(ex.by)}</p><p class="sm">라벨이 두 장 찍혔거나 번호를 잘못 쳤을 수 있습니다.</p>`,[{label:'번호 다시 보기',v:null,cls:'p'},{label:'그 철 고치기로 열기',v:'edit'}]);if(a==='edit')openEdit(ex.id);else{fEl('Id').focus();fEl('Id').select()}return}
+    let it=ex;if(!it){it=blankItem(idp.id);I.set(it.id,it)}else{
+      /* 지운 철 번호를 다시 씀: 확정·일련번호·상자·의견 등 옛 값을 모두 비움. 철 열쇠(기기·시각)는 그대로 두어 다른 PC에서 번호 겹침이 생기지 않게 함 */
+      const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t}
+    setF(it,'shelf',curShelf(),t);for(const k of Object.keys(v))setF(it,k,v[k],t);
+    if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
+    markItem(it.id);lastNew=it.id;
+    if(it.dept&&!M.codes.depts.includes(it.dept)){}
+    /* 다음 번호 */
+    /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */
+    const own=M.dev.code;let other=false;
+    if(idp.code!==own){other=true;const p0=parseId(M.cur.next);M.cur.next=nextFree(own,p0&&p0.code===own?p0.n:1)}
+    else M.cur.next=nextFree(idp.code,idp.n+1);
+    markMeta();
+    const nid=M.cur.next;
+    setForm({id:nid,y1:v.y1,y2:v.y2,dept:v.dept,task:v.task,ret:v.ret,reg:'미등록',form:v.form,x:v.x},'new');
+    F.carried={y1:!!v.y1,y2:!!v.y2,dept:!!v.dept,task:!!v.task,ret:!!v.ret};F.xc=true;setXVals(F.xv);paintCarried();
+    {const ty=tYear(v.title);const o=ty&&v.y1?v.y1-ty[0]:null;F.prevOff=o!=null&&Math.abs(o)<=1?o:null}
+    toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
+    renderList();renderTodayCnt();
+    focusNext();
+  }else{
+    const it=I.get(F.id);if(!it)return;
+    if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}는 다른 철이 씁니다`,'w');return}
+      /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
+      const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex)I.delete(idp.id);I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id}
+    const cur=I.get(F.id);for(const k of Object.keys(v))setF(cur,k,v[k],t);markItem(cur.id);
+    toast(`${cur.id} 고쳤습니다`);
+    const nid=M.cur.next;setForm({id:nid,y1:v.y1,y2:v.y2,dept:v.dept,task:v.task,ret:v.ret,x:v.x},'new');F.carried={y1:1,y2:1,dept:1,task:1,ret:1};F.xc=true;setXVals(F.xv);paintCarried();
+    renderList();focusNext()}
+}
+function focusNext(){fEl('Title').focus()}
+function undoNew(id){const it=I.get(id);if(!it)return;setF(it,'del',true);markItem(id);M.cur.next=id;markMeta();
+  setForm({...it,id},'new');F.carried={};paintCarried();renderList();renderTodayCnt();fEl('Title').focus();toast(`${id} 입력을 되돌렸습니다. 다시 입력하세요`)}
+function openEdit(id){const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){setShelf(it.shelf)}setForm(it,'edit');F.carried={};renderList();fEl('Title').focus();fEl('Title').select()}
+function cancelEdit(){setForm({id:M.cur.next,...(lastNew&&I.get(lastNew)?pick(I.get(lastNew),['y1','y2','dept','task','ret','x']):{})},'new');F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();renderList();fEl('Title').focus()}
+const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
+function yearPlus(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
+  const y=(+base.y2||+base.y1);const dy=1;let t=base.title;
+  const ys=[base.y1,base.y2].filter(y=>yNum(y)).map(String);let done=false;
+  for(const yy of [...new Set(ys)]){if(t.includes(yy)){t=t.split(yy).join(String(+yy+dy));done=true}}
+  if(!done){t=t.replace(/(1[5-9]|20)\d{2}/,m=>String(+m+dy))}
+  setForm({id:M.cur.next,title:t,y1:yNum(base.y1)?base.y1+dy:base.y1,y2:yNum(base.y2)?base.y2+dy:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x},'new');F.xc=true;setXVals(F.xv);
+  F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);checkForm()}
+function nextVol(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
+  let pv=parseVol(base.vol);const t=now();
+  const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf);
+  let vol;
+  if(!pv){setF(base,'vol','1/2',t);markItem(base.id);vol='2/2'}
+  else if(pv.k<pv.n)vol=`${pv.k+1}/${pv.n}`;
+  else{const n=pv.n+1;for(const x of [base,...sib]){const q=parseVol(x.vol);if(q){setF(x,'vol',`${q.k}/${n}`,t);markItem(x.id)}}vol=`${n}/${n}`}
+  setForm({id:M.cur.next,title:base.title,y1:base.y1,y2:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x,vol},'new');F.xc=true;setXVals(F.xv);
+  F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();renderList();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`앞 철을 ${I.get(base.id).vol}, 이번 철을 ${vol}로 합니다`)}
+function clearForm(){setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
+/* 서가 */
+function setShelf(s){s=String(s||'').trim();const prev=M.cur.shelf;M.cur.shelf=s;
+  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s])}markMeta();$('#inShelf').value=s;renderList();renderShelfDone()}
+function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return;let i=S.indexOf(M.cur.shelf);i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]);fEl('Title').focus()}
+function renderShelfDone(){const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'이 서가 끝';b.classList.toggle('p',!!(s&&s.done))}
+$('#shDone').onclick=()=>{const s=M.shelves[M.cur.shelf];if(!s)return toast('서가를 먼저 고르세요','w');{const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
+  if(s.done){const S=shelfList();const nx=S.find(x=>!x.done&&ncmp(x.id,s.id)>0);toast(`서가 ${s.id} 끝`,'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()}}:null)}};
+$('#shPick').onclick=()=>{modal(`<h3>서가 고르기</h3><p class="xs mut">칸의 작은 숫자: 입력한 철 수 · 초록: 끝낸 칸 · 파랑: 지금 칸</p><div class="scroll" style="max-height:62vh">${rackGrid(true)}</div>`,[{label:'닫기',v:null}]);wireRack($('#modalBox'),true,()=>{const b=$('#modalBox .acts button');if(b)b.click();setTimeout(()=>fEl('Title').focus(),60)})};
+$('#shPrevB').onclick=()=>shelfStep(-1);$('#shNextB').onclick=()=>shelfStep(1);
+$('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));
+/* 상자 */
+function maxBox(){let m=0;for(const it of I.values()){const n=parseInt(it.box,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){const n=parseInt(k,10);if(n>m)m=n}return m}
+function renderBox(){const on=M.cur.boxOn;const b=M.cur.box;
+  const n=b!=null?live().filter(x=>String(x.box)===String(b)).length:0;
+  $('#boxSt').textContent=b!=null?`번 상자 · ${n}철 담음`:'← 상자 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
+  const t=$('#boxToggle');t.setAttribute('aria-pressed',on);t.classList.toggle('on',on);t.querySelector('b').textContent=on?'켬':'끔';
+  ['#boxSt','#boxNew','#boxNo'].forEach(q=>$(q).hidden=!on);$('#boxNo').value=b??'';}
+function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null)M.cur.box=maxBox()+1;markMeta();renderBox();checkForm()}
+function boxNew(){M.cur.box=maxBox()+1;M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
+$('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
+$('#boxNo').onchange=()=>{const v=$('#boxNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderBox();checkForm()};
+/* 목록 */
+function renderList(){const s=M.cur.shelf;const L=live().filter(x=>x.shelf===s).sort((a,b)=>b.pos-a.pos);
+  $('#listTitle').textContent=s?`서가 ${s}`:'서가를 고르세요';
+  const nRet=L.filter(x=>!x.ret||x.ret==='모름').length;
+  $('#listSum').textContent=`${L.length}철${nRet?` · 보존기간 미정 ${nRet}`:''}`;
+  const shown=L.slice(0,300);
+  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th><th>상자</th></tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td><td class="n">${esc(x.box??'')}</td></tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
+  $$('tbody tr',$('#listBody')).forEach(r=>r.onclick=()=>openEdit(r.dataset.id));
+  /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
+  const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';
+  $$('div[data-id]',$('#recent')).forEach(r=>r.onclick=()=>openEdit(r.dataset.id))}
+function renderTodayCnt(){const t0=dayStart();const mine=live().filter(x=>x.dev===M.dev.id&&x.at>=t0);
+  let rate='';if(mine.length>=10){const a=Math.min(...mine.map(x=>x.at)),b=Math.max(...mine.map(x=>x.at));const h=(b-a)/36e5;if(h>.2)rate=` · 시간당 ${Math.round(mine.length/h)}철`}
+  $('#todayCnt').textContent=`오늘 이 기기 ${mine.length}철${rate}`}
+function renderInput(){if(!M)return;
+  paintFormLabels();
+  $('#inShelf').value=M.cur.shelf||'';
+  if(!M.cur.next||!parseId(M.cur.next))M.cur.next=nextFree(M.dev.code,1);
+  else{const p=parseId(M.cur.next);const nf=nextFree(p.code,p.n);if(nf!==M.cur.next){M.cur.next=nf;markMeta();if(F.mode!=='edit')fEl('Id').value=nf}}
+  if(F.mode!=='edit'&&!fEl('Id').value){setForm({id:M.cur.next},'new')}
+  else if(F.mode!=='edit'&&fEl('Id').value!==M.cur.next&&!fEl('Title').value){fEl('Id').value=M.cur.next}
+  paintChips();renderBox();renderList();renderShelfDone();renderTodayCnt();checkForm();
+  setTimeout(()=>{if(!M.cur.shelf)$('#inShelf').focus();else focusNext()},30)}
+/* 입력 칸 동작 */
+$('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.x!=null){t.classList.remove('carried');moreSum()}
+  if(t===fEl('Title')){const ty=tYear(t.value);if(ty){const y1=fEl('Y1').value.trim();let off=null;
+    if(!y1)off=0;else if(F.autoY)off=F.autoOff||0;
+    /* 앞 철의 ‘제목 연도 → 생산연도’ 차이(0 또는 귀속처럼 1)를 그대로 따라감: 제목 연도만 바꾸고 생산연도를 안 바꾸는 실수 막기 */
+    else if(F.carried.y1&&F.prevOff!=null&&+y1!==ty[0]+F.prevOff)off=F.prevOff;
+    if(off!=null){fEl('Y1').value=ty[0]+off;fEl('Y2').value=ty[1]+off;F.carried.y1=false;F.carried.y2=false;F.autoY=true;F.autoOff=off}}}
+ if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2'))F.carried.y2=false;if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
+fEl('Y1').addEventListener('input',()=>{const a=fEl('Y1').value;if(/^\d{4}$/.test(a)&&(!fEl('Y2').value||F.carried.y2!==false)){fEl('Y2').value=a}});
+['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{if(parseY(fEl(k).value)==='미상')fEl(k).value='미상'}));
+fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
+fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){fEl('Ret').value=retL(t.ret);paintChips()}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
+fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){openEdit(p.id);return}}fEl('Title').focus()}});
+fEl('Id').addEventListener('blur',()=>{const p=parseId(fEl('Id').value);if(p)fEl('Id').value=p.id;checkForm()});
+$('#form').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input')&&e.target!==fEl('Id')){if(SUG.open&&SUG.idx>=0)return;e.preventDefault();saveForm()}
+});
+$('#fSave').onclick=saveForm;$('#qYear').onclick=yearPlus;$('#qVol').onclick=nextVol;$('#qClear').onclick=clearForm;
+$('#eCancel').onclick=cancelEdit;$('#eNew').onclick=cancelEdit;
+$('#eDel').onclick=async()=>{const it=I.get(F.id);if(!it)return;const v=await modal(`<h3>${esc(it.id)} 철을 지웁니다</h3><p>${esc(it.title)}</p><p class="sm mut">지운 철은 [목록 정리] &gt; ‘지운 철’에서 되살릴 수 있습니다. 라벨이 붙은 실물이 있으면 라벨도 떼세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;setF(it,'del',true);markItem(it.id);toast(`${it.id} 지웠습니다`,'',{label:'되살리기',fn:()=>{setF(it,'del',false);markItem(it.id);renderList()}});cancelEdit()};
+document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||$('#modal').classList.contains('on'))return;
+  if(e.altKey&&e.key==='ArrowDown'){e.preventDefault();yearPlus()}
+  else if(e.altKey&&(e.key==='v'||e.key==='V'||e.code==='KeyV')){e.preventDefault();nextVol()}
+  else if(e.altKey&&(e.code==='KeyX')){e.preventDefault();clearForm()}
+  else if(e.altKey&&(e.code==='KeyB')){e.preventDefault();boxToggle()}
+  else if(e.altKey&&(e.code==='KeyN')){e.preventDefault();boxNew()}
+  else if(e.key==='Escape'&&!SUG.open&&F.mode==='edit'){e.preventDefault();cancelEdit()}});
+
+/* ---------------- 제안 목록 (자동완성) ---------------- */
+const SUG={open:false,idx:-1,el:null,inp:null,items:[]};
+function sugAttach(inp,src,onPick){
+  const show=()=>{const q=inp.value.trim();const all=src(q);SUG.items=all.slice(0,8);if(!SUG.items.length||(SUG.items.length===1&&SUG.items[0].v===inp.value)){sugClose();return}
+    if(!SUG.el){SUG.el=document.createElement('div');SUG.el.className='sug';document.body.appendChild(SUG.el)}
+    const r=inp.getBoundingClientRect();Object.assign(SUG.el.style,{left:(r.left+scrollX)+'px',top:(r.bottom+scrollY+2)+'px',width:Math.max(r.width,260)+'px',display:'block'});
+    SUG.inp=inp;SUG.open=true;SUG.idx=-1;paint()};
+  const paint=()=>{SUG.el.innerHTML=SUG.items.map((x,i)=>`<div class="${i===SUG.idx?'on':''}" data-i="${i}">${esc(x.v)}${x.s?`<small>${esc(x.s)}</small>`:''}</div>`).join('');
+    $$('div',SUG.el).forEach(d=>d.onmousedown=e=>{e.preventDefault();choose(+d.dataset.i)})};
+  const choose=i=>{const x=SUG.items[i];if(!x)return;inp.value=x.v;sugClose();onPick&&onPick(x);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
+  inp.addEventListener('input',e=>{if(e.isTrusted===false&&!SUG.open)return;show()});
+  inp.addEventListener('focus',()=>{if(inp.value===''&&inp!==fEl('Title'))show()});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(SUG.inp===inp)sugClose()},120));
+  inp.addEventListener('keydown',e=>{if(!SUG.open||SUG.inp!==inp)return;
+    if(e.key==='ArrowDown'&&!e.altKey){e.preventDefault();SUG.idx=Math.min(SUG.items.length-1,SUG.idx+1);paint()}
+    else if(e.key==='ArrowUp'){e.preventDefault();SUG.idx=Math.max(-1,SUG.idx-1);paint()}
+    else if(e.key==='Enter'&&SUG.idx>=0&&!e.isComposing){e.preventDefault();e.stopPropagation();choose(SUG.idx)}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();sugClose()}})}
+function sugClose(){SUG.open=false;SUG.idx=-1;if(SUG.el)SUG.el.style.display='none'}
+const matchList=(arr,q,lim=8)=>{q=q.toLowerCase().replace(/\s/g,'');if(!q)return arr.slice(0,lim);const a=[],b=[];for(const x of arr){const v=String(x.v).toLowerCase().replace(/\s/g,'');if(v.startsWith(q))a.push(x);else if(v.includes(q))b.push(x);if(a.length>=lim)break}return [...a,...b].slice(0,lim)};
+function deptSrc(q){const set=new Set(M.codes.depts);for(const it of I.values())if(it.dept)set.add(it.dept);return matchList([...set].sort(ncmp).map(v=>({v})),q)}
+function taskSrc(q){const d=fEl('Dept').value.trim();const arr=[];const seen=new Set();
+  for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
+  for(const it of I.values())if(it.task&&!seen.has(it.task)&&(!d||it.dept===d)){seen.add(it.task);arr.push({v:it.task,s:'입력한 값'})}
+  return matchList(arr,q)}
+let TSC=[],TSCv=-1;
+function titleSrc(q){if(q.length<2)return [];if(TSCv!==ver){const seen=new Set();TSC=[];for(const it of [...I.values()].filter(x=>!x.del&&x.title).sort((a,b)=>b.at-a.at)){if(seen.has(it.title))continue;seen.add(it.title);TSC.push({v:it.title,s:it.y2||''})}TSCv=ver}return matchList(TSC,q,6)}
+function shelfSrc(q){return matchList(shelfList().map(s=>({v:s.id,s:s.done?'끝':''})),q,10)}
+sugAttach(fEl('Dept'),deptSrc);
+sugAttach(fEl('Task'),taskSrc,x=>{});
+sugAttach(fEl('Title'),titleSrc);
+sugAttach($('#inShelf'),shelfSrc,x=>{setShelf(x.v);setTimeout(()=>fEl('Title').focus(),0)});
+$('#inShelf').addEventListener('keydown',e=>{if(e.key==='Enter'&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();setShelf($('#inShelf').value);sugClose();fEl('Title').focus()}});
+
