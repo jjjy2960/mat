@@ -85,7 +85,7 @@ table.t tbody tr:hover td{background:#f7f9fa}
 .ibar input{width:9em;min-height:42px}
 .shelfin{font-size:18px!important;font-weight:700;width:8em!important}
 .boxst{font-size:14px;font-weight:700;border-radius:6px;padding:6px 10px;background:#f3ead9;color:#5d3d12;white-space:nowrap}
-.boxst.on{background:#c8a06a;color:#2a1a07}
+.boxst.on{background:none;padding:6px 0;color:#5d3d12}
 .iwrap{display:grid;grid-template-columns:minmax(420px,5fr) minmax(0,6fr);gap:14px;align-items:start}
 @media(max-width:1100px){.iwrap{grid-template-columns:1fr}}
 .form{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
@@ -280,6 +280,11 @@ table.t td.nw{white-space:nowrap}
  #tabs{padding:0 4px}#tabs button{padding:11px 11px}
  .ibar .grp:last-child{margin-left:0!important}
 }
+[hidden]{display:none!important}
+/* 상자 담기 스위치 */
+.boxtg{gap:8px}.boxtg .sw{width:30px;height:18px;border-radius:9px;background:#c9d1d0;position:relative;flex-shrink:0;transition:background .15s}
+.boxtg .sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.boxtg.on{background:#f3ead9;border-color:#c8a06a;color:#2a1a07}.boxtg.on .sw{background:#9a6b2c}.boxtg.on .sw::after{left:14px}
 /* 손가락(태블릿): 키보드 단축키 안내 숨김 */
 @media(pointer:coarse){.keys,.kh,.quick br,.quick .xs{display:none}}
 </style>
@@ -436,7 +441,7 @@ table.t td.nw{white-space:nowrap}
 <section class="tab" id="t-input">
  <div class="ibar">
   <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off"><button class="btn s" id="shNextB" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><button class="btn s" id="shDone">이 서가 끝</button></div>
-  <div class="grp"><span class="boxst" id="boxSt">상자 담기 꺼짐</span><button class="btn s" id="boxToggle">담기 켜기</button><button class="btn s" id="boxNew">새 상자</button><input id="boxNo" inputmode="numeric" style="width:6.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"></div>
+  <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="numeric" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
   <div class="grp" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span></div>
  </div>
  <div class="iwrap">
@@ -1412,8 +1417,9 @@ $('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));
 function maxBox(){let m=0;for(const it of I.values()){const n=parseInt(it.box,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){const n=parseInt(k,10);if(n>m)m=n}return m}
 function renderBox(){const on=M.cur.boxOn;const b=M.cur.box;
   const n=b!=null?live().filter(x=>String(x.box)===String(b)).length:0;
-  $('#boxSt').textContent=on?(b!=null?`상자 ${b}에 담는 중 · ${n}철`:'상자 번호를 정하세요'):'상자 담기 꺼짐';$('#boxSt').classList.toggle('on',on);
-  $('#boxToggle').textContent=on?'담기 끄기':'담기 켜기';$('#boxNo').value=b??'';}
+  $('#boxSt').textContent=b!=null?`번 상자 · ${n}철 담음`:'← 상자 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
+  const t=$('#boxToggle');t.setAttribute('aria-pressed',on);t.classList.toggle('on',on);t.querySelector('b').textContent=on?'켬':'끔';
+  ['#boxSt','#boxNew','#boxNo'].forEach(q=>$(q).hidden=!on);$('#boxNo').value=b??'';}
 function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null)M.cur.box=maxBox()+1;markMeta();renderBox();checkForm()}
 function boxNew(){M.cur.box=maxBox()+1;M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
 $('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
@@ -1670,10 +1676,13 @@ function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut
   $$('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[T[i+1],T[i]]=[T[i],T[i+1]];ch();renderTpl()})}
 $('#tplReset').onclick=()=>{M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl()};
 const outScope=()=>($$('[name=outScope]').find(x=>x.checked)||{}).value||'ok';
+let outScopeUser=false;
 function outScopeInfo(){if(!M)return;const L=live(),k=L.filter(x=>x.ok).length;
+  if(!outScopeUser){const want=(!k&&L.length)?'all':'ok';const r=$$('[name=outScope]').find(x=>x.value===want);if(r&&!r.checked)r.checked=true}
+  const n=outScope()==='ok'?k:L.length;$('#outForm').textContent=`목록대장 엑셀 저장 (${n.toLocaleString()}철)`;$('#outForm').disabled=!n;
   $('#osOk').textContent=`확정된 철만 (${k.toLocaleString()}철)`;$('#osAll').textContent=`지운 것 빼고 전부 (${L.length.toLocaleString()}철)`;
   const m=$('#outMsg');if(outScope()==='ok'&&!k&&L.length){m.className='sm warnmsg';m.textContent='아직 확정한 철이 없어 이대로면 빈 목록이 나옵니다. [목록 정리]에서 확정하거나, 확정 전 검토용이면 ‘지운 것 빼고 전부’를 고르세요.'}else if(m.classList.contains('warnmsg')){m.className='sm';m.textContent=''}}
-$$('[name=outScope]').forEach(x=>x.addEventListener('change',outScopeInfo));
+$$('[name=outScope]').forEach(x=>x.addEventListener('change',()=>{outScopeUser=true;outScopeInfo()}));
 function outRows(){const L=live();const R=outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
   if(o==='auto')o=R.some(x=>x.serial!=null)?'serial':'shelf';
   const sh=(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos;

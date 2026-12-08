@@ -250,13 +250,13 @@ function pcFile(name, pub, tok) {
     await ad.evaluate(() => { window.__adm._idle(11 * 60e3); window.__adm._tick(); });
     ok('A-lock: 10분 동안 아무 조작이 없으면 저절로 잠김 (9분에는 열려 있음)', still && !(await ad.evaluate(() => !!window.__adm.KEY)) && !(await ad.$('#keySt.on')));
     // 대장 백업 알림, CSV 수식 막기
-    ok('A-backup: 백업 뒤 새로 만든 PC 파일이 있으면 대장 백업 알림', /대장을 백업하세요/.test(await ad.innerText('#rgTbl')), await ad.innerText('#rgTbl'));
+    ok('A-backup: 백업 뒤 새로 만든 PC 파일이 있으면 대장 백업 알림', /대장을 백업하세요/.test(await ad.innerText('#alerts')), await ad.innerText('#alerts'));
     await pickFile(ad, () => ad.click('#okFile'), [keyFile]); await ad.fill('#okP', 'correct-horse-1'); await ad.click('#okGo'); await ad.waitForSelector('#keySt.on');
     await ad.fill('#isWho', '=1+1'); await ad.fill('#isNote', '@SUM(A1)'); await dl(ad, () => ad.click('#isGo'));
     const csv = fs.readFileSync(await dl(ad, () => ad.click('#rgCsv')), 'utf8');
     ok('A-csv: =, @ 로 시작하는 칸은 엑셀 수식이 되지 않게 앞에 \' 를 붙임', csv.includes(`"'=1+1"`) && csv.includes(`"'@SUM(A1)"`), csv.split('\n').slice(-1)[0]);
     await dl(ad, () => ad.click('#rgSave'));
-    ok('A-backup: [대장 저장] 뒤에는 알림이 사라짐', !/대장을 백업하세요/.test(await ad.innerText('#rgTbl')));
+    ok('A-backup: [대장 저장] 뒤에는 알림이 사라짐', !/대장을 백업하세요/.test(await ad.innerText('#alerts')));
   }
 
   ok('페이지 오류 없음', errs.length === 0, errs.join(' | ') || '없음');

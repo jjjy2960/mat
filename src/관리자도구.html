@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026-12-08-4">
+<meta name="app-version" content="2026-12-08-5">
 <title>서가 목록 작성 · 관리자 도구</title>
 <style>
 :root{--brand:#0f5552;--brand-d:#0a3f3d;--brand-l:#e2efed;--ink:#16191d;--mut:#59616a;--line:#d5dade;--line2:#e8ebee;--bg:#eef1f2;--lab:#ffd84a;--labk:#3a2e00;--warn:#b4390c;--warnb:#fff0e7;--ok:#17703f;--okb:#e5f4eb;--blue:#1d56d0;--blueb:#eaf0ff}
@@ -20,6 +20,11 @@ main{max-width:1100px;margin:0 auto;padding:16px 18px 60px}
 .pan{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
 h2{font-size:21px;margin:0 0 6px}
 h3{font-size:16px;margin:10px 0 8px}
+.nkbox summary{cursor:pointer;list-style:none}.nkbox summary::-webkit-details-marker{display:none}
+.nkbox summary h3{display:inline}.nkbox summary::before{content:'▸ ';color:var(--mut)}.nkbox[open] summary::before{content:'▾ '}
+.nkbox:not([open]) summary h3{color:var(--mut);font-weight:600}
+#alerts:empty{display:none}#alerts .warnbox{margin-bottom:12px!important}
+#ogSec .row{align-items:center;gap:12px}.okdot{color:#1d7a46;font-weight:800}
 p{margin:0 0 10px}
 .mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}.hide{display:none!important}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -69,21 +74,22 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
    <label class="fld" style="margin-top:8px"><span>암호</span><input id="okP" type="password" autocomplete="off"></label>
    <button class="btn p" id="okGo">열기</button>
   </div>
-  <div>
-   <h3>처음 한 번: 새 관리자 키 만들기</h3>
+  <details id="nkBox" class="nkbox">
+   <summary><h3>처음 한 번: 새 관리자 키 만들기</h3></summary>
+   <p class="xs mut" id="nkHint" hidden>이미 만든 키가 있으면 새로 만들지 마세요. 새 키로 만든 PC 파일은 예전 PC 파일과 합쳐지지 않습니다.</p>
    <label class="fld"><span>키 이름 (예: ○○교육지원청 기록관)</span><input id="nkName"></label>
    <div class="grid2" style="gap:8px"><label class="fld"><span>암호 (10자 이상)</span><input id="nkP1" type="password" autocomplete="new-password"></label><label class="fld"><span>암호 다시</span><input id="nkP2" type="password" autocomplete="new-password"></label></div>
    <button class="btn" id="nkGo">새 관리자 키 만들고 파일 저장</button>
-  </div>
+  </details>
  </div>
  <div id="keyInfo" style="margin-top:12px"></div>
 </section>
+<div id="alerts"></div>
 
-<section class="pan">
+<section class="pan" id="ogSec">
  <h2>2. 원본 프로그램 등록 (한 번)</h2>
- <p class="sm mut">관리자 키를 넣지 않은 원본 <b>서가목록작성.html</b>을 한 번 고르면 이 관리자 도구 안에 보관해, PC 파일을 만들 때마다 씁니다. 프로그램이 새 판으로 바뀌면 다시 등록하세요(그 뒤 만드는 PC 파일부터 새 판).</p>
- <div class="row"><button class="btn p" id="ogFile">원본 서가목록작성.html 고르기</button></div>
- <p class="sm" id="ogInfo" style="margin-top:8px"></p>
+ <p class="sm mut" id="ogHelp">관리자 키를 넣지 않은 원본 <b>서가목록작성.html</b>을 한 번 고르면 이 관리자 도구 안에 보관해, PC 파일을 만들 때마다 씁니다. 프로그램이 새 판으로 바뀌면 다시 등록하세요(그 뒤 만드는 PC 파일부터 새 판).</p>
+ <div class="row"><span class="sm" id="ogInfo"></span><button class="btn p" id="ogFile">원본 서가목록작성.html 고르기</button></div>
 </section>
 
 <section class="pan">
@@ -135,7 +141,7 @@ let KEY=null, keyFile=null;
 async function aesKey(pass,salt,iter){const base=await crypto.subtle.importKey('raw',utf8(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function renderKey(){const st=$('#keySt');
   if(!KEY){st.textContent='관리자 키 닫힘';st.className='';$('#keyInfo').innerHTML='';return}
-  const fp=await fpr(KEY.pub);st.textContent=`관리자 키 열림 · ${KEY.name}`;st.className='on';
+  $('#nkBox').open=false;const fp=await fpr(KEY.pub);st.textContent=`관리자 키 열림 · ${KEY.name}`;st.className='on';
   $('#keyInfo').innerHTML=`<div class="okbox"><b>${esc(KEY.name)}</b> 관리자 키가 열렸습니다 · 만든 날 ${esc(fmtD(KEY.at))}<br>키 지문 <span class="fp">${fp}</span> <span class="xs">— 프로그램의 허가 화면에 나오는 지문과 같아야 합니다</span><br><span class="xs">10분 동안 아무 조작이 없으면 저절로 닫힙니다.</span> <button class="btn s" id="keyClose">키 닫기</button></div>`;
   $('#keyClose').onclick=()=>lockKey('관리자 키를 닫았습니다')}
 $('#nkGo').onclick=async()=>{const name=$('#nkName').value.trim(),p1=$('#nkP1').value,p2=$('#nkP2').value;
@@ -146,7 +152,7 @@ $('#nkGo').onclick=async()=>{const name=$('#nkName').value.trim(),p1=$('#nkP1').
   const salt=rnd(16),iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(p1,salt,ITER),pkcs8);
   const at=now();const file={t:'slr-admin-key',v:1,name,pub,at,kdf:{alg:'PBKDF2-SHA256',iter:ITER,salt:B64U.enc(salt)},iv:B64U.enc(iv),ct:B64U.enc(ct)};
   download(new Blob([JSON.stringify(file,null,1)],{type:'application/json'}),`관리자키_${fileSafe(name)}_${fmtD(at)}.slrkey`);
-  KEY={name,pub,at,priv:await crypto.subtle.importKey('pkcs8',pkcs8,EC,false,['sign'])};
+  KEY={name,pub,at,priv:await crypto.subtle.importKey('pkcs8',pkcs8,EC,false,['sign'])};localStorage.setItem('slr-admin-kmade','1');
   $('#nkP1').value=$('#nkP2').value='';await renderKey();toast('관리자 키 파일을 저장했습니다. USB 두 곳에 보관하세요')};
 $('#okFile').onclick=async()=>{const f=await pick('.slrkey,.json');if(!f)return;try{keyFile=JSON.parse(await readText(f));if(keyFile.t!=='slr-admin-key')throw 0;$('#okName').textContent=`${f.name} · ${keyFile.name}`;$('#okP').focus()}catch(e){keyFile=null;$('#okName').textContent='';toast('관리자 키 파일이 아닙니다','w')}};
 $('#okGo').onclick=async()=>{if(!keyFile)return toast('키 파일을 먼저 고르세요','w');
@@ -154,7 +160,7 @@ $('#okGo').onclick=async()=>{if(!keyFile)return toast('키 파일을 먼저 고�
     const priv=await crypto.subtle.importKey('pkcs8',pkcs8,EC,false,['sign']);
     /* 키 쌍이 맞는지 확인 */
     const pubK=await crypto.subtle.importKey('raw',B64U.dec(k.pub),EC,false,['verify']);const t=utf8('check');if(!await crypto.subtle.verify(ECS,pubK,await crypto.subtle.sign(ECS,priv,t),t))throw new Error('pair');
-    KEY={name:k.name,pub:k.pub,at:k.at,priv};$('#okP').value='';await renderKey();toast('관리자 키를 열었습니다')}
+    KEY={name:k.name,pub:k.pub,at:k.at,priv};localStorage.setItem('slr-admin-kmade','1');$('#okP').value='';await renderKey();toast('관리자 키를 열었습니다')}
   catch(e){toast('암호가 틀렸거나 키 파일이 손상되었습니다','w')}};
 $('#okP').addEventListener('keydown',e=>{if(e.key==='Enter')$('#okGo').click()});
 /* 자리를 비운 사이 남이 PC 파일을 만들지 못하게: 10분 동안 조작이 없으면 키를 닫음 */
@@ -171,8 +177,10 @@ async function adbGet(k){const d=await adb();if(!d)return null;return new Promis
 async function adbPut(k,v){const d=await adb();if(!d)return false;return new Promise(res=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)})}
 const PH_PUB="const LIC_PUB='';", PH_EMB="const LIC_EMBED='';";
 const once=(s,x)=>s.split(x).length===2;
-function renderOrig(){const e=$('#ogInfo');if(!ORIG){e.className='sm warnmsg';e.textContent='아직 등록한 원본이 없습니다.';return}
-  e.className='sm';e.innerHTML=`등록한 원본: 화면 버전 <b>${esc(ORIG.ver)}</b> · ${esc(ORIG.name||'')} · 등록 ${esc(fmtT(ORIG.at))}`}
+function renderOrig(){const e=$('#ogInfo'),b=$('#ogFile');$('#ogHelp').hidden=!!ORIG;
+  if(!ORIG){e.className='sm warnmsg';e.textContent='아직 등록한 원본이 없습니다.';b.className='btn p';b.textContent='원본 서가목록작성.html 고르기';return}
+  e.className='sm';e.innerHTML=`<span class="okdot" aria-hidden="true">✓</span> 등록한 원본 <b>${esc(ORIG.ver)}</b> · 등록 ${esc(fmtD(ORIG.at))} <span class="xs mut">${esc(ORIG.name||'')}</span>`;
+  b.className='btn s';b.textContent='새 판으로 바꾸기'}
 $('#ogFile').onclick=async()=>{const f=await pick('.html,.htm');if(!f)return;const html=await readText(f);
   if(!once(html,PH_PUB)||!once(html,PH_EMB))return toast('원본 서가목록작성.html이 아닙니다(이미 PC 파일이거나 다른 판). 관리자 키를 넣지 않은 원본(2026-12-08-4 이상)을 고르세요','w');
   const ver=(/const VER='([^']+)'/.exec(html)||[])[1]||'?';
@@ -233,7 +241,7 @@ function latestRows(){const m=new Map();for(const x of REG().slice().sort((a,b)=
 function renderReg(){const R=REG().slice().sort((a,b)=>b.iat-a.iat);const latest=new Map();for(const x of R)if(!latest.has(seatOf(x)))latest.set(seatOf(x),x.lid);
   const soon=R.filter(x=>latest.get(seatOf(x))===x.lid&&!x.rev&&x.exp&&daysLeft(x)<=14);
   const unsaved=R.filter(x=>x.iat>lastBk()).length;
-  $('#rgTbl').innerHTML=(unsaved?`<div class="warnbox" style="margin-bottom:8px"><b>대장을 백업하세요</b>: 마지막 백업 뒤 만든 PC 파일 ${unsaved}건. [대장 저장 (.json)]을 눌러 USB 두 곳에 복사하세요. 이 PC의 브라우저 데이터가 지워지면 대장도 사라집니다.</div>`:'')+(soon.length?`<div class="warnbox" style="margin-bottom:8px"><b>2주 안에 끝나는 허가 ${soon.length}건</b>: ${soon.map(x=>`${esc(x.code)} ${esc(x.who)}(${daysLeft(x)<0?'지남':daysLeft(x)+'일 남음'})`).join(', ')} — [2달 연장]을 누르세요</div>`:'')+
+  $('#alerts').innerHTML=(unsaved?`<div class="warnbox" style="margin-bottom:8px"><b>대장을 백업하세요</b>: 마지막 백업 뒤 만든 PC 파일 ${unsaved}건. [대장 저장 (.json)]을 눌러 USB 두 곳에 복사하세요. 이 PC의 브라우저 데이터가 지워지면 대장도 사라집니다.</div>`:'')+(soon.length?`<div class="warnbox" style="margin-bottom:8px"><b>2주 안에 끝나는 허가 ${soon.length}건</b>: ${soon.map(x=>`${esc(x.code)} ${esc(x.who)}(${daysLeft(x)<0?'지남':daysLeft(x)+'일 남음'})`).join(', ')} — 아래 [4. 발급 대장]에서 [2달 연장]을 누르세요</div>`:'');$('#rgTbl').innerHTML=
    (R.length?`<table><thead><tr><th>기호</th><th>입력자</th><th>메모</th><th>기관</th><th>발급</th><th>만료</th><th>자리</th><th></th></tr></thead><tbody>${R.map(x=>{const cur=latest.get(seatOf(x))===x.lid;const dl=daysLeft(x);
     return `<tr class="${x.rev?'rev':''}" style="${cur?'':'opacity:.55'}"><td><span class="code">${esc(x.code)}</span></td><td>${esc(x.who)}</td><td>${esc(x.note)}</td><td>${esc(x.org)}</td><td>${esc(fmtD(x.iat))}${x.renew?' <span class="xs mut">연장</span>':''}${x.reissue?' <span class="xs mut">다시 발급</span>':''}</td><td>${x.exp?esc(fmtD(x.exp))+(dl<0?' <b style="color:var(--warn)">(지남)</b>':dl<=14?` <b style="color:var(--warn)">(${dl}일 남음)</b>`:` <span class="xs mut">(${dl}일)</span>`):'없음'}</td><td class="xs">${esc(String(seatOf(x)).slice(0,6))}${x.gen>1?' · '+esc(x.gen)+'번째':''}</td><td style="white-space:nowrap">${cur?(x.sid&&!x.rev?`<button class="btn s p" data-renew="${esc(x.lid)}">2달 연장</button> <button class="btn s" data-reissue="${esc(x.lid)}">다시 발급</button> `:'')+`<button class="btn s" data-rev="${esc(x.lid)}">${x.rev?'사용 중지 풀기':'사용 중지 표시'}</button>`:'<span class="xs mut">새 허가로 바뀜</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="sm mut">아직 발급한 허가가 없습니다.</p>');
   const again=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{if(!ready())return;const x=REG().find(y=>y.lid===b.getAttribute(sel.slice(1,-1)));if(x)await f(x)});
@@ -250,7 +258,7 @@ $('#rgCsv').onclick=()=>{const q=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(
 $('#rgLoad').onclick=async()=>{const f=await pick('.json');if(!f)return;try{const o=JSON.parse(await readText(f));if(o.t!=='slr-admin-reg'||!Array.isArray(o.items))throw 0;
   const R=REG();const have=new Set(R.map(x=>x.lid));let n=0;for(const x of o.items)if(x&&x.lid&&!have.has(x.lid)){R.push(x);n++}saveReg(R);renderReg();toast(`${n}건을 합쳤습니다`)}catch(e){toast('발급 대장 파일이 아닙니다','w')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-$('#isCode').value=nextCode();renderReg();renderKey();adbGet('orig').then(o=>{ORIG=o;renderOrig()});
+$('#isCode').value=nextCode();{const used=REG().length||localStorage.getItem('slr-admin-kmade');$('#nkBox').open=!used;$('#nkHint').hidden=!used}renderReg();renderKey();adbGet('orig').then(o=>{ORIG=o;renderOrig()});
 window.__adm={get KEY(){return KEY},REG,maxExpDate,issuePc,_idle:ms=>{lastAct=now()-ms},_tick:lockTick};
 }
 </script>
