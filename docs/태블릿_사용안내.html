@@ -5,9 +5,9 @@
 <title>서가 목록 작성 · 태블릿(갤럭시탭) 사용 안내</title>
 <style>
 :root{--brand:#0f5552;--brand-l:#e2efed;--ink:#16191d;--mut:#59616a;--line:#d5dade;--lab:#ffd84a;--labk:#3a2e00;--warn:#b4390c;--warnb:#fff0e7;--okb:#e5f4eb}
-@page{size:A4;margin:11mm 12mm}
+@page{size:A4;margin:9mm 11mm}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:10.3pt/1.5 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
+body{margin:0;color:var(--ink);font:9.8pt/1.45 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}
 .page{max-width:186mm;margin:0 auto}
 h1{font-size:17pt;margin:0;color:var(--brand)}
 .sub{color:var(--mut);font-size:9.5pt;margin:2px 0 8px}
@@ -20,7 +20,7 @@ code{font-family:Consolas,monospace;background:#f1f3f4;border-radius:3px;padding
 .box{border:2px solid var(--brand);background:var(--okb);border-radius:6px;padding:5px 10px;margin-top:6px}
 .must{border:2px solid var(--warn);background:var(--warnb);border-radius:6px;padding:5px 10px;margin-top:6px}
 .must b{color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:9.6pt}
+table{width:100%;border-collapse:collapse;font-size:9.1pt}
 td,th{border:1px solid var(--line);padding:3px 6px;vertical-align:top;text-align:left}
 th{background:var(--brand-l);white-space:nowrap}
 .foot{margin-top:6px;color:var(--mut);font-size:8.8pt}
@@ -67,6 +67,8 @@ th{background:var(--brand-l);white-space:nowrap}
 <tr><th>화면·상황</th><th>할 일</th></tr>
 <tr><td>빨간 줄 “이 화면에서는 입력한 내용이 저장되지 않습니다”</td><td>입력한 것이 있으면 바로 <span class="b">작업 파일 저장</span>으로 내보냅니다. 여는 방법(주소창 / 내 파일 → 크롬)을 바꿔 다시 열고, 그래도 뜨면 담당자에게 알립니다.</td></tr>
 <tr><td>열었는데 입력한 철이 안 보임</td><td>다른 방법으로 열었을 수 있습니다. 홈 화면 아이콘으로 다시 엽니다. 그래도 없으면 마지막 작업 파일을 <span class="b">작업 파일 불러와 합치기</span>로 넣습니다.</td></tr>
+<tr><td>새로고침하면 “파일에 액세스할 수 없음”·<code>ERR_ACCESS_DENIED</code>·<code>ERR_FILE_NOT_FOUND</code></td><td><b>내 파일</b> 앱에서 눌러 연 화면은 새로고침이 안 됩니다(크롬이 그 파일을 한 번만 열 수 있게 받음). 위 2번처럼 <b>주소창에 file:///… 를 적어</b> 열고 홈 화면에 추가해 쓰면 새로고침해도 됩니다. 자료는 그대로입니다.</td></tr>
+<tr><td>“이 화면이 다른 창에서 이미 열려 있습니다”</td><td>크롬 탭 목록에서 같은 화면이 열린 다른 탭을 닫습니다. 안 보이면 <span class="b">이 창에서 계속</span>을 누릅니다.</td></tr>
 <tr><td>키보드가 입력칸을 가림</td><td>칸을 누르면 화면이 저절로 올라갑니다. 안 되면 화면을 살짝 위로 밉니다.</td></tr>
 <tr><td>새 판으로 바꾸기</td><td>새 <b>서가목록작성_태블릿.html</b>을 Download에 <b>같은 이름으로 덮어씁니다</b>. 홈 화면 아이콘 그대로, 자료도 그대로입니다. (바꾸기 전에 작업 파일 저장)</td></tr>
 </table>

@@ -47,6 +47,8 @@ const pendMeta={v:false}, pendItems=new Set();
 let flushT=null, lastSaved=0, saveErr='';
 /* 브라우저가 저장을 막은 경우(예: 안드로이드에서 파일을 바로 연 화면): 닫으면 입력이 사라지므로 알림 */
 let STORE_BAD=false;
+/* 다른 창이 잠금을 가져가면(이 창은 멈춤) 저장하지 않음: 다른 창의 새 내용을 옛 내용으로 덮지 않게 */
+let LOCK_LOST=false;
 function dbOpen(){return new Promise(res=>{
   try{const rq=indexedDB.open('shelf-register',1);
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
@@ -62,7 +64,7 @@ function markItem(id){pendItems.add(id);ver++;schedule()}
 function schedule(){M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);flushT=setTimeout(flush,120);showSave()}
 function flush(){
   clearTimeout(flushT);flushT=null;
-  if(!M)return Promise.resolve();
+  if(!M||LOCK_LOST)return Promise.resolve();
   if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;lastSaved=now();saveErr=''}catch(e){saveErr=STORE_BAD?'저장 안 됨 (브라우저가 막음). 작업 파일로 내보내세요.':'저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
   if(!DB)return Promise.resolve();
   const ids=[...pendItems];pendItems.clear();const wm=pendMeta.v||true;pendMeta.v=false;
@@ -90,7 +92,7 @@ async function fsPick(){
 async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermission({mode:'readwrite'});fshOk=p==='granted';if(fshOk)await autoWrite(true)}catch(e){fshOk=false}renderStart();showSave();renderBanner()}
 let autoBusy=false, autoDirtyAt=-1;
 async function autoWrite(force){
-  if(!fsh||!fshOk||!M||autoBusy)return;
+  if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST)return;
   if(LIC_PUB&&!LICENSE)return; /* 허가 확인 전·막힌 동안에는 서명 없는 내용으로 덮지 않음 */
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;

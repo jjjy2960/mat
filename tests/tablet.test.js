@@ -36,6 +36,26 @@ async function start(p) {
     ok(`${name}: 모든 탭 열어도 오류 없음`, !errs.length, errs);
     await ctx.close();
   }
+  // 새로고침·뒤에 남은 창: 막는 창이 새로고침마다 뜨지 않고, 남은 창이 잠금을 쥐고 있으면 [이 창에서 계속]으로 이어 씀
+  {
+    const ctx = await br.newContext({ ...devices['Galaxy Tab S4 landscape'] }); const errs = [];
+    const watch = p => { p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept()); return p };
+    const a = watch(await ctx.newPage()); await a.goto('file://' + TAB); await a.waitForTimeout(600); await start(a);
+    let shown = 0;
+    for (let i = 0; i < 6; i++) { await a.reload(); await a.waitForTimeout(150); if (await a.isVisible('#dupTab')) shown++; await a.waitForTimeout(450); }
+    ok('새로고침 6번: 막는 창 안 뜸, 철 그대로', shown === 0 && !(await a.isVisible('#dupTab')) && (await a.evaluate(() => window.__slr.I.size)) === 1, shown);
+    const c = watch(await ctx.newPage()); await c.goto('file://' + TAB); await c.waitForTimeout(2200);
+    ok('남은 창이 있으면 막는 창 + [이 창에서 계속]', await c.isVisible('#dupTab') && await c.isVisible('#dupSteal'));
+    await c.click('#dupSteal'); await c.waitForTimeout(500);
+    ok('[이 창에서 계속] → 이 창 열림, 철 그대로', !(await c.isVisible('#dupTab')) && (await c.evaluate(() => window.__slr.I.size)) === 1);
+    ok('앞 창은 멈춤 알림', /다른 창에서 이어서/.test(await a.$eval('#dupTab', e => e.innerText).catch(() => '')));
+    await c.fill('#fTitle', '둘째 철'); await c.press('#fTitle', 'Enter'); await c.waitForTimeout(400);
+    await a.evaluate(() => { window.__slr.M.name = '멈춘 창에서 바꿈' }); await a.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await a.waitForTimeout(300);
+    await c.reload(); await c.waitForTimeout(1200);
+    ok('멈춘 창은 저장하지 않음 (새 창 내용 그대로)', (await c.evaluate(() => [window.__slr.I.size, window.__slr.M.name]))[0] === 2 && (await c.evaluate(() => window.__slr.M.name)) !== '멈춘 창에서 바꿈');
+    ok('잠금 시험 중 오류 없음', !errs.length, errs);
+    await ctx.close();
+  }
   // 저장이 막힌 경우: 태블릿 판·PC 판 모두 빨간 경고
   for (const [name, f] of [['태블릿', TAB], ['PC', PC]]) {
     const ctx = await br.newContext({ ...devices['Galaxy Tab S4 landscape'] }); await ctx.addInitScript(BLOCK); const p = await ctx.newPage();
