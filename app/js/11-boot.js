@@ -9,6 +9,7 @@ function tabLock(){return new Promise(res=>{if(!navigator.locks||!navigator.lock
   const hold=()=>{dupTab(false);res(true);return new Promise(()=>{})};
   navigator.locks.request(LOCK,{ifAvailable:true},lk=>{if(lk)return hold();dupTab(true);navigator.locks.request(LOCK,hold).catch(()=>res(true))}).catch(()=>res(true))})}
 async function boot(){
+  if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
   await tabLock();
   const ok=await dbOpen();
   if(ok){try{const d=await idbGetAll();if(d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}fsh=d.fsh||null;

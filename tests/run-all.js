@@ -22,6 +22,7 @@ const SUITES = [
   ['export', 'export.test.js', [APP], '엑셀·작업 파일 저장'],
   ['features', 'features.test.js', [APP], '정렬·일일 보고·보존기간 경과·배정'],
   ['merge', 'merge_shelf.test.js', [APP], '여러 PC 합치기 (서가 칸 정보)'],
+  ['install', 'install_layout.test.js', [APP, ADMIN, path.join(TMP, 'inst')], '설치판 (전용 프로필·바로가기 밖 경고)'],
 ];
 const only = process.argv[2];
 const run = SUITES.filter(([k, f]) => !only || k.includes(only) || f.includes(only));

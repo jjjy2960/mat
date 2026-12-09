@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026-12-08-7">
+<meta name="app-version" content="2026-12-09-1">
 <title>서가 목록 작성 · 관리자 도구</title>
 <style>
 :root{--ctl:#8b949c;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--fs-1:13px;--fs-2:14px;--fs-3:15px;--fs-4:17px;--fs-5:22px;--brand:#0f5552;--brand-d:#0a3f3d;--brand-l:#e2efed;--ink:#16191d;--mut:#59616a;--line:#d5dade;--line2:#e8ebee;--bg:#eef1f2;--lab:#ffd84a;--labk:#3a2e00;--warn:#b4390c;--warnb:#fff0e7;--ok:#17703f;--okb:#e5f4eb;--blue:#1d56d0;--blueb:#eaf0ff}
@@ -23,7 +23,7 @@ h3{font-size:16px;margin:10px 0 8px}
 .nkbox summary{cursor:pointer;list-style:none}.nkbox summary::-webkit-details-marker{display:none}
 .nkbox summary h3{display:inline}.nkbox summary::before{content:'▸ ';color:var(--mut)}.nkbox[open] summary::before{content:'▾ '}
 .nkbox:not([open]) summary h3{color:var(--mut);font-weight:600}
-#alerts:empty{display:none}#alerts .warnbox{margin-bottom:12px!important}
+[hidden]{display:none!important}#alerts:empty{display:none}#alerts .warnbox{margin-bottom:12px!important}
 #ogSec .row{align-items:center;gap:12px}.okdot{color:#1d7a46;font-weight:800}
 p{margin:0 0 10px}
 .mut{color:var(--mut)}.sm{font-size:var(--fs-2)}.xs{font-size:var(--fs-1)}.hide{display:none!important}
@@ -90,6 +90,7 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
  </div>
  <div id="keyInfo" style="margin-top:12px"></div>
 </section>
+<div id="offL" class="warnbox" role="alert" hidden style="margin-bottom:12px"><b>바로가기로 열지 않았습니다.</b> 이 창에는 관리자 키·발급 대장이 보이지 않습니다. 이 창을 닫고 바탕화면의 [서가 목록 관리자 도구]로 여세요.</div>
 <div id="alerts"></div>
 
 <section class="pan" id="ogSec">
@@ -122,6 +123,7 @@ tr.rev td{color:#9aa1a8;text-decoration:line-through}
 {
 'use strict';
 const $=s=>document.querySelector(s);
+if(location.protocol==='file:'&&/\/ShelfListAdmin\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search))$('#offL').hidden=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=(n,k=2)=>String(n).padStart(k,'0');
 const now=()=>Date.now();

@@ -183,7 +183,10 @@ function renderHead(){const s=$('#svInfo');
   if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><span class="chipdev">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</span>`}
-function renderBanner(){const b=$('#banner');if(!M){b.innerHTML='';return}
+/* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
+const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search);
+const offLauncherMsg=()=>OFF_LAUNCHER?`<div class="banner err" role="alert"><span><b>바로가기로 열지 않았습니다.</b> 여기서 입력한 내용은 바탕화면 [서가 목록 작성]으로 연 화면에 보이지 않습니다. 이 창을 닫고 바탕화면의 [서가 목록 작성]으로 여세요.</span></div>`:'';
+function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg();return}
   const parts=[];
   const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
@@ -191,7 +194,7 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML='';return}
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(LICENSE&&LICENSE.exp&&LICENSE.exp-now()<7*864e5)parts.push(`<span>사용 허가가 ${fmtT(LICENSE.exp).slice(0,10)}에 끝납니다. 끝나면 이 PC에서 열리지 않으니 미리 작업 파일을 저장하고 관리자에게 이 PC용 새 파일을 받아 덮어쓰세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button><button class="btn s" data-a="lic">새 PC 파일에서 허가 불러오기</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
-  b.innerHTML=parts.map(p=>`<div class="banner">${p}</div>`).join('');
+  b.innerHTML=offLauncherMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
   $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='lic')licLoadFile();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
 
 /* ---------------- 탭 ---------------- */
