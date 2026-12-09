@@ -45,6 +45,8 @@ let ver=0;                /* 바뀔 때마다 +1 (검사 다시 계산) */
 let DB=null, mode='idb';
 const pendMeta={v:false}, pendItems=new Set();
 let flushT=null, lastSaved=0, saveErr='';
+/* 브라우저가 저장을 막은 경우(예: 안드로이드에서 파일을 바로 연 화면): 닫으면 입력이 사라지므로 알림 */
+let STORE_BAD=false;
 function dbOpen(){return new Promise(res=>{
   try{const rq=indexedDB.open('shelf-register',1);
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
@@ -61,7 +63,7 @@ function schedule(){M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);flushT=setT
 function flush(){
   clearTimeout(flushT);flushT=null;
   if(!M)return Promise.resolve();
-  if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;lastSaved=now();saveErr=''}catch(e){saveErr='저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
+  if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;lastSaved=now();saveErr=''}catch(e){saveErr=STORE_BAD?'저장 안 됨 (브라우저가 막음). 작업 파일로 내보내세요.':'저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
   if(!DB)return Promise.resolve();
   const ids=[...pendItems];pendItems.clear();const wm=pendMeta.v||true;pendMeta.v=false;
   return new Promise(res=>{try{

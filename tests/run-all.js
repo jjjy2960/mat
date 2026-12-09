@@ -15,6 +15,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'slr-test-'));
 const APP = path.join(TMP, 'app.html'), ADMIN = path.join(TMP, 'admin.html');
 fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성.html'), APP);
 fs.copyFileSync(path.join(ROOT, 'src', '관리자도구.html'), ADMIN);
+const TAB = path.join(TMP, 'tablet.html');
+fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성_태블릿.html'), TAB);
 
 const SUITES = [
   ['license', 'license.test.js', [TMP, 'all'], '사용 허가 (프로그램·관리자 도구)'],
@@ -22,6 +24,8 @@ const SUITES = [
   ['export', 'export.test.js', [APP], '엑셀·작업 파일 저장'],
   ['features', 'features.test.js', [APP], '정렬·일일 보고·보존기간 경과·배정'],
   ['merge', 'merge_shelf.test.js', [APP], '여러 PC 합치기 (서가 칸 정보)'],
+  ['tablet', 'tablet.test.js', [TAB, APP], '태블릿 판 (갤럭시탭 화면·손가락 크기·저장 막힘 경고)'],
+  ['tablet-features', 'features.test.js', [TAB], '태블릿 판에서 정렬·일일 보고·보존기간 경과·배정'],
   ['install', 'install_layout.test.js', [APP, ADMIN, path.join(TMP, 'inst')], '설치판 (전용 프로필·바로가기 밖 경고)'],
 ];
 const only = process.argv[2];

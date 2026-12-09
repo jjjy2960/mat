@@ -41,3 +41,6 @@ node tests/run-all.js            # 확인 + 모든 시험
 - `const LIC_PUB='';`, `const LIC_EMBED='';`는 결과에 꼭 한 번씩(관리자 도구가 PC 파일을 만들 때 이 자리를 바꿈). 만들기가 확인합니다.
 - 판을 올릴 때는 `VERSION`만 고치고 `src/변경내역.md`에 적습니다.
 - 조각을 새로 만들면 `shell.html`에 넣어야 합니다(안 넣으면 만들기가 멈춤).
+
+## 태블릿 판
+`app/shell-tablet.html` → `src/서가목록작성_태블릿.html`. 조각은 PC 판과 같고 `css/tablet.css`, `js/tablet.js`만 더 넣습니다(`html.tablet` 아래 규칙만 씀). `js/tablet.js`의 `tabletAfterBoot()`는 `11-boot.js`의 `boot()` 끝에서 불립니다. 두 결과물은 `node tools/build_app.js` 한 번에 함께 만들어집니다.

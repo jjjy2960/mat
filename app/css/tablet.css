@@ -1,0 +1,22 @@
+/* ===== 태블릿 판 (shell-tablet.html에만 들어감) =====
+   갤럭시탭에 키보드 커버·S펜을 쓰면 ‘손가락’으로 잡히지 않을 수 있어, 미디어 조건 없이 늘 손가락 크기로 */
+html.tablet .btn{min-height:48px}
+html.tablet .btn.s{min-height:46px}
+html.tablet .chip{min-height:46px;padding:8px 13px}
+html.tablet .chip.sm{min-height:44px}
+html.tablet input,html.tablet select{min-height:48px!important;font-size:max(16px,1em)}
+html.tablet .filters button{min-height:46px}
+html.tablet .qbtn{min-height:44px;padding:0 14px}
+html.tablet #toast .ts button{min-height:44px;padding:8px 14px}
+html.tablet input[type=checkbox],html.tablet input[type=radio]{width:26px;height:26px;min-height:26px!important;accent-color:var(--brand)}
+html.tablet #tabs button{min-height:52px}
+/* 키보드 단축키 안내는 태블릿에 필요 없음 */
+html.tablet .keys,html.tablet .kh,html.tablet .quick br,html.tablet .quick .xs{display:none}
+/* 입력: 글자 크게, [저장하고 다음 철]은 화면(키보드 위) 아래에 붙어 늘 보이게 */
+html.tablet #fId{font-size:30px}
+html.tablet #fTitle,html.tablet #fY1,html.tablet #fY2,html.tablet #fVol,html.tablet #fDept,html.tablet #fTask,html.tablet #fRet,html.tablet #inShelf{font-size:18px}
+html.tablet .savebtn{position:sticky;bottom:10px;z-index:20;min-height:58px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+/* 알림은 오른쪽 아래, 붙어 있는 [저장하고 다음 철] 단추보다 위에 */
+html.tablet #toast{bottom:84px;top:auto;max-width:calc(100vw - 32px)}
+/* 목록 표: 줄을 손가락으로 누르기 쉽게 */
+html.tablet .tidy td{padding-top:12px;padding-bottom:12px}

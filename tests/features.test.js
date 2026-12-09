@@ -18,7 +18,7 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
     ['02-01', '바 철', 2015, '총무과', '', '']];               // 계산 불가
   await pg.click('#tabs button[data-t=input]');
   for (const [sh, t, y, d, k, r] of rows) {
-    await pg.fill('#inShelf', sh); await pg.press('#inShelf', 'Enter');
+    await pg.fill('#inShelf', sh); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(120);
     await pg.fill('#fTitle', t); await pg.fill('#fY1', String(y)); await pg.fill('#fY2', ''); await pg.fill('#fDept', d); await pg.fill('#fTask', k); await pg.fill('#fRet', r);
     await pg.press('#fTitle', 'Enter'); await pg.waitForTimeout(150);
   }
@@ -77,9 +77,9 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   await pg.fill('#asRk', '01~09'); await pg.click('#asGo'); await pg.waitForTimeout(100);
   ok('배정: 없는 서가 번호는 거절', /서가 번호를 확인/.test(await pg.innerText('#toast')));
   await pg.fill('#asRk', '02'); await pg.fill('#asWho', '김등록'); await pg.click('#asGo'); await pg.waitForTimeout(100);
-  await pg.click('#tabs button[data-t=input]'); await pg.fill('#inShelf', '02-01'); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(100);
+  await pg.click('#tabs button[data-t=input]'); await pg.fill('#inShelf', '02-01'); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(120); await pg.waitForTimeout(100);
   await pg.evaluate(() => document.querySelector('#toast').innerHTML = '');
-  await pg.fill('#inShelf', '01-02'); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(150);
+  await pg.fill('#inShelf', '01-02'); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(120); await pg.waitForTimeout(150);
   ok('배정: 남의 배정 서가로 가면 알림 (막지는 않음)', /박입력 배정/.test(await pg.innerText('#toast')) && await pg.inputValue('#inShelf') === '01-02', await pg.innerText('#toast'));
   await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(150);
   const mp = await pg.innerText('#stMap');
