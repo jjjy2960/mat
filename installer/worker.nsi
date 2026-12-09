@@ -77,6 +77,12 @@ Function .onInit
     MessageBox MB_ICONSTOP "마이크로소프트 엣지(또는 크롬)를 찾지 못했습니다.$\r$\n엣지가 설치된 PC에서 다시 실행하세요." /SD IDOK
     Abort
   ${EndIf}
+  ; 단독판이 이미 있으면: 바로가기 이름이 같아 서로 덮으므로 알림
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShelfListSolo" "InstallLocation"
+  ${If} $0 != ""
+    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONEXCLAMATION "이 PC에는 단독판이 이미 설치되어 있습니다.$\r$\n작업자용을 설치하면 바탕화면 [${APPNAME}] 바로가기가 작업자용으로 바뀝니다(단독판 자료는 그대로 남지만 그 바로가기로는 열 수 없게 됨).$\r$\n$\r$\n그래도 설치할까요?" /SD IDYES IDYES +2
+    Abort
+  ${EndIf}
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/PCFILE=" $1
@@ -276,7 +282,11 @@ Section "install"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$DESKTOP\${APPNAME}.lnk"
+  ; 바탕화면 바로가기는 단독판(이름이 같음)이 없을 때만 지움
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShelfListSolo" "InstallLocation"
+  ${If} $0 == ""
+    Delete "$DESKTOP\${APPNAME}.lnk"
+  ${EndIf}
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   RMDir /r "$INSTDIR\program"
   Delete "$INSTDIR\app.ico"

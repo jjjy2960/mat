@@ -44,6 +44,14 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   ({ ctx, pg } = await open('file://' + path.join(usb, 'x.html'), path.join(base, 'p3')));
   ok('설치 폴더 밖(USB)에서 열면 경고 없음', !(await pg.$('#banner .banner.err')));
   await ctx.close();
+  // 5-2) 단독판 (ShelfListSolo): 허가 없이 바로 열리고, 바로가기 밖에서 열면 경고
+  const so = path.join(base, 'ShelfListSolo', 'program'); fs.mkdirSync(so, { recursive: true }); fs.copyFileSync(src, path.join(so, 'app.html'));
+  ({ ctx, pg } = await open('file://' + path.join(so, 'app.html') + '?launcher=1', path.join(base, 'ShelfListSolo', 'profile')));
+  ok('단독판: 허가 화면 없이 새 조사 화면', await pg.isVisible('#nsName') && !(await pg.$('#banner .banner.err')));
+  await ctx.close();
+  ({ ctx, pg } = await open('file://' + path.join(so, 'app.html'), path.join(base, 'p5')));
+  ok('단독판: 직접 열면 빨간 경고', /바로가기로 열지 않았습니다/.test(await pg.$eval('#banner', e => e.innerText).catch(() => '')));
+  await ctx.close();
   // 6) 관리자 도구
   const ai = path.join(base, 'ShelfListAdmin'); fs.mkdirSync(ai, { recursive: true }); fs.copyFileSync(admin, path.join(ai, 'admin.html'));
   ({ ctx, pg } = await open('file://' + path.join(ai, 'admin.html'), path.join(base, 'p4')));

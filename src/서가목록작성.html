@@ -1084,7 +1084,7 @@ function renderHead(){const s=$('#svInfo');
   $$('#tabs button').forEach(b=>b.disabled=false);
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><span class="chipdev">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</span>`}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
-const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search);
+const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList(Solo)?\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search);
 const offLauncherMsg=()=>OFF_LAUNCHER?`<div class="banner err" role="alert"><span><b>바로가기로 열지 않았습니다.</b> 여기서 입력한 내용은 바탕화면 [서가 목록 작성]으로 연 화면에 보이지 않습니다. 이 창을 닫고 바탕화면의 [서가 목록 작성]으로 여세요.</span></div>`:'';
 function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg();return}
   const parts=[];

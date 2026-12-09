@@ -2,6 +2,7 @@
 # 설치 파일 2개 만들기 → dist/
 #   서가목록작성_작업자설치_<판>.exe  (작업자 노트북, 모두 같은 파일)
 #   서가목록작성_관리자설치_<판>.exe  (관리자 PC 한 대: 관리자 도구 + 원본 + 위 작업자 설치 파일 + 매뉴얼)
+#   서가목록작성_단독설치_<판>.exe    (관리자·허가 없이 혼자 쓰는 설치판: 원본이 안에 들어 있음)
 # 필요: makensis 3.x (apt install nsis), node
 set -euo pipefail
 export LC_ALL=C.UTF-8  # makensis가 한글 인수를 읽도록
@@ -25,6 +26,9 @@ cp src/서가목록작성.html "$STAGE/files/서가목록작성(원본)_${VER}.h
 cp "$W" "$STAGE/files/"
 cp docs/manual/관리자_매뉴얼.pdf docs/현장_사용안내.pdf "$STAGE/files/"
 ( cd installer && makensis -V2 -INPUTCHARSET UTF8 -DVER="$VER" -DOUT="../$A" -DSTAGE="$STAGE" admin.nsi )
+
+S="dist/서가목록작성_단독설치_${VER}.exe"
+( cd installer && makensis -V2 -INPUTCHARSET UTF8 -DVER="$VER" -DOUT="../$S" -DAPP="../src/서가목록작성.html" solo.nsi )
 
 ls -la dist/*"${VER}".exe
 sha256sum dist/*"${VER}".exe
