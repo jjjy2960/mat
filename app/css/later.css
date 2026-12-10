@@ -76,3 +76,4 @@ table.rk th .asg.me{background:var(--lab);color:var(--labk)}
 .cell.has{border-color:var(--brand)}
 /* 손가락(태블릿): 키보드 단축키 안내 숨김 */
 @media(pointer:coarse){.keys,.kh,.quick br,.quick .xs{display:none}}
+.sokey{margin:0 0 6px;gap:8px;flex-wrap:nowrap}

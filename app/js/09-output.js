@@ -21,6 +21,7 @@ function outScopeInfo(){if(!M)return;const L=live(),k=L.filter(x=>x.ok).length;
   const m=$('#outMsg');if(outScope()==='ok'&&!k&&L.length){m.className='sm warnmsg';m.textContent='아직 확정한 철이 없어 이대로면 빈 목록이 나옵니다. [목록 정리]에서 확정하거나, 확정 전 검토용이면 ‘지운 것 빼고 전부’를 고르세요.'}else if(m.classList.contains('warnmsg')){m.className='sm';m.textContent=''}}
 $$('[name=outScope]').forEach(x=>x.addEventListener('change',()=>{outScopeUser=true;outScopeInfo()}));
 function outRows(){const L=live();const R=outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
+  if(o.startsWith('p:')){const p=soPreset(o.slice(2));if(p)return R.sort(soCmp(p.keys));o='auto'}
   if(o==='auto')o=R.some(x=>x.serial!=null)?'serial':'shelf';
   const sh=(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos;
   return R.sort({serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.box??'~',b.box??'~')||sh(a,b),shelf:sh,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||sh(a,b),id:(a,b)=>ncmp(a.id,b.id),...SORT_DT}[o]||sh)}
@@ -33,7 +34,9 @@ async function xlsxSave(name,sheets){
     if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=sh.title;c.font={bold:true,size:13};r0=2}
     const hr=ws.getRow(r0);sh.cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=c.name;cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFEFEF'}};cell.border={top:thin,left:thin,bottom:thin,right:thin};cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};ws.getColumn(i+1).width=c.w||12});
     hr.height=22;
-    sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=(v===''||v==null)?null:v;cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i].wrap)cell.alignment={wrapText:true,vertical:'top'}})});
+    sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);
+      if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=row.grp;c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
+      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=(v===''||v==null)?null:v;cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i].wrap)cell.alignment={wrapText:true,vertical:'top'}})});
     ws.pageSetup.printTitlesRow=`${r0}:${r0}`;
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}
   const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
@@ -83,7 +86,7 @@ $('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(live()).filter
   const pages=[];for(const b of B){const items=b.items.slice().sort((x,y)=>(x.serial??1e9)-(y.serial??1e9)||ncmp(x.shelf,y.shelf)||x.pos-y.pos);
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>상자 ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>일련</th><th>임시번호</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(x.serial??'')}</td><td>${esc(x.id)}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
   $('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};
-function renderOut(){if(!M)return;renderTpl();rpRender();exRender();$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
+function renderOut(){if(!M)return;renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
   const L=live();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());
   const byDev=new Map();for(const it of L){if(it.at<t0)continue;const k=it.by||'?';byDev.set(k,(byDev.get(k)||0)+1)}

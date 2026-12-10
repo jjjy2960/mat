@@ -46,7 +46,7 @@ const yNum=y=>typeof y==='number'?y:0;
 /* ---------------- 조사 만들기·불러오기 ---------------- */
 function newMeta(name,org,code,who){return {schema:'slr/1',sid:'S'+rid(),name,org,created:now(),
   dev:{id:'D'+rid(),code,name:who},devs:{},digits:4,
-  codes:{depts:[],tasks:[],t:0},shelves:{},labels:{},boxes:{},tpl:null,tplT:0,forms:{},formId:'base',formT:0,
+  codes:{depts:[],tasks:[],t:0},shelves:{},labels:{},boxes:{},tpl:null,tplT:0,sorts:{},forms:{},formId:'base',formT:0,
   dupIgnore:{},conflicts:[],resolved:{},
   cur:{shelf:'',box:null,boxOn:false,next:fmtIdRaw(code,1,4)},
   lastExport:0,dirty:0,lbl:{preset:'F3105'}}}
@@ -56,7 +56,7 @@ function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
 /* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
 function workFile(){return {schema:'slr-work/1',app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},
-  codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,forms:M.forms,formId:M.formId,formT:M.formT,
+  codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
   dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,items:[...I.values()]}}
 async function saveWork(){
   const blob=new Blob([await workText()],{type:'application/json'});
@@ -99,6 +99,7 @@ function mergeMeta(w){
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
   for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
   if(w.tpl&&(w.tplT||0)>(M.tplT||0)){M.tpl=clone(w.tpl);M.tplT=w.tplT}
+  M.sorts=M.sorts||{};for(const [k,p] of safeEntries(w.sorts)){const c=M.sorts[k];if(!c||(p.t||0)>(c.t||0))M.sorts[k]=clone(p)}
   M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
