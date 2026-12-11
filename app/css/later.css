@@ -57,6 +57,14 @@ table.t td.nw{white-space:nowrap}
 .steps .n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e8ecec;color:var(--mut);font-size:var(--fs-1)}
 .steps li.ok .n{background:var(--brand);color:#fff}
 .steps li.now .stp{border:2px solid var(--brand);background:var(--brand-l)}
+.steps.steps5{grid-template-columns:repeat(5,1fr)}
+.steps li.opt .stp{border-style:dashed}
+.kinds{border:0;padding:0;margin:4px 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kind{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ctl);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
+.kind input{margin-top:4px;width:18px;height:18px;flex:0 0 auto}
+.kind b{display:block;font-size:var(--fs-3)}.kind small{display:block;color:var(--mut);font-size:var(--fs-1);margin-top:2px}
+.kind:has(input:checked){border:2px solid var(--brand);background:var(--brand-l)}
+@media(max-width:700px){.kinds{grid-template-columns:1fr}}
 @media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
 .apphelp summary{font-weight:700;cursor:pointer;color:var(--mut)}

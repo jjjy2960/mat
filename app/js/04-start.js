@@ -1,6 +1,17 @@
 /* ===================== 시작 ===================== */
 /* [시작] 순서 안내: 데이터로 끝난 단계를 보이고 다음 단계로 보냄 */
-function stepsHtml(L,shelves,okN){const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
+/* 대장 점검 조사: 대장 불러오기 → 서가별 점검 → (대장외 입력) → (이동) → 결과 엑셀. 괄호 단계는 있으면 하는 것 */
+const isLedSurvey=()=>!!M&&(M.kind==='ledger'||!!LG());
+function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledStats(X.L):null;const P=live().filter(x=>x.to);const mvd=P.filter(x=>x.mvd).length;
+  const S=[['대장 불러오기','check',!!G,G?a.n.toLocaleString()+'철':'',0],
+    ['서가별 점검','check',!!G&&a.done===a.n&&a.n>0,G?`${pctS(a.done,a.n)}% · ${a.done.toLocaleString()}/${a.n.toLocaleString()}`:'',0],
+    ['대장외 입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':'없으면 건너뜀',1],
+    ['이동','move',P.length>0&&mvd===P.length,P.length?`${mvd}/${P.length}철`:'옮길 때만',1],
+    ['결과 엑셀','check',!!M.ckOutT,M.ckOutT?fmtT(M.ckOutT).slice(5,10):'',0]];
+  let nx=S.findIndex(x=>!x[2]&&!x[4]);if(nx<0)nx=4;
+  return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+   <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>`}
+function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
   const S=[['양식 확인','codes',!!M.formT||L.length>0,''],['서가·칸 만들기','codes',shelves.length>0,shelves.length?shelves.length+'개':''],
     ['임시라벨 출력','labels',lab||L.length>0,''],['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
@@ -14,20 +25,26 @@ function renderStart(){
   const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
   const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
-  const cnt=k=>[...ck.flags.values()].filter(a=>a.includes(k)).length;
+  const cnt=k=>[...ck.flags.entries()].filter(([id,a])=>a.includes(k)&&!isLed(I.get(id))).length;
   const okN=L.filter(x=>x.ok).length;
   $('#startHome').innerHTML=`
   <div class="pan">
    <h2>${esc(M.name)}</h2>
    <p class="mut sm">${esc(M.org||'')} · 만든 날 ${fmtT(M.created).slice(0,10)} · 이 기기 라벨 기호 <b>${esc(M.dev.code)}</b> (${esc(M.dev.name)})</p>
-   <div class="kpis">
+   ${isLedSurvey()?(()=>{const G=LG();const a=G?ledStats(ledIndex().L):{n:0,done:0,ok:0,no:0,mv:0,qd:0,qx:0};return `<div class="kpis">
+    <div class="kpi"><b>${pctS(a.done,a.n)}%</b><span>점검 진행 (${a.done.toLocaleString()} / ${a.n.toLocaleString()}철)</span></div>
+    <div class="kpi"><b>${a.ok.toLocaleString()}</b><span>있음</span></div>
+    <div class="kpi"><b>${a.no.toLocaleString()}</b><span>없음</span></div>
+    <div class="kpi"><b>${a.mv.toLocaleString()}</b><span>위치다름</span></div>
+    <div class="kpi"><b>${L.length.toLocaleString()}</b><span>대장외 입력한 철</span></div>
+   </div>
+   <p class="sm mut" style="margin:6px 0 0">${G?`대장 점검 · ${esc(G.file)} · 진행 ${pctS(a.done,a.n)}%${a.qd?` · 여러 권 ${a.qd}철 (+${a.qx}권)`:''} · 오늘 이 기기 대장외 ${mineToday}철`:'대장 점검 조사입니다. 먼저 대장 엑셀을 불러오세요.'}</p>`})():`<div class="kpis">
     <div class="kpi"><b>${L.length.toLocaleString()}</b><span>입력한 철 (전체)</span></div>
     <div class="kpi"><b>${mineToday.toLocaleString()}</b><span>오늘 이 기기</span></div>
     <div class="kpi"><b>${done} / ${shelves.length}</b><span>끝낸 서가</span></div>
     <div class="kpi"><b>${cnt('need')}</b><span>보완 필요</span></div>
     <div class="kpi"><b>${okN.toLocaleString()}</b><span>확정</span></div>
-   </div>
-   ${LG()?(()=>{const X=ledIndex(),a=ledStats(X.L);return `<div class="warnbox" style="background:var(--blueb);border-color:#b9cde6;color:inherit"><b>대장 점검</b> ${esc(M.ledger.file)} · 진행 <b>${pctS(a.done,a.n)}%</b> (${a.done.toLocaleString()} / ${a.n.toLocaleString()}철) · 있음 ${a.ok.toLocaleString()} · 없음 ${a.no.toLocaleString()} · 위치다름 ${a.mv.toLocaleString()} · 대장외 ${L.length.toLocaleString()} <button class="btn s p" data-go="check" id="goCheck">대장 점검 →</button></div>`})():''}
+   </div>`}
    ${stepsHtml(L,shelves,okN)}
   </div>
   ${shelves.length?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 끝</span></h3>
@@ -73,6 +90,10 @@ function renderStart(){
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=LICENSE?LICENSE.who:$('#nsWho').value.trim(),code=LICENSE?LICENSE.code:$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
   if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
-  M=newMeta(name,org,code,who);regDev();markMeta();flush();renderAll();go('codes');toast('조사를 만들었습니다. 기준표와 서가를 넣거나, 바로 [입력]으로 가도 됩니다.')};
+  const kind=($('input[name=nsKind]:checked')||{}).value||'list';
+  M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
+  if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
+  else{go('codes');toast('조사를 만들었습니다. 기준표와 서가를 넣거나, 바로 [입력]으로 가도 됩니다.')}};
+{const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
 

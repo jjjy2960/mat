@@ -46,9 +46,13 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const ctxA = await br.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 900 } }); const pg = await ctxA.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + APP); await pg.waitForTimeout(600);
-  await pg.fill('#nsName', '점검시험'); await pg.fill('#nsOrg', ''); await pg.fill('#nsWho', '김점검'); await pg.click('#nsGo'); await pg.waitForTimeout(300);
-  await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(200);
-  const [fc] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('#ckLoad')]); await fc.setFiles(LEDGER);
+  await pg.fill('#nsName', '점검시험'); await pg.fill('#nsOrg', ''); await pg.fill('#nsWho', '김점검');
+  // 조사 시작 단계에서 ‘대장 점검’을 고르면 만들자마자 대장 엑셀 고르기 창이 열림
+  await pg.check('input[name=nsKind][value=ledger]');
+  ok('대장 점검을 고르면 안내가 보임', /대장 엑셀/.test(await pg.textContent('#nsKindHint')));
+  const [fc] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('#nsGo')]);
+  ok('만들면 [대장 점검] 탭으로 가고 조사 종류가 대장 점검', await pg.evaluate(() => document.querySelector('#t-check').classList.contains('on') && window.__slr.M.kind === 'ledger'));
+  await fc.setFiles(LEDGER);
   await pg.waitForSelector('#modal.on'); const mt = await pg.textContent('#modalBox');
   ok('불러오기 안내: 기록 7줄, 결과 칸 2벌(1차 2건)', /기록 7줄/.test(mt) && /첫 번째 결과 칸 \(O열~\) — 점검 2건/.test(mt) && /두 번째 결과 칸 \(U열~\) — 비어 있음/.test(mt), mt.slice(0, 400));
   await pg.click('#modalBox .acts button:has-text("새로 점검")');
@@ -138,6 +142,8 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button'); await pg.waitForTimeout(200);
   ok('합치면 다른 PC가 고친 결과(없음→위치다름 01-02)가 들어옴', JSON.stringify(await g('L-0007')) === JSON.stringify({ chk: '위치다름', real: '01-02', by: '박점검', at: true }), await g('L-0007'));
   ok('[시작]에 대장 점검 진행', /대장 점검.*진행 85.7%/.test(await pg.textContent('#startHome')));
+  const steps = await pg.$$eval('#startHome .steps li', a => a.map(li => li.className.trim() + ':' + li.textContent.replace(/\s+/g, ' ').trim()));
+  ok('[시작] 순서 안내가 대장 점검용 5단계 (불러오기 ✓ · 점검 중 · 결과 엑셀 ✓)', steps.length === 5 && /^ok/.test(steps[0]) && /대장 불러오기/.test(steps[0]) && /서가별 점검.*85.7%/.test(steps[1]) && /now/.test(steps[1]) && /ok/.test(steps[2]) && /^ok/.test(steps[4]) && /대장외 입력한 철/.test(await pg.textContent('#startHome .kpis')), steps);
   // 차례로 채우기는 권 수로 셈: 3권짜리 철은 칸(3권)을 혼자 차지
   const pf = await pg.evaluate(() => { const r = window.__slr.planFill({ from: '01-02', to: '07-01~07-05', cap: '3', sort: 'shelf' }); const q = x => x.qty || 1; return { n: r.n, nv: r.nv, ok: r.plan.every(([s, a]) => a.reduce((m, x) => m + q(x), 0) <= 3), alone: r.plan.some(([s, a]) => a.length === 1 && a[0].id === 'L-0009') } });
   ok('채우기: 권 수로 셈 (3권 철은 칸 하나)', pf.nv === pf.n + 2 && pf.ok && pf.alone, pf);

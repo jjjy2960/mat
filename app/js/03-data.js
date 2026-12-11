@@ -57,7 +57,7 @@ function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
 function workFile(){return {schema:'slr-work/1',app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
-  dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,ledger:M.ledger||null,items:[...I.values()]}}
+  kind:M.kind||'',dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,ledger:M.ledger||null,items:[...I.values()]}}
 async function saveWork(){
   const blob=new Blob([await workText()],{type:'application/json'});
   download(blob,`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`);
@@ -135,7 +135,7 @@ async function adoptSurvey(w){
    [{label:'취소',v:null},{label:'이 조사로 시작',v:1,cls:'p'}]);
   if(!v)return;
   let who=($('#adWho')&&$('#adWho').value.trim())||'입력자';let code=(($('#adCode')&&$('#adCode').value)||sug).trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)||sug;if(LICENSE){who=LICENSE.who;code=LICENSE.code}
-  M=newMeta(w.name,w.org,code,who);M.sid=w.sid;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev();
+  M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev();
   mergeMeta(w);markMeta()}
 
 /* ---------------- 검사 ---------------- */
