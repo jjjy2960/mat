@@ -42,7 +42,7 @@ async function boot(){
   if(M&&!shelfList().length&&!I.size&&TAB==='input')go('codes');
   if(typeof tabletAfterBoot==='function')tabletAfterBoot()}
 setInterval(()=>{if(M){renderBanner()}licTick()},5*60000);
-window.__slr={shMerge,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},get LICENSE(){return LICENSE},get LIC_ST(){return LIC_ST},licStSave,licLoadFile,licAdopt,licFromHtml,autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,workVerify,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={shMerge,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},get LICENSE(){return LICENSE},get LIC_ST(){return LIC_ST},licStSave,licLoadFile,licAdopt,licFromHtml,autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,workVerify,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 

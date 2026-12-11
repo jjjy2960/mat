@@ -11,7 +11,9 @@
  <button data-t="codes" role="tab">양식·서가</button>
  <button data-t="labels" role="tab">임시라벨 출력</button>
  <button data-t="input" role="tab">입력</button>
+ <button data-t="check" role="tab">대장 점검</button>
  <button data-t="tidy" role="tab">목록 정리</button>
+ <button data-t="move" role="tab">이동</button>
  <button data-t="out" role="tab">출력</button>
 </nav>
 <main>
@@ -36,6 +38,7 @@
    <h2>다른 PC에서 만든 조사를 이어서 하기</h2>
    <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
    <div class="row"><button class="btn" id="nsImport">작업 파일 불러와서 시작</button></div>
+   <p class="xs mut" style="margin-top:8px">대장(명단)이 있는 서가 전수조사: 조사를 만든 뒤 [대장 점검] 탭에서 대장 엑셀을 불러오세요.</p>
   </div>
  </div>
  <div id="startHome" class="hide"></div>
@@ -210,6 +213,9 @@
  </div>
 </section>
 
+<!-- 대장 점검 (명단이 있는 전수조사) -->
+<section class="tab" id="t-check"><div id="ckBody"></div></section>
+
 <!-- 목록 정리 -->
 <section class="tab" id="t-tidy">
  <div class="tidy">
@@ -242,6 +248,9 @@
 </section>
 
 <!-- 출력 -->
+<!-- 이동 (서가에서 다른 서가로) -->
+<section class="tab" id="t-move"><div id="mvBody"></div></section>
+
 <section class="tab" id="t-out">
  <div class="grid2">
   <div class="pan">

@@ -57,7 +57,7 @@ function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
 function workFile(){return {schema:'slr-work/1',app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
-  dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,items:[...I.values()]}}
+  dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,ledger:M.ledger||null,items:[...I.values()]}}
 async function saveWork(){
   const blob=new Blob([await workText()],{type:'application/json'});
   download(blob,`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`);
@@ -102,6 +102,7 @@ function mergeMeta(w){
   M.sorts=M.sorts||{};for(const [k,p] of safeEntries(w.sorts)){const c=M.sorts[k];if(!c||(p.t||0)>(c.t||0))M.sorts[k]=clone(p)}
   M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
+  if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   M.seats=M.seats||{};for(const [k,v] of safeEntries(w.seats))if(!M.seats[k]&&v&&typeof v.devpub==='string')M.seats[k]={devpub:v.devpub,code:String(v.code||''),who:String(v.who||''),first:+v.first||0};
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
@@ -127,7 +128,7 @@ async function importWork(files){
   await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
-  const sug=['A','B','C','D','E','F','G','H','J','K','L','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
+  const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
   const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>
    <p class="sm">이미 쓰는 라벨 기호: <b>${used.map(esc).join(', ')||'없음'}</b>. 이 기기는 다른 기호를 쓰세요.</p>
    <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value="${esc(LICENSE?LICENSE.who:'')}" ${LICENSE?'readonly':''}></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${LICENSE?LICENSE.code:sug}" maxlength="2" style="text-transform:uppercase" ${LICENSE?'readonly':''}></label></div>`,
@@ -205,7 +206,7 @@ function go(t){if(!M&&t!=='start')t='start';TAB=t;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
-  ({start:renderStart,codes:renderCodes,labels:renderLabels,input:renderInput,tidy:renderTidy,out:renderOut})[t]();
+  ({start:renderStart,codes:renderCodes,labels:renderLabels,input:renderInput,check:renderCheck,tidy:renderTidy,move:renderMove,out:renderOut})[t]();
   closeDrawer()}
 $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function renderAll(){renderHead();renderBanner();go(TAB)}

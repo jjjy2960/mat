@@ -164,7 +164,7 @@ function formSheet(wb,F,R,opt={}){
   const st=keep.map(c=>{const s=F.dstyle&&F.dstyle[c.c-1];return s&&Object.keys(s).length?s:DEFST});
   const ctx={ck,seq:0,noId:!hasId&&!opt.ledger};
   R.forEach((it,k)=>{ctx.seq=k+1;const row=ws.getRow(F.he+1+k);if(F.dh)row.height=F.dh;
-    keep.forEach((c,i)=>{const cell=row.getCell(i+1);cell.style=st[i];const v=cellVal(c,it,ctx,st[i]);if(v!=null)cell.value=v})});
+    keep.forEach((c,i)=>{const cell=row.getCell(i+1);cell.style=st[i];const v=opt.cell?opt.cell(c,it,ctx,st[i]):cellVal(c,it,ctx,st[i]);if(v!=null)cell.value=v})});
   return {ws,keep}}
 async function formXlsx(name,R,opt){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return false}

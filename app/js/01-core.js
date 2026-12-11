@@ -33,7 +33,9 @@ const CONDS=['훼손','곰팡이·얼룩','철침·클립','낱장 흩어짐','�
 const NOTES=['표지 훼손','제목 일부 안 보임','연도 추정','다른 기관 기록물 섞임','비밀 표시 있음','재확인 필요'];
 const REG=['미등록','등록'];
 /* 철 한 줄의 칸 */
-const FIELDS=['shelf','title','y1','y2','dept','task','ret','vol','reg','regNo','form','cond','note','box','serial','opinion','ok','okDev','del','x'];
+const FIELDS=['shelf','title','y1','y2','dept','task','ret','vol','reg','regNo','form','cond','note','box','serial','opinion','ok','okDev','del','x',
+  /* 대장 점검: 결과·실제 서가·점검 때·점검자 / 이동: 옮길 서가·옮긴 때·옮긴 사람·옮기기 전 서가 */
+  'chk','real','cAt','cBy','to','mvd','mvBy','mvFrom'];
 const WATCH=['shelf','title','y1','y2','dept','task','ret','vol','box','del'];   /* 확정 뒤 바뀌면 알릴 칸 */
 
 /* ---------------- 상태 ---------------- */

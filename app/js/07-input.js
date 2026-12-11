@@ -137,7 +137,7 @@ function boxNew(){M.cur.box=maxBox()+1;M.cur.boxOn=true;M.boxes[M.cur.box]={no:M
 $('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
 $('#boxNo').onchange=()=>{const v=$('#boxNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderBox();checkForm()};
 /* 목록 */
-function renderList(){const s=M.cur.shelf;const L=live().filter(x=>x.shelf===s).sort((a,b)=>b.pos-a.pos);
+function renderList(){const s=M.cur.shelf;const L=live().filter(x=>x.shelf===s&&!isLed(x)).sort((a,b)=>b.pos-a.pos);
   $('#listTitle').textContent=s?`서가 ${s}`:'서가를 고르세요';
   const nRet=L.filter(x=>!x.ret||x.ret==='모름').length;
   $('#listSum').textContent=`${L.length}철${nRet?` · 보존기간 미정 ${nRet}`:''}`;

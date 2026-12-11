@@ -77,3 +77,19 @@ table.rk th .asg.me{background:var(--lab);color:var(--labk)}
 /* 손가락(태블릿): 키보드 단축키 안내 숨김 */
 @media(pointer:coarse){.keys,.kh,.quick br,.quick .xs{display:none}}
 .sokey{margin:0 0 6px;gap:8px;flex-wrap:nowrap}
+/* 대장 점검 · 이동 */
+.cktab td{vertical-align:top}
+.cktab .ckt{font-size:var(--fs-3)}
+.cktab td.ckb{white-space:nowrap;width:1%}
+.cktab td.ckb .btn{margin:0 4px 4px 0;min-width:4.2em}
+.ckr.ok{background:#eef8f1}.ckr.no{background:#fdeeea}.ckr.mv{background:#fff6df}
+.btn.ck-ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ck-no[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.ck-mv[aria-pressed=true]{background:#9a6b00;border-color:#9a6b00;color:#fff}
+.ckbar{flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ckbar select{width:auto;max-width:22em}
+.cklist{margin:4px 0 8px;padding-left:18px}.cklist li{margin:3px 0}
+.mvtab td{vertical-align:top}.mvtab tr.mvd{background:#eef8f1}
+.warn{color:var(--warn)}
+html.tablet .cktab td.ckb .btn{min-height:46px;min-width:5em}
+@media (max-width:820px){.cktab thead{display:none}.cktab tr{display:grid;grid-template-columns:auto 1fr}.cktab td.ckb{grid-column:1/-1;width:auto;white-space:normal;padding-top:0}.cktab td.ckb .btn{min-width:5.2em}}

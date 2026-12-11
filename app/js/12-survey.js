@@ -1,0 +1,301 @@
+/* ===================== 대장 점검 (명단이 있는 서가 전수조사) =====================
+   보존문서기록대장 같은 엑셀 명단을 불러와, 서가마다 철을 눈으로 보며 있음·없음·위치다름을 표시.
+   대장에 없는 철은 [입력]에서 새로 입력(임시라벨) → ‘대장외’.
+   대장 한 줄 = 철 하나: 번호 L-<원본 행>, dev 'LEDGER', at 1 (어느 PC에서 불러와도 같은 철 → 작업 파일 합치기에서 칸별로 합쳐짐).
+   대장의 원래 값은 it.lr(열 순서 그대로)에 두고, 결과 엑셀에는 원래 값 그대로 + 점검 결과 칸만 채움. */
+const isLed=it=>!!it&&it.dev==='LEDGER';
+const LG=()=>M&&M.ledger&&M.ledger.fid&&!M.ledger.del?M.ledger:null;
+const RES=['있음','없음','위치다름'];
+const RESCLS={'있음':'ok','없음':'no','위치다름':'mv'};
+/* 결과 칸(차수) 알아보기: ‘점검결과’로 시작하는 열 묶음 */
+const RLEAF={chk:/^(점검|조사|확인)결과$/,real:/^실제(서가(번호)?|위치)$/,cnote:/^비고$/,cAt:/^(점검|조사)(일시|일자|일)$/,cBy:/^(점검|조사|확인)자$/,cflags:/^자동검사$/,pack:/포장박스|^박스$/,qty:/실물권수|^권수$/};
+const RESSRC=new Set(['chk','real','cnote','cAt','cBy','cflags']);
+function ledGroups(cols){
+  const st=cols.map((c,i)=>RLEAF.chk.test(nrm(c.leaf))?i:-1).filter(i=>i>=0);
+  return st.map((s,k)=>{const end=k+1<st.length?st[k+1]:cols.length;const g={};
+    for(let i=s;i<end;i++){const l=nrm(cols[i].leaf);let hit=null;
+      for(const [key,re] of Object.entries(RLEAF))if(!g[key]&&re.test(l)){hit=key;break}
+      if(!hit){if(!/전수조사|조사결과|점검/.test(nrm(cols[i].top)+nrm(cols[i].grp)))break;continue}
+      g[hit]=cols[i].c}
+    return g})}
+const rawV=v=>{if(v==null)return null;if(v instanceof Date)return fmtT(+v).slice(0,10);
+  if(typeof v==='object'){if(typeof v.result==='number')return v.result;const t=cellTxt(v).trim();return t===''?null:t}
+  if(typeof v==='string'){const t=v.trim();return t===''?null:t}return v};
+const ledS=v=>v==null?'':String(v).trim();
+/* 2026-12-05 11:46 같은 글자 → 시각 */
+const parseAt=v=>{const m=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(ledS(v));return m?new Date(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime():null};
+
+/* ---- 불러오기 ---- */
+async function ledBook(f){
+  if(typeof ExcelJS==='undefined')throw new Error('엑셀 도구를 불러오지 못했습니다');
+  let buf=await readBuf(f);
+  if(!/\.xls[xm]$/i.test(f.name)){ /* 옛 .xls: SheetJS로 읽어 .xlsx로 바꿈 (서식은 일부 빠짐) */
+    if(typeof XLSX==='undefined')throw new Error('옛 엑셀(.xls) 도구를 불러오지 못했습니다');
+    const w=XLSX.read(buf,{type:'array'});buf=XLSX.write(w,{bookType:'xlsx',type:'array'})}
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);return wb}
+function ledPick(wb){let best=null;
+  wb.eachSheet(ws=>{const s=scanSheet(ws);if(!s)return;s.grps=ledGroups(s.cols);s.rank=s.score+(s.grps.length?5:0)+(s.cols.some(c=>/제목|카드명/.test(nrm(c.leaf)))?3:0);if(!best||s.rank>best.rank)best=s});
+  return best}
+/* 결과 칸이 없는 대장: 오른쪽 끝에 ‘전수조사 결과’ 6칸을 붙임 */
+function ledAddCols(F){
+  const leaves=['점검결과','실제 서가번호','비고','점검일시','점검자','자동검사'];const srcs=['chk','real','cnote','cAt','cBy','cflags'];const w=[10,10,22,16,9,22];
+  const first=F.nc+1;const hs=F.hs,he=F.he;
+  const hst=(F.top.find(x=>x.r===he)||F.top[F.top.length-1]).cells.slice(-1)[0];const sty=hst&&hst.s?clone(hst.s):clone(DEFST);
+  for(const tr of F.top)for(let k=0;k<leaves.length;k++)tr.cells.push(tr.r<hs?{v:null,s:{}}:{v:tr.r===hs?(he>hs?'전수조사 결과':leaves[k]):(tr.r===hs+1?leaves[k]:null),s:clone(sty)});
+  leaves.forEach((l,k)=>{const c=first+k;F.cols.push({c,letter:colL(c),label:'전수조사 결과 › '+l,leaf:l,grp:'전수조사 결과',top:'',nice:l,src:srcs[k]});F.widths.push(w[k]);if(F.dstyle)F.dstyle.push(clone(F.dstyle[F.dstyle.length-1]||DEFST))});
+  if(he>hs){F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
+  F.nc+=leaves.length;
+  const g={};leaves.forEach((l,k)=>g[srcs[k]]=first+k);return g}
+async function ledLoad(){
+  if(LG())return modal(`<h3>이 조사에는 이미 대장이 있습니다</h3><p class="sm">‘${esc(M.ledger.file)}’ (${M.ledger.n.toLocaleString()}철). 다른 대장으로 점검하려면 [시작]에서 새 조사를 만드세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
+  if(M.dev.code==='L')return modal(`<h3>라벨 기호 L은 쓸 수 없습니다</h3><p class="sm">대장 철 번호(L-행 번호)와 겹칩니다. [시작] &gt; 이 기기에서 라벨 기호를 바꾼 뒤 불러오세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
+  const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
+  toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
+  let wb,sc;try{wb=await ledBook(f);sc=ledPick(wb)}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
+  if(!sc||sc.score<2)return modal(`<h3>머리글을 찾지 못했습니다</h3><p class="sm">‘서가번호·부서명·생산연도·보존기간·제목’ 같은 열 이름이 있는 시트가 필요합니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
+  const F=buildForm(sc,f.name);const ws=sc.ws;
+  /* 기록 줄 */
+  const rows=[];for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const a=[];let any=false;
+    for(let c=1;c<=F.nc;c++){const v=rawV(row.getCell(c).value);a.push(v);if(v!=null)any=true}
+    if(any)rows.push([r,a])}
+  const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};
+  const cT=col('title'),cS=col('shelf');
+  const data=rows.filter(([,a])=>(cT&&a[cT-1]!=null)||(cS&&a[cS-1]!=null));
+  if(!data.length)return modal(`<h3>기록 줄이 없습니다</h3><p class="sm">머리글(${F.hs}~${F.he}행) 아래에 제목이나 서가번호가 있는 줄을 찾지 못했습니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
+  /* 차수 고르기 */
+  const G=sc.grps.map((g,i)=>({cols:g,i,n:data.filter(([,a])=>RES.includes(ledS(a[g.chk-1]))).length,last:data.reduce((m,[,a])=>Math.max(m,parseAt(a[(g.cAt||0)-1])||0),0)}));
+  const ord=['첫','두','세','네','다섯'];const nm=g=>`${ord[g.i]||g.i+1+'번째'} 번째 결과 칸 (${colL(g.cols.chk)}열~)`;
+  const filled=G.filter(g=>g.n),empty=G.find(g=>!g.n);const lastF=filled[filled.length-1];
+  let use=-1,cont=false;
+  const info=`<p class="sm"><b>${esc(f.name)}</b> · 시트 ‘${esc(sc.ws.name)}’ · 머리글 ${F.hs}~${F.he}행 · 기록 <b>${data.length.toLocaleString()}</b>줄</p>
+   <p class="sm">자동 연결: ${F.cols.filter(c=>!['x','blank','const'].includes(c.src)&&!RESSRC.has(c.src)&&!['found','at','by','flags','note'].includes(c.src)).map(c=>`${c.letter} ${esc(c.nice)}`).join(', ')}</p>`;
+  if(!G.length){const v=await modal(`<h3>대장 불러오기</h3>${info}<p class="sm">‘전수조사 결과’ 칸이 없어서, 결과 엑셀에는 오른쪽 끝에 점검결과·실제 서가번호·비고·점검일시·점검자·자동검사 칸을 붙입니다.</p>`,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return}
+  else{const opts=[];
+    if(lastF)opts.push({label:`이어서 점검 (${nm(lastF)}의 ${lastF.n.toLocaleString()}건을 가져옴)`,v:'c'+lastF.i,cls:'p'});
+    if(empty)opts.push({label:`새로 점검 (${nm(empty)}에 씀)`,v:'n'+empty.i,cls:lastF?'':'p'});
+    else if(lastF)opts.push({label:`새로 점검 (${nm(lastF)}을 비우고 다시 씀)`,v:'n'+lastF.i});
+    const v=await modal(`<h3>대장 불러오기</h3>${info}
+     <p class="sm">결과 칸: ${G.map(g=>`${nm(g)} — ${g.n?`점검 ${g.n.toLocaleString()}건${g.last?`, 마지막 ${fmtT(g.last)}`:''}`:'비어 있음'}`).join('<br>')}</p>
+     <p class="sm mut">이어서: 그 칸의 있음·없음·위치다름·비고를 가져와 남은 철만 보면 됩니다. 새로: 결과를 비우고 처음부터 봅니다(다른 칸의 지난 결과는 엑셀에 그대로 남고, 화면에 ‘지난 점검’으로 보입니다).</p>`,[{label:'취소',v:null},...opts]);
+    if(!v)return;use=+v.slice(1);cont=v[0]==='c'}
+  /* 결과 칸을 양식에 연결: 고른 차수 → 점검 값, 다른 차수 → 원래 값 그대로(x) */
+  const resCols=new Set();for(const g of G)for(const c of Object.values(g.cols))resCols.add(c);
+  for(const c of F.cols){if(resCols.has(c.c)||['found','at','by','flags'].includes(c.src)){c.src='x';c.key=c.key||('r'+c.letter)}}
+  let gc;if(use<0)gc=ledAddCols(F);else{gc={};for(const [k,c] of Object.entries(G[use].cols))if(RESSRC.has(k)){gc[k]=c;const cc=F.cols.find(x=>x.c===c);cc.src=k;delete cc.key}}
+  /* 비고: 결과 칸의 비고가 점검 비고. 대장 자체 비고 열이 따로 있으면 원래 값 그대로 */
+  for(const c of F.cols)if(c.src==='note'&&c.c!==gc.cnote){c.src='x';c.key=c.key||('n'+c.letter)}
+  for(const c of F.cols)if(c.src==='x'&&!c.key)c.key='c'+c.letter;
+  const prevG=G.filter(g=>g.i!==use&&g.n).pop();
+  F.name=(F.name||'대장')+' (대장 점검)';F.ledger=1;
+  /* 철 만들기 */
+  const t=now();let n=0;const mapK=['serial','shelf','box','dept','task','title','form','regNo','reg','vol','opinion'];
+  for(const [r,a] of data){const it=blankItem(fmtId('L',r));Object.assign(it,{dev:'LEDGER',by:'',at:1,pos:r,code:'L',n:r,lr:a,ft:{}});
+    for(const k of mapK){const c=col(k);if(c&&a[c-1]!=null)it[k]=k==='serial'||k==='box'?a[c-1]:ledS(a[c-1])}
+    const c1=col('y1'),c2=col('y2'),cy=col('yr');
+    if(c1){const y=parseY(a[c1-1]);it.y1=Number.isNaN(y)?null:y}if(c2){const y=parseY(a[c2-1]);it.y2=Number.isNaN(y)?null:y}
+    if(cy&&!c1&&!c2){const m=/(\d{4})(?:\s*[~-]\s*(\d{4}))?/.exec(ledS(a[cy-1]));if(m){it.y1=+m[1];it.y2=+(m[2]||m[1])}}
+    if(it.y1&&!it.y2)it.y2=it.y1;
+    {const c=col('ret');if(c){const rv=normRet(a[c-1]);it.ret=rv||''}}
+    if(!it.form)it.form='일반문서';
+    if(cont){const g=G[use].cols;const res=ledS(a[g.chk-1]);if(RES.includes(res)){it.chk=res;it.ft.chk=t;
+        if(g.real&&a[g.real-1]!=null){it.real=ledS(a[g.real-1]);it.ft.real=t}
+        if(g.cAt){it.cAt=parseAt(a[g.cAt-1])||t;it.ft.cAt=t}if(g.cBy&&a[g.cBy-1]!=null){it.cBy=ledS(a[g.cBy-1]);it.ft.cBy=t}}
+      if(g.cnote&&a[g.cnote-1]!=null){it.note=ledS(a[g.cnote-1]);it.ft.note=t}}
+    const ex=I.get(it.id);if(ex&&!isLed(ex))continue;
+    I.set(it.id,it);markItem(it.id);n++}
+  M.forms=M.forms||{};M.forms[F.id]=F;M.formId=F.id;M.formT=t;
+  M.ledger={fid:F.id,file:f.name,sheet:sc.ws.name,n,use,cont,gc,prev:prevG?prevG.cols:null,t,at:t,by:M.dev.name};
+  /* 대장의 서가번호를 서가 목록에 넣음 */
+  addShelves([...new Set(live().filter(isLed).map(x=>x.shelf).filter(Boolean))].sort(ncmp));
+  markMeta();ver++;await flush();CKS.shelf='';renderAll();
+  toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}`)}
+
+/* ---- 현황 ---- */
+let LIX=null,LIXv=-1;
+function ledIndex(){if(LIX&&LIXv===ver)return LIX;
+  const by=new Map(),here=new Map(),ext=new Map();const L=[];
+  for(const it of I.values()){if(it.del)continue;
+    if(isLed(it)){L.push(it);const s=it.shelf||'(서가 없음)';if(!by.has(s))by.set(s,[]);by.get(s).push(it);
+      if(it.chk==='위치다름'&&it.real&&it.real!==it.shelf){if(!here.has(it.real))here.set(it.real,[]);here.get(it.real).push(it)}}
+    else{const s=it.shelf||'(서가 없음)';if(!ext.has(s))ext.set(s,[]);ext.get(s).push(it)}}
+  for(const a of by.values())a.sort((x,y)=>x.pos-y.pos);
+  const NOSH='(서가 없음)';const shelves=[...new Set([...by.keys(),...ext.keys(),...here.keys()])].sort((a,b)=>(a===NOSH)-(b===NOSH)||ncmp(a,b));
+  LIX={by,here,ext,L,shelves};LIXv=ver;return LIX}
+function ledStats(list){const s={n:0,done:0,ok:0,no:0,mv:0};for(const it of list){s.n++;if(it.chk){s.done++;if(it.chk==='있음')s.ok++;else if(it.chk==='없음')s.no++;else s.mv++}}return s}
+const pctS=(a,b)=>b?Math.round(a/b*1000)/10:0;
+/* 자동검사: 보존기간 경과 · 영구기록물관리기관 이관 대상(30년 이상, 종료연도+10년 지남) · 중복 의심 */
+function autoChk(it,ck){const a=[];const e=expiry(it);
+  if(typeof e==='number'&&e<THIS_YEAR)a.push('보존기간 경과');
+  const y=+(it.y2||it.y1)||0;if(y&&(it.ret==='30'||it.ret==='준영구'||it.ret==='영구')&&y+10<THIS_YEAR)a.push('영구기록물관리기관 이관 대상');
+  if(ck&&(ck.flags.get(it.id)||[]).includes('dup'))a.push('중복 의심');return a}
+/* 실물과 다르게 고친 칸 (대장 원래 값과 비교) */
+function ledDiff(it){const F=M.forms&&M.forms[LG()?.fid];if(!F||!it.lr)return [];const out=[];
+  const c=k=>{const x=F.cols.find(z=>z.src===k);return x?x.c:0};
+  const cmp=(k,lab,cur,fmt)=>{const cc=c(k);if(!cc)return;const o=it.lr[cc-1];const ov=fmt?fmt(o):ledS(o);const nv=ledS(cur);if(ov!==nv)out.push([lab,ov,nv])};
+  cmp('title','제목',it.title);cmp('dept','부서',it.dept);cmp('y1','시작연도',it.y1??'',v=>{const y=parseY(v);return y==null||Number.isNaN(y)?'':String(y)});cmp('y2','종료연도',it.y2??'',v=>{const y=parseY(v);return y==null||Number.isNaN(y)?'':String(y)});
+  cmp('ret','보존기간',retL(it.ret),v=>{const r=normRet(v);return r?retL(r):ledS(v)});return out}
+const prevRes=it=>{const g=LG()&&LG().prev;if(!g||!it.lr)return '';const r=ledS(it.lr[g.chk-1]);if(!r||!RES.includes(r))return '';const at=g.cAt?ledS(it.lr[g.cAt-1]).slice(5,10):'';const rl=g.real?ledS(it.lr[g.real-1]):'';return `${r}${rl?' '+rl:''}${at?' · '+at:''}`};
+
+/* ---- 점검 화면 ---- */
+const CKS={shelf:'',flt:'all',q:''};
+function setChk(it,res,real){const t=now();
+  if(res&&it.chk===res&&(res!=='위치다름'||(real||'')===(it.real||'')))res='';
+  setF(it,'chk',res,t);setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
+  setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);markItem(it.id)}
+function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const pv=prevRes(it);const df=ledDiff(it);
+  return `<tr data-id="${esc(it.id)}" class="ckr ${RESCLS[r]||''}">
+   <td class="n">${esc(it.serial??'')}</td>
+   <td><b class="ckt">${esc(titleV(it))||'(제목 없음)'}</b><div class="xs mut">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}${it.box!=null&&it.box!==''?' · 상자 '+esc(it.box):''}</div>
+    <div>${r==='위치다름'?`<span class="flag">실제 ${esc(it.real||'?')}</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${it.note||(it.cond||[]).length?`<span class="flag i">${esc([it.note,...(it.cond||[])].filter(Boolean).join(' · '))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}${pv?`<span class="xs mut"> 지난 점검: ${esc(pv)}</span>`:''}</div></td>
+   <td class="ckb">${RES.map(x=>`<button type="button" class="btn s ck-${RESCLS[x]}" data-r="${x}" aria-pressed="${r===x}">${x==='위치다름'?'다른 곳…':x}</button>`).join('')}<button type="button" class="btn s" data-more title="비고·실물과 다른 칸">메모</button></td></tr>`}
+function renderCheck(){if(!M)return;const box=$('#ckBody');
+  if(!LG()){box.innerHTML=`<div class="pan"><h2 style="margin-top:0">대장 점검 (명단이 있는 전수조사)</h2>
+    <p class="sm">보존문서기록대장 같은 <b>명단 엑셀</b>을 불러와, 서가마다 철을 눈으로 보며 <b>있음 · 없음 · 다른 곳(위치다름)</b>을 누릅니다. 명단에 없는 철은 [입력]에서 새로 입력하고 임시라벨을 붙이면 ‘대장외’로 모입니다.</p>
+    <ol class="sm"><li>[대장 엑셀 불러오기] — 머리글·열을 알아보고, 이미 ‘전수조사 결과’ 칸에 결과가 있으면 이어서 할지 새로 할지 고릅니다.</li><li>서가를 고르고 철마다 결과를 누릅니다. 명단에 없는데 서가에 있는 철은 아래 ‘이 서가에 있는데 목록에 없는 철’에서 찾거나 새로 입력합니다.</li><li>[점검 결과 엑셀]: 대장 원래 칸은 그대로 두고 결과 칸만 채운 대장 + 서가별·보존기간별 현황, 불일치·대장외 목록.</li></ol>
+    <div class="row"><button class="btn p" id="ckLoad">대장 엑셀 불러오기 (.xlsx · .xls)</button></div>
+    <p class="xs mut" style="margin-top:8px">여러 PC: 한 PC에서 불러와 작업 파일로 나눠 주면 같은 대장으로 함께 점검하고, 합치면 결과가 모입니다. 대장 줄 번호(L-행 번호)는 어느 PC에서나 같습니다.</p></div>`;
+    $('#ckLoad').onclick=ledLoad;return}
+  const X=ledIndex(),ck=checks();const S=X.shelves;
+  if(!CKS.shelf||!S.includes(CKS.shelf)){const c=M.cur.shelf&&S.includes(M.cur.shelf)?M.cur.shelf:(S.find(s=>(X.by.get(s)||[]).some(x=>!x.chk))||S[0]||'');CKS.shelf=c}
+  const s=CKS.shelf;const all=ledStats(X.L);const ext=live().filter(x=>!isLed(x)).length;
+  const list=(X.by.get(s)||[]);const st=ledStats(list);
+  const shown=list.filter(x=>CKS.flt==='all'||(CKS.flt==='left'&&!x.chk)||(CKS.flt==='bad'&&(x.chk==='없음'||x.chk==='위치다름'||ledDiff(x).length)));
+  const here=(X.here.get(s)||[]);const exts=(X.ext.get(s)||[]);
+  const opt=S.map(x=>{const a=ledStats(X.by.get(x)||[]);const e=(X.ext.get(x)||[]).length;return `<option value="${esc(x)}" ${x===s?'selected':''}>${esc(x)} · ${a.done}/${a.n}${a.n&&a.done===a.n?' ✓':''}${e?` · 대장외 ${e}`:''}</option>`}).join('');
+  box.innerHTML=`<div class="pan ckhead">
+    <div class="kpis">
+     <div class="kpi"><b>${pctS(all.done,all.n)}%</b><span>진행 (${all.done.toLocaleString()} / ${all.n.toLocaleString()}철)</span></div>
+     <div class="kpi"><b>${all.ok.toLocaleString()}</b><span>있음</span></div>
+     <div class="kpi"><b>${all.no.toLocaleString()}</b><span>없음</span></div>
+     <div class="kpi"><b>${all.mv.toLocaleString()}</b><span>위치다름</span></div>
+     <div class="kpi"><b>${ext.toLocaleString()}</b><span>대장외 발견</span></div>
+    </div>
+    <p class="xs mut" style="margin:6px 0 0">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}</p></div>
+   <div class="ibar ckbar">
+    <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가">◀</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가">▶</button></div>
+    <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·위치다름·다름']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
+    <div class="grp" style="margin-left:auto"><span class="sm"><b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}</span></div>
+   </div>
+   <div class="pan">
+    ${list.length?`<table class="t cktab"><thead><tr><th>연번</th><th>대장의 기록물철 (서가 ${esc(s)})</th><th>결과</th></tr></thead><tbody>${shown.map(x=>ckRow(x,ck)).join('')||`<tr><td colspan="3" class="sm mut">이 보기에 맞는 철이 없습니다.</td></tr>`}</tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn" id="ckAllOk" ${list.some(x=>!x.chk)?'':'disabled'}>남은 ${list.filter(x=>!x.chk).length}철 모두 있음</button><span class="xs mut">하나하나 본 뒤에만 누르세요.</span></div>`:`<p class="sm mut">대장에 서가 ${esc(s)}의 철이 없습니다.</p>`}
+   </div>
+   <div class="grid2">
+    <div class="pan"><h3 style="margin-top:0">이 서가에 있는데 목록에 없는 철</h3>
+     <p class="xs mut" style="margin:0 0 6px">대장의 다른 서가에 있는지 먼저 찾아봅니다 (제목 일부나 연번). 찾으면 ‘위치다름 · 실제 ${esc(s)}’가 됩니다.</p>
+     <div class="row"><input id="ckQ" placeholder="제목 일부 또는 연번" value="${esc(CKS.q)}" autocomplete="off" style="flex:1;min-width:10em"><button class="btn" id="ckFind">대장에서 찾기</button></div>
+     <div id="ckRes" style="margin-top:6px"></div>
+     ${here.length?`<h4 style="margin:10px 0 4px">다른 서가 대장 철인데 여기서 찾음 (${here.length})</h4><ul class="sm cklist">${here.map(x=>`<li>${esc(titleV(x))} <span class="xs mut">대장 ${esc(x.shelf)} · 연번 ${esc(x.serial??'')}</span> <button type="button" class="btn s" data-undo="${esc(x.id)}">취소</button></li>`).join('')}</ul>`:''}
+    </div>
+    <div class="pan"><h3 style="margin-top:0">대장외 발견 · 서가 ${esc(s)} (${exts.length})</h3>
+     <p class="xs mut" style="margin:0 0 6px">대장 어디에도 없는 철: 임시라벨을 붙이고 [입력]에서 새로 입력합니다.</p>
+     ${exts.length?`<ul class="sm cklist">${exts.map(x=>`<li><span class="idt">${esc(x.id)}</span> ${esc(titleV(x))||'(제목 없음)'} <span class="xs mut">${esc(x.y2||x.y1||'')} · ${esc(x.by||'')}</span></li>`).join('')}</ul>`:''}
+     <div class="row"><button class="btn p" id="ckNew">대장에 없는 철 입력 →</button></div>
+    </div>
+   </div>
+   <div class="pan"><h3 style="margin-top:0">점검 결과 엑셀</h3>
+    <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 자동검사.</p>
+    <div class="row"><button class="btn p" id="ckXlsx">점검 결과 엑셀 저장</button>${live().some(x=>x.mvd)?`<label class="sm"><input type="checkbox" id="ckMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>`:''}</div></div>`;
+  const pick=v=>{CKS.shelf=v;CKS.q='';renderCheck();window.scrollTo({top:0})};
+  $('#ckShelf').onchange=()=>pick($('#ckShelf').value);
+  $('#ckPrev').onclick=()=>{const i=S.indexOf(s);if(i>0)pick(S[i-1])};$('#ckNext').onclick=()=>{const i=S.indexOf(s);if(i<S.length-1)pick(S[i+1])};
+  $$('[data-f]',box).forEach(b=>b.onclick=()=>{CKS.flt=b.dataset.f;renderCheck()});
+  $$('tr.ckr',box).forEach(tr=>{const it=I.get(tr.dataset.id);
+    $$('[data-r]',tr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;
+      if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(tr,it)});
+    $('[data-more]',tr).onclick=()=>ckMemo(it)});
+  if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk);const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 있음',v:1}]);if(!v)return;for(const it of L)setChk(it,'있음');renderCheck();toast(`${L.length}철을 있음으로 했습니다`)};
+  const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
+  if(CKS.q)ckFind();
+  $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
+  $('#ckNew').onclick=()=>{setShelfQuiet(s);go('input')};
+  $('#ckXlsx').onclick=ledXlsx}
+function setShelfQuiet(s){M.cur.shelf=s;if(s&&(!M.shelves[s]||M.shelves[s].del))M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s]);markMeta()}
+/* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
+function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
+  $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(nr,it)});
+  $('[data-more]',nr).onclick=()=>ckMemo(it);ckHeadOnly()}
+function ckHeadOnly(){const X=ledIndex();const s=CKS.shelf;const st=ledStats(X.by.get(s)||[]);const all=ledStats(X.L);
+  const k=$$('#ckBody .kpi b');if(k.length>=4){k[0].textContent=pctS(all.done,all.n)+'%';k[0].nextElementSibling.textContent=`진행 (${all.done.toLocaleString()} / ${all.n.toLocaleString()}철)`;k[1].textContent=all.ok.toLocaleString();k[2].textContent=all.no.toLocaleString();k[3].textContent=all.mv.toLocaleString()}
+  const sm=$('#ckBody .ckbar .grp:last-child span');if(sm)sm.innerHTML=`<b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}`;
+  const o=$('#ckShelf option:checked');if(o){const e=(X.ext.get(s)||[]).length;o.textContent=`${s} · ${st.done}/${st.n}${st.n&&st.done===st.n?' ✓':''}${e?` · 대장외 ${e}`:''}`}
+  const b=$('#ckAllOk');if(b){const n=(X.by.get(s)||[]).filter(x=>!x.chk).length;b.textContent=`남은 ${n}철 모두 있음`;b.disabled=!n}}
+async function ckWhere(it){const S=ledIndex().shelves;
+  const v=await modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
+   <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(CKS.shelf!==it.shelf?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <p class="xs mut">어디 있는지 모르면 [없음]을 누르고, 나중에 찾은 서가에서 ‘대장에서 찾기’로 고치세요.</p>`,[{label:'취소',v:null},{label:'위치다름으로',v:1,cls:'p'}]);
+  if(!v)return null;const w=$('#ckWh').value.trim();if(!w){toast('서가를 적으세요','w');return null}return w}
+async function ckMemo(it){
+  const v=await modal(`<h3>메모 · 실물과 다른 칸</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.serial??'')}, 대장 서가 ${esc(it.shelf)})</span></p>
+   <div class="chips" style="margin:6px 0">${[...CONDS,...NOTES.filter(n=>n!=='재확인 필요'),'재확인 필요'].map(c=>`<button type="button" class="chip sm" data-c="${esc(c)}" aria-pressed="${(it.cond||[]).includes(c)||String(it.note||'').split(/\s*,\s*/).includes(c)}">${esc(c)}</button>`).join('')}</div>
+   <label class="fld"><span>비고</span><input id="mmNote" value="${esc(it.note||'')}"></label>
+   <details style="margin-top:8px"${ledDiff(it).length?' open':''}><summary class="sm"><b>실물이 대장과 다를 때</b> (고친 값은 ‘실물과 다른 칸’ 시트와 비고에 들어가고, 대장 칸은 원래 값 그대로)</summary>
+    <div class="fg" style="margin-top:6px"><label class="fld"><span>제목</span><input id="mmT" value="${esc(it.title)}"></label>
+    <div class="grid2"><label class="fld"><span>생산연도 시작</span><input id="mmY1" value="${esc(it.y1??'')}" inputmode="numeric"></label><label class="fld"><span>종료</span><input id="mmY2" value="${esc(it.y2??'')}" inputmode="numeric"></label></div>
+    <div class="grid2"><label class="fld"><span>부서</span><input id="mmD" value="${esc(it.dept)}"></label><label class="fld"><span>보존기간</span><input id="mmR" value="${esc(retL(it.ret))}"></label></div></div></details>`,
+   [{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);
+  if(!v)return;const t=now();
+  const on=$$('#modalBox [data-c][aria-pressed=true]').map(b=>b.dataset.c);
+  /* 버튼은 모달이 닫히기 전에 읽어야 하므로 아래 onclick에서 aria-pressed를 바꿔 둠 */
+  const cond=on.filter(c=>CONDS.includes(c)),nts=on.filter(c=>!CONDS.includes(c));
+  let note=String($('#mmNote').value||'').trim();for(const n of nts)if(!note.split(/\s*,\s*/).includes(n))note=note?note+', '+n:n;
+  for(const n of NOTES)if(!nts.includes(n))note=note.split(/\s*,\s*/).filter(x=>x!==n).join(', ');
+  setF(it,'cond',cond,t);setF(it,'note',note,t);
+  const y1=parseY($('#mmY1').value),y2=parseY($('#mmY2').value),r=normRet($('#mmR').value);
+  if(Number.isNaN(y1)||Number.isNaN(y2)){toast('연도는 숫자로 적으세요 (모르면 미상)','w')}else{setF(it,'y1',y1,t);setF(it,'y2',y2??y1,t)}
+  if(r===null&&$('#mmR').value.trim())toast('보존기간을 알아보지 못해 그대로 둡니다','w');else setF(it,'ret',r||'',t);
+  setF(it,'title',$('#mmT').value.trim(),t);setF(it,'dept',$('#mmD').value.trim(),t);
+  if(!it.chk){setF(it,'chk','있음',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t)}
+  markItem(it.id);renderCheck()}
+document.addEventListener('click',e=>{const b=e.target.closest('#modalBox [data-c]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+function ckFind(){const q=CKS.q;const box=$('#ckRes');if(!box)return;if(!q){box.innerHTML='';return}
+  const X=ledIndex();const nq=normT(q);let R;
+  if(/^\d+$/.test(q))R=X.L.filter(x=>String(x.serial??'')===q);else R=X.L.filter(x=>normT(x.title).includes(nq));
+  const s=CKS.shelf;R.sort((a,b)=>(a.shelf===s?-1:0)-(b.shelf===s?-1:0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos);
+  box.innerHTML=R.length?`<ul class="sm cklist">${R.slice(0,30).map(x=>`<li><b>${esc(titleV(x))}</b> <span class="xs mut">대장 ${esc(x.shelf)} · 연번 ${esc(x.serial??'')} · ${esc(x.y2||x.y1||'')} · ${esc(x.dept)}${x.chk?` · 지금 ${esc(x.chk)}${x.real?' '+esc(x.real):''}`:''}</span> <button type="button" class="btn s p" data-here="${esc(x.id)}">${x.shelf===s?'여기 있음':`여기(${esc(s)}) 있음`}</button></li>`).join('')}</ul>${R.length>30?`<p class="xs mut">앞 30개만 보입니다 (${R.length}개). 더 길게 적어 보세요.</p>`:''}`:`<p class="sm">대장에서 찾지 못했습니다. <b>대장외</b>이면 오른쪽 [대장에 없는 철 입력]으로 입력하세요.</p>`;
+  $$('[data-here]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.here);if(it.shelf===s)setChk(it,'있음');else{const t=now();setF(it,'chk','위치다름',t);setF(it,'real',s,t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t);markItem(it.id)}
+    toast(it.shelf===s?'있음으로 했습니다':`위치다름 · 실제 ${s} (대장 ${it.shelf})`);CKS.q='';renderCheck()})}
+
+/* ---- 결과 엑셀 ---- */
+TS.chk=['점검결과 (대장 점검)',it=>isLed(it)?(it.chk||'미점검'):'대장외'];
+TS.real=['실제 서가번호 (대장 점검)',it=>isLed(it)&&it.chk==='위치다름'?it.real:''];
+TS.cnote=['점검 비고 (대장 점검)',it=>[it.note,(it.cond||[]).join('·'),isLed(it)?ledDiff(it).map(d=>`실물 ${d[0]}: ${d[2]||'(빈 값)'}`).join(', '):`임시번호 ${it.id}`].filter(Boolean).join(' / ')];
+TS.cAt=['점검일시 (대장 점검)',it=>fmtT(isLed(it)?it.cAt:it.at)];
+TS.cBy=['점검자 (대장 점검)',it=>isLed(it)?it.cBy||'':it.by||''];
+TS.cflags=['자동검사 (대장 점검)',(it,c)=>autoChk(it,c.ck).join(', ')];
+for(const k of ['chk','real','cnote','cAt','cBy','cflags']){TEXTSRC.add(k);if(!TSORD.includes(k))TSORD.push(k);ONE.add(k)}
+function ledRowsAll(){const X=ledIndex();const L=[...X.L].sort((a,b)=>a.pos-b.pos);
+  const E=live().filter(x=>!isLed(x)).sort((a,b)=>ncmp(a.shelf,b.shelf)||a.at-b.at);return {L,E}}
+async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
+  if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
+  const moved=!!($('#ckMoved')&&$('#ckMoved').checked);
+  const {L,E}=ledRowsAll();const R=[...L,...E];const ck=checks();
+  const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
+  formSheet(wb,F,R,{sheet:F.sheet,cell:(c,it,ctx,st)=>{
+    if(moved&&c.src==='shelf'&&it.mvd&&it.to)return it.to;
+    if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:v}
+    return cellVal(c,it,ctx,st)}});
+  /* 현황 시트 */
+  const rk=r=>({'영구':0,'준영구':1})[r]??(r==='모름'||!r?99:100-(+r||0));
+  const byRet=new Map();for(const it of L){const k=it.ret||'';if(!byRet.has(k))byRet.set(k,[]);byRet.get(k).push(it)}
+  const retRows=[...byRet.entries()].sort((a,b)=>rk(a[0])-rk(b[0])).map(([k,a])=>{const s=ledStats(a);return [retL(k)||'(없음)',s.n,s.done,s.ok,s.no,s.mv,pctS(s.done,s.n)]});
+  {const s=ledStats(L);retRows.push([`합계`,s.n,s.done,s.ok,s.no,s.mv,pctS(s.done,s.n)])}
+  const X=ledIndex();const shRows=X.shelves.map(sh=>{const s=ledStats(X.by.get(sh)||[]);const e=(X.ext.get(sh)||[]).length;return [sh,s.n,s.done,s.ok,s.no,s.mv,e,pctS(s.done,s.n)]});
+  const bad=L.filter(x=>x.chk==='없음'||x.chk==='위치다름');
+  const diff=L.map(x=>[x,ledDiff(x)]).filter(([,d])=>d.length);
+  const auto=[...L,...E].map(x=>[x,autoChk(x,ck)]).filter(([,a])=>a.length);
+  const sheets=[
+   {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()})`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
+   {name:'서가별 현황',title:`${M.name} · 서가별 현황 (${ymd()})`,cols:[{name:'서가번호',w:11},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'대장외 발견',w:11},{name:'진행률(%)',w:10}],rows:shRows},
+   {name:'불일치 목록',title:`없음·위치다름 ${bad.length}철`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'결과',w:10},{name:'실제 위치',w:10},{name:'비고',w:26,wrap:1},{name:'점검자',w:9},{name:'점검일시',w:16}],
+    rows:bad.map(x=>[x.shelf,x.serial??'',x.pos,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),x.chk,x.real||'',TS.cnote[1](x),x.cBy||'',fmtT(x.cAt)])},
+   {name:'대장외 발견',title:`대장에 없는 철 ${E.length}철 (임시라벨 번호로 실물과 맞춤)`,cols:[{name:'발견 서가',w:10},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도 시작',w:9},{name:'종료',w:9},{name:'보존기간',w:9},{name:'단위과제',w:18},{name:'비고',w:24,wrap:1},{name:'입력자',w:9},{name:'입력 일시',w:16}],
+    rows:E.map(x=>[x.shelf,x.id,titleV(x),x.dept,x.y1??'',x.y2??'',retL(x.ret),x.task,[x.note,(x.cond||[]).join('·')].filter(Boolean).join(' / '),x.by,fmtT(x.at)])},
+   {name:'실물과 다른 칸',title:`실물이 대장과 다른 철 ${diff.length}철 (대장 시트에는 원래 값 그대로)`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'칸',w:10},{name:'대장 값',w:40,wrap:1},{name:'실물 값',w:40,wrap:1},{name:'점검자',w:9}],
+    rows:diff.flatMap(([x,d])=>d.map(z=>[x.shelf,x.serial??'',x.pos,z[0],z[1],z[2],x.cBy||'']))},
+   {name:'자동검사',title:`자동검사 ${auto.length}철 · 보존기간 경과 / 영구기록물관리기관 이관 대상(30년 이상, 종료연도+10년 지남) / 중복 의심`,cols:[{name:'자동검사',w:30,wrap:1},{name:'서가번호',w:10},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도(종료)',w:10},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'점검결과',w:10}],
+    rows:auto.map(([x,a])=>[a.join(', '),x.shelf,isLed(x)?x.serial??'':x.id,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),expiry(x),TS.chk[1](x)])}];
+  xlsxAddSheets(wb,sheets);
+  const name=`전수조사결과_${fileSafe(M.name)}_${stamp()}.xlsx`;
+  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);
+  M.outT=now();markMeta();toast(`점검 결과 엑셀을 저장했습니다 (대장 ${L.length.toLocaleString()}철 + 대장외 ${E.length}철)`)}

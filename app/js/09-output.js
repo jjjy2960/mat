@@ -28,6 +28,9 @@ function outRows(){const L=live();const R=outScope()==='ok'?L.filter(x=>x.ok):L;
 async function xlsxSave(name,sheets){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return}
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
+  xlsxAddSheets(wb,sheets);
+  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+function xlsxAddSheets(wb,sheets){
   const thin={style:'thin',color:{argb:'FF999999'}};
   for(const sh of sheets){const ws=wb.addWorksheet(sh.name,{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
     let r0=1;
@@ -38,8 +41,7 @@ async function xlsxSave(name,sheets){
       if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=row.grp;c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
       row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=(v===''||v==null)?null:v;cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i].wrap)cell.alignment={wrapText:true,vertical:'top'}})});
     ws.pageSetup.printTitlesRow=`${r0}:${r0}`;
-    ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}
-  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+    ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
 $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
   const T=tpl().filter(c=>c.on);

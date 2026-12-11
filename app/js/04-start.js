@@ -11,7 +11,7 @@ function renderStart(){
   if(LICENSE){const c=$('#nsCode'),w=$('#nsWho'),g=$('#nsOrg');c.value=LICENSE.code;c.readOnly=true;w.value=LICENSE.who;w.readOnly=true;if(!g.value&&LICENSE.org)g.value=LICENSE.org}
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
   if(!M)return;
-  const L=live(),ck=checks(),t0=dayStart();
+  const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
   const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
   const cnt=k=>[...ck.flags.values()].filter(a=>a.includes(k)).length;
@@ -27,6 +27,7 @@ function renderStart(){
     <div class="kpi"><b>${cnt('need')}</b><span>보완 필요</span></div>
     <div class="kpi"><b>${okN.toLocaleString()}</b><span>확정</span></div>
    </div>
+   ${LG()?(()=>{const X=ledIndex(),a=ledStats(X.L);return `<div class="warnbox" style="background:var(--blueb);border-color:#b9cde6;color:inherit"><b>대장 점검</b> ${esc(M.ledger.file)} · 진행 <b>${pctS(a.done,a.n)}%</b> (${a.done.toLocaleString()} / ${a.n.toLocaleString()}철) · 있음 ${a.ok.toLocaleString()} · 없음 ${a.no.toLocaleString()} · 위치다름 ${a.mv.toLocaleString()} · 대장외 ${L.length.toLocaleString()} <button class="btn s p" data-go="check" id="goCheck">대장 점검 →</button></div>`})():''}
    ${stepsHtml(L,shelves,okN)}
   </div>
   ${shelves.length?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 끝</span></h3>
@@ -53,13 +54,14 @@ function renderStart(){
     <p class="xs mut" style="margin-top:8px">화면 버전 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
-  $$('#startHome .steps [data-go],#goNext,#goInput').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
+  $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
   $('#stSave').onclick=saveWork;if($('#stLic'))$('#stLic').onclick=licLoadFile;
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
     if(LICENSE)return toast('라벨 기호와 입력자는 사용 허가에 정해져 있습니다. 바꾸려면 관리자에게 새 PC 파일을 받으세요','w');
     if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
+    if(code==='L'&&LG())return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
     if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
@@ -69,6 +71,7 @@ function renderStart(){
     if(v&&$('#wipeT').value.trim()==='지우기'){await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=LICENSE?LICENSE.who:$('#nsWho').value.trim(),code=LICENSE?LICENSE.code:$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+  if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
   if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
   M=newMeta(name,org,code,who);regDev();markMeta();flush();renderAll();go('codes');toast('조사를 만들었습니다. 기준표와 서가를 넣거나, 바로 [입력]으로 가도 됩니다.')};
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};

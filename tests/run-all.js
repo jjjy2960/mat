@@ -24,10 +24,12 @@ const SUITES = [
   ['export', 'export.test.js', [APP], '엑셀·작업 파일 저장'],
   ['features', 'features.test.js', [APP], '정렬·일일 보고·보존기간 경과·배정'],
   ['sort', 'sort_export.test.js', [APP, path.join(TMP, 'sx')], '정렬해서 내보내기 (4단계 정렬·저장한 정렬·엑셀·기록)'],
+  ['survey', 'survey.test.js', [APP, path.join(TMP, 'sv')], '대장 점검·대장외·결과 엑셀·합치기·이동'],
   ['merge', 'merge_shelf.test.js', [APP], '여러 PC 합치기 (서가 칸 정보)'],
   ['tablet', 'tablet.test.js', [TAB, APP], '태블릿 판 (갤럭시탭 화면·손가락 크기·저장 막힘 경고)'],
   ['tablet-features', 'features.test.js', [TAB], '태블릿 판에서 정렬·일일 보고·보존기간 경과·배정'],
   ['tablet-sort', 'sort_export.test.js', [TAB, path.join(TMP, 'sxt')], '태블릿 판에서 정렬해서 내보내기'],
+  ['tablet-survey', 'survey.test.js', [TAB, path.join(TMP, 'svt')], '태블릿 판에서 대장 점검·이동'],
   ['install', 'install_layout.test.js', [APP, ADMIN, path.join(TMP, 'inst')], '설치판 (전용 프로필·바로가기 밖 경고)'],
 ];
 const only = process.argv[2];
