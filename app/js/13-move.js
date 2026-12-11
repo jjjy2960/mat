@@ -1,5 +1,5 @@
 /* ===================== 이동 (서가에서 다른 서가로) =====================
-   1) 계획: 서가 통째로(01-04 > 05-01) 또는 골라서 차례로 채우기(정렬·한 칸 철 수) → 철마다 to(옮길 서가)
+   1) 계획: 서가 통째로(01-04 > 05-01) 또는 골라서 차례로 채우기(정렬·한 칸 철 수) → 철마다 to(옮길 서가). 칸 크기는 권 수 (실물이 여러 권인 대장 철은 qty)
    2) 옮기면서 체크: mvd(옮긴 시각)·mvBy·mvFrom. 대장에 없는 철은 서가번호(shelf)도 옮긴 곳으로 바꿈(취소하면 되돌림).
    대장 철은 대장 서가번호를 그대로 두고, 지금 위치 = 옮겼으면 to, 아니면 위치다름의 실제 서가, 아니면 대장 서가. */
 SK.chk=['점검결과','t',x=>isLed(x)?(x.chk||'미점검'):'대장외'];
@@ -28,14 +28,20 @@ function planPairs(txt){const lines=String(txt||'').split(/\n/).map(s=>s.trim())
   return {n,bad,rep}}
 function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)return {err:'옮길 철의 서가 범위를 확인하세요 (예: 01-01~03-08)'};
   const T=shelfSpan(o.to);if(!T||!T.length)return {err:'받을 서가를 적으세요 (예: 05-01~05-12)'};
-  const cap=Math.max(1,parseInt(o.cap,10)||0);if(!(parseInt(o.cap,10)>0))return {err:'한 칸에 넣을 철 수를 숫자로 적으세요'};
+  const cap=Math.max(1,parseInt(o.cap,10)||0);if(!(parseInt(o.cap,10)>0))return {err:'한 칸에 넣을 권 수를 숫자로 적으세요'};
   const sps=sp?new Set(sp):null;
   let R=movable().filter(x=>!x.mvd&&inSpan(sps,locOf(x)));
   if(o.fk&&SK[o.fk])R=R.filter(x=>skLabel(o.fk,x)===(o.fv||''));
   let cmp;if(o.sort&&o.sort.startsWith('p:')){const p=soPreset(o.sort.slice(2));cmp=soCmp(p?p.keys:SO.keys)}else if(o.sort==='dts')cmp=soCmp(SO.keys);else cmp=(a,b)=>ncmp(locOf(a),locOf(b))||a.pos-b.pos;
   R.sort(cmp);
-  const plan=[];T.forEach((s,i)=>{const a=R.slice(i*cap,(i+1)*cap);if(a.length)plan.push([s,a])});
-  return {plan,left:Math.max(0,R.length-T.length*cap),n:R.length,cap,T}}
+  /* 칸마다 권 수로 채움 (실물이 여러 권인 철은 그 권 수만큼 자리를 차지). 한 철이 칸보다 크면 그 칸에 혼자 들어감 */
+  const plan=[];let i=0,used=0,cur=null,left=0,leftV=0;
+  for(const x of R){const q=qtyOf(x);
+    if(used>0&&used+q>cap){i++;used=0}
+    if(i>=T.length){left++;leftV+=q;continue}
+    if(!cur||cur[0]!==T[i]){cur=[T[i],[]];plan.push(cur)}
+    cur[1].push(x);used+=q}
+  return {plan,left,leftV,n:R.length,nv:R.reduce((m,x)=>m+qtyOf(x),0),cap,T}}
 function movePlanned(){return live().filter(x=>x.to)}
 function renderMove(){if(!M)return;const box=$('#mvBody');
   const P=movePlanned();const done=P.filter(x=>x.mvd).length;const froms=[...new Set(P.map(mvFromOf).filter(Boolean))].sort(ncmp);
@@ -56,7 +62,7 @@ function renderMove(){if(!M)return;const box=$('#mvBody');
      <div class="grid2"><label class="fld"><span>옮길 철이 있는 서가 (비우면 전체)</span><input id="mvFrom" placeholder="예: 01-01~03-08 또는 01" value="${esc(MV.f||'')}"></label>
       <label class="fld"><span>순서</span><select id="mvSort"><option value="shelf">지금 서가 순서 그대로</option><option value="dts">부서 → 단위과제 → 보존기간 → 종료연도</option>${soOptions()}</select></label></div>
      <div class="grid2"><label class="fld"><span>이것만 (걸러내기)</span><select id="mvFk"><option value="">(걸러내지 않음)</option>${['dept','task','ret','y2',...(LG()?['chk']:[])].map(k=>`<option value="${k}" ${fk===k?'selected':''}>${SK[k][0]}</option>`).join('')}</select></label><label class="fld"><span>값</span><select id="mvFv"></select></label></div>
-     <div class="grid2"><label class="fld"><span>받을 서가</span><input id="mvTo" placeholder="예: 05-01~05-12" value="${esc(MV.t||'')}"></label><label class="fld"><span>한 칸에 철 수</span><input id="mvCap" inputmode="numeric" value="${esc(MV.c||'40')}"></label></div>
+     <div class="grid2"><label class="fld"><span>받을 서가</span><input id="mvTo" placeholder="예: 05-01~05-12" value="${esc(MV.t||'')}"></label><label class="fld"><span>한 칸에 권 수</span><input id="mvCap" inputmode="numeric" value="${esc(MV.c||'40')}"></label></div>
      <div class="row" style="margin-top:6px"><button class="btn" id="mvPrev">미리 보기</button><button class="btn p" id="mvFillGo" disabled>계획에 넣기</button></div>
      <div id="mvPrevBox" class="sm" style="margin-top:6px"></div></div>
    </div>
@@ -80,8 +86,8 @@ function renderMove(){if(!M)return;const box=$('#mvBody');
     if(r.err){$('#mvPrevBox').innerHTML=`<div class="warnbox">${esc(r.err)}</div>`;return}
     if(!r.n){$('#mvPrevBox').innerHTML='<div class="warnbox">조건에 맞는 철이 없습니다 (이미 옮긴 철·대장 ‘없음’은 빠짐).</div>';return}
     last={o,r};$('#mvFillGo').disabled=false;
-    $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}철까지)${r.left?` · <b class="warn">${r.left}철은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 빈 칸 ${r.T.length-r.plan.length}`:''}</p>
-     <div class="scroll" style="max-height:260px"><table class="t sm"><thead><tr><th>받을 서가</th><th>철</th><th>처음</th><th>끝</th></tr></thead><tbody>${r.plan.map(([s,a])=>`<tr><td class="nw"><b>${esc(s)}</b></td><td class="n">${a.length}</td><td>${esc(titleV(a[0]))}</td><td>${esc(titleV(a[a.length-1]))}</td></tr>`).join('')}</tbody></table></div>`};
+    $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철${r.nv>r.n?` (${r.nv.toLocaleString()}권)`:''}</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}권까지${r.nv>r.n?', 여러 권인 철은 권 수만큼':''})${r.left?` · <b class="warn">${r.left}철(${r.leftV}권)은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 빈 칸 ${r.T.length-r.plan.length}`:''}</p>
+     <div class="scroll" style="max-height:260px"><table class="t sm"><thead><tr><th>받을 서가</th><th>철</th><th>권</th><th>처음</th><th>끝</th></tr></thead><tbody>${r.plan.map(([s,a])=>`<tr><td class="nw"><b>${esc(s)}</b></td><td class="n">${a.length}</td><td class="n">${a.reduce((m,x)=>m+qtyOf(x),0)}</td><td>${esc(titleV(a[0]))}</td><td>${esc(titleV(a[a.length-1]))}</td></tr>`).join('')}</tbody></table></div>`};
   $('#mvFillGo').onclick=()=>{if(!last)return;const t=now();let n=0;for(const [s,a] of last.r.plan)for(const it of a){if(locOf(it)===s)continue;setF(it,'to',s,t);markItem(it.id);n++}
     toast(`${n}철을 계획에 넣었습니다${last.r.left?` (자리가 모자란 ${last.r.left}철은 빠짐)`:''}`);last=null;renderMove()};
   /* 체크 */
@@ -98,9 +104,9 @@ function setMoved(it,on){const t=now();
   markItem(it.id)}
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||a.pos-b.pos);if(!P.length)return;
   const rows=[];let g=null;for(const x of P){const f=mvFromOf(x);if(f!==g){g=f;const a=P.filter(y=>mvFromOf(y)===f);rows.push({grp:`보낼 서가 ${f} · ${a.length}철 (옮김 ${a.filter(y=>y.mvd).length})`})}
-    rows.push([f,x.to,isLed(x)?x.serial??'':'',isLed(x)?'':x.id,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),x.mvd?'옮김':'',x.mvd?fmtT(x.mvd):'',x.mvBy||''])}
+    rows.push([f,x.to,isLed(x)?x.serial??'':'',isLed(x)?'':x.id,titleV(x),qtyOf(x),x.dept,x.y2||x.y1||'',retL(x.ret),x.mvd?'옮김':'',x.mvd?fmtT(x.mvd):'',x.mvBy||''])}
   const byTo=new Map();for(const x of P){if(!byTo.has(x.to))byTo.set(x.to,[]);byTo.get(x.to).push(x)}
   await xlsxSave(`이동목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
-   {name:'이동 목록',title:`${M.name} · 이동 목록 ${P.length}철 (옮김 ${P.filter(x=>x.mvd).length}) · ${ymd()}`,cols:[{name:'보낼 서가',w:10},{name:'받을 서가',w:10},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'옮김',w:7},{name:'옮긴 때',w:16},{name:'옮긴 사람',w:9}],rows},
-   {name:'받을 서가별',title:'받을 서가별 철 수',cols:[{name:'받을 서가',w:12},{name:'계획',w:9},{name:'옮김',w:9},{name:'남음',w:9}],rows:[...byTo.entries()].sort((a,b)=>ncmp(a[0],b[0])).map(([s,a])=>{const d=a.filter(x=>x.mvd).length;return [s,a.length,d,a.length-d]})}]);
+   {name:'이동 목록',title:`${M.name} · 이동 목록 ${P.length}철 (옮김 ${P.filter(x=>x.mvd).length}) · ${ymd()}`,cols:[{name:'보낼 서가',w:10},{name:'받을 서가',w:10},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'권수',w:6},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'옮김',w:7},{name:'옮긴 때',w:16},{name:'옮긴 사람',w:9}],rows},
+   {name:'받을 서가별',title:'받을 서가별 철 수',cols:[{name:'받을 서가',w:12},{name:'계획(철)',w:9},{name:'권',w:8},{name:'옮김',w:9},{name:'남음',w:9}],rows:[...byTo.entries()].sort((a,b)=>ncmp(a[0],b[0])).map(([s,a])=>{const d=a.filter(x=>x.mvd).length;return [s,a.length,a.reduce((m,x)=>m+qtyOf(x),0),d,a.length-d]})}]);
   toast('이동 목록 엑셀을 저장했습니다')}

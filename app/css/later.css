@@ -86,6 +86,10 @@ table.rk th .asg.me{background:var(--lab);color:var(--labk)}
 .btn.ck-ok[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.ck-no[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
 .btn.ck-mv[aria-pressed=true]{background:#9a6b00;border-color:#9a6b00;color:#fff}
+.btn.ck-q[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.flag.q{background:#e6f0ef;color:var(--brand)}
+.qtys .chip{min-width:3.4em}
+html.tablet .qtys .chip{min-height:46px}
 .ckbar{flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .ckbar select{width:auto;max-width:22em}
 .cklist{margin:4px 0 8px;padding-left:18px}.cklist li{margin:3px 0}

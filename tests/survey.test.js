@@ -92,15 +92,29 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   await pg.click('#modalBox [data-c="표지 훼손"]'); await pg.click('#modalBox details summary'); await pg.fill('#mmT', '인사기록카드 2012 (실물)'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(150);
   const d9 = await pg.evaluate(() => { const x = window.__slr.ledIndex().L.find(y => y.id === 'L-0009'); return { diff: window.__slr.ledDiff(x), note: x.note, chk: x.chk } });
   ok('메모: 비고 칩 + 제목 고침 → 실물과 다른 칸, 결과 없으면 있음', d9.diff.length === 1 && d9.diff[0][0] === '제목' && d9.note === '표지 훼손' && d9.chk === '있음', d9);
+  // 실물 권수: 대장 1권인데 실물 3권
+  ok('권수 단추: 처음엔 ‘권수’', (await pg.textContent('tr[data-id="L-0009"] [data-q]')).trim() === '권수');
+  await pg.click('tr[data-id="L-0009"] [data-q]'); await pg.waitForSelector('#modal.on');
+  await pg.click('#modalBox [data-qv="3"]'); ok('권수 고르면 칸에 들어감', (await pg.$eval('#ckQn', e => e.value)) === '3');
+  await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(150);
+  ok('실물 3권 저장 · 줄에 표시 · 단추 3권', (await pg.evaluate(() => window.__slr.I.get('L-0009').qty)) === 3 && /실물 3권 \(대장 1\)/.test(await pg.textContent('tr[data-id="L-0009"]')) && (await pg.textContent('tr[data-id="L-0009"] [data-q]')).trim() === '3권');
+  ok('위쪽 숫자: 여러 권 1 (+2권)', /1\s*여러 권 \(\+2권\)/.test(await pg.textContent('.ckhead')), await pg.textContent('.ckhead'));
+  await pg.click('[data-f="bad"]'); await pg.waitForTimeout(100);
+  ok('‘다름·여러 권’ 보기에 나옴', !!(await pg.$('tr[data-id="L-0009"]'))); await pg.click('[data-f="all"]'); await pg.waitForTimeout(100);
+  ok('잘못된 권수는 막음', await pg.evaluate(async () => { const b = document.querySelector('tr[data-id="L-0009"] [data-q]'); b.click(); await new Promise(r => setTimeout(r, 100)); document.querySelector('#ckQn').value = '0'; document.querySelector('#modalBox .acts button.p').click(); await new Promise(r => setTimeout(r, 100)); return window.__slr.I.get('L-0009').qty === 3 }));
   // 결과 엑셀
   const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#ckXlsx')]); const xf = path.join(TMP, 'res.xlsx'); await dl.saveAs(xf);
   const X = readX(xf); const sh = X['보존문서기록대장']; const row = sh.find(r => r[0] === 101), r102 = sh.find(r => r[0] === 102), r104 = sh.find(r => r[0] === 104), r103 = sh.find(r => r[0] === 103);
-  ok('시트: 대장 + 현황 6개', JSON.stringify(Object.keys(X)) === JSON.stringify(['보존문서기록대장', '보존기간별 현황', '서가별 현황', '불일치 목록', '대장외 발견', '실물과 다른 칸', '자동검사']), Object.keys(X));
+  ok('시트: 대장 + 현황 6개', JSON.stringify(Object.keys(X)) === JSON.stringify(['보존문서기록대장', '보존기간별 현황', '서가별 현황', '불일치 목록', '대장외 발견', '실물과 다른 칸', '권수 차이', '자동검사']), Object.keys(X));
   ok('머리글 줄 그대로 (3~5행)', sh[2][0] === '연번' && sh[3][14] === '점검결과' && sh[3][20] === '점검결과');
   ok('1차 결과는 원래 값 그대로, 2차 칸에 이번 결과', row[14] === '있음' && row[18] === '이전점검' && row[20] === '있음' && row[24] === '김점검' && r102[14] === '없음' && r102[20] === '없음', [row, r102]);
   ok('위치다름 · 실제 서가번호', r103[20] === '위치다름' && r103[21] === '02-01', r103);
   ok('실물과 다르게 고친 철: 대장 제목은 원래대로, 비고에 실물 값', r104[11] === '인사기록카드 2012' && /표지 훼손/.test(r104[22]) && /실물 제목: 인사기록카드 2012 \(실물\)/.test(r104[22]), r104);
   ok('자동검사 칸 (보존기간 경과)', /보존기간 경과/.test(row[25] || ''), row[25]);
+  ok('실물 권수 칸을 오른쪽 끝(AA)에 붙임', sh[3][26] === '실물 권수' && sh[2][26] === '전수조사 결과', [sh[2][26], sh[3][26]]);
+  ok('실물 권수: 있음 1 · 여러 권 3 · 없음은 빈칸', row[26] === 1 && r104[26] === 3 && r102[26] == null, [row[26], r104[26], r102[26]]);
+  const QD = X['권수 차이'];
+  ok('권수 차이 시트: 1철, 대장 1 · 실물 3 · 차이 2', QD.length === 3 && QD[2][0] === '01-02' && QD[2][1] === 104 && QD[2][7] === 1 && QD[2][8] === 3 && QD[2][9] === 2 && /2권 많음/.test(QD[0][0]), QD);
   const ex = sh.find(r => r[11] === '대장에 없는 철');
   ok('대장외 철은 아래에 붙음: 점검결과 대장외, 비고에 임시번호, 서가·보존장소', ex && ex[20] === '대장외' && ex[3] === '02-01' && ex[2] === '기록관' && new RegExp('임시번호 ' + nid).test(ex[22] || ''), ex);
   const ret = X['보존기간별 현황'];
@@ -116,7 +130,7 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const [fcb] = await Promise.all([pb.waitForEvent('filechooser'), pb.click('#nsImport')]); await fcb.setFiles(wf);
   await pb.waitForSelector('#modal.on'); await pb.fill('#adWho', '박점검'); await pb.fill('#adCode', 'B'); await pb.click('#modalBox .acts button.p');
   await pb.waitForTimeout(500); if (await pb.$('#modal.on')) await pb.click('#modalBox .acts button'); await pb.waitForTimeout(200);
-  ok('다른 PC: 대장·결과가 그대로 옴', await pb.evaluate(() => { const X = window.__slr.ledIndex(); const s = window.__slr.ledStats(X.L); return X.L.length === 7 && s.done === 6 && !!window.__slr.M.ledger }));
+  ok('다른 PC: 대장·결과·실물 권수가 그대로 옴', await pb.evaluate(() => { const X = window.__slr.ledIndex(); const s = window.__slr.ledStats(X.L); return X.L.length === 7 && s.done === 6 && s.qd === 1 && !!window.__slr.M.ledger }));
   await pb.evaluate(() => { const x = window.__slr.ledIndex().L.find(y => y.id === 'L-0007'); window.__slr.setChk(x, '위치다름', '01-02') });
   const wb2 = await pb.evaluate(() => JSON.stringify(window.__slr.workFile())); const wf2 = path.join(TMP, 'workB.json'); fs.writeFileSync(wf2, wb2);
   await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(150);
@@ -124,6 +138,9 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button'); await pg.waitForTimeout(200);
   ok('합치면 다른 PC가 고친 결과(없음→위치다름 01-02)가 들어옴', JSON.stringify(await g('L-0007')) === JSON.stringify({ chk: '위치다름', real: '01-02', by: '박점검', at: true }), await g('L-0007'));
   ok('[시작]에 대장 점검 진행', /대장 점검.*진행 85.7%/.test(await pg.textContent('#startHome')));
+  // 차례로 채우기는 권 수로 셈: 3권짜리 철은 칸(3권)을 혼자 차지
+  const pf = await pg.evaluate(() => { const r = window.__slr.planFill({ from: '01-02', to: '07-01~07-05', cap: '3', sort: 'shelf' }); const q = x => x.qty || 1; return { n: r.n, nv: r.nv, ok: r.plan.every(([s, a]) => a.reduce((m, x) => m + q(x), 0) <= 3), alone: r.plan.some(([s, a]) => a.length === 1 && a[0].id === 'L-0009') } });
+  ok('채우기: 권 수로 셈 (3권 철은 칸 하나)', pf.nv === pf.n + 2 && pf.ok && pf.alone, pf);
   // 이동: 서가 통째로
   await pg.click('#tabs button[data-t=move]'); await pg.waitForTimeout(150);
   await pg.fill('#mvPairs', '01-01 > 05-01\n없는줄'); await pg.click('#mvPairGo'); await pg.waitForTimeout(150);
@@ -149,11 +166,12 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   ok('옮김 취소 → 서가번호 되돌림', (await pg.evaluate(nid => window.__slr.I.get(nid).shelf, nid)) === '02-01');
   // 이동 목록 엑셀 + 결과 엑셀의 ‘옮긴 곳으로’
   const [dm] = await Promise.all([pg.waitForEvent('download'), pg.click('#mvXlsx')]); const mf = path.join(TMP, 'mv.xlsx'); await dm.saveAs(mf);
-  const MX = readX(mf); ok('이동 목록 엑셀: 이동 목록·받을 서가별', JSON.stringify(Object.keys(MX)) === '["이동 목록","받을 서가별"]' && MX['받을 서가별'].some(r => r[0] === '05-01' && r[2] === 1), MX['받을 서가별']);
+  const MX = readX(mf); ok('이동 목록 엑셀: 이동 목록·받을 서가별', JSON.stringify(Object.keys(MX)) === '["이동 목록","받을 서가별"]' && MX['받을 서가별'].some(r => r[0] === '05-01' && r[1] === 1 && r[2] === 1 && r[3] === 1), MX['받을 서가별']);
   await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
   const [d2] = await Promise.all([pg.waitForEvent('download'), pg.click('#ckXlsx')]); const xf2 = path.join(TMP, 'res2.xlsx'); await d2.saveAs(xf2);
   const r101 = readX(xf2)['보존문서기록대장'].find(r => r[0] === 101);
   ok('결과 엑셀: 옮긴 철은 서가번호가 옮긴 곳으로', r101[3] === '05-01', r101);
+  ok('없음으로 바꾸면 실물 권수는 지움', await pg.evaluate(() => { const x = window.__slr.I.get('L-0009'); window.__slr.setChk(x, '없음'); return !x.qty && window.__slr.ledStats(window.__slr.ledIndex().L).qd === 0 }));
   ok('오류 없음', !errs.length, errs);
   await br.close(); console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();
