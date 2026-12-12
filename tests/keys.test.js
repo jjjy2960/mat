@@ -99,6 +99,17 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   ok('Esc → 지우지 않음', (await S()).length === 2);
   await pg.keyboard.press('Delete'); await pg.waitForTimeout(150); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250);
   ok('Delete → Enter → 지움', (await S()).length === 1, await S());
+  // 확인 창: 진한 단추가 ‘취소’여도 Enter = 실행 단추
+  const md = async (btns, keys, withInput) => { await pg.evaluate(([b, w]) => { window.__mv = 'pending'; modal('<h3>시험</h3>' + (w ? '<input id="mdIn">' : ''), b).then(v => window.__mv = v); }, [btns, withInput]);
+    await pg.waitForTimeout(120); for (const k of keys) await pg.keyboard.press(k); await pg.waitForTimeout(120); return pg.evaluate(() => window.__mv); };
+  const CW = [{ label: '취소', v: null, cls: 'p' }, { label: '지우기', v: 1, cls: 'w' }];
+  ok('확인 창 [취소(진한)·지우기] → Enter = 지우기', (await md(CW, ['Enter'])) === 1);
+  ok('확인 창 Enter 표시가 실행 단추에', await pg.evaluate(async () => { modal('<h3>x</h3>', [{ label: '취소', v: null, cls: 'p' }, { label: '바꾸기', v: 1 }]); await new Promise(r => setTimeout(r, 60)); const t = [...document.querySelectorAll('#modalBox .acts kbd')].find(k => k.textContent === 'Enter').parentElement.textContent; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return /바꾸기/.test(t); }));
+  await pg.waitForTimeout(80);
+  ok('확인 창 입력 칸에서 Enter = 실행', (await md(CW, ['Enter'], true)) === 1);
+  ok('확인 창 Esc = 취소', (await md(CW, ['Escape'])) === null);
+  ok('확인 창 Shift+Tab으로 [취소]에 가서 Enter = 취소', (await md(CW, ['Shift+Tab', 'Enter'])) === null);
+  ok('확인 창 [건너뛰기(진한)·그래도 합치기] → Enter = 그래도 합치기', (await md([{ label: '건너뛰기', v: false, cls: 'p' }, { label: '그래도 합치기', v: true }], ['Enter'])) === true);
   // 고치기 칸 Alt+↓ 다음 철, Ctrl+' 위 철 값
   await pg.keyboard.press('Home'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
   ok('Home → Enter → 첫 줄 고치기', await pg.evaluate(() => document.querySelector('#drawer').classList.contains('on')));

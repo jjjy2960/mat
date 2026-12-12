@@ -8,9 +8,13 @@ function modal(html,buttons){return new Promise(res=>{const m=$('#modal'),b=$('#
   m.classList.add('on');const done=v=>{m.classList.remove('on');document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};document.addEventListener('keydown',kd,true);
   $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
-  {const p=$('.acts .btn.p',b);if(p)p.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');const c=buttons.findIndex(x=>x.v===null);if(c>=0&&$(`.acts button[data-i="${c}"]`,b)!==p)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
-  b.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing||e.defaultPrevented||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;const p=$('.acts .btn.p',b);if(p){e.preventDefault();p.click()}};
-  const f=$('input,select,textarea',b)||$('.acts .btn.p',b)||$('.acts button',b);setTimeout(()=>{if(f&&!b.contains(document.activeElement))f.focus()},30)})}
+  /* Enter = 확인(실행하는 단추). 진한 단추가 ‘취소’면 그 옆의 실행 단추로. Esc = 취소 */
+  const ei=modalEnterIdx(buttons),eb=ei>=0?$(`.acts button[data-i="${ei}"]`,b):null;
+  {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
+  b.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();eb.click()};
+  const f=$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{if(f&&!b.contains(document.activeElement))f.focus()},30)})}
+function modalEnterIdx(B){const pi=B.findIndex(x=>/(^| )p( |$)/.test(x.cls||''));const cancel=x=>x.v===null||x.v===false;
+  if(pi>=0&&!cancel(B[pi]))return pi;const a=B.findIndex(x=>!cancel(x));return a>=0?a:(pi>=0?pi:0)}
 function download(blob,name){if(DESK)return deskSave(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.click()})}
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f,'utf-8')});

@@ -66,3 +66,4 @@ html.tablet{--rowpad:12px}
 html.tablet.dens-c{--rowpad:6px}
 html.tablet.dens-l{--rowpad:17px}
 html.tablet .tidy table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowpad)}
+#modalBox .acts .btn.enter:focus{outline:3px solid var(--focus);outline-offset:2px}
