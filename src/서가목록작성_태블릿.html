@@ -557,17 +557,18 @@ html.tablet,html.tablet body{overscroll-behavior-y:none}
    </div>
    <div class="grid3" style="margin-top:8px">
     <label class="fld"><span>첫 장 시작 칸</span><input id="lbSkip" value="1" inputmode="numeric" title="이미 일부 쓴 라벨지면 남은 첫 칸 번호"></label>
-    <label class="fld"><span>위치 보정 가로(mm)</span><input id="lbOx" value="0" inputmode="decimal"></label>
-    <label class="fld"><span>위치 보정 세로(mm)</span><input id="lbOy" value="0" inputmode="decimal"></label>
+    <label class="fld"><span>위치 보정 가로(mm, + 오른쪽)</span><input id="lbOx" value="0" inputmode="decimal"></label>
+    <label class="fld"><span>위치 보정 세로(mm, + 아래)</span><input id="lbOy" value="0" inputmode="decimal"></label>
    </div>
+   <p class="xs mut" id="lbOffMsg" style="margin:4px 0 0">위치 보정은 프린터마다 달라서 <b>이 PC</b>에 저장합니다. 모든 조사에 같이 쓰입니다.</p>
    <div class="row" style="margin-top:10px">
     <label class="row sm"><input type="checkbox" id="lbName" checked style="width:auto;min-height:0"> 조사 이름 작게 넣기</label>
     <label class="row sm"><input type="checkbox" id="lbFrame" style="width:auto;min-height:0"> 칸 테두리 (맞춤 시험용)</label>
    </div>
    <h3>다시 찍기 (번호를 골라서)</h3>
    <input id="lbList" placeholder="예: A-0042, A-0057 (떨어진·찢어진 라벨)">
-   <div class="row" style="margin-top:12px"><button class="btn p" id="lbPrint">라벨 인쇄</button><button class="btn" id="lbTest">맞춤 시험 1장 (테두리)</button></div>
-   <div class="note" style="margin-top:12px">인쇄 창에서 <b>배율 100%(실제 크기)</b>, <b>여백 없음</b>, <b>머리글·바닥글 끄기</b>를 고르세요. 처음엔 보통 종이에 [맞춤 시험]을 찍어 라벨지에 겹쳐 보고, 어긋나면 위치 보정을 고칩니다.</div>
+   <div class="row" style="margin-top:12px"><button class="btn p" id="lbPrint">라벨 인쇄</button><button class="btn" id="lbTest">맞춤 시험 1장 (테두리)</button><button class="btn" id="lbCal">보정 시험지 인쇄</button><button class="btn" id="lbCalIn">잰 값으로 보정</button></div>
+   <div class="note" style="margin-top:12px">인쇄 창에서 <b>배율 100%(실제 크기)</b>, <b>여백 없음</b>, <b>머리글·바닥글 끄기</b>를 고르세요. 처음엔 보통 종이에 [맞춤 시험]을 찍어 라벨지에 겹쳐 보고, 어긋나면 위치 보정을 고칩니다. 얼마나 어긋났는지 모르겠으면 [보정 시험지 인쇄] → 종이 끝에서 십자 표시까지 자로 재기 → [잰 값으로 보정]을 쓰세요.</div>
    <h3>찍은 번호 기록</h3>
    <div id="lbLog" class="sm"></div>
   </div>
@@ -1651,7 +1652,8 @@ function renderLabels(){if(!M)return;
   if(!$('#lbCode').value)$('#lbCode').value=M.dev.code;
   const c=st.custom||{cols:3,rows:7,w:63.5,h:38.1,top:15.15,left:7.25,gx:2.5,gy:0};
   if(!$('#lcCols').value){$('#lcCols').value=c.cols;$('#lcRows').value=c.rows;$('#lcW').value=c.w;$('#lcH').value=c.h;$('#lcTop').value=c.top;$('#lcLeft').value=c.left;$('#lcGx').value=c.gx;$('#lcGy').value=c.gy}
-  if(st.ox!=null&&$('#lbOx').value==='0')$('#lbOx').value=st.ox;if(st.oy!=null&&$('#lbOy').value==='0')$('#lbOy').value=st.oy;
+  {const lo=loffGet()||{ox:st.ox||0,oy:st.oy||0};if($('#lbOx').value==='0'&&$('#lbOy').value==='0'){$('#lbOx').value=lo.ox||0;$('#lbOy').value=lo.oy||0}}
+  loffMsg();
   lblRange(true);lblPreview()}
 function lblRange(init){const code=($('#lbCode').value||M.dev.code).toUpperCase();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const done=(M.labels[code]&&M.labels[code].to)||0;
@@ -1663,7 +1665,23 @@ function lblRange(init){const code=($('#lbCode').value||M.dev.code).toUpperCase(
 function lblPreview(){const ids=lblIds();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const html=lblPages(ids.slice(0,per),$('#lbFrame').checked);const pv=$('#lbPrev');pv.innerHTML=html||'<p style="color:#fff">미리보기 없음</p>';
   const pg=$('.pg',pv);if(pg){const sc=Math.min(1,(pv.clientWidth-24)/(210*3.78));pg.style.transform=`scale(${sc})`;pg.style.marginBottom=`${-(297*3.78)*(1-sc)}px`}}
-function lblSaveSet(){M.lbl={preset:$('#lbPreset').value,ox:+$('#lbOx').value||0,oy:+$('#lbOy').value||0,custom:{cols:+$('#lcCols').value,rows:+$('#lcRows').value,w:+$('#lcW').value,h:+$('#lcH').value,top:+$('#lcTop').value,left:+$('#lcLeft').value,gx:+$('#lcGx').value,gy:+$('#lcGy').value}};markMeta()}
+/* ---- 위치 보정: 프린터(이 PC)마다 다르므로 조사가 아니라 이 PC에 저장 ---- */
+const LOFF_K='slr-lbl-off';
+function loffGet(){try{const v=JSON.parse(localStorage.getItem(LOFF_K)||'null');return v&&isFinite(v.ox)&&isFinite(v.oy)?v:null}catch(e){return null}}
+function loffSet(ox,oy){try{localStorage.setItem(LOFF_K,JSON.stringify({ox,oy,t:now()}))}catch(e){}}
+function loffMsg(){const e=$('#lbOffMsg');if(!e)return;const ox=+$('#lbOx').value||0,oy=+$('#lbOy').value||0;
+  e.innerHTML=`위치 보정은 프린터마다 달라서 <b>이 PC</b>에 저장하고 모든 조사에 같이 씁니다.${ox||oy?` 지금: 가로 ${ox>0?'+':''}${ox}mm, 세로 ${oy>0?'+':''}${oy}mm`:''}`}
+const CAL={x:30,y:30};   /* 보정 시험지의 십자 위치 (종이 왼쪽 위에서 mm) */
+function calPage(){const cross=(x,y,lab)=>`<div style="position:absolute;left:${x-8}mm;top:${y}mm;width:16mm;border-top:.25mm solid #000"></div><div style="position:absolute;left:${x}mm;top:${y-8}mm;height:16mm;border-left:.25mm solid #000"></div><div style="position:absolute;left:${x+2}mm;top:${y+2}mm;font:3mm sans-serif">${lab}</div>`;
+  const tick=[];for(let i=0;i<=20;i++)tick.push(`<div style="position:absolute;left:${CAL.x+12+i}mm;top:${CAL.y-(i%5?1.5:3)}mm;height:${i%5?1.5:3}mm;border-left:.2mm solid #000"></div>`);
+  return `<div class="pg">${cross(CAL.x,CAL.y,'① 여기')}${cross(210-CAL.x,297-CAL.y,'②')}${tick.join('')}<div style="position:absolute;left:${CAL.x+12}mm;top:${CAL.y+1}mm;font:2.6mm sans-serif">← 0~20mm 눈금 (프린터 배율 확인: 이 눈금이 자로 20mm여야 함)</div>
+   <div style="position:absolute;left:30mm;top:60mm;width:150mm;font:3.6mm/1.6 sans-serif">
+    <b style="font-size:4.5mm">라벨 위치 보정 시험지</b><br>
+    1. 이 종이(보정 없이 찍음)에서 <b>종이 왼쪽 끝 → ① 십자 세로줄</b>까지 자로 잽니다.<br>
+    2. <b>종이 위쪽 끝 → ① 십자 가로줄</b>까지 잽니다.<br>
+    3. 프로그램의 [잰 값으로 보정]에 두 값을 적으면 보정값을 계산합니다. 원래 위치는 왼쪽 ${CAL.x}mm, 위 ${CAL.y}mm입니다.<br>
+    4. 위의 눈금이 20mm가 아니면 인쇄 창의 배율을 <b>100%(실제 크기)</b>로 바꾸세요. 보정으로는 배율을 고칠 수 없습니다.</div></div>`}
+function lblSaveSet(){loffSet(+$('#lbOx').value||0,+$('#lbOy').value||0);loffMsg();M.lbl={preset:$('#lbPreset').value,ox:+$('#lbOx').value||0,oy:+$('#lbOy').value||0,custom:{cols:+$('#lcCols').value,rows:+$('#lcRows').value,w:+$('#lcW').value,h:+$('#lcH').value,top:+$('#lcTop').value,left:+$('#lcLeft').value,gx:+$('#lcGx').value,gy:+$('#lcGy').value}};markMeta()}
 ['lbCode','lbFrom','lbTo','lbList','lbSkip','lbOx','lbOy','lcCols','lcRows','lcW','lcH','lcTop','lcLeft','lcGx','lcGy'].forEach(i=>$('#'+i).addEventListener('input',()=>{lblRange(false);lblPreview()}));
 $('#lbSheets').oninput=()=>{lblRange(true);lblPreview()};
 ['lbName','lbFrame'].forEach(i=>$('#'+i).onchange=lblPreview);
@@ -1672,6 +1690,15 @@ $('#lbCode').addEventListener('change',()=>lblRange(true));
 function doPrint(html){const p=$('#print');p.innerHTML=html;document.body.classList.add('printing');
   const after=()=>{p.innerHTML='';document.body.classList.remove('printing');removeEventListener('afterprint',after)};
   addEventListener('afterprint',after);setTimeout(()=>{try{window.print()}catch(e){toast('인쇄 창을 열지 못했습니다','w')}},60)}
+$('#lbCal').onclick=()=>doPrint(calPage());
+$('#lbCalIn').onclick=async()=>{const v=await modal(`<h3>잰 값으로 위치 보정</h3><p class="sm">[보정 시험지]를 <b>보정 없이</b> 찍은 종이에서 잰 값을 적으세요. 원래 위치는 왼쪽 ${CAL.x}mm, 위 ${CAL.y}mm입니다.</p>
+   <div class="grid2"><label class="fld"><span>종이 왼쪽 끝 → ① 세로줄 (mm)</span><input id="calX" inputmode="decimal" value="${CAL.x}"></label><label class="fld"><span>종이 위쪽 끝 → ① 가로줄 (mm)</span><input id="calY" inputmode="decimal" value="${CAL.y}"></label></div>`,
+   [{label:'취소',v:null},{label:'보정값 넣기',v:1,cls:'p'}]);
+  if(!v)return;const mx=parseFloat(String($('#calX')&&$('#calX').value||'').replace(',','.')),my=parseFloat(String($('#calY')&&$('#calY').value||'').replace(',','.'));
+  if(!isFinite(mx)||!isFinite(my)||Math.abs(mx-CAL.x)>15||Math.abs(my-CAL.y)>15)return toast(`잰 값을 확인하세요 (보통 ${CAL.x-15}~${CAL.x+15}mm 사이)`,'w');
+  const ox=Math.round((CAL.x-mx)*10)/10,oy=Math.round((CAL.y-my)*10)/10;$('#lbOx').value=ox;$('#lbOy').value=oy;lblSaveSet();lblPreview();
+  toast(`위치 보정을 가로 ${ox>0?'+':''}${ox}mm, 세로 ${oy>0?'+':''}${oy}mm로 했습니다. [맞춤 시험]으로 확인하세요`)};
+['lbOx','lbOy'].forEach(i=>$('#'+i).addEventListener('change',lblSaveSet));
 $('#lbTest').onclick=()=>{const g=lblGeom();const ids=lblIds().slice(0,g.cols*g.rows);if(!ids.length)return toast('번호 범위를 확인하세요','w');lblSaveSet();doPrint(lblPages(ids,true))};
 $('#lbPrint').onclick=async()=>{const ids=lblIds();if(!ids.length)return toast('번호 범위를 확인하세요','w');
   lblSaveSet();const re=!!$('#lbList').value.trim();const code=re?parseId(ids[0]).code:($('#lbCode').value||M.dev.code).toUpperCase();
