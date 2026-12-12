@@ -81,10 +81,10 @@ function coverHtml(b,half){return `<div class="cov${half?' half':''}"><table>
   <tr><th>생산부서</th><td>${esc(b.dept)}</td></tr>
   <tr><th>기록물철 수</th><td>${b.n}철${b.ser?` · 일련번호 ${esc(b.ser)}`:''}</td></tr>
  </table><div class="ft"><span>${esc(M.name)} · 임시번호 ${esc(b.ids[0])}${b.ids.length>1?' 외 '+(b.ids.length-1):''}<br>보존상자표지 (시행규칙 별표 6 참고 양식) · ${fmtT(now()).slice(0,10)}</span></div></div>`}
-$('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(live()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
+$('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
   const per=+$('#cvPer').value;const pages=[];for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2)).join('')}</div>`);
   $('#cvMsg').textContent=`상자 ${B.length}개 표지`;doPrint(pages.join(''))};
-$('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(live()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
+$('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
   const pages=[];for(const b of B){const items=b.items.slice().sort((x,y)=>(x.serial??1e9)-(y.serial??1e9)||ncmp(x.shelf,y.shelf)||x.pos-y.pos);
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>상자 ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>일련</th><th>임시번호</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(x.serial??'')}</td><td>${esc(x.id)}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
   $('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};

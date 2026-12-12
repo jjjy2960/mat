@@ -50,6 +50,7 @@ let STORE_BAD=false;
 let LOCK_LOST=false;
 /* 더 새 판으로 저장된 자료를 옛 판으로 열었거나 저장소를 읽지 못함: 저장하지 않음 */
 let READONLY=false;
+let RECOVERED=0;
 function dbOpen(){return new Promise(res=>{
   try{const rq=indexedDB.open('shelf-register',1);
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
@@ -60,8 +61,21 @@ function idbGetAll(){return new Promise((res,rej)=>{const tx=DB.transaction(['kv
   tx.objectStore('kv').get('fsh').onsuccess=e=>{out.fsh=e.target.result||null};
   tx.objectStore('items').getAll().onsuccess=e=>{out.items=e.target.result||[]};
   tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error)})}
-function markMeta(){pendMeta.v=true;schedule()}
-function markItem(id){pendItems.add(id);ver++;schedule()}
+/* 아직 디스크에 다 쓰이지 않은 것: 창을 닫는 순간 비상 기록(localStorage, 바로 씀)으로 남겨 다음에 열 때 되살림 */
+const unsaved=new Set();let metaUns=false;
+function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
+  const ids=[...new Set([...unsaved,...pendItems])];if(!ids.length&&!metaUns&&!pendMeta.v)return;
+  try{let meta=null;if(metaUns||pendMeta.v){const s=JSON.stringify(M);if(s.length<1.5e6)meta=M}
+    localStorage.setItem('slr-pend',JSON.stringify({sid:M.sid,t:now(),meta,items:ids.map(i=>I.get(i)).filter(Boolean)}))}catch(e){}}
+function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v){try{localStorage.removeItem('slr-pend')}catch(e){}}}
+const itT=it=>Math.max(it.at||0,...Object.values(it.ft||{}).map(Number).filter(x=>x>0));
+function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('slr-pend')||'null');
+  if(j&&M&&j.sid===M.sid){for(const it of (j.items||[])){if(!it||!it.id)continue;const c=I.get(it.id);if(!c||itT(it)>=itT(c)&&JSON.stringify(c)!==JSON.stringify(it)){I.set(it.id,it);pendItems.add(it.id);n++}}
+    if(j.meta&&(j.meta.seenT||0)>=(M.seenT||0)&&JSON.stringify(j.meta)!==JSON.stringify(M)){M=j.meta;pendMeta.v=true;n++}}
+  localStorage.removeItem('slr-pend')}catch(e){}
+  return n}
+function markMeta(){pendMeta.v=true;metaUns=true;schedule()}
+function markItem(id){pendItems.add(id);unsaved.add(id);ver++;schedule()}
 function schedule(){M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);flushT=setTimeout(flush,120);showSave()}
 function flush(){
   clearTimeout(flushT);flushT=null;
@@ -74,14 +88,14 @@ function flush(){
     const tx=DB.transaction(['kv','items'],'readwrite');
     if(wm)tx.objectStore('kv').put(M,'meta');
     const st=tx.objectStore('items');for(const id of ids){const it=I.get(id);if(it)st.put(it)}
-    tx.oncomplete=()=>{lastSaved=now();saveErr='';showSave();res()};
+    tx.oncomplete=()=>{for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';showSave();res()};
     tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));showSave();res()};
   }catch(e){saveErr='저장 오류: '+e.message;showSave();res()}})}
-function wipeAll(){return new Promise(res=>{if(mode==='ls'){localStorage.removeItem('slr-doc');return res()}
+function wipeAll(){unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){}return new Promise(res=>{if(mode==='ls'){localStorage.removeItem('slr-doc');return res()}
   const tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear();tx.oncomplete=()=>res();tx.onerror=()=>res()})}
 function kvPut(k,v){if(!DB)return;try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k)}catch(e){}}
-addEventListener('pagehide',()=>{if(flushT)flush()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(flushT)flush();autoWrite()}});
+addEventListener('pagehide',()=>{journal();if(flushT)flush()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){journal();if(flushT)flush();autoWrite()}});
 
 /* ---------------- 자동 저장 파일 (크롬·엣지 PC) ---------------- */
 let fsh=null, fshOk=false, fshLast=0, fshErr='';

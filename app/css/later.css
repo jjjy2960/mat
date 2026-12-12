@@ -133,3 +133,13 @@ table.t tr.fresh td{animation:fresh 1.4s ease-out}
 
 #blockScr{z-index:110}
 table.snaps td{padding:5px 6px;font-size:var(--fs-2)}
+
+/* 전체 검색 */
+#hd .gsbtn{margin-left:auto;margin-right:10px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+#hd .gsbtn kbd{font:inherit;font-size:var(--fs-1);opacity:.75;margin-left:4px}
+body:not(.has-m) #hd .gsbtn{display:none}
+.gsr{max-height:52vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.gsi{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit}
+.gsi .xs{grid-column:2}
+.gsi.on,.gsi:hover{border-color:var(--brand);background:#eef6f5}
+@media (max-width:760px){#hd .gsbtn kbd{display:none}}

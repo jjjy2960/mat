@@ -195,6 +195,28 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   {const today = await pg.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` });
    const r = await pg.evaluate(t => { const r = window.__slr.rpData(t); return { k: r.K.length, w: r.kwho.length, cum: r.cum, ext: window.__slr.I.size } }, today);
    ok('일일 보고: 그날 대장 점검 수를 세고, 누적에는 대장 철을 넣지 않음', r.k > 0 && r.w > 0 && r.cum < 7, r);}
+  // 권마다 임시번호: 실물 3권 → 2·3권째에 이 기기의 다음 번호
+  await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
+  await pg.evaluate(() => { window.__qp = window.__slr.ckQty(window.__slr.I.get('L-0009')) }); await pg.waitForSelector('#modal.on');
+  ok('권수 창에 ‘한 번호에 권수만’·‘권마다 임시번호’ 고르기', !!(await pg.$('#modalBox input[name=ckQm][value=one]:checked')) && !!(await pg.$('#modalBox input[name=ckQm][value=each]')));
+  await pg.click('#modalBox [data-qv="3"]'); await pg.check('#modalBox input[name=ckQm][value=each]'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
+  const v3 = await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); return { q: it.qty, chk: it.chk, V: S.volsOf(it).map(v => [v.id, v.vol, v.title === it.title, v.shelf, /2권째|3권째/.test(v.note)]) } });
+  ok('권마다: 실물 3권 · 2권째·3권째 철이 다음 번호로 생기고 제목 복사', v3.q === 3 && v3.chk === '있음' && v3.V.length === 2 && v3.V[0][1] === '2' && v3.V[1][1] === '3' && v3.V.every(x => x[2] && x[4]), v3);
+  ok('권별 번호는 대장외로 세지 않음', await pg.evaluate(() => { const S = window.__slr; return ![...S.ledIndex().ext.values()].flat().some(x => x.ledOf) }));
+  await pg.click('#tabs button[data-t=start]'); await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
+  ok('점검 줄에 권별 번호 표시', await pg.evaluate(() => { const S = window.__slr, V = S.volsOf(S.I.get('L-0009')); const r = document.querySelector('tr[data-id="L-0009"]'); return !!r && V.length === 2 && V.every(v => r.textContent.includes(v.id)) }));
+  const red = await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); S.setQty(it, 2); const r = S.volSync(it, 2); return { gone: r.gone.length, left: S.volsOf(it).map(v => v.vol) } });
+  ok('2권으로 줄이면 3권째 번호를 지움', red.gone === 1 && JSON.stringify(red.left) === '["2"]', red);
+  const one = await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); S.setChk(it, '없음'); return { q: it.qty || null, left: S.volsOf(it).length } });
+  ok('없음으로 바꾸면 권수와 권별 번호 모두 지움', one.q === null && one.left === 0, one);
+  // 한 번호 방식은 철을 만들지 않음
+  await pg.evaluate(() => { window.__qp = window.__slr.ckQty(window.__slr.I.get('L-0009')) }); await pg.waitForSelector('#modal.on');
+  await pg.click('#modalBox [data-qv="2"]'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
+  ok('한 번호 방식: 실물 2권, 따로 철 없음', await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); return it.qty === 2 && S.volsOf(it).length === 0 }));
+  // 전체 검색: 연번으로 대장 철을 찾아 [대장 점검]의 그 줄로
+  const gs = await pg.evaluate(async () => { const S = window.__slr, h = S.gsFind('106'); const it = h[0] && h[0][1]; if (!it) return null; S.gsGo(it); await new Promise(r => setTimeout(r, 200));
+    return { id: it.id, tab: document.body.dataset.tab, row: !!document.querySelector(`tr[data-id="${it.id}"]`) } });
+  ok('찾기: 연번 106 → 대장 철, [대장 점검]의 그 서가·줄로', gs && /^L-/.test(gs.id) && gs.tab === 'check' && gs.row, gs);
   ok('오류 없음', !errs.length, errs);
   await br.close(); console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();

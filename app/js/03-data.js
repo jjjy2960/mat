@@ -197,7 +197,7 @@ function showSave(){const e=$('#saveSt');if(!e)return;
   if(fsh&&fshOk)s+=` · 자동 저장 파일 ${fshLast?fmtHM(fshLast):'연결됨'}`;
   else if(fsh&&!fshOk)s+=' · 자동 저장 파일 끊김';
   e.textContent=s;e.className='savest'}
-function renderHead(){const s=$('#svInfo');
+function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
   if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><span class="chipdev">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</span>`}

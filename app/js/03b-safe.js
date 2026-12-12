@@ -37,7 +37,7 @@ async function snapRestore(k){const idx=await snapIndex();const s=idx.find(x=>x.
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   await replaceAll(d.meta,d.items);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
-function replaceAll(meta,items){M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;
+function replaceAll(meta,items){M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){}
   if(mode!=='idb'||!DB){return flush()}
   return new Promise(res=>{try{const tx=DB.transaction(['kv','items'],'readwrite');tx.objectStore('kv').put(M,'meta');const st=tx.objectStore('items');st.clear();for(const it of items)st.put(it);
     tx.oncomplete=()=>{lastSaved=now();showSave();res()};tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다';showSave();res()}}catch(e){saveErr='저장 오류: '+e.message;showSave();res()}})}
