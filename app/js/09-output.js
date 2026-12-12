@@ -51,8 +51,9 @@ $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg')
    {name:'이관목록',cols:T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),rows:R.map(it=>T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}))},
    {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
   $('#outMsg').innerHTML=`${R.length}철을 저장했습니다.${noSerial?` <span style="color:var(--warn)">일련번호 없는 철 ${noSerial}개</span>`:''}${noBox?` <span style="color:var(--warn)">상자 없는 철 ${noBox}개</span>`:''}`};
-function boxSummary(R){const g=new Map();for(const it of R){if(it.box==null||it.box==='')continue;const k=String(it.box);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(it)}
-  return [...g.entries()].sort((a,b)=>ncmp(a[0],b[0])).map(([no,a])=>{const ys=a.map(x=>yNum(x.y2)||yNum(x.y1)).filter(Boolean),ss=a.map(x=>x.serial).filter(x=>typeof x==='number');const u=f=>[...new Set(a.map(f).filter(Boolean))];
+/* key: 상자 번호를 읽는 함수 (포장 박스는 packOf), ser: 일련번호 (대장 철은 연번 lsn) */
+function boxSummary(R,key=x=>x.box,ser=x=>x.serial){const g=new Map();for(const it of R){const bv=key(it);if(bv==null||bv==='')continue;const k=String(bv);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(it)}
+  return [...g.entries()].sort((a,b)=>ncmp(a[0],b[0])).map(([no,a])=>{const ys=a.map(x=>yNum(x.y2)||yNum(x.y1)).filter(Boolean),ss=a.map(ser).filter(x=>typeof x==='number');const u=f=>[...new Set(a.map(f).filter(Boolean))];
     /* 연도 ‘미상’은 숫자 계산에서 빼고 따로 표시 */
     const unk=a.some(x=>!(yNum(x.y2)||yNum(x.y1))&&(x.y2==='미상'||x.y1==='미상'));const y1s=a.map(x=>yNum(x.y1)||yNum(x.y2)).filter(Boolean);
     const yr0=ys.length?(Math.min(...ys)===Math.max(...ys)?String(Math.min(...ys)):`${Math.min(...ys)}~${Math.max(...ys)}`):'';
@@ -72,7 +73,7 @@ $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(ou
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
   await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R,{ledger:true});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
 function boxRange(){const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)set.add(String(i))}else if(p)set.add(p)}return set}
-function coverHtml(b,half){return `<div class="cov${half?' half':''}"><table>
+function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6 참고 양식)'){return `<div class="cov${half?' half':''}"><table>
   <tr><th>기관명</th><td>${esc(M.org||'')}</td></tr>
   <tr><th>상자번호</th><td><span class="bn">${esc(b.no)}</span></td></tr>
   <tr><th>생산연도</th><td>${esc(b.yr)}</td></tr>
@@ -80,14 +81,17 @@ function coverHtml(b,half){return `<div class="cov${half?' half':''}"><table>
   <tr><th>단위과제</th><td>${esc(b.task)}</td></tr>
   <tr><th>생산부서</th><td>${esc(b.dept)}</td></tr>
   <tr><th>기록물철 수</th><td>${b.n}철${b.ser?` · 일련번호 ${esc(b.ser)}`:''}</td></tr>
- </table><div class="ft"><span>${esc(M.name)} · 임시번호 ${esc(b.ids[0])}${b.ids.length>1?' 외 '+(b.ids.length-1):''}<br>보존상자표지 (시행규칙 별표 6 참고 양식) · ${fmtT(now()).slice(0,10)}</span></div></div>`}
+ </table><div class="ft"><span>${esc(M.name)} · 임시번호 ${esc(b.ids[0])}${b.ids.length>1?' 외 '+(b.ids.length-1):''}<br>${esc(kind)} · ${fmtT(now()).slice(0,10)}</span></div></div>`}
+function coverPages(B,per,kind){const pages=[];for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2,kind)).join('')}</div>`);return pages.join('')}
+/* 상자별 철 목록. idc: 번호 칸 (이름, 값), ser: 일련 칸 값, ttl: 머리 이름 */
+function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번호',x=>x.id],ttl=o.ttl||'상자';const pages=[];
+  for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));
+    for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
+  return pages}
 $('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
-  const per=+$('#cvPer').value;const pages=[];for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2)).join('')}</div>`);
-  $('#cvMsg').textContent=`상자 ${B.length}개 표지`;doPrint(pages.join(''))};
+  $('#cvMsg').textContent=`상자 ${B.length}개 표지`;doPrint(coverPages(B,+$('#cvPer').value))};
 $('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
-  const pages=[];for(const b of B){const items=b.items.slice().sort((x,y)=>(x.serial??1e9)-(y.serial??1e9)||ncmp(x.shelf,y.shelf)||x.pos-y.pos);
-    for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>상자 ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>일련</th><th>임시번호</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(x.serial??'')}</td><td>${esc(x.id)}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
-  $('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};
+  const pages=listPages(B);$('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};
 function renderOut(){if(!M)return;renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
   const L=listItems();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());

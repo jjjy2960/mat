@@ -257,6 +257,15 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const shp = XP['보존문서기록대장']; const hdr = shp[3] || []; const pcol = hdr.indexOf('포장박스');
   const pkSer = await pg.evaluate(id => window.__slr.I.get(id).lsn, pkId); const r6 = shp.find(r => r && r[0] === pkSer);
   ok('결과 엑셀: ‘포장 박스’ 시트와 대장의 포장박스 칸', PKS.length >= 3 && PKS[2][0] === pk0.b && pcol > 0 && r6 && r6[pcol] === '박스 ' + pk0.b + ' · 김점검', { pk: PKS.slice(0, 3), pcol, r6: r6 && r6[pcol] });
+  // B3: 포장 박스 표지·박스별 목록 인쇄
+  await pg.evaluate(() => { window.print = () => { window.__ph = document.getElementById('print').innerHTML; }; });
+  await pg.click('#tabs button[data-t=start]'); await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
+  await pg.click('#ckPackPrint'); await pg.waitForSelector('#pkRg'); await pg.fill('#pkRg', String(pk0.b)); await pg.click('#modalBox .acts button:has-text("박스 표지")'); await pg.waitForFunction(() => window.__ph); 
+  { const h = await pg.evaluate(() => window.__ph); const ser = await pg.evaluate(id => window.__slr.I.get(id).lsn, pkId);
+    ok('포장 박스 표지: 박스 번호·철 수·연번 범위·종류 표시', new RegExp('class="bn">' + pk0.b + '<').test(h) && /포장 박스 표지/.test(h) && new RegExp('일련번호 [^<]*' + ser).test(h), h.slice(0, 600)); }
+  await pg.evaluate(() => { window.__ph = ''; }); await pg.click('#ckPackPrint'); await pg.waitForSelector('#pkRg'); await pg.click('#modalBox .acts button:has-text("박스별 목록")'); await pg.waitForFunction(() => window.__ph);
+  { const h = await pg.evaluate(() => window.__ph); const ttl = await pg.evaluate(id => window.__slr.I.get(id).title, pkId);
+    ok('박스별 목록: 대장 철은 ‘대장’·연번, 제목 있음', /박스 \S+ 기록물철 목록/.test(h) && /<td>대장<\/td>/.test(h) && h.includes(ttl), h.slice(0, 400)); }
   await pg.evaluate(id => window.__slr.setChk(window.__slr.I.get(id), '없음'), pkId);
   ok('없음으로 바꾸면 박스에서 뺌', await pg.evaluate(id => window.__slr.I.get(id).pack == null, pkId));
   await pg.click('#ckPack'); await pg.waitForTimeout(100);

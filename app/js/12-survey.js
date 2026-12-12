@@ -156,7 +156,21 @@ function packIn(no){return live().filter(x=>hasPack(x)&&String(packOf(x))===Stri
 function setPack(it,v){const t=now();setF(it,isLed(it)?'pack':'box',v,t);if(isLed(it))setF(it,'pkBy',v==null?'':M.dev.name,t);markItem(it.id);for(const x of volsOf(it)){setF(x,'box',v,t);markItem(x.id)}}
 function packBar(){const on=M.cur.boxOn,b=M.cur.box;const n=on&&b!=null?packIn(b).length:0;
   return `<div class="ibar ckpack"><div class="grp"><button type="button" class="btn s boxtg${on?' on':''}" id="ckPack" aria-pressed="${on}"><span class="sw" aria-hidden="true"></span>포장 박스 담기 <b>${on?'켬':'끔'}</b></button>
-   ${on?`<label for="ckPackNo" class="sm">지금 박스</label><input id="ckPackNo" value="${esc(b??'')}" inputmode="numeric" style="width:5em" autocomplete="off"><button type="button" class="btn s" id="ckPackNew">새 박스</button><span class="sm">이 박스 <b id="ckPackN">${n}</b>철</span>`:'<span class="xs mut">켜면 [있음]을 누를 때 지금 박스에 담습니다. [입력]의 상자 담기와 같은 번호를 씁니다.</span>'}</div></div>`}
+   ${on?`<label for="ckPackNo" class="sm">지금 박스</label><input id="ckPackNo" value="${esc(b??'')}" inputmode="numeric" style="width:5em" autocomplete="off"><button type="button" class="btn s" id="ckPackNew">새 박스</button><span class="sm">이 박스 <b id="ckPackN">${n}</b>철</span>`:'<span class="xs mut">켜면 [있음]을 누를 때 지금 박스에 담습니다. [입력]의 상자 담기와 같은 번호를 씁니다.</span>'}</div>${live().some(hasPack)?'<div class="grp"><button type="button" class="btn s" id="ckPackPrint">박스 표지·목록 인쇄</button></div>':''}</div>`}
+/* ---- 포장 박스 표지·박스별 목록: 대장 철(pack)·대장외·권별 철(box)을 박스 번호로 묶음 ---- */
+const packSer=x=>isLed(x)?(typeof x.lsn==='number'?x.lsn:(/^\d+$/.test(String(x.lsn??''))?+x.lsn:null)):null;
+function packBoxes(rg){return boxSummary(live().filter(hasPack),packOf,packSer).filter(b=>!rg||rg.has(String(b.no)))}
+async function packPrint(){
+  const all=packBoxes(null);if(!all.length)return toast('박스에 담은 철이 없습니다','w');
+  const v=await modal(`<h3>포장 박스 표지·목록 인쇄</h3><p class="sm">박스 ${all.length}개 · ${all.reduce((a,b)=>a+b.n,0)}철. 대장 철은 연번, 대장외·권별 철은 임시번호로 나옵니다.</p>
+   <div class="grid2"><label class="fld"><span>박스 범위</span><input id="pkRg" placeholder="비우면 전부 · 예: 1-5, 8"></label><label class="fld"><span>표지 한 장에</span><select id="pkPer"><option value="1">1개</option><option value="2">2개 (반쪽)</option></select></label></div>`,
+   [{label:'닫기',v:null},{label:'박스별 목록',v:'bl'},{label:'박스 표지',v:'cv',cls:'p'}]);
+  if(!v)return;const s=($('#pkRg')&&$('#pkRg').value.trim())||'';let rg=null;
+  if(s){rg=new Set();for(const p of s.split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)rg.add(String(i))}else if(p)rg.add(p)}}
+  const B=packBoxes(rg);if(!B.length)return toast('그 범위에 박스가 없습니다','w');
+  if(v==='cv')doPrint(coverPages(B,+(($('#pkPer')&&$('#pkPer').value)||1),'포장 박스 표지 (대장 점검)'));
+  else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'박스'}).join(''));
+  toast(`박스 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
 const CKS={shelf:'',flt:'all',q:''};
 function setChk(it,res,real){const t=now();
@@ -269,6 +283,7 @@ function renderCheck(){if(!M)return;const box=$('#ckBody');
     {const pb=$('[data-pk]',tr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(tr,it);ckPackCount()}}
     $('[data-more]',tr).onclick=()=>ckMemo(it)});
   if($('#ckPack'))$('#ckPack').onclick=()=>{M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderCheck()};
+  if($('#ckPackPrint'))$('#ckPackPrint').onclick=packPrint;
   if($('#ckPackNew'))$('#ckPackNew').onclick=()=>{M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderCheck();toast(`새 박스 ${M.cur.box}`)};
   if($('#ckPackNo'))$('#ckPackNo').onchange=()=>{const v=$('#ckPackNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderCheck()};
   if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk);const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 있음',v:1}]);if(!v)return;for(const it of L)setChk(it,'있음');renderCheck();toast(`${L.length}철을 있음으로 했습니다`)};
