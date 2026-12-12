@@ -18,6 +18,15 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   await pg.click('#tabs button[data-t=input]'); await pg.fill('#inShelf', '01-01'); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(150);
   for (const [t, d, k, r, y] of rows) { await pg.fill('#fTitle', t); await pg.fill('#fY1', String(y)); await pg.fill('#fDept', d); await pg.fill('#fTask', k); await pg.fill('#fRet', r); await pg.press('#fTitle', 'Enter'); await pg.waitForTimeout(120); }
   await pg.click('#tabs button[data-t=out]'); await pg.waitForTimeout(300);
+  ok('목록 만들기 조사: ‘실제 있는 철 전부’ 범위는 숨김', !(await pg.isVisible('#osLedW')));
+  // B7: 값 바꾸기 (기관 코드)
+  await pg.click('#tabs button[data-t=codes]'); await pg.waitForTimeout(200);
+  { const i = await pg.evaluate(() => window.__slr.form().cols.findIndex(c => c.src === 'ret'));
+    await pg.evaluate(() => { let d = document.querySelector('#fmMap'); while (d) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement; } }); await pg.fill(`#fmMap [data-vmap="${i}"]`, '영구=40, 준영구=25, 5=05'); await pg.dispatchEvent(`#fmMap [data-vmap="${i}"]`, 'change'); await pg.waitForTimeout(150);
+    ok('값 바꾸기: 보존기간 영구→40, 준영구→25, 5(5년)→05, 그 밖은 그대로', await pg.evaluate(i => { const S = window.__slr; const col = S.form().cols[i]; const ctx = { ck: S.checks(), seq: 1, noId: false }; const by = t => S.listItems().find(x => x.title === t);
+      return S.cellVal(col, by('나'), ctx) === '40' && S.cellVal(col, by('사'), ctx) === '25' && S.cellVal(col, by('가'), ctx) === '05' && S.cellVal(col, by('라'), ctx) === '10년'; }, i));
+    ok('값 바꾸기는 양식에 저장 (다시 그려도 남음)', await pg.evaluate(i => window.__slr.form().cols[i].vmap === '영구=40, 준영구=25, 5=05', i)); }
+  await pg.click('#tabs button[data-t=out]'); await pg.waitForTimeout(200);
   const order = () => pg.evaluate(() => window.__slr.soRows().map(x => x.title).join(''));
   ok('기본: 부서→단위과제→보존기간(긴 것부터)→종료연도, 빈 값 맨 뒤', (await order()) === '나사마바다가라', await order());
   await pg.selectOption('#soK0', 'ret'); await pg.selectOption('#soD0', 'desc'); await pg.waitForTimeout(150);

@@ -15,14 +15,17 @@ $('#tplReset').onclick=()=>{M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl(
 const outScope=()=>($$('[name=outScope]').find(x=>x.checked)||{}).value||'ok';
 let outScopeUser=false;
 function outScopeInfo(){if(!M)return;const L=listItems(),k=L.filter(x=>x.ok).length;
-  if(!outScopeUser){const want=(!k&&L.length)?'all':'ok';const r=$$('[name=outScope]').find(x=>x.value===want);if(r&&!r.checked)r.checked=true}
-  const n=outScope()==='ok'?k:L.length;$('#outForm').textContent=`목록대장 엑셀 저장 (${n.toLocaleString()}철)`;$('#outForm').disabled=!n;
+  if(!outScopeUser){const want=isLedSurvey()&&LG()?'led':(!k&&L.length)?'all':'ok';const r=$$('[name=outScope]').find(x=>x.value===want);if(r&&!r.checked)r.checked=true}
+  {const lr=$('#osLedW');if(lr){const on=isLedSurvey()&&!!LG();lr.classList.toggle('hide',!on);if(on)$('#osLed').textContent=`대장 점검: 실제 있는 철 전부 (${foundRows().length.toLocaleString()}철 · 대장 있음·위치다름 + 대장외)`;if(!on&&outScope()==='led'){const r=$$('[name=outScope]').find(x=>x.value==='all');if(r)r.checked=true}}}
+  const n=outScope()==='led'?foundRows().length:outScope()==='ok'?k:L.length;$('#outForm').textContent=`목록대장 엑셀 저장 (${n.toLocaleString()}철)`;$('#outForm').disabled=!n;
   $('#osOk').textContent=`확정된 철만 (${k.toLocaleString()}철)`;$('#osAll').textContent=`지운 것 빼고 전부 (${L.length.toLocaleString()}철)`;
   const m=$('#outMsg');if(outScope()==='ok'&&!k&&L.length){m.className='sm warnmsg';m.textContent='아직 확정한 철이 없어 이대로면 빈 목록이 나옵니다. [목록 정리]에서 확정하거나, 확정 전 검토용이면 ‘지운 것 빼고 전부’를 고르세요.'}else if(m.classList.contains('warnmsg')){m.className='sm';m.textContent=''}}
 $$('[name=outScope]').forEach(x=>x.addEventListener('change',()=>{outScopeUser=true;outScopeInfo()}));
-function outRows(){const L=listItems();const R=outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
+/* 대장 점검 조사: 대장에서 찾은 철(있음·위치다름) + 대장외·권별 철 = 실제 서가에 있는 철 전부 */
+const foundRows=()=>live().filter(x=>isLed(x)?(x.chk==='있음'||x.chk==='위치다름'):true);
+function outRows(){const L=listItems();const R=outScope()==='led'?foundRows():outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
   if(o.startsWith('p:')){const p=soPreset(o.slice(2));if(p)return R.sort(soCmp(p.keys));o='auto'}
-  if(o==='auto')o=R.some(x=>x.serial!=null)?'serial':'shelf';
+  if(o==='auto')o=outScope()==='led'?'shelf':R.some(x=>x.serial!=null)?'serial':'shelf';
   const sh=(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos;
   return R.sort({serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.box??'~',b.box??'~')||sh(a,b),shelf:sh,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||sh(a,b),id:(a,b)=>ncmp(a.id,b.id),...SORT_DT}[o]||sh)}
 async function xlsxSave(name,sheets){

@@ -267,7 +267,7 @@
   <div class="pan">
    <h2>목록대장 엑셀 (양식대로)</h2>
    <p class="sm mut">[양식·서가]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
-   <div class="row" style="margin-bottom:8px"><label class="row sm"><input type="radio" name="outScope" value="ok" checked style="width:auto;min-height:0"> <span id="osOk">확정된 철만</span></label><label class="row sm"><input type="radio" name="outScope" value="all" style="width:auto;min-height:0"> <span id="osAll">지운 것 빼고 전부</span></label></div>
+   <div class="row" style="margin-bottom:8px"><label class="row sm"><input type="radio" name="outScope" value="ok" checked style="width:auto;min-height:0"> <span id="osOk">확정된 철만</span></label><label class="row sm"><input type="radio" name="outScope" value="all" style="width:auto;min-height:0"> <span id="osAll">지운 것 빼고 전부</span></label><label class="row sm hide" id="osLedW"><input type="radio" name="outScope" value="led" style="width:auto;min-height:0"> <span id="osLed">대장 점검: 실제 있는 철 전부</span></label></div>
    <label class="fld"><span>줄 순서</span><select id="outSort" style="width:auto"><option value="auto">일련번호가 있으면 일련번호 순, 없으면 서가 순</option><option value="shelf">서가 → 서가 안 순서</option><option value="box">상자 → 서가</option><option value="serial">일련번호</option><option value="id">임시번호</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option></select></label>
    <div class="row" style="margin-top:12px"><button class="btn p" id="outForm">목록대장 엑셀 저장</button></div>
    <p class="sm" id="outMsg" style="margin-top:8px"></p>
