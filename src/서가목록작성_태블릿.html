@@ -436,6 +436,11 @@ html.tablet,html.tablet body{overscroll-behavior-y:none}
    <p class="sm mut" style="margin-top:8px">라벨 기호는 임시번호 앞 글자입니다(A-0001). 노트북마다 다른 기호를 쓰면 여러 대가 동시에 입력해도 번호가 겹치지 않습니다.</p>
    <div class="row"><button class="btn p" id="nsGo">이 조사 만들기</button><span class="sm mut" id="nsKindHint"></span></div>
   </div>
+  <div class="pan hide" data-archpan>
+   <h2>이 PC에 보관한 조사</h2>
+   <p class="mut">보관해 둔 조사를 다시 열면 그대로 이어서 씁니다.</p>
+   <div id="nsArch"></div>
+  </div>
   <div class="pan">
    <h2>다른 PC에서 만든 조사를 이어서 하기</h2>
    <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
@@ -907,6 +912,7 @@ setInterval(()=>autoWrite(),60000);
 /* IndexedDB kv 저장소에 값 하나 읽기·쓰기 (태블릿 저장 확인 등) */
 function idbGet(k){return new Promise(res=>{if(!DB)return res(undefined);try{const rq=DB.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(undefined)}catch(e){res(undefined)}})}
 function idbPut(k,v){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
+function idbDel(k){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 /* 작업 파일 내용 (JSON) */
 async function workText(){return JSON.stringify(workFile())}
 /* ---------------- 공통 화면 도구 ---------------- */
@@ -1238,6 +1244,56 @@ function dirHtml(){if(!dirSupported())return '';
 function dirWire(){if(!dirSupported())return;
   const a=$('#stDir'),b=$('#stDirMine'),c=$('#stDirCh');
   if(a)a.onclick=()=>dirMerge(false);if(b)b.onclick=()=>dirMine();if(c)c.onclick=()=>dirMerge(true)}
+/* ===================== 조사 여러 개 보관 ===================== */
+/* 지금 조사를 이 PC 안(kv ‘arch:조사번호’)에 통째로 보관하고, 새 조사를 시작하거나 보관한 조사를 다시 엽니다.
+   보관한 조사는 합치기·자동 저장 대상이 아니며, 다시 열면 그대로 이어서 씁니다. */
+async function archIndex(){const x=await idbGet('archIdx');return Array.isArray(x)?x:[]}
+const archOk=()=>mode==='idb'&&!!DB&&!READONLY;
+async function archPut(){if(!M)return false;await flush();
+  const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
+  if(!await idbPut('arch:'+M.sid,JSON.stringify({meta:M,items:[...I.values()]})))return false;
+  const idx=(await archIndex()).filter(x=>x.sid!==M.sid);
+  idx.unshift({sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now()});
+  return idbPut('archIdx',idx)}
+async function archDropKey(sid){const idx=(await archIndex()).filter(x=>x.sid!==sid);await idbPut('archIdx',idx);await idbDel('arch:'+sid)}
+async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */
+  await wipeAll();M=null;I.clear();ver++;fsh=null;fshOk=false;fshLast=0}
+async function archStash(){if(!archOk()||!M)return;
+  const v=await modal(`<h3>이 조사를 보관하고 다른 조사로</h3><p><b>${esc(M.name)}</b> (철 ${listItems().length.toLocaleString()}건)을 이 PC 안에 그대로 보관합니다. [시작]의 ‘이 PC에 보관한 조사’에서 언제든 다시 열 수 있습니다.</p>
+    <p class="sm mut">보관하기 전에 작업 파일도 한 번 저장해 두면 더 안전합니다. 자동 저장 파일 연결은 풀립니다(다시 열면 다시 정하세요).</p>`,[{label:'취소',v:null,cls:'p'},{label:'보관하고 새 조사 화면으로',v:1}]);
+  if(!v)return;
+  if(!await archPut())return toast('보관하지 못했습니다. 저장 공간을 확인하세요.','w');
+  const nm=M.name;await archLeave();renderAll();go('start');toast(`‘${nm}’을 보관했습니다`)}
+async function archOpen(sid){if(!archOk())return;
+  const idx=await archIndex(),a=idx.find(x=>x.sid===sid);if(!a)return;
+  let d;try{d=JSON.parse(await idbGet('arch:'+sid))}catch(e){d=null}
+  if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
+  if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 새 판(${d.meta.appVer})으로 보관한 조사입니다. 새 판으로 여세요.`,'w');
+  if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
+    if(!v)return;if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
+    await archLeave()}
+  await replaceAll(d.meta,d.items);await archDropKey(sid);
+  ver++;snapLastT=0;renderAll();go('start');snapDaily&&snapDaily();toast(`‘${a.name}’을 열었습니다`)}
+async function archDelete(sid){const idx=await archIndex(),a=idx.find(x=>x.sid===sid);if(!a)return;
+  const v=await modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · 철 ${a.n.toLocaleString()}건이 이 PC에서 사라집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+  if(!v||$('#archT').value.trim()!=='지우기')return;
+  await archDropKey(sid);paintArch();toast('지웠습니다')}
+/* 지운 조사: 자동 사본은 조사를 지워도 남으므로, 지금·보관 중이 아닌 조사의 가장 새 사본에서 되살림 */
+async function lostSnaps(idx){if(mode!=='idb'||!DB)return [];const S=await snapIndex(),seen=new Set(idx.map(x=>x.sid));if(M)seen.add(M.sid);
+  const out=[];for(const s of S){if(!s.sid||seen.has(s.sid))continue;seen.add(s.sid);out.push(s)}return out}
+async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)return;
+  let d;try{d=JSON.parse(await idbGet(k))}catch(e){d=null}
+  if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
+  const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 자동 사본(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
+  if(!v)return;
+  if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');await archLeave()}
+  await replaceAll(d.meta,d.items);ver++;snapLastT=0;renderAll();go('start');toast('되살렸습니다')}
+async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean);if(!els.length)return;
+  const idx=archOk()?await archIndex():[],lost=archOk()?await lostSnaps(idx):[];
+  const lh=lost.length?`<p class="sm" style="margin:10px 0 4px"><b>지운 조사</b> <span class="mut">(자동 사본이 남아 있는 조사)</span></p><table class="t snaps"><tbody>${lost.map(s=>`<tr><td>${esc(s.name||'(이름 없음)')}<div class="xs mut">사본 ${esc(fmtT(s.t))} · ${esc(s.why)}</div></td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-alost="${esc(s.k)}">되살리기</button></td></tr>`).join('')}</tbody></table>`:'';
+  const html=(idx.length?`<table class="t snaps"><tbody>${idx.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="xs mut">${a.kind==='ledger'?'대장 점검':'목록 만들기'} · 보관 ${esc(fmtT(a.t))}</div></td><td class="n">${a.n.toLocaleString()}철${a.nl?`<div class="xs mut">대장 ${a.nl.toLocaleString()}</div>`:''}</td><td><div class="row"><button class="btn s p" data-aop="${esc(a.sid)}">열기</button><button class="btn s" data-adel="${esc(a.sid)}">지우기</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">보관한 조사가 없습니다.</p>')+lh;
+  for(const el of els){el.innerHTML=html;const pan=el.closest('[data-archpan]');if(pan)pan.classList.toggle('hide',!idx.length&&!lost.length&&el.id==='nsArch');
+    $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}}
 /* ===================== 시작 ===================== */
 /* [시작] 순서 안내: 데이터로 끝난 단계를 보이고 다음 단계로 보냄 */
 /* 대장 점검 조사: 대장 불러오기 → 서가별 점검 → (대장외 입력) → (이동) → 결과 엑셀. 괄호 단계는 있으면 하는 것 */
@@ -1260,7 +1316,7 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 function renderStart(){
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
-  if(!M)return;
+  if(!M){paintArch();return}
   const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
   const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
@@ -1307,12 +1363,13 @@ function renderStart(){
     <div class="row" style="margin-top:8px"><button class="btn" id="stDev">바꾸기</button></div>
     <h3>조사</h3>
     <div class="grid2"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
+    <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <p class="xs mut" style="margin-top:8px">화면 버전 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
-  $('#stSave').onclick=saveWork;paintSnaps();
+  $('#stSave').onclick=saveWork;paintSnaps();paintArch();
   dirWire();
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
@@ -1324,8 +1381,9 @@ function renderStart(){
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
     if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
   $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();toast('저장했습니다')};
+  $('#stArchGo').onclick=archStash;
   $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
-    if(v&&$('#wipeT').value.trim()==='지우기'){await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
+    if(v&&$('#wipeT').value.trim()==='지우기'){await snapTake('조사 지우기 전',true);await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
@@ -1689,7 +1747,7 @@ function renderInput(){if(!M)return;
   if(F.mode!=='edit'&&!fEl('Id').value){setForm({id:M.cur.next},'new')}
   else if(F.mode!=='edit'&&fEl('Id').value!==M.cur.next&&!fEl('Title').value){fEl('Id').value=M.cur.next}
   paintChips();renderBox();renderList();renderShelfDone();renderTodayCnt();checkForm();
-  setTimeout(()=>{if(!M.cur.shelf)$('#inShelf').focus();else focusNext()},30)}
+  {const a0=document.activeElement;setTimeout(()=>{const a=document.activeElement;if(a!==a0&&a&&a!==document.body)return;if(!M.cur.shelf)$('#inShelf').focus();else focusNext()},30)}}
 /* 입력 칸 동작 */
 $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.x!=null){t.classList.remove('carried');moreSum()}
   if(t===fEl('Title')){const ty=tYear(t.value);if(ty){const y1=fEl('Y1').value.trim();let off=null;
@@ -2888,7 +2946,7 @@ async function boot(){
   if(typeof tabletAfterBoot==='function')tabletAfterBoot();
   if(M&&!READONLY){clockCheck();renderBanner();snapDaily()}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
-window.__slr={dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 

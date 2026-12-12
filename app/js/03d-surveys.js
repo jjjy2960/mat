@@ -1,0 +1,50 @@
+/* ===================== 조사 여러 개 보관 ===================== */
+/* 지금 조사를 이 PC 안(kv ‘arch:조사번호’)에 통째로 보관하고, 새 조사를 시작하거나 보관한 조사를 다시 엽니다.
+   보관한 조사는 합치기·자동 저장 대상이 아니며, 다시 열면 그대로 이어서 씁니다. */
+async function archIndex(){const x=await idbGet('archIdx');return Array.isArray(x)?x:[]}
+const archOk=()=>mode==='idb'&&!!DB&&!READONLY;
+async function archPut(){if(!M)return false;await flush();
+  const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
+  if(!await idbPut('arch:'+M.sid,JSON.stringify({meta:M,items:[...I.values()]})))return false;
+  const idx=(await archIndex()).filter(x=>x.sid!==M.sid);
+  idx.unshift({sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now()});
+  return idbPut('archIdx',idx)}
+async function archDropKey(sid){const idx=(await archIndex()).filter(x=>x.sid!==sid);await idbPut('archIdx',idx);await idbDel('arch:'+sid)}
+async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */
+  await wipeAll();M=null;I.clear();ver++;fsh=null;fshOk=false;fshLast=0}
+async function archStash(){if(!archOk()||!M)return;
+  const v=await modal(`<h3>이 조사를 보관하고 다른 조사로</h3><p><b>${esc(M.name)}</b> (철 ${listItems().length.toLocaleString()}건)을 이 PC 안에 그대로 보관합니다. [시작]의 ‘이 PC에 보관한 조사’에서 언제든 다시 열 수 있습니다.</p>
+    <p class="sm mut">보관하기 전에 작업 파일도 한 번 저장해 두면 더 안전합니다. 자동 저장 파일 연결은 풀립니다(다시 열면 다시 정하세요).</p>`,[{label:'취소',v:null,cls:'p'},{label:'보관하고 새 조사 화면으로',v:1}]);
+  if(!v)return;
+  if(!await archPut())return toast('보관하지 못했습니다. 저장 공간을 확인하세요.','w');
+  const nm=M.name;await archLeave();renderAll();go('start');toast(`‘${nm}’을 보관했습니다`)}
+async function archOpen(sid){if(!archOk())return;
+  const idx=await archIndex(),a=idx.find(x=>x.sid===sid);if(!a)return;
+  let d;try{d=JSON.parse(await idbGet('arch:'+sid))}catch(e){d=null}
+  if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
+  if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 새 판(${d.meta.appVer})으로 보관한 조사입니다. 새 판으로 여세요.`,'w');
+  if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
+    if(!v)return;if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
+    await archLeave()}
+  await replaceAll(d.meta,d.items);await archDropKey(sid);
+  ver++;snapLastT=0;renderAll();go('start');snapDaily&&snapDaily();toast(`‘${a.name}’을 열었습니다`)}
+async function archDelete(sid){const idx=await archIndex(),a=idx.find(x=>x.sid===sid);if(!a)return;
+  const v=await modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · 철 ${a.n.toLocaleString()}건이 이 PC에서 사라집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+  if(!v||$('#archT').value.trim()!=='지우기')return;
+  await archDropKey(sid);paintArch();toast('지웠습니다')}
+/* 지운 조사: 자동 사본은 조사를 지워도 남으므로, 지금·보관 중이 아닌 조사의 가장 새 사본에서 되살림 */
+async function lostSnaps(idx){if(mode!=='idb'||!DB)return [];const S=await snapIndex(),seen=new Set(idx.map(x=>x.sid));if(M)seen.add(M.sid);
+  const out=[];for(const s of S){if(!s.sid||seen.has(s.sid))continue;seen.add(s.sid);out.push(s)}return out}
+async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)return;
+  let d;try{d=JSON.parse(await idbGet(k))}catch(e){d=null}
+  if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
+  const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 자동 사본(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
+  if(!v)return;
+  if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');await archLeave()}
+  await replaceAll(d.meta,d.items);ver++;snapLastT=0;renderAll();go('start');toast('되살렸습니다')}
+async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean);if(!els.length)return;
+  const idx=archOk()?await archIndex():[],lost=archOk()?await lostSnaps(idx):[];
+  const lh=lost.length?`<p class="sm" style="margin:10px 0 4px"><b>지운 조사</b> <span class="mut">(자동 사본이 남아 있는 조사)</span></p><table class="t snaps"><tbody>${lost.map(s=>`<tr><td>${esc(s.name||'(이름 없음)')}<div class="xs mut">사본 ${esc(fmtT(s.t))} · ${esc(s.why)}</div></td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-alost="${esc(s.k)}">되살리기</button></td></tr>`).join('')}</tbody></table>`:'';
+  const html=(idx.length?`<table class="t snaps"><tbody>${idx.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="xs mut">${a.kind==='ledger'?'대장 점검':'목록 만들기'} · 보관 ${esc(fmtT(a.t))}</div></td><td class="n">${a.n.toLocaleString()}철${a.nl?`<div class="xs mut">대장 ${a.nl.toLocaleString()}</div>`:''}</td><td><div class="row"><button class="btn s p" data-aop="${esc(a.sid)}">열기</button><button class="btn s" data-adel="${esc(a.sid)}">지우기</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">보관한 조사가 없습니다.</p>')+lh;
+  for(const el of els){el.innerHTML=html;const pan=el.closest('[data-archpan]');if(pan)pan.classList.toggle('hide',!idx.length&&!lost.length&&el.id==='nsArch');
+    $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}}

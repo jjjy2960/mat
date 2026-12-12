@@ -20,7 +20,7 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 function renderStart(){
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
-  if(!M)return;
+  if(!M){paintArch();return}
   const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
   const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
@@ -67,12 +67,13 @@ function renderStart(){
     <div class="row" style="margin-top:8px"><button class="btn" id="stDev">바꾸기</button></div>
     <h3>조사</h3>
     <div class="grid2"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
+    <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <p class="xs mut" style="margin-top:8px">화면 버전 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
-  $('#stSave').onclick=saveWork;paintSnaps();
+  $('#stSave').onclick=saveWork;paintSnaps();paintArch();
   dirWire();
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
@@ -84,8 +85,9 @@ function renderStart(){
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
     if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
   $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();toast('저장했습니다')};
+  $('#stArchGo').onclick=archStash;
   $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
-    if(v&&$('#wipeT').value.trim()==='지우기'){await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
+    if(v&&$('#wipeT').value.trim()==='지우기'){await snapTake('조사 지우기 전',true);await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');

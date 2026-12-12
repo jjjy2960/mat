@@ -161,7 +161,7 @@ function renderInput(){if(!M)return;
   if(F.mode!=='edit'&&!fEl('Id').value){setForm({id:M.cur.next},'new')}
   else if(F.mode!=='edit'&&fEl('Id').value!==M.cur.next&&!fEl('Title').value){fEl('Id').value=M.cur.next}
   paintChips();renderBox();renderList();renderShelfDone();renderTodayCnt();checkForm();
-  setTimeout(()=>{if(!M.cur.shelf)$('#inShelf').focus();else focusNext()},30)}
+  {const a0=document.activeElement;setTimeout(()=>{const a=document.activeElement;if(a!==a0&&a&&a!==document.body)return;if(!M.cur.shelf)$('#inShelf').focus();else focusNext()},30)}}
 /* 입력 칸 동작 */
 $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.x!=null){t.classList.remove('carried');moreSum()}
   if(t===fEl('Title')){const ty=tYear(t.value);if(ty){const y1=fEl('Y1').value.trim();let off=null;
