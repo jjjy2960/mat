@@ -132,7 +132,7 @@ function renderBox(){const on=M.cur.boxOn;const b=M.cur.box;
   $('#boxSt').textContent=b!=null?`번 상자 · ${n}철 담음`:'← 상자 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
   const t=$('#boxToggle');t.setAttribute('aria-pressed',on);t.classList.toggle('on',on);t.querySelector('b').textContent=on?'켬':'끔';
   ['#boxSt','#boxNew','#boxNo'].forEach(q=>$(q).hidden=!on);$('#boxNo').value=b??'';}
-function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null)M.cur.box=maxBox()+1;markMeta();renderBox();checkForm()}
+function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null)M.cur.box=maxBox()+1;markMeta();renderBox();renderList();checkForm()}
 function boxNew(){M.cur.box=maxBox()+1;M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
 $('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
 $('#boxNo').onchange=()=>{const v=$('#boxNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderBox();checkForm()};
@@ -142,7 +142,8 @@ function renderList(){const s=M.cur.shelf;const L=live().filter(x=>x.shelf===s&&
   const nRet=L.filter(x=>!x.ret||x.ret==='모름').length;
   $('#listSum').textContent=`${L.length}철${nRet?` · 보존기간 미정 ${nRet}`:''}`;
   const shown=L.slice(0,300);
-  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th><th>상자</th></tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td><td class="n">${esc(x.box??'')}</td></tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
+  const bx=M.cur.boxOn||L.some(x=>x.box!=null&&x.box!=='');
+  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
   $$('tbody tr',$('#listBody')).forEach(r=>r.onclick=()=>openEdit(r.dataset.id));
   /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
   const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';

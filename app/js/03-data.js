@@ -8,7 +8,7 @@ function modal(html,buttons){return new Promise(res=>{const m=$('#modal'),b=$('#
   m.classList.add('on');const done=v=>{m.classList.remove('on');document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};document.addEventListener('keydown',kd,true);
   $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
-  const f=$('input,select,textarea',b)||$('.acts .btn.p',b)||$('.acts button',b);setTimeout(()=>f&&f.focus(),30)})}
+  const f=$('input,select,textarea',b)||$('.acts .btn.p',b)||$('.acts button',b);setTimeout(()=>{if(f&&!b.contains(document.activeElement))f.focus()},30)})}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.click()})}
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f,'utf-8')});
@@ -197,7 +197,7 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
 
 /* ---------------- 탭 ---------------- */
 let TAB='start';
-function go(t){if(!M&&t!=='start')t='start';TAB=t;
+function go(t){if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
