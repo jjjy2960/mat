@@ -1,2 +1,7 @@
 dist/
 node_modules/
+
+# 전용 프로그램판(Tauri) 빌드 산출물
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/

@@ -111,6 +111,7 @@ async function fsPick(){
 async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermission({mode:'readwrite'});fshOk=p==='granted';if(fshOk)await autoWrite(true)}catch(e){fshOk=false}renderStart();showSave();renderBanner()}
 let autoBusy=false, autoDirtyAt=-1;
 async function autoWrite(force){
+  if(DESK)await deskBackup(force);
   if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST||READONLY)return;
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;

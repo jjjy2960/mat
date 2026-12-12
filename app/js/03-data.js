@@ -9,7 +9,7 @@ function modal(html,buttons){return new Promise(res=>{const m=$('#modal'),b=$('#
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};document.addEventListener('keydown',kd,true);
   $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
   const f=$('input,select,textarea',b)||$('.acts .btn.p',b)||$('.acts button',b);setTimeout(()=>{if(f&&!b.contains(document.activeElement))f.focus()},30)})}
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function download(blob,name){if(DESK)return deskSave(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.click()})}
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f,'utf-8')});
 const readBuf=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(f)});
@@ -197,6 +197,7 @@ function showSave(){const e=$('#saveSt');if(!e)return;
   if(saveErr){e.textContent=saveErr;e.className='savest bad';return}
   let s=mode==='ls'?'이 PC에 저장(작은 저장소)':'이 PC에 저장됨';
   if(flushT)s='저장 중…';else if(lastSaved)s+=' '+fmtHM(lastSaved);
+  if(DESK)s+=deskErr?' · 자동 백업 안 됨':` · 자동 백업 ${deskLast?fmtHM(deskLast):'대기'}`;
   if(fsh&&fshOk)s+=` · 자동 저장 파일 ${fshLast?fmtHM(fshLast):'연결됨'}`;
   else if(fsh&&!fshOk)s+=' · 자동 저장 파일 끊김';
   e.textContent=s;e.className='savest'}
@@ -216,7 +217,8 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   const parts=[];
   const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
-  if(unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'아직 작업 파일을 한 번도 저장하지 않았습니다.'} PC가 고장 나도 남도록 USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
+  if(unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'아직 작업 파일을 한 번도 저장하지 않았습니다.'} PC가 고장 나도 남도록 USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
+  if(DESK&&deskErr)parts.push(`<span>자동 백업 폴더에 쓰지 못했습니다: ${esc(deskErr)}</span>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
   b.innerHTML=offLauncherMsg()+storeBadMsg()+clockMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');

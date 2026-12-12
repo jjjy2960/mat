@@ -1,0 +1,19 @@
+[package]
+name = "shelflist-desk"
+version = "1.0.0"
+description = "서가 목록 작성 (전용 프로그램판)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
