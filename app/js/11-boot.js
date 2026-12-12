@@ -27,6 +27,7 @@ async function boot(){
   if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
   await tabLock();
   const ok=await dbOpen();
+  if(ok)await uiPrefsLoad();
   if(ok){try{const d=await idbGetAll();if(d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it);const nj=journalRecover();if(nj){RECOVERED=nj;setTimeout(flush,0)}}fsh=d.fsh||null;try{dirh=(await idbGet("dirh"))||null}catch(e){}
       if(fsh){try{fshOk=(await fsh.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fshOk=false}}}
     catch(e){READONLY=true;M=null;I.clear();

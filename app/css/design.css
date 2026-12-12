@@ -1,0 +1,68 @@
+/* ==== 디자인 정리 (피그마 ‘서가 목록 작성 — 디자인 체계’의 입력칸·알림 띠·표·아이콘·고대비 규칙) ==== */
+:root{--cau:#7a4f00;--caub:#fff4d6;--focus:#1d56d0;--rowpad:6px}
+
+/* 1. 입력칸 상태 — 기본 · 포커스 · 오류 · 이어받음 · 비활성 */
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);border-width:2px;box-shadow:0 0 0 3px rgba(29,86,208,.25)}
+input:focus:not([type=checkbox]):not([type=radio]),select:focus,textarea:focus{padding-left:9.5px}
+#form input.bad,.ibar input.bad,input[aria-invalid=true]{border-color:var(--warn)!important;border-width:2px!important;background:var(--warnb)!important;box-shadow:0 0 0 3px rgba(180,57,12,.18)!important}
+.ferr{display:flex;gap:6px;align-items:flex-start}
+.ferr::before{content:"!";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--warn);color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:800}
+.carried{background:var(--brand-l)!important;box-shadow:inset 4px 0 0 var(--brand)}
+.carried:focus{box-shadow:inset 4px 0 0 var(--brand),0 0 0 3px rgba(29,86,208,.25)!important}
+input:disabled,select:disabled,textarea:disabled,input[readonly]{background:var(--line2);color:var(--mut);border-color:var(--line);cursor:not-allowed}
+.btn:focus-visible,#tabs button:focus-visible,.chip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#hd .btn:focus-visible,#tabs button:focus-visible{outline-color:#fff}
+
+/* 2. 알림 4종 — 정보(파랑 i) · 성공(초록 ✓) · 주의(노랑 !) · 오류(빨강 ✕). 색과 아이콘 모양으로 함께 구분 */
+.banner,.note,.al{position:relative;border:0;border-left:4px solid;border-radius:8px;padding:9px 12px 9px 42px}
+.banner::before,.note::before,.al::before{position:absolute;left:12px;top:10px;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.banner,.al.cau,.note.cau{background:var(--caub);border-left-color:var(--cau);color:#3d2a00}
+.banner::before,.al.cau::before,.note.cau::before{content:"!";background:var(--cau)}
+.banner.err,.al.err,.note.err{background:var(--warnb);border-left-color:var(--warn);color:#5c1a05}
+.banner.err::before,.al.err::before,.note.err::before{content:"✕";background:var(--warn)}
+.note,.al.info{background:var(--blueb);border-left-color:var(--blue);color:var(--ink)}
+.note::before,.al.info::before{content:"i";background:var(--blue);font-family:Georgia,serif}
+.al.ok,.note.ok{background:var(--okb);border-left-color:var(--ok);color:var(--ink)}
+.al.ok::before,.note.ok::before{content:"✓";background:var(--ok)}
+.warnmsg::before{content:"! ";}
+#toast .ts{border-left:4px solid transparent}
+#toast .ts.w{background:#7d2604;border-left-color:#ffb38f}
+#toast .ts.w>span::before{content:"✕";display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#fff;color:#7d2604;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
+
+/* 3. 표 — 줄 높이 3단계 · 번호 칸 고정 · 고른 줄 일괄 작업 줄 */
+table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowpad)}
+html.dens-c{--rowpad:2px}
+html.dens-c table.t{font-size:var(--fs-2)}
+html.dens-l{--rowpad:11px}
+.tablewrap table.t thead th{box-shadow:0 1px 0 var(--line)}
+.bulk{position:sticky;top:0;z-index:5;background:var(--brand);border:0;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.bulk .btn{background:#fff;color:var(--ink);border-color:#fff}
+.bulk .btn.p{background:var(--lab);color:var(--labk);border-color:var(--lab)}
+.bulk select,.bulk input{border-color:#fff}
+.dens{display:inline-flex;border:1.5px solid var(--ctl);border-radius:7px;overflow:hidden;vertical-align:middle}
+.dens button{border:0;background:#fff;padding:0 9px;min-height:39px;font-size:var(--fs-2);color:var(--mut)}
+.dens button+button{border-left:1px solid var(--line)}
+.dens button[aria-pressed=true]{background:var(--brand-l);color:var(--brand);font-weight:700}
+
+/* 4. 탭 아이콘 · 빈 화면 그림 */
+#tabs button .ti{width:18px;height:18px;vertical-align:-4px;margin-right:6px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 16px;color:var(--mut)}
+.empty svg{width:120px;height:84px;stroke:var(--brand);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.empty b{color:var(--ink);font-size:var(--fs-3)}
+.empty span{font-size:var(--fs-2);max-width:34em}
+@media(max-width:760px){#tabs button .ti{display:none}}
+
+/* 5. 큰 글자·고대비 (이 PC만) */
+html.hc{--fs-1:15px;--fs-2:16px;--fs-3:17px;--fs-4:19px;--fs-5:25px;--ink:#000;--mut:#30363c;--line:#8a939b;--line2:#b9c0c6;--ctl:#4a535b;--bg:#fff;--warn:#9a2e05;--ok:#0e5a30;--blue:#123fa8;--cau:#5c3b00;--focus:#000}
+html.hc body{font-size:18px}
+html.hc input[type=text],html.hc input[type=number],html.hc input:not([type]),html.hc select,html.hc textarea{font-size:18px;border-width:2px;min-height:48px}
+html.hc .btn{min-height:48px;border-width:2px}
+html.hc :focus-visible{outline-width:4px}
+html.hc table.t th{color:#000}
+html.hc table.t td{border-bottom-color:var(--line)}
+html.hc #tabs button{font-size:17px}
+html.tablet{--rowpad:12px}
+html.tablet.dens-c{--rowpad:6px}
+html.tablet.dens-l{--rowpad:17px}
+html.tablet .tidy table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowpad)}

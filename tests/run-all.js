@@ -39,6 +39,7 @@ const SUITES = [
   ['home', 'home_review.test.js', [APP, TAB], '오늘 할 일·현장/관리 모드·검토 흐름'],
   ['boxloc', 'boxloc.test.js', [APP], '상자·위치 (위치 다름 검사·철 서가 맞추기·상자 단위로 옮기기)'],
   ['keys', 'keys.test.js', [APP, TAB], '사무용 단축키 (Ctrl+S·Z·F·P·D, Alt+숫자 탭, F1, 확인 창 Enter, 목록 ↑↓·Enter·Space·Delete, 고친 것 있을 때 Esc 묻기)'],
+  ['design', 'design.test.js', [APP, TAB], '디자인 정리 (오류 칸 표시·포커스, 탭 아이콘, 빈 화면, 표 줄 높이, 일괄 작업 줄, 큰 글자·고대비, 알림 모양)'],
   ['desk', 'desk.test.js', [APP], '전용 프로그램판 연결 (자동 백업·바로 저장·폴더 열기, 브라우저에서는 그대로)'],
   ['tablet', 'tablet.test.js', [TAB, APP], '태블릿 판 (갤럭시탭 화면·손가락 크기·저장 막힘 경고)'],
   ['tablet-features', 'features.test.js', [TAB], '태블릿 판에서 정렬·일일 보고·보존기간 경과·배정'],
