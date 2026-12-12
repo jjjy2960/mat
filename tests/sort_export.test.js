@@ -7,8 +7,9 @@ const readX = f => JSON.parse(execFileSync('python3', ['-I', '-c', `
 import json,sys,openpyxl
 wb=openpyxl.load_workbook(sys.argv[1])
 print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets},ensure_ascii=False,default=str))`, f]).toString());
+const adm = async c => { await c.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} }); return c };   /* 모든 탭 쓰는 시험: 관리 모드로 */
 (async () => {
-  const br = await chromium.launch(); const ctx = await br.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 900 } }); const pg = await ctx.newPage();
+  const br = await chromium.launch(); const ctx = await adm(await br.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 900 } })); const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + APP); await pg.waitForTimeout(600);
   await pg.fill('#nsName', '정렬시험'); await pg.fill('#nsOrg', '기관'); await pg.fill('#nsWho', '김등록'); await pg.click('#nsGo'); await pg.waitForTimeout(300);

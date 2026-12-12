@@ -170,7 +170,7 @@ function checks(){
     if(!it.ret||it.ret==='모름')add(it.id,'ret');
     else if(it.task&&taskRet.has(it.task)&&taskRet.get(it.task)!==it.ret)add(it.id,'retdiff');
     if(it.box==null||it.box==='')add(it.id,'nobox');
-    if(!it.ok)add(it.id,'unok');
+    if(!it.ok){add(it.id,'unok');if(!isLed(it))add(it.id,it.rv==='back'?'rvback':'rvq')}
     if(okChanged(it))add(it.id,'okchg');
     const nt=normT(it.title);
     if(nt){const k=nt+'|'+(it.y2||it.y1||'')+'|'+normT(it.dept);
@@ -188,8 +188,8 @@ function checks(){
     const ds=new Set(g.map(x=>x.ft.box?devOfBox(x):x.dev));if(ds.size>1)boxDev.set(b,[...ds])}
   CK={flags,dupGroups,boxMix,boxDev,boxG};CKv=ver;return CK}
 function devOfBox(x){return x.dev}
-const FLAGS={need:['보완 필요','w'],year:['연도 이상','w'],tyear:['제목 연도와 다름','w'],ret:['보존기간 미정','w'],retdiff:['기준표와 다름','w'],dup:['중복 후보','w'],volgap:['권호 빈틈','w'],boxmix:['상자 섞임','w'],nobox:['상자 없음','i'],unok:['미확정','i'],okchg:['확정 뒤 바뀜','w']};
-const flagHtml=(id,skip=[])=>{const f=(checks().flags.get(id)||[]).filter(x=>!skip.includes(x));return f.map(k=>`<span class="flag ${FLAGS[k][1]==='i'?'i':''}">${FLAGS[k][0]}</span>`).join('')};
+const FLAGS={need:['보완 필요','w'],year:['연도 이상','w'],tyear:['제목 연도와 다름','w'],ret:['보존기간 미정','w'],retdiff:['기준표와 다름','w'],dup:['중복 후보','w'],volgap:['권호 빈틈','w'],boxmix:['상자 섞임','w'],nobox:['상자 없음','i'],unok:['미확정','i'],rvq:['검토 대기','i'],rvback:['되돌림','w'],okchg:['확정 뒤 바뀜','w']};
+const flagHtml=(id,skip=[])=>{const f=(checks().flags.get(id)||[]).filter(x=>x!=='rvq'&&!skip.includes(x));return f.map(k=>`<span class="flag ${FLAGS[k][1]==='i'?'i':''}">${FLAGS[k][0]}</span>`).join('')};
 
 /* ---------------- 머리·배너 ---------------- */
 function showSave(){const e=$('#saveSt');if(!e)return;
@@ -200,10 +200,11 @@ function showSave(){const e=$('#saveSt');if(!e)return;
   else if(fsh&&!fshOk)s+=' · 자동 저장 파일 끊김';
   e.textContent=s;e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+'목록 만들기 · 대장 점검';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+'목록 만들기 · 대장 점검';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
-  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;
+  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</button><button type="button" class="chipmode" id="chipMode"></button>`;applyMode();
+  $('#chipMode').onclick=()=>{const f=uiMode()!=='field';setUiMode(f?'field':'admin');const k=isLedSurvey()?'ledger':'list';if(f&&!FIELD_TABS[k].includes(TAB))go('start');toast(f?'현장 모드: 서고에서 쓰는 탭만 보입니다':'관리 모드: 모든 탭이 보입니다')};
   const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기');
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
@@ -230,6 +231,13 @@ function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'l
   for(const t of main){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',false);b.title='';nav.appendChild(b)}
   nav.appendChild(sep);
   for(const t of sec){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',true);b.title=k==='ledger'?'대장 점검 조사에서는 잘 쓰지 않는 탭':'목록 만들기 조사에서는 잘 쓰지 않는 탭';nav.appendChild(b)}}
+/* 현장 모드: 서고에서 쓰는 탭만 크게. 관리 모드: 모든 탭. 기기마다 기억 (잠금이 아니라 화면 정리) */
+const FIELD_TABS={list:['start','labels','input'],ledger:['start','check','input']};
+function uiMode(){try{const v=localStorage.getItem('slr-mode');if(v==='field'||v==='admin')return v}catch(e){}return document.documentElement.classList.contains('tablet')?'field':'admin'}
+function setUiMode(v){try{localStorage.setItem('slr-mode',v)}catch(e){}applyMode()}
+function applyMode(){const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
+  $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
+  const c=$('#chipMode');if(c){c.textContent=f?'현장 모드':'관리 모드';c.setAttribute('aria-pressed',String(f));c.title=f?'지금: 서고에서 쓰는 탭만 · 누르면 모든 탭(관리 모드)':'지금: 모든 탭 · 누르면 서고용 탭만(현장 모드)'}}
 function go(t){if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));

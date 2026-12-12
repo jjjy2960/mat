@@ -18,6 +18,32 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
   let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;
   return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
+/* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
+const TODO_DAYS=2;
+function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
+  const mine=myRacks();
+  if(mine.length){const sh=rackGroups().filter(g=>mine.includes(g[0])).flatMap(g=>g[1].map(x=>x.s));let fin,nx;
+    if(led){const by=ledIndex().by;const st=s=>{const a=by.get(s.id)||[];return a.length>0&&a.every(x=>x.chk)};fin=sh.filter(st).length;nx=sh.find(s=>!st(s)&&(by.get(s.id)||[]).length)}
+    else{fin=sh.filter(s=>s.done).length;nx=sh.find(s=>!s.done)}
+    C.push({k:'rack',t:'내 서가',b:`${fin} / ${sh.length}칸 끝`,s:nx?`다음 칸 ${nx.id} · 배정 ${mine.join(', ')}`:'배정된 칸을 모두 끝냈습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
+      act:nx?()=>{if(led){CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else{setShelf(nx.id);go('input')}}:null})}
+  for(const c of rvTodo())C.push(c);
+  {const ck=checks();let n=0,my=0;for(const [id,a] of ck.flags){const it=I.get(id);if(it&&!isLed(it)&&!it.del&&a.includes('need')){n++;if(it.dev===me)my++}}
+   if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:'다른 입력자의 철입니다',btn:'고치기',lv:'w',act:()=>{TD.filter='need';TD.page=0;go('tidy')}})}
+  {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 PC',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
+   if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
+     act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)}})}
+  if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
+  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
+  if((inN||ckN)&&(M.lastExport||0)<t0)C.push({k:'save',t:'작업 파일',b:'오늘 저장 안 함',s:'퇴근 전에 USB나 공유 폴더에 저장하세요',btn:'지금 저장',lv:'w',act:saveWork});
+  return {C,inN,ckN}}
+function todoHtml(){const {C,inN,ckN}=todoCards();
+  const sum=[inN?`입력 ${inN}철`:'',ckN?`대장 점검 ${ckN}철`:''].filter(Boolean).join(' · ')||'아직 없음';
+  return `<div class="pan todo" id="stTodo"><h3 style="margin-top:0">오늘 할 일 <span class="sm mut">${fmtT(now()).slice(0,10)} · 오늘 이 기기 ${sum}</span></h3>
+   ${C.length?`<div class="todos">${C.map((c,i)=>`<div class="tdc ${c.lv||''}" data-k="${c.k}"><span class="tdt">${c.t}</span><b>${c.b}</b><span class="xs mut">${c.s}</span>${c.btn?`<button class="btn s${c.lv==='w'?' p':''}" data-td="${i}">${c.btn}</button>`:''}</div>`).join('')}</div>`
+   :`<p class="sm mut" style="margin:0">오늘 할 일이 없습니다. 아래 순서 안내의 다음 단계로 이어서 하세요.</p>`}
+  </div>`}
+function todoWire(){const {C}=todoCards();$$('#stTodo [data-td]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.td];if(c&&c.act)c.act()})}
 function renderStart(){
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
   if(!M){paintArch();$('.apphelp')?.classList.remove('hide');return}
@@ -26,7 +52,7 @@ function renderStart(){
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
   const cnt=k=>[...ck.flags.entries()].filter(([id,a])=>a.includes(k)&&!isLed(I.get(id))).length;
   const okN=L.filter(x=>x.ok).length;
-  $('#startHome').innerHTML=`
+  $('#startHome').innerHTML=`${todoHtml()}
   <div class="pan">
    <h2>${esc(M.name)}</h2>
    <p class="mut sm">${esc(M.org||'')} · 만든 날 ${fmtT(M.created).slice(0,10)} · 이 기기 라벨 기호 <b>${esc(M.dev.code)}</b> (${esc(M.dev.name)})</p>
@@ -71,6 +97,7 @@ function renderStart(){
     <details class="more" id="stSetD"><summary>입력자·라벨 기호·조사 이름 바꾸기</summary>
     <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stDev">입력자·라벨 기호 바꾸기</button></div>
+    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stRv" ${M.dev.rv?'checked':''} style="width:auto;min-height:0"> 이 기기에서 검토함 <span class="xs mut">(켜면 [시작]에 ‘검토 대기’가 보입니다. 권한이 아니라 표시입니다)</span></label>
     <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
@@ -80,7 +107,7 @@ function renderStart(){
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
-  $('#stSave').onclick=saveWork;paintSnaps();paintArch();
+  $('#stSave').onclick=saveWork;paintSnaps();paintArch();todoWire();
   dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
   $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
@@ -92,6 +119,7 @@ function renderStart(){
     if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
     if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
+  $('#stRv').onchange=()=>{M.dev.rv=$('#stRv').checked;markMeta();renderStart()};
   $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();toast('저장했습니다')};
   $('#stArchGo').onclick=archStash;
   $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);

@@ -12,10 +12,11 @@ async function start(p) {
   await p.click('#tabs button[data-t=input]'); await p.fill('#inShelf', '01-01'); await p.press('#inShelf', 'Enter'); await p.waitForTimeout(250); // 서가를 고르면 60ms 뒤 제목 칸으로 옮겨 감
   await p.fill('#fTitle', '가 예산 철'); await p.fill('#fY1', '2010'); await p.click('#fSave'); await p.waitForTimeout(300);
 }
+const adm = async c => { await c.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} }); return c };   /* 모든 탭 쓰는 시험: 관리 모드로 */
 (async () => {
   const br = await chromium.launch();
   for (const [name, dev] of [['가로', 'Galaxy Tab S4 landscape'], ['세로', 'Galaxy Tab S4']]) {
-    const ctx = await br.newContext({ ...devices[dev] }); const p = await ctx.newPage();
+    const ctx = await adm(await br.newContext({ ...devices[dev] })); const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     await p.goto('file://' + TAB); await p.waitForTimeout(600);
     ok(`${name}: 태블릿 판 표시`, await p.evaluate(() => document.documentElement.classList.contains('tablet') && /태블릿용/.test(document.querySelector('#hd small').textContent)));
@@ -38,7 +39,7 @@ async function start(p) {
   }
   // 새로고침·뒤에 남은 창: 막는 창이 새로고침마다 뜨지 않고, 남은 창이 잠금을 쥐고 있으면 [이 창에서 계속]으로 이어 씀
   {
-    const ctx = await br.newContext({ ...devices['Galaxy Tab S4 landscape'] }); const errs = [];
+    const ctx = await adm(await br.newContext({ ...devices['Galaxy Tab S4 landscape'] })); const errs = [];
     const watch = p => { p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept()); return p };
     const a = watch(await ctx.newPage()); await a.goto('file://' + TAB); await a.waitForTimeout(600); await start(a);
     let shown = 0;
@@ -58,7 +59,7 @@ async function start(p) {
   }
   // 저장이 막힌 경우: 태블릿 판·PC 판 모두 빨간 경고
   for (const [name, f] of [['태블릿', TAB], ['PC', PC]]) {
-    const ctx = await br.newContext({ ...devices['Galaxy Tab S4 landscape'] }); await ctx.addInitScript(BLOCK); const p = await ctx.newPage();
+    const ctx = await adm(await br.newContext({ ...devices['Galaxy Tab S4 landscape'] })); await ctx.addInitScript(BLOCK); const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + f); await p.waitForTimeout(600);
     const w = await p.$eval('#banner', e => e.innerText).catch(() => '');

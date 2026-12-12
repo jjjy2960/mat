@@ -89,7 +89,7 @@ async function saveForm(){
     if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}는 다른 철이 씁니다`,'w');return}
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
       const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex)I.delete(idp.id);I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id}
-    const cur=I.get(F.id);for(const k of Object.keys(v))setF(cur,k,v[k],t);markItem(cur.id);
+    const cur=I.get(F.id);let chg=false;for(const k of Object.keys(v))chg=setF(cur,k,v[k],t)||chg;if(chg)rvFixed(cur,t);markItem(cur.id);
     toast(`${cur.id} 고쳤습니다`);
     const nid=M.cur.next;setForm({id:nid,y1:v.y1,y2:v.y2,dept:v.dept,task:v.task,ret:v.ret,x:v.x},'new');F.carried={y1:1,y2:1,dept:1,task:1,ret:1};F.xc=true;setXVals(F.xv);paintCarried();
     renderList();focusNext()}
@@ -145,7 +145,7 @@ function renderList(){const s=M.cur.shelf;const L=live().filter(x=>x.shelf===s&&
   $('#listSum').textContent=`${L.length}철${nRet?` · 보존기간 미정 ${nRet}`:''}`;
   const shown=L.slice(0,300);
   const bx=M.cur.boxOn||L.some(x=>x.box!=null&&x.box!=='');
-  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
+  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
   $$('tbody tr',$('#listBody')).forEach(r=>r.onclick=()=>openEdit(r.dataset.id));
   /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
   const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';

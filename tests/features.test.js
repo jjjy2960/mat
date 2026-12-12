@@ -2,8 +2,9 @@
 // 실행: node tests/features.test.js <서가목록작성.html 절대 경로>
 const { chromium } = require('playwright');
 let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (d !== undefined && !c ? ' :: ' + JSON.stringify(d) : '')); if (!c) fail++; };
+const adm = async c => { await c.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} }); return c };   /* 모든 탭 쓰는 시험: 관리 모드로 */
 (async () => {
-  const br = await chromium.launch(); const pg = await (await br.newContext({ acceptDownloads: true, viewport: { width: 1200, height: 900 } })).newPage();
+  const br = await chromium.launch(); const pg = await (await adm(await br.newContext({ acceptDownloads: true, viewport: { width: 1200, height: 900 } }))).newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + process.argv[2]); await pg.waitForTimeout(600);
   await pg.fill('#nsName', '시험'); await pg.fill('#nsOrg', '기관'); await pg.fill('#nsWho', '김등록'); await pg.click('#nsGo'); await pg.waitForTimeout(300);

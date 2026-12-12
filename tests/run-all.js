@@ -36,6 +36,7 @@ const SUITES = [
   ['labels', 'labels_cal.test.js', [APP, path.join(TMP, 'lc')], '라벨 위치 보정 (이 PC 저장·보정 시험지)'],
   ['audit', 'audit.test.js', [APP, path.join(TMP, 'au')], '표본 검수 (뽑기·정확도·엑셀·다른 PC)'],
   ['seq', 'seq_names.test.js', [APP, path.join(TMP, 'sq')], '대장 점검 한 철씩·부서명 사전'],
+  ['home', 'home_review.test.js', [APP, TAB], '오늘 할 일·현장/관리 모드·검토 흐름'],
   ['tablet', 'tablet.test.js', [TAB, APP], '태블릿 판 (갤럭시탭 화면·손가락 크기·저장 막힘 경고)'],
   ['tablet-features', 'features.test.js', [TAB], '태블릿 판에서 정렬·일일 보고·보존기간 경과·배정'],
   ['tablet-sort', 'sort_export.test.js', [TAB, path.join(TMP, 'sxt')], '태블릿 판에서 정렬해서 내보내기'],

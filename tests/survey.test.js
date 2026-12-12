@@ -41,9 +41,10 @@ const readX = f => JSON.parse(execFileSync('python3', ['-I', '-c', `
 import json,sys,openpyxl
 wb=openpyxl.load_workbook(sys.argv[1])
 print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=True)] for ws in wb.worksheets},ensure_ascii=False,default=str))`, f]).toString());
+const adm = async c => { await c.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} }); return c };   /* 모든 탭 쓰는 시험: 관리 모드로 */
 (async () => {
   const br = await chromium.launch();
-  const ctxA = await br.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 900 } }); const pg = await ctxA.newPage();
+  const ctxA = await adm(await br.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 900 } })); const pg = await ctxA.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + APP); await pg.waitForTimeout(600);
   await pg.fill('#nsName', '점검시험'); await pg.fill('#nsOrg', ''); await pg.fill('#nsWho', '김점검');
@@ -71,7 +72,7 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
     // 옛 판 모양(fmt 없음, 대장 연번이 serial)으로 이 기기 저장소에 넣고 다시 열면 자동 변환 + 변환 전 사본
     const old = await pg.evaluate(() => { const S = window.__slr; const meta = JSON.parse(JSON.stringify(S.M)); delete meta.fmt; delete meta.appVer;
       const items = [...S.I.values()].map(x => { const y = JSON.parse(JSON.stringify(x)); if (y.dev === 'LEDGER') { y.serial = y.lsn; y.box = y.lbox; delete y.lsn; delete y.lbox; } return y; }); return { meta, items }; });
-    const ctxM = await br.newContext(); const pm = await ctxM.newPage(); pm.on('pageerror', e => errs.push('M: ' + e.message));
+    const ctxM = await adm(await br.newContext()); const pm = await ctxM.newPage(); pm.on('pageerror', e => errs.push('M: ' + e.message));
     await pm.goto('file://' + APP); await pm.waitForFunction(() => window.__slr);
     await pm.evaluate(d => new Promise((res, rej) => { const q = indexedDB.open('shelf-register'); q.onsuccess = () => { const db = q.result; const tx = db.transaction(['kv', 'items'], 'readwrite'); tx.objectStore('kv').put(d.meta, 'meta'); const st = tx.objectStore('items'); st.clear(); for (const it of d.items) st.put(it); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => rej(tx.error); }; q.onerror = () => rej(q.error); }), old);
     await pm.reload(); await pm.waitForFunction(() => window.__slr && window.__slr.M); await pm.waitForTimeout(600);
@@ -165,7 +166,7 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   // 작업 파일로 다른 PC에 퍼지고, 합치면 결과가 모임
   const w = await pg.evaluate(() => JSON.stringify(window.__slr.workFile()));
   const wf = path.join(TMP, 'work.json'); fs.writeFileSync(wf, w);
-  const ctxB = await br.newContext({ acceptDownloads: true }); const pb = await ctxB.newPage(); pb.on('pageerror', e => errs.push('B: ' + e.message)); pb.on('dialog', d => d.accept());
+  const ctxB = await adm(await br.newContext({ acceptDownloads: true })); const pb = await ctxB.newPage(); pb.on('pageerror', e => errs.push('B: ' + e.message)); pb.on('dialog', d => d.accept());
   await pb.goto('file://' + APP); await pb.waitForTimeout(500);
   const [fcb] = await Promise.all([pb.waitForEvent('filechooser'), pb.click('#nsImport')]); await fcb.setFiles(wf);
   await pb.waitForSelector('#modal.on'); await pb.fill('#adWho', '박점검'); await pb.fill('#adCode', 'L'); await pb.click('#modalBox .acts button.p'); await pb.waitForTimeout(150);

@@ -26,8 +26,10 @@ const TS={
  found:['점검결과 (있음)',it=>isLed(it)?(it.chk||''):'있음'],
  at:['입력 일시',it=>fmtT(it.at)],
  by:['입력자',it=>it.by||''],
- flags:['자동검사 (검사 결과)',(it,c)=>(c.ck.flags.get(it.id)||[]).filter(f=>!['unok','nobox'].includes(f)).map(f=>FLAGS[f][0]).join(', ')],
+ flags:['자동검사 (검사 결과)',(it,c)=>(c.ck.flags.get(it.id)||[]).filter(f=>!['unok','nobox','rvq','rvback'].includes(f)).map(f=>FLAGS[f][0]).join(', ')],
  ok:['확정 여부',it=>it.ok?'확정':''],
+ rv:['검토 상태',it=>isLed(it)?'':rvSt(it)],
+ rvWhy:['되돌림 사유',it=>it.rv==='back'&&!it.ok?it.rvWhy||'':''],
  x:['철마다 입력 (양식의 다른 칸)',(it,c,col)=>{const v=it.x&&it.x[col.key];return v!=null&&v!==''?v:(col.def||'')}],
  const:['모든 철 같은 값',(it,c,col)=>col.def||''],
  blank:['비워 둠',()=>'']};
