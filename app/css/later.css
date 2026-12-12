@@ -161,3 +161,11 @@ body:not(.has-m) #hd .gsbtn{display:none}
 details.opan>summary{margin:4px 0 8px}
 details.opan[open]>summary{margin-bottom:10px}
 #t-out>.grid2{align-items:start}
+
+/* 표본 검수 */
+.autab tr.auok td{background:#eef7ef}
+.autab tr.aubad td{background:#fdf1ec}
+.autab .nowrap{white-space:nowrap}
+.autab [aria-pressed="true"][data-au="ok"]{background:var(--ok,#2f7d4f);color:#fff;border-color:transparent}
+.autab [aria-pressed="true"][data-au="bad"]{background:var(--warn);color:#fff;border-color:transparent}
+#auPan .seg{display:inline-flex;gap:4px;margin-right:8px}

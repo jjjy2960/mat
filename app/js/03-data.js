@@ -59,7 +59,7 @@ function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
 function workFile(){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
-  kind:M.kind||'',dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,ledger:M.ledger||null,items:[...I.values()]}}
+  kind:M.kind||'',au:M.au||null,dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,ledger:M.ledger||null,items:[...I.values()]}}
 async function saveWork(){
   const blob=new Blob([await workText()],{type:'application/json'});
   download(blob,`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`);
@@ -113,6 +113,7 @@ function mergeMeta(w){
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
   M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
+  auMerge(w);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
 async function importWork(files,note){

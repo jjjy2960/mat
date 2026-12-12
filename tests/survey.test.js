@@ -258,6 +258,8 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const shp = XP['보존문서기록대장']; const hdr = shp[3] || []; const pcol = hdr.indexOf('포장박스');
   const pkSer = await pg.evaluate(id => window.__slr.I.get(id).lsn, pkId); const r6 = shp.find(r => r && r[0] === pkSer);
   ok('결과 엑셀: ‘포장 박스’ 시트와 대장의 포장박스 칸', PKS.length >= 3 && PKS[2][0] === pk0.b && pcol > 0 && r6 && r6[pcol] === '박스 ' + pk0.b + ' · 김점검', { pk: PKS.slice(0, 3), pcol, r6: r6 && r6[pcol] });
+  // B6: 대장 점검 조사의 표본 검수 대상 = 점검한 대장 철 + 대장외 철 (권별 철 빼고)
+  ok('대장 점검 표본 검수 대상: 점검한 대장 철·대장외 철, 권별·점검 안 한 철 제외', await pg.evaluate(() => { const S = window.__slr; const P = S.auPop(null); const exp = [...S.I.values()].filter(x => !x.del && (x.dev === 'LEDGER' ? !!x.chk : !x.ledOf)).length; return P.length === exp && P.every(x => x.dev === 'LEDGER' ? !!x.chk : !x.ledOf) && P.length > 0; }));
   // B3: 포장 박스 표지·박스별 목록 인쇄
   await pg.evaluate(() => { window.print = () => { window.__ph = document.getElementById('print').innerHTML; }; });
   await pg.click('#tabs button[data-t=start]'); await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);

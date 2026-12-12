@@ -92,7 +92,7 @@ $('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).f
   $('#cvMsg').textContent=`상자 ${B.length}개 표지`;doPrint(coverPages(B,+$('#cvPer').value))};
 $('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';return}
   const pages=listPages(B);$('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};
-function renderOut(){if(!M)return;renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
+function renderOut(){if(!M)return;renderAudit();renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
   const L=listItems();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());
   const byDev=new Map();for(const it of L){if(it.at<t0)continue;const k=it.by||'?';byDev.set(k,(byDev.get(k)||0)+1)}
