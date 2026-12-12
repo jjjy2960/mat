@@ -1,8 +1,8 @@
 // 모든 시험을 한 번에 돌리고 결과를 요약합니다.
 // 실행: node tests/run-all.js            (전부)
-//       node tests/run-all.js license    (이름에 license가 든 시험만)
+//       node tests/run-all.js survey     (이름에 survey가 든 시험만)
 // 먼저 src/서가목록작성.html이 app/ 조각과 같은지 확인하고(tools/build_app.js --check),
-// src/서가목록작성.html·관리자도구.html을 영문 이름 임시 폴더에 복사해 씁니다
+// src/서가목록작성.html·서가목록작성_태블릿.html을 영문 이름 임시 폴더에 복사해 씁니다
 // (한글 경로는 Playwright 파일 고르기가 실패할 때가 있음).
 const { spawnSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -12,14 +12,12 @@ const ROOT = path.resolve(__dirname, '..');
 {const c=spawnSync(process.execPath,[path.join(ROOT,'tools','build_app.js'),'--check'],{encoding:'utf8'});
   if(c.status!==0){console.error((c.stdout||'')+(c.stderr||''));process.exit(1)}console.log('▶ 빌드 확인 — '+c.stdout.trim())}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'slr-test-'));
-const APP = path.join(TMP, 'app.html'), ADMIN = path.join(TMP, 'admin.html');
+const APP = path.join(TMP, 'app.html');
 fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성.html'), APP);
-fs.copyFileSync(path.join(ROOT, 'src', '관리자도구.html'), ADMIN);
 const TAB = path.join(TMP, 'tablet.html');
 fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성_태블릿.html'), TAB);
 
 const SUITES = [
-  ['license', 'license.test.js', [TMP, 'all'], '사용 허가 (프로그램·관리자 도구)'],
   ['bugfix', 'bugfix.test.js', [APP], '예전 버그 재발 방지'],
   ['export', 'export.test.js', [APP], '엑셀·작업 파일 저장'],
   ['features', 'features.test.js', [APP], '정렬·일일 보고·보존기간 경과·배정'],
@@ -30,7 +28,7 @@ const SUITES = [
   ['tablet-features', 'features.test.js', [TAB], '태블릿 판에서 정렬·일일 보고·보존기간 경과·배정'],
   ['tablet-sort', 'sort_export.test.js', [TAB, path.join(TMP, 'sxt')], '태블릿 판에서 정렬해서 내보내기'],
   ['tablet-survey', 'survey.test.js', [TAB, path.join(TMP, 'svt')], '태블릿 판에서 대장 점검·이동'],
-  ['install', 'install_layout.test.js', [APP, ADMIN, path.join(TMP, 'inst')], '설치판 (전용 프로필·바로가기 밖 경고)'],
+  ['install', 'install_layout.test.js', [APP, path.join(TMP, 'inst')], '설치판 (전용 프로필·바로가기 밖 경고)'],
 ];
 const only = process.argv[2];
 const run = SUITES.filter(([k, f]) => !only || k.includes(only) || f.includes(only));

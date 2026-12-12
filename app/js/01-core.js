@@ -5,9 +5,6 @@
    저장: IndexedDB 'shelf-register' (휴대폰 점검 앱의 'shelf-survey'·'ss-*' 와 겹치지 않음)
    여러 PC: [작업 파일 저장] → USB → 다른 PC에서 [불러오기]. 칸마다 나중에 바꾼 값이 이김. */
 const VER='@VER@';
-/* 관리자 공개키·PC 자리 허가: 관리자도구.html의 [PC 파일 만들기]가 원본의 두 줄을 채움. 둘 다 비어 있으면(원본) 사용 PC 제한 없이 돎 */
-const LIC_PUB='';
-const LIC_EMBED='';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -95,7 +92,6 @@ async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermiss
 let autoBusy=false, autoDirtyAt=-1;
 async function autoWrite(force){
   if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST)return;
-  if(LIC_PUB&&!LICENSE)return; /* 허가 확인 전·막힌 동안에는 서명 없는 내용으로 덮지 않음 */
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;
   try{const w=await fsh.createWritable();await w.write(await workText());await w.close();fshLast=now();fshErr='';autoDirtyAt=M.dirty}

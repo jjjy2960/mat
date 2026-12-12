@@ -104,7 +104,6 @@ function mergeMeta(w){
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
-  M.seats=M.seats||{};for(const [k,v] of safeEntries(w.seats))if(!M.seats[k]&&v&&typeof v.devpub==='string')M.seats[k]={devpub:v.devpub,code:String(v.code||''),who:String(v.who||''),first:+v.first||0};
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
   M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
   regDev();markMeta()}
@@ -114,16 +113,13 @@ async function importWork(files){
   for(const f of files){let w,txt;
     try{txt=await readText(f);w=JSON.parse(txt)}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
     if(!w||w.schema!=='slr-work/1'){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
-    let signer='',sv=null;if(LIC_PUB){sv=await workVerify(txt);if(sv.err){rep.files.push(`${f.name}: 합치지 않음 — ${sv.err}`);continue}signer=`${sv.p.code} · ${sv.p.who}`}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
     if(!M){await adoptSurvey(w);if(!M)return}
-    if(sv){const e=seatCheck(sv.p,sv.devpub);if(e){rep.files.push(`${f.name}: 합치지 않음 — ${e}`);continue}}
     if(w.sid!==M.sid){const v=await modal(`<h3>다른 조사의 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 조사: ${esc(w.name)}<br>지금 조사: ${esc(M.name)}</p><p class="sm mut">합치면 두 조사의 철이 한 목록에 섞입니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (다른 조사)`);continue}}
-    if(sv)seatRecord(sv.p,sv.devpub);
     const b={add:rep.add,chg:rep.chg,conf:rep.conf,same:rep.same};
     mergeMeta(w);for(const it of (w.items||[]))mergeItem(it,rep);
     for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
-    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}${signer?', 서명 확인 '+signer:''}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}`)}
+    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}`)}
   await flush();renderAll();
   await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
 async function adoptSurvey(w){
@@ -131,10 +127,10 @@ async function adoptSurvey(w){
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
   const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>
    <p class="sm">이미 쓰는 라벨 기호: <b>${used.map(esc).join(', ')||'없음'}</b>. 이 기기는 다른 기호를 쓰세요.</p>
-   <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value="${esc(LICENSE?LICENSE.who:'')}" ${LICENSE?'readonly':''}></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${LICENSE?LICENSE.code:sug}" maxlength="2" style="text-transform:uppercase" ${LICENSE?'readonly':''}></label></div>`,
+   <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value=""></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${sug}" maxlength="2" style="text-transform:uppercase"></label></div>`,
    [{label:'취소',v:null},{label:'이 조사로 시작',v:1,cls:'p'}]);
   if(!v)return;
-  let who=($('#adWho')&&$('#adWho').value.trim())||'입력자';let code=(($('#adCode')&&$('#adCode').value)||sug).trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)||sug;if(LICENSE){who=LICENSE.who;code=LICENSE.code}
+  let who=($('#adWho')&&$('#adWho').value.trim())||'입력자';let code=(($('#adCode')&&$('#adCode').value)||sug).trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)||sug;
   M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev();
   mergeMeta(w);markMeta()}
 
@@ -195,10 +191,9 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
   if(unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'아직 작업 파일을 한 번도 저장하지 않았습니다.'} PC가 고장 나도 남도록 USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
-  if(LICENSE&&LICENSE.exp&&LICENSE.exp-now()<7*864e5)parts.push(`<span>사용 허가가 ${fmtT(LICENSE.exp).slice(0,10)}에 끝납니다. 끝나면 이 PC에서 열리지 않으니 미리 작업 파일을 저장하고 관리자에게 이 PC용 새 파일을 받아 덮어쓰세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button><button class="btn s" data-a="lic">새 PC 파일에서 허가 불러오기</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
   b.innerHTML=offLauncherMsg()+storeBadMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
-  $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='lic')licLoadFile();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
+  $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
 
 /* ---------------- 탭 ---------------- */
 let TAB='start';

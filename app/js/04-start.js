@@ -19,7 +19,6 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
   return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 function renderStart(){
-  if(LICENSE){const c=$('#nsCode'),w=$('#nsWho'),g=$('#nsOrg');c.value=LICENSE.code;c.readOnly=true;w.value=LICENSE.who;w.readOnly=true;if(!g.value&&LICENSE.org)g.value=LICENSE.org}
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
   if(!M)return;
   const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
@@ -62,9 +61,8 @@ function renderStart(){
    </div>
    <div class="pan">
     <h3 style="margin-top:0">이 기기</h3>
-    <div class="grid2"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}" ${LICENSE?'readonly':''}></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase" ${LICENSE?'readonly':''}></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="stDev" ${LICENSE?'disabled':''}>바꾸기</button></div>
-    ${LICENSE?`<p class="sm" style="margin-top:8px">사용 허가: <span class="idt">${esc(LICENSE.code)}</span> <b>${esc(LICENSE.who)}</b>${LICENSE.org?' · '+esc(LICENSE.org):''} · ${LICENSE.exp?'만료 '+fmtT(LICENSE.exp).slice(0,10):'만료 없음'}<br><span class="xs mut">라벨 기호와 입력자는 허가에 정해져 있습니다. 바꾸려면 관리자에게 새 PC 파일을 받으세요.</span></p><div class="row"><button class="btn s" id="stLic">새 PC 파일에서 허가 불러오기 (연장)</button></div>`:''}
+    <div class="grid2"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stDev">바꾸기</button></div>
     <h3>조사</h3>
     <div class="grid2"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
@@ -72,11 +70,10 @@ function renderStart(){
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
-  $('#stSave').onclick=saveWork;if($('#stLic'))$('#stLic').onclick=licLoadFile;
+  $('#stSave').onclick=saveWork;
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
-    if(LICENSE)return toast('라벨 기호와 입력자는 사용 허가에 정해져 있습니다. 바꾸려면 관리자에게 새 PC 파일을 받으세요','w');
     if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
     if(code==='L'&&LG())return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
@@ -87,7 +84,7 @@ function renderStart(){
   $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
     if(v&&$('#wipeT').value.trim()==='지우기'){await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
-$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=LICENSE?LICENSE.who:$('#nsWho').value.trim(),code=LICENSE?LICENSE.code:$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
   if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';

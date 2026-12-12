@@ -15,10 +15,6 @@ table.t td.nw{white-space:nowrap}
 /* 태블릿(손가락) : 작은 단추·칩도 44px 이상 */
 @media(pointer:coarse){.btn.s{min-height:44px}.chip.sm{min-height:44px}#toast .ts button{min-height:44px}.stepper .btn.s{min-width:48px}}
 
-/* ---- 2026-12-08-2 사용 허가 ---- */
-#licGate{position:fixed;inset:0;z-index:110;background:rgba(10,63,61,.94);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-#licGate .lgbox{background:#fff;border-radius:12px;padding:22px 26px;max-width:660px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-#licGate h2{margin:0 0 10px}
 
 
 /* ---- 2026-12-08-5 화면 다듬기 ---- */

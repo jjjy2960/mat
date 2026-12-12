@@ -1,13 +1,11 @@
 // 서가목록작성.html 만들기: app/ 조각을 합쳐 한 파일로 씁니다.
-//   app/shell.html        → src/서가목록작성.html        (PC·노트북, 관리자 도구가 PC 파일을 만드는 원본)
-//   app/shell-tablet.html → src/서가목록작성_태블릿.html (갤럭시탭 등 터치 태블릿, 허가 없는 단독판)
+//   app/shell.html        → src/서가목록작성.html        (PC·노트북·설치판)
+//   app/shell-tablet.html → src/서가목록작성_태블릿.html (갤럭시탭 등 터치 태블릿)
 // 실행: node tools/build_app.js           만들기
 //       node tools/build_app.js --check   결과물이 app/ 조각과 같은지만 확인 (다르면 끝 코드 1)
 // 규칙
 //  - app/shell.html의 `<!--#include 경로-->` 줄을 그 파일 내용으로 바꿉니다 (줄 단위, 그대로).
 //  - 판 번호는 app/VERSION 한 곳에만 적습니다. vendor/ 밖 조각의 `@VER@`가 그 값으로 바뀝니다.
-//  - 사용 허가 자리표시 `const LIC_PUB='';`, `const LIC_EMBED='';`는 결과에 꼭 한 번씩 있어야 합니다
-//    (관리자 도구가 원본으로 받아 PC 파일을 만들 때 씀).
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), APP = path.join(ROOT, 'app');
 const TARGETS = [['shell.html', '서가목록작성.html'], ['shell-tablet.html', '서가목록작성_태블릿.html']];
@@ -31,10 +29,6 @@ function build(shell) {
     let t = fs.readFileSync(file, 'utf8');
     if (!t.endsWith('\n')) t += '\n';
     out += rel.startsWith('vendor/') ? t : t.replace(/@VER@/g, ver);
-  }
-  for (const ph of ["const LIC_PUB='';", "const LIC_EMBED='';"]) {
-    const n = out.split(ph).length - 1;
-    if (n !== 1) throw new Error(`자리표시 ${ph}가 ${n}번 있습니다 (꼭 한 번)`);
   }
   if (out.includes('@VER@')) throw new Error('바뀌지 않은 @VER@가 남았습니다 (vendor/ 안에 넣었는지 확인)');
   return { out, parts: used.size };
