@@ -96,7 +96,7 @@ function renderMove(){if(!M)return;const box=$('#mvBody');
     $$('[data-mf]',box).forEach(b=>b.onclick=()=>{MV.flt=b.dataset.mf;renderMove()});
     $$('tr[data-id]',box).forEach(tr=>{const it=I.get(tr.dataset.id);$('[data-mv]',tr).onclick=()=>{setMoved(it,!it.mvd);renderMove()};$('[data-un]',tr).onclick=()=>{setF(it,'to','',now());markItem(it.id);renderMove()}});
     $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v)return;for(const it of L)setMoved(it,true);renderMove();toast(`${L.length}철을 옮김으로 했습니다`)}}
-  $('#mvXlsx').onclick=moveXlsx;
+  $('#mvXlsx').onclick=moveXlsx;bxRender();
   $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const it of L){setF(it,'to','',t);markItem(it.id)}renderMove()}}
 function setMoved(it,on){const t=now();
   if(on){const from=locOf(it);setF(it,'mvFrom',from,t);setF(it,'mvd',t,t);setF(it,'mvBy',M.dev.name,t);if(!isLed(it))setF(it,'shelf',it.to,t)}
