@@ -14,13 +14,13 @@ function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut
 $('#tplReset').onclick=()=>{M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl()};
 const outScope=()=>($$('[name=outScope]').find(x=>x.checked)||{}).value||'ok';
 let outScopeUser=false;
-function outScopeInfo(){if(!M)return;const L=live(),k=L.filter(x=>x.ok).length;
+function outScopeInfo(){if(!M)return;const L=listItems(),k=L.filter(x=>x.ok).length;
   if(!outScopeUser){const want=(!k&&L.length)?'all':'ok';const r=$$('[name=outScope]').find(x=>x.value===want);if(r&&!r.checked)r.checked=true}
   const n=outScope()==='ok'?k:L.length;$('#outForm').textContent=`목록대장 엑셀 저장 (${n.toLocaleString()}철)`;$('#outForm').disabled=!n;
   $('#osOk').textContent=`확정된 철만 (${k.toLocaleString()}철)`;$('#osAll').textContent=`지운 것 빼고 전부 (${L.length.toLocaleString()}철)`;
   const m=$('#outMsg');if(outScope()==='ok'&&!k&&L.length){m.className='sm warnmsg';m.textContent='아직 확정한 철이 없어 이대로면 빈 목록이 나옵니다. [목록 정리]에서 확정하거나, 확정 전 검토용이면 ‘지운 것 빼고 전부’를 고르세요.'}else if(m.classList.contains('warnmsg')){m.className='sm';m.textContent=''}}
 $$('[name=outScope]').forEach(x=>x.addEventListener('change',()=>{outScopeUser=true;outScopeInfo()}));
-function outRows(){const L=live();const R=outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
+function outRows(){const L=listItems();const R=outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
   if(o.startsWith('p:')){const p=soPreset(o.slice(2));if(p)return R.sort(soCmp(p.keys));o='auto'}
   if(o==='auto')o=R.some(x=>x.serial!=null)?'serial':'shelf';
   const sh=(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos;
@@ -89,7 +89,7 @@ $('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(live()).filter
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>상자 ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>일련</th><th>임시번호</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(x.serial??'')}</td><td>${esc(x.id)}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
   $('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};
 function renderOut(){if(!M)return;renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
-  const L=live();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
+  const L=listItems();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());
   const byDev=new Map();for(const it of L){if(it.at<t0)continue;const k=it.by||'?';byDev.set(k,(byDev.get(k)||0)+1)}
   const all=[...new Set([...S.map(s=>s.id),...cnt.keys()])].sort(ncmp);
@@ -106,16 +106,19 @@ function shelfRanges(ids){const P=k=>{const m=/^(.+?)([-_.\s])(\d+)$/.exec(k);re
   const xs=[...new Set(ids)].filter(Boolean).sort(ncmp);const out=[];let st=null,pv=null;
   for(const k of xs){if(st!=null){const a=P(pv),b=P(k);if(a.n!=null&&b.n!=null&&a.rk===b.rk&&b.n===a.n+1){pv=k;continue}out.push(st===pv?st:`${st}~${pv}`)}st=pv=k}
   if(st!=null)out.push(st===pv?st:`${st}~${pv}`);return out.join(', ')}
-function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;const L=live(),ck=checks();
+function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;const L=listItems(),ck=checks();
+  const K=live().filter(x=>x.dev==='LEDGER'&&x.chk&&x.cAt>=d0&&x.cAt<d1);const kb=new Map();
+  for(const x of K){const k=x.cBy||'?';const g=kb.get(k)||{who:k,n:0,'있음':0,'없음':0,'위치다름':0,sh:[],a:1e15,b:0};g.n++;g[x.chk]=(g[x.chk]||0)+1;g.sh.push(x.shelf||'');g.a=Math.min(g.a,x.cAt);g.b=Math.max(g.b,x.cAt);kb.set(k,g)}
   const D=L.filter(x=>x.at>=d0&&x.at<d1);const by=new Map();
   for(const x of D){const k=x.by||'?';const g=by.get(k)||{who:k,n:0,sh:[],a:1e15,b:0};g.n++;g.sh.push(x.shelf);g.a=Math.min(g.a,x.at);g.b=Math.max(g.b,x.at);by.set(k,g)}
   const S=shelfList();const doneDay=S.filter(s=>s.done&&s.done>=d0&&s.done<d1);const doneAll=S.filter(s=>s.done&&s.done<d1);
   const fl=k=>D.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
-  return {day,D,who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.at<d1).length,ok:L.filter(x=>x.ok).length,
+  return {day,D,K,kwho:[...kb.values()].sort((a,b)=>b.n-a.n),who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.at<d1).length,ok:L.filter(x=>x.ok).length,
     boxes:new Set(L.map(x=>x.box).filter(x=>x!=null&&x!=='')).size,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')]],note:(M.rptNote||{})[day]||''}}
 function rpDay(){return $('#rpDate').value||ymdOf(now())}
 function rpRender(){if(!M)return;if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
-  $('#rpSum').innerHTML=r.D.length?`이날 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명 · 끝낸 서가 ${r.doneDay.length}개 · 누적 ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력한 철이 없습니다.</span>'}
+  const ks=r.K.length?` · 대장 점검 <b>${r.K.length.toLocaleString()}철</b>`:'';
+  $('#rpSum').innerHTML=r.D.length||r.K.length?`이날 입력 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명${ks} · 끝낸 서가 ${r.doneDay.length}개 · 누적 입력 ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력·점검한 철이 없습니다.</span>'}
 $('#rpDate').onchange=rpRender;
 $('#rpNote').oninput=()=>{M.rptNote=M.rptNote||{};const v=$('#rpNote').value;if(v)M.rptNote[rpDay()]=v;else delete M.rptNote[rpDay()];markMeta()};
 $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.round(r.doneAll.length/r.S.length*100):0;
@@ -123,6 +126,7 @@ $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.rou
   doPrint(`<div class="pg"><div class="blist rpt"><h1>일일 작업 보고 · ${esc(r.day)}</h1><p style="font-size:3.4mm;margin:0 0 4mm">${esc(M.org||'')} · ${esc(M.name)}</p>
    <h2>1. 이날 입력</h2><table><thead><tr><th>입력자</th><th>철 수</th><th>서가</th><th>시간</th></tr></thead><tbody>${r.who.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`).join('')||'<tr><td colspan="4">입력 없음</td></tr>'}
    <tr><th>합계</th><th>${r.D.length.toLocaleString()}</th><th colspan="2">끝낸 서가: ${esc(shelfRanges(r.doneDay.map(s=>s.id)))||'없음'}</th></tr></tbody></table>
+   ${r.K.length?`<h2>1-2. 이날 대장 점검</h2><table><thead><tr><th>점검자</th><th>철 수</th><th>있음</th><th>없음</th><th>위치다름</th><th>서가</th><th>시간</th></tr></thead><tbody>${r.kwho.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(g['있음'])}${td(g['없음'])}${td(g['위치다름'])}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`).join('')}<tr><th>합계</th><th>${r.K.length.toLocaleString()}</th><th colspan="5"></th></tr></tbody></table>`:''}
    <h2>2. 확인이 필요한 철 (이날 입력분)</h2><table><tbody><tr>${r.iss.map(([n,v])=>`<th>${n}</th><td>${v}</td>`).join('')}</tr></tbody></table>
    <h2>3. 누적</h2><table><tbody><tr><th>입력한 철</th><td>${r.cum.toLocaleString()}</td><th>끝낸 서가</th><td>${r.doneAll.length} / ${r.S.length} (${pct}%)</td><th>확정(현재)</th><td>${r.ok.toLocaleString()}</td><th>상자(현재)</th><td>${r.boxes}</td></tr></tbody></table>
    <h2>4. 특이사항</h2><div class="rptnote">${esc(r.note).replace(/\n/g,'<br>')||'&nbsp;'}</div>
@@ -133,10 +137,12 @@ $('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
     rows:r.who.map(g=>[g.who,g.n,shelfRanges(g.sh),hmOf(g.a),hmOf(g.b)]).concat([['합계',r.D.length,'끝낸 서가: '+(shelfRanges(r.doneDay.map(s=>s.id))||'없음'),'','']])},
    {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:40,wrap:1}],rows:[...r.iss.map(([n,v])=>['이날 '+n,v]),['누적 입력',r.cum],['끝낸 서가',`${r.doneAll.length} / ${r.S.length}`],['확정(현재)',r.ok],['상자(현재)',r.boxes],['특이사항',r.note]]},
    {name:'이날 입력한 철',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'보존기간',w:9},{name:'입력자',w:10},{name:'입력 시각',w:8}],
-    rows:r.D.slice().sort((a,b)=>a.at-b.at).map(x=>[x.id,x.shelf,titleV(x),x.y1??'',x.y2??'',x.dept||'',x.task||'',retL(x.ret),x.by||'',hmOf(x.at)])}])};
+    rows:r.D.slice().sort((a,b)=>a.at-b.at).map(x=>[x.id,x.shelf,titleV(x),x.y1??'',x.y2??'',x.dept||'',x.task||'',retL(x.ret),x.by||'',hmOf(x.at)])},
+   ...(r.K.length?[{name:'이날 대장 점검',cols:[{name:'점검자',w:12},{name:'철 수',w:8},{name:'있음',w:8},{name:'없음',w:8},{name:'위치다름',w:9},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8}],
+    rows:r.kwho.map(g=>[g.who,g.n,g['있음'],g['없음'],g['위치다름'],shelfRanges(g.sh),hmOf(g.a),hmOf(g.b)]).concat([['합계',r.K.length,'','','','','','']])}]:[])])};
 
 /* ===================== 보존기간 경과 목록 ===================== */
-function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value;const L=live();let skip=0;const R=[];
+function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value;const L=listItems();let skip=0;const R=[];
   for(const x of L){const e=expiry(x);if(typeof e!=='number'){if(x.ret!=='영구'&&x.ret!=='준영구')skip++;continue}
     if(e<Y||(w==='pastNow'&&e===Y))R.push({x,e,st:e<Y?'경과':`${Y}년 말 끝남`,over:Y-e})}
   R.sort((a,b)=>SORT_DT.dept(a.x,b.x));return {Y,R,skip}}

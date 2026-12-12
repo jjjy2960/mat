@@ -46,7 +46,7 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   ok('보고: 서가 묶음 표기', await pg.evaluate(() => window.__slr.shelfRanges(['01-02', '01-01', '01-03', '02-01', '03-05', '03-06'])) === '01-01~01-03, 02-01, 03-05~03-06');
   const today = await pg.evaluate(() => { const r = window.__slr.rpData(document.querySelector('#rpDate').value); return { n: r.D.length, who: r.who.map(g => [g.who, g.n, window.__slr.shelfRanges(g.sh)]), cum: r.cum } });
   ok('보고: 오늘 5철, 입력자 김등록, 서가 01-01~01-02, 02-01', today.n === 5 && today.who.length === 1 && today.who[0][0] === '김등록' && today.who[0][2] === '01-01~01-02, 02-01', today);
-  ok('보고: 화면 요약', /이날 5철/.test(await pg.innerText('#rpSum')), await pg.innerText('#rpSum'));
+  ok('보고: 화면 요약', /이날 입력 5철 · 입력자 1명/.test(await pg.innerText('#rpSum')), await pg.innerText('#rpSum'));
   const yd = await pg.evaluate(() => { const d = new Date(Date.now() - 864e5); const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const r = window.__slr.rpData(s); return [r.D.length, r.cum] });
   ok('보고: 어제는 1철, 어제까지 누적 1철', yd[0] === 1 && yd[1] === 1, yd);
   await pg.fill('#rpNote', '곰팡이 철 따로 둠'); await pg.waitForTimeout(100);

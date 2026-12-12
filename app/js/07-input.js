@@ -43,7 +43,7 @@ function checkForm(){const w=[];const v=formVals();const idp=parseId(fEl('Id').v
   {const ty=tYear(v.title);if(tyOff(ty,v.y1,v.y2,0))w.push(`제목의 연도(${ty[0]}${ty[1]!==ty[0]?'~'+ty[1]:''})와 생산연도가 다릅니다${tyOff(ty,v.y1,v.y2,1)?'':' (귀속·학년도라 맞으면 그대로 저장)'}`)}
   if(!yOk(v.y1)||!yOk(v.y2))w.push(`연도는 ${YMIN}~${THIS_YEAR+1}`);else if(yNum(v.y1)&&yNum(v.y2)&&v.y1>v.y2)w.push('종료연도가 시작보다 앞입니다');
   else if([v.y1,v.y2].some(y=>yNum(y)&&y<YOLD))w.push(`${YOLD}년 이전 연도입니다. 실물과 맞는지 한 번 더 보세요 (맞으면 그대로 저장)`);
-  if(v.title&&F.mode==='new'){const nt=normT(v.title),y=v.y2||v.y1;const d=live().find(x=>normT(x.title)===nt&&(x.y2||x.y1)===y&&!x.vol&&!v.vol);if(d)w.push(`같은 제목·연도 ${d.id}(서가 ${d.shelf})가 있습니다. 다른 권이면 [같은 철 다음 권]`)}
+  if(v.title&&F.mode==='new'){const nt=normT(v.title),y=v.y2||v.y1;const d=live().find(x=>normT(x.title)===nt&&(x.y2||x.y1)===y&&!x.vol&&!v.vol);if(d)w.push(d.dev==='LEDGER'?`대장에 있는 철입니다 (연번 ${d.serial??''}, 대장 서가 ${d.shelf||'없음'}). 이 서가에 있으면 [대장 점검]에서 찾아 ‘여기 있음’을 누르세요`:`같은 제목·연도 ${d.id}(서가 ${d.shelf})가 있습니다. 다른 권이면 [같은 철 다음 권]`)}
   if(M.cur.boxOn&&M.cur.box!=null){const g=live().filter(x=>String(x.box)===String(M.cur.box)&&x.id!==F.id);if(g.length){const y=v.y2||v.y1;const mix=[];if(y&&g.some(x=>(x.y2||x.y1)&&(x.y2||x.y1)!==y))mix.push('종료연도');if(v.ret&&g.some(x=>x.ret&&x.ret!==v.ret))mix.push('보존기간');if(v.task&&g.some(x=>x.task&&x.task!==v.task))mix.push('단위과제');if(mix.length)w.push(`상자 ${M.cur.box}에 ${mix.join('·')}이(가) 다른 철이 있습니다`)}}
   $('#fWarn').textContent=w.join(' · ');return w}
 function curShelf(){return M.cur.shelf||''}

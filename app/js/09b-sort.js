@@ -31,7 +31,7 @@ function soFillSelect(sel){if(!sel)return;const cur=sel.value;sel.querySelectorA
 
 const SO={keys:[{k:'dept',d:'asc'},{k:'task',d:'asc'},{k:'ret',d:'asc'},{k:'y2',d:'asc'}],group:'head',scope:'all',flt:{k:'',v:''},id:''};
 const soKeyOpts=(cur,none)=>(none?`<option value="">(없음)</option>`:'')+Object.entries(SK).map(([k,[n]])=>`<option value="${k}" ${k===cur?'selected':''}>${n}</option>`).join('');
-function soRows(set){const s=set||SO;const L=live();let R=s.scope==='ok'?L.filter(x=>x.ok):L;
+function soRows(set){const s=set||SO;const L=listItems();let R=s.scope==='ok'?L.filter(x=>x.ok):L;
   if(s.flt&&s.flt.k&&SK[s.flt.k]){const v=s.flt.v;R=R.filter(x=>skLabel(s.flt.k,x)===v)}
   return R.sort(soCmp(s.keys))}
 function soRead(){const seen=new Set();SO.keys=[0,1,2,3].map(i=>({k:$(`#soK${i}`).value,d:$(`#soD${i}`).value})).filter(x=>x.k&&!seen.has(x.k)&&seen.add(x.k));
@@ -44,7 +44,7 @@ function renderSort(){if(!M||!$('#soPan'))return;
     return `<div class="row sokey"><span class="sm" style="width:3.2em">${i+1}단계</span><select id="soK${i}" style="width:auto">${soKeyOpts(c.k,i>0)}</select><select id="soD${i}" style="width:auto" ${c.k?'':'disabled'}><option value="asc" ${c.d!=='desc'?'selected':''}>${SDIR[ty][0]}</option><option value="desc" ${c.d==='desc'?'selected':''}>${SDIR[ty][1]}</option></select></div>`}).join('');
   $('#soGroup').value=SO.group;$('#soScope').value=SO.scope;
   $('#soFk').innerHTML=`<option value="">(걸러내지 않음)</option>`+Object.entries(SK).filter(([k])=>!['id','title','serial'].includes(k)).map(([k,[n]])=>`<option value="${k}" ${k===SO.flt.k?'selected':''}>${n}</option>`).join('');
-  if(SO.flt.k&&SK[SO.flt.k]){const L=SO.scope==='ok'?live().filter(x=>x.ok):live();const cnt=new Map();for(const x of L){const v=skLabel(SO.flt.k,x);cnt.set(v,(cnt.get(v)||0)+1)}
+  if(SO.flt.k&&SK[SO.flt.k]){const L=SO.scope==='ok'?listItems().filter(x=>x.ok):listItems();const cnt=new Map();for(const x of L){const v=skLabel(SO.flt.k,x);cnt.set(v,(cnt.get(v)||0)+1)}
     const V=[...cnt.keys()].sort((a,b)=>!a-!b||ncmp(a,b));if(!V.includes(SO.flt.v))SO.flt.v=V[0]??'';
     $('#soFv').innerHTML=V.map(v=>`<option value="${esc(v)}" ${v===SO.flt.v?'selected':''}>${v?esc(v):'(빈 값)'} · ${cnt.get(v)}철</option>`).join('');$('#soFv').disabled=false}
   else{$('#soFv').innerHTML='<option value="">—</option>';$('#soFv').disabled=true}

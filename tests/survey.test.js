@@ -62,6 +62,16 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   ok('칸 연결: 서가·부서·연도·보존기간(5년→5)·연번', L[0].s === '01-01' && L[0].d === '총무과' && L[0].y === 2010 && L[0].r === '5' && L[0].ser === 101 && L[1].r === '영구');
   ok('새로 점검: 1차 결과는 가져오지 않음', L.every(x => !x.chk));
   ok('새로 점검은 두 번째 결과 칸에 씀', (await pg.evaluate(() => window.__slr.M.ledger.use)) === 1);
+  // 목록 만들기용 기능은 대장 철을 건드리지 않음
+  await pg.click('#tabs button[data-t=tidy]'); await pg.waitForTimeout(200);
+  ok('목록 정리: 대장 철은 세지 않음 (전체 0 · 미확정 0)', await pg.evaluate(() => window.__slr.tdRows().length === 0) && /전체\s*0/.test(await pg.textContent('#tdFilters')) && /미확정\s*0/.test(await pg.textContent('#tdFilters')));
+  await pg.click('#tdSerial'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
+  ok('일련번호 매기기: 대장 연번은 그대로', await pg.evaluate(() => window.__slr.ledIndex().L.map(x => x.serial).join(',')) === '101,102,103,104,105,106,107');
+  await pg.click('#tdBoxPlan'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
+  ok('상자 자동 배정: 대장 철에는 상자를 붙이지 않음', await pg.evaluate(() => window.__slr.ledIndex().L.every(x => x.box == null || x.box === '')));
+  await pg.click('#tabs button[data-t=out]'); await pg.waitForTimeout(200);
+  ok('출력: 목록대장·분류 목록·경과 목록에 대장 철 없음', await pg.evaluate(() => window.__slr.outRows().length === 0 && window.__slr.soRows().length === 0 && window.__slr.exRows().R.length === 0));
+  await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(200);
   ok('지난 점검(1차) 결과가 보임', /지난 점검: 없음/.test(await pg.textContent('tr[data-id="L-0007"]')));
   ok('처음 서가 01-01, 3철', (await pg.$eval('#ckShelf', s => s.value)) === '01-01' && (await pg.$$('tr.ckr')).length === 3);
   // 있음·없음·위치다름
@@ -132,7 +142,11 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const ctxB = await br.newContext({ acceptDownloads: true }); const pb = await ctxB.newPage(); pb.on('pageerror', e => errs.push('B: ' + e.message)); pb.on('dialog', d => d.accept());
   await pb.goto('file://' + APP); await pb.waitForTimeout(500);
   const [fcb] = await Promise.all([pb.waitForEvent('filechooser'), pb.click('#nsImport')]); await fcb.setFiles(wf);
-  await pb.waitForSelector('#modal.on'); await pb.fill('#adWho', '박점검'); await pb.fill('#adCode', 'B'); await pb.click('#modalBox .acts button.p');
+  await pb.waitForSelector('#modal.on'); await pb.fill('#adWho', '박점검'); await pb.fill('#adCode', 'L'); await pb.click('#modalBox .acts button.p'); await pb.waitForTimeout(150);
+  ok('다른 PC 시작: 라벨 기호 L은 막음', /L은 대장 철 번호/.test(await pb.textContent('#modalBox')));
+  await pb.fill('#adCode', 'A'); await pb.click('#modalBox .acts button.p'); await pb.waitForTimeout(150);
+  ok('다른 PC 시작: 이미 쓰는 기호는 한 번 더 확인', /이미 다른 PC가 씁니다/.test(await pb.textContent('#modalBox')) && (await pb.inputValue('#adWho')) === '박점검');
+  await pb.fill('#adCode', 'B'); await pb.click('#modalBox .acts button.p');
   await pb.waitForTimeout(500); if (await pb.$('#modal.on')) await pb.click('#modalBox .acts button'); await pb.waitForTimeout(200);
   ok('다른 PC: 대장·결과·실물 권수가 그대로 옴', await pb.evaluate(() => { const X = window.__slr.ledIndex(); const s = window.__slr.ledStats(X.L); return X.L.length === 7 && s.done === 6 && s.qd === 1 && !!window.__slr.M.ledger }));
   await pb.evaluate(() => { const x = window.__slr.ledIndex().L.find(y => y.id === 'L-0007'); window.__slr.setChk(x, '위치다름', '01-02') });
@@ -178,6 +192,9 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const r101 = readX(xf2)['보존문서기록대장'].find(r => r[0] === 101);
   ok('결과 엑셀: 옮긴 철은 서가번호가 옮긴 곳으로', r101[3] === '05-01', r101);
   ok('없음으로 바꾸면 실물 권수는 지움', await pg.evaluate(() => { const x = window.__slr.I.get('L-0009'); window.__slr.setChk(x, '없음'); return !x.qty && window.__slr.ledStats(window.__slr.ledIndex().L).qd === 0 }));
+  {const today = await pg.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` });
+   const r = await pg.evaluate(t => { const r = window.__slr.rpData(t); return { k: r.K.length, w: r.kwho.length, cum: r.cum, ext: window.__slr.I.size } }, today);
+   ok('일일 보고: 그날 대장 점검 수를 세고, 누적에는 대장 철을 넣지 않음', r.k > 0 && r.w > 0 && r.cum < 7, r);}
   ok('오류 없음', !errs.length, errs);
   await br.close(); console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();

@@ -26,6 +26,8 @@ function blankItem(id){const p=parseId(id);return {id,code:p.code,n:p.n,dev:M.de
 function setF(it,f,v,t){if(same(it[f],v))return false;it[f]=v;it.ft[f]=t||now();if(it.ok&&f!=='ok'&&f!=='okDev'&&M&&it.okDev===M.dev.id&&WATCH.includes(f))it.ft.ok=Math.max(it.ft.ok||0,it.ft[f]);return true}
 function setOk(it,v,t){t=t||now();if(v){it.ok=true;it.ft.ok=t;it.okDev=M.dev.id;it.ft.okDev=t}else setF(it,'ok',false,t)}
 const live=()=>[...I.values()].filter(x=>!x.del);
+/* 목록 만들기용 철: 대장 점검의 대장 철(dev LEDGER)은 빼고. 목록 정리·일련번호·상자 배정·목록대장·분류 목록·일일 보고·경과 목록에 씀 */
+const listItems=()=>[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER');
 const expiry=it=>{if(it.ret==='영구'||it.ret==='준영구')return it.ret;const y=+it.y2||+it.y1;if(!y||!/^\d+$/.test(it.ret||''))return '';return y+(+it.ret)};
 const okChanged=it=>it.ok&&WATCH.some(f=>(it.ft[f]||0)>(it.ft.ok||0));
 const titleV=it=>it.title+(it.vol?` (${it.vol})`:'');
@@ -125,12 +127,18 @@ async function importWork(files){
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
-  const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>
+  let who='',code=sug,msg='',warned='';
+  for(;;){
+  const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>${msg?`<div class="warnbox">${esc(msg)}</div>`:''}
    <p class="sm">이미 쓰는 라벨 기호: <b>${used.map(esc).join(', ')||'없음'}</b>. 이 기기는 다른 기호를 쓰세요.</p>
-   <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value=""></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${sug}" maxlength="2" style="text-transform:uppercase"></label></div>`,
+   <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value="${esc(who)}"></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${esc(code)}" maxlength="2" style="text-transform:uppercase"></label></div>`,
    [{label:'취소',v:null},{label:'이 조사로 시작',v:1,cls:'p'}]);
   if(!v)return;
-  let who=($('#adWho')&&$('#adWho').value.trim())||'입력자';let code=(($('#adCode')&&$('#adCode').value)||sug).trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)||sug;
+  who=($('#adWho')&&$('#adWho').value.trim())||'';code=(($('#adCode')&&$('#adCode').value)||'').trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+  if(!code){msg='라벨 기호를 영문 1~2자로 적으세요.';continue}
+  if(code==='L'&&w.ledger){msg='라벨 기호 L은 대장 철 번호(L-행 번호)에 쓰므로 다른 글자를 고르세요.';continue}
+  if(used.includes(code)&&warned!==code){warned=code;msg=`라벨 기호 ${code}는 이미 다른 PC가 씁니다. 같은 기호를 쓰면 임시번호가 겹칩니다. 이 PC가 예전에 ${code}를 쓰던 PC라면 [이 조사로 시작]을 한 번 더 누르세요.`;continue}
+  who=who||'입력자';break}
   M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev();
   mergeMeta(w);markMeta()}
 
