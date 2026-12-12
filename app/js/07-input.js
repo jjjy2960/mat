@@ -54,6 +54,7 @@ function fieldErr(el,msg){clearErr();el.classList.add('bad');const d=document.cr
 async function saveForm(){
   clearErr();const v=formVals();const idp=parseId(fEl('Id').value);
   if(!idp)return fieldErr(fEl('Id'),'임시번호를 확인하세요 (예: A-0042)');
+  {const ex=I.get(idp.id);if(ex&&ex.dev==='LEDGER')return fieldErr(fEl('Id'),`${idp.id}는 대장 철 번호입니다. 대장 철은 [대장 점검]에서 고치세요`)}
   if(fEl('Ret').value.trim()&&normRet(fEl('Ret').value)===null)return fieldErr(fEl('Ret'),'보존기간은 1·3·5·10·30·준영구·영구·모름 중 하나');
   if(!v.title&&!v.y1)return fieldErr(fEl('Title'),'제목이나 연도 중 하나는 적으세요 (못 읽으면 비고에 적고 제목 칸에 ? 하나)');
   if(!yOk(v.y1)||!yOk(v.y2))return fieldErr(fEl(yOk(v.y1)?'Y2':'Y1'),`연도는 ${YMIN}~${THIS_YEAR+1} 사이 숫자 (모르면 미상 또는 ?)`);

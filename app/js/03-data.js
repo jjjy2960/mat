@@ -66,9 +66,14 @@ async function saveWork(){
   M.lastExport=now();M.dirtyAtExport=M.dirty;markMeta();renderBanner();renderStart();
   toast('작업 파일을 다운로드 폴더에 저장했습니다. USB나 공유폴더에 옮겨 두세요.')}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
+const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);
+let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
 function mergeFields(cur,inc){let ch=false;cur.ft=cur.ft||{};
   for(const f of FIELDS){const ti=(inc.ft&&inc.ft[f])||0,tc=cur.ft[f]||0;
-    if(ti>tc||(ti===tc&&ti>0&&JSON.stringify(inc[f]??null)>JSON.stringify(cur[f]??null))){if(!same(cur[f],inc[f])||ti!==tc){cur[f]=clone(inc[f]??null);cur.ft[f]=ti;ch=true}}}
+    if(ti>tc||(ti===tc&&ti>0&&JSON.stringify(inc[f]??null)>JSON.stringify(cur[f]??null))){if(!same(cur[f],inc[f])||ti!==tc){
+      if(MCTX&&MCTX.prev&&!FC_SKIP.has(f)&&tc>0&&ti>MCTX.prev.r&&tc>MCTX.prev.l&&!same(cur[f],inc[f])&&cur.id&&I.get(cur.id)===cur){
+        M.fconf=M.fconf||[];M.fconf=M.fconf.filter(x=>!(x.id===cur.id&&x.f===f));M.fconf.push({id:cur.id,f,mine:clone(cur[f]??null),theirs:clone(inc[f]??null),who:MCTX.who,t:now()});if(M.fconf.length>500)M.fconf.splice(0,M.fconf.length-500);MCTX.n++}
+      cur[f]=clone(inc[f]??null);cur.ft[f]=ti;ch=true}}}
   return ch}
 /* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
 function mergeItem(inc,rep){
@@ -122,11 +127,15 @@ async function importWork(files){
     else snapTake('작업 파일 합치기 전');
     if(w.sid!==M.sid){const v=await modal(`<h3>다른 조사의 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 조사: ${esc(w.name)}<br>지금 조사: ${esc(M.name)}</p><p class="sm mut">합치면 두 조사의 철이 한 목록에 섞입니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (다른 조사)`);continue}}
     const b={add:rep.add,chg:rep.chg,conf:rep.conf,same:rep.same};
+    const fid=w.from&&typeof w.from.id==='string'&&!BADK.has(w.from.id)?w.from.id:'';M.sync=M.sync||{};
+    MCTX={prev:fid?M.sync[fid]:null,who:String(w.from&&w.from.name||''),n:0};
     mergeMeta(w);for(const it of (w.items||[]))mergeItem(it,rep);
+    rep.fc=(rep.fc||0)+MCTX.n;const fcN=MCTX.n;MCTX=null;
+    if(fid&&(!M.sync[fid]||(w.at||0)>(M.sync[fid].r||0)))M.sync[fid]={r:w.at||0,l:now()};
     for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
-    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}`)}
+    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}${fcN?`, 같은 칸을 두 PC가 다르게 고침 ${fcN}`:''}`)}
   await flush();renderAll();
-  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
+  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}${rep.fc?`<div class="warnbox">이 PC와 다른 PC가 같은 철의 같은 칸을 서로 다르게 고친 경우가 ${rep.fc}건 있습니다. 나중에 고친 값으로 맞췄고, 이 PC 값은 [목록 정리] &gt; ‘같은 칸 충돌’에 남겨 두었습니다. 확인해서 고르세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';

@@ -25,6 +25,7 @@ const SUITES = [
   ['survey', 'survey.test.js', [APP, path.join(TMP, 'sv')], '대장 점검·대장외·결과 엑셀·합치기·이동'],
   ['merge', 'merge_shelf.test.js', [APP], '여러 PC 합치기 (서가 칸 정보)'],
   ['safety', 'safety.test.js', [APP, path.join(TMP, 'sf')], '자료 안전 (옛 판 막기·저장소 실패·자동 사본·시계·새 판 파일)'],
+  ['fconf', 'fconf.test.js', [APP, path.join(TMP, 'fc')], '합치기 충돌 (같은 칸을 두 PC가 다르게 고침·대장 철 번호 보호)'],
   ['tablet', 'tablet.test.js', [TAB, APP], '태블릿 판 (갤럭시탭 화면·손가락 크기·저장 막힘 경고)'],
   ['tablet-features', 'features.test.js', [TAB], '태블릿 판에서 정렬·일일 보고·보존기간 경과·배정'],
   ['tablet-sort', 'sort_export.test.js', [TAB, path.join(TMP, 'sxt')], '태블릿 판에서 정렬해서 내보내기'],

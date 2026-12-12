@@ -977,9 +977,14 @@ async function saveWork(){
   M.lastExport=now();M.dirtyAtExport=M.dirty;markMeta();renderBanner();renderStart();
   toast('작업 파일을 다운로드 폴더에 저장했습니다. USB나 공유폴더에 옮겨 두세요.')}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
+const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);
+let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
 function mergeFields(cur,inc){let ch=false;cur.ft=cur.ft||{};
   for(const f of FIELDS){const ti=(inc.ft&&inc.ft[f])||0,tc=cur.ft[f]||0;
-    if(ti>tc||(ti===tc&&ti>0&&JSON.stringify(inc[f]??null)>JSON.stringify(cur[f]??null))){if(!same(cur[f],inc[f])||ti!==tc){cur[f]=clone(inc[f]??null);cur.ft[f]=ti;ch=true}}}
+    if(ti>tc||(ti===tc&&ti>0&&JSON.stringify(inc[f]??null)>JSON.stringify(cur[f]??null))){if(!same(cur[f],inc[f])||ti!==tc){
+      if(MCTX&&MCTX.prev&&!FC_SKIP.has(f)&&tc>0&&ti>MCTX.prev.r&&tc>MCTX.prev.l&&!same(cur[f],inc[f])&&cur.id&&I.get(cur.id)===cur){
+        M.fconf=M.fconf||[];M.fconf=M.fconf.filter(x=>!(x.id===cur.id&&x.f===f));M.fconf.push({id:cur.id,f,mine:clone(cur[f]??null),theirs:clone(inc[f]??null),who:MCTX.who,t:now()});if(M.fconf.length>500)M.fconf.splice(0,M.fconf.length-500);MCTX.n++}
+      cur[f]=clone(inc[f]??null);cur.ft[f]=ti;ch=true}}}
   return ch}
 /* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
 function mergeItem(inc,rep){
@@ -1033,11 +1038,15 @@ async function importWork(files){
     else snapTake('작업 파일 합치기 전');
     if(w.sid!==M.sid){const v=await modal(`<h3>다른 조사의 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 조사: ${esc(w.name)}<br>지금 조사: ${esc(M.name)}</p><p class="sm mut">합치면 두 조사의 철이 한 목록에 섞입니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (다른 조사)`);continue}}
     const b={add:rep.add,chg:rep.chg,conf:rep.conf,same:rep.same};
+    const fid=w.from&&typeof w.from.id==='string'&&!BADK.has(w.from.id)?w.from.id:'';M.sync=M.sync||{};
+    MCTX={prev:fid?M.sync[fid]:null,who:String(w.from&&w.from.name||''),n:0};
     mergeMeta(w);for(const it of (w.items||[]))mergeItem(it,rep);
+    rep.fc=(rep.fc||0)+MCTX.n;const fcN=MCTX.n;MCTX=null;
+    if(fid&&(!M.sync[fid]||(w.at||0)>(M.sync[fid].r||0)))M.sync[fid]={r:w.at||0,l:now()};
     for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
-    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}`)}
+    rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}${fcN?`, 같은 칸을 두 PC가 다르게 고침 ${fcN}`:''}`)}
   await flush();renderAll();
-  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
+  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}${rep.fc?`<div class="warnbox">이 PC와 다른 PC가 같은 철의 같은 칸을 서로 다르게 고친 경우가 ${rep.fc}건 있습니다. 나중에 고친 값으로 맞췄고, 이 PC 값은 [목록 정리] &gt; ‘같은 칸 충돌’에 남겨 두었습니다. 확인해서 고르세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
@@ -1526,6 +1535,7 @@ function fieldErr(el,msg){clearErr();el.classList.add('bad');const d=document.cr
 async function saveForm(){
   clearErr();const v=formVals();const idp=parseId(fEl('Id').value);
   if(!idp)return fieldErr(fEl('Id'),'임시번호를 확인하세요 (예: A-0042)');
+  {const ex=I.get(idp.id);if(ex&&ex.dev==='LEDGER')return fieldErr(fEl('Id'),`${idp.id}는 대장 철 번호입니다. 대장 철은 [대장 점검]에서 고치세요`)}
   if(fEl('Ret').value.trim()&&normRet(fEl('Ret').value)===null)return fieldErr(fEl('Ret'),'보존기간은 1·3·5·10·30·준영구·영구·모름 중 하나');
   if(!v.title&&!v.y1)return fieldErr(fEl('Title'),'제목이나 연도 중 하나는 적으세요 (못 읽으면 비고에 적고 제목 칸에 ? 하나)');
   if(!yOk(v.y1)||!yOk(v.y2))return fieldErr(fEl(yOk(v.y1)?'Y2':'Y1'),`연도는 ${YMIN}~${THIS_YEAR+1} 사이 숫자 (모르면 미상 또는 ?)`);
@@ -1697,10 +1707,10 @@ $('#inShelf').addEventListener('keydown',e=>{if(e.key==='Enter'&&!(SUG.open&&SUG
 
 /* ===================== 목록 정리 ===================== */
 const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
-const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['nobox','상자 없음'],['-'],['unok','미확정'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['del','지운 철']];
+const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['nobox','상자 없음'],['-'],['unok','미확정'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
 function tdRows(){const ck=checks();let L;
   if(TD.filter==='del')L=[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER');
-  else if(TD.filter==='conf')L=[];
+  else if(TD.filter==='conf'||TD.filter==='fconf')L=[];
   else if(TD.filter==='all')L=listItems();
   else if(TD.filter==='ok')L=listItems().filter(x=>x.ok);
   else L=listItems().filter(x=>(ck.flags.get(x.id)||[]).includes(TD.filter));
@@ -1713,8 +1723,8 @@ function tdRows(){const ck=checks();let L;
   else L.sort(so);
   return L}
 function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
-  const cnt=k=>k==='all'?L.length:k==='del'?[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER').length:k==='conf'?M.conflicts.length:k==='ok'?L.filter(x=>x.ok).length:L.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
-  $('#tdFilters').innerHTML=FILTERS.map(([k,n])=>k==='-'?'<hr>':(()=>{const c=cnt(k),iss=['need','year','tyear','dup','okchg','conf','boxmix','retdiff','volgap'].includes(k);
+  const cnt=k=>k==='all'?L.length:k==='del'?[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER').length:k==='conf'?M.conflicts.length:k==='fconf'?(M.fconf||[]).length:k==='ok'?L.filter(x=>x.ok).length:L.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
+  $('#tdFilters').innerHTML=FILTERS.map(([k,n])=>k==='-'?'<hr>':(()=>{const c=cnt(k),iss=['need','year','tyear','dup','okchg','conf','fconf','boxmix','retdiff','volgap'].includes(k);
     return `<button data-f="${k}" aria-pressed="${TD.filter===k}" class="${iss&&c?'hot':''}${!c&&k!=='all'&&TD.filter!==k?' zero':''}"><span>${n}</span><b class="${iss&&c?'w':''}">${c.toLocaleString()}</b></button>`})()).join('');
   $$('#tdFilters button').forEach(b=>b.onclick=()=>{TD.filter=b.dataset.f;TD.page=0;TD.sel.clear();renderTidy()});
   soFillSelect($('#tdSort'));if(TD.sort.startsWith('p:')&&!soPreset(TD.sort.slice(2)))TD.sort='shelf';
@@ -1722,6 +1732,7 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
   const help={tyear:'제목 앞의 연도(예: 2012. ○○○)가 생산연도와 2년 이상 다릅니다 (귀속·학년도 같은 1년 차이는 올리지 않음). 실물을 보고 틀린 쪽을 고치세요.',need:'제목이나 연도가 빈 철입니다. 줄을 눌러 채우세요. 실물을 다시 봐야 하면 비고에 ‘재확인 필요’.',ret:'보존기간이 비었거나 ‘모름’인 철입니다. 같은 단위과제끼리 골라 아래 [적용]으로 한 번에 정할 수 있습니다.',retdiff:'단위과제 기준표의 보존기간과 다른 철입니다. 기록물 성격상 맞는지 확인하세요.',dup:'제목·종료연도·부서가 같은 철입니다(띄어쓰기·기호 무시). 묶음마다 판단하세요.',volgap:'권호에 빠진 권이 있습니다 (예: 1/3, 3/3만 있음). 실물을 다시 확인하세요.',boxmix:'한 상자에 종료연도·보존기간·단위과제가 다른 철이 있습니다. 담기 기준: 생산연도(종료연도)별·보존기간별, 단위과제별.',okchg:'확정한 뒤 다른 PC에서 내용이 바뀐 철입니다. 확인 후 다시 확정하세요.',conf:'같은 임시번호를 두 PC가 서로 다른 철에 썼습니다. 라벨이 두 번 찍혔거나 번호를 잘못 친 경우입니다.',nobox:'아직 상자에 안 담긴 철입니다. [상자 자동 배정]으로 담기 계획을 만들 수 있습니다.'}[TD.filter];
   $('#tdHelp').innerHTML=help?`<div class="note" style="margin-bottom:8px">${help}</div>`:'';
   if(TD.filter==='conf'){renderConflicts();return}
+  if(TD.filter==='fconf'){renderFconf();return}
   const R=tdRows();const pages=Math.max(1,Math.ceil(R.length/TD.per));TD.page=Math.min(TD.page,pages-1);
   const P=R.slice(TD.page*TD.per,(TD.page+1)*TD.per);
   $('#tdCount').textContent=`${R.length.toLocaleString()}철`;
@@ -1809,6 +1820,17 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
 function closeDrawer(){$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
 /* 번호 겹침 */
+const FNAME={shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수'};
+const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+x).join(', ')||'(빈칸)':String(v);
+function renderFconf(){const A=M.fconf||[];
+  $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
+  if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">같은 칸 충돌이 없습니다.</p>';return}
+  $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>철</th><th>칸</th><th>이 PC 값 (밀린 값)</th><th>지금 값 (다른 PC)</th><th>처리</th></tr></thead><tbody>${A.map((c,i)=>{const it=I.get(c.id);
+    return `<tr><td><span class="idt">${esc(c.id)}</span><div class="xs mut">${esc(it?titleV(it):'')}</div></td><td>${esc(FNAME[c.f]||c.f)}</td><td>${esc(fcV(c.f,c.mine))}</td><td>${esc(fcV(c.f,it?it[c.f]:c.theirs))}<div class="xs mut">${esc(c.who)} · 합친 때 ${esc(fmtT(c.t))}</div></td><td><div class="row"><button class="btn s" data-fc="mine" data-i="${i}">이 PC 값으로</button><button class="btn s" data-fc="keep" data-i="${i}">지금 값 그대로</button></div></td></tr>`}).join('')}</tbody></table>
+   <p class="sm mut" style="padding:8px 12px">여러 PC를 합칠 때 같은 칸은 나중에 고친 값이 남습니다. 두 PC가 모두 고친 칸은 여기에 이 PC 값을 남겨 둡니다. [이 PC 값으로]를 누르면 그 값이 새로 고친 값이 되어 다른 PC에도 퍼집니다.</p>`;
+  $$('#tdWrap [data-fc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=A[+b.dataset.i];if(!c)return;
+    if(b.dataset.fc==='mine'){const it=I.get(c.id);if(it){setF(it,c.f,clone(c.mine),now());markItem(it.id)}}
+    M.fconf=A.filter(x=>x!==c);markMeta();ver++;renderTidy()})}
 function renderConflicts(){
   $('#tdCount').textContent=`${M.conflicts.length}건`;$('#tdPager').innerHTML='';
   if(!M.conflicts.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">번호 겹침이 없습니다.</p>';return}

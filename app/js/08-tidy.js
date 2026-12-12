@@ -1,9 +1,9 @@
 /* ===================== 목록 정리 ===================== */
 const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
-const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['nobox','상자 없음'],['-'],['unok','미확정'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['del','지운 철']];
+const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['nobox','상자 없음'],['-'],['unok','미확정'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
 function tdRows(){const ck=checks();let L;
   if(TD.filter==='del')L=[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER');
-  else if(TD.filter==='conf')L=[];
+  else if(TD.filter==='conf'||TD.filter==='fconf')L=[];
   else if(TD.filter==='all')L=listItems();
   else if(TD.filter==='ok')L=listItems().filter(x=>x.ok);
   else L=listItems().filter(x=>(ck.flags.get(x.id)||[]).includes(TD.filter));
@@ -16,8 +16,8 @@ function tdRows(){const ck=checks();let L;
   else L.sort(so);
   return L}
 function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
-  const cnt=k=>k==='all'?L.length:k==='del'?[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER').length:k==='conf'?M.conflicts.length:k==='ok'?L.filter(x=>x.ok).length:L.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
-  $('#tdFilters').innerHTML=FILTERS.map(([k,n])=>k==='-'?'<hr>':(()=>{const c=cnt(k),iss=['need','year','tyear','dup','okchg','conf','boxmix','retdiff','volgap'].includes(k);
+  const cnt=k=>k==='all'?L.length:k==='del'?[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER').length:k==='conf'?M.conflicts.length:k==='fconf'?(M.fconf||[]).length:k==='ok'?L.filter(x=>x.ok).length:L.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
+  $('#tdFilters').innerHTML=FILTERS.map(([k,n])=>k==='-'?'<hr>':(()=>{const c=cnt(k),iss=['need','year','tyear','dup','okchg','conf','fconf','boxmix','retdiff','volgap'].includes(k);
     return `<button data-f="${k}" aria-pressed="${TD.filter===k}" class="${iss&&c?'hot':''}${!c&&k!=='all'&&TD.filter!==k?' zero':''}"><span>${n}</span><b class="${iss&&c?'w':''}">${c.toLocaleString()}</b></button>`})()).join('');
   $$('#tdFilters button').forEach(b=>b.onclick=()=>{TD.filter=b.dataset.f;TD.page=0;TD.sel.clear();renderTidy()});
   soFillSelect($('#tdSort'));if(TD.sort.startsWith('p:')&&!soPreset(TD.sort.slice(2)))TD.sort='shelf';
@@ -25,6 +25,7 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
   const help={tyear:'제목 앞의 연도(예: 2012. ○○○)가 생산연도와 2년 이상 다릅니다 (귀속·학년도 같은 1년 차이는 올리지 않음). 실물을 보고 틀린 쪽을 고치세요.',need:'제목이나 연도가 빈 철입니다. 줄을 눌러 채우세요. 실물을 다시 봐야 하면 비고에 ‘재확인 필요’.',ret:'보존기간이 비었거나 ‘모름’인 철입니다. 같은 단위과제끼리 골라 아래 [적용]으로 한 번에 정할 수 있습니다.',retdiff:'단위과제 기준표의 보존기간과 다른 철입니다. 기록물 성격상 맞는지 확인하세요.',dup:'제목·종료연도·부서가 같은 철입니다(띄어쓰기·기호 무시). 묶음마다 판단하세요.',volgap:'권호에 빠진 권이 있습니다 (예: 1/3, 3/3만 있음). 실물을 다시 확인하세요.',boxmix:'한 상자에 종료연도·보존기간·단위과제가 다른 철이 있습니다. 담기 기준: 생산연도(종료연도)별·보존기간별, 단위과제별.',okchg:'확정한 뒤 다른 PC에서 내용이 바뀐 철입니다. 확인 후 다시 확정하세요.',conf:'같은 임시번호를 두 PC가 서로 다른 철에 썼습니다. 라벨이 두 번 찍혔거나 번호를 잘못 친 경우입니다.',nobox:'아직 상자에 안 담긴 철입니다. [상자 자동 배정]으로 담기 계획을 만들 수 있습니다.'}[TD.filter];
   $('#tdHelp').innerHTML=help?`<div class="note" style="margin-bottom:8px">${help}</div>`:'';
   if(TD.filter==='conf'){renderConflicts();return}
+  if(TD.filter==='fconf'){renderFconf();return}
   const R=tdRows();const pages=Math.max(1,Math.ceil(R.length/TD.per));TD.page=Math.min(TD.page,pages-1);
   const P=R.slice(TD.page*TD.per,(TD.page+1)*TD.per);
   $('#tdCount').textContent=`${R.length.toLocaleString()}철`;
@@ -112,6 +113,17 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
 function closeDrawer(){$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
 /* 번호 겹침 */
+const FNAME={shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수'};
+const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+x).join(', ')||'(빈칸)':String(v);
+function renderFconf(){const A=M.fconf||[];
+  $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
+  if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">같은 칸 충돌이 없습니다.</p>';return}
+  $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>철</th><th>칸</th><th>이 PC 값 (밀린 값)</th><th>지금 값 (다른 PC)</th><th>처리</th></tr></thead><tbody>${A.map((c,i)=>{const it=I.get(c.id);
+    return `<tr><td><span class="idt">${esc(c.id)}</span><div class="xs mut">${esc(it?titleV(it):'')}</div></td><td>${esc(FNAME[c.f]||c.f)}</td><td>${esc(fcV(c.f,c.mine))}</td><td>${esc(fcV(c.f,it?it[c.f]:c.theirs))}<div class="xs mut">${esc(c.who)} · 합친 때 ${esc(fmtT(c.t))}</div></td><td><div class="row"><button class="btn s" data-fc="mine" data-i="${i}">이 PC 값으로</button><button class="btn s" data-fc="keep" data-i="${i}">지금 값 그대로</button></div></td></tr>`}).join('')}</tbody></table>
+   <p class="sm mut" style="padding:8px 12px">여러 PC를 합칠 때 같은 칸은 나중에 고친 값이 남습니다. 두 PC가 모두 고친 칸은 여기에 이 PC 값을 남겨 둡니다. [이 PC 값으로]를 누르면 그 값이 새로 고친 값이 되어 다른 PC에도 퍼집니다.</p>`;
+  $$('#tdWrap [data-fc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=A[+b.dataset.i];if(!c)return;
+    if(b.dataset.fc==='mine'){const it=I.get(c.id);if(it){setF(it,c.f,clone(c.mine),now());markItem(it.id)}}
+    M.fconf=A.filter(x=>x!==c);markMeta();ver++;renderTidy()})}
 function renderConflicts(){
   $('#tdCount').textContent=`${M.conflicts.length}건`;$('#tdPager').innerHTML='';
   if(!M.conflicts.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">번호 겹침이 없습니다.</p>';return}
