@@ -8,6 +8,10 @@ cd "$(dirname "$0")/.."
 VER="$(tr -d ' \r\n' < app/VERSION)"            # 예: 2026-12-12-12
 SEMVER="$(echo "$VER" | awk -F- '{printf "%d.%d%02d.%d", $1, $2, $3, $4}')"   # 2026.1212.12 (Windows 판 번호 형식)
 node tools/build_app.js --check
+# build.rs의 명령마다 창 권한(capabilities/default.json)에 allow-<명령>이 있는지 (없으면 Windows에서 "not allowed by ACL")
+for c in $(grep -o '"[a-z_]*"' desktop/src-tauri/build.rs | tr -d '"'); do
+  k="allow-${c//_/-}"; grep -q "\"$k\"" desktop/src-tauri/capabilities/default.json || { echo "✗ capabilities/default.json에 $k 없음"; exit 1; }
+done
 mkdir -p desktop/dist dist
 cp src/서가목록작성.html desktop/dist/index.html
 ( cd desktop/src-tauri && cargo tauri build --target x86_64-pc-windows-gnu --bundles nsis --config "{\"version\":\"$SEMVER\"}" )

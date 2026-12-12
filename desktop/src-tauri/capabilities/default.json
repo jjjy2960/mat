@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "프로그램 창이 부를 수 있는 명령: 기본 기능과 전용판 명령 넷(정보·자동 백업·바로 저장·폴더 열기)",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "allow-desk-info",
+    "allow-backup-write",
+    "allow-save-file",
+    "allow-open-folder"
+  ]
+}
