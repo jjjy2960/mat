@@ -9,6 +9,7 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + APP); await pg.waitForTimeout(400);
   await pg.fill('#nsName', '라벨'); await pg.fill('#nsWho', '김'); await pg.click('#nsGo'); await pg.waitForTimeout(300);
+  ok('목록 만들기 조사: 대장 점검·이동 탭은 뒤에 흐리게', await pg.evaluate(() => { const b = [...document.querySelectorAll('#tabs button')].map(x => x.dataset.t + (x.classList.contains('sec') ? '*' : '')); return b.join() === 'start,codes,labels,input,tidy,out,check*,move*'; }), await pg.evaluate(() => [...document.querySelectorAll('#tabs button')].map(x => x.dataset.t + (x.classList.contains('sec') ? '*' : '')).join()));
   await pg.click('#tabs button[data-t=labels]'); await pg.waitForTimeout(200);
   const left0 = await pg.$eval('#lbPrev .lb', e => parseFloat(e.style.left));
   await pg.click('#lbCal'); await pg.waitForFunction(() => window.__printed >= 1);

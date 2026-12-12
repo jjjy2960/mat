@@ -263,6 +263,7 @@
 
 <section class="tab" id="t-out">
  <div class="grid2">
+  <div>
   <div class="pan">
    <h2>목록대장 엑셀 (양식대로)</h2>
    <p class="sm mut">[양식·서가]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
@@ -274,6 +275,43 @@
     <p class="sm mut">교육지원청 이관 사례의 이관목록 열이 기본입니다. 이름·순서를 바꾸면 이 PC에 저장되어 다음에도 씁니다.</p>
     <div class="coltpl" id="colTpl"></div>
     <div class="row" style="margin-top:10px"><button class="btn s" id="tplReset">기본 열로 되돌리기</button><button class="btn" id="outTransfer">이관목록 엑셀 저장</button></div>
+   </details>
+  </div>
+   <div class="pan" id="rpPan">
+    <h2>일일 작업 보고</h2>
+    <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 PC를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
+    <div class="row"><label class="fld"><span>날짜</span><input id="rpDate" type="date" style="width:auto"></label></div>
+    <label class="fld"><span>특이사항 (보고서에 들어감, 이 PC에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
+    <div id="rpSum" class="sm" style="margin:8px 0"></div>
+    <div class="row"><button class="btn p" id="rpPrint">보고서 인쇄</button><button class="btn" id="rpXlsx">보고서 엑셀</button></div>
+   </div>
+   <details class="more opan" id="outMore"><summary>그 밖의 출력 · 보존상자표지 · 보존기간 경과 목록 · 전체 작업목록 · 진행 현황</summary>
+   <div class="pan">
+    <h2>보존상자표지·상자별 목록</h2>
+    <p class="sm mut">상자 번호가 있는 철만 나옵니다. 표지는 공공기록물 관리에 관한 법률 시행규칙 별표 6(보존상자표지)을 참고한 양식이며, 기관이 쓰는 현행 서식과 한 번 맞춰 보세요.</p>
+    <div class="row"><label class="fld"><span>상자 범위</span><input id="cvRange" placeholder="비우면 전부 · 예: 1-20, 25"></label><label class="fld"><span>한 장에</span><select id="cvPer" style="width:auto"><option value="1">표지 1개</option><option value="2">표지 2개 (반으로 잘라 씀)</option></select></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="cvPrint">보존상자표지 인쇄</button><button class="btn" id="blPrint">상자별 철 목록 인쇄</button></div>
+    <p class="sm" id="cvMsg" style="margin-top:8px"></p>
+   </div>
+   <div class="pan" id="exPan">
+    <h2>보존기간 경과 목록 (평가 대상)</h2>
+    <p class="sm mut">보존기간은 종료연도 다음 해 1월 1일부터 셉니다. 예: 2015년 종결·5년 → 2020년 말까지, 2021년부터 경과. 영구·준영구와 연도·보존기간을 모르는 철은 빠집니다.</p>
+    <div class="row"><label class="fld"><span>기준 연도</span><input id="exYear" inputmode="numeric" maxlength="4" style="width:6em"></label>
+     <label class="fld"><span>넣을 것</span><select id="exWhat" style="width:auto"><option value="past">이미 경과한 철</option><option value="pastNow">경과 + 기준 연도 말에 끝나는 철</option></select></label></div>
+    <div id="exSum" class="sm" style="margin:8px 0"></div>
+    <div class="row"><button class="btn p" id="exXlsx">경과 목록 엑셀</button></div>
+   </div>
+   <div class="pan">
+    <h2>다른 저장</h2>
+    <div class="fg">
+     <div><button class="btn" id="outWork">전체 작업목록 엑셀</button> <span class="sm mut">모든 열 + 임시번호·서가·입력자·확정 여부. 사무실 검토용</span></div>
+     <div><button class="btn" id="outLedger">2차 대조용 대장 엑셀</button> <span class="sm mut">목록 양식에서 ‘전수조사 결과’ 칸을 뺀 대장. 휴대폰 점검 프로그램(서가전수조사.html)의 ‘대장 불러오기’가 바로 읽습니다. 서가관리번호(양식에 없으면 연번) 칸에 임시번호가 들어가 점검자가 라벨과 맞춰 봅니다</span></div>
+    </div>
+   </div>
+   <div class="pan">
+    <h2>진행 현황</h2>
+    <div id="progress"></div>
+   </div>
    </details>
   </div>
   <div class="pan" id="soPan">
@@ -292,42 +330,6 @@
    <details class="more" style="margin-top:6px"><summary>내보낸 기록 (이 기기, 최근 30개)</summary><div id="soLog" style="margin-top:6px"></div></details>
   </div>
 
-  <div>
-   <div class="pan">
-    <h2>보존상자표지·상자별 목록</h2>
-    <p class="sm mut">상자 번호가 있는 철만 나옵니다. 표지는 공공기록물 관리에 관한 법률 시행규칙 별표 6(보존상자표지)을 참고한 양식이며, 기관이 쓰는 현행 서식과 한 번 맞춰 보세요.</p>
-    <div class="row"><label class="fld"><span>상자 범위</span><input id="cvRange" placeholder="비우면 전부 · 예: 1-20, 25"></label><label class="fld"><span>한 장에</span><select id="cvPer" style="width:auto"><option value="1">표지 1개</option><option value="2">표지 2개 (반으로 잘라 씀)</option></select></label></div>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="cvPrint">보존상자표지 인쇄</button><button class="btn" id="blPrint">상자별 철 목록 인쇄</button></div>
-    <p class="sm" id="cvMsg" style="margin-top:8px"></p>
-   </div>
-   <div class="pan">
-    <h2>다른 저장</h2>
-    <div class="fg">
-     <div><button class="btn" id="outWork">전체 작업목록 엑셀</button> <span class="sm mut">모든 열 + 임시번호·서가·입력자·확정 여부. 사무실 검토용</span></div>
-     <div><button class="btn" id="outLedger">2차 대조용 대장 엑셀</button> <span class="sm mut">목록 양식에서 ‘전수조사 결과’ 칸을 뺀 대장. 휴대폰 점검 프로그램(서가전수조사.html)의 ‘대장 불러오기’가 바로 읽습니다. 서가관리번호(양식에 없으면 연번) 칸에 임시번호가 들어가 점검자가 라벨과 맞춰 봅니다</span></div>
-    </div>
-   </div>
-   <div class="pan" id="rpPan">
-    <h2>일일 작업 보고</h2>
-    <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 PC를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
-    <div class="row"><label class="fld"><span>날짜</span><input id="rpDate" type="date" style="width:auto"></label></div>
-    <label class="fld"><span>특이사항 (보고서에 들어감, 이 PC에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
-    <div id="rpSum" class="sm" style="margin:8px 0"></div>
-    <div class="row"><button class="btn p" id="rpPrint">보고서 인쇄</button><button class="btn" id="rpXlsx">보고서 엑셀</button></div>
-   </div>
-   <div class="pan" id="exPan">
-    <h2>보존기간 경과 목록 (평가 대상)</h2>
-    <p class="sm mut">보존기간은 종료연도 다음 해 1월 1일부터 셉니다. 예: 2015년 종결·5년 → 2020년 말까지, 2021년부터 경과. 영구·준영구와 연도·보존기간을 모르는 철은 빠집니다.</p>
-    <div class="row"><label class="fld"><span>기준 연도</span><input id="exYear" inputmode="numeric" maxlength="4" style="width:6em"></label>
-     <label class="fld"><span>넣을 것</span><select id="exWhat" style="width:auto"><option value="past">이미 경과한 철</option><option value="pastNow">경과 + 기준 연도 말에 끝나는 철</option></select></label></div>
-    <div id="exSum" class="sm" style="margin:8px 0"></div>
-    <div class="row"><button class="btn p" id="exXlsx">경과 목록 엑셀</button></div>
-   </div>
-   <div class="pan">
-    <h2>진행 현황</h2>
-    <div id="progress"></div>
-   </div>
-  </div>
  </div>
 </section>
 </main>

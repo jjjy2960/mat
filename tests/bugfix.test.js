@@ -46,7 +46,7 @@ fs.mkdirSync(tmp, { recursive: true });
 
   // ③ 상자 표지 NaN
   await pg.evaluate(() => { const t = Date.now(); for (const id of ['A-0001', 'A-0002']) { const it = window.__slr.I.get(id); it.box = 1; it.ft.box = t; } });
-  await pg.click('#tabs button[data-t=out]'); await pg.click('#cvPrint'); await pg.waitForTimeout(150);
+  await pg.click('#tabs button[data-t=out]'); await pg.click('#outMore summary'); await pg.click('#cvPrint'); await pg.waitForTimeout(150);
   { const h = await pg.innerText('#print'); res['③ 보존상자표지에 NaN 없음'] = h.length > 0 && !/NaN/.test(h); res['   (생산연도 칸)'] = (/생산연도\s*([^\n]*)/.exec(h) || [])[1]; }
 
   // ① 번호 겹침 '나중 것이 맞음' 후 다시 합치기

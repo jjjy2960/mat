@@ -58,7 +58,7 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   ok('보고: 엑셀 저장', /^일일보고_/.test(d1.suggestedFilename()) || d1.suggestedFilename() === 'download', d1.suggestedFilename());
 
   // 3. 보존기간 경과
-  await pg.fill('#exYear', String(Y)); await pg.dispatchEvent('#exYear', 'input');
+  await pg.evaluate(() => { document.getElementById('outMore').open = true; }); await pg.fill('#exYear', String(Y)); await pg.dispatchEvent('#exYear', 'input');
   const ex1 = await pg.evaluate(() => { const r = window.__slr.exRows(); return { n: r.R.length, skip: r.skip, t: r.R.map(x => [x.x.title, x.e, x.st, x.over]) } });
   ok('경과: 이미 경과 2철 (2015, 2011 만료), 계산 불가 1철', ex1.n === 2 && ex1.skip === 1 && ex1.t.some(x => x[1] === 2015 && x[2] === '경과') && ex1.t.some(x => x[1] === 2011), ex1);
   ok('경과: 경과 연수 = 기준 연도 − 만료연도', ex1.t.find(x => x[1] === 2011)[3] === Y - 2011, ex1.t);

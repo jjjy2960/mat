@@ -62,6 +62,7 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   ok('칸 연결: 서가·부서·연도·보존기간(5년→5)·연번', L[0].s === '01-01' && L[0].d === '총무과' && L[0].y === 2010 && L[0].r === '5' && L[0].ser === 101 && L[1].r === '영구');
   ok('새로 점검: 1차 결과는 가져오지 않음', L.every(x => !x.chk));
   ok('새로 점검은 두 번째 결과 칸에 씀', (await pg.evaluate(() => window.__slr.M.ledger.use)) === 1);
+  ok('대장 점검 조사: 점검·입력·이동·출력이 앞, 양식·라벨·정리는 뒤에 흐리게', await pg.evaluate(() => [...document.querySelectorAll('#tabs button')].map(x => x.dataset.t + (x.classList.contains('sec') ? '*' : '')).join() === 'start,check,input,move,out,codes*,labels*,tidy*'));
   // A1·A2: 자료 형식 판, 대장 연번·상자는 대장 전용 칸(lsn·lbox)
   ok('자료 형식 판이 적힘, 대장 철의 연번은 lsn에 (serial은 비어 있음)', await pg.evaluate(() => { const S = window.__slr; return S.M.fmt === S.FMT && S.ledIndex().L.every(x => x.serial == null && x.lsn != null); }));
   ok('변환 함수: 옛 대장 철 serial·box → lsn·lbox, 목록 철은 그대로', await pg.evaluate(() => { const m = {}, a = [{ dev: 'LEDGER', serial: 5, box: 3, ft: { serial: 9, box: 8 } }, { dev: 'D1', serial: 2, box: 1, ft: {} }]; const r = window.__slr.migrate(m, a);

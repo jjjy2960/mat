@@ -152,3 +152,12 @@ body:not(.has-m) #hd .gsbtn{display:none}
 
 /* 대장 점검 지도: 대장 철이 없는 칸은 흐리게 */
 .cell.noled{opacity:.45}
+
+/* 조사 종류에 맞지 않는 탭: 뒤로, 흐리게 */
+#tabs .tabsep{flex:0 0 1px;align-self:stretch;margin:10px 6px;background:rgba(255,255,255,.28)}
+#tabs button.sec{opacity:.6;font-weight:500}
+#tabs button.sec[aria-selected="true"]{opacity:1}
+/* [출력] 그 밖의 출력 접기 */
+details.opan>summary{margin:4px 0 8px}
+details.opan[open]>summary{margin-bottom:10px}
+#t-out>.grid2{align-items:start}

@@ -201,6 +201,7 @@ function showSave(){const e=$('#saveSt');if(!e)return;
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
   if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');return}
   $$('#tabs button').forEach(b=>b.disabled=false);
+  tabOrder();
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><span class="chipdev">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</span>`}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList(Solo)?\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search);
@@ -218,6 +219,14 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
 
 /* ---------------- 탭 ---------------- */
 let TAB='start';
+/* 조사 종류에 맞는 탭을 앞에, 잘 안 쓰는 탭은 뒤에 흐리게 (누르면 그대로 열림) */
+const TAB_MAIN={list:['start','codes','labels','input','tidy','out'],ledger:['start','check','input','move','out']};
+function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'ledger':'list';if(nav.dataset.kind===k)return;nav.dataset.kind=k;
+  const all=['start','codes','labels','input','check','tidy','move','out'],main=TAB_MAIN[k],sec=all.filter(t=>!main.includes(t));
+  let sep=$('#tabSep',nav);if(!sep){sep=document.createElement('span');sep.id='tabSep';sep.className='tabsep';sep.setAttribute('aria-hidden','true')}
+  for(const t of main){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',false);b.title='';nav.appendChild(b)}
+  nav.appendChild(sep);
+  for(const t of sec){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',true);b.title=k==='ledger'?'대장 점검 조사에서는 잘 쓰지 않는 탭':'목록 만들기 조사에서는 잘 쓰지 않는 탭';nav.appendChild(b)}}
 function go(t){if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
