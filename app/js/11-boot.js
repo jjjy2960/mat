@@ -34,9 +34,10 @@ async function boot(){
   else mode='ls';
   if(mode==='ls'){try{localStorage.setItem('slr-probe','1');if(localStorage.getItem('slr-probe')!=='1')throw 0;localStorage.removeItem('slr-probe')}catch(e){STORE_BAD=true}}
   if(mode==='ls'){try{const d=JSON.parse(localStorage.getItem('slr-doc')||'null');if(d&&d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}}catch(e){}}
-  if(M&&M.appVer&&verCmp(M.appVer,VER)>0){READONLY=true;
+  if(M&&((M.appVer&&verCmp(M.appVer,VER)>0)||fmtOf(M)>FMT)){READONLY=true;
     blockScreen(`<h2>더 새 판으로 저장된 자료입니다</h2><p>이 브라우저의 자료는 판 <b>${esc(M.appVer)}</b>로 저장됐는데, 지금 연 화면은 그보다 옛 판 <b>${esc(VER)}</b>입니다. 옛 판으로 고치면 새 판의 내용이 망가질 수 있어 막았습니다.</p><p><b>새 판 HTML(또는 설치판 바로가기)로 여세요.</b> USB에 옛 판 파일이 남아 있으면 지워 주세요.</p>`,[{label:'작업 파일로 내보내기',fn:()=>saveWork()},{label:'닫기 안내',cls:'p',fn:()=>toast('이 창을 닫고 새 판으로 여세요','w')}])}
   if(M){M.forms=M.forms||{};M.formId=M.formId||'base';M.cur=M.cur||{};M.conflicts=M.conflicts||[];M.resolved=M.resolved||{};M.dupIgnore=M.dupIgnore||{};M.devs=M.devs||{};regDev()}
+  if(M&&!READONLY&&fmtOf(M)<FMT){await snapTake('자료 형식 변환 전',true);const its=[...I.values()];migrate(M,its);for(const it of its)markItem(it.id);markMeta()}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   ver++;renderHead();renderBanner();showSave();
   const h=location.hash.slice(1);go(M?(['start','codes','labels','input','tidy','out'].includes(h)?h:'input'):'start');
@@ -44,7 +45,7 @@ async function boot(){
   if(typeof tabletAfterBoot==='function')tabletAfterBoot();
   if(M&&!READONLY){clockCheck();renderBanner();snapDaily();if(RECOVERED)toast(`지난번 창을 닫을 때 저장 중이던 내용(${RECOVERED}건)을 되살렸습니다`)}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
-window.__slr={packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={migrate,fmtOf,FMT,packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 

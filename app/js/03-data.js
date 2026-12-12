@@ -46,7 +46,7 @@ const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|�
 const yNum=y=>typeof y==='number'?y:0;
 
 /* ---------------- 조사 만들기·불러오기 ---------------- */
-function newMeta(name,org,code,who){return {schema:'slr/1',sid:'S'+rid(),name,org,created:now(),
+function newMeta(name,org,code,who){return {schema:'slr/1',fmt:FMT,sid:'S'+rid(),name,org,created:now(),
   dev:{id:'D'+rid(),code,name:who},devs:{},digits:4,
   codes:{depts:[],tasks:[],t:0},shelves:{},labels:{},boxes:{},tpl:null,tplT:0,sorts:{},forms:{},formId:'base',formT:0,
   dupIgnore:{},conflicts:[],resolved:{},
@@ -56,7 +56,7 @@ const fmtIdRaw=(c,n,d)=>`${c}-${String(n).padStart(d,'0')}`;
 function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
 
 /* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
-function workFile(){return {schema:'slr-work/1',app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
+function workFile(){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
   kind:M.kind||'',dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,ledger:M.ledger||null,items:[...I.values()]}}
@@ -121,6 +121,7 @@ async function importWork(files,note){
     try{if(f._w)w=f._w;else{txt=await readText(f);w=JSON.parse(txt)}}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
     if(!w||w.schema!=='slr-work/1'){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
+    if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 판이 모르는 더 새 자료 형식 ${fmtOf(w)}. 새 판으로 합치세요)`);continue}
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
     if(w.at&&w.at-now()>30*60000)rep.files.push(`${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${Math.round((w.at-now())/36e5)||1}시간 넘게 앞서 있습니다. 두 PC의 날짜·시간을 확인하세요`);
     if(!M){await adoptSurvey(w);if(!M)return}

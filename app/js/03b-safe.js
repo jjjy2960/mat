@@ -37,10 +37,10 @@ async function snapRestore(k){const idx=await snapIndex();const s=idx.find(x=>x.
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   await replaceAll(d.meta,d.items);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
-function replaceAll(meta,items){M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){}
+function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 새 판의 자료 형식이라 열지 않았습니다. 새 판으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){}
   if(mode!=='idb'||!DB){return flush()}
   return new Promise(res=>{try{const tx=DB.transaction(['kv','items'],'readwrite');tx.objectStore('kv').put(M,'meta');const st=tx.objectStore('items');st.clear();for(const it of items)st.put(it);
-    tx.oncomplete=()=>{lastSaved=now();showSave();res()};tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다';showSave();res()}}catch(e){saveErr='저장 오류: '+e.message;showSave();res()}})}
+    tx.oncomplete=()=>{lastSaved=now();showSave();res(true)};tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다';showSave();res()}}catch(e){saveErr='저장 오류: '+e.message;showSave();res()}})}
 async function snapHtml(){if(mode!=='idb')return '<p class="sm mut">이 브라우저는 작은 저장소를 써서 자동 사본을 남기지 않습니다. 작업 파일을 자주 저장하세요.</p>';
   const idx=(await snapIndex()).filter(s=>s.sid===M.sid);
   if(!idx.length)return '<p class="sm mut">아직 사본이 없습니다.</p>';

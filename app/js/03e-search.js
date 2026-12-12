@@ -3,7 +3,7 @@
 const gsN=s=>String(s??'').toLowerCase().replace(/\s+/g,'');
 function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null;
   for(const it of I.values()){if(it.del)continue;let sc=0;
-    const id=gsN(it.id),se=gsN(it.serial),ti=gsN(titleV(it));
+    const id=gsN(it.id),se=gsN(isLed(it)?it.lsn:it.serial),ti=gsN(titleV(it));
     if(id===n||(isLed(it)&&se===n))sc=100;
     else if(num!=null&&!isLed(it)&&it.n===num)sc=90;
     else if(num==null&&id.endsWith(n)&&/\d/.test(n)&&n.length>=2)sc=80;
@@ -25,7 +25,7 @@ async function gsShow(){if(!M||gsOpen||document.querySelector('#modal.on'))retur
     <div id="gsR" class="gsr" role="listbox" aria-label="찾은 철"></div><p class="xs mut" style="margin:6px 0 0">↑↓로 고르고 Enter, 닫기는 Esc · 어디서든 Ctrl+K</p>`,[{label:'닫기',v:null}]);
   const q=$('#gsQ'),R=$('#gsR');let hits=[],sel=0;
   const paint=()=>{const n=hits.length;
-    R.innerHTML=!q.value.trim()?'':n?`${hits.slice(0,30).map(([s,it],i)=>`<button type="button" class="gsi${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(isLed(it)?'연번 '+(it.serial??''):it.id)}</span><span class="t">${esc(titleV(it))||'(제목 없음)'}</span><span class="xs mut">${esc(gsKind(it))} · 서가 ${esc(it.shelf||'-')}${it.y2||it.y1?' · '+esc(it.y2||it.y1):''}${isLed(it)&&it.chk?' · '+esc(it.chk):''}</span></button>`).join('')}${n>30?`<p class="xs mut">${n.toLocaleString()}건 중 30건만 보입니다. 더 자세히 적으세요.</p>`:''}`:'<p class="sm mut">찾은 철이 없습니다.</p>';
+    R.innerHTML=!q.value.trim()?'':n?`${hits.slice(0,30).map(([s,it],i)=>`<button type="button" class="gsi${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(isLed(it)?'연번 '+(it.lsn??''):it.id)}</span><span class="t">${esc(titleV(it))||'(제목 없음)'}</span><span class="xs mut">${esc(gsKind(it))} · 서가 ${esc(it.shelf||'-')}${it.y2||it.y1?' · '+esc(it.y2||it.y1):''}${isLed(it)&&it.chk?' · '+esc(it.chk):''}</span></button>`).join('')}${n>30?`<p class="xs mut">${n.toLocaleString()}건 중 30건만 보입니다. 더 자세히 적으세요.</p>`:''}`:'<p class="sm mut">찾은 철이 없습니다.</p>';
     $$('.gsi',R).forEach(b=>b.onclick=()=>pick(+b.dataset.i))};
   const pick=i=>{const h=hits[i];if(!h)return;const b=$('#modalBox .acts button');if(b)b.click();gsGo(h[1])};
   q.addEventListener('input',()=>{const v=q.value.trim();hits=gsFind(v);sel=0;paint()});

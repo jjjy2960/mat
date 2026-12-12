@@ -57,16 +57,34 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   ok('불러오기 안내: 기록 7줄, 결과 칸 2벌(1차 2건)', /기록 7줄/.test(mt) && /첫 번째 결과 칸 \(O열~\) — 점검 2건/.test(mt) && /두 번째 결과 칸 \(U열~\) — 비어 있음/.test(mt), mt.slice(0, 400));
   await pg.click('#modalBox .acts button:has-text("새로 점검")');
   await pg.waitForFunction(() => window.__slr.M.ledger); await pg.waitForTimeout(400);
-  const L = await pg.evaluate(() => window.__slr.ledIndex().L.map(x => ({ id: x.id, s: x.shelf, t: x.title, y: x.y2, r: x.ret, d: x.dept, ser: x.serial, chk: x.chk || '' })));
+  const L = await pg.evaluate(() => window.__slr.ledIndex().L.map(x => ({ id: x.id, s: x.shelf, t: x.title, y: x.y2, r: x.ret, d: x.dept, ser: x.lsn, chk: x.chk || '' })));
   ok('대장 7철 (빈 줄 건너뜀), 번호는 L-원본 행', L.length === 7 && L[0].id === 'L-0006' && L[6].id === 'L-0013', L.map(x => x.id));
   ok('칸 연결: 서가·부서·연도·보존기간(5년→5)·연번', L[0].s === '01-01' && L[0].d === '총무과' && L[0].y === 2010 && L[0].r === '5' && L[0].ser === 101 && L[1].r === '영구');
   ok('새로 점검: 1차 결과는 가져오지 않음', L.every(x => !x.chk));
   ok('새로 점검은 두 번째 결과 칸에 씀', (await pg.evaluate(() => window.__slr.M.ledger.use)) === 1);
+  // A1·A2: 자료 형식 판, 대장 연번·상자는 대장 전용 칸(lsn·lbox)
+  ok('자료 형식 판이 적힘, 대장 철의 연번은 lsn에 (serial은 비어 있음)', await pg.evaluate(() => { const S = window.__slr; return S.M.fmt === S.FMT && S.ledIndex().L.every(x => x.serial == null && x.lsn != null); }));
+  ok('변환 함수: 옛 대장 철 serial·box → lsn·lbox, 목록 철은 그대로', await pg.evaluate(() => { const m = {}, a = [{ dev: 'LEDGER', serial: 5, box: 3, ft: { serial: 9, box: 8 } }, { dev: 'D1', serial: 2, box: 1, ft: {} }]; const r = window.__slr.migrate(m, a);
+    return r.join() === '2' && m.fmt === 2 && a[0].lsn === 5 && a[0].lbox === 3 && a[0].serial === null && a[0].box === null && a[0].ft.lsn === 9 && a[0].ft.lbox === 8 && a[1].serial === 2 && a[1].box === 1 && window.__slr.migrate({ fmt: 99 }, []) === null; }));
+  {
+    // 옛 판 모양(fmt 없음, 대장 연번이 serial)으로 이 기기 저장소에 넣고 다시 열면 자동 변환 + 변환 전 사본
+    const old = await pg.evaluate(() => { const S = window.__slr; const meta = JSON.parse(JSON.stringify(S.M)); delete meta.fmt; delete meta.appVer;
+      const items = [...S.I.values()].map(x => { const y = JSON.parse(JSON.stringify(x)); if (y.dev === 'LEDGER') { y.serial = y.lsn; y.box = y.lbox; delete y.lsn; delete y.lbox; } return y; }); return { meta, items }; });
+    const ctxM = await br.newContext(); const pm = await ctxM.newPage(); pm.on('pageerror', e => errs.push('M: ' + e.message));
+    await pm.goto('file://' + APP); await pm.waitForFunction(() => window.__slr);
+    await pm.evaluate(d => new Promise((res, rej) => { const q = indexedDB.open('shelf-register'); q.onsuccess = () => { const db = q.result; const tx = db.transaction(['kv', 'items'], 'readwrite'); tx.objectStore('kv').put(d.meta, 'meta'); const st = tx.objectStore('items'); st.clear(); for (const it of d.items) st.put(it); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => rej(tx.error); }; q.onerror = () => rej(q.error); }), old);
+    await pm.reload(); await pm.waitForFunction(() => window.__slr && window.__slr.M); await pm.waitForTimeout(600);
+    ok('옛 모양 자료를 열면 대장 연번이 lsn으로 옮겨짐', await pm.evaluate(() => { const S = window.__slr; const L = [...S.I.values()].filter(x => x.dev === 'LEDGER'); return S.M.fmt === S.FMT && L.length === 7 && L.every(x => x.serial == null) && L.map(x => x.lsn).join(',') === '101,102,103,104,105,106,107'; }));
+    ok('변환 전 자동 사본이 남음', (await pm.evaluate(() => new Promise(res => { const q = indexedDB.open('shelf-register'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('snapIdx'); g.onsuccess = () => res((g.result || []).map(s => s.why).join('|')); }; }))).includes('자료 형식 변환 전'));
+    await pm.reload(); await pm.waitForFunction(() => window.__slr && window.__slr.M); await pm.waitForTimeout(300);
+    ok('변환한 내용이 저장되어 다시 열어도 그대로', await pm.evaluate(() => [...window.__slr.I.values()].filter(x => x.dev === 'LEDGER').every(x => x.serial == null && x.lsn != null)));
+    await ctxM.close();
+  }
   // 목록 만들기용 기능은 대장 철을 건드리지 않음
   await pg.click('#tabs button[data-t=tidy]'); await pg.waitForTimeout(200);
   ok('목록 정리: 대장 철은 세지 않음 (전체 0 · 미확정 0)', await pg.evaluate(() => window.__slr.tdRows().length === 0) && /전체\s*0/.test(await pg.textContent('#tdFilters')) && /미확정\s*0/.test(await pg.textContent('#tdFilters')));
   await pg.click('#tdSerial'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
-  ok('일련번호 매기기: 대장 연번은 그대로', await pg.evaluate(() => window.__slr.ledIndex().L.map(x => x.serial).join(',')) === '101,102,103,104,105,106,107');
+  ok('일련번호 매기기: 대장 연번은 그대로', await pg.evaluate(() => window.__slr.ledIndex().L.map(x => x.lsn).join(',')) === '101,102,103,104,105,106,107');
   await pg.click('#tdBoxPlan'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
   ok('상자 자동 배정: 대장 철에는 상자를 붙이지 않음', await pg.evaluate(() => window.__slr.ledIndex().L.every(x => x.box == null || x.box === '')));
   await pg.click('#tabs button[data-t=out]'); await pg.waitForTimeout(200);
@@ -230,7 +248,7 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const [dlp] = await Promise.all([pg.waitForEvent('download'), pg.click('#ckXlsx')]); const xfp = path.join(TMP, 'res_pk.xlsx'); await dlp.saveAs(xfp);
   const XP = readX(xfp); const PKS = XP['포장 박스'] || [];
   const shp = XP['보존문서기록대장']; const hdr = shp[3] || []; const pcol = hdr.indexOf('포장박스');
-  const pkSer = await pg.evaluate(id => window.__slr.I.get(id).serial, pkId); const r6 = shp.find(r => r && r[0] === pkSer);
+  const pkSer = await pg.evaluate(id => window.__slr.I.get(id).lsn, pkId); const r6 = shp.find(r => r && r[0] === pkSer);
   ok('결과 엑셀: ‘포장 박스’ 시트와 대장의 포장박스 칸', PKS.length >= 3 && PKS[2][0] === pk0.b && pcol > 0 && r6 && r6[pcol] === '박스 ' + pk0.b + ' · 김점검', { pk: PKS.slice(0, 3), pcol, r6: r6 && r6[pcol] });
   await pg.evaluate(id => window.__slr.setChk(window.__slr.I.get(id), '없음'), pkId);
   ok('없음으로 바꾸면 박스에서 뺌', await pg.evaluate(id => window.__slr.I.get(id).pack == null, pkId));
