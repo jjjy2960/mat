@@ -58,6 +58,7 @@ function renderStart(){
     ${fsSupported()?`<h3>자동 저장 파일</h3><p class="sm">${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'끊김: 다시 연결을 눌러 주세요'):'정하지 않음'}</p>
     <div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button>${fsh&&!fshOk?'<button class="btn p" id="stFsRe">다시 연결</button>':''}</div>
     <p class="fold sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</span></p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
+    ${dirHtml()}
     <h3>자동 사본 (되돌리기)</h3><p class="sm mut" style="margin:0 0 6px">하루 한 번, 그리고 일괄 작업·합치기 직전에 이 PC 안에 조사 전체를 남깁니다 (최근 12개). 실수했을 때 그 시점으로 되돌립니다.</p><div id="stSnaps" class="scroll" style="max-height:240px"></div>
    </div>
    <div class="pan">
@@ -72,6 +73,7 @@ function renderStart(){
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
   $('#stSave').onclick=saveWork;paintSnaps();
+  dirWire();
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);

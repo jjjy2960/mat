@@ -1002,10 +1002,10 @@ function mergeMeta(w){
   M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
-async function importWork(files){
+async function importWork(files,note){
   const rep={files:[],add:0,chg:0,same:0,conf:0};
   for(const f of files){let w,txt;
-    try{txt=await readText(f);w=JSON.parse(txt)}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
+    try{if(f._w)w=f._w;else{txt=await readText(f);w=JSON.parse(txt)}}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
     if(!w||w.schema!=='slr-work/1'){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
@@ -1022,7 +1022,7 @@ async function importWork(files){
     for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
     rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}${fcN?`, 같은 칸을 두 PC가 다르게 고침 ${fcN}`:''}`)}
   await flush();renderAll();
-  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}${rep.fc?`<div class="warnbox">이 PC와 다른 PC가 같은 철의 같은 칸을 서로 다르게 고친 경우가 ${rep.fc}건 있습니다. 나중에 고친 값으로 맞췄고, 이 PC 값은 [목록 정리] &gt; ‘같은 칸 충돌’에 남겨 두었습니다. 확인해서 고르세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
+  await modal(`<h3>작업 파일 합치기 결과</h3>${note?`<p class="sm mut">${esc(note)}</p>`:''}<ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}${rep.fc?`<div class="warnbox">이 PC와 다른 PC가 같은 철의 같은 칸을 서로 다르게 고친 경우가 ${rep.fc}건 있습니다. 나중에 고친 값으로 맞췄고, 이 PC 값은 [목록 정리] &gt; ‘같은 칸 충돌’에 남겨 두었습니다. 확인해서 고르세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
@@ -1169,6 +1169,51 @@ function clockCheck(){if(!M)return;let mx=M.seenT||0;
   CLOCK_BACK=mx-now()>10*60000?mx-now():0}
 function clockMsg(){if(!CLOCK_BACK)return '';const h=CLOCK_BACK/36e5;
   return `<div class="banner err" role="alert"><span><b>PC 시계를 확인하세요.</b> 이미 저장된 내용에 지금(${esc(fmtT(now()))})보다 ${h>=24?Math.round(h/24)+'일':Math.max(1,Math.round(h))+'시간'} 늦은 시각이 있습니다. 이 PC 시계가 늦거나, 작업 파일을 보낸 다른 PC 시계가 빠릅니다. 시계가 틀리면 여러 PC를 합칠 때 늦게 고친 내용이 옛 내용에 밀릴 수 있습니다. 각 PC의 Windows 날짜·시간을 맞추세요.</span></div>`}
+/* ===================== 공유 폴더 한 번에 합치기 ===================== */
+/* 각 PC의 자동 저장 파일을 한 폴더(공유폴더·USB)에 두고, 단추 하나로 다른 PC 파일을 모두 합칩니다 (크롬·엣지 PC) */
+let dirh=null;
+const dirSupported=()=>typeof window.showDirectoryPicker==='function';
+async function dirLoad(){if(!dirh)dirh=(await idbGet('dirh'))||null;return dirh}
+async function dirPerm(h,mode){try{if((await h.queryPermission({mode}))==='granted')return true;return (await h.requestPermission({mode}))==='granted'}catch(e){return false}}
+async function dirPick(){try{const h=await window.showDirectoryPicker({id:'slr-share',mode:'readwrite'});dirh=h;await idbPut('dirh',h);return h}catch(e){return null}}
+async function dirScan(h){const out=[];
+  for await(const [n,fh] of h.entries()){if(fh.kind!=='file'||!/\.json$/i.test(n))continue;
+    try{const f=await fh.getFile();out.push({n,w:JSON.parse(await f.text())})}catch(e){out.push({n,bad:1})}}
+  return out}
+async function dirMerge(change){
+  if(READONLY||!M)return;
+  let h=change?null:await dirLoad();
+  if(!h){h=await dirPick();if(!h)return}
+  if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
+  let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
+  const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
+  for(const x of L){if(x.bad||!x.w||x.w.schema!=='slr-work/1'){bad++;continue}
+    const w=x.w,fid=w.from&&typeof w.from.id==='string'?w.from.id:'';
+    if(w.sid!==M.sid){other++;continue}
+    if(fid&&fid===M.dev.id){own++;continue}
+    const k=fid||x.n,c=best.get(k);
+    if(!c||(w.at||0)>(c.w.at||0)){if(c)old++;best.set(k,x)}else old++}
+  const go=[];
+  for(const x of best.values()){const s=M.sync&&x.w.from&&M.sync[x.w.from.id];if(s&&(x.w.at||0)<=(s.r||0)){done++;continue}go.push({name:x.n,_w:x.w})}
+  const note=`폴더 ‘${h.name}’: 작업 파일 ${L.length}개 · 합칠 것 ${go.length} · 이미 합친 것 ${done} · 이 PC 것 ${own}${old?` · 같은 PC의 옛 파일 ${old}`:''}${other?` · 다른 조사 ${other}`:''}${bad?` · 읽을 수 없음 ${bad}`:''}`;
+  M.dirT=now();markMeta();
+  if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();return}
+  await importWork(go,note)}
+async function dirMine(){if(READONLY||!M)return;
+  let h=await dirLoad();if(!h){h=await dirPick();if(!h)return}
+  if(!await dirPerm(h,'readwrite')){toast('폴더에 쓸 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
+  try{const fh=await h.getFileHandle(`목록작성_자동저장_${fileSafe(M.name)}_${M.dev.code}.json`,{create:true});
+    fsh=fh;fshOk=true;kvPut('fsh',fh);await autoWrite(true);
+    toast(`폴더 ‘${h.name}’에 이 PC의 자동 저장 파일을 만들었습니다. 바뀔 때마다 1분 안에 씁니다.`)}
+  catch(e){toast('폴더에 파일을 만들지 못했습니다: '+e.message)}
+  renderStart();renderBanner()}
+function dirHtml(){if(!dirSupported())return '';
+  return `<h3>공유 폴더로 합치기</h3><p class="sm">${dirh?`폴더: <b>${esc(dirh.name)}</b>${M.dirT?` · 마지막 합치기 ${fmtT(M.dirT)}`:''}`:'정하지 않음'}</p>
+    <div class="row"><button class="btn p" id="stDir">${dirh?'폴더의 다른 PC 파일 모두 합치기':'공유 폴더 정하고 합치기'}</button><button class="btn" id="stDirMine">이 PC 자동 저장 파일을 이 폴더에</button>${dirh?'<button class="btn s" id="stDirCh">폴더 바꾸기</button>':''}</div>
+    <p class="fold sm mut" style="margin-top:6px">PC마다 [이 PC 자동 저장 파일을 이 폴더에]를 한 번 누르면, 그 뒤로는 [모두 합치기] 한 번으로 다른 PC의 최신 내용을 가져옵니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">PC마다 가장 새 파일 하나만 합치고, 이미 합친 파일과 이 PC 파일은 건너뜁니다. 공유폴더(회사 NAS 등)나 USB 폴더 어디든 됩니다. 브라우저를 다시 열면 처음 한 번 폴더 사용을 [허용]해야 합니다.</span></p>`}
+function dirWire(){if(!dirSupported())return;
+  const a=$('#stDir'),b=$('#stDirMine'),c=$('#stDirCh');
+  if(a)a.onclick=()=>dirMerge(false);if(b)b.onclick=()=>dirMine();if(c)c.onclick=()=>dirMerge(true)}
 /* ===================== 시작 ===================== */
 /* [시작] 순서 안내: 데이터로 끝난 단계를 보이고 다음 단계로 보냄 */
 /* 대장 점검 조사: 대장 불러오기 → 서가별 점검 → (대장외 입력) → (이동) → 결과 엑셀. 괄호 단계는 있으면 하는 것 */
@@ -1229,6 +1274,7 @@ function renderStart(){
     ${fsSupported()?`<h3>자동 저장 파일</h3><p class="sm">${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'끊김: 다시 연결을 눌러 주세요'):'정하지 않음'}</p>
     <div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button>${fsh&&!fshOk?'<button class="btn p" id="stFsRe">다시 연결</button>':''}</div>
     <p class="fold sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</span></p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
+    ${dirHtml()}
     <h3>자동 사본 (되돌리기)</h3><p class="sm mut" style="margin:0 0 6px">하루 한 번, 그리고 일괄 작업·합치기 직전에 이 PC 안에 조사 전체를 남깁니다 (최근 12개). 실수했을 때 그 시점으로 되돌립니다.</p><div id="stSnaps" class="scroll" style="max-height:240px"></div>
    </div>
    <div class="pan">
@@ -1243,6 +1289,7 @@ function renderStart(){
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
   $('#stSave').onclick=saveWork;paintSnaps();
+  dirWire();
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
@@ -2789,7 +2836,7 @@ async function boot(){
   if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
   await tabLock();
   const ok=await dbOpen();
-  if(ok){try{const d=await idbGetAll();if(d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}fsh=d.fsh||null;
+  if(ok){try{const d=await idbGetAll();if(d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}fsh=d.fsh||null;try{dirh=(await idbGet("dirh"))||null}catch(e){}
       if(fsh){try{fshOk=(await fsh.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fshOk=false}}}
     catch(e){READONLY=true;M=null;I.clear();
       blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(e&&e.message||'')})</p>`,[{label:'다시 시도',cls:'p',fn:()=>location.reload()}]);return}}
@@ -2806,7 +2853,7 @@ async function boot(){
   if(typeof tabletAfterBoot==='function')tabletAfterBoot();
   if(M&&!READONLY){clockCheck();renderBanner();snapDaily()}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
-window.__slr={shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 

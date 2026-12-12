@@ -115,10 +115,10 @@ function mergeMeta(w){
   M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
-async function importWork(files){
+async function importWork(files,note){
   const rep={files:[],add:0,chg:0,same:0,conf:0};
   for(const f of files){let w,txt;
-    try{txt=await readText(f);w=JSON.parse(txt)}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
+    try{if(f._w)w=f._w;else{txt=await readText(f);w=JSON.parse(txt)}}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
     if(!w||w.schema!=='slr-work/1'){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
@@ -135,7 +135,7 @@ async function importWork(files){
     for(const c of (w.conflicts||[]))if(!M.resolved[itemKey(c)]&&!M.conflicts.some(x=>itemKey(x)===itemKey(c))&&!(I.get(c.id)&&itemKey(I.get(c.id))===itemKey(c))){M.conflicts.push(clone(c));rep.conf++}
     rep.files.push(`${f.name} (${String(w.from&&w.from.name||'')} ${String(w.from&&w.from.code||'')}, ${fmtT(w.at)}): 새 철 ${rep.add-b.add}, 바뀐 철 ${rep.chg-b.chg}, 같음 ${rep.same-b.same}${rep.conf-b.conf?`, 번호 겹침 ${rep.conf-b.conf}`:''}${fcN?`, 같은 칸을 두 PC가 다르게 고침 ${fcN}`:''}`)}
   await flush();renderAll();
-  await modal(`<h3>작업 파일 합치기 결과</h3><ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}${rep.fc?`<div class="warnbox">이 PC와 다른 PC가 같은 철의 같은 칸을 서로 다르게 고친 경우가 ${rep.fc}건 있습니다. 나중에 고친 값으로 맞췄고, 이 PC 값은 [목록 정리] &gt; ‘같은 칸 충돌’에 남겨 두었습니다. 확인해서 고르세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
+  await modal(`<h3>작업 파일 합치기 결과</h3>${note?`<p class="sm mut">${esc(note)}</p>`:''}<ul class="sm">${rep.files.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${rep.conf?`<div class="warnbox">같은 임시번호를 두 PC가 서로 다른 철에 쓴 경우가 ${rep.conf}건 있습니다. [목록 정리] &gt; ‘번호 겹침’에서 정리하세요.</div>`:''}${rep.fc?`<div class="warnbox">이 PC와 다른 PC가 같은 철의 같은 칸을 서로 다르게 고친 경우가 ${rep.fc}건 있습니다. 나중에 고친 값으로 맞췄고, 이 PC 값은 [목록 정리] &gt; ‘같은 칸 충돌’에 남겨 두었습니다. 확인해서 고르세요.</div>`:''}`,[{label:'확인',v:1,cls:'p'}])}
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
