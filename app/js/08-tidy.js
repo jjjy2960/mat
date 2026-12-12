@@ -56,7 +56,7 @@ function renderBulk(){const n=TD.sel.size;{const s=$('#bkField'),cur=s.value;con
 $('#tdSearch').oninput=()=>{TD.q=$('#tdSearch').value;TD.page=0;renderTidy()};
 $('#tdSort').onchange=()=>{TD.sort=$('#tdSort').value;renderTidy()};
 $('#bkNone').onclick=()=>{TD.sel.clear();renderTidy()};
-$('#bkApply').onclick=()=>{const f=$('#bkField').value;let v=$('#bkVal').value.trim();
+$('#bkApply').onclick=()=>{snapTake('일괄 바꾸기 전');const f=$('#bkField').value;let v=$('#bkVal').value.trim();
   if(f.startsWith('x:')){const key=f.slice(2),t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(!it)continue;const x={...(it.x||{})};if(v)x[key]=v;else delete x[key];if(setF(it,'x',x,t)){markItem(id);n++}}toast(`${n}철을 바꿨습니다`);return renderTidy()}
   if(f==='ret'){v=normRet(v);if(v===null)return toast('보존기간: 1·3·5·10·30·준영구·영구·모름','w')}
   if(f==='box')v=v===''?null:(/^\d+$/.test(v)?+v:v);
@@ -65,7 +65,7 @@ $('#bkApply').onclick=()=>{const f=$('#bkField').value;let v=$('#bkVal').value.t
   if(f==='task'&&v){const tk=M.codes.tasks.find(x=>x.name===v);if(tk&&tk.ret){const ask=true;if(ask)for(const id of TD.sel){const it=I.get(id);if(it&&(!it.ret||it.ret==='모름')){setF(it,'ret',tk.ret,t);markItem(id)}}}}
   toast(`${n}철을 바꿨습니다`);renderTidy()};
 $('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
-$('#bkOk').onclick=()=>{const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
+$('#bkOk').onclick=()=>{snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
 $('#bkUnok').onclick=()=>{const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'ok',false,t);markItem(id)}}renderTidy()};
 $('#bkDel').onclick=async()=>{const v=await modal(`<h3>${TD.sel.size}철을 지웁니다</h3><p class="sm">‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'del',true,t);markItem(id)}}TD.sel.clear();renderTidy()};
 /* 줄 고치기 서랍 */
@@ -129,7 +129,7 @@ function renderConflicts(){
       const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
     M.conflicts=M.conflicts.filter(x=>itemKey(x)!==key);markMeta();ver++;renderBanner();renderTidy()})}
 /* 일련번호 */
-$('#tdSerial').onclick=async()=>{const v=await modal(`<h3>일련번호 매기기</h3>
+$('#tdSerial').onclick=async()=>{snapTake('일련번호 매기기 전');const v=await modal(`<h3>일련번호 매기기</h3>
   <label class="fld"><span>순서</span><select id="srO"><option value="box">상자 → 서가 → 서가 안 순서</option><option value="shelf">서가 → 서가 안 순서</option><option value="cls">보존기간 → 종료연도 → 단위과제 → 부서 → 서가</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option></select></label>
   <div class="grid2" style="margin-top:8px"><label class="fld"><span>시작 번호</span><input id="srS" value="1" inputmode="numeric"></label><label class="fld"><span>대상</span><select id="srW"><option value="ok">확정된 철만</option><option value="all">지운 것 빼고 전부</option></select></label></div>
   <p class="sm mut" style="margin-top:8px">대상이 아닌 철의 일련번호는 지웁니다. 다시 매겨도 됩니다.</p>`,[{label:'취소',v:null},{label:'매기기',v:1,cls:'p'}]);
@@ -147,7 +147,7 @@ const SORT_DT={dept:(a,b)=>ncmpE(a.dept,b.dept)||ncmpE(a.task,b.task)||yEnd(a)-y
   task:(a,b)=>ncmpE(a.task,b.task)||ncmpE(a.dept,b.dept)||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos};
 function clsSort(a,b){return RORD(a.ret)-RORD(b.ret)||((yNum(a.y2)||yNum(a.y1))-(yNum(b.y2)||yNum(b.y1)))||ncmp(a.task,b.task)||ncmp(a.dept,b.dept)||ncmp(a.shelf,b.shelf)||a.pos-b.pos}
 /* 상자 자동 배정 */
-$('#tdBoxPlan').onclick=async()=>{const nb=listItems().filter(x=>x.box==null||x.box==='').length;
+$('#tdBoxPlan').onclick=async()=>{snapTake('상자 자동 배정 전');const nb=listItems().filter(x=>x.box==null||x.box==='').length;
   const v=await modal(`<h3>상자 자동 배정 (담기 계획)</h3><p class="sm">상자에 안 담긴 철 <b>${nb}</b>개를 보존기간 → 종료연도 → 단위과제 → 부서 → 서가 순으로 늘어놓고, 아래 기준이 바뀌는 곳이나 정한 철 수가 차면 다음 상자로 넘깁니다. 『기록관리실무』: 생산연도(종료연도)별·보존기간별로 나눠 담고, 단위과제별 상자에 넣어 이관.</p>
   <div class="grid2"><label class="fld"><span>상자 하나에 철 수</span><input id="bpC" value="${M.boxCap||12}" inputmode="numeric"></label><label class="fld"><span>첫 상자 번호</span><input id="bpS" value="${maxBox()+1}" inputmode="numeric"></label></div>
   <div class="sm" style="margin-top:8px"><b>이것이 바뀌면 다음 상자로</b> (보존기간·종료연도는 늘 나눔)</div>

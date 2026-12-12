@@ -47,7 +47,7 @@ function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점
   if(he>hs){if(leaves.length>1)F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
   F.nc+=leaves.length;
   const g={};leaves.forEach((l,k)=>g[srcs[k]]=first+k);return g}
-async function ledLoad(){
+async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   if(LG())return modal(`<h3>이 조사에는 이미 대장이 있습니다</h3><p class="sm">‘${esc(M.ledger.file)}’ (${M.ledger.n.toLocaleString()}철). 다른 대장으로 점검하려면 [시작]에서 새 조사를 만드세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
   if(M.dev.code==='L')return modal(`<h3>라벨 기호 L은 쓸 수 없습니다</h3><p class="sm">대장 철 번호(L-행 번호)와 겹칩니다. [시작] &gt; 이 기기에서 라벨 기호를 바꾼 뒤 불러오세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;

@@ -48,6 +48,8 @@ let flushT=null, lastSaved=0, saveErr='';
 let STORE_BAD=false;
 /* 다른 창이 잠금을 가져가면(이 창은 멈춤) 저장하지 않음: 다른 창의 새 내용을 옛 내용으로 덮지 않게 */
 let LOCK_LOST=false;
+/* 더 새 판으로 저장된 자료를 옛 판으로 열었거나 저장소를 읽지 못함: 저장하지 않음 */
+let READONLY=false;
 function dbOpen(){return new Promise(res=>{
   try{const rq=indexedDB.open('shelf-register',1);
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
@@ -63,7 +65,8 @@ function markItem(id){pendItems.add(id);ver++;schedule()}
 function schedule(){M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);flushT=setTimeout(flush,120);showSave()}
 function flush(){
   clearTimeout(flushT);flushT=null;
-  if(!M||LOCK_LOST)return Promise.resolve();
+  if(!M||LOCK_LOST||READONLY)return Promise.resolve();
+  M.appVer=VER;{const t=now();if(t>(M.seenT||0))M.seenT=t}
   if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;lastSaved=now();saveErr=''}catch(e){saveErr=STORE_BAD?'저장 안 됨 (브라우저가 막음). 작업 파일로 내보내세요.':'저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
   if(!DB)return Promise.resolve();
   const ids=[...pendItems];pendItems.clear();const wm=pendMeta.v||true;pendMeta.v=false;
@@ -91,7 +94,7 @@ async function fsPick(){
 async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermission({mode:'readwrite'});fshOk=p==='granted';if(fshOk)await autoWrite(true)}catch(e){fshOk=false}renderStart();showSave();renderBanner()}
 let autoBusy=false, autoDirtyAt=-1;
 async function autoWrite(force){
-  if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST)return;
+  if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST||READONLY)return;
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;
   try{const w=await fsh.createWritable();await w.write(await workText());await w.close();fshLast=now();fshErr='';autoDirtyAt=M.dirty}

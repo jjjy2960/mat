@@ -3,10 +3,10 @@
 #toast{top:auto;bottom:16px;right:16px;flex-direction:column}
 #toast .ts{max-width:min(520px,92vw)}
 /* 같은 화면을 두 창에서 연 경우 */
-#dupTab{position:fixed;inset:0;z-index:100;background:rgba(20,30,35,.72);display:flex;align-items:center;justify-content:center;padding:20px}
-#dupTab .dupbox{background:#fff;border-radius:12px;padding:24px 28px;max-width:560px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-#dupTab h2{margin:0 0 10px;font-size:21px;color:var(--warn)}
-#dupTab p{margin:0 0 8px;line-height:1.6}
+#dupTab,#blockScr{position:fixed;inset:0;z-index:100;background:rgba(20,30,35,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+#dupTab .dupbox,#blockScr .dupbox{background:#fff;border-radius:12px;padding:24px 28px;max-width:560px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#dupTab h2,#blockScr h2{margin:0 0 10px;font-size:21px;color:var(--warn)}
+#dupTab p,#blockScr p{margin:0 0 8px;line-height:1.6}
 .warnmsg{color:var(--warn);font-weight:700}
 table.t td.nw{white-space:nowrap}
 .filters button{gap:10px}
@@ -130,3 +130,6 @@ table.t tr.fresh td{animation:fresh 1.4s ease-out}
 .cell.has.done{background:var(--okb)}
 .cell.has.now,.cell.done.now{background:var(--blue);border-color:var(--blue);color:#fff}
 .cell.has.now small{color:#dfe8ff}
+
+#blockScr{z-index:110}
+table.snaps td{padding:5px 6px;font-size:var(--fs-2)}

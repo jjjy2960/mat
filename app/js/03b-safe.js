@@ -1,0 +1,56 @@
+/* ===================== 자료 안전: 판 확인 · 자동 사본 · 시계 ===================== */
+/* 판 번호 비교 (‘2026-12-12-5’ → 숫자 묶음). 옛 자료(판 없음)는 가장 옛 판으로 봄 */
+const verNums=v=>String(v||'').match(/\d+/g)?.map(Number)||[];
+function verCmp(a,b){const x=verNums(a),y=verNums(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+/* 화면 전체를 막는 안내 (더 새 판의 자료, 저장소 읽기 실패) */
+function blockScreen(html,acts){let o=$('#blockScr');if(!o){o=document.createElement('div');o.id='blockScr';o.setAttribute('role','alertdialog');document.body.appendChild(o)}
+  o.innerHTML=`<div class="dupbox">${html}<div class="row" style="margin-top:12px">${(acts||[]).map((a,i)=>`<button class="btn ${a.cls||''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div>`;
+  $$('button[data-i]',o).forEach(b=>b.onclick=()=>acts[+b.dataset.i].fn());o.style.display='flex'}
+
+/* ---- 자동 사본: 이 기기 안(IndexedDB kv)에 조사 전체를 통째로 남김. 하루 한 번 + 일괄 작업 직전(5분에 한 번까지). 최근 12개 ---- */
+const SNAP_MAX=12;
+let snapIdx=null, snapLastT=0;
+async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];return snapIdx}
+function snapOk(){return mode==='idb'&&!!DB&&!!M&&!READONLY&&!LOCK_LOST}
+/* 상태는 바로(동기) 떠 두고 쓰기만 나중에: 부른 직후 바뀌는 내용이 사본에 섞이지 않게 */
+function snapTake(why,force){
+  if(!snapOk())return Promise.resolve(false);
+  const t=now();if(!force&&t-snapLastT<5*60000)return Promise.resolve(false);snapLastT=t;
+  const n=[...I.values()].filter(x=>!x.del).length;
+  const data=JSON.stringify({meta:M,items:[...I.values()]});
+  return (async()=>{const idx=await snapIndex();const k='snap:'+t;
+    if(!await idbPut(k,data))return false;
+    idx.unshift({k,t,why,n,ver:VER,sid:M.sid,name:M.name});
+    const drop=idx.splice(SNAP_MAX);await idbPut('snapIdx',idx);
+    if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){}}
+    return true})()}
+/* 하루 첫 실행: 오늘 사본이 없으면 하나 */
+async function snapDaily(){if(!snapOk())return;const idx=await snapIndex();const d0=dayStart();
+  if(!idx.some(s=>s.t>=d0&&s.sid===M.sid))await snapTake('하루 시작',true)}
+/* 되돌리기: 지금 상태도 사본으로 남긴 뒤 그 사본으로 통째로 바꿈 */
+async function snapRestore(k){const idx=await snapIndex();const s=idx.find(x=>x.k===k);if(!s)return;
+  const v=await modal(`<h3>${esc(fmtT(s.t))} 시점으로 되돌립니다</h3><p>${esc(s.why)} · 철 ${s.n.toLocaleString()}건 (지금 ${live().length.toLocaleString()}건)</p>
+   <p class="sm">지금 상태는 ‘되돌리기 전’ 사본으로 남기므로 다시 돌아올 수 있습니다. 다른 PC의 작업 파일을 다시 합치면 그 PC가 고친 내용은 다시 들어옵니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'되돌리기',v:1,cls:'w'}]);
+  if(!v)return;
+  await snapTake('되돌리기 전',true);
+  const raw=await idbGet(k);let d;try{d=JSON.parse(raw)}catch(e){return toast('사본을 읽지 못했습니다','w')}
+  if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
+  await replaceAll(d.meta,d.items);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
+/* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
+function replaceAll(meta,items){M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;
+  if(mode!=='idb'||!DB){return flush()}
+  return new Promise(res=>{try{const tx=DB.transaction(['kv','items'],'readwrite');tx.objectStore('kv').put(M,'meta');const st=tx.objectStore('items');st.clear();for(const it of items)st.put(it);
+    tx.oncomplete=()=>{lastSaved=now();showSave();res()};tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다';showSave();res()}}catch(e){saveErr='저장 오류: '+e.message;showSave();res()}})}
+async function snapHtml(){if(mode!=='idb')return '<p class="sm mut">이 브라우저는 작은 저장소를 써서 자동 사본을 남기지 않습니다. 작업 파일을 자주 저장하세요.</p>';
+  const idx=(await snapIndex()).filter(s=>s.sid===M.sid);
+  if(!idx.length)return '<p class="sm mut">아직 사본이 없습니다.</p>';
+  return `<table class="t snaps"><tbody>${idx.map(s=>`<tr><td class="nw">${esc(fmtT(s.t))}</td><td>${esc(s.why)}</td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-snap="${esc(s.k)}">이 시점으로 되돌리기</button></td></tr>`).join('')}</tbody></table>`}
+async function paintSnaps(){const el=$('#stSnaps');if(!el||!M)return;el.innerHTML=await snapHtml();$$('[data-snap]',el).forEach(b=>b.onclick=()=>snapRestore(b.dataset.snap))}
+
+/* ---- 시계: 합치기는 ‘나중에 고친 값’을 PC 시계로 고르므로, 시계가 틀린 PC를 알림 ---- */
+let CLOCK_BACK=0;   /* 이 PC 시각이 저장된 가장 늦은 시각보다 과거인 정도(ms) */
+function clockCheck(){if(!M)return;let mx=M.seenT||0;
+  for(const it of I.values()){if(it.at>mx&&it.dev!=='LEDGER')mx=it.at;const f=it.ft;if(f)for(const k in f)if(f[k]>mx)mx=f[k]}
+  CLOCK_BACK=mx-now()>10*60000?mx-now():0}
+function clockMsg(){if(!CLOCK_BACK)return '';const h=CLOCK_BACK/36e5;
+  return `<div class="banner err" role="alert"><span><b>PC 시계를 확인하세요.</b> 이미 저장된 내용에 지금(${esc(fmtT(now()))})보다 ${h>=24?Math.round(h/24)+'일':Math.max(1,Math.round(h))+'시간'} 늦은 시각이 있습니다. 이 PC 시계가 늦거나, 작업 파일을 보낸 다른 PC 시계가 빠릅니다. 시계가 틀리면 여러 PC를 합칠 때 늦게 고친 내용이 옛 내용에 밀릴 수 있습니다. 각 PC의 Windows 날짜·시간을 맞추세요.</span></div>`}

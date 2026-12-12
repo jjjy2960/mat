@@ -116,7 +116,10 @@ async function importWork(files){
     try{txt=await readText(f);w=JSON.parse(txt)}catch(e){rep.files.push(`${f.name}: 읽을 수 없는 파일`);continue}
     if(!w||w.schema!=='slr-work/1'){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
+    if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
+    if(w.at&&w.at-now()>30*60000)rep.files.push(`${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${Math.round((w.at-now())/36e5)||1}시간 넘게 앞서 있습니다. 두 PC의 날짜·시간을 확인하세요`);
     if(!M){await adoptSurvey(w);if(!M)return}
+    else snapTake('작업 파일 합치기 전');
     if(w.sid!==M.sid){const v=await modal(`<h3>다른 조사의 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 조사: ${esc(w.name)}<br>지금 조사: ${esc(M.name)}</p><p class="sm mut">합치면 두 조사의 철이 한 목록에 섞입니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (다른 조사)`);continue}}
     const b={add:rep.add,chg:rep.chg,conf:rep.conf,same:rep.same};
     mergeMeta(w);for(const it of (w.items||[]))mergeItem(it,rep);
@@ -200,7 +203,7 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   if(unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'아직 작업 파일을 한 번도 저장하지 않았습니다.'} PC가 고장 나도 남도록 USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
-  b.innerHTML=offLauncherMsg()+storeBadMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
+  b.innerHTML=offLauncherMsg()+storeBadMsg()+clockMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
   $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
 
 /* ---------------- 탭 ---------------- */
