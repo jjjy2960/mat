@@ -26,7 +26,7 @@ function paintChips(){
 function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
 function setForm(v,mode){
   F.mode=mode;F.id=v.id||'';fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
-  fEl('Dept').value=v.dept||'';fEl('Task').value=v.task||'';fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
+  fEl('Dept').value=v.dept||'';fEl('Task').value=v.task||'';nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
   $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
   $('#fSave').textContent=mode==='edit'?'고친 내용 저장':'저장하고 다음 철';
@@ -34,7 +34,7 @@ function setForm(v,mode){
   paintChips();paintCarried();moreSum();checkForm()}
 function formVals(){const y1=fEl('Y1').value.trim(),y2=fEl('Y2').value.trim();
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:fEl('Vol').value.trim().replace(/\s/g,''),
-   dept:fEl('Dept').value.trim(),task:fEl('Task').value.trim(),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
+   dept:nmResolve('dept',fEl('Dept').value.trim()),task:nmResolve('task',fEl('Task').value.trim()),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 function checkForm(){const w=[];const v=formVals();const idp=parseId(fEl('Id').value);
   if(!idp)w.push('임시번호 모양이 다릅니다 (예: A-0042)');
   else if(F.mode==='new'){const ex=I.get(idp.id);if(ex&&!ex.del)w.push(`${idp.id}는 이미 입력했습니다 (${ex.title||'제목 없음'}, 서가 ${ex.shelf}). 저장하면 고치기로 엽니다`)}

@@ -169,3 +169,24 @@ details.opan[open]>summary{margin-bottom:10px}
 .autab [aria-pressed="true"][data-au="ok"]{background:var(--ok,#2f7d4f);color:#fff;border-color:transparent}
 .autab [aria-pressed="true"][data-au="bad"]{background:var(--warn);color:#fff;border-color:transparent}
 #auPan .seg{display:inline-flex;gap:4px;margin-right:8px}
+/* 대장 점검: 한 철씩 */
+.ckseq .sqhead{flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ckseq kbd{display:inline-block;min-width:1.4em;padding:0 4px;border:1px solid var(--line,#ccd);border-bottom-width:2px;border-radius:4px;font:600 .8em/1.4 ui-monospace,monospace;text-align:center;background:#fff;color:#333}
+.sqcard{border:2px solid var(--line,#ccd);border-radius:10px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.sqcard.ok{background:#eef8f1;border-color:#9fd3ae}.sqcard.no{background:#fdeeea;border-color:#efb3a6}.sqcard.mv{background:#fff6df;border-color:#ecd08a}
+.sqcard.done{background:#f4f7f9}
+.sqt{font-size:1.45rem;font-weight:700;line-height:1.35;margin:6px 0;word-break:keep-all}
+.sqbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sqbtns .btn.big{min-width:8.5em;min-height:56px;font-size:1.1rem}
+.btn.big{min-height:48px;font-size:1.05rem}
+.sqbtns .btn[aria-pressed=true]{outline:3px solid var(--brand,#0b5e6b);outline-offset:1px}
+.sqnav{gap:8px;flex-wrap:wrap}
+/* 이름 정리 */
+.nmg{margin-bottom:10px}.nmg .nmt td,.nmg .nmt th{padding:4px 8px}.nmg .nmt{margin:6px 0}
+.nmhint:empty{display:none}.nmhint{margin:2px 0 6px;padding:6px 8px;border-radius:6px;background:#fff6df;color:#5a4300}
+.nmhint .btn{margin-left:2px}
+/* 한 철씩 보는 동안은 큰 숫자 카드를 한 줄로 줄여 답 단추가 노트북 화면 안에 들어오게 */
+#ckBody.seqon .ckhead .kpis{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0}
+#ckBody.seqon .ckhead .kpi{border:0;padding:0;background:none;min-height:0;display:flex;gap:4px;align-items:baseline}
+#ckBody.seqon .ckhead .kpi b{font-size:1rem}
+#ckBody.seqon .ckhead{padding-top:8px;padding-bottom:8px}

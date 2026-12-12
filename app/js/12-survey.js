@@ -172,7 +172,7 @@ async function packPrint(){
   else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'박스'}).join(''));
   toast(`박스 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
-const CKS={shelf:'',flt:'all',q:''};
+const CKS={shelf:'',flt:'all',q:'',seq:false,cid:'',hist:[]};
 function setChk(it,res,real){const t=now();
   if(res&&it.chk===res&&(res!=='위치다름'||(real||'')===(it.real||'')))res='';
   setF(it,'chk',res,t);setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
@@ -249,13 +249,14 @@ function renderCheck(){if(!M)return;const box=$('#ckBody');
    ${packBar()}
    <div class="ibar ckbar">
     <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가">◀</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가">▶</button></div>
+    <div class="grp"><button type="button" class="btn s${CKS.seq?' p':''}" id="ckSeqBtn" aria-pressed="${!!CKS.seq}" title="한 철씩 크게 보며 숫자 키 1·2·3으로 점검">${CKS.seq?'목록으로 보기':'한 철씩 점검 (1·2·3 키)'}</button></div>
     <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·위치다름·다름·여러 권']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
     <div class="grp" style="margin-left:auto"><span class="sm"><b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}</span></div>
    </div>
-   <div class="pan">
+   ${CKS.seq?`<div class="pan ckseq" id="ckSeq" aria-live="polite"></div>`:`<div class="pan">
     ${list.length?`<table class="t cktab"><thead><tr><th>연번</th><th>대장의 기록물철 (서가 ${esc(s)})</th><th>결과</th></tr></thead><tbody>${shown.map(x=>ckRow(x,ck)).join('')||`<tr><td colspan="3" class="sm mut">이 보기에 맞는 철이 없습니다.</td></tr>`}</tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn" id="ckAllOk" ${list.some(x=>!x.chk)?'':'disabled'}>남은 ${list.filter(x=>!x.chk).length}철 모두 있음</button><span class="xs mut">하나하나 본 뒤에만 누르세요.</span></div>`:`<p class="sm mut">대장에 서가 ${esc(s)}의 철이 없습니다.</p>`}
-   </div>
+   </div>`}
    <div class="grid2">
     <div class="pan"><h3 style="margin-top:0">이 서가에 있는데 목록에 없는 철</h3>
      <p class="xs mut" style="margin:0 0 6px">대장의 다른 서가에 있는지 먼저 찾아봅니다 (제목 일부나 연번). 찾으면 ‘위치다름 · 실제 ${esc(s)}’가 됩니다.</p>
@@ -272,7 +273,7 @@ function renderCheck(){if(!M)return;const box=$('#ckBody');
    <div class="pan"><h3 style="margin-top:0">점검 결과 엑셀</h3>
     <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 권수 차이, 자동검사.</p>
     <div class="row"><button class="btn p" id="ckXlsx">점검 결과 엑셀 저장</button>${live().some(x=>x.mvd)?`<label class="sm"><input type="checkbox" id="ckMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>`:''}</div></div>`;
-  const pick=v=>{CKS.shelf=v;CKS.q='';renderCheck();window.scrollTo({top:0})};
+  const pick=v=>{CKS.shelf=v;CKS.q='';CKS.cid='';CKS.hist=[];renderCheck();window.scrollTo({top:0})};
   $('#ckShelf').onchange=()=>pick($('#ckShelf').value);
   $('#ckPrev').onclick=()=>{const i=S.indexOf(s);if(i>0)pick(S[i-1])};$('#ckNext').onclick=()=>{const i=S.indexOf(s);if(i<S.length-1)pick(S[i+1])};
   $$('[data-f]',box).forEach(b=>b.onclick=()=>{CKS.flt=b.dataset.f;renderCheck()});
@@ -291,7 +292,9 @@ function renderCheck(){if(!M)return;const box=$('#ckBody');
   if(CKS.q)ckFind();
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
   $('#ckNew').onclick=()=>{setShelfQuiet(s);go('input')};
-  $('#ckXlsx').onclick=ledXlsx}
+  $('#ckXlsx').onclick=ledXlsx;
+  $('#ckSeqBtn').onclick=()=>{CKS.seq=!CKS.seq;if(CKS.seq){if(CKS.flt==='all')CKS.flt='left';CKS.cid='';CKS.hist=[]}renderCheck();if(CKS.seq)$('#ckBody .ckbar').scrollIntoView({block:'start'})};
+  box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint()}
 function setShelfQuiet(s){M.cur.shelf=s;if(s&&(!M.shelves[s]||M.shelves[s].del))M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s]);markMeta()}
 /* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
 function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
