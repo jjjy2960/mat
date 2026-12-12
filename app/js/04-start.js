@@ -20,7 +20,7 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 function renderStart(){
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
-  if(!M){paintArch();return}
+  if(!M){paintArch();$('.apphelp')?.classList.remove('hide');return}
   const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
   const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
@@ -54,30 +54,35 @@ function renderStart(){
    <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`:''}
   <div class="grid2">
    <div class="pan">
-    <h3 style="margin-top:0">여러 PC·백업</h3>
+    <h3 style="margin-top:0">저장·합치기 <span class="sm mut">매일</span></h3>
     <p class="sm">마지막 작업 파일 저장: <b>${M.lastExport?fmtT(M.lastExport):'아직 없음'}</b></p>
-    <div class="row"><button class="btn p" id="stSave">작업 파일 저장 (USB용)</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button></div>
+    <div class="row"><button class="btn p" id="stSave">작업 파일 저장 (USB용)</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
     <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
-    ${fsSupported()?`<h3>자동 저장 파일</h3><p class="sm">${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'끊김: 다시 연결을 눌러 주세요'):'정하지 않음'}</p>
-    <div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button>${fsh&&!fshOk?'<button class="btn p" id="stFsRe">다시 연결</button>':''}</div>
-    <p class="fold sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</span></p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
-    ${dirHtml()}
-    <h3>자동 사본 (되돌리기)</h3><p class="sm mut" style="margin:0 0 6px">하루 한 번, 그리고 일괄 작업·합치기 직전에 이 PC 안에 조사 전체를 남깁니다 (최근 12개). 실수했을 때 그 시점으로 되돌립니다.</p><div id="stSnaps" class="scroll" style="max-height:240px"></div>
+    ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
+    ${fsSupported()||dirSupported()?`<details class="more" id="stSetup"><summary>처음 한 번 설정 — 자동 저장 파일 · 공유 폴더</summary>
+    ${fsSupported()?`<h4>자동 저장 파일</h4><div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button></div>
+    <p class="sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). 브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</p>`:''}
+    ${dirHtml()}</details>`:''}
+    <details class="more" id="stSnapD"><summary>자동 사본 (되돌리기) — 실수했을 때</summary><p class="sm mut" style="margin:6px 0">하루 한 번, 그리고 일괄 작업·합치기 직전에 이 PC 안에 조사 전체를 남깁니다 (최근 12개). 실수했을 때 그 시점으로 되돌립니다.</p><div id="stSnaps" class="scroll" style="max-height:240px"></div></details>
    </div>
    <div class="pan">
-    <h3 style="margin-top:0">이 기기</h3>
-    <div class="grid2"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase"></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="stDev">바꾸기</button></div>
-    <h3>조사</h3>
-    <div class="grid2"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div>
+    <h3 style="margin-top:0">이 기기·조사</h3>
+    <p class="sm">입력자 <b>${esc(M.dev.name)}</b> · 라벨 기호 <b>${esc(M.dev.code)}</b> · 조사 <b>${esc(M.name)}</b>${M.org?` · ${esc(M.org)}`:''}</p>
+    <details class="more" id="stSetD"><summary>입력자·라벨 기호·조사 이름 바꾸기</summary>
+    <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stDev">입력자·라벨 기호 바꾸기</button></div>
+    <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
+    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 자동 사본을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
     <p class="xs mut" style="margin-top:8px">화면 버전 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
   $('#stSave').onclick=saveWork;paintSnaps();paintArch();
-  dirWire();
+  dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
+  $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,application/json',true);if(fs.length)importWork(fs)};
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);

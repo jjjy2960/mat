@@ -40,6 +40,7 @@ function renderSort(){if(!M||!$('#soPan'))return;
   const P=soPresets();
   $('#soPreset').innerHTML=`<option value="">(새 정렬)</option>`+P.map(([id,p])=>`<option value="${esc(id)}" ${id===SO.id?'selected':''}>${esc(p.name)}</option>`).join('');
   $('#soDel').disabled=!SO.id;
+  $('#soDesc').textContent=SO.keys.filter(c=>c&&c.k&&SK[c.k]).map(c=>SK[c.k][0]).join(' → ')||'정렬 없음';
   $('#soKeys').innerHTML=[0,1,2,3].map(i=>{const c=SO.keys[i]||{k:'',d:'asc'};const ty=c.k?SK[c.k][1]:'t';
     return `<div class="row sokey"><span class="sm" style="width:3.2em">${i+1}단계</span><select id="soK${i}" style="width:auto">${soKeyOpts(c.k,i>0)}</select><select id="soD${i}" style="width:auto" ${c.k?'':'disabled'}><option value="asc" ${c.d!=='desc'?'selected':''}>${SDIR[ty][0]}</option><option value="desc" ${c.d==='desc'?'selected':''}>${SDIR[ty][1]}</option></select></div>`}).join('');
   $('#soGroup').value=SO.group;$('#soScope').value=SO.scope;

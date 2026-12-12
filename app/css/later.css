@@ -190,3 +190,23 @@ details.opan[open]>summary{margin-bottom:10px}
 #ckBody.seqon .ckhead .kpi{border:0;padding:0;background:none;min-height:0;display:flex;gap:4px;align-items:baseline}
 #ckBody.seqon .ckhead .kpi b{font-size:1rem}
 #ckBody.seqon .ckhead{padding-top:8px;padding-bottom:8px}
+
+/* 알림: 아래 가운데 (오른쪽 아래 단추를 가리지 않게) */
+#toast{left:50%;right:auto;transform:translateX(-50%);align-items:center}
+@media(max-width:760px){#toast{left:12px;right:12px;transform:none;align-items:stretch}}
+/* 머리줄 이 기기 칩: 누르면 설정 */
+button.chipdev{border:0;cursor:pointer;font:inherit}
+button.chipdev:hover{filter:brightness(.95);text-decoration:underline}
+/* [시작] 접는 칸 */
+#startHome details.more{margin-top:10px}#startHome details.more h4{margin:10px 0 4px}
+details.danger>summary{color:#a23a12}
+/* [목록 정리] 0인 항목 접기·일괄 작업 메뉴 */
+.zfold{display:contents}.zfold.hide{display:none}
+.zbtn{background:none;border:0;color:var(--mut,#5c6670);font-size:var(--fs-4,.85rem);padding:6px 10px;text-align:left;cursor:pointer;width:100%}
+.zbtn:hover{text-decoration:underline}
+details.menu{position:relative;display:inline-block}
+details.menu>summary{list-style:none;cursor:pointer}details.menu>summary::-webkit-details-marker{display:none}
+details.menu .menupop{position:absolute;z-index:30;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--line,#ccd);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:12em}
+details.menu .menupop .btn{text-align:left;justify-content:flex-start}
+/* [출력] 정렬 요약 */
+#soDesc{align-self:flex-end;padding-bottom:10px}

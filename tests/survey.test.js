@@ -84,9 +84,9 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   // 목록 만들기용 기능은 대장 철을 건드리지 않음
   await pg.click('#tabs button[data-t=tidy]'); await pg.waitForTimeout(200);
   ok('목록 정리: 대장 철은 세지 않음 (전체 0 · 미확정 0)', await pg.evaluate(() => window.__slr.tdRows().length === 0) && /전체\s*0/.test(await pg.textContent('#tdFilters')) && /미확정\s*0/.test(await pg.textContent('#tdFilters')));
-  await pg.click('#tdSerial'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
+  await pg.click('#tdBatch summary'); await pg.click('#tdSerial'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
   ok('일련번호 매기기: 대장 연번은 그대로', await pg.evaluate(() => window.__slr.ledIndex().L.map(x => x.lsn).join(',')) === '101,102,103,104,105,106,107');
-  await pg.click('#tdBoxPlan'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
+  await pg.click('#tdBatch summary'); await pg.click('#tdBoxPlan'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
   ok('상자 자동 배정: 대장 철에는 상자를 붙이지 않음', await pg.evaluate(() => window.__slr.ledIndex().L.every(x => x.box == null || x.box === '')));
   await pg.click('#tabs button[data-t=out]'); await pg.waitForTimeout(200);
   ok('출력: 목록대장·분류 목록·경과 목록에 대장 철 없음', await pg.evaluate(() => window.__slr.outRows().length === 0 && window.__slr.soRows().length === 0 && window.__slr.exRows().R.length === 0));

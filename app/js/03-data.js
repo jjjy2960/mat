@@ -2,7 +2,7 @@
 function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
   if(act){$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{act.fn();d.remove()};d.appendChild(b)}
-  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?7000:(kind==='w'?6000:3200))}
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?5000:(kind==='w'?5000:2600))}
 function modal(html,buttons){return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
   b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
   m.classList.add('on');const done=v=>{m.classList.remove('on');document.removeEventListener('keydown',kd,true);res(v)};
@@ -200,10 +200,12 @@ function showSave(){const e=$('#saveSt');if(!e)return;
   else if(fsh&&!fshOk)s+=' · 자동 저장 파일 끊김';
   e.textContent=s;e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');return}
+  if(!M){s.innerHTML='';$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+'목록 만들기 · 대장 점검';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
-  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><span class="chipdev">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</span>`}
+  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기');
+  $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList(Solo)?\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search);
 const offLauncherMsg=()=>OFF_LAUNCHER?`<div class="banner err" role="alert"><span><b>바로가기로 열지 않았습니다.</b> 여기서 입력한 내용은 바탕화면 [서가 목록 작성]으로 연 화면에 보이지 않습니다. 이 창을 닫고 바탕화면의 [서가 목록 작성]으로 여세요.</span></div>`:'';
@@ -237,3 +239,5 @@ function go(t){if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
 $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function renderAll(){renderHead();renderBanner();go(TAB)}
 
+/* 펼침 메뉴(details.menu): 항목을 누르거나 바깥을 누르면 닫음 */
+document.addEventListener('click',e=>{for(const d of $$('details.menu[open]')){if(!d.contains(e.target)||e.target.closest('.menupop button'))d.open=false}});

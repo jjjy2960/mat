@@ -52,7 +52,7 @@ function renderMove(){if(!M)return;const box=$('#mvBody');
   const fk=$('#mvFk')?$('#mvFk').value:'';
   box.innerHTML=`<div class="pan"><h2 style="margin-top:0">이동 (서가에서 다른 서가로)</h2>
     <p class="sm">먼저 <b>어디서 어디로</b> 옮길지 계획을 만들고, 옮기면서 철마다 [옮김]을 누릅니다. ${LG()?'대장 철은 대장의 서가번호를 그대로 두고 ‘옮긴 곳’을 따로 적습니다 (점검 결과 엑셀에서 서가번호를 옮긴 곳으로 바꿔 낼 수 있음).':'옮긴 철의 서가번호는 옮긴 곳으로 바뀝니다 (취소하면 되돌림).'}</p>
-    <div class="kpis"><div class="kpi"><b>${P.length.toLocaleString()}</b><span>계획한 철</span></div><div class="kpi"><b>${done.toLocaleString()}</b><span>옮김</span></div><div class="kpi"><b>${(P.length-done).toLocaleString()}</b><span>남음</span></div><div class="kpi"><b>${froms.length} → ${tos.size}</b><span>보낼 서가 → 받을 서가</span></div></div></div>
+    ${!P.length?'<p class="sm mut" style="margin:6px 0 0">아직 계획이 없습니다. 아래 ① 또는 ②로 계획을 만드세요.</p>':''}<div class="kpis${P.length?'':' hide'}"><div class="kpi"><b>${P.length.toLocaleString()}</b><span>계획한 철</span></div><div class="kpi"><b>${done.toLocaleString()}</b><span>옮김</span></div><div class="kpi"><b>${(P.length-done).toLocaleString()}</b><span>남음</span></div><div class="kpi"><b>${froms.length} → ${tos.size}</b><span>보낼 서가 → 받을 서가</span></div></div></div>
    <div class="grid2">
     <div class="pan"><h3 style="margin-top:0">계획 ① 서가 통째로</h3>
      <p class="xs mut" style="margin:0 0 6px">한 줄에 하나: <b>보낼 서가 &gt; 받을 서가</b>. 범위도 됩니다(칸 수가 같아야 함).</p>

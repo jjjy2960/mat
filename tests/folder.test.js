@@ -23,7 +23,7 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   await pg.click('#tabs button[data-t=input]');
   await pg.fill('#inShelf', '01-01'); await pg.press('#inShelf', 'Enter'); await pg.fill('#fTitle', '이 PC 철'); await pg.fill('#fY1', '2010'); await pg.press('#fTitle', 'Enter'); await pg.waitForTimeout(300);
   await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(300);
-  ok('[시작]에 공유 폴더 칸', await pg.isVisible('#stDir') && await pg.isVisible('#stDirMine'));
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); ok('[시작]에 공유 폴더 칸 (처음 한 번 설정 안)', await pg.isVisible('#stDir') && await pg.isVisible('#stDirMine'));
   // 폴더 안 파일들: B의 새 파일·옛 파일, 이 PC 파일, 다른 조사, 깨진 파일
   await pg.evaluate(() => {
     const S = window.__slr, base = S.workFile(), t = Date.now();
@@ -38,23 +38,23 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
     window.__files['깨짐.json'] = '{';
     window.__files['메모.txt'] = '무시';
   });
-  await pg.click('#stDir'); await pg.waitForSelector('#modal.on');
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); await pg.click('#stDir'); await pg.waitForSelector('#modal.on');
   let t = await pg.textContent('#modalBox');
   ok('합치기 결과에 폴더 요약 (합칠 것 1 · 이 PC 것 1 · 옛 파일 1 · 다른 조사 1 · 읽을 수 없음 1)',
     /작업 파일 5개/.test(t) && /합칠 것 1/.test(t) && /이 PC 것 1/.test(t) && /같은 PC의 옛 파일 1/.test(t) && /다른 조사 1/.test(t) && /읽을 수 없음 1/.test(t), t.slice(0, 400));
   await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(300);
   ok('B의 가장 새 파일만 들어옴', await pg.evaluate(() => { const it = window.__slr.I.get('B-0001'); return !!it && it.title === 'B 새 철' && !window.__slr.I.get('C-0001') }));
-  await pg.click('#stDir'); await pg.waitForSelector('#modal.on'); t = await pg.textContent('#modalBox');
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); await pg.click('#stDir'); await pg.waitForSelector('#modal.on'); t = await pg.textContent('#modalBox');
   ok('다시 누르면 ‘새로 합칠 파일이 없습니다’ (이미 합친 것 1)', /새로 합칠 파일이 없습니다/.test(t) && /이미 합친 것 1/.test(t), t.slice(0, 300));
   await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
   ok('폴더는 한 번만 고름', await pg.evaluate(() => window.__picks === 1));
   // B가 더 새 파일을 올리면 다시 들어옴
   await pg.evaluate(() => { const w = JSON.parse(window.__files['B_새.json']); w.at += 1000; w.items[0].title = 'B 고침'; w.items[0].ft.title = w.at; window.__files['B_새.json'] = JSON.stringify(w) });
-  await pg.click('#stDir'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(300);
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); await pg.click('#stDir'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(300);
   ok('B가 다시 저장한 내용이 들어옴', await pg.evaluate(() => window.__slr.I.get('B-0001').title === 'B 고침'));
   // 이 PC 자동 저장 파일을 폴더에
   await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(200);
-  await pg.click('#stDirMine'); await pg.waitForTimeout(600);
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); await pg.click('#stDirMine'); await pg.waitForTimeout(600);
   const mine = await pg.evaluate(() => { const n = Object.keys(window.__files).find(n => /^목록작성_자동저장_/.test(n)); if (!n) return null; try { const w = JSON.parse(window.__files[n]); return { n, ids: w.items.map(x => x.id).sort() } } catch (e) { return { n, bad: window.__files[n].slice(0, 50) } } });
   ok('[이 PC 자동 저장 파일을 이 폴더에]: 폴더에 파일이 생기고 내용이 들어감', mine && mine.ids && mine.ids.includes('A-0001') && mine.ids.includes('B-0001'), mine);
   ok('자동 저장 파일 연결됨 표시', /연결됨/.test(await pg.evaluate(() => document.querySelector('#t-start').innerText)));

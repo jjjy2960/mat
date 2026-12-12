@@ -17,15 +17,15 @@ const putMeta = (pg, patch) => pg.evaluate(p => new Promise(res => { const rq = 
   ok('저장할 때 판 번호를 함께 적음', await pg.evaluate(() => !!window.__slr.M.appVer));
 
   // 1. 자동 사본: 일괄 작업 직전 + 되돌리기
-  await pg.click('#tabs button[data-t=tidy]'); await pg.click('#tdSerial'); await pg.waitForSelector('#modal.on'); await pg.selectOption('#srW', 'all'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(500);
+  await pg.click('#tabs button[data-t=tidy]'); await pg.click('#tdBatch summary'); await pg.click('#tdSerial'); await pg.waitForSelector('#modal.on'); await pg.selectOption('#srW', 'all'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(500);
   ok('일련번호 매기기 직후 일련번호 1~3', await pg.evaluate(() => [...window.__slr.I.values()].map(x => x.serial).sort().join(',')) === '1,2,3');
   await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(400);
-  const snapTxt = await pg.textContent('#stSnaps');
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); const snapTxt = await pg.textContent('#stSnaps');
   ok('시작 화면에 ‘일련번호 매기기 전’ 사본 (3철)', /일련번호 매기기 전/.test(snapTxt) && /3철/.test(snapTxt), snapTxt);
   await pg.click('#stSnaps [data-snap]'); await pg.waitForSelector('#modal.on'); await pg.click('#modalBox .acts button.w'); await pg.waitForTimeout(600);
   ok('되돌리면 일련번호가 없던 때로', await pg.evaluate(() => [...window.__slr.I.values()].every(x => x.serial == null)));
   await pg.waitForTimeout(300);
-  ok('되돌리기 전 상태도 사본으로 남음', /되돌리기 전/.test(await pg.textContent('#stSnaps')));
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); ok('되돌리기 전 상태도 사본으로 남음', /되돌리기 전/.test(await pg.textContent('#stSnaps')));
   await pg.reload(); await pg.waitForTimeout(800);
   ok('다시 열어도 되돌린 상태 그대로', await pg.evaluate(() => window.__slr.I.size === 3 && [...window.__slr.I.values()].every(x => x.serial == null)));
 

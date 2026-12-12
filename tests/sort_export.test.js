@@ -29,6 +29,8 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   await pg.click('#tabs button[data-t=out]'); await pg.waitForTimeout(200);
   const order = () => pg.evaluate(() => window.__slr.soRows().map(x => x.title).join(''));
   ok('기본: 부서→단위과제→보존기간(긴 것부터)→종료연도, 빈 값 맨 뒤', (await order()) === '나사마바다가라', await order());
+  ok('정렬 칸은 처음에 접혀 있고 요약만 보임', !(await pg.isVisible('#soK0')) && /생산부서 → 단위과제/.test(await pg.textContent('#soDesc')), await pg.textContent('#soDesc'));
+  await pg.evaluate(() => { document.querySelector('#soMore').open = true });
   await pg.selectOption('#soK0', 'ret'); await pg.selectOption('#soD0', 'desc'); await pg.waitForTimeout(150);
   const o2 = await order();
   ok('같은 항목을 다른 단계에서 고르면 겹친 아래 단계는 빠짐', (await pg.evaluate(() => [...document.querySelectorAll('#soKeys select[id^=soK]')].map(x=>x.value).join(','))) === 'ret,task,y2,', await pg.evaluate(() => [...document.querySelectorAll('#soKeys select[id^=soK]')].map(x=>x.value).join(',')));

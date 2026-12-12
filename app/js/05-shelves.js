@@ -108,6 +108,9 @@ function wireRack(el,pick,after){
   $$('[data-rkdel]',el).forEach(b=>b.onclick=()=>{const rk=b.dataset.rkdel;for(const x of (rackGroups().find(g=>g[0]===rk)||[null,[]])[1])delShelf(x.s.id);toast(`서가 ${rk}를 뺐습니다`);renderCodes()})}
 function renderCodes(){if(!M)return;
   renderForm();renderRk();
+  {const n=['dept','task'].reduce((s,f)=>s+Object.keys(nmA(f)).length,0),g=nmAll().length;
+   $('#cdNm').innerHTML=`이름 사전 ${n}개${g?` · <b class="warnmsg">비슷한 이름 ${g}묶음</b>`:''} — 띄어쓰기·끝말이 달라 따로 세어지는 부서명·단위과제는 <button type="button" class="btn s" id="cdNmGo">[목록 정리] 이름 정리</button>에서 합칩니다.`;
+   $('#cdNmGo').onclick=()=>{TD.filter='names';go('tidy')}}
   const c=M.codes;
   $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th><th>코드</th><th>보존기간</th></tr></thead><tbody>${c.tasks.slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td><td>${esc(t.code)}</td><td>${esc(retL(t.ret))}</td></tr>`).join('')||c.depts.map(d=>`<tr><td>${esc(d)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';
   const S=shelfList(),cnt=new Map();for(const it of live())cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);

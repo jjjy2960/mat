@@ -40,7 +40,7 @@ let fail = 0; const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n 
   await pg.click('#stArch [data-adel]'); await pg.waitForSelector('#modal.on'); await pg.fill('#archT', '지우기'); await pg.click('#modalBox .acts button:has-text("지우기")'); await pg.waitForTimeout(500);
   ok('보관한 둘째 조사 지움', /보관한 조사가 없습니다/.test(await pg.textContent('#stArch')) && (await pg.evaluate(() => window.__slr.archIndex())).length === 0);
   // 4. 지금 조사 지우기 → 자동 사본에서 되살리기
-  await pg.click('#stWipe'); await pg.waitForSelector('#modal.on'); await pg.fill('#wipeT', '지우기'); await pg.click('#modalBox .acts button:has-text("지우기")'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => document.querySelectorAll('#startHome details').forEach(d => d.open = true)); await pg.click('#stWipe'); await pg.waitForSelector('#modal.on'); await pg.fill('#wipeT', '지우기'); await pg.click('#modalBox .acts button:has-text("지우기")'); await pg.waitForTimeout(800);
   ok('지우면 새 조사 화면', await pg.evaluate(() => !window.__slr.M));
   const nsTxt = await pg.textContent('#nsArch');
   ok('새 조사 화면에 ‘지운 조사 · 첫 조사’ 되살리기', /지운 조사/.test(nsTxt) && /첫 조사/.test(nsTxt) && await pg.isVisible('#nsArch [data-alost]'), nsTxt);
