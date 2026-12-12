@@ -850,6 +850,7 @@ let LOCK_LOST=false;
 /* 더 새 판으로 저장된 자료를 옛 판으로 열었거나 저장소를 읽지 못함: 저장하지 않음 */
 let READONLY=false;
 let RECOVERED=0;
+const BOOT_HOOKS=[];   /* 판별 조각(tablet.js 등)이 켤 때 할 일 */
 function dbOpen(){return new Promise(res=>{
   try{const rq=indexedDB.open('shelf-register',1);
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};
@@ -3045,10 +3046,10 @@ async function boot(){
   ver++;renderHead();renderBanner();showSave();
   const h=location.hash.slice(1);go(M?(['start','codes','labels','input','tidy','out'].includes(h)?h:'input'):'start');
   if(M&&!shelfList().length&&!I.size&&TAB==='input')go('codes');
-  if(typeof tabletAfterBoot==='function')tabletAfterBoot();
+  for(const f of BOOT_HOOKS)f();
   if(M&&!READONLY){clockCheck();renderBanner();snapDaily();if(RECOVERED)toast(`지난번 창을 닫을 때 저장 중이던 내용(${RECOVERED}건)을 되살렸습니다`)}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
-window.__slr={migrate,fmtOf,FMT,packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soRows,soCmp,mergeMeta,rpData,exRows,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slr={migrate,fmtOf,FMT,packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soCmp,mergeMeta,rpData,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,I,flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 boot();
 }
 

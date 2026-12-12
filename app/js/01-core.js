@@ -51,6 +51,7 @@ let LOCK_LOST=false;
 /* 더 새 판으로 저장된 자료를 옛 판으로 열었거나 저장소를 읽지 못함: 저장하지 않음 */
 let READONLY=false;
 let RECOVERED=0;
+const BOOT_HOOKS=[];   /* 판별 조각(tablet.js 등)이 켤 때 할 일 */
 function dbOpen(){return new Promise(res=>{
   try{const rq=indexedDB.open('shelf-register',1);
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'})};

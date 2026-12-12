@@ -2,6 +2,7 @@
 // 실행: node tests/run-all.js            (전부)
 //       node tests/run-all.js survey     (이름에 survey가 든 시험만)
 // 먼저 src/서가목록작성.html이 app/ 조각과 같은지 확인하고(tools/build_app.js --check),
+// 조각 사이 이름 겹침·정의 안 된 이름을 검사한 뒤(tools/check_fragments.js --check, 처음 한 번 npm install),
 // src/서가목록작성.html·서가목록작성_태블릿.html을 영문 이름 임시 폴더에 복사해 씁니다
 // (한글 경로는 Playwright 파일 고르기가 실패할 때가 있음).
 const { spawnSync } = require('child_process');
@@ -11,6 +12,9 @@ const ROOT = path.resolve(__dirname, '..');
 // 0. src/서가목록작성.html이 app/ 조각에서 만든 그대로인지 (조각만 고치고 안 만든 채 시험하는 일 막기)
 {const c=spawnSync(process.execPath,[path.join(ROOT,'tools','build_app.js'),'--check'],{encoding:'utf8'});
   if(c.status!==0){console.error((c.stdout||'')+(c.stderr||''));process.exit(1)}console.log('▶ 빌드 확인 — '+c.stdout.trim())}
+/* 조각 경계 검사: 이름 겹침·정의 안 된 이름 (개발용 ESLint 필요: npm install) */
+{const c=spawnSync(process.execPath,[path.join(ROOT,'tools','check_fragments.js'),'--check'],{encoding:'utf8'});
+  if(c.status!==0){console.error('▶ 조각 검사 실패\n'+(c.stdout||'')+(c.stderr||''));process.exit(1)}console.log('▶ 조각 검사 — '+c.stdout.trim().split('\n').join(' / '))}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'slr-test-'));
 const APP = path.join(TMP, 'app.html');
 fs.copyFileSync(path.join(ROOT, 'src', '서가목록작성.html'), APP);

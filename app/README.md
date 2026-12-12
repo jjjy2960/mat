@@ -6,8 +6,15 @@
 ```
 node tools/build_app.js          # 만들기 → src/서가목록작성.html
 node tools/build_app.js --check  # 결과물이 조각과 같은지 확인
-node tests/run-all.js            # 확인 + 모든 시험
+node tools/check_fragments.js    # 조각 사이 이름 겹침·정의 안 된 이름 검사 + docs/조각_의존.md
+node tests/run-all.js            # 확인 + 조각 검사 + 모든 시험
 ```
+
+처음 한 번 저장소 맨 위에서 `npm install`을 실행하세요(조각 검사용 ESLint, 개발용만. 배포 HTML에는 들어가지 않음).
+
+### 조각을 ES 모듈로 나누지 않은 까닭
+모든 조각이 한 블록의 상태(`M`, `I` 등)를 같이 쓰고 다시 대입합니다. 모듈로 나누면 이 공유 상태를 모두 객체로 바꿔야 해서 고치는 양에 비해 위험이 큽니다.
+대신 `tools/check_fragments.js`가 빌드 전에 (1) 두 조각이 같은 이름을 선언하거나 (2) 어디에도 없는 이름을 쓰는 것을 막고, 의존 지도를 남깁니다.
 
 ## 구성
 
@@ -21,6 +28,7 @@ node tests/run-all.js            # 확인 + 모든 시험
 | `css/codes.css` | 양식·서가 화면 |
 | `css/later.css` | 그 뒤 판마다 더한 화면 다듬기(알림, 상자 스위치, 순서 안내, 접는 설명 등) |
 | `js/01-core.js` | 시작 `{`·상태·저장(IndexedDB)·자동 저장 파일 |
+| `js/03a-migrate.js` | 자료 형식 판(`fmt`)과 차례 변환. 저장 모양을 바꿀 때 `FMT`를 올리고 `MIGS`에 변환을 적음 |
 | `js/03b-safe.js` | 자료 안전: 판 확인, 자동 사본·되돌리기, 시계 경고 |
 | `js/03e-search.js` | 전체 검색 (Ctrl+K): 제목·번호·연번으로 찾아 그 철로 이동 |
 | `js/03d-surveys.js` | 조사 여러 개: 이 PC 안에 보관·다시 열기·지우기 |

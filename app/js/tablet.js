@@ -5,6 +5,7 @@ const TABLET=true;
 {const sm=document.querySelector('#hd small');if(sm)sm.textContent='태블릿용 · 목록 만들기 · 대장 점검'}
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input:not([type=checkbox]):not([type=radio]),select,textarea'))return;
   setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},350)});
+BOOT_HOOKS.push(()=>tabletAfterBoot());
 async function tabletAfterBoot(){
   /* IndexedDB가 열렸어도 실제로 쓰고 읽히는지 한 번 봄 */
   if(mode==='idb'&&DB){const ok=await idbPut('probe',1)&&(await idbGet('probe'))===1;if(!ok){STORE_BAD=true;renderBanner()}}

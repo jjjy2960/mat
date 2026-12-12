@@ -1,0 +1,14 @@
+{
+  "name": "shelf-register-dev",
+  "private": true,
+  "description": "개발용 도구만 (배포 HTML에는 들어가지 않음)",
+  "scripts": {
+    "build": "node tools/build_app.js",
+    "check": "node tools/check_fragments.js",
+    "test": "node tests/run-all.js"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}
