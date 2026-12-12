@@ -149,3 +149,6 @@ body:not(.has-m) #hd .gsbtn{display:none}
 .flag.pk{background:var(--boxb);color:var(--boxk)}
 .btn.ck-pk{border-color:var(--box);color:var(--boxk)}
 .btn.ck-pk[aria-pressed=true]{background:var(--box);border-color:var(--box);color:#fff}
+
+/* 대장 점검 지도: 대장 철이 없는 칸은 흐리게 */
+.cell.noled{opacity:.45}

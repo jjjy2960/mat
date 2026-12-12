@@ -135,6 +135,13 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   ok('‘다름·여러 권’ 보기에 나옴', !!(await pg.$('tr[data-id="L-0009"]'))); await pg.click('[data-f="all"]'); await pg.waitForTimeout(100);
   ok('잘못된 권수는 막음', await pg.evaluate(async () => { const b = document.querySelector('tr[data-id="L-0009"] [data-q]'); b.click(); await new Promise(r => setTimeout(r, 100)); document.querySelector('#ckQn').value = '0'; document.querySelector('#modalBox .acts button.p').click(); await new Promise(r => setTimeout(r, 100)); return window.__slr.I.get('L-0009').qty === 3 }));
   // 결과 엑셀
+  // B1: [시작] 서가 점검 지도
+  await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(200);
+  { const cells = await pg.$$eval('#stMap [data-ck]', a => a.map(b => ({ id: b.dataset.ck, t: b.querySelector('small').textContent, done: b.classList.contains('done') })));
+    const exp = await pg.evaluate(() => { const by = window.__slr.ledIndex().by; return [...by.entries()].map(([s, a]) => ({ s, m: a.length, n: a.filter(x => x.chk).length })); });
+    ok('시작 지도가 대장 점검 진행으로 (칸마다 점검/대장 수)', cells.length > 0 && exp.every(e => { const c = cells.find(x => x.id === e.s); return !c || (e.n === e.m ? c.done && c.t === String(e.m) : c.t === `${e.n}/${e.m}`); }) && /서가 점검 지도/.test(await pg.textContent('#startHome')), { cells, exp });
+    await pg.click(`#stMap [data-ck="${cells[cells.length - 1].id}"]`); await pg.waitForTimeout(250);
+    ok('지도 칸을 누르면 [대장 점검]의 그 서가로', await pg.evaluate(id => document.querySelector('#tabs button[data-t=check]').getAttribute('aria-selected') === 'true' || document.querySelector('#t-check:not(.hide)') != null, cells[cells.length - 1].id)); }
   const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('#ckXlsx')]); const xf = path.join(TMP, 'res.xlsx'); await dl.saveAs(xf);
   const X = readX(xf); const sh = X['보존문서기록대장']; const row = sh.find(r => r[0] === 101), r102 = sh.find(r => r[0] === 102), r104 = sh.find(r => r[0] === 104), r103 = sh.find(r => r[0] === 103);
   ok('시트: 대장 + 현황 6개', JSON.stringify(Object.keys(X)) === JSON.stringify(['보존문서기록대장', '보존기간별 현황', '서가별 현황', '불일치 목록', '대장외 발견', '실물과 다른 칸', '권수 차이', '자동검사']), Object.keys(X));
@@ -221,7 +228,7 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   const v3 = await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); return { q: it.qty, chk: it.chk, V: S.volsOf(it).map(v => [v.id, v.vol, v.title === it.title, v.shelf, /2권째|3권째/.test(v.note)]) } });
   ok('권마다: 실물 3권 · 2권째·3권째 철이 다음 번호로 생기고 제목 복사', v3.q === 3 && v3.chk === '있음' && v3.V.length === 2 && v3.V[0][1] === '2' && v3.V[1][1] === '3' && v3.V.every(x => x[2] && x[4]), v3);
   ok('권별 번호는 대장외로 세지 않음', await pg.evaluate(() => { const S = window.__slr; return ![...S.ledIndex().ext.values()].flat().some(x => x.ledOf) }));
-  await pg.click('#tabs button[data-t=start]'); await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
+  await pg.click('#tabs button[data-t=start]'); await pg.waitForTimeout(150); await pg.click(`#stMap [data-ck="${await pg.evaluate(() => window.__slr.I.get('L-0009').shelf)}"]`); await pg.waitForTimeout(150);
   ok('점검 줄에 권별 번호 표시', await pg.evaluate(() => { const S = window.__slr, V = S.volsOf(S.I.get('L-0009')); const r = document.querySelector('tr[data-id="L-0009"]'); return !!r && V.length === 2 && V.every(v => r.textContent.includes(v.id)) }));
   const red = await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); S.setQty(it, 2); const r = S.volSync(it, 2); return { gone: r.gone.length, left: S.volsOf(it).map(v => v.vol) } });
   ok('2권으로 줄이면 3권째 번호를 지움', red.gone === 1 && JSON.stringify(red.left) === '["2"]', red);
