@@ -1,6 +1,7 @@
 /* ===================== 입력 ===================== */
 const F={mode:'new',id:'',reg:'미등록',form:'일반문서',cond:[],carried:{}};
 let lastNew=null;                /* 바로 앞에 새로 저장한 철 */
+let freshId=null,freshT=0;       /* 방금 저장한 철: 목록에서 잠깐 노랗게 */
 const fEl=k=>$('#f'+k);
 /* 양식 이름으로 입력 칸 이름 바꾸기 + 양식의 다른 칸 */
 const LB0={title:'기록물철 제목',y1:'생산연도 시작',y2:'종료',vol:'권호',dept:'생산부서',task:'단위과제',ret:'보존기간',form:'형태',note:'비고'};
@@ -67,7 +68,7 @@ async function saveForm(){
       const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t}
     setF(it,'shelf',curShelf(),t);for(const k of Object.keys(v))setF(it,k,v[k],t);
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
-    markItem(it.id);lastNew=it.id;
+    markItem(it.id);lastNew=it.id;freshId=it.id;freshT=Date.now();
     if(it.dept&&!M.codes.depts.includes(it.dept)){}
     /* 다음 번호 */
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */
@@ -143,7 +144,7 @@ function renderList(){const s=M.cur.shelf;const L=live().filter(x=>x.shelf===s&&
   $('#listSum').textContent=`${L.length}철${nRet?` · 보존기간 미정 ${nRet}`:''}`;
   const shown=L.slice(0,300);
   const bx=M.cur.boxOn||L.some(x=>x.box!=null&&x.box!=='');
-  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
+  $('#listBody').innerHTML=L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>${L.length>300?`<p class="sm mut" style="padding:8px">최근 300철만 보입니다. 전부는 [목록 정리]에서.</p>`:''}`:'<p class="mut" style="padding:14px">이 서가에 입력한 철이 아직 없습니다. 왼쪽에서 첫 철을 입력하세요.</p>';
   $$('tbody tr',$('#listBody')).forEach(r=>r.onclick=()=>openEdit(r.dataset.id));
   /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
   const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';

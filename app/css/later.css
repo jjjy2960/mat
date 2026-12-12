@@ -107,3 +107,26 @@ html.tablet .cktab td.ckb .btn{min-height:46px;min-width:5em}
 #toast .ts button{flex-shrink:0;white-space:nowrap}
 #toast .ts>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 body[data-tab=input] #toast{bottom:84px}
+
+/* 임시번호 카드: 실제 임시라벨처럼 (끈 구멍 + 절취선) */
+.numbox{position:relative;border:0;border-radius:6px 10px 10px 6px;padding:6px 14px 6px 40px;box-shadow:inset 0 0 0 1.5px #c9a400,0 1px 2px rgba(58,46,0,.18)}
+.numbox::before{content:'';position:absolute;left:12px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--pan);box-shadow:inset 0 0 0 1.5px #b89400}
+.numbox::after{content:'';position:absolute;left:32px;top:7px;bottom:7px;border-left:1.5px dashed rgba(58,46,0,.35)}
+.numbox input{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+/* 방금 저장한 줄 */
+@keyframes fresh{0%{background:#ffe680}100%{background:transparent}}
+table.t tr.fresh td{animation:fresh 1.4s ease-out}
+@media (prefers-reduced-motion:reduce){table.t tr.fresh td{animation:none;background:#fff6c7}}
+/* 서가 지도: 철 수에 따라 진하기 */
+.cell.has.lv1{background:#eef6f5}
+.cell.has.lv2{background:#d6ebe8}
+.cell.has.lv3{background:#b3d8d3}
+.cell.has.lv4{background:#8cc3bc}
+.cell.has small{color:#3b4148}
+.cell.done{background:var(--okb);border-color:var(--ok)}
+.cell .ck{font-style:normal;font-size:11px;color:var(--ok);line-height:1;margin-bottom:1px}
+.cell.now{background:var(--blue);border-color:var(--blue);color:#fff}
+.cell.now small,.cell.now .ck{color:#dfe8ff}
+.cell.has.done{background:var(--okb)}
+.cell.has.now,.cell.done.now{background:var(--blue);border-color:var(--blue);color:#fff}
+.cell.has.now small{color:#dfe8ff}
