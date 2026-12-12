@@ -9,7 +9,7 @@ const RES=['있음','없음','위치다름'];
 const RESCLS={'있음':'ok','없음':'no','위치다름':'mv'};
 /* 결과 칸(차수) 알아보기: ‘점검결과’로 시작하는 열 묶음 */
 const RLEAF={chk:/^(점검|조사|확인)결과$/,real:/^실제(서가(번호)?|위치)$/,cnote:/^비고$/,cAt:/^(점검|조사)(일시|일자|일)$/,cBy:/^(점검|조사|확인)자$/,cflags:/^자동검사$/,pack:/포장박스|^박스$/,qty:/실물권수|^권수$/};
-const RESSRC=new Set(['chk','real','cnote','cAt','cBy','cflags','qty']);
+const RESSRC=new Set(['chk','real','cnote','cAt','cBy','cflags','qty','pack']);
 /* 실물 권수: 대장 한 줄 = 1권으로 보고, 실물이 여러 권이면 it.qty에 적음 (비어 있으면 1권) */
 const qtyOf=it=>Math.max(1,parseInt(it&&it.qty,10)||1);
 function ledGroups(cols){
@@ -86,6 +86,9 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
     /* 실물 권수 칸: 고른 결과 칸 묶음에 없으면 대장 어디든 ‘실물 권수’ 칸을 쓰고, 그것도 없으면 오른쪽 끝에 붙임 */
     if(!gc.qty){const qc=F.cols.slice().reverse().find(x=>RLEAF.qty.test(nrm(x.leaf)));
       if(qc){gc.qty=qc.c;qc.src='qty';delete qc.key}else Object.assign(gc,ledAddCols(F,['실물 권수'],['qty'],[9]))}}
+  /* 포장 박스 칸: 대장 어디든 ‘포장박스’ 칸이 있으면 쓰고, 없으면 오른쪽 끝에 붙임 */
+  if(!gc.pack){const pc=F.cols.slice().reverse().find(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box');
+    if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key}else Object.assign(gc,ledAddCols(F,['포장박스'],['pack'],[9]))}
   /* 비고: 결과 칸의 비고가 점검 비고. 대장 자체 비고 열이 따로 있으면 원래 값 그대로 */
   for(const c of F.cols)if(c.src==='note'&&c.c!==gc.cnote){c.src='x';c.key=c.key||('n'+c.letter)}
   for(const c of F.cols)if(c.src==='x'&&!c.key)c.key='c'+c.letter;
@@ -105,7 +108,8 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
         if(g.real&&a[g.real-1]!=null){it.real=ledS(a[g.real-1]);it.ft.real=t}
         if(g.cAt){it.cAt=parseAt(a[g.cAt-1])||t;it.ft.cAt=t}if(g.cBy&&a[g.cBy-1]!=null){it.cBy=ledS(a[g.cBy-1]);it.ft.cBy=t}}
       if(g.cnote&&a[g.cnote-1]!=null){it.note=ledS(a[g.cnote-1]);it.ft.note=t}
-      if(gc.qty&&gc.qty<=a.length){const q=parseInt(ledS(a[gc.qty-1]),10);if(q>1){it.qty=q;it.ft.qty=t}}}
+      if(gc.qty&&gc.qty<=a.length){const q=parseInt(ledS(a[gc.qty-1]),10);if(q>1){it.qty=q;it.ft.qty=t}}
+      if(gc.pack&&gc.pack<=a.length&&ledS(a[gc.pack-1])){const pp=packParse(a[gc.pack-1]);if(pp.no!=null){it.pack=pp.no;it.ft.pack=t;if(pp.by){it.pkBy=pp.by;it.ft.pkBy=t}}}}
     const ex=I.get(it.id);if(ex&&!isLed(ex))continue;
     I.set(it.id,it);markItem(it.id);n++}
   M.forms=M.forms||{};M.forms[F.id]=F;M.formId=F.id;M.formT=t;
@@ -141,12 +145,26 @@ function ledDiff(it){const F=M.forms&&M.forms[LG()?.fid];if(!F||!it.lr)return []
   cmp('ret','보존기간',retL(it.ret),v=>{const r=normRet(v);return r?retL(r):ledS(v)});return out}
 const prevRes=it=>{const g=LG()&&LG().prev;if(!g||!it.lr)return '';const r=ledS(it.lr[g.chk-1]);if(!r||!RES.includes(r))return '';const at=g.cAt?ledS(it.lr[g.cAt-1]).slice(5,10):'';const rl=g.real?ledS(it.lr[g.real-1]):'';return `${r}${rl?' '+rl:''}${at?' · '+at:''}`};
 
+/* ---- 포장 박스 담기: [입력]의 상자 담기와 같은 ‘지금 박스’를 같이 씀. 대장 철은 pack, 대장외·권별 철은 box ---- */
+const packOf=it=>isLed(it)?it.pack:it.box;
+/* 휴대폰 점검이 쓰는 ‘박스 2 · 정지윤’ 형식도 알아봄 */
+function packParse(v){const s=ledS(v);if(!s)return {no:null,by:''};const m=/^(?:박스|포장\s*박스|box)?\s*(\d+)\s*(?:번)?\s*(?:[·\-/,]\s*(.+))?$/i.exec(s);
+  return m?{no:+m[1],by:(m[2]||'').trim()}:{no:s,by:''}}
+const packTxt=it=>{const v=packOf(it);if(v==null||v==='')return '';const by=isLed(it)?it.pkBy:it.by;return `박스 ${v}${by?' · '+by:''}`};
+const hasPack=it=>{const v=packOf(it);return v!=null&&v!==''};
+function packIn(no){return live().filter(x=>hasPack(x)&&String(packOf(x))===String(no))}
+function setPack(it,v){const t=now();setF(it,isLed(it)?'pack':'box',v,t);if(isLed(it))setF(it,'pkBy',v==null?'':M.dev.name,t);markItem(it.id);for(const x of volsOf(it)){setF(x,'box',v,t);markItem(x.id)}}
+function packBar(){const on=M.cur.boxOn,b=M.cur.box;const n=on&&b!=null?packIn(b).length:0;
+  return `<div class="ibar ckpack"><div class="grp"><button type="button" class="btn s boxtg${on?' on':''}" id="ckPack" aria-pressed="${on}"><span class="sw" aria-hidden="true"></span>포장 박스 담기 <b>${on?'켬':'끔'}</b></button>
+   ${on?`<label for="ckPackNo" class="sm">지금 박스</label><input id="ckPackNo" value="${esc(b??'')}" inputmode="numeric" style="width:5em" autocomplete="off"><button type="button" class="btn s" id="ckPackNew">새 박스</button><span class="sm">이 박스 <b id="ckPackN">${n}</b>철</span>`:'<span class="xs mut">켜면 [있음]을 누를 때 지금 박스에 담습니다. [입력]의 상자 담기와 같은 번호를 씁니다.</span>'}</div></div>`}
 /* ---- 점검 화면 ---- */
 const CKS={shelf:'',flt:'all',q:''};
 function setChk(it,res,real){const t=now();
   if(res&&it.chk===res&&(res!=='위치다름'||(real||'')===(it.real||'')))res='';
   setF(it,'chk',res,t);setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
+  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t)}}
+  else if(it.pack!=null&&it.pack!==''){setF(it,'pack',null,t);setF(it,'pkBy','',t)}
   if(it.qty&&res!=='있음'&&res!=='위치다름'){setF(it,'qty',null,t);const g=volSync(it,1).gone;if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`)}
   else if(res==='위치다름'){for(const v of volsOf(it)){setF(v,'shelf',it.real||it.shelf,t);markItem(v.id)}}
   markItem(it.id)}
@@ -158,14 +176,14 @@ function volSync(it,n){const t=now(),V=volsOf(it),made=[],gone=[];
     for(let k=2;k<=n;k++){if(have.has(k))continue;
       const p0=parseId(M.cur.next);const id=nextFree(M.dev.code,p0&&p0.code===M.dev.code?p0.n:1);const p=parseId(id);
       const v=blankItem(id);Object.assign(v,{ledOf:it.id,shelf:it.chk==='위치다름'&&it.real?it.real:(it.shelf||''),title:it.title||'',y1:it.y1??null,y2:it.y2??null,dept:it.dept||'',task:it.task||'',ret:it.ret||'',vol:String(k),
-        note:`대장 연번 ${it.serial??''}의 ${k}권째 (모두 ${n}권)`});
+        note:`대장 연번 ${it.serial??''}의 ${k}권째 (모두 ${n}권)`,box:it.pack??null});
       v.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));I.set(id,v);markItem(id);made.push(id);M.cur.next=nextFree(M.dev.code,p.n+1)}
     if(made.length)markMeta()}
   return {made,gone}}
 /* 실물 권수 정하기: 여러 권이면 결과가 비어 있거나 없음이어도 ‘있음’으로 */
 function setQty(it,q){const t=now();q=Math.max(1,parseInt(q,10)||1);
   setF(it,'qty',q>1?q:null,t);
-  if(q>1&&(!it.chk||it.chk==='없음')){setF(it,'chk','있음',t);setF(it,'real','',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t)}
+  if(q>1&&(!it.chk||it.chk==='없음')){setF(it,'chk','있음',t);setF(it,'real','',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t);if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t)}}
   markItem(it.id)}
 async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
   const v=await modal(`<h3>실물 권수</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.serial??'')}, 대장에는 1권)</span></p>
@@ -188,8 +206,8 @@ function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const pv=prevRe
   return `<tr data-id="${esc(it.id)}" class="ckr ${RESCLS[r]||''}">
    <td class="n">${esc(it.serial??'')}</td>
    <td><b class="ckt">${esc(titleV(it))||'(제목 없음)'}</b><div class="xs mut">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}${it.box!=null&&it.box!==''?' · 상자 '+esc(it.box):''}</div>
-    <div>${r==='위치다름'?`<span class="flag">실제 ${esc(it.real||'?')}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권 (대장 1)${(V=>V.length?` · 권별 ${esc(V.map(v=>v.id).join(', '))}`:'')(volsOf(it))}</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${it.note||(it.cond||[]).length?`<span class="flag i">${esc([it.note,...(it.cond||[])].filter(Boolean).join(' · '))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}${pv?`<span class="xs mut"> 지난 점검: ${esc(pv)}</span>`:''}</div></td>
-   <td class="ckb">${RES.map(x=>`<button type="button" class="btn s ck-${RESCLS[x]}" data-r="${x}" aria-pressed="${r===x}">${x==='위치다름'?'다른 곳…':x}</button>`).join('')}<button type="button" class="btn s ck-q" data-q aria-pressed="${qtyOf(it)>1}" title="실물이 여러 권일 때">${qtyOf(it)>1?qtyOf(it)+'권':'권수'}</button><button type="button" class="btn s" data-more title="비고·실물과 다른 칸">메모</button></td></tr>`}
+    <div>${r==='위치다름'?`<span class="flag">실제 ${esc(it.real||'?')}</span>`:''}${hasPack(it)?`<span class="flag pk">박스 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권 (대장 1)${(V=>V.length?` · 권별 ${esc(V.map(v=>v.id).join(', '))}`:'')(volsOf(it))}</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${it.note||(it.cond||[]).length?`<span class="flag i">${esc([it.note,...(it.cond||[])].filter(Boolean).join(' · '))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}${pv?`<span class="xs mut"> 지난 점검: ${esc(pv)}</span>`:''}</div></td>
+   <td class="ckb">${RES.map(x=>`<button type="button" class="btn s ck-${RESCLS[x]}" data-r="${x}" aria-pressed="${r===x}">${x==='위치다름'?'다른 곳…':x}</button>`).join('')}${M.cur.boxOn&&M.cur.box!=null&&(it.chk==='있음'||it.chk==='위치다름')?`<button type="button" class="btn s ck-pk" data-pk aria-pressed="${String(it.pack)===String(M.cur.box)}" title="지금 박스에 담기/빼기">${String(it.pack)===String(M.cur.box)?`박스 ${esc(M.cur.box)} ✓`:hasPack(it)?`박스 ${esc(it.pack)}→${esc(M.cur.box)}`:`박스 ${esc(M.cur.box)}에`}</button>`:''}<button type="button" class="btn s ck-q" data-q aria-pressed="${qtyOf(it)>1}" title="실물이 여러 권일 때">${qtyOf(it)>1?qtyOf(it)+'권':'권수'}</button><button type="button" class="btn s" data-more title="비고·실물과 다른 칸">메모</button></td></tr>`}
 function renderCheck(){if(!M)return;const box=$('#ckBody');
   if(!LG()){box.innerHTML=`<div class="pan"><h2 style="margin-top:0">대장 점검 (명단이 있는 전수조사)</h2>
     <p class="sm">보존문서기록대장 같은 <b>명단 엑셀</b>을 불러와, 서가마다 철을 눈으로 보며 <b>있음 · 없음 · 다른 곳(위치다름)</b>을 누릅니다. 명단에 없는 철은 [입력]에서 새로 입력하고 임시라벨을 붙이면 ‘대장외’로 모입니다.</p>
@@ -214,6 +232,7 @@ function renderCheck(){if(!M)return;const box=$('#ckBody');
      <div class="kpi"><b>${all.qd.toLocaleString()}</b><span>여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}</span></div>
     </div>
     <p class="xs mut" style="margin:6px 0 0">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}</p></div>
+   ${packBar()}
    <div class="ibar ckbar">
     <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가">◀</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가">▶</button></div>
     <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·위치다름·다름·여러 권']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
@@ -247,7 +266,11 @@ function renderCheck(){if(!M)return;const box=$('#ckBody');
     $$('[data-r]',tr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;
       if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(tr,it)});
     $('[data-q]',tr).onclick=async()=>{if(await ckQty(it))ckRefresh(tr,it)};
+    {const pb=$('[data-pk]',tr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(tr,it);ckPackCount()}}
     $('[data-more]',tr).onclick=()=>ckMemo(it)});
+  if($('#ckPack'))$('#ckPack').onclick=()=>{M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderCheck()};
+  if($('#ckPackNew'))$('#ckPackNew').onclick=()=>{M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderCheck();toast(`새 박스 ${M.cur.box}`)};
+  if($('#ckPackNo'))$('#ckPackNo').onchange=()=>{const v=$('#ckPackNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderCheck()};
   if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk);const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 있음',v:1}]);if(!v)return;for(const it of L)setChk(it,'있음');renderCheck();toast(`${L.length}철을 있음으로 했습니다`)};
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
   if(CKS.q)ckFind();
@@ -259,7 +282,9 @@ function setShelfQuiet(s){M.cur.shelf=s;if(s&&(!M.shelves[s]||M.shelves[s].del))
 function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
   $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(nr,it)});
   $('[data-q]',nr).onclick=async()=>{if(await ckQty(it))ckRefresh(nr,it)};
-  $('[data-more]',nr).onclick=()=>ckMemo(it);ckHeadOnly()}
+  {const pb=$('[data-pk]',nr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(nr,it)}}
+  $('[data-more]',nr).onclick=()=>ckMemo(it);ckHeadOnly();ckPackCount()}
+function ckPackCount(){const e=$('#ckPackN');if(e&&M.cur.box!=null)e.textContent=packIn(M.cur.box).length}
 function ckHeadOnly(){const X=ledIndex();const s=CKS.shelf;const st=ledStats(X.by.get(s)||[]);const all=ledStats(X.L);
   const k=$$('#ckBody .kpi b');if(k.length>=4){k[0].textContent=pctS(all.done,all.n)+'%';k[0].nextElementSibling.textContent=`진행 (${all.done.toLocaleString()} / ${all.n.toLocaleString()}철)`;k[1].textContent=all.ok.toLocaleString();k[2].textContent=all.no.toLocaleString();k[3].textContent=all.mv.toLocaleString();if(k[5]){k[5].textContent=all.qd.toLocaleString();k[5].nextElementSibling.textContent=`여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}`}}
   const sm=$('#ckBody .ckbar .grp:last-child span');if(sm)sm.innerHTML=`<b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}`;
@@ -308,8 +333,9 @@ TS.cnote=['점검 비고 (대장 점검)',it=>[it.note,(it.cond||[]).join('·'),
 TS.cAt=['점검일시 (대장 점검)',it=>fmtT(isLed(it)?it.cAt:it.at)];
 TS.cBy=['점검자 (대장 점검)',it=>isLed(it)?it.cBy||'':it.by||''];
 TS.cflags=['자동검사 (대장 점검)',(it,c)=>autoChk(it,c.ck).join(', ')];
+TS.pack=['포장박스 (대장 점검)',it=>packTxt(it)];
 TS.qty=['실물 권수 (대장 점검)',it=>isLed(it)?(it.chk==='있음'||it.chk==='위치다름'||it.qty?qtyOf(it):''):''];
-for(const k of ['chk','real','cnote','cAt','cBy','cflags','qty']){if(k!=='qty')TEXTSRC.add(k);if(!TSORD.includes(k))TSORD.push(k);ONE.add(k)}
+for(const k of ['chk','real','cnote','cAt','cBy','cflags','qty','pack']){if(k!=='qty'&&k!=='pack')TEXTSRC.add(k);if(!TSORD.includes(k))TSORD.push(k);ONE.add(k)}
 function ledRowsAll(){const X=ledIndex();const L=[...X.L].sort((a,b)=>a.pos-b.pos);
   const E=live().filter(x=>!isLed(x)&&!x.ledOf).sort((a,b)=>ncmp(a.shelf,b.shelf)||a.at-b.at);return {L,E}}
 async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
@@ -331,6 +357,7 @@ async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)
   const diff=L.map(x=>[x,ledDiff(x)]).filter(([,d])=>d.length);
   const auto=[...L,...E].map(x=>[x,autoChk(x,ck)]).filter(([,a])=>a.length);
   const qd=L.filter(x=>qtyOf(x)>1).sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);const qx=qd.reduce((m,x)=>m+qtyOf(x)-1,0);
+  const PK=live().filter(hasPack).sort((a,b)=>ncmp(String(packOf(a)),String(packOf(b)))||ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0));const pkN=new Set(PK.map(x=>String(packOf(x)))).size;
   const sheets=[
    {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()})`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
    {name:'서가별 현황',title:`${M.name} · 서가별 현황 (${ymd()})`,cols:[{name:'서가번호',w:11},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'대장외 발견',w:11},{name:'진행률(%)',w:10}],rows:shRows},
@@ -342,6 +369,8 @@ async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)
     rows:diff.flatMap(([x,d])=>d.map(z=>[x.shelf,x.serial??'',x.pos,z[0],z[1],z[2],x.cBy||'']))},
    {name:'권수 차이',title:`실물이 여러 권인 철 ${qd.length}철 · 대장보다 ${qx}권 많음 (대장 한 줄 = 1권)`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'대장 권수',w:9},{name:'실물 권수',w:9},{name:'차이(권)',w:9},{name:'점검결과',w:10},{name:'점검자',w:9},{name:'권별 임시번호',w:22,wrap:1},{name:'비고',w:26,wrap:1}],
     rows:qd.map(x=>[x.shelf,x.serial??'',x.pos,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),1,qtyOf(x),qtyOf(x)-1,x.chk==='위치다름'?`위치다름 ${x.real||''}`:x.chk||'',x.cBy||'',volsOf(x).map(v=>`${v.id}(${v.vol}권째)`).join(', '),x.note||''])},
+   ...(PK.length?[{name:'포장 박스',title:`포장 박스 ${pkN}개 · ${PK.length}철 (박스 번호 순)`,cols:[{name:'박스',w:8},{name:'구분',w:8},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'서가번호',w:10},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'점검결과',w:10}],
+    rows:PK.map(x=>[packOf(x),isLed(x)?'대장':x.ledOf?'권별':'대장외',isLed(x)?x.serial??'':x.id,titleV(x),isLed(x)&&x.chk==='위치다름'?x.real||x.shelf:x.shelf,x.y2||x.y1||'',retL(x.ret),isLed(x)?x.chk||'':''])}]:[]),
    {name:'자동검사',title:`자동검사 ${auto.length}철 · 보존기간 경과 / 영구기록물관리기관 이관 대상(30년 이상, 종료연도+10년 지남) / 중복 의심`,cols:[{name:'자동검사',w:30,wrap:1},{name:'서가번호',w:10},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도(종료)',w:10},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'점검결과',w:10}],
     rows:auto.map(([x,a])=>[a.join(', '),x.shelf,isLed(x)?x.serial??'':x.id,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),expiry(x),TS.chk[1](x)])}];
   xlsxAddSheets(wb,sheets);

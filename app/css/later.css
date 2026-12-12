@@ -143,3 +143,9 @@ body:not(.has-m) #hd .gsbtn{display:none}
 .gsi .xs{grid-column:2}
 .gsi.on,.gsi:hover{border-color:var(--brand);background:#eef6f5}
 @media (max-width:760px){#hd .gsbtn kbd{display:none}}
+
+/* 대장 점검: 포장 박스 담기 */
+.ckpack{margin-bottom:8px}
+.flag.pk{background:var(--boxb);color:var(--boxk)}
+.btn.ck-pk{border-color:var(--box);color:var(--boxk)}
+.btn.ck-pk[aria-pressed=true]{background:var(--box);border-color:var(--box);color:#fff}

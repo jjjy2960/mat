@@ -213,6 +213,28 @@ print(json.dumps({ws.title:[[c for c in r] for r in ws.iter_rows(values_only=Tru
   await pg.evaluate(() => { window.__qp = window.__slr.ckQty(window.__slr.I.get('L-0009')) }); await pg.waitForSelector('#modal.on');
   await pg.click('#modalBox [data-qv="2"]'); await pg.click('#modalBox .acts button.p'); await pg.waitForTimeout(200);
   ok('한 번호 방식: 실물 2권, 따로 철 없음', await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0009'); return it.qty === 2 && S.volsOf(it).length === 0 }));
+  // 포장 박스 담기 (대장 점검)
+  await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
+  const pkId = await pg.evaluate(() => { const S = window.__slr, it = S.I.get('L-0006'); S.setChk(it, ''); return it.id });
+  await pg.click('#tabs button[data-t=start]'); await pg.click('#tabs button[data-t=check]'); await pg.waitForTimeout(150);
+  await pg.evaluate(id => { const it = window.__slr.I.get(id); const sel = document.querySelector('#ckShelf'); const s = it.shelf; if (sel.value !== s) { sel.value = s; sel.dispatchEvent(new Event('change')) } }, pkId); await pg.waitForTimeout(150);
+  await pg.click('#ckPack'); await pg.waitForTimeout(150);
+  const pk0 = await pg.evaluate(() => ({ on: window.__slr.M.cur.boxOn, b: window.__slr.M.cur.box }));
+  ok('포장 박스 담기 켬: 지금 박스 번호가 정해짐 (대장 원래 상자번호는 세지 않음)', pk0.on && pk0.b != null && pk0.b < 100, pk0);
+  await pg.click(`tr[data-id="${pkId}"] [data-r="있음"]`); await pg.waitForTimeout(150);
+  ok('[있음]을 누르면 지금 박스에 담김 · 줄에 ‘박스 n’', await pg.evaluate(([id, b]) => window.__slr.I.get(id).pack === b, [pkId, pk0.b]) && new RegExp('박스 ' + pk0.b).test(await pg.textContent(`tr[data-id="${pkId}"]`)));
+  ok('막대에 ‘이 박스 1철’', /이 박스\s*1철/.test(await pg.textContent('.ckpack')), await pg.textContent('.ckpack'));
+  await pg.click(`tr[data-id="${pkId}"] [data-pk]`); await pg.waitForTimeout(150);
+  ok('박스 단추로 빼기', await pg.evaluate(id => window.__slr.I.get(id).pack == null, pkId));
+  await pg.click(`tr[data-id="${pkId}"] [data-pk]`); await pg.waitForTimeout(150);
+  const [dlp] = await Promise.all([pg.waitForEvent('download'), pg.click('#ckXlsx')]); const xfp = path.join(TMP, 'res_pk.xlsx'); await dlp.saveAs(xfp);
+  const XP = readX(xfp); const PKS = XP['포장 박스'] || [];
+  const shp = XP['보존문서기록대장']; const hdr = shp[3] || []; const pcol = hdr.indexOf('포장박스');
+  const pkSer = await pg.evaluate(id => window.__slr.I.get(id).serial, pkId); const r6 = shp.find(r => r && r[0] === pkSer);
+  ok('결과 엑셀: ‘포장 박스’ 시트와 대장의 포장박스 칸', PKS.length >= 3 && PKS[2][0] === pk0.b && pcol > 0 && r6 && r6[pcol] === '박스 ' + pk0.b + ' · 김점검', { pk: PKS.slice(0, 3), pcol, r6: r6 && r6[pcol] });
+  await pg.evaluate(id => window.__slr.setChk(window.__slr.I.get(id), '없음'), pkId);
+  ok('없음으로 바꾸면 박스에서 뺌', await pg.evaluate(id => window.__slr.I.get(id).pack == null, pkId));
+  await pg.click('#ckPack'); await pg.waitForTimeout(100);
   // 전체 검색: 연번으로 대장 철을 찾아 [대장 점검]의 그 줄로
   const gs = await pg.evaluate(async () => { const S = window.__slr, h = S.gsFind('106'); const it = h[0] && h[0][1]; if (!it) return null; S.gsGo(it); await new Promise(r => setTimeout(r, 200));
     return { id: it.id, tab: document.body.dataset.tab, row: !!document.querySelector(`tr[data-id="${it.id}"]`) } });
