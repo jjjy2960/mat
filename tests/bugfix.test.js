@@ -67,7 +67,9 @@ fs.mkdirSync(tmp, { recursive: true });
   if (await pg.$('#dNext:not([disabled])')) { await pg.click('#dNext'); } else { await pg.click('#dPrev'); }
   await pg.waitForTimeout(100);
   { const shown = await pg.innerText('#drawer h3'); res['⑥ 서랍: 보존기간 틀리면 다음 줄로 안 넘어감'] = /A-0001/.test(shown); }
-  await pg.click('#dwX');
+  await pg.click('#dwX'); await pg.waitForTimeout(100);
+  res['⑥ 서랍: 고친 채 [닫기] → 저장할지 물음'] = !!(await pg.$('#modal.on'));
+  if (await pg.$('#modal.on')) { await pg.click('#modalBox .acts button.w'); await pg.waitForTimeout(100); }
 
   // XSS: 파일 이름·schema 값
   const sid = await pg.evaluate(() => window.__slr.M.sid);

@@ -97,7 +97,11 @@ async function saveForm(){
 function focusNext(){fEl('Title').focus()}
 function undoNew(id){const it=I.get(id);if(!it)return;setF(it,'del',true);markItem(id);M.cur.next=id;markMeta();
   setForm({...it,id},'new');F.carried={};paintCarried();renderList();renderTodayCnt();fEl('Title').focus();toast(`${id} 입력을 되돌렸습니다. 다시 입력하세요`)}
-function openEdit(id){const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){setShelf(it.shelf)}setForm(it,'edit');F.carried={};renderList();fEl('Title').focus();fEl('Title').select()}
+const formSnap=()=>$$('#form input,#form select').map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');
+function openEdit(id){const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){setShelf(it.shelf)}setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();fEl('Title').focus();fEl('Title').select()}
+async function editEsc(){if(F.snap!==undefined&&formSnap()===F.snap)return cancelEdit();
+  const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(F.id||'')}에서 고친 칸이 있습니다.</p>`,[{label:'저장',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
+  if(v==='s')saveForm();else if(v==='d')cancelEdit();else fEl('Title').focus()}
 function cancelEdit(){setForm({id:M.cur.next,...(lastNew&&I.get(lastNew)?pick(I.get(lastNew),['y1','y2','dept','task','ret','x']):{})},'new');F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();renderList();fEl('Title').focus()}
 const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
 function yearPlus(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
@@ -188,7 +192,7 @@ document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||$('#modal').classL
   else if(e.altKey&&(e.code==='KeyX')){e.preventDefault();clearForm()}
   else if(e.altKey&&(e.code==='KeyB')){e.preventDefault();boxToggle()}
   else if(e.altKey&&(e.code==='KeyN')){e.preventDefault();boxNew()}
-  else if(e.key==='Escape'&&!SUG.open&&F.mode==='edit'){e.preventDefault();cancelEdit()}});
+  else if(e.key==='Escape'&&!SUG.open&&F.mode==='edit'){e.preventDefault();editEsc()}});
 
 /* ---------------- 제안 목록 (자동완성) ---------------- */
 const SUG={open:false,idx:-1,el:null,inp:null,items:[]};

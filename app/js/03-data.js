@@ -1,13 +1,15 @@
 /* ---------------- 공통 화면 도구 ---------------- */
 function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
-  if(act){$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{act.fn();d.remove()};d.appendChild(b)}
+  if(act){$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d};b.title='Ctrl+Z'}}
   if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?5000:(kind==='w'?5000:2600))}
 function modal(html,buttons){return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
   b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
   m.classList.add('on');const done=v=>{m.classList.remove('on');document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}};document.addEventListener('keydown',kd,true);
   $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
+  {const p=$('.acts .btn.p',b);if(p)p.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');const c=buttons.findIndex(x=>x.v===null);if(c>=0&&$(`.acts button[data-i="${c}"]`,b)!==p)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
+  b.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing||e.defaultPrevented||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;const p=$('.acts .btn.p',b);if(p){e.preventDefault();p.click()}};
   const f=$('input,select,textarea',b)||$('.acts .btn.p',b)||$('.acts button',b);setTimeout(()=>{if(f&&!b.contains(document.activeElement))f.focus()},30)})}
 function download(blob,name){if(DESK)return deskSave(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.click()})}
@@ -246,7 +248,7 @@ function go(t){if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
   ({start:renderStart,codes:renderCodes,labels:renderLabels,input:renderInput,check:renderCheck,tidy:renderTidy,move:renderMove,out:renderOut})[t]();
-  closeDrawer()}
+  closeDrawer();kbTitles()}
 $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function renderAll(){renderHead();renderBanner();go(TAB)}
 

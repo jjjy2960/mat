@@ -51,7 +51,7 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
   if(!P.length)$('#tdWrap').innerHTML+=`<p class="mut" style="padding:14px">해당하는 철이 없습니다.</p>`;
   $('#tdPager').innerHTML=pages>1?`<button class="btn s" id="pgP" ${TD.page?'':'disabled'}>앞</button><span>${TD.page+1} / ${pages} 쪽</span><button class="btn s" id="pgN" ${TD.page<pages-1?'':'disabled'}>다음</button>`:'';
   if($('#pgP')){$('#pgP').onclick=()=>{TD.page--;renderTidy()};$('#pgN').onclick=()=>{TD.page++;renderTidy()}}
-  $$('#tdWrap tbody tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.matches('input[type=checkbox]'))return;openDrawer(r.dataset.id)});
+  $$('#tdWrap tbody tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.matches('input[type=checkbox]'))return;TD.kc=r.dataset.id;openDrawer(r.dataset.id)});kcPaint();
   $$('#tdWrap [data-c]').forEach(c=>c.onchange=()=>{c.checked?TD.sel.add(c.dataset.c):TD.sel.delete(c.dataset.c);renderBulk();c.closest('tr').classList.toggle('sel',c.checked)});
   $('#tdAll').onchange=()=>{P.forEach(x=>$('#tdAll').checked?TD.sel.add(x.id):TD.sel.delete(x.id));renderTidy()};
   if(TD.filter==='dup'&&P.length)addDupActions(P,gOf);
@@ -119,14 +119,17 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
     renderTidy();
     if(adv===true){const nx=R2[j+1]||(j<0?R2[Math.min(i,R2.length-1)]:null);if(nx&&nx.id!==id)openDrawer(nx.id);else closeDrawer()}else if(adv===false)openDrawer(id);
     return true};
-  $('#dSave').onclick=()=>save(true);$('#dwX').onclick=closeDrawer;
+  const snap=()=>$$('input,select',d).map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');const snap0=snap();
+  const ask=async()=>{if(snap()===snap0)return closeDrawer();const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(it.id)}에서 고친 칸이 있습니다.</p>`,[{label:'저장하고 닫기',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
+    if(v==='s'){if(save(null))closeDrawer()}else if(v==='d')closeDrawer();else{const f=$('input',d);f&&f.focus()}};
+  $('#dSave').onclick=()=>save(true);$('#dwX').onclick=ask;
   if($('#dPrev'))$('#dPrev').onclick=()=>{if(save(null))openDrawer(R[i-1].id)};
   if($('#dNext'))$('#dNext').onclick=()=>{if(save(null))openDrawer(R[i+1].id)};
   if($('#dDel'))$('#dDel').onclick=()=>{setF(it,'del',true);markItem(id);renderTidy();closeDrawer()};
   if($('#dUndel'))$('#dUndel').onclick=()=>{setF(it,'del',false);markItem(id);renderTidy();openDrawer(id)};
-  d.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.isComposing&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();save(true)}else if(e.key==='Escape'&&!SUG.open){closeDrawer()}};
+  d.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.isComposing&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();save(true)}else if(e.key==='Escape'&&!SUG.open){e.preventDefault();ask()}};
   setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
-function closeDrawer(){$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
+function closeDrawer(){if(TD.cur&&$('#drawer').classList.contains('on')){TD.kc=TD.cur;setTimeout(()=>{kcPaint(true);if($('#drawer').contains(document.activeElement)||document.activeElement===document.body)document.activeElement.blur?.()},0)}$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
 /* 번호 겹침 */
 const FNAME={shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수'};
 const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+x).join(', ')||'(빈칸)':String(v);
