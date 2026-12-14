@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="app-version" content="2026-12-15-44">
-<title>서가 목록 작성 (수정본 12-14e)</title>
+<title>서가 목록 작성 (수정본 12-14f)</title>
 <style>
 
 
@@ -628,6 +628,9 @@ html[data-screen=phone] #studio38.embed44{height:auto;min-height:0}
 
 #studio38 #nudge44 button{min-width:48px;font-size:18px}
 #studio38 #view38:focus-visible{outline:3px solid #277ad0}
+
+#lookup40 .relabel44{display:grid;gap:6px;padding:10px;margin-bottom:10px;border:1px solid #d6e2e8;border-radius:10px;background:#f6fafb}
+#lookup40 .relabel44 input{flex:1;min-width:8em}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -1368,7 +1371,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-14e</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-14f</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -5259,6 +5262,7 @@ function studio38(){
  if(ids.has(id))o.links40[[f+1,b+1,p.rev?l:levels-l+1].join('/')]=id
  }
  }));
+ if(old?.map44){o.map44=clone(old.map44);map44(o)}
  racks.push(o)
  }
  const rest=original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o));
@@ -5268,6 +5272,7 @@ function studio38(){
  if(p.plan42===undefined)return !p.objects.some(o=>o.cols42);
  const v=p.plan42;if(!v||p.rows41||typeof v.manual!=='string'||v.manual.length>12000||typeof v.rev!=='boolean'||![1,2].includes(v.faces)||!Number.isInteger(v.bays)||v.bays<1||v.bays>16||!Number.isInteger(v.levels)||v.levels<1||v.levels>12||!Array.isArray(v.groups))return false;
  const seen=new Set(),r=p.objects.filter(o=>o.cols42);
+ if(r.some(o=>o.map44!==undefined&&(!o.map44||typeof o.map44!=='object'||Object.entries(o.map44).some(([k,x])=>!/^[12]\/\d{1,2}\/\d{1,2}$/.test(k)||!okCode44(x)))))return false;
  if(!r.length||r.length!==v.groups.length||v.groups.some(g=>!g||!Array.isArray(g.cols)||g.levels!==undefined&&(!Number.isInteger(g.levels)||g.levels<1||g.levels>12)))return false;
  for(const [i,o] of r.entries()){
  const c=o.cols42,s=o.spec;
@@ -5275,7 +5280,7 @@ function studio38(){
  for(const k of c.flat()){if(typeof k!=='string'||!/^\d{2,3}$/.test(k)||!+k||seen.has(k))return false;seen.add(k)}
  for(const [key,id] of Object.entries(o.links40||{})){
  const [f,b,l]=key.split('/').map(Number);
- if(!c[f-1][b-1]||l>s.levels||id!==c[f-1][b-1]+'-'+num42(v.rev?l:s.levels-l+1))return false
+ if(!c[f-1][b-1]||l>s.levels||id!==c[f-1][b-1]+'-'+num42(v.rev?l:s.levels-l+1)&&o.map44?.[f+'/'+b+'/'+(v.rev?l:s.levels-l+1)]!==id)return false
  }
  }
  return true
@@ -5285,10 +5290,11 @@ function studio38(){
  function bound43(o){
  let n=1,id='';
  if(o.cols42){
- const own=new Set(o.cols42.flat());
- for(const v of [...cells41,...Object.values(o.links40||{})]){
+ const own=new Set(o.cols42.flat()),placed=new Set(Object.values(o.links40||{}));
+ for(const v of cells41){if(placed.has(v))continue;
  const c=code42(v);if(c&&own.has(c[0])&&+c[1]>=n){n=+c[1];id=v}
  }
+ for(const k of Object.keys(o.links40||{})){const l=+k.split('/')[2],d=doc.plan42?.rev?l:spec(o).levels-l+1;if(d>n){n=d;id=o.links40[k]}}
  }else for(const [k,v] of Object.entries(o.links40||{})){
  const l=+k.split('/')[2];if(l>=n){id=v;n=l}
  }
@@ -5301,11 +5307,20 @@ function studio38(){
  o.cols42.forEach((side,f)=>side.forEach((k,b)=>{
  for(let l=1;l<=n;l++){const v=k+'-'+num42(l);if(ids.has(v))links[slot40(f+1,b+1,rev?l:n-l+1)]=v}
  }));
- o.links40=links
+ o.links40=links;map44(o)
  }
+ /* 칸 번호 직접 지정: o.map44 = {'면/련/단': 번호 또는 ''(번호 없음)}. 서류 위치는 바꾸지 않고 도면 칸에 보이는 번호와 연결만 바꿈 */
+ function map44(o){
+ const m=o.map44;if(!m||!o.cols42)return;const s=spec(o);
+ if(!Object.keys(m).length){delete o.map44;return}
+ const L=o.links40||(o.links40={}),use=Object.entries(m).filter(([k])=>{const [f,b,d]=k.split('/').map(Number);return f<=s.faces&&b<=s.bays&&d<=s.levels&&o.cols42[f-1]?.[b-1]}).map(([k,v])=>[in44(k,o),v]),set=new Set(use.map(x=>x[0]));
+ for(const [k,v] of use){if(v){for(const [k2,v2] of Object.entries(L))if(v2===v&&k2!==k&&!set.has(k2))delete L[k2];L[k]=v}else delete L[k]}
+ }
+ const in44=(k,o)=>{const [f,b,l]=k.split('/').map(Number);return f+'/'+b+'/'+(doc.plan42?.rev?l:spec(o).levels-l+1)};/* 표시 단 ↔ 내부 칸 (같은 식으로 양방향) */
+ const okCode44=v=>typeof v==='string'&&v.length<=20&&!/[<>&"'`\u0000-\u001f]/.test(v)&&(v===''||/[0-9A-Za-z]/.test(v));
  let notice43='';
  function out44(o){const n=spec(o).levels,b=bound43(o);if(!o.cols42||b.n<=n)return null;const own=new Set(o.cols42.flat()),L=[];
-  for(const v of cells41){const c=code42(v);if(c&&own.has(c[0])&&+c[1]>n)L.push(v)}return {n:b.n,id:b.id,list:L}}
+  const placed=new Set(Object.values(o.links40||{}));for(const v of cells41){if(placed.has(v))continue;const c=code42(v);if(c&&own.has(c[0])&&+c[1]>n)L.push(v)}return {n:b.n,id:b.id,list:L}}
  function heal43(){
  if(!doc.plan42)return '';
  const before=clone(doc),outs=[];let added=0;
@@ -5500,8 +5515,8 @@ function studio38(){
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
  const saved=uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null)))));const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-14e</span><button id="exit38">닫기</button></header>
- <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="단 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 단수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 단수</label><button id="minus43" aria-label="한 단 줄이기">−</button><select id="select43" aria-label="선택 랙 단수"></select><button id="plus43" aria-label="한 단 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="단"></select><button id="look40" class="solid38">칸 서류 조회</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 단입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-14f</span><button id="exit38">닫기</button></header>
+ <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="단 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 단수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 단수</label><button id="minus43" aria-label="한 단 줄이기">−</button><select id="select43" aria-label="선택 랙 단수"></select><button id="plus43" aria-label="한 단 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="단"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 단입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6단은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면 칸은 련 × 단 × 면으로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
  <aside><label>보고서 제목<input id="title38" maxlength="70"></label><details id="info40"><summary>표제란 · 자동 범례</summary><label>기관명<input id="org40" maxlength="36" placeholder="조사명 사용"></label><label>작성자<input id="author40" maxlength="24" placeholder="미입력 시 —"></label><label>도면번호 앞자리<input id="code40" maxlength="20" placeholder="AR"></label><small>보기 유형·출력일·범례는 자동으로 생성됩니다. 표제란은 이미지와 도면 JSON에 포함됩니다.</small></details><div class="line38"><select aria-label="추가할 요소" id="kind38">${types.map(k=>'<option>'+k+'</option>').join('')}</select><button id="add38">＋ 추가</button></div>
@@ -5579,7 +5594,22 @@ function studio38(){
  for(const n of d.querySelectorAll('.inside40>label,.inside40>.row40:first-of-type,#hint40,.inside40>small:first-of-type'))n.remove();
  if(!id)d.querySelector('.inside40').textContent='이 칸에 등록된 서가번호가 없습니다. 번호 추가 후 랙 구성을 다시 적용하세요.'
  }
+ if(o.cols42){const cur=o.links40?.[key]||'',[ff,bb,ll]=key.split('/').map(Number),def=o.cols42[ff-1][bb-1]+'-'+num42(doc.plan42.rev?ll:spec(o).levels-ll+1),mine=[...byCell].filter(([c,k])=>k===o.t).map(([c])=>c).sort(ncmp);
+  const box44=document.createElement('div');box44.className='relabel44';
+  box44.innerHTML='<b>칸 번호 바꾸기</b><small>지금: '+xml(cur||'번호 없음')+' · 기본: '+xml(def)+(o.map44&&in44(key,o) in o.map44?' · 직접 지정함':'')+'</small><div class="row40"><input id="code44" list="codes44" maxlength="20" autocomplete="off" aria-label="이 칸에 표시할 번호" placeholder="예: 01-03" value="'+xml(cur||def)+'"><datalist id="codes44">'+mine.map(c=>'<option value="'+xml(c)+'">').join('')+'</datalist><button id="set44" class="solid38">바꾸기</button></div><div class="row40"><button id="def44">기본 번호로</button><button id="none44">번호 없음</button></div><small id="hint44">같은 랙 안의 다른 칸에 있는 번호를 넣으면 두 칸의 번호를 서로 바꿉니다. 서류의 실제 위치는 바뀌지 않고, 도면 칸과 번호의 연결만 바뀝니다.</small>';
+  d.querySelector('.inside40').prepend(box44)}
  dlg.append(d);d.showModal();const node=k=>d.querySelector('#'+k+'40');
+ if(o.cols42){const q=k=>d.querySelector('#'+k+'44'),hint=t=>{q('hint').textContent=t;q('hint').classList.add('warn43')};
+  const put=v=>{v=String(v).trim();if(!okCode44(v))return hint('번호는 20자 이하로, 숫자나 영문을 넣고 < > & 따옴표는 빼 주세요.');
+   const cur=o.links40?.[key]||'';if(v===cur){close();return}
+   const other=v&&doc.objects.find(x=>x!==o&&Object.values(x.links40||{}).includes(v));if(other)return hint(v+' 번호는 '+other.t+'에 있습니다. 그 랙에서 먼저 바꾸세요.');
+   const owner=v&&byCell.get(v);if(owner&&owner!==o.t)return hint(v+' 번호는 '+owner+'에 속한 서가입니다.');
+   const was=v?Object.entries(o.links40||{}).find(([k2,x])=>x===v&&k2!==key):null;
+   close();edit(()=>{o.map44??={};o.map44[in44(key,o)]=v;if(was)o.map44[in44(was[0],o)]=cur;map44(o)});
+   msg(was?label40(...key.split('/').map(Number))+' 칸과 '+label40(...was[0].split('/').map(Number))+' 칸의 번호를 서로 바꿨습니다 ('+v+' ↔ '+(cur||'번호 없음')+'). 초안을 저장하세요.':'칸 번호를 '+(v||'번호 없음')+'(으)로 바꿨습니다. 초안을 저장하세요.')};
+  q('set').onclick=()=>put(q('code').value);q('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();put(q('code').value)}};
+  q('none').onclick=()=>put('');
+  q('def').onclick=()=>{const dk=in44(key,o);if(!o.map44||!(dk in o.map44)){close();return}close();edit(()=>{delete o.map44[dk];const [f0,b0,l0]=key.split('/').map(Number),def0=o.cols42[f0-1][b0-1]+'-'+num42(doc.plan42.rev?l0:spec(o).levels-l0+1);for(const [k2,x] of Object.entries(o.map44))if(x===def0)delete o.map44[k2];relink43(o,spec(o).levels)});msg('기본 번호로 되돌렸습니다. 초안을 저장하세요.')}}
  d.onkeydown=e=>e.stopPropagation();
  const close=()=>{d.close();d.remove()};node('close').onclick=close;d.oncancel=e=>{e.preventDefault();close()};
  function assign(v){
@@ -5704,7 +5734,7 @@ function studio38(){
  out.push(box(x+3,y+3,bw-6,step-6,'#c9d8e1'),box(x+3,y+3,bw-6,step*.14,'#96abba'),box(x,y+step-4,bw,4,'#738a97'));
  const code=o.links40?.[slot40(face40,b+1,s.levels-l)],row41=doc.rows41&&face40===1?o.start41+(doc.rows41.rev?s.levels-l-1:l):0;
  const col42=o.cols42?.[face40-1]?.[b],sn42=doc.plan42?.rev?s.levels-l:l+1;const guess=col42?col42+"-"+num42(sn42):row41&&row41<=99&&row41<o.start41+doc.rows41.levels?pad41(row41)+'-'+pad41(b+1):'';
- const tag=code||(guess&&!byCell.has(guess)?guess:'');
+ const sk44=in44(slot40(face40,b+1,s.levels-l),o),tag=code||(o.map44&&sk44 in o.map44?'':guess&&!byCell.has(guess)?guess:'');if(o.map44?.[sk44]!==undefined)out.push(box(x+bw-14,y+6,8,8,'#d08a1f'));
  if(tag){
  const live=code&&byCell.get(code)===o.t;
  if(live)out.push(box(x+4,y+step*.16,bw-8,step*.78,'#e0f5f1'));
