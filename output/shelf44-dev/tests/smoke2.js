@@ -29,7 +29,7 @@ const file = process.argv[2], DEV = process.env.DEV;
     });
     r.errs = errs.slice(n0);
     res[t] = r;
-    await pg.screenshot({ path: `${process.env.OUT||'.'}/tab_${(DEV||'pc').replace(/\W/g,'')}_${t}.png` });
+    await pg.screenshot({ path: `${process.env.OUT||require('path').join(__dirname,'out')}/tab_${(DEV||'pc').replace(/\W/g,'')}_${t}.png` });
   }
   const raw = await pg.evaluate(()=>document.body.innerHTML.includes('<b>태그</b>') ? 'RAW_TAG_IN_DOM' : 'escaped');
   console.log(JSON.stringify({ dev: DEV||'pc', raw, res }, null, 0));
