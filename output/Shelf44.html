@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="app-version" content="2026-12-15-44">
-<title>서가 목록 작성 (수정본 12-14b)</title>
+<title>서가 목록 작성 (수정본 12-14c)</title>
 <style>
 
 
@@ -621,6 +621,10 @@ html.tablet .tidy table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowp
 #main44:focus{outline:none}
 .mapq44{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.mapq44 input[type=search]{flex:1;min-width:10em;max-width:20em}
 .mapq44 label{display:flex;gap:4px;align-items:center}.mapq44 input[type=checkbox]{width:auto;min-height:0}
+
+#studio38.embed44{position:static;display:block;width:100%;max-width:none;height:calc(100dvh - 150px);min-height:560px;max-height:none;margin:0;border-radius:12px}
+#studio38.embed44 #exit38{display:none}
+html[data-screen=phone] #studio38.embed44{height:auto;min-height:0}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -1361,7 +1365,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-14b</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-14c</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -1377,12 +1381,14 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
  <button data-t="check" role="tab">대장 점검</button>
  <button data-t="tidy" role="tab">목록 정리</button>
  <button data-t="move" role="tab">서가 이동</button>
+ <button data-t="draw" role="tab">서가 도면</button>
  <button data-t="out" role="tab">출력</button>
 </nav>
 <div id="help321" hidden>휴대폰에서 화면을 다시 보려면 Chrome 메뉴 대신 아래 <b>↻ 갱신</b>을 누르세요. 작업 후에는 마감 점검에서 전체 JSON을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
 <div id="banner"></div>
 
 <section class="tab" id="t-hub"></section>
+<section class="tab" id="t-draw"><div id="draw44"></div></section>
 <!-- 시작 -->
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
@@ -1790,7 +1796,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
 <script>
 {
-'use strict'; let warnT44='',warnT44t=0;
+'use strict'; let warnT44='',warnT44t=0,EMBED44=false;
+function renderDraw44(){const host=$('#draw44');if(!host)return;let d=$('#studio38');
+ if(d&&d.parentElement!==host)return;
+ if(d&&d.dirty44&&!d.dirty44()){d.remove();d=null}
+ if(!d){host.textContent='';EMBED44=true;try{studio38()}finally{EMBED44=false}}
+ if(!$('#studio38'))host.innerHTML='<p class="mut" style="padding:16px">조사를 시작하면 서가 도면을 볼 수 있습니다.</p>'}
 function quiet(e){try{console.debug('[서가목록] 무시한 오류',e)}catch(_){}}
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.menu')||!d.open)return;const p=d.querySelector('.menupop');if(!p)return;p.style.left='';p.style.right='';const r=p.getBoundingClientRect();if(r.right>document.documentElement.clientWidth-4){p.style.left='auto';p.style.right='0'}},true);
 /* ===================== 서가 목록 작성 (PC·태블릿·휴대폰) =====================
@@ -2577,15 +2588,15 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
 /* ---------------- 탭 ---------------- */
 let TAB='start';
 /* 조사 종류에 맞는 탭을 앞에, 잘 안 쓰는 탭은 뒤에 흐리게 (누르면 그대로 열림) */
-const TAB_MAIN={list:['start','hub','codes','labels','input','tidy','out'],ledger:['start','hub','check','input','move','out']};
+const TAB_MAIN={list:['start','hub','codes','labels','input','tidy','out'],ledger:['start','hub','check','input','move','draw','out']};
 function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'ledger':'list';if(nav.dataset.kind===k)return;nav.dataset.kind=k;
-  const all=['start','hub','codes','labels','input','check','tidy','move','out'],main=TAB_MAIN[k],sec=all.filter(t=>!main.includes(t));
+  const all=['start','hub','codes','labels','input','check','tidy','move','draw','out'],main=TAB_MAIN[k],sec=all.filter(t=>!main.includes(t));
   let sep=$('#tabSep',nav);if(!sep){sep=document.createElement('span');sep.id='tabSep';sep.className='tabsep';sep.setAttribute('aria-hidden','true')}
   for(const t of main){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',false);b.title='';nav.appendChild(b)}
   nav.appendChild(sep);
   for(const t of sec){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',true);b.title=k==='ledger'?'대장 점검 조사에서는 잘 쓰지 않는 탭':'목록 만들기 조사에서는 잘 쓰지 않는 탭';nav.appendChild(b)}}
 /* 현장 모드: 서고에서 쓰는 탭만 크게. 관리 모드: 모든 탭. 기기마다 기억 (잠금이 아니라 화면 정리) */
-const FIELD_TABS={list:['start','hub','labels','input','move'],ledger:['start','hub','check','input','move']};
+const FIELD_TABS={list:['start','hub','labels','input','move','draw'],ledger:['start','hub','check','input','move','draw']};
 function uiMode(){try{const v=localStorage.getItem('slr-mode');if(v==='field'||v==='admin')return v}catch(e){quiet(e)}return document.documentElement.classList.contains('tablet')?'field':'admin'}
 function setUiMode(v){try{localStorage.setItem('slr-mode',v)}catch(e){quiet(e)}applyMode()}
 function applyMode(){uxOrder();const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
@@ -2595,7 +2606,7 @@ function go(t){if(TAB==='input'&&t!=='input'&&M)rememberDraft();if(!M&&t!=='star
   $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   try{if(!content321&&location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch{}
-  ({start:renderStart,hub:hub,codes:renderCodes,labels:renderLabels,input:renderInput,check:renderCheck,tidy:renderTidy,move:renderMove,out:renderOut})[t]();
+  ({start:renderStart,hub:hub,draw:renderDraw44,codes:renderCodes,labels:renderLabels,input:renderInput,check:renderCheck,tidy:renderTidy,move:renderMove,out:renderOut})[t]();
   closeDrawer();kbTitles();status28();if(t==='input'&&uxStarted&&!draftTouched&&F.mode==='new'&&!fEl('Title').value)recoverDraft();uxRemember();const active=$('#tabs [aria-selected=true]');if(active){const nav=$('#tabs'),rect=active.getBoundingClientRect();if(rect.left<0||rect.right>nav.clientWidth)nav.scrollLeft+=rect.left-24}}
 $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function renderAll(){renderHead();renderBanner();go(TAB)}
@@ -5122,7 +5133,7 @@ function code42(id){
 const num42=n=>String(n).padStart(2,'0');
 function plan42(ids,bays=5,faces=2,rev=false,manual=''){
  const keys=new Set(),plain=new Set(),top=new Map();let levels=5;
- for(const id of ids){const c=code42(id);if(c){keys.add(c[0]);levels=Math.max(levels,+c[1]);top.set(c[0],Math.max(top.get(c[0])||0,+c[1]))}else plain.add(id.replace(/[-_.\s]\d+$/,''))}
+ for(const id of ids){const c=code42(id);if(c){keys.add(c[0]);top.set(c[0],Math.max(top.get(c[0])||0,+c[1]))}else plain.add(id.replace(/[-_.\s]\d+$/,''))}
  for(const k of plain)keys.delete(k);
  if(!keys.size)return null;if(!Number.isInteger(bays)||bays<1||bays>16||![1,2].includes(faces))throw Error('랙 규격을 확인하세요.');
  const used=new Set(),groups=[];
@@ -5160,7 +5171,7 @@ function plan42(ids,bays=5,faces=2,rev=false,manual=''){
  add(arr.slice(0,bays),arr.slice(bays))
  }
  }
- for(const g of groups)g.levels=Math.max(5,...g.cols.flat().map(k=>top.get(k)||0));
+ for(const g of groups){g.need=Math.max(0,...g.cols.flat().map(k=>top.get(k)||0));g.levels=5}
  return {groups,rev,bays,faces,levels,manual}
 }
 function layouts42(){
@@ -5233,7 +5244,8 @@ function studio38(){
  function make42(base,p){
  const next=clone(base),taken=new Set(),before=new Map(base.objects.filter(israck).map(o=>[o.t,o])),racks=[];
  const ids=new Set(cells41);
- for(const {t,cols,levels=p.levels} of p.groups){
+ for(const {t,cols,levels:lv44=p.levels} of p.groups){
+ const levels=before.get(t)?.spec?.levels??lv44;
  const j=racks.length,bays=Math.max(cols[0].length,cols[1].length),faces=cols[1].length?2:1;
  const old=before.get(t),w=old?.w||2;
  const o={k:'서가',t,x:old?.x??(1+j%6*4),y:old?.y??(1+Math.floor(j/6)*32),w,h:5-w,spec:{...(old?.spec?grow43(old.spec,levels):levels>profile(faces-1).levels?grow43(profile(faces-1),levels):profile(faces-1)),faces,bays,levels,length:old?.spec?.bays===bays?old.spec.length:bays*900},cols42:cols,links40:{}};
@@ -5289,36 +5301,36 @@ function studio38(){
  o.links40=links
  }
  let notice43='';
+ function out44(o){const n=spec(o).levels,b=bound43(o);if(!o.cols42||b.n<=n)return null;const own=new Set(o.cols42.flat()),L=[];
+  for(const v of cells41){const c=code42(v);if(c&&own.has(c[0])&&+c[1]>n)L.push(v)}return {n:b.n,id:b.id,list:L}}
  function heal43(){
  if(!doc.plan42)return '';
- const before=clone(doc),grown=[];let added=0;
+ const before=clone(doc),outs=[];let added=0;
  const sig=v=>JSON.stringify(Object.entries(v||{}).sort());
  for(const o of doc.objects){
  if(!o.cols42)continue;
- const s=spec(o),need=bound43(o),n=Math.min(12,Math.max(s.levels,need.n)),was=Object.keys(o.links40||{}).length,old=sig(o.links40);
- if(n!==s.levels){o.spec=grow43(s,n);const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;grown.push(o.t+' '+s.levels+'→'+n+'단('+need.id+')')}
+ const n=spec(o).levels,was=Object.keys(o.links40||{}).length,old=sig(o.links40);
  relink43(o,n);
- if(sig(o.links40)!==old)added+=Math.max(0,Object.keys(o.links40).length-was)
+ if(sig(o.links40)!==old)added+=Math.max(0,Object.keys(o.links40).length-was);
+ const x=out44(o);if(x)outs.push(o.t+' '+n+'단 밖 '+x.list.length+'곳(예: '+x.id+')')
  }
- if(!grown.length&&!added)return '';
- doc.plan42.levels=Math.max(...doc.plan42.groups.map(g=>g.levels??doc.plan42.levels));
- history.push(before);dirty=true;
- return '초안 이후 등록된 번호를 반영했습니다'+(grown.length?' · 단수 늘림 '+grown.join(', '):'')+(added?' · 새 칸 연결 '+added+'개':'')+'. 확인 후 초안을 저장하세요(실행 취소 가능).'
+ if(added){history.push(before);dirty=true}
+ return (added?'초안 이후 등록된 번호 '+added+'칸을 연결했습니다. ':'')+(outs.length?'단수는 그대로 두었습니다 · '+outs.slice(0,3).join(', ')+(outs.length>3?' 외 '+(outs.length-3)+'개 랙':'')+'은 도면에 안 보입니다. 필요하면 그 랙의 단수를 늘리세요.':'')
  }
  function sync43(){
  const o=hit();q43('bar').hidden=!israck(o);if(!israck(o))return;
  const n=spec(o).levels;
   const min=bound43(o),low=Math.max(1,min.n),s=spec(o);
- for(const op of q43('select').options)op.disabled=+op.value<low;
- q43('select').value=n;q43('minus').disabled=n<=low;q43('plus').disabled=n>=12;$r('levels').min=low;
+ for(const op of q43('select').options)op.disabled=false;
+ q43('select').value=n;q43('minus').disabled=n<=1;q43('plus').disabled=n>=12;$r('levels').min=1;
  const pitch=Math.round(pitch43(s));
- q43('note').textContent=n<low?min.id+' 위치가 현재 '+n+'단보다 높습니다. ＋를 누르면 '+low+'단으로 맞춥니다.':(min.id?'등록 위치 '+min.id+' 기준 최소 '+low+'단':'1~12단')+' · 높이 '+s.height+' mm · 단 간격 약 '+pitch+' mm · 변경 후 초안 저장';
+ q43('note').textContent=n<low?(x=>(x?x.list.length+'곳':min.id)+' 등록 위치('+min.id+' 등)가 '+n+'단 밖이라 도면에 안 보입니다. 모두 보이려면 '+low+'단.')(out44(o))+' 높이 '+s.height+' mm · 단 간격 약 '+Math.round(pitch43(s))+' mm':'1~12단'+' · 높이 '+s.height+' mm · 단 간격 약 '+pitch+' mm · 변경 후 초안 저장';
  q43('note').classList.toggle('warn43',n<low);
  }
  function change43(n){
  const o=hit();if(!israck(o))return;
  const old=spec(o).levels,limit=bound43(o);
- if(!Number.isInteger(n)||n<1||n>12||n<limit.n){
+ if(!Number.isInteger(n)||n<1||n>12){
  const reason=Number.isInteger(n)&&n>0&&n<limit.n?limit.id+' 위치를 유지하려면 최소 '+limit.n+'단이 필요합니다.':'1~12 사이의 정수를 선택하세요.';
  q43('select').value=old;$r('levels').value=old;
  q43('note').classList.add('warn43');q43('note').textContent=reason;msg(reason);return
@@ -5341,7 +5353,7 @@ function studio38(){
  q43('select').innerHTML=menu43();q43('bulk').insertAdjacentHTML('beforeend',menu43());
  q43('select').onchange=e=>change43(+e.target.value);
  q43('minus').onclick=()=>change43(spec(hit()).levels-1);
- q43('plus').onclick=()=>{const o=hit();change43(Math.max(spec(o).levels+1,bound43(o).n))};
+ q43('plus').onclick=()=>{const o=hit();change43(spec(o).levels+1)};
  {let t44=0;const L=$r('levels');const go=()=>{clearTimeout(t44);t44=0;const n=+L.value;if(Number.isInteger(n)&&n>=1&&n<=12&&n!==spec(hit()).levels)change43(n)};
   L.onchange=go;L.oninput=()=>{clearTimeout(t44);if(L.value!=='')t44=setTimeout(go,700)};L.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};L.setAttribute('inputmode','numeric')}
  }
@@ -5374,7 +5386,7 @@ function studio38(){
  const n=+q43('bulk').value;preview();
  if(!n)return;
  if(!same43()){q('hint').textContent+='\n→ 열 구성을 바꿨으므로 [랙 구성 적용]을 눌러야 반영됩니다.';return}
- const rs=doc.objects.filter(o=>o.cols42),bad=rs.map(o=>[o,bound43(o)]).find(([,b])=>n<b.n);
+ const rs=doc.objects.filter(o=>o.cols42),bad=null;
  if(bad){const t=bad[0].t+'의 '+bad[1].id+' 위치를 유지하려면 최소 '+bad[1].n+'단이 필요합니다.';q('hint').textContent=t;msg(t);q43('bulk').value='';return}
  if(!confirm('모든 랙('+rs.length+'개)을 '+n+'단으로 바꿀까요? 단 간격은 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.')){q43('bulk').value='';preview();return}
  edit(()=>{for(const o of rs){const sp=spec(o);if(sp.levels===n)continue;o.spec=grow43(sp,n);const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;relink43(o,n)}
@@ -5463,9 +5475,9 @@ function studio38(){
  }
  function bind39(){
  $r('preset').innerHTML='<option value="-1">직접 설정</option>'+presets.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('');
- $r('preset').onchange=e=>{if(+e.target.value>=0)edit(()=>{const p=profile(+e.target.value),o=hit();o.spec=o.cols42?{...spec(o),drive:p.drive,length:Math.round(p.length/p.bays*spec(o).bays),height:p.height,depth:p.depth,base:p.base}:{...p,levels:Math.max(p.levels,bound43(o).n)}})};
+ $r('preset').onchange=e=>{if(+e.target.value>=0)edit(()=>{const p=profile(+e.target.value),o=hit();o.spec=o.cols42?{...spec(o),drive:p.drive,length:Math.round(p.length/p.bays*spec(o).bays),height:p.height,depth:p.depth,base:p.base}:{...p}})};
  fields.forEach((k,i)=>$r(k).onchange=e=>edit(()=>hit().spec={...spec(hit()),[k]:mint(e.target.value,...limits[i])}));
- $r('all').onclick=()=>{if(confirm('현재 규격을 모든 서가에 적용할까요? 랙 구성의 열 수와 단 수는 유지하고 열 수에 따라 길이를 환산합니다.'))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s,levels:Math.max(s.levels,bound43(o).n)}})};
+ $r('all').onclick=()=>{if(confirm('현재 규격을 모든 서가에 적용할까요? 랙 구성의 열 수와 단 수는 유지하고 열 수에 따라 길이를 환산합니다.'))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
  $r('align').onclick=()=>{
  const rs=group39(),cap=mint($r('per').value,1,40),gap=mint($r('gap').value,0,5000),main=mint($r('main').value,0,8000);
  if(!rs.length||!confirm('도면의 서가만 번호 순서로 정렬합니다. 벽과 시설물은 유지합니다.'))return;
@@ -5485,7 +5497,7 @@ function studio38(){
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p);
  const saved=uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null)))));const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false;
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-14b</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-14c</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="단 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 단수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 단수</label><button id="minus43" aria-label="한 단 줄이기">−</button><select id="select43" aria-label="선택 랙 단수"></select><button id="plus43" aria-label="한 단 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="단"></select><button id="look40" class="solid38">칸 서류 조회</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 단입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6단은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면 칸은 련 × 단 × 면으로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -5502,7 +5514,7 @@ function studio38(){
  <small>도면은 이 기기의 별도 초안입니다. 다른 기기에서는 도면 JSON을 불러오세요. 좌표를 반영해도 서류의 배치 기록은 바뀌지 않습니다.</small>
  <div class="line38"><button id="json38">도면 JSON</button><button id="load38">불러오기</button></div><input hidden type="file" accept=".json" id="file38"></aside></div>
  <footer><button class="solid38" id="png38">PNG 저장</button><button id="svg38">SVG 저장</button><button id="print38">인쇄 / PDF</button><button id="drawSave38">초안 저장</button></footer>`;
- document.body.append(dlg);dlg.showModal();
+ dlg.dirty44=()=>dirty;if(EMBED44){dlg.classList.add('embed44');$('#draw44').append(dlg);dlg.show()}else{document.body.append(dlg);dlg.showModal()}
  if(doc.plan42)for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;
  const el=id=>dlg.querySelector('#'+id+(id.startsWith('n38')?'':'38')),msg=t=>el('msg').textContent=t,hit=()=>doc.objects[sel],keys=['x','y','w','h'];
  const xml=v=>esc(String(v).replace(/[\x00-\x1f\ufffe\uffff]/g,' '));
@@ -6403,7 +6415,7 @@ function renderMove(){
  receipt36(d);$('#advanced33').onclick=()=>change(()=>p.classic=true);
  $('#back33').onclick=()=>{go(LG()?'check':'input');window.scrollTo(0,0)};
  $$('[data-mode33]',el).forEach(b=>b.onclick=()=>{if(v!==b.dataset.mode33)change(()=>{p.page35=0;p.view=b.dataset.mode33;p.query34='';if(v==='review'&&p.view==='plan'&&p.dest34)p.from=p.dest34;p.dest34=p.to;p.filter34='미검수';if(p.view==='plan'){if(v==='done'&&p.to)p.from=p.to;p.to=''}})});
- $('#plan38',el).onclick=studio38;$('#map34').onclick=()=>map34(p,d,(from,to)=>{
+ $('#plan38',el).onclick=()=>go('draw');$('#map34').onclick=()=>map34(p,d,(from,to)=>{
  const use=()=>{p.view='plan';p.from=from;p.to=to;p.cap=''};
  if(plan&&from===p.from){use();renderMove()}else change(use)
  });
@@ -6752,7 +6764,7 @@ async function boot(){
   if(M&&!READONLY&&fmtOf(M)<FMT){await snapTake('자료 형식 변환 전',true);const its=[...I.values()];migrate(M,its);for(const it of its)markItem(it.id);markMeta()}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){quiet(e)}
   ver++;renderHead();renderBanner();showSave();
-  const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','labels','input','check','tidy','move','out'].includes(h)?h:'input'):'start');
+  const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
   if(M&&!shelfList().length&&!I.size&&TAB==='input')go('codes');
   for(const f of BOOT_HOOKS)f();uxRestore();
   if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
@@ -6920,7 +6932,7 @@ $('#menu44').onclick=async()=>{
  $('#sheet44').onclick=e=>{const b=e.target.closest('button');if(!b)return;chosen=b.dataset;$('#modalBox .acts button').click()};
  await p;
  if(!chosen){$('#menu44').focus({preventScroll:true});return}
- if(chosen.btn44==='studio44'){studio38();return}
+ if(chosen.btn44==='studio44'){go('draw');return}
  if(chosen.favorite44){$('#bar32 [data-fav32="'+chosen.favorite44+'"]')?.click();return}
  if(chosen.page44)jump44(chosen.page44);else $('#'+chosen.btn44)?.click()
 };
@@ -6939,7 +6951,7 @@ $('#uxPrefs').onclick=async()=>{
  $('#uxDevice').value=Object.hasOwn(names44,ux.device)?ux.device:'auto';let changed=false;
  function sort(){ $('#uxSort').innerHTML=tabs.map((b,i)=>`<div class="uxOrder"><span>${esc(b.textContent.trim())}</span><button class="btn s" aria-label="위로" ${!i?'disabled':''}>↑</button><button class="btn s" aria-label="아래로" ${i===tabs.length-1?'disabled':''}>↓</button></div>`).join('');
  $$('#uxSort button').forEach((b,i)=>b.onclick=()=>{const k=i>>1,j=k+(i%2?1:-1);[tabs[k],tabs[j]]=[tabs[j],tabs[k]];changed=true;sort()})}
- $('#uxDefault').onclick=()=>{const main=TAB_MAIN[M&&isLedSurvey()?'ledger':'list'];const order=[...new Set([...main,'start','hub','codes','labels','input','check','tidy','move','out'])];tabs.sort((a,b)=>order.indexOf(a.dataset.t)-order.indexOf(b.dataset.t));changed=null;sort()};sort();
+ $('#uxDefault').onclick=()=>{const main=TAB_MAIN[M&&isLedSurvey()?'ledger':'list'];const order=[...new Set([...main,'start','hub','codes','labels','input','check','tidy','move','draw','out'])];tabs.sort((a,b)=>order.indexOf(a.dataset.t)-order.indexOf(b.dataset.t));changed=null;sort()};sort();
  if(!await p)return;
  ux.big=$('#opBig').checked;ux.device=$('#uxDevice').value;ux.calm=$('#uxCalm').checked;ux.resume=$('#uxResume').checked;
  if(changed!==false)ux.order=changed?tabs.map(t=>t.dataset.t):[];
