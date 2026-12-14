@@ -5183,7 +5183,7 @@ function studio38(){
  for(const {t,cols,levels=p.levels} of p.groups){
  const j=racks.length,bays=Math.max(cols[0].length,cols[1].length),faces=cols[1].length?2:1;
  const old=before.get(t),w=old?.w||2;
- const o={k:'서가',t,x:old?.x??(1+j%6*4),y:old?.y??(1+Math.floor(j/6)*32),w,h:5-w,spec:{...(old?.spec||profile(faces-1)),faces,bays,levels,length:old?.spec?.bays===bays?old.spec.length:bays*900},cols42:cols,links40:{}};
+ const o={k:'서가',t,x:old?.x??(1+j%6*4),y:old?.y??(1+Math.floor(j/6)*32),w,h:5-w,spec:{...(old?.spec?grow43(old.spec,levels):levels>profile(faces-1).levels?grow43(profile(faces-1),levels):profile(faces-1)),faces,bays,levels,length:old?.spec?.bays===bays?old.spec.length:bays*900},cols42:cols,links40:{}};
  cols.forEach((side,f)=>side.forEach((k,b)=>{
  taken.add(k);
  for(let l=1;l<=levels;l++){
@@ -5226,6 +5226,7 @@ function studio38(){
  }
  return {n,id}
  }
+ function grow43(s,n){if(s.levels===n)return s;return {...s,levels:n,height:mint(s.base+(s.height-s.base)/s.levels*n,700,5000)}}
  function relink43(o,n){
  const ids=new Set([...cells41,...Object.values(o.links40||{})]),rev=doc.plan42.rev,links={};
  o.cols42.forEach((side,f)=>side.forEach((k,b)=>{
@@ -5241,7 +5242,7 @@ function studio38(){
  for(const o of doc.objects){
  if(!o.cols42)continue;
  const s=spec(o),need=bound43(o),n=Math.min(12,Math.max(s.levels,need.n)),was=Object.keys(o.links40||{}).length,old=sig(o.links40);
- if(n!==s.levels){o.spec={...s,levels:n};const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;grown.push(o.t+' '+s.levels+'→'+n+'단('+need.id+')')}
+ if(n!==s.levels){o.spec=grow43(s,n);const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;grown.push(o.t+' '+s.levels+'→'+n+'단('+need.id+')')}
  relink43(o,n);
  if(sig(o.links40)!==old)added+=Math.max(0,Object.keys(o.links40).length-was)
  }
@@ -5257,7 +5258,7 @@ function studio38(){
  for(const op of q43('select').options)op.disabled=+op.value<low;
  q43('select').value=n;q43('minus').disabled=n<=low;q43('plus').disabled=n>=12;$r('levels').min=low;
  const pitch=Math.round((s.height-s.base)/n);
- q43('note').textContent=n<low?min.id+' 위치가 현재 '+n+'단보다 높습니다. ＋를 누르면 '+low+'단으로 맞춥니다.':(min.id?'등록 위치 '+min.id+' 기준 최소 '+low+'단':'1~12단')+' · 단 간격 약 '+pitch+' mm · 변경 후 초안 저장';
+ q43('note').textContent=n<low?min.id+' 위치가 현재 '+n+'단보다 높습니다. ＋를 누르면 '+low+'단으로 맞춥니다.':(min.id?'등록 위치 '+min.id+' 기준 최소 '+low+'단':'1~12단')+' · 높이 '+s.height+' mm · 단 간격 약 '+pitch+' mm · 변경 후 초안 저장';
  q43('note').classList.toggle('warn43',n<low);
  }
  function change43(n){
@@ -5270,7 +5271,7 @@ function studio38(){
  }
  if(old===n)return;
  edit(()=>{
- o.spec={...spec(o),levels:n};
+ o.spec=grow43(spec(o),n);
  if(o.cols42){
  const g=doc.plan42.groups.find(x=>x.t===o.t);
  g.levels=n;
@@ -5574,7 +5575,7 @@ function studio38(){
  out.push(rect(b*pw,0,pw*.048,1000-base,'#d5e0e6'))
  }
  out.push(rect(982,0,18,1000-base,'#b5c9d3'))
- if((doc.rows41||o.cols42)&&Math.abs(dx)/s.bays>=42&&bh/s.levels>=16){
+ if((doc.rows41||o.cols42)&&Math.abs(dx)/s.bays>=42&&bh/s.levels>=11){
  for(let b=0;b<s.bays;b++)for(let t=0;t<s.levels;t++){
  const id=o.links40?.[slot40((n===0||n===3)?2:1,b+1,s.levels-t)];
  if(!id||byCell.get(id)!==o.t)continue;
