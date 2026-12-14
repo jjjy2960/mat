@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Shelf44.html 회귀 시험 묶음. 사용법: bash run_all.sh [검사할 html 경로]
+# 필요: node, playwright(크로미움 포함). 결과 파일·다운로드는 tests/out/ 에 저장됩니다.
+cd "$(dirname "$0")"
+F="$(realpath "${1:-../../Shelf44.html}")"
+T="$PWD"; mkdir -p out/dl; rm -f out/dl/*
+R15="01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01,08-01,09-01,10-01,11-01,12-01"
+fail=0
+run(){ # 이름, 명령...
+  local name="$1"; shift
+  local log="out/$name.log"
+  timeout 600 "$@" >"$log" 2>&1
+  if grep -qE "SCRIPT ERROR|Error:|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name"; fi
+}
+# 도면(서가 도면 탭)
+run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
+run studio_angles      node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01" "$T/s3.js"
+run studio_drag        node studio_pc.js "$F" "$R15" "$T/s18.js"                    # 끌기·칸 조회
+run studio_room        node studio_pc.js "$F" "$R15" "$T/s17.js"                    # 공간 설정·이동 버튼
+run studio_rotate_dup  node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01" "$T/s21.js"
+DEV="Galaxy Tab S4" run studio_touch  node studio_dev.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01,04-01" "$T/s19.js"
+DEV="Galaxy Tab S4" run studio_levelin node studio_dev.js "$F" "01-01,01-03,02-01" "$T/s12.js"
+DEV="iPhone 13"     run studio_phone   node studio_dev.js "$F" "01-01,01-03,02-01" "$T/s9.js"
+run draw_tab_devices   node smoke_draw.js "$F"
+# 9개 탭 기기별 점검
+for d in "" "iPad (gen 7)" "Galaxy Tab S4" "iPhone 13"; do n="smoke_${d:-PC}"; DEV="$d" run "${n// /_}" node smoke2.js "$F"; done
+# 탭별 기능
+for t in t_input t_tidy t_out t_hub t_rest t_check t_a11y t_map t_skip; do run "$t" node "$t.js" "$F"; done
+printf 'hello this is not json' > out/dl/bad_note.txt
+[ -f out/dl/zip_download ] && run t_zipnoext node t_zipnoext.js "$F" "$T/out/dl/zip_download" "$T/out/dl/bad_note.txt"
+run reload_pc node reload.js "$F"
+echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
+exit $fail
