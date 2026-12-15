@@ -1,0 +1,40 @@
+통과  studio_levels
+통과  studio_angles
+통과  studio_drag
+통과  studio_room
+통과  studio_kan_terms
+통과  studio_relabel
+통과  studio_rotate_dup
+통과  studio_touch
+통과  studio_levelin
+통과  studio_phone
+통과  draw_tab_devices
+통과  smoke_PC
+통과  smoke_iPad_(gen_7)
+통과  smoke_Galaxy_Tab_S4
+통과  smoke_iPhone_13
+통과  t_input
+통과  t_tidy
+통과  t_out
+통과  t_hub
+통과  t_rest
+통과  t_check
+통과  t_sort
+통과  t_tidysort
+통과  t_outsplit
+통과  t_a11y
+통과  t_map
+통과  t_skip
+통과  t_zipnoext
+통과  t_sort_phone
+통과  t_quickwins
+실패  t_layer  (out/t_layer.log)
+실패  t_tools  (out/t_tools.log)
+통과  t_board
+통과  t_board_phone
+실패  t_bulk  (out/t_bulk.log)
+통과  t_outcards
+통과  t_outcards_phone
+통과  reload_pc
+
+실패한 항목의 로그를 확인하세요
