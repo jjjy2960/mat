@@ -10,7 +10,7 @@ run(){ # 이름, 명령...
   local name="$1"; shift
   local log="out/$name.log"
   timeout 600 "$@" >"$log" 2>&1
-  if grep -qE "SCRIPT ERROR|Error:|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name"; fi
+  if grep -qE "SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name"; fi
 }
 # 도면(서가 도면 탭)
 run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
@@ -31,6 +31,7 @@ printf 'hello this is not json' > out/dl/bad_note.txt
 [ -f out/dl/zip_download ] && run t_zipnoext node t_zipnoext.js "$F" "$T/out/dl/zip_download" "$T/out/dl/bad_note.txt"
 DEV="iPhone 13" run t_sort_phone node t_sort_dev.js "$F"   # 대장 정렬 (휴대폰, 간편 작업 끈 상태)
 run t_quickwins node t_quickwins.js "$F"
+run t_layer node t_layer.js "$F"   # 두 층 구조
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

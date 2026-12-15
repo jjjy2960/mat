@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="app-version" content="2026-12-15-44">
-<title>서가 목록 작성 (수정본 12-15d)</title>
+<title>서가 목록 작성 (수정본 12-15e)</title>
 <style>
 
 
@@ -666,6 +666,15 @@ body.phone32 .sort44 .t44 :is(td:nth-child(3),td:nth-child(4),td:nth-child(5),td
 body.phone32 .sort44 .g44s{font-size:14px}
 body.phone32 .sort44 .fld{flex:1 1 40%}
 body.phone32 .sort44 #s44xl{width:100%}
+
+/* 12-15e 두 층 구조 */
+#layer45{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#d0d7de);font-size:15px}
+#layer45[hidden]{display:none}
+#layer45.f45{background:#fff4e0;border-color:#e8a33d;color:#5a3700}
+#layer45.a45{background:#eef3fb;border-color:#9fb6d9;color:#1d3557}
+#layer45 .btn{min-height:44px;padding:0 14px}
+#simple32,#uxFocus,#focus36,#chipMode{display:none!important}
+body.field #opOpen{display:none!important}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -1406,7 +1415,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15d</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15e</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -1426,6 +1435,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
  <button data-t="out" role="tab">출력</button>
 </nav>
 <div id="help321" hidden>휴대폰에서 화면을 다시 보려면 Chrome 메뉴 대신 아래 <b>↻ 갱신</b>을 누르세요. 작업 후에는 마감 점검에서 전체 JSON을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
+<div id="layer45" hidden></div>
 <div id="banner"></div>
 
 <section class="tab" id="t-hub"></section>
@@ -2603,7 +2613,7 @@ function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#sv
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</button><button type="button" class="chipmode" id="chipMode"></button>`;applyMode();
-  $('#chipMode').onclick=()=>{const f=uiMode()!=='field';setUiMode(f?'field':'admin');const k=isLedSurvey()?'ledger':'list';if(f&&!FIELD_TABS[k].includes(TAB))go('start');toast(f?'현장 모드: 서고에서 쓰는 탭만 보입니다':'관리 모드: 모든 탭이 보입니다')};
+  $('#chipMode').onclick=()=>setLayer45(uiMode()==='field'?'admin':'field');
   const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기');
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
@@ -2639,11 +2649,20 @@ function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'l
   for(const t of sec){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',true);b.title=k==='ledger'?'대장 점검 조사에서는 잘 쓰지 않는 탭':'목록 만들기 조사에서는 잘 쓰지 않는 탭';nav.appendChild(b)}}
 /* 현장 모드: 서고에서 쓰는 탭만 크게. 관리 모드: 모든 탭. 기기마다 기억 (잠금이 아니라 화면 정리) */
 const FIELD_TABS={list:['start','hub','labels','input','move','draw'],ledger:['start','hub','check','input','move','draw']};
-function uiMode(){try{const v=localStorage.getItem('slr-mode');if(v==='field'||v==='admin')return v}catch(e){quiet(e)}return document.documentElement.classList.contains('tablet')?'field':'admin'}
+function uiMode(){try{const v=localStorage.getItem('slr-mode');if(v==='field'||v==='admin')return v}catch(e){quiet(e)}return 'admin'}
+function layerSet45(){try{const v=localStorage.getItem('slr-mode');return v==='field'||v==='admin'}catch{return false}}
 function setUiMode(v){try{localStorage.setItem('slr-mode',v)}catch(e){quiet(e)}applyMode()}
 function applyMode(){uxOrder();document.body.classList.toggle('nos45',!M);const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
   $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
-  const c=$('#chipMode');if(c){c.textContent=f?'현장 모드':'관리 모드';c.setAttribute('aria-pressed',String(f));c.title=f?'지금: 서고에서 쓰는 탭만 · 누르면 모든 탭(관리 모드)':'지금: 모든 탭 · 누르면 서고용 탭만(현장 모드)'}}
+  const c=$('#chipMode');if(c){c.textContent=f?'현장 모드':'관리 모드';c.setAttribute('aria-pressed',String(f));c.title=f?'지금: 서고에서 쓰는 탭만 · 누르면 모든 탭(관리 모드)':'지금: 모든 탭 · 누르면 서고용 탭만(현장 모드)'}layer45()}
+function layer45(){const el=$('#layer45');if(!el)return;el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
+  el.innerHTML=f?'<span><b>현장 층</b> · 서고에서 점검·입력</span><button type="button" class="btn s" id="layerGo45">관리 층으로</button>':'<span><b>관리 층</b> · 검토·정리·출력·도구</span><button type="button" class="btn s" id="layerGo45">현장 층으로</button>';
+  $('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}
+function setLayer45(v){setUiMode(v);ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
+  toast(v==='field'?'현장 층: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 층: 모든 탭과 작업 도구가 보입니다')}
+async function askLayer45(){if(!M||READONLY||layerSet45())return;if($('#modal').classList.contains('on')){setTimeout(askLayer45,1500);return}
+  const v=await modal('<h3>오늘 이 기기에서 무엇을 하나요?</h3><p class="sm">고른 대로 화면을 맞춥니다. 화면 맨 위 띠에서 언제든 바꿀 수 있습니다.</p><ul class="sm"><li><b>현장 층</b>: 서고에서 철 찾기·점검·입력·서가 이동만. 큰 단추, 짧은 메뉴</li><li><b>관리 층</b>: 사무실에서 검토·목록 정리·출력·작업 도구 전체</li></ul>',[{label:'서고에서 점검·입력 (현장 층)',v:'field',cls:'p'},{label:'사무실에서 검토·출력 (관리 층)',v:'admin'}]);
+  if(v==='field'||v==='admin')setLayer45(v)}
 function go(t){if(TAB==='input'&&t!=='input'&&M)rememberDraft();if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
@@ -3142,7 +3161,7 @@ $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').val
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
-  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·서가]에서 넣으세요.')}};
+  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·서가]에서 넣으세요.');setTimeout(askLayer45,400)}};
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
 
@@ -5623,7 +5642,7 @@ function studio38(){
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
  const saved=uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null)))));const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15d</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15e</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="단 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 단수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 단수</label><button id="minus43" aria-label="한 단 줄이기">−</button><select id="select43" aria-label="선택 랙 단수"></select><button id="plus43" aria-label="한 단 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="단"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 단입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6단은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면 칸은 련 × 단 × 면으로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -6450,7 +6469,7 @@ function map34(p,d,apply){
 let panel33=null,lock33=false;
 function focus36(){
  const host=$('#ckSeq'),active=TAB==='check'&&CKS.seq&&CKS.view==='chk'&&host&&LG();
- document.body.classList.toggle('field36',!!(active&&prefs32.focus36));update44();
+ document.body.classList.toggle('field36',!!(active&&uiMode()==='field'));update44();
  if(!active||$('#focus36'))return;
  const head=document.createElement('div');head.id='tools36';
  head.innerHTML='<button class="btn" id="focus36" aria-pressed="'+!!prefs32.focus36+'">'+(prefs32.focus36?'집중 종료':'집중 모드')+'</button><button class="btn" id="refresh36">갱신</button><button class="btn" id="save36">마감 점검</button>';
@@ -6946,7 +6965,7 @@ async function boot(){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){quiet(e)}
   ver++;renderHead();renderBanner();showSave();
   const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
-  for(const f of BOOT_HOOKS)f();uxRestore();
+  for(const f of BOOT_HOOKS)f();uxRestore();setTimeout(askLayer45,600);
   if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
 const hubEl=$('#t-hub'),hb=(id,t,p='')=>'<button class="btn '+p+'" id="'+id+'">'+t+'</button>';
@@ -7079,7 +7098,7 @@ function uxDevice(){
  $('#uxPrefs').textContent=names44[d]+' · 화면 설정';
  $('#uxSide').open=d==='pc'&&uxWide.matches;
  $('#tabs').setAttribute('aria-orientation',d==='pc'&&innerWidth>=1024?'vertical':'horizontal');
- $('#t-input').classList.toggle('focusWork',!!ux.focus);
+ $('#t-input').classList.toggle('focusWork',!!M&&uiMode()==='field');
  $('#uxFocus').textContent=ux.focus?'전체 입력 보기':'집중 입력';
  $('#uxFocus').setAttribute('aria-pressed',String(!!ux.focus));
  if(uxStarted&&M){renderHead();kbTitles()}
@@ -7107,7 +7126,7 @@ $('#view44').onclick=()=>$('#uxPrefs').click();
 $('#menu44').onclick=async()=>{
  if(!M||$('#modal.on'))return;
  const tabs=uxTabs().filter(b=>!b.classList.contains('fhide'));
- const p=modal('<div id="sheet44"><h3>작업 메뉴</h3><p class="sm">'+esc(M.name)+' · '+esc(M.dev.name)+'</p>'+(fav32().length?'<h4>즐겨찾기</h4><div class="links44">'+fav32().map(k=>'<button class="btn" data-favorite44="'+k+'">'+esc(choices32[k])+'</button>').join('')+'</div>':'')+'<h4>전체 메뉴</h4><div class="links44">'+tabs.map(b=>'<button class="btn" data-page44="'+b.dataset.t+'" '+(b.dataset.t===TAB?'aria-current="page"':'')+'>'+esc(b.textContent.trim())+'</button>').join('')+'</div><h4>작업 도구</h4><div class="links44">'+[['studio44','도면 · 3D'],['uxGoMap','서고 배치도'],['opOpen','전체 도구'],['chipDev','작업자 설정'],['uxPrefs','화면 설정'],['edit32','왼손·오른손'],['skin28','색상 전환'],['end32','마감 점검'],['chipMode',uiMode()==='field'?'관리 모드로':'현장 모드로'],['safe321','화면 갱신']].map(([id,name])=>'<button class="btn" data-btn44="'+id+'">'+name+'</button>').join('')+'</div></div>',[{label:'닫기',v:null}]);
+ const p=modal('<div id="sheet44"><h3>작업 메뉴</h3><p class="sm">'+esc(M.name)+' · '+esc(M.dev.name)+'</p>'+(fav32().length?'<h4>즐겨찾기</h4><div class="links44">'+fav32().map(k=>'<button class="btn" data-favorite44="'+k+'">'+esc(choices32[k])+'</button>').join('')+'</div>':'')+'<h4>전체 메뉴</h4><div class="links44">'+tabs.map(b=>'<button class="btn" data-page44="'+b.dataset.t+'" '+(b.dataset.t===TAB?'aria-current="page"':'')+'>'+esc(b.textContent.trim())+'</button>').join('')+'</div><h4>작업 도구</h4><div class="links44">'+[['studio44','도면 · 3D'],['uxGoMap','서고 배치도'],...(uiMode()==='field'?[]:[['opOpen','전체 도구']]),['chipDev','작업자 설정'],['uxPrefs','화면 설정'],['edit32','왼손·오른손'],['skin28','색상 전환'],['end32','마감 점검'],['chipMode',uiMode()==='field'?'관리 층으로':'현장 층으로'],['safe321','화면 갱신']].map(([id,name])=>'<button class="btn" data-btn44="'+id+'">'+name+'</button>').join('')+'</div></div>',[{label:'닫기',v:null}]);
  let chosen=null;
  $('#sheet44').onclick=e=>{const b=e.target.closest('button');if(!b)return;chosen=b.dataset;$('#modalBox .acts button').click()};
  await p;
@@ -7817,8 +7836,9 @@ function sync32(){
  if(!counts32||typeof counts32!=='object')counts32={};
  recent32=lsGet(id+':last32')||'';lastCheck32=lsGet(id+':check32')||'';barKey32='';auto32=''
 }
-const fav32=()=>Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):(M&&!isLedSurvey()?['find','input','move','zip']:['find','check','input','zip']);
-const light32=()=>prefs32['light_'+mode44()]??(phone32()?prefs32.light:undefined)??(phone32()&&(TAB==='move'||!!LG()&&TAB==='check'));
+const SAFE45=['find','check','input','move','hub','map','save','zip'];
+const fav32=()=>{const d=M&&!isLedSurvey()?['find','input','move','zip']:['find','check','input','zip'];let a=Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):d;if(M&&uiMode()==='field'){a=a.filter(x=>SAFE45.includes(x));if(!a.length)a=d}return a};
+const light32=()=>uiMode()==='field';
 function set32(values){Object.assign(prefs32,values);lsSet(identity32+':layout32',JSON.stringify(prefs32));barKey32='';draw32()}
 function count32(label){
  if(!M||!label||prefs32.track===false)return;
