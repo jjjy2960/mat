@@ -1,8 +1,8 @@
 const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
 const run=require('./base.js');
-run(process.argv[2],300,async({pg,tab,modal,toast,dl})=>{
+run(process.argv[2],300,async({pg,tab,modal,toast,dl,card})=>{
   await tab('out');await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));
-  globalThis.DLN='ledger';let f=await dl(async()=>{await pg.click('#outLedger');await pg.waitForTimeout(400);await modal('last')});
+  globalThis.DLN='ledger';let f=await dl(async()=>{await card('outLedger');await pg.click('#outLedger');await pg.waitForTimeout(400);await modal('last')});
   require('fs').copyFileSync(f,f+'.xlsx');f=f+'.xlsx';
   await tab('check');await pg.waitForTimeout(300);
   const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),pg.click('#ckLoad')]);

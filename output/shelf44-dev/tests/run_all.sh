@@ -37,6 +37,8 @@ run t_tools node t_tools.js "$F"   # 작업 도구 5묶음·고급·찾기
 run t_board node t_board.js "$F"   # 작업 현황 현황판
 DEV="iPhone 13" run t_board_phone node t_board.js "$F"
 run t_bulk node t_bulk.js "$F"   # 양식·서가 칸 수 한꺼번에
+run t_outcards node t_outcards.js "$F"   # 출력 카드
+DEV="iPhone 13" run t_outcards_phone node t_outcards.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

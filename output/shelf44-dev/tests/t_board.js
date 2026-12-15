@@ -1,7 +1,7 @@
 // 12-15h 작업 현황 현황판: 처리할 일 숫자 → 서가 목록 거르기, 대장 숫자 → 대장 정렬, 도움말 접힘, 화면 길이
 const run=require('./base.js');
 const DEV=process.env.DEV||undefined;
-run(process.argv[2],+process.env.N||300,async({pg,tab,modal,dl})=>{
+run(process.argv[2],+process.env.N||300,async({pg,tab,modal,dl,card})=>{
   const bad=m=>console.log('Error: '+m);
   await tab('hub');await pg.waitForTimeout(400);
   const info=()=>pg.evaluate(()=>{const h=document.querySelector('#t-hub');const vis=e=>e.getClientRects().length>0;
@@ -19,7 +19,7 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,modal,dl})=>{
   await pg.click('#hAll46');await pg.waitForTimeout(300);const c=await info();if(c.all||c.head.includes('만'))bad('전체 보기로 안 돌아감');
   // 대장 불러온 뒤 대장 숫자
   await tab('out');await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));
-  globalThis.DLN='board';let f=await dl(async()=>{await pg.click('#outLedger');await pg.waitForTimeout(400);await modal('last')});
+  globalThis.DLN='board';let f=await dl(async()=>{await card('outLedger');await pg.click('#outLedger');await pg.waitForTimeout(400);await modal('last')});
   require('fs').copyFileSync(f,f+'.xlsx');f=f+'.xlsx';
   await tab('check');await pg.waitForTimeout(300);
   const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),pg.click('#ckLoad')]);
