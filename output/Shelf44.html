@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="app-version" content="2026-12-15-44">
-<title>서가 목록 작성 (수정본 12-15c)</title>
+<title>서가 목록 작성 (수정본 12-15d)</title>
 <style>
 
 
@@ -634,20 +634,36 @@ html[data-screen=phone] #studio38.embed44{height:auto;min-height:0}
 
 .sort44 tr.grp44 th{background:#e2efed;text-align:left;font-size:var(--fs-3);padding:6px 8px}
 .sort44 #s44q{min-height:44px;width:100%;box-sizing:border-box}
-body.phone32 .sort44 :is(table,tbody){display:block}
-body.phone32 .sort44 thead{display:none}
-body.phone32 .sort44 tr.grp44{display:block}
-body.phone32 .sort44 tr.grp44 th{display:block}
-body.phone32 .sort44 tbody tr:not(.grp44){display:grid;grid-template-columns:3em 1fr 1fr auto;gap:2px 8px;padding:9px 4px;border-bottom:1px solid var(--line)}
-body.phone32 .sort44 tbody td{padding:0;border:0;font-size:15px;min-width:0;overflow-wrap:anywhere}
-body.phone32 .sort44 td:nth-child(1){grid-area:1/1}
-body.phone32 .sort44 td:nth-child(2){grid-area:1/2/2/4;font-weight:600}
-body.phone32 .sort44 td:nth-child(3){grid-area:2/2}
-body.phone32 .sort44 td:nth-child(4){grid-area:2/3}
-body.phone32 .sort44 td:nth-child(5){grid-area:3/2}
-body.phone32 .sort44 td:nth-child(6){grid-area:3/3}
-body.phone32 .sort44 td:nth-child(7){grid-area:1/4/4/5;text-align:center}
-body.phone32 .sort44 :is(td:nth-child(3),td:nth-child(4),td:nth-child(5),td:nth-child(6)){color:var(--mut);font-size:14px}
+
+body.nos45 #tabs button[data-t]:not([data-t=start]),body.nos45 #tabSep{display:none!important}
+html[data-screen=phone] #startNew>.pan:first-child>p{display:none}
+html[data-screen=phone] #startNew .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-screen=phone] #startNew .kind small{display:none}
+.sort44 .g44{border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden}
+.sort44 .g44h{display:flex;width:100%;gap:6px 14px;flex-wrap:wrap;align-items:center;padding:10px 14px;min-height:48px;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sort44 .g44h:before{content:'▸';color:var(--mut)}
+.sort44 .g44.on .g44h{background:#e2efed}
+.sort44 .g44.on .g44h:before{content:'▾'}
+.sort44 .g44n{font-weight:800}
+.sort44 .g44s{color:var(--mut);font-size:var(--fs-2)}
+.sort44 .g44 .t44{margin:0}
+.sort44 .g44 #s44more{margin:8px 12px 12px}
+.sort44 .t44 td{padding:6px 8px;vertical-align:middle}
+.sort44 .lnk44{background:none;border:0;padding:6px 2px;min-height:32px;color:var(--brand-d);text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.sort44 .r44{display:inline-block;padding:2px 9px;border-radius:10px;font-size:var(--fs-1);background:var(--line2);color:var(--ink);white-space:nowrap}
+.sort44 .r44-ok{background:#d6efdf;color:#14532d}
+.sort44 .r44-no{background:#fbdcda;color:#8a1c14}
+.sort44 .r44-mv{background:#fbeccb;color:#6b4300}
+body.phone32 .sort44 .t44 thead{display:none}
+body.phone32 .sort44 .t44,body.phone32 .sort44 .t44 tbody{display:block}
+body.phone32 .sort44 .t44 tr{display:grid;grid-template-columns:2.6em 1fr auto;gap:2px 8px;padding:9px 8px;border-bottom:1px solid var(--line);align-items:center}
+body.phone32 .sort44 .t44 td{padding:0;border:0;font-size:15px;min-width:0;overflow-wrap:anywhere}
+body.phone32 .sort44 .t44 td:nth-child(1){grid-area:1/1/3/2;color:var(--mut)}
+body.phone32 .sort44 .t44 td:nth-child(2){grid-area:1/2/2/4;font-weight:600}
+body.phone32 .sort44 .t44 td:nth-child(7){grid-area:2/2}
+body.phone32 .sort44 .t44 td:nth-child(8){grid-area:2/3}
+body.phone32 .sort44 .t44 :is(td:nth-child(3),td:nth-child(4),td:nth-child(5),td:nth-child(6)){display:none}
+body.phone32 .sort44 .g44s{font-size:14px}
 body.phone32 .sort44 .fld{flex:1 1 40%}
 body.phone32 .sort44 #s44xl{width:100%}
 </style>
@@ -766,7 +782,7 @@ body[data-tab=input]:has(#dock27[hidden]) #toast{top:auto;bottom:12px}
 @media(min-width:1024px){
 html:not(.tablet) body{padding-left:184px}
 html:not(.tablet) #tabs{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:184px;overflow:auto;background:#092f32;padding:18px 12px;gap:5px;z-index:38}
-html:not(.tablet) #tabs:before{content:'서가 관리   /   44';display:block;letter-spacing:1px;color:#99dcd0;font-weight:800;font-size:14px;padding:5px 12px 24px;border-bottom:1px solid #ffffff22;margin-bottom:12px}
+html:not(.tablet) #tabs:before{content:'서가 목록 작성';display:block;letter-spacing:1px;color:#99dcd0;font-weight:800;font-size:14px;padding:5px 12px 24px;border-bottom:1px solid #ffffff22;margin-bottom:12px}
 html:not(.tablet) #tabs button{text-align:left;padding:14px 12px;border:0;border-radius:9px;min-height:46px;color:#cee3e0;opacity:1;white-space:nowrap}
 html:not(.tablet) #tabs .tabsep{margin:8px;height:1px;background:#ffffff24}
 html:not(.tablet) #tabs button[aria-selected=true]{background:#14675f;color:white;box-shadow:inset 4px 0 #f9ca52}
@@ -1390,7 +1406,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15c</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15d</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -2625,7 +2641,7 @@ function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'l
 const FIELD_TABS={list:['start','hub','labels','input','move','draw'],ledger:['start','hub','check','input','move','draw']};
 function uiMode(){try{const v=localStorage.getItem('slr-mode');if(v==='field'||v==='admin')return v}catch(e){quiet(e)}return document.documentElement.classList.contains('tablet')?'field':'admin'}
 function setUiMode(v){try{localStorage.setItem('slr-mode',v)}catch(e){quiet(e)}applyMode()}
-function applyMode(){uxOrder();const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
+function applyMode(){uxOrder();document.body.classList.toggle('nos45',!M);const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
   $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
   const c=$('#chipMode');if(c){c.textContent=f?'현장 모드':'관리 모드';c.setAttribute('aria-pressed',String(f));c.title=f?'지금: 서고에서 쓰는 탭만 · 누르면 모든 탭(관리 모드)':'지금: 모든 탭 · 누르면 서고용 탭만(현장 모드)'}}
 function go(t){if(TAB==='input'&&t!=='input'&&M)rememberDraft();if(!M&&t!=='start')t='start';TAB=t;document.body.dataset.tab=t;
@@ -2962,6 +2978,7 @@ const TAB_ICONS={hub:'<path d="M4 4v16h17 M8 16v-4 M13 16V6 M18 16V9"/>',
   check:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
   tidy:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   move:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  draw:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7 8v8M11 8v8M15 8h3M15 12h3M15 16h3"/>',
   out:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>'};
 function tabIcons(){$$('#tabs button[data-t]').forEach(b=>{if(b.querySelector('.ti'))return;const p=TAB_ICONS[b.dataset.t];if(!p)return;
   b.insertAdjacentHTML('afterbegin',`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`)})}
@@ -3125,7 +3142,7 @@ $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').val
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
-  else{go('codes');toast('조사를 만들었습니다. 기준표와 서가를 넣거나, 바로 [입력]으로 가도 됩니다.')}};
+  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·서가]에서 넣으세요.')}};
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
 
@@ -4003,7 +4020,8 @@ let outScopeUser=false;
 function outScopeInfo(){if(!M)return;const L=listItems(),k=L.filter(x=>x.ok).length;
   if(!outScopeUser){const want=isLedSurvey()&&LG()?'led':(!k&&L.length)?'all':'ok';const r=$$('[name=outScope]').find(x=>x.value===want);if(r&&!r.checked)r.checked=true}
   {const lr=$('#osLedW');if(lr){const on=isLedSurvey()&&!!LG();lr.classList.toggle('hide',!on);if(on)$('#osLed').textContent=`대장 점검: 실제 있는 철 전부 (${foundRows().length.toLocaleString()}철 · 대장 있음·위치다름 + 대장외)`;if(!on&&outScope()==='led'){const r=$$('[name=outScope]').find(x=>x.value==='all');if(r)r.checked=true}}}
-  const n=outScope()==='led'?foundRows().length:outScope()==='ok'?k:L.length;$('#outForm').textContent=`목록대장 엑셀 저장 (${n.toLocaleString()}철)`;$('#outForm').disabled=!n;
+  const n=outScope()==='led'?foundRows().length:outScope()==='ok'?k:L.length;$('#outForm').textContent=outScope()==='led'?`목록대장 엑셀 저장 (실제 있는 철 ${n.toLocaleString()}철 · 대장 ${ledIndex().L.length.toLocaleString()}철 중)`:`목록대장 엑셀 저장 (${n.toLocaleString()}철)`;$('#outForm').disabled=!n;
+  $('#outForm').title=!n&&outScope()==='led'?'대장 점검에서 있음·위치다름으로 표시한 철과 대장외 철만 들어갑니다. 아직 점검한 철이 없습니다.':'';
   $('#osOk').textContent=`확정된 철만 (${k.toLocaleString()}철)`;$('#osAll').textContent=`지운 것 빼고 전부 (${L.length.toLocaleString()}철)`;
   const m=$('#outMsg');if(outScope()==='ok'&&!k&&L.length){m.className='sm warnmsg';m.textContent='아직 확정한 철이 없어 이대로면 빈 목록이 나옵니다. [목록 정리]에서 확정하거나, 확정 전 검토용이면 ‘지운 것 빼고 전부’를 고르세요.'}else if(m.classList.contains('warnmsg')){m.className='sm';m.textContent=''}}
 $$('[name=outScope]').forEach(x=>x.addEventListener('change',()=>{outScopeUser=true;outScopeInfo()}));
@@ -4703,7 +4721,7 @@ function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const pv=prevRe
    <td class="n">${esc(it.lsn??'')}</td>
    <td><b class="ckt">${badge37(it)}${esc(titleV(it))||'(제목 없음)'}</b><div class="xs mut">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}${it.lbox!=null&&it.lbox!==''?' · 상자 '+esc(it.lbox):''}</div>
     <div>${r==='위치다름'?`<span class="flag">실제 ${esc(it.real||'?')}</span>`:''}${hasPack(it)?`<span class="flag pk">박스 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권 (대장 1)${(V=>V.length?` · 권별 ${esc(V.map(v=>v.id).join(', '))}`:'')(volsOf(it))}</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${it.note||(it.cond||[]).length?`<span class="flag i">${esc([it.note,...(it.cond||[])].filter(Boolean).join(' · '))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}${pv?`<span class="xs mut"> 지난 점검: ${esc(pv)}</span>`:''}</div></td>
-   <td class="ckb">${RES.map(x=>`<button type="button" class="btn s ck-${RESCLS[x]}" data-r="${x}" aria-pressed="${r===x}">${x==='위치다름'?'다른 곳…':x}</button>`).join('')}${M.cur.boxOn&&M.cur.box!=null&&(it.chk==='있음'||it.chk==='위치다름')?`<button type="button" class="btn s ck-pk" data-pk aria-pressed="${String(it.pack)===String(M.cur.box)}" title="지금 박스에 담기/빼기">${String(it.pack)===String(M.cur.box)?`박스 ${esc(M.cur.box)} ✓`:hasPack(it)?`박스 ${esc(it.pack)}→${esc(M.cur.box)}`:`박스 ${esc(M.cur.box)}에`}</button>`:''}<button type="button" class="btn s ck-m" data-mo aria-expanded="false" aria-label="${esc(titleV(it))} 권수·메모 ${qtyOf(it)>1||it.note||(it.cond||[]).length||df.length?'(적은 것 있음)':''}">더 보기${qtyOf(it)>1||it.note||(it.cond||[]).length||df.length?' •':''}</button><div class="ckx" hidden><button type="button" class="btn s ck-q" data-q aria-pressed="${qtyOf(it)>1}" title="실물이 여러 권일 때">${qtyOf(it)>1?qtyOf(it)+'권':'권수'}</button><button type="button" class="btn s" data-more title="비고·실물과 다른 칸">메모</button></div></td></tr>`}
+   <td class="ckb">${RES.map(x=>`<button type="button" class="btn s ck-${RESCLS[x]}" data-r="${x}" aria-pressed="${r===x}">${x==='위치다름'?'위치다름…':x}</button>`).join('')}${M.cur.boxOn&&M.cur.box!=null&&(it.chk==='있음'||it.chk==='위치다름')?`<button type="button" class="btn s ck-pk" data-pk aria-pressed="${String(it.pack)===String(M.cur.box)}" title="지금 박스에 담기/빼기">${String(it.pack)===String(M.cur.box)?`박스 ${esc(M.cur.box)} ✓`:hasPack(it)?`박스 ${esc(it.pack)}→${esc(M.cur.box)}`:`박스 ${esc(M.cur.box)}에`}</button>`:''}<button type="button" class="btn s ck-m" data-mo aria-expanded="false" aria-label="${esc(titleV(it))} 권수·메모 ${qtyOf(it)>1||it.note||(it.cond||[]).length||df.length?'(적은 것 있음)':''}">더 보기${qtyOf(it)>1||it.note||(it.cond||[]).length||df.length?' •':''}</button><div class="ckx" hidden><button type="button" class="btn s ck-q" data-q aria-pressed="${qtyOf(it)>1}" title="실물이 여러 권일 때">${qtyOf(it)>1?qtyOf(it)+'권':'권수'}</button><button type="button" class="btn s" data-more title="비고·실물과 다른 칸">메모</button></div></td></tr>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ckBody [data-mo]');if(!b)return;const x=b.nextElementSibling;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));if(!x.hidden)x.firstElementChild.focus({preventScroll:true})});
 function renderCheck(){if(!M)return;enter32();const box=$('#ckBody');
   if(!LG()){box.innerHTML=`<div class="pan"><h2 style="margin-top:0">대장 점검 (명단이 있는 전수조사)</h2>${emptyArt('아직 불러온 대장이 없습니다','아래 [대장 엑셀 불러오기]로 시작하세요.')}
@@ -4978,7 +4996,7 @@ function ckOpen(s){CKS.view='chk';CKS.shelf=s;CKS.q='';CKS.cid='';CKS.hist=[];go
 const HVIEW={sort:()=>renderSort44(),place:()=>renderPlace(),pair:()=>renderPair(),cmp:()=>renderCmp(),map:()=>renderMap()};
 
 /* ---- v45 대장 정렬: 점검(있음)을 누르지 않아도 대장 전체를 실과·보존기간 등으로 묶어 보기 ---- */
-const S44={k1:'dept',k2:'ret',st:'all',q:'',g:null,page:0};
+const S44={k1:'dept',k2:'ret',st:'all',q:'',open:null,more:50};
 const K44={dept:['생산부서(실과)',x=>String(x.dept||'').trim(),(a,b)=>ncmpE(a.dept,b.dept)],
   ret:['보존기간',x=>retL(x.ret)||'보존기간 없음',(a,b)=>RORD(a.ret)-RORD(b.ret)],
   y2:['생산연도(종료)',x=>String(yEnd(x)||''),(a,b)=>yEnd(a)-yEnd(b)],
@@ -4986,46 +5004,51 @@ const K44={dept:['생산부서(실과)',x=>String(x.dept||'').trim(),(a,b)=>ncmp
   shelf:['서가',x=>String(x.shelf||''),(a,b)=>ncmp(a.shelf||'',b.shelf||'')],
   chk:['점검 결과',x=>x.chk||'미점검',(a,b)=>['','있음','위치다름','없음'].indexOf(a.chk||'')-['','있음','위치다름','없음'].indexOf(b.chk||'')]};
 const gName44=(k,v)=>v||({dept:'(부서 없음)',task:'(단위과제 없음)',y2:'(연도 없음)',shelf:'(서가 없음)'}[k]||v);
-function rows44(){const X=ledIndex(),q=S44.q.trim().toLowerCase();
-  let L=X.L.filter(x=>S44.st==='all'||(S44.st==='left'?!x.chk:x.chk===S44.st));
+function rows44(st=S44.st){const X=ledIndex(),q=S44.q.trim().toLowerCase();
+  let L=X.L.filter(x=>st==='all'||(st==='left'?!x.chk:x.chk===st));
   if(q)L=L.filter(x=>[x.lsn,x.title,x.dept,x.task,x.shelf,x.regNo].some(v=>String(v??'').toLowerCase().includes(q)));
   const c1=K44[S44.k1][2],c2=S44.k2&&S44.k2!==S44.k1?K44[S44.k2][2]:null;
   return L.sort((a,b)=>c1(a,b)||(c2?c2(a,b):0)||ncmp(a.shelf||'',b.shelf||'')||(+a.lsn||0)-(+b.lsn||0))}
-function renderSort44(){const box=$('#ckBody');const all=rows44(),key=K44[S44.k1][1];
+function renderSort44(){const box=$('#ckBody');const key=K44[S44.k1][1];
+  const base=rows44('all'),all=S44.st==='all'?base:rows44();
+  const cnt={all:base.length,left:0,'있음':0,'없음':0,'위치다름':0};for(const x of base){if(!x.chk)cnt.left++;else if(cnt[x.chk]!=null)cnt[x.chk]++}
   const groups=new Map();for(const x of all){const g=key(x);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(x)}
-  if(S44.g!=null&&!groups.has(S44.g))S44.g=null;
-  const list=S44.g==null?all:groups.get(S44.g),PER=300,pages=Math.max(1,Math.ceil(list.length/PER));S44.page=Math.min(S44.page,pages-1);
+  if(S44.open!=null&&!groups.has(S44.open))S44.open=null;
+  const flat=!!S44.q.trim();
   const opt=(cur,none)=>(none?'<option value="">없음</option>':'')+Object.entries(K44).map(([k,[l]])=>`<option value="${k}" ${k===cur?'selected':''}>${l}</option>`).join('');
-  const st=a=>{const s=ledStats(a);return `${s.n.toLocaleString()}철 · 점검 ${s.done.toLocaleString()}`};
-  let body='',last=null;
-  for(const x of list.slice(S44.page*PER,S44.page*PER+PER)){const g=key(x);
-    if(S44.g==null&&g!==last){body+=`<tr class="grp44"><th colspan="7">${esc(gName44(S44.k1,g))} <span class="xs mut">${st(groups.get(g))}</span></th></tr>`;last=g}
-    body+=`<tr><td class="n">${esc(x.lsn??'')}</td><td>${esc(titleV(x))||'(제목 없음)'}</td><td>${esc(x.dept||'')}</td><td>${esc(x.task||'')}</td><td>${esc(retL(x.ret)||'')}</td><td>${esc(x.y1&&x.y2&&x.y1!==x.y2?x.y1+'~'+x.y2:(x.y2||x.y1||''))}</td><td><button type="button" class="btn s" data-go44="${esc(x.shelf||'')}" title="이 서가 점검하러 가기">${esc(x.shelf||'-')}</button> <span class="xs ${x.chk?'':'mut'}">${esc(x.chk||'미점검')}</span></td></tr>`}
+  const sum=a=>{const t=ledStats(a);return `${t.n.toLocaleString()}철 · 있음 ${t.ok.toLocaleString()} · 없음 ${t.no.toLocaleString()} · 위치다름 ${t.mv.toLocaleString()} · 미점검 ${(t.n-t.done).toLocaleString()}`};
+  const st=a=>{const t=ledStats(a);return `${t.n.toLocaleString()}철 · 점검 ${t.done.toLocaleString()}`};
+  const yr=x=>x.y1&&x.y2&&x.y1!==x.y2?x.y1+'~'+x.y2:(x.y2||x.y1||'');
+  const table=a=>{const n=Math.min(a.length,S44.more);
+    return `<table class="t t44"><thead><tr><th>연번</th><th>기록물철 제목</th><th>생산부서</th><th>단위과제</th><th>보존기간</th><th>생산연도</th><th>서가</th><th>결과</th></tr></thead><tbody>${a.slice(0,n).map(x=>`<tr><td class="n">${esc(x.lsn??'')}</td><td>${esc(titleV(x))||'(제목 없음)'}</td><td>${esc(x.dept||'')}</td><td>${esc(x.task||'')}</td><td>${esc(retL(x.ret)||'')}</td><td>${esc(yr(x))}</td><td>${x.shelf?`<button type="button" class="lnk44" data-go44="${esc(x.shelf)}" title="이 서가 점검하러 가기">${esc(x.shelf)}</button>`:'<span class="mut">-</span>'}</td><td><span class="r44${x.chk?' r44-'+(RESCLS[x.chk]||'mv'):''}">${esc(x.chk||'미점검')}</span></td></tr>`).join('')}</tbody></table>${a.length>n?`<button type="button" class="btn s" id="s44more">50철 더 보기 (${a.length.toLocaleString()}철 중 ${n.toLocaleString()}철 보는 중)</button>`:''}`};
+  let body;
+  if(!all.length)body='<p class="sm mut">조건에 맞는 대장 철이 없습니다.</p>';
+  else if(flat)body=`<p class="sm" style="margin:6px 0">찾은 철 <b>${all.length.toLocaleString()}</b>철</p>`+table(all);
+  else body=[...groups].map(([g,a])=>{const on=S44.open===g;return `<div class="g44${on?' on':''}"><button type="button" class="g44h" data-open44="=${esc(g)}" aria-expanded="${on}"><span class="g44n">${esc(gName44(S44.k1,g))}</span><span class="g44s">${sum(a)}</span></button>${on?table(a):''}</div>`}).join('');
   box.innerHTML=ckNav()+`<div class="pan sort44">
-   <p class="sm mut" style="margin-top:0">불러온 대장 전체를 점검 결과와 상관없이 묶어 봅니다. 점검 기록은 바뀌지 않습니다. 서가 번호를 누르면 그 서가 점검 화면으로 갑니다.</p>
+   <p class="sm mut" style="margin-top:0">불러온 대장 전체를 점검하지 않은 철까지 묶어 봅니다. 묶음을 누르면 그 묶음의 철이 펼쳐집니다. 점검 기록은 바뀌지 않습니다.</p>
    <div class="row" style="flex-wrap:wrap;gap:8px">
-    <label class="fld"><span>먼저 묶기</span><select id="s44k1">${opt(S44.k1)}</select></label>
-    <label class="fld"><span>그다음 정렬</span><select id="s44k2">${opt(S44.k2,1)}</select></label>
-    <label class="fld"><span>점검 상태</span><select id="s44st">${[['all','전체'],['left','미점검만'],['있음','있음'],['없음','없음'],['위치다름','위치다름']].map(([v,l])=>`<option value="${v}" ${v===S44.st?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="fld"><span>묶기</span><select id="s44k1">${opt(S44.k1)}</select></label>
+    <label class="fld"><span>묶음 안 순서</span><select id="s44k2">${opt(S44.k2,1)}</select></label>
     <label class="fld" style="flex:1;min-width:12em"><span>찾기</span><input id="s44q" type="search" value="${esc(S44.q)}" placeholder="연번·제목·부서·과제·서가"></label>
-    <button class="btn" id="s44xl" style="align-self:flex-end">이 정렬로 엑셀 저장</button>
+    <button class="btn" id="s44xl" style="align-self:flex-end" ${all.length?'':'disabled'}>엑셀 저장 (${all.length.toLocaleString()}철)</button>
    </div>
-   <div class="chips" style="margin:10px 0" role="group" aria-label="${esc(K44[S44.k1][0])}별 묶음"><button type="button" class="chip sm" data-g44="*" aria-pressed="${S44.g==null}">전체 ${all.length.toLocaleString()}</button>${[...groups].map(([g,a])=>`<button type="button" class="chip sm" data-g44="=${esc(g)}" aria-pressed="${S44.g===g}">${esc(gName44(S44.k1,g))} ${a.length.toLocaleString()}</button>`).join('')}</div>
-   ${list.length?`<div class="scroll"><table class="t"><thead><tr><th>연번</th><th>기록물철 제목</th><th>생산부서</th><th>단위과제</th><th>보존기간</th><th>생산연도</th><th>서가 · 결과</th></tr></thead><tbody>${body}</tbody></table></div>`:'<p class="sm mut">조건에 맞는 대장 철이 없습니다.</p>'}
-   ${pages>1?`<div class="row" style="margin-top:8px;gap:8px"><button class="btn s" id="s44prev" ${S44.page?'':'disabled'}>이전</button><span class="sm">${(S44.page+1)} / ${pages}쪽 · ${list.length.toLocaleString()}철</span><button class="btn s" id="s44next" ${S44.page+1<pages?'':'disabled'}>다음</button></div>`:''}
+   <div class="chips" style="margin:10px 0" role="group" aria-label="점검 결과로 거르기">${[['all','전체'],['left','미점검'],['있음','있음'],['없음','없음'],['위치다름','위치다름']].map(([v,l])=>`<button type="button" class="chip sm" data-st44="${v}" aria-pressed="${S44.st===v}">${l} ${cnt[v].toLocaleString()}</button>`).join('')}</div>
+   ${body}
   </div>`;
   ckNavWire(box);
-  const re=()=>{S44.page=0;renderSort44()};
-  $('#s44k1').onchange=e=>{S44.k1=e.target.value;S44.g=null;if(S44.k2===S44.k1)S44.k2='';re()};
+  const re=()=>{S44.open=null;S44.more=50;renderSort44()};
+  $('#s44k1').onchange=e=>{S44.k1=e.target.value;if(S44.k2===S44.k1)S44.k2='';re()};
   $('#s44k2').onchange=e=>{S44.k2=e.target.value;re()};
-  $('#s44st').onchange=e=>{S44.st=e.target.value;re()};
-  let tq=0;$('#s44q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{S44.q=e.target.value;S44.page=0;renderSort44();const f=$('#s44q');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}},250)};
-  $$('[data-g44]',box).forEach(b=>b.onclick=()=>{S44.g=b.dataset.g44==='*'?null:b.dataset.g44.slice(1);S44.page=0;renderSort44()});
+  let tq=0;$('#s44q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{S44.q=e.target.value;S44.more=50;renderSort44();const f=$('#s44q');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}},250)};
+  $$('[data-st44]',box).forEach(b=>b.onclick=()=>{S44.st=b.dataset.st44;re()});
+  $$('[data-open44]',box).forEach(b=>b.onclick=()=>{const g=b.dataset.open44.slice(1);S44.open=S44.open===g?null:g;S44.more=50;renderSort44();
+    const h=[...$$('[data-open44]',box)].find(x=>x.dataset.open44==='='+g);if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'})}});
+  if($('#s44more'))$('#s44more').onclick=()=>{S44.more+=50;renderSort44()};
   $$('[data-go44]',box).forEach(b=>b.onclick=()=>{if(!b.dataset.go44)return;CKS.shelf=b.dataset.go44;CKS.view='chk';CKS.flt='all';renderCheck()});
-  if($('#s44prev')){$('#s44prev').onclick=()=>{S44.page--;renderSort44();box.scrollIntoView({block:'start'})};$('#s44next').onclick=()=>{S44.page++;renderSort44();box.scrollIntoView({block:'start'})}}
-  $('#s44xl').onclick=async()=>{const rows=[];let lg=null;for(const x of list){const g=key(x);if(S44.g==null&&g!==lg){rows.push({grp:K44[S44.k1][0]+': '+gName44(S44.k1,g)+' ('+st(groups.get(g))+')'});lg=g}
+  $('#s44xl').onclick=async()=>{const rows=[];let lg=null;for(const x of all){const g=key(x);if(!flat&&g!==lg){rows.push({grp:K44[S44.k1][0]+': '+gName44(S44.k1,g)+' ('+st(groups.get(g))+')'});lg=g}
     rows.push([x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검'])}
-   await xlsxSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'대장 정렬',title:M.name+' 대장 · '+K44[S44.k1][0]+'별'+(S44.k2?' · '+K44[S44.k2][0]+' 순':'')+(S44.st!=='all'?' · '+(S44.st==='left'?'미점검':S44.st):''),
+   await xlsxSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'대장 정렬',title:M.name+' 대장 · '+K44[S44.k1][0]+'별'+(S44.k2?' · '+K44[S44.k2][0]+' 순':'')+(S44.st!=='all'?' · '+(S44.st==='left'?'미점검':S44.st):'')+(flat?' · 찾기: '+S44.q.trim():''),
     cols:[{name:'연번',w:8},{name:'기록물철 제목',w:48,wrap:1},{name:'생산부서',w:16},{name:'단위과제',w:18},{name:'보존기간',w:10},{name:'시작연도',w:9},{name:'종료연도',w:9},{name:'서가',w:10},{name:'점검 결과',w:10}],rows}])}}
 async function hlpXlsx(name,sheets){if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();xlsxAddSheets(wb,sheets);
@@ -5600,7 +5623,7 @@ function studio38(){
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
  const saved=uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null)))));const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15c</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15d</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="단 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 단수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 단수</label><button id="minus43" aria-label="한 단 줄이기">−</button><select id="select43" aria-label="선택 랙 단수"></select><button id="plus43" aria-label="한 단 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="단"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 단입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6단은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면 칸은 련 × 단 × 면으로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -6923,7 +6946,6 @@ async function boot(){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){quiet(e)}
   ver++;renderHead();renderBanner();showSave();
   const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
-  if(M&&!shelfList().length&&!I.size&&TAB==='input')go('codes');
   for(const f of BOOT_HOOKS)f();uxRestore();
   if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
@@ -7084,7 +7106,7 @@ $('#find44').onclick=()=>$('#gsBtn').click();
 $('#view44').onclick=()=>$('#uxPrefs').click();
 $('#menu44').onclick=async()=>{
  if(!M||$('#modal.on'))return;
- const tabs=uxTabs();
+ const tabs=uxTabs().filter(b=>!b.classList.contains('fhide'));
  const p=modal('<div id="sheet44"><h3>작업 메뉴</h3><p class="sm">'+esc(M.name)+' · '+esc(M.dev.name)+'</p>'+(fav32().length?'<h4>즐겨찾기</h4><div class="links44">'+fav32().map(k=>'<button class="btn" data-favorite44="'+k+'">'+esc(choices32[k])+'</button>').join('')+'</div>':'')+'<h4>전체 메뉴</h4><div class="links44">'+tabs.map(b=>'<button class="btn" data-page44="'+b.dataset.t+'" '+(b.dataset.t===TAB?'aria-current="page"':'')+'>'+esc(b.textContent.trim())+'</button>').join('')+'</div><h4>작업 도구</h4><div class="links44">'+[['studio44','도면 · 3D'],['uxGoMap','서고 배치도'],['opOpen','전체 도구'],['chipDev','작업자 설정'],['uxPrefs','화면 설정'],['edit32','왼손·오른손'],['skin28','색상 전환'],['end32','마감 점검'],['chipMode',uiMode()==='field'?'관리 모드로':'현장 모드로'],['safe321','화면 갱신']].map(([id,name])=>'<button class="btn" data-btn44="'+id+'">'+name+'</button>').join('')+'</div></div>',[{label:'닫기',v:null}]);
  let chosen=null;
  $('#sheet44').onclick=e=>{const b=e.target.closest('button');if(!b)return;chosen=b.dataset;$('#modalBox .acts button').click()};
@@ -7105,7 +7127,7 @@ $('#uxPrefs').onclick=async()=>{
  <label class="uxSettings">대형 터치 모드<input id="opBig" type="checkbox" ${ux.big?'checked':''}></label><label class="uxSettings">저자극 색상<input id="uxCalm" type="checkbox" ${ux.calm?'checked':''}></label>
  <label class="uxSettings">마지막 작업 위치로 복귀<input id="uxResume" type="checkbox" ${ux.resume===false?'':'checked'}></label>
  <p class="sm mut">같은 기기에서 저장한 위치와 작성 중인 입력을 복구합니다. 작업 파일에 초안은 포함되지 않습니다.</p>
- <h3>메뉴 순서</h3><div id="uxSort"></div><button class="btn s" id="uxDefault">기본 순서</button>`,[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
+ <details class="more"><summary>메뉴 순서 바꾸기</summary><div id="uxSort"></div><button class="btn s" id="uxDefault">기본 순서</button></details>`,[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
  $('#uxDevice').value=Object.hasOwn(names44,ux.device)?ux.device:'auto';let changed=false;
  function sort(){ $('#uxSort').innerHTML=tabs.map((b,i)=>`<div class="uxOrder"><span>${esc(b.textContent.trim())}</span><button class="btn s" aria-label="위로" ${!i?'disabled':''}>↑</button><button class="btn s" aria-label="아래로" ${i===tabs.length-1?'disabled':''}>↓</button></div>`).join('');
  $$('#uxSort button').forEach((b,i)=>b.onclick=()=>{const k=i>>1,j=k+(i%2?1:-1);[tabs[k],tabs[j]]=[tabs[j],tabs[k]];changed=true;sort()})}
@@ -7795,7 +7817,7 @@ function sync32(){
  if(!counts32||typeof counts32!=='object')counts32={};
  recent32=lsGet(id+':last32')||'';lastCheck32=lsGet(id+':check32')||'';barKey32='';auto32=''
 }
-const fav32=()=>Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):['find','check','input','zip'];
+const fav32=()=>Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):(M&&!isLedSurvey()?['find','input','move','zip']:['find','check','input','zip']);
 const light32=()=>prefs32['light_'+mode44()]??(phone32()?prefs32.light:undefined)??(phone32()&&(TAB==='move'||!!LG()&&TAB==='check'));
 function set32(values){Object.assign(prefs32,values);lsSet(identity32+':layout32',JSON.stringify(prefs32));barKey32='';draw32()}
 function count32(label){

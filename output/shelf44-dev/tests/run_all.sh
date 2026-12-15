@@ -30,6 +30,7 @@ for t in t_input t_tidy t_out t_hub t_rest t_check t_sort t_tidysort t_outsplit 
 printf 'hello this is not json' > out/dl/bad_note.txt
 [ -f out/dl/zip_download ] && run t_zipnoext node t_zipnoext.js "$F" "$T/out/dl/zip_download" "$T/out/dl/bad_note.txt"
 DEV="iPhone 13" run t_sort_phone node t_sort_dev.js "$F"   # 대장 정렬 (휴대폰, 간편 작업 끈 상태)
+run t_quickwins node t_quickwins.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

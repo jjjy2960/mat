@@ -17,7 +17,7 @@ run(process.argv[2],300,async({pg,tab,modal,toast,dl})=>{
   console.log('점검 전',await chk());
   const btn=async(t,n=0)=>{const b=(await pg.$$('#t-check button:has-text("'+t+'")')).filter(Boolean);if(b[n]){await b[n].click();await pg.waitForTimeout(250);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('  ',t,'모달:',m.slice(0,160))}}else console.log('  단추 없음',t)};
   await btn('있음',0);await btn('없음',0);console.log('있음·없음 후',await chk(),'알림',(await toast()).slice(0,60));
-  await btn('다른 곳',0);console.log('다른 곳 후',await chk());
+  await btn('위치다름',0);console.log('위치다름 후',await chk());
   const all=await pg.$('#ckAllOk');if(all){console.log('모두 있음 단추:',await all.innerText());await all.click();await pg.waitForTimeout(300);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('   모두있음 모달:',m.slice(0,160))}}
   console.log('모두 있음 후',await chk());
   // 다음 서가로 이동하며 반복
