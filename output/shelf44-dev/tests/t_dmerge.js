@@ -4,7 +4,7 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,modal,toast,dl,card})=>{
   const bad=m=>console.log('Error: '+m);
   const depts=()=>pg.evaluate(()=>{const c={};for(const x of window.__slr.I.values())if(!x.del&&x.dev!=='LEDGER'){const d=x.dept||'';c[d]=(c[d]||0)+1}return c});
   const alias=async()=>JSON.parse(await pg.evaluate(()=>window.__slr.workText())).alias?.dept||{};
-  const open=async()=>{await pg.click('#opOpen');await pg.waitForTimeout(400);await pg.click('#modalBox [data-op=dmerge]');await pg.waitForTimeout(500)};
+  const open=async()=>{if(await pg.$eval('#opOpen',e=>!!e.getClientRects().length).catch(()=>false))await pg.click('#opOpen');else await pg.evaluate(()=>operationHome());await pg.waitForTimeout(400);await pg.click('#modalBox [data-op=dmerge]');await pg.waitForTimeout(500)};
   const c0=await depts();const names=Object.entries(c0).filter(([k])=>k).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
   console.log('처음 부서',JSON.stringify(c0));if(names.length<3){bad('시험 자료에 부서가 3개 이상 없음');return}
   const [X,Y,Z]=names,T='통합지원과',want=c0[X]+c0[Y];
@@ -59,4 +59,4 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,modal,toast,dl,card})=>{
   const orig=await pg.evaluate(Q=>[...window.__slr.I.values()].filter(x=>x.dev==='LEDGER'&&x.dept===Q).length,Q);if(orig!==L[Q])bad('대장 원본 부서가 바뀜');
   await pg.click('.g44h:has-text("'+P+'")');await pg.waitForTimeout(300);const arrow=await pg.$$eval('.t44 td small',e=>e.map(x=>x.textContent).filter(t=>t.includes('→')).length);
   console.log('→ 표시 칸',arrow);if(arrow!==L[Q])bad('대장 표에 새 부서 표시가 '+arrow+'칸 (기대 '+L[Q]+')');
-});
+},process.env.DEV);

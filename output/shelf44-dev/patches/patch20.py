@@ -49,8 +49,8 @@ rep("  $$('#tdWrap [data-rf]').forEach(b=>b.onclick=",
     "  $('#dm58')&&($('#dm58').onclick=()=>deptMerge58());\n  $$('#tdWrap [data-rf]').forEach(b=>b.onclick=")
 
 # 대장 정렬: 동의어 추천 옆에 부서 통합
-rep('<button class="btn s" id="suggest53">동의어 추천</button>',
-    '<button class="btn s" id="suggest53">동의어 추천</button><button class="btn s" id="dm58c">부서 통합</button>')
+rep("<button class=\"btn\" id=\"s44xl\" style=\"align-self:flex-end\" ${all.length?'':'disabled'}>엑셀 저장 (${all.length.toLocaleString()}철)</button>",
+    "<button class=\"btn\" id=\"s44xl\" style=\"align-self:flex-end\" ${all.length?'':'disabled'}>엑셀 저장 (${all.length.toLocaleString()}철)</button>${[S44.k1,S44.k2,S44.k3].includes('dept')&&uiMode()==='admin'?'<button class=\"btn\" id=\"dm58c\" type=\"button\" style=\"align-self:flex-end\">부서 통합</button>':''}")
 rep("$('#meaning52').onclick=", "$('#dm58c')&&($('#dm58c').onclick=()=>deptMerge58());$('#meaning52').onclick=")
 
 # 작업 도구 > 설정
@@ -79,26 +79,25 @@ async function deptMerge58(preset){
   <p class="sm">조직 개편으로 합쳐진 부서를 새 부서명으로 묶습니다. 정해 두면 [입력]에서 옛 부서명을 적어도 새 부서명으로 바뀝니다.</p>
   <label class="fld"><span>통합 후 부서</span><input id="to58" list="dl58" autocomplete="off" placeholder="예: 행정지원과" maxlength="60"></label>
   <datalist id="dl58">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-  <div class="fld"><span>합칠 옛 부서 <small class="mut">기준표에 없는 이름을 위에 둡니다</small></span>
+  <div class="fld"><span>합칠 옛 부서${dict.size?' <small class="mut">기준표에 없는 이름을 위에 둡니다</small>':''}</span>
    <input type="search" id="q58" placeholder="부서명 찾기" aria-label="합칠 부서 찾기">
    <div id="list58" class="list58" role="group" aria-label="합칠 옛 부서"></div></div>
   <label class="fld"><span>통합일 <small class="mut">선택 · 기록용</small></span><input type="date" id="d58"></label>
-  <label class="chk58"><input type="checkbox" id="rw58" checked> 목록 철의 부서명도 새 이름으로 바꾸기<br><small class="mut">원래 이름은 철 이력에 남고, 끝난 뒤 [되돌리기]나 [일괄 이력]으로 되돌릴 수 있습니다.</small></label>
-  <p class="sm mut">대장 철은 원본을 바꾸지 않고, 대장 정렬·실과별 시트에서 새 부서로 묶어 보여 줍니다.</p>
+  <label class="chk58"><input type="checkbox" id="rw58" checked> 목록 철의 부서명도 새 이름으로 바꾸기<br><small class="mut">원래 이름은 철 이력에 남고 [되돌리기]로 되돌릴 수 있습니다. 대장 철은 원본을 두고 새 부서로 묶어 보여 줍니다.</small></label>
   <p id="sum58" role="status" class="sum58"></p>
   ${rules.length?`<details class="more"><summary>정해 둔 부서 통합 (${rules.length})</summary><table class="t"><tbody>${rules.map(([k,v])=>`<tr><td>${esc(k)}</td><td>→ ${esc(v.to)}</td><td class="xs mut">${esc(v.d||fmtT(v.t))}</td><td><button type="button" class="btn s" data-rm58="${esc(k)}">규칙 지우기</button></td></tr>`).join('')}</tbody></table><p class="xs mut">규칙을 지워도 이미 바꾼 목록 철은 그대로입니다.</p></details>`:''}`,
   [{label:'취소',v:null},{label:'통합',v:1,cls:'p'}]);
  const ok=$('#modalBox .acts [data-i="1"]'),list=$('#list58'),to=$('#to58'),q=$('#q58');
  const paint=()=>{const k=clean52(q.value),t=to.value.trim();
   list.innerHTML=names.filter(n=>!k||clean52(n).includes(k)||sel.has(n)).slice(0,200).map(n=>{const c=use.get(n),r=A[n]&&A[n].to!==n?A[n].to:'',me=n===t;
-   return `<label class="row58${me?' me58':''}"><input type="checkbox" value="${esc(n)}" ${sel.has(n)&&!me?'checked':''} ${me?'disabled':''}><b>${esc(n)}</b><span class="xs mut">${[c.l?'목록 '+c.l+'철':'',c.g?'대장 '+c.g+'철':'',!c.l&&!c.g?'철 없음':'',dict.has(n)?'':'기준표에 없음',r?'지금 → '+r:'',me?'통합 후 부서':''].filter(Boolean).join(' · ')}</span></label>`}).join('')||'<p class="sm mut">찾는 부서가 없습니다.</p>';
+   return `<label class="row58${me?' me58':''}"><input type="checkbox" value="${esc(n)}" ${sel.has(n)&&!me?'checked':''} ${me?'disabled':''}><b>${esc(n)}</b><span class="xs mut">${[c.l?'목록 '+c.l+'철':'',c.g?'대장 '+c.g+'철':'',!c.l&&!c.g?'철 없음':'',!dict.size||dict.has(n)?'':'기준표에 없음',r?'지금 → '+r:'',me?'통합 후 부서':''].filter(Boolean).join(' · ')}</span></label>`}).join('')||'<p class="sm mut">찾는 부서가 없습니다.</p>';
   sum()};
  const sum=()=>{const t=to.value.trim();sel.delete(t);const from=[...sel];let l=0,g=0;for(const n of from){const c=use.get(n)||{l:0,g:0};l+=c.l;g+=c.g}
   const msg=$('#sum58');ok.disabled=!t||!from.length;
   if(!t){msg.textContent='통합 후 부서명을 적으세요.';return}
   if(!from.length){msg.textContent='합칠 옛 부서를 하나 이상 고르세요.';return}
   const moved=from.filter(n=>A[n]?.to&&A[n].to!==n&&A[n].to!==t);
-  msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b> · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로'} · 대장 ${g.toLocaleString()}철은 묶어서만 보임`+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+'은(는) 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')};
+  msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b>`+(l?` · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로 둠'}`:'')+(g?` · 대장 ${g.toLocaleString()}철은 원본을 두고 새 부서로 묶어 보임`:'')+(!l&&!g?' · 지금 철은 없고 앞으로 입력하는 철에 적용':'')+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+'은(는) 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')};
  list.onchange=e=>{const v=e.target.value;if(e.target.checked)sel.add(v);else sel.delete(v);sum()};
  q.oninput=paint;to.oninput=paint;$('#rw58').onchange=sum;
  $$('#modalBox [data-rm58]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm58;delete nmA('dept')[k];markMeta();NMC=null;b.closest('tr').remove();toast('‘'+k+'’ 통합 규칙을 지웠습니다');refresh58()});
@@ -135,8 +134,10 @@ rep("/* [목록 정리] > 이름 정리 */", FN + "\n/* [목록 정리] > 이름
 CSS = """
 .list58{max-height:38vh;overflow:auto;border:1px solid #c9d4d2;border-radius:8px;margin-top:6px}
 .row58{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;min-height:44px;border-bottom:1px solid #e3e9e8;cursor:pointer}
+.list58 .row58{padding:4px 12px!important;min-height:48px!important;margin:0!important}
 .row58:last-child{border-bottom:0}.row58 input{width:20px;height:20px}.row58.me58{opacity:.6}
 .chk58{display:block;margin:10px 0}.chk58 input{width:20px;height:20px;vertical-align:middle;margin-right:6px}
+#q58,#d58{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid #b9c7c4;border-radius:8px;box-sizing:border-box;background:#fff}
 .sum58{background:#eef6f4;padding:8px 10px;border-radius:8px}
 """
 i = s.find('</style>')
