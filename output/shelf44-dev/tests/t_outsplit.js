@@ -9,7 +9,7 @@ run(process.argv[2],120,async({pg,tab,modal,dl})=>{
   await tab('tidy');await tab('out');console.log('탭 이동 후 체크 유지',await pg.isChecked('#outSplit45'));
   globalThis.DLN='split';const f=await dl(async()=>{await pg.click('#outForm');await pg.waitForTimeout(700);await modal('last');await modal('last')});
   console.log('안내',await pg.innerText('#outMsg'));
-  if(f){require('fs').copyFileSync(f,OUT+'out_split.xlsx');console.log('파일',require('path').basename(f))}else console.log('파일 없음 오류');
+  if(f){require('fs').copyFileSync(f,OUT+'out_split.xlsx');console.log('파일',require('path').basename(f))}else console.log('Error: 파일 없음');
   if(f)console.log(require('child_process').execSync('python3 '+__dirname+'/chk_outsplit.py '+OUT+'out_split.xlsx').toString().trim());
   await pg.uncheck('#outSplit45');
   globalThis.DLN='nosplit';const g=await dl(async()=>{await pg.click('#outForm');await pg.waitForTimeout(500);await modal('last');await modal('last')});

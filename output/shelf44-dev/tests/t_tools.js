@@ -1,0 +1,29 @@
+// 12-15g 작업 도구: 5묶음(저장·백업, 여러 기기 합치기, 검사, 현장 작업 관리, 설정), 고급 접힘, 찾기, 설정 묶음 단추, 29개+2개 빠짐없음
+const {chromium,devices}=require('playwright');
+(async()=>{const F=process.argv[2];const br=await chromium.launch();const bad=m=>console.log('  Error: '+m);
+ for(const dev of ['PC','iPhone 13']){
+  const ctx=await br.newContext(dev==='PC'?{viewport:{width:1440,height:900}}:devices[dev]);const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  await pg.addInitScript(()=>localStorage.setItem('slr-mode','admin'));
+  await pg.goto('file://'+F);await pg.waitForTimeout(700);await pg.fill('#nsName','도구시험');await pg.fill('#nsWho','김');await pg.click('#nsGo');await pg.waitForTimeout(800);
+  await pg.evaluate(()=>operationHome());await pg.waitForTimeout(400);
+  const r=await pg.evaluate(()=>({nav:[...document.querySelectorAll('#toolNav28 button')].map(b=>b.textContent.trim()),
+   hot:[...document.querySelectorAll('#hot31 button')].map(b=>b.dataset.op),
+   secs:[...document.querySelectorAll('.tools28 section')].map(s=>s.querySelector('h4').textContent.trim()+':'+[...s.querySelectorAll(':scope>button')].length+'+'+[...s.querySelectorAll('details button')].length+(s.querySelector('details')?.open?'(열림)':'')),
+   all:new Set([...document.querySelectorAll('#modalBox [data-op]')].map(b=>b.dataset.op)).size,
+   h:Math.round(document.querySelector('#modalBox').getBoundingClientRect().height)}));
+  console.log(dev,JSON.stringify(r));
+  if(r.nav.join(',')!=='전체,저장·백업,여러 기기 합치기,검사,현장 작업 관리,설정')bad('묶음 이름·순서');
+  if(r.all!==31)bad('도구 수 '+r.all+' (31이어야 함)');
+  if(r.secs.some(x=>x.includes('(열림)')))bad('고급이 처음부터 열림');
+  await pg.fill('#find28','분할');await pg.waitForTimeout(200);
+  const f=await pg.evaluate(()=>({btn:[...document.querySelectorAll('.tools28 button')].filter(b=>b.getClientRects().length).map(b=>b.dataset.op),open:[...document.querySelectorAll('.tools28 details')].filter(d=>d.open&&!d.hidden).length}));
+  console.log('  찾기 "분할"',JSON.stringify(f));if(!f.btn.includes('excel')||!f.btn.includes('stream')||!f.open)bad('찾기로 고급 도구가 안 보임');
+  await pg.fill('#find28','');await pg.click('#toolNav28 button:has-text("설정")');await pg.waitForTimeout(200);
+  await pg.click('.tools28 button[data-op=prefs]');await pg.waitForTimeout(600);
+  const pref=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox')?.textContent.slice(0,40)||'');console.log('  화면 설정 열림',JSON.stringify(pref));if(!/화면/.test(pref))bad('설정 묶음의 화면 설정이 안 열림');
+  await pg.keyboard.press('Escape');await pg.waitForTimeout(300);
+  await pg.evaluate(()=>operationHome());await pg.waitForTimeout(300);await pg.click('#hot31 button[data-op=health]');await pg.waitForTimeout(900);
+  const hl=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox h3')?.textContent||'');console.log('  상태 진단',JSON.stringify(hl));if(!hl)bad('주요 작업 상태 진단이 안 열림');
+  if(dev==='PC')await pg.screenshot({path:'out/tools_pc.png'});
+  console.log('  errs',JSON.stringify(errs));await ctx.close()}
+ await br.close()})();

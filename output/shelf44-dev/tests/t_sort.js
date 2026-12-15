@@ -18,10 +18,10 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,modal,toast,dl})=>{
     return {grp:[...b.querySelectorAll('.g44h')].map(t=>t.textContent.replace(/\s+/g,' ').trim().slice(0,50)).slice(0,3),ngrp:b.querySelectorAll('.g44h').length,open:b.querySelectorAll('.g44.on').length,
       rows:b.querySelectorAll('.t44 tbody tr').length,btns:[...b.querySelectorAll('button')].filter(vis).length,more:b.querySelector('#s44more')?.textContent.trim()||'',
       st:[...b.querySelectorAll('[data-st44]')].map(x=>x.textContent.trim()).join(','),xl:b.querySelector('#s44xl')?.textContent.trim(),h:Math.round(document.documentElement.scrollHeight/innerHeight*10)/10}});
-  const I0=await info();console.log('처음(묶음만)',JSON.stringify(I0));if(I0.rows!==0)console.log('처음부터 행이 펼쳐짐 오류');
-  await pg.click('.g44h');await pg.waitForTimeout(300);const I1=await info();console.log('첫 묶음 펼침',JSON.stringify(I1));if(I1.open!==1||I1.rows<1||I1.rows>50)console.log('펼침 오류');
+  const I0=await info();console.log('처음(묶음만)',JSON.stringify(I0));if(I0.rows!==0)console.log('Error: 처음부터 행이 펼쳐짐');
+  await pg.click('.g44h');await pg.waitForTimeout(300);const I1=await info();console.log('첫 묶음 펼침',JSON.stringify(I1));if(I1.open!==1||I1.rows<1||I1.rows>50)console.log('Error: 펼침');
   if(I1.more){await pg.click('#s44more');await pg.waitForTimeout(300);console.log('더 보기 후 행',(await info()).rows)}
-  const hs=await pg.$$('.g44h');await hs[1].click();await pg.waitForTimeout(300);const I2=await info();console.log('둘째 묶음 펼침',I2.open,'행',I2.rows);if(I2.open!==1)console.log('한 묶음만 열려야 함 오류');
+  const hs=await pg.$$('.g44h');await hs[1].click();await pg.waitForTimeout(300);const I2=await info();console.log('둘째 묶음 펼침',I2.open,'행',I2.rows);if(I2.open!==1)console.log('Error: 한 묶음만 열려야 함');
   await pg.selectOption('#s44k1','ret');await pg.waitForTimeout(300);console.log('보존기간별',JSON.stringify(await info()));
   await pg.selectOption('#s44k2','y2');await pg.waitForTimeout(300);
   await pg.click('[data-st44="left"]');await pg.waitForTimeout(300);console.log('미점검만 엑셀 단추',(await info()).xl);
@@ -30,7 +30,7 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,modal,toast,dl})=>{
   await pg.fill('#s44q','철1');await pg.waitForTimeout(600);const I4=await info();console.log('검색 철1 행',I4.rows,I4.xl);
   await pg.fill('#s44q','');await pg.waitForTimeout(600);
   globalThis.DLN='sort';let x=await dl(async()=>{await pg.click('#s44xl');await pg.waitForTimeout(500);await modal('last')});
-  if(x){require('fs').copyFileSync(x,OUT+'sort.xlsx');console.log('엑셀',OUT+'sort.xlsx')}else console.log('엑셀 없음 오류');
+  if(x){require('fs').copyFileSync(x,OUT+'sort.xlsx');console.log('엑셀',OUT+'sort.xlsx')}else console.log('Error: 엑셀 없음');
   await pg.click('.g44h');await pg.waitForTimeout(300);
   await pg.screenshot({path:OUT+'sort_'+(process.env.DEV||'pc').replace(/ /g,'_')+'.png'});
   const g=await pg.$('#ckBody [data-go44]');if(g){const t=await g.innerText();await g.click();await pg.waitForTimeout(400);console.log('서가 단추',t.trim(),'→ 보기',await pg.evaluate(()=>document.querySelector('#ckBody [data-cv][aria-pressed=true]')?.textContent.trim()))}

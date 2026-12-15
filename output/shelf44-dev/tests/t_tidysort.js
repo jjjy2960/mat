@@ -21,5 +21,5 @@ run(process.argv[2],200,async({pg,tab,modal,dl})=>{
   await tab('out');await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));
   await pg.selectOption('#outSort','ret');
   globalThis.DLN='outret';const f=await dl(async()=>{await pg.click('#outForm');await pg.waitForTimeout(500);await modal('last');await modal('last')});
-  if(f){require('fs').copyFileSync(f,OUT+'out_ret.xlsx');console.log('목록대장',OUT+'out_ret.xlsx')}else console.log('목록대장 없음 오류');
+  if(f){require('fs').copyFileSync(f,OUT+'out_ret.xlsx');console.log('목록대장',OUT+'out_ret.xlsx')}else console.log('Error: 목록대장 없음');
 });

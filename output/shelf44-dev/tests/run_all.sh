@@ -33,6 +33,10 @@ printf 'hello this is not json' > out/dl/bad_note.txt
 DEV="iPhone 13" run t_sort_phone node t_sort_dev.js "$F"   # 대장 정렬 (휴대폰, 간편 작업 끈 상태)
 run t_quickwins node t_quickwins.js "$F"
 run t_layer node t_layer.js "$F"   # 두 층 구조
+run t_tools node t_tools.js "$F"   # 작업 도구 5묶음·고급·찾기
+run t_board node t_board.js "$F"   # 작업 현황 현황판
+DEV="iPhone 13" run t_board_phone node t_board.js "$F"
+run t_bulk node t_bulk.js "$F"   # 양식·서가 칸 수 한꺼번에
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
