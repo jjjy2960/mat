@@ -26,7 +26,7 @@ run draw_tab_devices   node smoke_draw.js "$F"
 # 9개 탭 기기별 점검
 for d in "" "iPad (gen 7)" "Galaxy Tab S4" "iPhone 13"; do n="smoke_${d:-PC}"; DEV="$d" run "${n// /_}" node smoke2.js "$F"; done
 # 탭별 기능
-for t in t_input t_tidy t_out t_hub t_rest t_check t_sort t_tidysort t_a11y t_map t_skip; do run "$t" node "$t.js" "$F"; done
+for t in t_input t_tidy t_out t_hub t_rest t_check t_sort t_tidysort t_outsplit t_a11y t_map t_skip; do run "$t" node "$t.js" "$F"; done
 printf 'hello this is not json' > out/dl/bad_note.txt
 [ -f out/dl/zip_download ] && run t_zipnoext node t_zipnoext.js "$F" "$T/out/dl/zip_download" "$T/out/dl/bad_note.txt"
 DEV="iPhone 13" run t_sort_phone node t_sort_dev.js "$F"   # 대장 정렬 (휴대폰, 간편 작업 끈 상태)
