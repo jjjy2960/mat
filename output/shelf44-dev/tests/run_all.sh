@@ -17,6 +17,7 @@ run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.
 run studio_angles      node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01" "$T/s3.js"
 run studio_drag        node studio_pc.js "$F" "$R15" "$T/s18.js"                    # 끌기·칸 조회
 run studio_room        node studio_pc.js "$F" "$R15" "$T/s17.js"                    # 공간 설정·이동 버튼
+run studio_kan_terms  node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s23.js"   # 칸 용어
 run studio_relabel     node studio_pc.js "$F" "01-01,01-02,01-03,02-01,03-01,06-01,11-01" "$T/s22.js"   # 정면도 칸 번호 바꾸기
 run studio_rotate_dup  node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01" "$T/s21.js"
 DEV="Galaxy Tab S4" run studio_touch  node studio_dev.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01,04-01" "$T/s19.js"

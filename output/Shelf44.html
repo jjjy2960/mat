@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="app-version" content="2026-12-15-44">
-<title>서가 목록 작성 (수정본 12-15e)</title>
+<title>서가 목록 작성 (수정본 12-15f)</title>
 <style>
 
 
@@ -1415,7 +1415,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15e</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15f</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -1496,7 +1496,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
  <div class="grid2">
   <div class="pan">
    <h2>서가·칸 만들기</h2>
-   <p class="sm mut">각 세로열의 단 수를 정하면 ‘서가-칸’ 번호(예: 01-04)가 만들어집니다. 칸 수가 다른 서가는 줄을 더 추가하세요. 미리 안 만들어도 입력 화면에서 새 번호를 치면 추가됩니다.</p>
+   <p class="sm mut">각 세로열의 칸 수를 정하면 ‘서가-칸’ 번호(예: 01-04)가 만들어집니다. 칸 수가 다른 서가는 줄을 더 추가하세요. 미리 안 만들어도 입력 화면에서 새 번호를 치면 추가됩니다.</p>
    <div id="rkRows" class="rkrows"></div>
    <div class="row" style="margin-top:8px"><button class="btn s" id="rkAdd">+ 칸 수가 다른 서가 줄</button></div>
    <details class="more"><summary>번호 모양 <span class="mut" id="rkFmtNow"></span></summary>
@@ -1621,7 +1621,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
      </div>
     </details>
     <div class="inline-warn" id="fWarn"></div>
-    <div id="dock27" hidden><button id="dockDown27">−단</button><button id="dockUp27">+단</button><button id="dockSave27">저장 · 다음</button></div>
+    <div id="dock27" hidden><button id="dockDown27">−칸</button><button id="dockUp27">+칸</button><button id="dockSave27">저장 · 다음</button></div>
     <div class="quick" id="quickNew">
      <button class="btn" id="qYear">앞 철에서 연도+1<br><span class="xs mut">Alt+↓</span></button>
      <button class="btn" id="qVol">같은 철 다음 권<br><span class="xs mut">Alt+V</span></button>
@@ -3222,7 +3222,7 @@ function renderRk(){const R=rkState();
   $('#rkRows').innerHTML=R.rows.map((w,i)=>`<div class="rkrow" data-i="${i}">
    <span class="rkl">서가</span><input data-k="a" value="${esc(w.a)}" aria-label="처음 서가 번호" class="rkab"><span>~</span><input data-k="b" value="${esc(w.b)}" aria-label="끝 서가 번호" class="rkab">
    <select data-k="face" aria-label="면"><option value="1" ${+w.face!==2?'selected':''}>한 면</option><option value="2" ${+w.face===2?'selected':''}>앞·뒤 두 면</option></select>
-   <span class="rkl">단 수</span><span class="stepper"><button type="button" class="btn s" data-st="-1" aria-label="칸 하나 줄이기">−</button><input data-k="n" value="${esc(w.n)}" inputmode="numeric" class="rkn" aria-label="세로열의 단 수"><button type="button" class="btn s" data-st="1" aria-label="칸 하나 늘리기">+</button></span>
+   <span class="rkl">칸 수</span><span class="stepper"><button type="button" class="btn s" data-st="-1" aria-label="칸 하나 줄이기">−</button><input data-k="n" value="${esc(w.n)}" inputmode="numeric" class="rkn" aria-label="세로열의 칸 수"><button type="button" class="btn s" data-st="1" aria-label="칸 하나 늘리기">+</button></span>
    <span class="rkq">${[4,5,6,7,8].map(q=>`<button type="button" class="chip sm" data-q="${q}" aria-pressed="${+w.n===q}">${q}</button>`).join('')}</span>
    ${R.rows.length>1?`<button type="button" class="btn s" data-rm aria-label="이 줄 빼기">줄 빼기</button>`:''}</div>`).join('');
   const f=R.fmt;$('#rkPa').value=f.pa;$('#rkSep').value=f.sep;$('#rkPc').value=f.pc;$('#rkFaces').value=f.faces;
@@ -3230,7 +3230,7 @@ function renderRk(){const R=rkState();
 function rkPrev(){const {out,sum}=rkGen();const have=out.filter(x=>M.shelves[x]&&!M.shelves[x].del).length;
   const f=rkState().fmt;$('#rkFmtNow').textContent=`(지금: ${pad(1,Math.max(+f.pa||0,1))}${f.sep??'-'}${pad(4,Math.max(+f.pc||0,1))})`;
   $('#rkPrev').innerHTML=out.length?`<div class="sm">${sum.map(s=>`서가 ${esc(s.first)}${s.first!==s.last?` ~ ${esc(s.last)}`:''}${s.two?' (앞·뒤 두 면)':''}: <b>${s.racks}면 × ${s.n}칸 = ${s.c}칸</b>`).join('<br>')}</div>
-   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:'<span class="sm" style="color:var(--warn)">서가 번호와 단 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12단입니다.</span>'}
+   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:'<span class="sm" style="color:var(--warn)">서가 번호와 칸 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12칸입니다.</span>'}
 $('#rkRows').addEventListener('input',e=>{const r=e.target.closest('.rkrow');if(!r)return;const w=rkState().rows[+r.dataset.i];const k=e.target.dataset.k;if(!k)return;w[k]=k==='n'?(+e.target.value||0):e.target.value;markMeta();rkPrev();if(k==='n')$$('[data-q]',r).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===+w.n))});
 $('#rkRows').addEventListener('change',e=>{if(e.target.dataset.k==='face'){const r=e.target.closest('.rkrow');rkState().rows[+r.dataset.i].face=+e.target.value;markMeta();rkPrev()}});
 $('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.rkrow');const R=rkState();const w=R.rows[+r.dataset.i];
@@ -3798,7 +3798,7 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
 function closeDrawer(){if(TD.cur&&$('#drawer').classList.contains('on')){TD.kc=TD.cur;setTimeout(()=>{kcPaint(true);if($('#drawer').contains(document.activeElement)||document.activeElement===document.body)document.activeElement.blur?.()},0)}$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
 /* 번호 겹침 */
-const FNAME={place27:'면·단',shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수'};
+const FNAME={place27:'면·칸',shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수'};
 const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+x).join(', ')||'(빈칸)':String(v);
 function renderFconf(){const A=M.fconf||[];
   $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
@@ -5412,7 +5412,7 @@ function studio38(){
  }
  return true
  }
- const menu43=()=>Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'단</option>').join('');
+ const menu43=()=>Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'칸</option>').join('');
  const q43=k=>dlg.querySelector('#'+k+'43');
  function bound43(o){
  let n=1,id='';
@@ -5457,10 +5457,10 @@ function studio38(){
  const n=spec(o).levels,was=Object.keys(o.links40||{}).length,old=sig(o.links40);
  relink43(o,n);
  if(sig(o.links40)!==old)added+=Math.max(0,Object.keys(o.links40).length-was);
- const x=out44(o);if(x)outs.push(o.t+' '+n+'단 밖 '+x.list.length+'곳(예: '+x.id+')')
+ const x=out44(o);if(x)outs.push(o.t+' '+n+'칸 밖 '+x.list.length+'곳(예: '+x.id+')')
  }
  if(added){history.push(before);dirty=true}
- return (added?'초안 이후 등록된 번호 '+added+'칸을 연결했습니다. ':'')+(outs.length?'단수는 그대로 두었습니다 · '+outs.slice(0,3).join(', ')+(outs.length>3?' 외 '+(outs.length-3)+'개 랙':'')+'은 도면에 안 보입니다. 필요하면 그 랙의 단수를 늘리세요.':'')
+ return (added?'초안 이후 등록된 번호 '+added+'칸을 연결했습니다. ':'')+(outs.length?'칸 수는 그대로 두었습니다 · '+outs.slice(0,3).join(', ')+(outs.length>3?' 외 '+(outs.length-3)+'개 랙':'')+'은 도면에 안 보입니다. 필요하면 그 랙의 칸 수를 늘리세요.':'')
  }
  function sync43(){
  const o=hit();q43('bar').hidden=!israck(o);if(!israck(o))return;
@@ -5469,14 +5469,14 @@ function studio38(){
  for(const op of q43('select').options)op.disabled=false;
  q43('select').value=n;q43('minus').disabled=n<=1;q43('plus').disabled=n>=12;$r('levels').min=1;
  const pitch=Math.round(pitch43(s));
- q43('note').textContent=n<low?(x=>(x?x.list.length+'곳':min.id)+' 등록 위치('+min.id+' 등)가 '+n+'단 밖이라 도면에 안 보입니다. 모두 보이려면 '+low+'단.')(out44(o))+' 높이 '+s.height+' mm · 단 간격 약 '+Math.round(pitch43(s))+' mm':'1~12단'+' · 높이 '+s.height+' mm · 단 간격 약 '+pitch+' mm · 변경 후 초안 저장';
+ q43('note').textContent=n<low?(x=>(x?x.list.length+'곳':min.id)+' 등록 위치('+min.id+' 등)가 '+n+'칸 밖이라 도면에 안 보입니다. 모두 보이려면 '+low+'칸.')(out44(o))+' 높이 '+s.height+' mm · 칸 높이 약 '+Math.round(pitch43(s))+' mm':'1~12칸'+' · 높이 '+s.height+' mm · 칸 높이 약 '+pitch+' mm · 변경 후 초안 저장';
  q43('note').classList.toggle('warn43',n<low);
  }
  function change43(n){
  const o=hit();if(!israck(o))return;
  const old=spec(o).levels,limit=bound43(o);
  if(!Number.isInteger(n)||n<1||n>12){
- const reason=Number.isInteger(n)&&n>0&&n<limit.n?limit.id+' 위치를 유지하려면 최소 '+limit.n+'단이 필요합니다.':'1~12 사이의 정수를 선택하세요.';
+ const reason=Number.isInteger(n)&&n>0&&n<limit.n?limit.id+' 위치를 유지하려면 최소 '+limit.n+'칸이 필요합니다.':'1~12 사이의 정수를 선택하세요.';
  q43('select').value=old;$r('levels').value=old;
  q43('note').classList.add('warn43');q43('note').textContent=reason;msg(reason);return
  }
@@ -5517,11 +5517,11 @@ function studio38(){
  for(const id of cells41){const c=code42(id);if(c)max43.set(c[0],Math.max(max43.get(c[0])||0,+c[1]))}
  for(const g of p.groups){
  const required=Math.max(1,...g.cols.flat().map(k=>max43.get(k)||0));
- if(forced&&forced<required){const k=g.cols.flat().find(k=>max43.get(k)===required);throw Error(g.t+'의 '+k+'-'+num42(required)+' 위치를 유지하려면 최소 '+required+'단이 필요합니다.')}
+ if(forced&&forced<required){const k=g.cols.flat().find(k=>max43.get(k)===required);throw Error(g.t+'의 '+k+'-'+num42(required)+' 위치를 유지하려면 최소 '+required+'칸이 필요합니다.')}
  g.levels=forced||Math.max(required,prev.get(JSON.stringify(g.cols))||5)
  }
  p.levels=Math.max(...p.groups.map(g=>g.levels));
- q('hint').textContent=p.groups.length+'개 랙 · 최대 '+p.levels+'단\n'+p.groups.map(g=>g.t+' ('+g.levels+'단)　A  '+g.cols[0].join('  ')+(g.cols[1].length?'　/　B  '+g.cols[1].join('  '):'')).join('\n');
+ q('hint').textContent=p.groups.length+'개 랙 · 최대 '+p.levels+'칸\n'+p.groups.map(g=>g.t+' ('+g.levels+'칸)　A  '+g.cols[0].join('  ')+(g.cols[1].length?'　/　B  '+g.cols[1].join('  '):'')).join('\n');
  q('apply').disabled=false;return p
  }catch(e){q('hint').textContent=e.message;q('apply').disabled=true}
  }
@@ -5532,11 +5532,11 @@ function studio38(){
  if(!n)return;
  if(!same43()){q('hint').textContent+='\n→ 열 구성을 바꿨으므로 [랙 구성 적용]을 눌러야 반영됩니다.';return}
  const rs=doc.objects.filter(o=>o.cols42),bad=null;
- if(bad){const t=bad[0].t+'의 '+bad[1].id+' 위치를 유지하려면 최소 '+bad[1].n+'단이 필요합니다.';q('hint').textContent=t;msg(t);q43('bulk').value='';return}
- if(!confirm('모든 랙('+rs.length+'개)을 '+n+'단으로 바꿀까요? 단 간격은 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.')){q43('bulk').value='';preview();return}
+ if(bad){const t=bad[0].t+'의 '+bad[1].id+' 위치를 유지하려면 최소 '+bad[1].n+'칸이 필요합니다.';q('hint').textContent=t;msg(t);q43('bulk').value='';return}
+ if(!confirm('모든 랙('+rs.length+'개)을 '+n+'칸으로 바꿀까요? 칸 높이는 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.')){q43('bulk').value='';preview();return}
  edit(()=>{for(const o of rs){const sp=spec(o);if(sp.levels===n)continue;o.spec=grow43(sp,n);const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;relink43(o,n)}
  doc.plan42.levels=n;if(hit()?.cols42)level40=doc.plan42.rev?1:n});
- q43('bulk').value='';preview();q('hint').textContent='모든 랙을 '+n+'단으로 바꿨습니다. 초안을 저장하세요.\n'+q('hint').textContent
+ q43('bulk').value='';preview();q('hint').textContent='모든 랙을 '+n+'칸으로 바꿨습니다. 초안을 저장하세요.\n'+q('hint').textContent
  };
  q('apply').onclick=()=>{
  const p=preview();if(!p||!confirm('미리보기대로 랙과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.'))return;
@@ -5585,7 +5585,7 @@ function studio38(){
  const group39=()=>doc.objects.filter(israck);
  let elevation=false,solo=false,aisles=[];
  const label39=s=>(s.drive?'이동':'고정')+(s.faces===2?'복식':'단식');
- const brief39=s=>label39(s)+' · '+s.bays+'련 '+s.levels+'단';
+ const brief39=s=>label39(s)+' · '+s.bays+'련 '+s.levels+'칸';
  const collides=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1e-6&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1e-6;
  function analyze39(a){
  const clash=new Set(),solid=a.filter(o=>['서가','벽','책상','기둥','출입구','통로'].includes(o.k)).sort((a,b)=>a.x-b.x);
@@ -5616,13 +5616,13 @@ function studio38(){
  fields.forEach(k=>$r(k).value=s[k]);$r('preset').value=presets.findIndex((a,i)=>fields.every(k=>profile(i)[k]===s[k]));
  $r('read').innerHTML='<b>'+xml(o.t)+'　'+brief39(s)+'</b><br>'+s.length+' × '+s.depth+' × '+s.height+' mm　·　'+s.faces*s.bays*s.levels+'칸(도면)'+(g?'<br>등록 서가 '+g.cells+'칸　·　확인 위치 '+g.n.toLocaleString()+'철 / '+g.q.toLocaleString()+'권':'<br>현재 조사에 없는 서가')+
  aisles.map(([t,n,m])=>'<br>↔ '+xml(t)+'　'+n.toLocaleString()+' mm　'+(m&&n<700?'밀집 간격':n<700?'통로 폭 확인':n<=1000?'열 간 권장 범위':n>=1500&&n<=2000?'중앙통로 폭 범위':'참고 간격')).join('')+
- '<br>단 간격 약 '+Math.round((s.height-s.base)/s.levels)+' mm (전체 높이 − 첫 선반) ÷ '+s.levels+'단'+(s.base<85?'<br>첫 선반 바닥 이격 확인':'')
+ '<br>칸 높이 약 '+Math.round((s.height-s.base)/s.levels)+' mm (전체 높이 − 첫 선반) ÷ '+s.levels+'칸'+(s.base<85?'<br>첫 선반 바닥 이격 확인':'')
  }
  function bind39(){
  $r('preset').innerHTML='<option value="-1">직접 설정</option>'+presets.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('');
  $r('preset').onchange=e=>{if(+e.target.value>=0)edit(()=>{const p=profile(+e.target.value),o=hit();o.spec=o.cols42?{...spec(o),drive:p.drive,length:Math.round(p.length/p.bays*spec(o).bays),height:p.height,depth:p.depth,base:p.base}:{...p}})};
  fields.forEach((k,i)=>$r(k).onchange=e=>edit(()=>hit().spec={...spec(hit()),[k]:mint(e.target.value,...limits[i])}));
- $r('all').onclick=()=>{if(confirm('현재 규격을 모든 서가에 적용할까요? 랙 구성의 열 수와 단 수는 유지하고 열 수에 따라 길이를 환산합니다.'))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
+ $r('all').onclick=()=>{if(confirm('현재 규격을 모든 서가에 적용할까요? 랙 구성의 열 수와 칸 수는 유지하고 열 수에 따라 길이를 환산합니다.'))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
  $r('align').onclick=()=>{
  const rs=group39(),cap=mint($r('per').value,1,40),gap=mint($r('gap').value,0,5000),main=mint($r('main').value,0,8000);
  if(!rs.length||!confirm('도면의 서가만 번호 순서로 정렬합니다. 벽과 시설물은 유지합니다.'))return;
@@ -5642,16 +5642,16 @@ function studio38(){
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
  const saved=uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null)))));const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15e</span><button id="exit38">닫기</button></header>
- <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="단 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 단수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 단수</label><button id="minus43" aria-label="한 단 줄이기">−</button><select id="select43" aria-label="선택 랙 단수"></select><button id="plus43" aria-label="한 단 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="단"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 단입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
-<details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6단은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면 칸은 련 × 단 × 면으로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15f</span><button id="exit38">닫기</button></header>
+ <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">랙 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 랙, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">랙 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="선택 랙 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 랙 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
+<details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
  <aside><label>보고서 제목<input id="title38" maxlength="70"></label><details id="info40"><summary>표제란 · 자동 범례</summary><label>기관명<input id="org40" maxlength="36" placeholder="조사명 사용"></label><label>작성자<input id="author40" maxlength="24" placeholder="미입력 시 —"></label><label>도면번호 앞자리<input id="code40" maxlength="20" placeholder="AR"></label><small>보기 유형·출력일·범례는 자동으로 생성됩니다. 표제란은 이미지와 도면 JSON에 포함됩니다.</small></details><div class="line38"><select aria-label="추가할 요소" id="kind38">${types.map(k=>'<option>'+k+'</option>').join('')}</select><button id="add38">＋ 추가</button></div>
  <label>대상 선택<select id="obj38"></select></label><label>표시 이름<input id="text38" maxlength="32"></label>
  <div id="rack39">
 <label>서가 유형과 규격<select id="preset39"></select></label>
 <div class="pair39"><label>구동<select id="drive39"><option value="0">고정식</option><option value="1">이동식</option></select></label><label>배가 면<select id="faces39"><option value="1">단식</option><option value="2">복식</option></select></label>
-<label>련 수<input id="bays39" type="number" min="1" max="16"></label><label>단 수<input id="levels39" type="number" min="1" max="12"></label>
+<label>련 수<input id="bays39" type="number" min="1" max="16"></label><label>칸 수<input id="levels39" type="number" min="1" max="12"></label>
 <label>전체 길이<input type="number" id="length39"></label><label>전체 깊이<input type="number" id="depth39"></label><label>전체 높이<input type="number" id="height39"></label><label>첫 선반 이격<input type="number" id="base39"></label></div>
 <button id="all39">모든 서가에 규격 적용</button></div>
 <small>위치 및 크기 · mm</small><div class="line38">${['가로 위치','세로 위치','너비','깊이'].map((t,i)=>'<label>'+t+'<input inputmode="numeric" type="number" id="n38'+i+'" min="'+(i<2?0:1)+'" max="100000"></label>').join('')}</div>
@@ -5666,7 +5666,7 @@ function studio38(){
  let face40=1,bay40=1,level40=1;
  const q40=id=>dlg.querySelector('#'+id+'40');
  const slot40=(f,b,l)=>[f,b,l].join('/');
- const label40=(f,b,l,obj=hit())=>obj?.cols42?('AB'[f-1]+'면 '+(obj.cols42[f-1]?.[b-1]||'빈')+'열 '+num42(doc.plan42.rev?l:spec(obj).levels-l+1)+'단'):(f===1?'A':'B')+'면 '+b+'련 '+l+'단';
+ const label40=(f,b,l,obj=hit())=>obj?.cols42?('AB'[f-1]+'면 '+(obj.cols42[f-1]?.[b-1]||'빈')+'열 '+num42(doc.plan42.rev?l:spec(obj).levels-l+1)+'칸'):(f===1?'A':'B')+'면 '+b+'련 '+l+'칸';
  const validSlot40=(k,s)=>{const [f,b,l]=k.split('/').map(Number);return f<=s.faces&&b<=s.bays&&l<=s.levels};
  function check40(p){
  if(p.report40!=null&&(!p.report40||typeof p.report40!=='object'||Object.values(p.report40).some(t=>typeof t!=='string'||t.length>100)))return false;
@@ -5688,10 +5688,10 @@ function studio38(){
  for(const k of ['org','author','code'])q40(k).value=doc.report40?.[k]??'';
  if(!israck(o))return;
  const s=spec(o),opts=(n,t)=>Array.from({length:n},(_,j)=>'<option value="'+(j+1)+'">'+(t==='면'?'AB'[j]:j+1)+t+'</option>').join('');
- for(const [k,n,v,t] of [['face',s.faces,face40,'면'],['bay',s.bays,bay40,'련'],['level',s.levels,level40,'단']]){
+ for(const [k,n,v,t] of [['face',s.faces,face40,'면'],['bay',s.bays,bay40,'련'],['level',s.levels,level40,'칸']]){
  const z=q40(k);z.innerHTML=opts(n,t);z.value=v;
  if(o.cols42&&k==='bay')z.innerHTML=o.cols42[face40-1].map((c,i)=>'<option value="'+(i+1)+'">'+c+'열</option>').join('');
- if(o.cols42&&k==='level')z.innerHTML=Array.from({length:n},(_,i)=>'<option value="'+(doc.plan42.rev?i+1:n-i)+'">'+num42(i+1)+'단</option>').join('');
+ if(o.cols42&&k==='level')z.innerHTML=Array.from({length:n},(_,i)=>'<option value="'+(doc.plan42.rev?i+1:n-i)+'">'+num42(i+1)+'칸</option>').join('');
  z.value=v
  }
  const links=Object.entries(o.links40||{}),lost=links.filter(([k,v])=>!validSlot40(k,s)||byCell.get(v)!==o.t);
@@ -5853,7 +5853,7 @@ function studio38(){
  if(elevation&&israck(hit())){
  const o=hit(),s=spec(o),sc=Math.min(1020/s.length,536/s.height),ww=s.length*sc,hh=s.height*sc,X=(1440-ww)/2,Y=785-hh,bw=ww/s.bays,base=s.base*sc,step=(hh-base)/s.levels;
  const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
- out.pop();out.push(text(720,172,o.t+'   /   '+brief39(s),28),text(720,207,(face40===1?'A면':'B면')+(o.cols42?'   ·   '+(doc.plan42.rev?'아래':'위')+'부터 01단   ·   회색은 미등록':doc.rows41?'   ·   진한 번호는 연결됨 / 회색은 미등록   ·   mm':'   ·   단 번호는 아래부터 표시   ·   mm'),18,'#466779'),box(X,Y,ww,hh,'#294558'));
+ out.pop();out.push(text(720,172,o.t+'   /   '+brief39(s),28),text(720,207,(face40===1?'A면':'B면')+(o.cols42?'   ·   '+(doc.plan42.rev?'아래':'위')+'부터 01칸   ·   회색은 미등록':doc.rows41?'   ·   진한 번호는 연결됨 / 회색은 미등록   ·   mm':'   ·   칸 번호는 아래부터 표시   ·   mm'),18,'#466779'),box(X,Y,ww,hh,'#294558'));
  for(let b=0;b<s.bays;b++){
  out.push(text(X+(b+.5)*bw,Y-14,o.cols42?(o.cols42[face40-1][b]?o.cols42[face40-1][b]+'열':'—'):(b+1)+'련',Math.min(21,bw*.29)));
  for(let l=0;l<s.levels;l++){
@@ -5868,7 +5868,7 @@ function studio38(){
  out.push(text(x+bw*.5,y+step*.68,tag,Math.min(step*.43,bw*.85/tag.length*1.42,34),live?'#075953':'#617584'))
  }
  if(edit&&(!o.cols42||col42))out.push(pick40(sel,face40,b+1,s.levels-l,x,y,bw,step));
- if(!b)out.push(text(X-14,y+step*.6,o.cols42?num42(sn42)+"단":(row41&&row41<=99&&row41<o.start41+doc.rows41.levels?pad41(row41)+'줄':(s.levels-l)+'단'),Math.min(17,step*.59),'#285160','end'))
+ if(!b)out.push(text(X-14,y+step*.6,o.cols42?num42(sn42)+"칸":(row41&&row41<=99&&row41<o.start41+doc.rows41.levels?pad41(row41)+'줄':(s.levels-l)+'칸'),Math.min(17,step*.59),'#285160','end'))
  }
  out.push(box(X+b*bw,Y,4,hh-base,'#849cab'))
  }
@@ -7478,13 +7478,13 @@ async function pins27(){
 }
 async function route27(){
  const p=pref27();
- if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>단 <input id="level27" type="number" min="1" placeholder="1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·단은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
- const s=$('#rack27').value.trim(),n=$('#level27').value;if(!s||!shelfList().some(x=>x.id===s)||n&&(!Number.isInteger(+n)||n<1))return toast('등록된 서가와 단 번호를 확인하세요','w');
+ if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>칸 <input id="level27" type="number" min="1" placeholder="1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·칸은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
+ const s=$('#rack27').value.trim(),n=$('#level27').value;if(!s||!shelfList().some(x=>x.id===s)||n&&(!Number.isInteger(+n)||n<1))return toast('등록된 서가와 칸 번호를 확인하세요','w');
  if(F.mode==='edit'||draftTouched&&s!==curShelf())return toast('현재 철을 먼저 저장하거나 입력을 정리하세요','w');
- setShelf(s);M.cur.p27={...p,side:$('#side27').value.trim(),level:n?n+'단':''};markMeta();bar27()
+ setShelf(s);M.cur.p27={...p,side:$('#side27').value.trim(),level:n?n+'칸':''};markMeta();bar27()
 }
 function resume27(){const r=M.cur.stop27;if(!r||F.mode==='edit'||draftTouched||!M.shelves[r.s]||M.shelves[r.s].del)return toast('현재 입력이나 서가 상태를 확인하세요','w');setShelf(r.s);M.cur.p27={...pref27(),side:r.side,level:r.level};markMeta();bar27();focusNext()}
-function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','w');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'단'};markMeta();bar27()}
+function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','w');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'칸'};markMeta();bar27()}
 function sheet27(name,cols,rows){return {name,cols:cols.map(name=>({name,w:24})),rows:rows.length?rows:[['해당 없음']]}}
 function compare27(ids,a){
  const order=new Map(a.map((x,i)=>[x.id,i])),seen=new Set(),t=[],at=[],prev=[],keep=new Set(),rows=[];
@@ -7496,7 +7496,7 @@ function compare27(ids,a){
 }
 async function physical27(){
  if(!curShelf())return toast('서가를 먼저 선택하세요');
- if(!await modal('<h3>실물 순서 대조 · '+esc(curShelf())+'</h3><p>현재 서가의 전체 임시번호를 실물 순으로 붙여 넣으세요. 공백·줄바꿈·쉼표로 구분합니다.</p><textarea id="ids27" rows="5" style="width:100%" placeholder="A-0001 A-0003 A-0002"></textarea><p class="sm">면·단 전체를 포함합니다. 순서가 바뀐 후보만 표시하며 원본을 수정하지 않습니다.</p>',[cancel27,yes27('대조 실행')]))return;
+ if(!await modal('<h3>실물 순서 대조 · '+esc(curShelf())+'</h3><p>현재 서가의 전체 임시번호를 실물 순으로 붙여 넣으세요. 공백·줄바꿈·쉼표로 구분합니다.</p><textarea id="ids27" rows="5" style="width:100%" placeholder="A-0001 A-0003 A-0002"></textarea><p class="sm">면·칸 전체를 포함합니다. 순서가 바뀐 후보만 표시하며 원본을 수정하지 않습니다.</p>',[cancel27,yes27('대조 실행')]))return;
  const ids=$('#ids27').value.trim().split(/[\s,]+/).filter(Boolean).map(x=>parseId(x)?.id||x);if(!ids.length)return toast('번호를 입력하세요');
  const a=all27().filter(x=>locOf(x)===curShelf()).sort((a,b)=>a.pos-b.pos||ncmp(a.id,b.id)),rows=compare27(ids,a);
  return table27('실물 순서 대조',['판정','관리번호','실물 순번','목록 순번'],rows,'전체 '+rows.length+'건 · 확인 '+rows.filter(r=>r[0]!=='일치').length+'건',true)
@@ -7550,7 +7550,7 @@ function plan27(){
 async function report27(){
  await flush();if(saveErr)throw Error(saveErr);
  const {a,units}=auditData(),b=all27(),q=anomalies27(b),s=auStats();if(I.size>=5000){CK=null;CKv=-1}
- await book27('조사 종합보고서',[sheet27('조사 개요',['구분','값'],[['조사명',M.name],['기관',M.org||''],['생성',fmtT(now())],['작업 완료 철',a.done],['미입력 칸',a.unknown],['승인 칸',a.list.filter(g=>g.state==='승인').length],['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0]]),sheet27('서가 현황',['서가','수량','예상','상태','사유'],a.list.map(g=>[g.id,g.n,g.s.expected??'',g.state,g.block||''])),sheet27('작업자 실적',['작업자','등록','점검','오늘'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),sheet27('납품 검사',['항목','번호','서가','상세'],units),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·단','제목'],b.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
+ await book27('조사 종합보고서',[sheet27('조사 개요',['구분','값'],[['조사명',M.name],['기관',M.org||''],['생성',fmtT(now())],['작업 완료 철',a.done],['미입력 칸',a.unknown],['승인 칸',a.list.filter(g=>g.state==='승인').length],['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0]]),sheet27('서가 현황',['서가','수량','예상','상태','사유'],a.list.map(g=>[g.id,g.n,g.s.expected??'',g.state,g.block||''])),sheet27('작업자 실적',['작업자','등록','점검','오늘'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),sheet27('납품 검사',['항목','번호','서가','상세'],units),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
 }
 const qc27=['검사','번호','서가','내용','제목'];
 $('#pin27').onclick=pins27;$('#route27').onclick=route27;$('#last27').onclick=resume27;$('#cmp27').onclick=physical27;$('#dockSave27').onclick=()=>$('#fSave').click();$('#dockUp27').onclick=()=>step27(1);$('#dockDown27').onclick=()=>step27(-1);
@@ -7655,7 +7655,7 @@ function dash28(list,actual,approved){
  $('#shelves28').innerHTML=part.map(g=>'<button data-state="'+stage(g)+'"><b>'+esc(g.id||'미지정')+'</b><span>'+names[stage(g)]+'</span><small>'+g.n+' / '+esc(g.s.expected??'—')+'철</small></button>').join('')||'조건에 맞는 서가가 없습니다.';
  $('#prev28').disabled=!p;$('#next28').disabled=12*(p+1)>=a.length;$('#page28').textContent=(a.length?p+1:0)+' / '+Math.ceil(a.length/12)+' · '+a.length+'칸';$('#levels28').replaceChildren();
  $$('#shelves28 button').forEach((b,j)=>b.onclick=()=>{
- const g=part[j],groups=new Map();for(const it of g.items)if(locOf(it)===g.id&&!it.ledOf&&(!isLed(it)||['있음','위치다름'].includes(it.chk))){const k=it.place27||'면·단 미지정';groups.set(k,(groups.get(k)||0)+1)}
+ const g=part[j],groups=new Map();for(const it of g.items)if(locOf(it)===g.id&&!it.ledOf&&(!isLed(it)||['있음','위치다름'].includes(it.chk))){const k=it.place27||'면·칸 미지정';groups.set(k,(groups.get(k)||0)+1)}
  $('#levels28').innerHTML='<b>'+esc(g.id)+' · '+esc(g.state)+'</b> '+[...groups].map(([k,v])=>'<span>'+esc(k)+' · '+v+'철</span>').join('')+'<button class="btn p" id="detail28">수량 및 마감</button>';$('#detail28').onclick=()=>shelfPanel(g);$('#levels28').scrollIntoView({block:'nearest'})
  })}
  $('#filter28').onchange=$('#search28').oninput=()=>{p=0;draw()};$('#prev28').onclick=()=>{p--;draw()};$('#next28').onclick=()=>{p++;draw()};draw()
