@@ -17,7 +17,7 @@ const {chromium,devices}=require('playwright');
     old:['simple32','uxFocus','focus36','chipMode'].filter(i=>document.getElementById(i)?.getClientRects().length),nav:!document.querySelector('#mobile44').hidden,
     bh:Math.round(document.querySelector('#layerGo45').getBoundingClientRect().height)}));
   console.log(dev,'현장 층',JSON.stringify(f));
-  if(f.mode!=='field')bad('현장 층 저장 안 됨');if(!f.band.includes('현장 층')||!f.bandVis)bad('현장 층 띠 안 보임');if(f.op)bad('현장 층에서 작업 도구 보임');
+  if(f.mode!=='field')bad('현장 층 저장 안 됨');if(!f.band.includes('현장 모드')||!f.bandVis)bad('현장 층 띠 안 보임');if(f.op)bad('현장 층에서 작업 도구 보임');
   if(f.old.length)bad('예전 모드 단추가 보임 '+f.old);if(!f.nav)bad('현장 층 아래 막대 없음');if(f.bh<44)bad('층 단추가 44px보다 작음');if(f.tab!=='check')bad('현장 층 시작 탭이 점검이 아님');
   await pg.click('#menu44');await pg.waitForTimeout(400);
   const m=await pg.evaluate(()=>({tabs:[...document.querySelectorAll('[data-page44]')].map(b=>b.dataset.page44),tools:[...document.querySelectorAll('[data-btn44]')].map(b=>b.textContent.trim())}));
@@ -25,10 +25,10 @@ const {chromium,devices}=require('playwright');
   await pg.keyboard.press('Escape');await pg.waitForTimeout(300);
   await pg.reload();await pg.waitForTimeout(1500);
   const r=await pg.evaluate(()=>({modal:!!document.querySelector('#modal.on'),band:document.querySelector('#layer45')?.textContent||''}));
-  if(r.modal)bad('층을 고른 뒤에도 다시 물음');if(!r.band.includes('현장 층'))bad('새로고침 후 현장 층 유지 안 됨');
+  if(r.modal)bad('층을 고른 뒤에도 다시 물음');if(!r.band.includes('현장 모드'))bad('새로고침 후 현장 층 유지 안 됨');
   await pg.click('#layerGo45');await pg.waitForTimeout(500);
   const a=await pg.evaluate(()=>({mode:localStorage.getItem('slr-mode'),band:document.querySelector('#layer45').textContent,tabs:[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>b.getClientRects().length).length,simple:document.body.classList.contains('simple32'),op:!!document.querySelector('#opOpen')?.getClientRects().length}));
-  console.log('  관리 층',JSON.stringify(a));if(a.mode!=='admin'||!a.band.includes('관리 층'))bad('관리 층 전환 안 됨');if(a.simple)bad('관리 층인데 간편 화면');
+  console.log('  관리 층',JSON.stringify(a));if(a.mode!=='admin'||!a.band.includes('관리 모드'))bad('관리 층 전환 안 됨');if(a.simple)bad('관리 층인데 간편 화면');
   if(dev==='PC'&&(a.tabs<9||!a.op))bad('PC 관리 층에서 탭이나 작업 도구가 안 보임');
   await pg.screenshot({path:'out/layer_'+dev.replace(/ /g,'_')+'.png'});
   console.log('  errs',JSON.stringify(errs));await ctx.close()}

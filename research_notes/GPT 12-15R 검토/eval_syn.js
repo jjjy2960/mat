@@ -26,13 +26,15 @@ console.error('step24',Date.now()%100000);  await pg.click('#ckBody [data-cv="so
 console.error('step25',Date.now()%100000);  if(await pg.$('#meaning52'))await pg.click('#meaning52');await pg.waitForTimeout(400);
 console.error('step26',Date.now()%100000);  await pg.click('#suggest53');await pg.waitForSelector('#pairs53',{timeout:20000});await pg.waitForTimeout(500);
   console.error('ledger',await pg.evaluate(()=>[...document.querySelectorAll('#ckBody table tr')].slice(0,4).map(t=>t.innerText.replace(/\s+/g,' ')).join(' || ')));
-console.error('step27',Date.now()%100000);  const got=[];for(let p=0;p<80;p++){got.push(...await pg.$$eval('#pairs53 .pairR b',bs=>bs.map(b=>b.textContent)));const nx=await pg.$('#next53:not([disabled])');if(!nx)break;await nx.click();await pg.waitForTimeout(80)}
+  const got=[];for(let p=0;p<80;p++){got.push(...await pg.$$eval('#pairs53 .pairR',ls=>ls.map(l=>[l.querySelector('b').textContent,!!l.querySelector('.warn58')])));const nx=await pg.$('#next53:not([disabled])');if(!nx)break;await nx.click();await pg.waitForTimeout(80)}
   const head=await pg.textContent('#modalBox p.sm');
   const tok=s=>s.replace(/^[^·]*·\s*/,'').split('←').map(x=>x.replace(/\(\d+\)\s*$/,'').trim());
-  const C=got.map(tok);const has=(a,b)=>C.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  const C=got.map(([s,w])=>[...tok(s),w]);const find=(a,b)=>C.find(([x,y])=>(x===a&&y===b)||(x===b&&y===a));const has=(a,b)=>!!find(a,b);
+  const fm=w=>FMT==='bare'?w:'2017년도 '+w+' 관계철';const merged=await pg.evaluate(([P,ps])=>{const k=window.__slrDict||((v,f)=>window.__m52(v,f));return ps.map(([a,b])=>k(a,'title')===k(b,'title'))},[P,[...P.pos,...P.neg].map(([a,b])=>[fm(a),fm(b)])]);const mPos=merged.slice(0,P.pos.length),mNeg=merged.slice(P.pos.length);
   let tp=0,fn=[],fp=[],tn=0;for(const [a,b] of P.pos){if(has(a,b))tp++;else fn.push(a+'/'+b)}
   for(const [a,b] of P.neg){if(has(a,b))fp.push(a+'/'+b);else tn++}
   const known=new Set([...P.pos,...P.neg].flatMap(([a,b])=>[a+'|'+b,b+'|'+a]));const extra=C.filter(([x,y])=>!known.has(x+'|'+y)).map(x=>x.join('/'));
-  console.log(JSON.stringify({FMT,head:head.slice(0,60),cands:C.length,tp,fp:fp.length,fn:fn.length,tn,precision:tp+fp.length?+(tp/(tp+fp.length)).toFixed(3):null,recall:+(tp/P.pos.length).toFixed(3)}));
+  const warnFp=fp.filter(x=>find(...x.split('/'))[2]).length,warnTp=P.pos.filter(([a,b])=>find(a,b)?.[2]).length;const cover=P.pos.filter(([a,b],i)=>has(a,b)||mPos[i]).length,wrongMerge=mNeg.filter(Boolean).length;
+  console.log(JSON.stringify({FMT,cands:C.length,tp,fp:fp.length,fn:fn.length,tn,precision:tp+fp.length?+(tp/(tp+fp.length)).toFixed(3):null,recall:+(tp/P.pos.length).toFixed(3),warnTp,warnFp,dictMergedPos:mPos.filter(Boolean).length,cover,wrongMerge}));
   console.log('놓친 쌍',fn.join(', '));console.log('잘못 추천',fp.join(', '));console.log('목록 밖 후보',extra.length,extra.slice(0,25).join(', '));
 });

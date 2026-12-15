@@ -39,6 +39,7 @@ DEV="iPhone 13" run t_board_phone node t_board.js "$F"
 run t_bulk node t_bulk.js "$F"   # 양식·서가 칸 수 한꺼번에
 run t_outcards node t_outcards.js "$F"   # 출력 카드
 DEV="iPhone 13" run t_outcards_phone node t_outcards.js "$F"
+run t_syn            node t_syn.js "$F"                     # 12-15R1 동의어 추천(실제형 제목·경고·승인)
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

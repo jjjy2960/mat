@@ -29,7 +29,7 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,toast})=>{
   await tab('codes');await pg.waitForTimeout(300);if(!(await pg.evaluate(()=>document.querySelector('#shNow').classList.contains('edit47'))))await pg.click('#edit47');
   await pg.check('.rkchk47[value="'+r1+'"]');await pg.fill('#to47','1');await pg.click('#go47');await pg.waitForTimeout(500);
   d=await info();const t=await toast();console.log('서가',r1,'끝 칸',last,'에 철 넣고 1칸으로: 9 →',d.racks.find(([k])=>k===r1)[1],'알림',t);
-  if(!t.includes('철이 있어')||!t.includes(last))bad('철 있는 끝 칸을 남겼다는 알림 없음');if(d.racks.find(([k])=>k===r1)[1]!==9)bad('철 있는 끝 칸이 빠짐');
+  const st=await pg.evaluate(()=>document.querySelector('#result49')?.textContent||'');console.log('  상태',st);if(!st.includes(last))bad('철 있는 끝 칸을 남겼다는 알림 없음');if(d.racks.find(([k])=>k===r1)[1]!==9)bad('철 있는 끝 칸이 빠짐');
   const o1=await orphan();console.log('서가 없는 철',o0,'→',o1);if(o1>o0)bad('철이 있는 칸이 지워짐');
   await pg.click('#edit47');await pg.waitForTimeout(200);const e=await info();if(e.steppers)bad('고치기 끝을 눌러도 ± 단추가 보임');
 });
