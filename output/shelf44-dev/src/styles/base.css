@@ -766,3 +766,13 @@ html[data-screen=phone] #layer45 .btn{flex:none}
 #modalBox.wide9{max-width:min(1100px,96vw);width:96vw}
 
 @media (max-width:700px){.rv9 thead{display:none}.rv9 tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 6px;border-bottom:1px solid var(--line,#ddd)}.rv9 td{display:block;border:0!important;padding:0!important;width:auto!important}.rv9 td.t9{flex:1 1 60%;font-weight:600}.rv9 td:last-child{flex-basis:100%}.rv9 tr.w9{box-shadow:inset 4px 0 #e0a800;padding-left:12px}.rv9 tr.w9 td:first-child{box-shadow:none}.flag9{white-space:normal}.rv9 td{background:none!important}}
+
+/* 12-15R11 태블릿: 세로는 휴대폰처럼 철 입력/등록 목록/서가·설정 전환(body.pane32), 가로는 번호·저장 줄을 위에 붙여 둠 */
+html[data-screen=tablet] #layer45{flex-wrap:nowrap;padding:4px 6px 4px 12px;margin:0 0 6px;font-size:14px}
+html[data-screen=tablet] #layer45 .d45{display:none}
+html[data-screen=tablet] #layer45 .btn{flex:none}
+html[data-screen=tablet] body:not(.pane32) #t-input:not(.focusWork) #form .numrow{position:sticky!important;top:calc(var(--offset31,40px) + 56px);z-index:22;background:var(--s28,#fff);padding:6px 0;margin-bottom:6px}
+body.pane32:not(.phone32) #switch50 button{font-size:16px;min-height:48px}
+body.pane32:not(.phone32) #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){left:max(18px,calc(50% - 360px))!important;right:auto!important;width:min(calc(100% - 36px),720px)!important}
+html[data-screen=tablet] body:not(.pane32) #t-input #form :is(input,select,textarea,button:not(#fSave)){scroll-margin-top:calc(var(--offset31,40px) + 160px)}
+body.pane32 #t-input[data-pane=write] #form :is(input,select,textarea){scroll-margin-bottom:96px}

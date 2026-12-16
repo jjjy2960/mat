@@ -13,9 +13,9 @@ const mode44=()=>{
 function uxDevice(){StateP.notify();
  const root=document.documentElement,d=mode44(),phone=d==='phone',tablet=d==='tablet',switched=root.dataset.screen!==d;
  root.dataset.screen=d;root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
- document.body.classList.toggle('phone32',phone);
+ document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&innerWidth<innerHeight&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);
  $('#uxPrefs').textContent=names44[d]+' · 화면 설정';
- $('#uxSide').open=d==='pc'&&uxWide.matches; if(switched)pane50('write');
+ $('#uxSide').open=d==='pc'&&uxWide.matches; if(switched||paneSw)pane50('write');
  $('#tabs').setAttribute('aria-orientation',d==='pc'&&innerWidth>=1024?'vertical':'horizontal');
  $('#t-input').classList.toggle('focusWork',!!M&&!!ux.focus);
  $('#uxFocus').textContent=ux.focus?'전체 입력 보기':'집중 입력';
@@ -121,10 +121,11 @@ function uxRestore(){
 for(const event of ['input','click','scroll'])document.addEventListener(event,()=>{clearTimeout(uxTimer);uxTimer=setTimeout(uxRemember,280)},true);
 window.addEventListener('pagehide',uxRemember,true);document.addEventListener('visibilitychange',()=>{if(document.hidden)uxRemember()},true);
 let frame44;
+const pane44=()=>{const d=mode44();return d==='phone'||d==='tablet'&&innerWidth<innerHeight&&innerWidth<900};
 function resize44(){
  cancelAnimationFrame(frame44);frame44=requestAnimationFrame(()=>{
  const root=document.documentElement;
- if(root.dataset.screen!==mode44()){uxDevice();if(M&&TAB==='hub'&&!$('#modal.on'))hub()}
+ if(root.dataset.screen!==mode44()||document.body.classList.contains('pane32')!==pane44()){uxDevice();if(M&&TAB==='hub'&&!$('#modal.on'))hub()}
  $('#tabs').setAttribute('aria-orientation',mode44()==='pc'&&innerWidth>=1024?'vertical':'horizontal')
  })
 }

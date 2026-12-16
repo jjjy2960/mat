@@ -318,14 +318,14 @@ body.phone32 #modal #modalBox{max-height:94dvh;padding:15px;max-width:100%;overf
 body.phone32 #modalBox:has(.tools28){display:block}
 body.phone32 .btn{overflow-wrap:anywhere}
 body.phone32 :is(.zone,.pan,.form,.fg,.ibar,.grp,.row,.list,.grid2,.iwrap){min-width:0}
-body.phone32 #t-input .iwrap{grid-template-columns:minmax(0,1fr)!important}
+body.pane32 #t-input .iwrap{grid-template-columns:minmax(0,1fr)!important}
 body.phone32 #form{padding:10px}
 body.phone32 #uxBar{flex-wrap:wrap}
 body.phone32 #uxBar strong{flex-basis:100%}
 body.phone32 #form #fSave{min-width:0;font-size:14px}
-body.phone32 #t-input .ibar .grp{margin:0!important}
-body.phone32 #t-input #inShelf{max-width:110px}
-body.phone32 :is(#t-start,#t-hub,#t-input) .zone{overflow:auto}
+body.pane32 #t-input .ibar .grp{margin:0!important}
+body.pane32 #t-input #inShelf{max-width:110px}
+body.phone32 :is(#t-start,#t-hub),body.pane32 #t-input .zone{overflow:auto}
 @media(max-height:500px){body.phone32 #ckBody #ckSeq .sqbtns{position:static}body.phone32 #ckBody.seqon{padding-bottom:0}}
 @media print{#bar32,.preview32{display:none!important}}
 #ckSeq{scroll-margin-top:calc(var(--offset31,44px) + 8px)}
@@ -340,7 +340,7 @@ body.phone32.simple32.one32 #banner [data-a=save]{padding:4px 8px;flex-shrink:0;
 body.phone32 #ckBody .ckbar .chips{flex-wrap:wrap}
 body.phone32 #modalBox .acts{flex-wrap:wrap}
 body.phone32 #modalBox .acts button{min-height:44px}
-body.phone32 #t-input .fg input{max-width:100%;min-width:0}
+body.pane32 #t-input .fg input{max-width:100%;min-width:0}
 body.phone32 .sqnav{padding-bottom:6px}
 @media screen and (max-width:620px){#ckBody .cktab{min-width:590px}}
 </style><style>
@@ -798,7 +798,7 @@ html[data-screen=pc] #uxSide{grid-row:1;grid-column:1;top:64px}
 html[data-screen=pc] #t-hub .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:700px){
-html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) .iwrap{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr)!important;align-items:start;gap:10px}
+html[data-screen=tablet] body:not(.simple32):not(.pane32) #t-input:not(.focusWork):not(.fast27) .iwrap{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr)!important;align-items:start;gap:10px}
 html[data-screen=tablet] #t-input #uxSide{grid-column:1/-1;grid-row:1;position:static;padding:7px 12px}
 html[data-screen=tablet] #t-input #form{grid-column:1;grid-row:2;padding:12px}
 html[data-screen=tablet] #t-input .list{grid-column:2;grid-row:2;position:sticky;top:60px}
@@ -815,35 +815,35 @@ html[data-screen=tablet] #t-input :is(.numrow,.bar27){display:flex;flex-wrap:wra
 html[data-screen=tablet] #form .numbox{flex:1;min-width:145px}
 html[data-screen=tablet] #form .numrow #fSave{flex:1;min-width:150px}
 }
-body.phone32 #switch50{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:4px;margin:6px 0;padding:4px;border-radius:14px;background:#dbe9e7}
-body.phone32 #switch50 button{min-height:44px;color:#184442;background:none;font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:0;padding:4px;overflow-wrap:anywhere}
-body.phone32 #switch50 button[aria-pressed=true]{background:#10645e;color:#fff;box-shadow:0 2px 5px #17393626}
-body.phone32 #t-input:not([data-pane=tools]) :is(#uxBar,#uxSide,.bar27,#series,.ibar .grp:not(:first-child)),body.phone32 #t-input:not([data-pane=list]) .list,body.phone32 #t-input[data-pane=list] #form,body.phone32 #t-input[data-pane=tools] #form>:not(.bar27),body.phone32 #t-input #recent,body.phone32 #t-input .keys{display:none!important}
-body.phone32 #t-input[data-pane=list] .list,body.phone32 #t-input[data-pane=tools] #uxSide{display:block!important}
-body.phone32 #t-input[data-pane=tools] #uxSide summary{min-height:42px}
-body.phone32 #t-input[data-pane=tools] .bar27{display:flex!important;flex-wrap:wrap}
-body.phone32 #t-input .ibar{padding:7px 9px;margin-bottom:7px}
-body.phone32 #t-input .ibar .grp:first-child{gap:5px}
-body.phone32 #t-input input#inShelf{flex:1;min-width:64px;width:82px}
-body.phone32 #t-input .iwrap{gap:6px}
-body.phone32 #t-input #form{padding:10px}
-body.phone32 #t-input .numrow{position:static;display:flex;align-items:center;gap:6px}
-body.phone32 #t-input .numbox{flex:1;min-width:0}
-body.phone32 #t-input #numHint{font-size:12px}
-body.phone32 #t-input #lastI32{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-body.phone32 #t-input[data-pane=write]{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
-body.phone32 #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){position:fixed!important;bottom:calc(8px + env(safe-area-inset-bottom) + var(--keyboard50,0px))!important;left:10px!important;right:10px!important;width:calc(100% - 20px)!important;margin:0!important;z-index:35;box-shadow:0 3px 18px #092e2e38;min-height:56px;border-radius:14px}
-body.phone32 #t-input #form #dock27 button{min-width:44px}
+body.pane32 #switch50{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:4px;margin:6px 0;padding:4px;border-radius:14px;background:#dbe9e7}
+body.pane32 #switch50 button{min-height:44px;color:#184442;background:none;font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:0;padding:4px;overflow-wrap:anywhere}
+body.pane32 #switch50 button[aria-pressed=true]{background:#10645e;color:#fff;box-shadow:0 2px 5px #17393626}
+body.pane32 #t-input:not([data-pane=tools]) :is(#uxBar,#uxSide,.bar27,#series,.ibar .grp:not(:first-child)),body.pane32 #t-input:not([data-pane=list]) .list,body.pane32 #t-input[data-pane=list] #form,body.pane32 #t-input[data-pane=tools] #form>:not(.bar27),body.pane32 #t-input #recent,body.pane32 #t-input .keys{display:none!important}
+body.pane32 #t-input[data-pane=list] .list,body.pane32 #t-input[data-pane=tools] #uxSide{display:block!important}
+body.pane32 #t-input[data-pane=tools] #uxSide summary{min-height:42px}
+body.pane32 #t-input[data-pane=tools] .bar27{display:flex!important;flex-wrap:wrap}
+body.pane32 #t-input .ibar{padding:7px 9px;margin-bottom:7px}
+body.pane32 #t-input .ibar .grp:first-child{gap:5px}
+body.pane32 #t-input input#inShelf{flex:1;min-width:64px;width:82px}
+body.pane32 #t-input .iwrap{gap:6px}
+body.pane32 #t-input #form{padding:10px}
+body.pane32 #t-input .numrow{position:static;display:flex;align-items:center;gap:6px}
+body.pane32 #t-input .numbox{flex:1;min-width:0}
+body.pane32 #t-input #numHint{font-size:12px}
+body.pane32 #t-input #lastI32{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+body.pane32 #t-input[data-pane=write]{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+body.pane32 #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){position:fixed!important;bottom:calc(8px + env(safe-area-inset-bottom) + var(--keyboard50,0px))!important;left:10px!important;right:10px!important;width:calc(100% - 20px)!important;margin:0!important;z-index:35;box-shadow:0 3px 18px #092e2e38;min-height:56px;border-radius:14px}
+body.pane32 #t-input #form #dock27 button{min-width:44px}
 body.phone32 #dockSave27{flex:1}
-body.phone32 #t-input #fSave:after{display:inline;margin-left:8px}
-body.phone32[data-tab=input] #toast{bottom:calc(80px + var(--keyboard50,0px))!important;top:auto!important}
-body.phone32 #t-input input{font-size:max(16px,1em)}
-body.phone32 #t-input .filter50 button{min-width:44px;min-height:44px}
-body.phone32 #t-input .filter50 input{min-width:72px}
-body.phone32 #t-input #issues50 button{min-height:44px}
-body.phone32 #t-input .list #listBody{max-height:65dvh}
-body.phone32 #t-input #uxBar{display:flex;flex-wrap:wrap}
-body.phone32 #t-input #uxBar strong{flex-basis:100%}
+body.pane32 #t-input #fSave:after{display:inline;margin-left:8px}
+body.pane32[data-tab=input] #toast{bottom:calc(80px + var(--keyboard50,0px))!important;top:auto!important}
+body.pane32 #t-input input{font-size:max(16px,1em)}
+body.pane32 #t-input .filter50 button{min-width:44px;min-height:44px}
+body.pane32 #t-input .filter50 input{min-width:72px}
+body.pane32 #t-input #issues50 button{min-height:44px}
+body.pane32 #t-input .list #listBody{max-height:65dvh}
+body.pane32 #t-input #uxBar{display:flex;flex-wrap:wrap}
+body.pane32 #t-input #uxBar strong{flex-basis:100%}
 body.phone32 #t-hub .insights50 button{flex:1 1 auto}
 @media(prefers-reduced-motion:reduce){#t-input *{scroll-behavior:auto!important;transition:none!important}}
 }
@@ -853,11 +853,11 @@ body.phone32 #t-hub .insights50 button{flex:1 1 auto}
 #t-input.focusWork .iwrap,#t-input.fast27 .iwrap{display:block!important}
 #t-input.focusWork .iwrap #form,#t-input.fast27 .iwrap #form{width:100%}
 #t-input:not(.focusWork):not(.fast27) #form .numrow{min-width:0}
-body.phone32 #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){max-width:none!important;box-sizing:border-box}
-body.phone32 #t-input #form .numrow{position:static!important}
-body.phone32[data-tab=input][data-input-pane=tools] #bar32 .fav32{display:flex!important;overflow-x:auto}
-body.phone32 #t-input[data-pane=write] #lastI32{padding:7px 9px}
-body.phone32 #t-input[data-pane=write] #form #fSave{white-space:normal;overflow-wrap:anywhere}
+body.pane32 #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){max-width:none!important;box-sizing:border-box}
+body.pane32 #t-input #form .numrow{position:static!important}
+body.pane32[data-tab=input][data-input-pane=tools] #bar32 .fav32{display:flex!important;overflow-x:auto}
+body.pane32 #t-input[data-pane=write] #lastI32{padding:7px 9px}
+body.pane32 #t-input[data-pane=write] #form #fSave{white-space:normal;overflow-wrap:anywhere}
 @media(min-width:700px){
 html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) #form{grid-row:1/3}
 html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) #uxSide{grid-column:2;grid-row:1;margin:0}
@@ -897,8 +897,8 @@ html[data-screen=tablet] body #tabs button svg{display:none}
 html[data-screen=tablet] body #tabs button{padding-inline:8px;font-size:14px;flex:1 0 auto}
 }
 @media(min-width:700px){
-html[data-screen=tablet] body.simple32 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1.6fr) minmax(235px,1fr)!important;max-width:none}
-html[data-screen=tablet] body.simple32 #t-input:not(.focusWork):not(.fast27) .list{display:block!important;grid-row:2;grid-column:2}
+html[data-screen=tablet] body.simple32:not(.pane32) #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1.6fr) minmax(235px,1fr)!important;max-width:none}
+html[data-screen=tablet] body.simple32:not(.pane32) #t-input:not(.focusWork):not(.fast27) .list{display:block!important;grid-row:2;grid-column:2}
 html[data-screen=tablet] body.simple32 #t-input #form{grid-row:2}
 }
 @media(min-width:1220px){

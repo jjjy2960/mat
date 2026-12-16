@@ -66,6 +66,9 @@ run t_klm8           node t_klm8.js "$F"                    # 12-15R9 30철 키�
 DEV="iPhone 13" run t_klm8_phone node t_klm8.js "$F"
 run t_entry10        node t_entry10.js "$F"                 # 12-15R10 입력 간편화 10가지(기록·노란 표시·핀·표시·제안·묶음·한 줄·여러 철·검토 표)
 DEV="iPhone 13" run t_entry10_phone node t_entry10.js "$F"
+run t_tablet         node t_tablet.js "$F"                  # 12-15R11 태블릿 세로(전환·아래 고정 저장)·가로(두 칸·번호 줄 고정)·돌리기
+DEV="iPad (gen 7)" run t_tablet_ipad node t_tablet.js "$F"
+DEV="Galaxy Tab S4" run t_klm8_tablet node t_klm8.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
