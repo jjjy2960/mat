@@ -50,17 +50,28 @@ async function xlsxSave(name,sheets){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return}
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
   xlsxAddSheets(wb,sheets);
-  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+// v13 엑셀 칸 값 다듬기: 엑셀이 "복구" 창을 띄우는 값(제어 문자, 32,767자 초과, NaN, 객체)을 미리 고친다
+function xlVal(v){if(v==null||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;if(typeof v==='boolean')return v?'예':'아니오';
+  if(v instanceof Date)return isNaN(v)?null:v;if(typeof v==='object'){if('formula' in v||'richText' in v||'hyperlink' in v)return v;try{v=Array.isArray(v)?v.join(', '):JSON.stringify(v)}catch{v=String(v)}}
+  let t=String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'');if(t.toWellFormed)t=t.toWellFormed();return t.length>32767?t.slice(0,32760)+'…(잘림)':t}
+function xlName(s,used){let n=String(s??'').replace(/[\x00-\x1f]/g,'').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'시트';let m=n,i=2;while(used.has(m.toLowerCase()))m=n.slice(0,28)+'_'+i++;used.add(m.toLowerCase());return m}
+// v13 모든 ExcelJS 저장이 거치는 문: 쓰기 직전에 칸 값을 한 번 더 다듬는다(양식·대장 등 xlsxAddSheets를 안 거치는 저장 포함)
+function xlBuf(wb){for(const ws of wb.worksheets)ws.eachRow({includeEmpty:false},row=>row.eachCell({includeEmpty:false},c=>{const v=c.value;
+  if(typeof v==='string'){const t=xlVal(v);if(t!==v)c.value=t}else if(typeof v==='number'&&!Number.isFinite(v))c.value=null
+  else if(v&&typeof v==='object'&&!(v instanceof Date)&&!('formula' in v||'richText' in v||'hyperlink' in v||'sharedFormula' in v||'error' in v))c.value=xlVal(v)}));
+  return wb.xlsx.writeBuffer()}
 function xlsxAddSheets(wb,sheets){
+  const used29=new Set(wb.worksheets.map(w=>w.name.toLowerCase()));
   const thin={style:'thin',color:{argb:'FF999999'}};
-  for(const sh of sheets){const ws=wb.addWorksheet(sh.name,{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
+  for(const sh of sheets){const ws=wb.addWorksheet(xlName(sh.name,used29),{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
     let r0=1;
-    if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=sh.title;c.font={bold:true,size:13};r0=2}
-    const hr=ws.getRow(r0);sh.cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=c.name;cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFEFEF'}};cell.border={top:thin,left:thin,bottom:thin,right:thin};cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};ws.getColumn(i+1).width=c.w||12});
+    if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=xlVal(sh.title);c.font={bold:true,size:13};r0=2}
+    const hr=ws.getRow(r0);sh.cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=xlVal(c.name);cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFEFEF'}};cell.border={top:thin,left:thin,bottom:thin,right:thin};cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};ws.getColumn(i+1).width=c.w||12});
     hr.height=22;
     sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);
-      if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=row.grp;c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
-      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=(v===''||v==null)?null:v;cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i].wrap)cell.alignment={wrapText:true,vertical:'top'}})});
+      if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=xlVal(row.grp);c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
+      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i]?.wrap)cell.alignment={wrapText:true,vertical:'top'}})});
     ws.pageSetup.printTitlesRow=`${r0}:${r0}`;
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};

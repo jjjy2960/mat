@@ -55,6 +55,8 @@ run t_dialog         node t_dialog.js "$F"                  # 12-15R6 창 방식
 DEV="iPhone 13" run t_dialog_phone node t_dialog.js "$F"
 run t_csv            node t_csv.js "$F"                     # 12-15R6 CSV 내보내기
 DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
+run t_xlsx           node t_xlsx.js "$F"                    # v13 엑셀 엄격 검사(특이 글자, 종합보고서·관리자 보고서·목록대장)
+N=6000 run t_xlsx_big node t_xlsx.js "$F"                   # 대용량 작성기 경로
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

@@ -183,7 +183,7 @@ async function formXlsx(name,R,opt){
     for(const [d,a] of G){let nm=sheetName45(d||'부서 없음'),i=2;while(used.has(nm.toLowerCase()))nm=sheetName45((d||'부서 없음').slice(0,26)+' ('+(i++)+')');used.add(nm.toLowerCase());formSheet(wb,F,a,{...opt,sheet:nm})}
     opt.sheets45=G.size+1}
   else formSheet(wb,form(),R,opt);
-  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
+  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
 
 /* ---- 양식 화면 ---- */
 function renderForm(){if(!M)return;const F=form();

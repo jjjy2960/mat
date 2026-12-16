@@ -1,7 +1,7 @@
 // 쓰기 전용 OOXML. 한 번에 한 시트만 만든 후 ZIP에 추가한다.
 function zip30(){
  const enc=new TextEncoder(),tbl=Array.from({length:256},(_,i)=>{let a=i;for(let j=0;j<8;j++)a=(a&1)?0xedb88320^(a>>>1):a>>>1;return a});
- const body=[],center=[],names=[];let offset=0;
+ const body=[],center=[],names=[],entries=[];let offset=0;
  const esc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\r/g,'&#13;');
  function bytes(...args){const a=[];for(let x of args){const wide=Array.isArray(x);if(wide)x=x[0];a.push(x&255,x>>>8&255);if(wide)a.push(x>>>16&255,x>>>24&255)}return Uint8Array.from(a)}
  async function put(path,text){
@@ -12,30 +12,35 @@ function zip30(){
  if(raw.length!==raw2.length||raw2.some((x,i)=>x!==raw[i]))throw Error('압축 검증 오류')
  }
  const props=bytes(20,0,8,0,33,[~c],[part.size],[raw.length],file.length,0),local=bytes([0x04034b50]);
- center.push(bytes([0x02014b50],20),props,bytes(0,0,0,[0],[offset]),file);body.push(local,props,file,part);offset+=local.length+props.length+file.length+part.size;
+ entries.push({path,props,file,part,local});offset+=local.length+props.length+file.length+part.size;
  if(offset>0xffffffff)throw Error('4GB 초과 · 범위를 나눠 주세요')
  }
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',rels='http://schemas.openxmlformats.org/package/2006/relationships';
  async function sheet({cols,rows,name}){
- names.push(name);const letters=cols.map((v,i)=>String.fromCharCode(65+i));
+ name=String(name??'').replace(/[\x00-\x1f]/g,'').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'시트';{let m=name,k=2;while(names.some(x=>x.toLowerCase()===m.toLowerCase()))m=name.slice(0,28)+'_'+k++;name=m}
+ names.push(name);const col=i=>{let t='';for(i++;i>0;i=Math.floor((i-1)/26))t=String.fromCharCode(65+(i-1)%26)+t;return t};const width=Math.max(cols.length,1,...rows.map(r=>r.length));const letters=Array.from({length:width},(_,i)=>col(i));
  const ref='A1:'+letters.at(-1)+(rows.length+1);
- const out=['<worksheet xmlns="'+ns+'"><dimension ref="'+ref+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(x.w||20)+'" customWidth="1"/>').join('')+'</cols><sheetData>'];
+ const out=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="'+ns+'"><dimension ref="'+ref+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(x.w||20)+'" customWidth="1"/>').join('')+'</cols><sheetData>'];
  function add(row,n){let line='<row r="'+n+'">';for(let i=0;i<row.length;i++){
  const v=row[i];if(v==null||v==='')continue;
  const start='<c r="'+letters[i]+n+'"';
- if(typeof v==='number'&&Number.isFinite(v))line+=start+'><v>'+v+'</v></c>';
- else{if(String(v).length>32767)throw Error(name+' '+letters[i]+n+' · Excel 셀 글자 한도 초과');line+=start+' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>'}
+ if(typeof v==='number'){if(Number.isFinite(v))line+=start+'><v>'+v+'</v></c>'}
+ else{let t=typeof v==='boolean'?(v?'예':'아니오'):v instanceof Date?(isNaN(v)?'':v.toISOString()):typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);if(t.length>32767)t=t.slice(0,32760)+'…(잘림)';if(!t)continue;line+=start+' t="inlineStr"><is><t xml:space="preserve">'+esc(t)+'</t></is></c>'}
  }out.push(line+'</row>')}
  add(cols.map(x=>x.name),1);for(let i=0;i<rows.length;i++)add(rows[i],i+2);
  out.push('</sheetData><autoFilter ref="'+ref+'"/></worksheet>');await put('xl/worksheets/sheet'+names.length+'.xml',out.join(''))
  }
  async function end(){
  const types='application/vnd.openxmlformats-officedocument.spreadsheetml.';
- await put('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+types+'sheet.main+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+types+'worksheet+xml"/>').join('')+'</Types>');
- await put('_rels/.rels','<Relationships xmlns="'+rels+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
- await put('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
- await put('xl/_rels/workbook.xml.rels','<Relationships xmlns="'+rels+'">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>');
- const n=names.length+4,dir=new Blob(center);return new Blob([...body,dir,bytes([0x06054b50],0,0,n,n,[dir.size],[offset],0)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+ await put('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+types+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+types+'styles+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+types+'worksheet+xml"/>').join('')+'</Types>');
+ await put('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+rels+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ await put('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
+ await put('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+rels+'">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdS" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>');
+ await put('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+ns+'"><fonts count="1"><font><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+ // 꾸러미 정보 파일을 맨 앞에 둠(일부 뷰어는 [Content_Types].xml이 첫 항목이어야 함)
+ const rank=p=>p==='[Content_Types].xml'?0:p==='_rels/.rels'?1:p==='xl/workbook.xml'?2:p==='xl/_rels/workbook.xml.rels'?3:p==='xl/styles.xml'?4:5;entries.sort((a,b)=>rank(a.path)-rank(b.path));let at=0;
+ for(const e of entries){center.push(bytes([0x02014b50],20),e.props,bytes(0,0,0,[0],[at]),e.file);body.push(e.local,e.props,e.file,e.part);at+=e.local.length+e.props.length+e.file.length+e.part.size}
+ const n=entries.length,dir=new Blob(center);return new Blob([...body,dir,bytes([0x06054b50],0,0,n,n,[dir.size],[offset],0)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
  }
  self.onmessage=async e=>{try{if(e.data){await sheet(e.data);postMessage(1)}else postMessage(await end())}catch(x){postMessage({err:x.message})}}
 }

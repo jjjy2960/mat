@@ -558,6 +558,6 @@ function renderSort44(){
     cols:[{name:'연번',w:8},{name:'기록물철 제목',w:48,wrap:1},{name:'생산부서',w:16},{name:'단위과제',w:18},{name:'보존기간',w:10},{name:'시작연도',w:9},{name:'종료연도',w:9},{name:'서가',w:10},{name:'점검 결과',w:10}],rows}])}}
 async function hlpXlsx(name,sheets){if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();xlsxAddSheets(wb,sheets);
-  const ok=await download(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`${name}_${fileSafe(M.name)}_${stamp()}.xlsx`);
+  const ok=await download(new Blob([await xlBuf(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`${name}_${fileSafe(M.name)}_${stamp()}.xlsx`);
   if(ok!==false&&!DESK)toast('엑셀을 다운로드 폴더에 저장했습니다')}
 

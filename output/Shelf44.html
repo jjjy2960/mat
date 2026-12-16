@@ -5284,17 +5284,28 @@ async function xlsxSave(name,sheets){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return}
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
   xlsxAddSheets(wb,sheets);
-  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+// v13 엑셀 칸 값 다듬기: 엑셀이 "복구" 창을 띄우는 값(제어 문자, 32,767자 초과, NaN, 객체)을 미리 고친다
+function xlVal(v){if(v==null||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;if(typeof v==='boolean')return v?'예':'아니오';
+  if(v instanceof Date)return isNaN(v)?null:v;if(typeof v==='object'){if('formula' in v||'richText' in v||'hyperlink' in v)return v;try{v=Array.isArray(v)?v.join(', '):JSON.stringify(v)}catch{v=String(v)}}
+  let t=String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'');if(t.toWellFormed)t=t.toWellFormed();return t.length>32767?t.slice(0,32760)+'…(잘림)':t}
+function xlName(s,used){let n=String(s??'').replace(/[\x00-\x1f]/g,'').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'시트';let m=n,i=2;while(used.has(m.toLowerCase()))m=n.slice(0,28)+'_'+i++;used.add(m.toLowerCase());return m}
+// v13 모든 ExcelJS 저장이 거치는 문: 쓰기 직전에 칸 값을 한 번 더 다듬는다(양식·대장 등 xlsxAddSheets를 안 거치는 저장 포함)
+function xlBuf(wb){for(const ws of wb.worksheets)ws.eachRow({includeEmpty:false},row=>row.eachCell({includeEmpty:false},c=>{const v=c.value;
+  if(typeof v==='string'){const t=xlVal(v);if(t!==v)c.value=t}else if(typeof v==='number'&&!Number.isFinite(v))c.value=null
+  else if(v&&typeof v==='object'&&!(v instanceof Date)&&!('formula' in v||'richText' in v||'hyperlink' in v||'sharedFormula' in v||'error' in v))c.value=xlVal(v)}));
+  return wb.xlsx.writeBuffer()}
 function xlsxAddSheets(wb,sheets){
+  const used29=new Set(wb.worksheets.map(w=>w.name.toLowerCase()));
   const thin={style:'thin',color:{argb:'FF999999'}};
-  for(const sh of sheets){const ws=wb.addWorksheet(sh.name,{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
+  for(const sh of sheets){const ws=wb.addWorksheet(xlName(sh.name,used29),{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
     let r0=1;
-    if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=sh.title;c.font={bold:true,size:13};r0=2}
-    const hr=ws.getRow(r0);sh.cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=c.name;cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFEFEF'}};cell.border={top:thin,left:thin,bottom:thin,right:thin};cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};ws.getColumn(i+1).width=c.w||12});
+    if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=xlVal(sh.title);c.font={bold:true,size:13};r0=2}
+    const hr=ws.getRow(r0);sh.cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=xlVal(c.name);cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFEFEF'}};cell.border={top:thin,left:thin,bottom:thin,right:thin};cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};ws.getColumn(i+1).width=c.w||12});
     hr.height=22;
     sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);
-      if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=row.grp;c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
-      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=(v===''||v==null)?null:v;cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i].wrap)cell.alignment={wrapText:true,vertical:'top'}})});
+      if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=xlVal(row.grp);c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
+      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i]?.wrap)cell.alignment={wrapText:true,vertical:'top'}})});
     ws.pageSetup.printTitlesRow=`${r0}:${r0}`;
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
@@ -5727,7 +5738,7 @@ async function formXlsx(name,R,opt){
     for(const [d,a] of G){let nm=sheetName45(d||'부서 없음'),i=2;while(used.has(nm.toLowerCase()))nm=sheetName45((d||'부서 없음').slice(0,26)+' ('+(i++)+')');used.add(nm.toLowerCase());formSheet(wb,F,a,{...opt,sheet:nm})}
     opt.sheets45=G.size+1}
   else formSheet(wb,form(),R,opt);
-  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
+  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
 
 /* ---- 양식 화면 ---- */
 function renderForm(){if(!M)return;const F=form();
@@ -6186,7 +6197,7 @@ async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)
     rows:auto.map(([x,a])=>[a.join(', '),x.shelf,isLed(x)?x.lsn??'':x.id,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),expiry(x),TS.chk[1](x)])}];
   xlsxAddSheets(wb,sheets);
   const name=`전수조사결과_${fileSafe(M.name)}_${stamp()}.xlsx`;
-  const buf=await wb.xlsx.writeBuffer();download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);
+  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);
   M.outT=M.ckOutT=now();markMeta();toast(`점검 결과 엑셀을 저장했습니다 (대장 ${L.length.toLocaleString()}철 + 대장외 ${E.length}철${qd.length?` · 여러 권 ${qd.length}철`:''})`)}
 /* ---------------- 대장 점검: 한 철씩 (연속 모드) ----------------
    서가 안 대장 순서대로 한 철을 크게 띄우고, 1 있음 · 2 없음 · 3 다른 곳 · 4 권수 · 5 메모 를 누르면 다음 철로 넘어감.
@@ -6822,7 +6833,7 @@ function renderSort44(){
     cols:[{name:'연번',w:8},{name:'기록물철 제목',w:48,wrap:1},{name:'생산부서',w:16},{name:'단위과제',w:18},{name:'보존기간',w:10},{name:'시작연도',w:9},{name:'종료연도',w:9},{name:'서가',w:10},{name:'점검 결과',w:10}],rows}])}}
 async function hlpXlsx(name,sheets){if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();xlsxAddSheets(wb,sheets);
-  const ok=await download(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`${name}_${fileSafe(M.name)}_${stamp()}.xlsx`);
+  const ok=await download(new Blob([await xlBuf(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`${name}_${fileSafe(M.name)}_${stamp()}.xlsx`);
   if(ok!==false&&!DESK)toast('엑셀을 다운로드 폴더에 저장했습니다')}
 
 /* ---------------- 자리 찾기: 서가번호가 없는 대장 철 ----------------
@@ -8118,7 +8129,7 @@ async function export34(rows,csv=false){
  const data=get(0,count);
  if(data.some(r=>r.some(v=>typeof v==='string'&&v.length>32767)))throw Error('한 셀이 Excel 길이 한도를 초과했습니다.');
  const wb=new ExcelJS.Workbook();xlsxAddSheets(wb,[{name:'이동 이력',cols,rows:data.map(row=>row.map(v=>typeof v==='string'?v.replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_'):v))}]);
- const buf=await wb.xlsx.writeBuffer();
+ const buf=await xlBuf(wb);
  const check=XLSX.read(new Uint8Array(buf),{type:'array',cellHTML:false,cellText:false});
  const tab=check.Sheets[check.SheetNames[0]];
  if(!tab||XLSX.utils.decode_range(tab['!ref']).e.r!==count)throw Error('이력 행 수 확인 실패');
@@ -9539,7 +9550,7 @@ async function rounds29(){
 // 쓰기 전용 OOXML. 한 번에 한 시트만 만든 후 ZIP에 추가한다.
 function zip30(){
  const enc=new TextEncoder(),tbl=Array.from({length:256},(_,i)=>{let a=i;for(let j=0;j<8;j++)a=(a&1)?0xedb88320^(a>>>1):a>>>1;return a});
- const body=[],center=[],names=[];let offset=0;
+ const body=[],center=[],names=[],entries=[];let offset=0;
  const esc=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\r/g,'&#13;');
  function bytes(...args){const a=[];for(let x of args){const wide=Array.isArray(x);if(wide)x=x[0];a.push(x&255,x>>>8&255);if(wide)a.push(x>>>16&255,x>>>24&255)}return Uint8Array.from(a)}
  async function put(path,text){
@@ -9550,30 +9561,35 @@ function zip30(){
  if(raw.length!==raw2.length||raw2.some((x,i)=>x!==raw[i]))throw Error('압축 검증 오류')
  }
  const props=bytes(20,0,8,0,33,[~c],[part.size],[raw.length],file.length,0),local=bytes([0x04034b50]);
- center.push(bytes([0x02014b50],20),props,bytes(0,0,0,[0],[offset]),file);body.push(local,props,file,part);offset+=local.length+props.length+file.length+part.size;
+ entries.push({path,props,file,part,local});offset+=local.length+props.length+file.length+part.size;
  if(offset>0xffffffff)throw Error('4GB 초과 · 범위를 나눠 주세요')
  }
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',rels='http://schemas.openxmlformats.org/package/2006/relationships';
  async function sheet({cols,rows,name}){
- names.push(name);const letters=cols.map((v,i)=>String.fromCharCode(65+i));
+ name=String(name??'').replace(/[\x00-\x1f]/g,'').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'시트';{let m=name,k=2;while(names.some(x=>x.toLowerCase()===m.toLowerCase()))m=name.slice(0,28)+'_'+k++;name=m}
+ names.push(name);const col=i=>{let t='';for(i++;i>0;i=Math.floor((i-1)/26))t=String.fromCharCode(65+(i-1)%26)+t;return t};const width=Math.max(cols.length,1,...rows.map(r=>r.length));const letters=Array.from({length:width},(_,i)=>col(i));
  const ref='A1:'+letters.at(-1)+(rows.length+1);
- const out=['<worksheet xmlns="'+ns+'"><dimension ref="'+ref+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(x.w||20)+'" customWidth="1"/>').join('')+'</cols><sheetData>'];
+ const out=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="'+ns+'"><dimension ref="'+ref+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(x.w||20)+'" customWidth="1"/>').join('')+'</cols><sheetData>'];
  function add(row,n){let line='<row r="'+n+'">';for(let i=0;i<row.length;i++){
  const v=row[i];if(v==null||v==='')continue;
  const start='<c r="'+letters[i]+n+'"';
- if(typeof v==='number'&&Number.isFinite(v))line+=start+'><v>'+v+'</v></c>';
- else{if(String(v).length>32767)throw Error(name+' '+letters[i]+n+' · Excel 셀 글자 한도 초과');line+=start+' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>'}
+ if(typeof v==='number'){if(Number.isFinite(v))line+=start+'><v>'+v+'</v></c>'}
+ else{let t=typeof v==='boolean'?(v?'예':'아니오'):v instanceof Date?(isNaN(v)?'':v.toISOString()):typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);if(t.length>32767)t=t.slice(0,32760)+'…(잘림)';if(!t)continue;line+=start+' t="inlineStr"><is><t xml:space="preserve">'+esc(t)+'</t></is></c>'}
  }out.push(line+'</row>')}
  add(cols.map(x=>x.name),1);for(let i=0;i<rows.length;i++)add(rows[i],i+2);
  out.push('</sheetData><autoFilter ref="'+ref+'"/></worksheet>');await put('xl/worksheets/sheet'+names.length+'.xml',out.join(''))
  }
  async function end(){
  const types='application/vnd.openxmlformats-officedocument.spreadsheetml.';
- await put('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+types+'sheet.main+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+types+'worksheet+xml"/>').join('')+'</Types>');
- await put('_rels/.rels','<Relationships xmlns="'+rels+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
- await put('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
- await put('xl/_rels/workbook.xml.rels','<Relationships xmlns="'+rels+'">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>');
- const n=names.length+4,dir=new Blob(center);return new Blob([...body,dir,bytes([0x06054b50],0,0,n,n,[dir.size],[offset],0)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+ await put('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+types+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+types+'styles+xml"/>'+names.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+types+'worksheet+xml"/>').join('')+'</Types>');
+ await put('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+rels+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ await put('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
+ await put('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+rels+'">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdS" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>');
+ await put('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+ns+'"><fonts count="1"><font><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+ // 꾸러미 정보 파일을 맨 앞에 둠(일부 뷰어는 [Content_Types].xml이 첫 항목이어야 함)
+ const rank=p=>p==='[Content_Types].xml'?0:p==='_rels/.rels'?1:p==='xl/workbook.xml'?2:p==='xl/_rels/workbook.xml.rels'?3:p==='xl/styles.xml'?4:5;entries.sort((a,b)=>rank(a.path)-rank(b.path));let at=0;
+ for(const e of entries){center.push(bytes([0x02014b50],20),e.props,bytes(0,0,0,[0],[at]),e.file);body.push(e.local,e.props,e.file,e.part);at+=e.local.length+e.props.length+e.file.length+e.part.size}
+ const n=entries.length,dir=new Blob(center);return new Blob([...body,dir,bytes([0x06054b50],0,0,n,n,[dir.size],[offset],0)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
  }
  self.onmessage=async e=>{try{if(e.data){await sheet(e.data);postMessage(1)}else postMessage(await end())}catch(x){postMessage({err:x.message})}}
 }
