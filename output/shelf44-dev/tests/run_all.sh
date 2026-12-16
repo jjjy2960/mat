@@ -45,6 +45,8 @@ run t_dmerge         node t_dmerge.js "$F"                  # 12-15R2 부서 통
 DEV="iPhone 13" run t_dmerge_phone node t_dmerge.js "$F"
 run t_lock           node t_lock.js "$F"                    # 12-15R3 모드 잠금
 DEV="iPhone 13" run t_lock_phone node t_lock.js "$F"
+run t_save           node t_save.js "$F"                    # 12-15R4 저장 상태·이력 입구·상자
+DEV="iPhone 13" run t_save_phone node t_save.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
