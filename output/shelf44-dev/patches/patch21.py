@@ -17,11 +17,12 @@ rep('수정본 12-15R2<', '수정본 12-15R3<', 2); rep('수정본 12-15R2)<', '
 
 # 역할 = 모드. 예전 역할 설정은 잠금으로 옮김
 rep("const role=()=>get('role',{}).name||'관리',admin=()=>role()==='관리';",
-    "const migrate=()=>{const o=get('role',null);if(o&&o.name&&o.hash){put('lock',{salt:o.salt,hash:o.hash,strict:o.name==='점검'});put('role',{});try{localStorage.setItem('slr-mode','field')}catch{}}};\n"
+    "const migrate=()=>{const o=get('role',null);if(o&&o.name&&o.hash){put('lock',{salt:o.salt,hash:o.hash,strict:o.name==='점검'});put('role',{});try{localStorage.setItem('slr-mode','field')}catch{}setTimeout(()=>{try{setLayer45('field');toast('예전 역할 설정을 모드 잠금으로 옮겼습니다 · 관리 모드로 돌아갈 때 같은 PIN','w')}catch{}},0)}};\n"
     " const lockInfo=()=>{if(!M)return {};migrate();return get('lock',{})};\n"
-    " const role=()=>uiMode()==='admin'?'관리':(lockInfo().strict?'점검':'현장'),admin=()=>role()==='관리';\n"
+    " const role=()=>{const lk=lockInfo();return uiMode()==='admin'?'관리':(lk.strict?'점검':'현장')},admin=()=>role()==='관리';\n"
     " async function check(pin){const lk=lockInfo();if(!lk.hash)return true;return /^\\d{6,20}$/.test(pin)&&await digest(pin,lk.salt)===lk.hash}")
 rep(" return {event,allow,admin}", " return {event,allow,admin,locked:()=>!!lockInfo().hash,check}")
+rep("StateP.bind('exitHandQ',", "StateP.listen(()=>{if(M)try{AccessQ.locked()}catch{}});\nStateP.bind('exitHandQ',")
 
 # 작업 설정: 역할 선택 대신 모드 잠금
 rep('''<section><b>${esc(M.dev.name)} · ${role()}</b>
@@ -78,6 +79,14 @@ rep("function setLayer45(v){setUiMode(v);", "function setLayer45(v){if(setUiMode
 rep("if(k==='moves'){if(uiMode()==='field')setUiMode('admin');", "if(k==='moves'){if(uiMode()==='field'&&!setUiMode('admin'))return;")
 rep("compare:()=>{if(uiMode()==='field')setUiMode('admin');", "compare:()=>{if(uiMode()==='field'&&!setUiMode('admin'))return;")
 rep("<span><b>현장 모드</b> · 서고에서 점검·입력</span>", "<span><b>현장 모드</b> · 서고에서 점검·입력'+(locked59()?' · 잠금':'')+'</span>")
+
+# 휴대폰에서도 모드 잠금에 들어갈 수 있게: 작업 도구 > 설정
+rep("['설정','tool','projects rules dmerge prefs dev','']", "['설정','tool','projects rules dmerge lock prefs dev','']")
+rep("const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],", "const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','모드 잠금'],")
+rep("const aliases={dmerge:", "const aliases={lock:'모드 잠금 PIN 현장 관리 권한 역할 점검 전용',dmerge:")
+rep(" dmerge:()=>deptMerge58(),", " lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),")
+
+rep("function layer45(){const el=$('#layer45');if(!el)return;", "function layer45(){const el=$('#layer45');if(!el)return;if(M)try{AccessQ.locked()}catch{}")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok')

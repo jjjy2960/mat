@@ -10,7 +10,8 @@ run(){ # 이름, 명령...
   local name="$1"; shift
   local log="out/$name.log"
   timeout 600 "$@" >"$log" 2>&1
-  if grep -qE "SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name"; fi
+  if grep -q "^RETRY:" "$log"; then cp "$log" "$log.retry1"; timeout 600 "$@" >"$log" 2>&1; fi  # 브라우저 환경 문제로 표시한 시험만 한 번 더
+  if grep -qE "^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name"; fi
 }
 # 도면(서가 도면 탭)
 run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
@@ -42,6 +43,8 @@ DEV="iPhone 13" run t_outcards_phone node t_outcards.js "$F"
 run t_syn            node t_syn.js "$F"                     # 12-15R1 동의어 추천(실제형 제목·경고·승인)
 run t_dmerge         node t_dmerge.js "$F"                  # 12-15R2 부서 통합
 DEV="iPhone 13" run t_dmerge_phone node t_dmerge.js "$F"
+run t_lock           node t_lock.js "$F"                    # 12-15R3 모드 잠금
+DEV="iPhone 13" run t_lock_phone node t_lock.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
