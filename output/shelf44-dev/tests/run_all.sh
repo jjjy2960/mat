@@ -8,10 +8,12 @@ R15="01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01,08-01,09-01,10-
 fail=0
 run(){ # 이름, 명령...
   local name="$1"; shift
+  case "$name" in t_monkey*) if [ -n "$QUICK" ]; then echo "건너뜀  $name  (QUICK=1)"; return; fi;; esac  # 빠른 묶음: 단추 전부 누르기(약 4.5분)는 뺌
+  local t0=$SECONDS
   local log="out/$name.log"
   timeout 600 "$@" >"$log" 2>&1
   if grep -q "^RETRY:" "$log"; then cp "$log" "$log.retry1"; timeout 600 "$@" >"$log" 2>&1; fi  # 브라우저 환경 문제로 표시한 시험만 한 번 더
-  if grep -qE "^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name"; fi
+  if grep -qE "^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
 }
 # 도면(서가 도면 탭)
 run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
@@ -71,6 +73,7 @@ DEV="iPad (gen 7)" run t_tablet_ipad node t_tablet.js "$F"
 DEV="Galaxy Tab S7+" run t_tablet_s7 node t_tablet.js "$F"   # 12-15R12 갤럭시 탭 S7+ 기준
 DEV="Galaxy Tab S7+ landscape" run t_klm8_tablet node t_klm8.js "$F"
 run t_kb14 node t_kb14.js "$F"
+run t_frame15 node t_frame15.js "$F"   # v11 태블릿 가로 왼쪽 레일·띠 합치기
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
