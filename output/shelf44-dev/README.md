@@ -103,7 +103,7 @@
 | 12-15R13 | GPT가 만든 R13을 원본 소스로 옮김(diff 47곳, `src/app/57r-r13.js` 추가). 서가 바꿀 때 4가지 선택 창, 아이콘, 도면 설정 접기·크게 보기, 진단, 초안 저장 늦추기. 옮긴 뒤 빌드 결과가 R13과 주석 한 줄 빼고 같음을 확인 |
 | 12-15R14 | 탭 S7+ 가로 시연판. 가상 키보드: viewport `interactive-widget=resizes-content`, 키보드가 열리면(`html.kb14`) 위 메뉴줄·서가 줄을 붙여 두지 않고 초점 칸을 보이는 곳으로 옮김(창 안 칸 포함), 창 단추 줄을 아래에 붙임. 시험 `t_kb14`(입력칸 16곳). R13 회귀 수정: 유지 값만 있을 때 서가 선택 창이 뜨던 것, 작업 파일 저장 문구 되돌림, 경로 단추의 `setShelf` 기다림. 단추 아이콘을 같은 선 아이콘(18px)으로 통일, 태블릿 단추 모서리 10px·눌림 효과·초점 테두리, 서가 판 칸 44px, "작업 파일 저장 (JSON)" → "작업 파일 저장" |
 | 12-15R15 | 아이콘 디자인(피그마 파일 "Shelf44 아이콘 디자인 R15"에서 시안 비교 후 적용). 단추: 28px 둥근 사각형 옅은 바탕 + 분류 색 선 아이콘(입력 청록·위치 파랑·기록 보라·저장 호박·완료 초록·도구 회색·모드 주황), 채운 주 단추는 흰 아이콘, R13 glyph13도 같은 타일. 위쪽 탭 줄: 탭마다 다른 색 타일, 고른 탭은 꽉 찬 타일+어두운 아이콘+노란 밑줄(PC는 왼쪽 막대). 현장 빠른 줄(입력·이동·찾기·메뉴)에도 같은 타일, 휴대폰은 아이콘 위·글자 아래. 근거: Wiedenbeck 1999(아이콘+글자), NN/g 아이콘 사용성, Material 3 내비게이션 막대 |
-| 12-15R16 (v11) | 화면 틀(피그마 "Shelf44 화면 틀 비교"). 태블릿 가로(`html.rail15`, `src/app/57s-frame15.js`): 탭 줄(관리)·빠른 줄(현장)을 왼쪽 88px 레일로(아이콘 위·글자 아래, 고른 곳은 왼쪽 노란 막대), 즐겨찾기 줄과 서가 줄을 한 줄로(서가 줄 오른쪽 끝을 단추 묶음 폭 `--bw15`만큼 비움), 모드 띠를 낮춤. 탭 S7+ 가로 관리 모드 위쪽 띠 283px → 약 190px. 시험 `t_frame15`. 회귀 시험: `QUICK=1`이면 단추 전부 누르기 시험(t_monkey, 약 4.5분) 건너뜀, 시험마다 걸린 초 표시 |
+| 12-15R16 (v11) | 화면 틀(피그마 "Shelf44 화면 틀 비교"). 태블릿 가로(`html.rail15`, `src/app/57s-frame15.js`): 탭 줄(관리)·빠른 줄(현장)을 왼쪽 88px 레일로(아이콘 위·글자 아래, 고른 곳은 왼쪽 민트 막대), 즐겨찾기 줄과 서가 줄을 한 줄로(서가 줄 오른쪽 끝을 단추 묶음 폭 `--bw15`만큼 비움), 모드 띠를 낮춤. 탭 S7+ 가로 관리 모드 위쪽 띠 283px → 약 190px. 시험 `t_frame15`. 색 검토: 짙은 초록 위 노란 표시 막대·초점 테두리·[작업 도구] 단추를 같은 계열 민트(`--sel15`)로, '이 기기' 칩은 테두리 칩+라벨 색 점으로. 작동 애니메이션: 창 열기 0.18초 확대·알림 0.18초 올라오기·탭 화면 0.14초 나타나기·단추 색 0.12초, '동작 줄이기' 설정이면 모두 끔. 회귀 시험: `QUICK=1`이면 단추 전부 누르기 시험(t_monkey, 약 4.5분) 건너뜀, 시험마다 걸린 초 표시 |
 
 `patches/` 폴더에 각 단계의 변경 스크립트가 있습니다. 순서는 `patch.py` → `patch2.py` → … → `patch18.py`입니다. 12-15R부터는 GPT의 12-15R을 원본으로 `patch19.py`(R1) → `patch20.py`(R2) → `patch21.py`(R3) → `patch22.py`(R4)입니다. **12-15R5부터는 패치 스크립트를 쓰지 않고 `src/` 조각을 직접 고칩니다.** R5의 확인 창 변경은 `tools/once_ask61.py`에 기록돼 있습니다.
 
@@ -189,8 +189,11 @@
 | 아이콘 검사 기준 4가지 | NN/g 아이콘 시험: 찾기 쉬움·알아봄·정보 냄새(누르면 뭐가 될지)·보기 좋음 | 새 아이콘은 이 4가지를 화면 사진으로 확인 |
 | 누르는 칸 44px 이상 | Apple HIG 44pt, Material 48dp | 태블릿 단추·탭 44px 이상, 시험 `t_tablet`이 잼 |
 | 같은 굵기·같은 크기 | 선 굵기·크기가 섞이면 아이콘 묶음이 어수선해 보임(아이콘 체계 일반 원칙) | 단추 아이콘 18px·선 2.2px·타일 28px(휴대폰 24px), 탭 아이콘 18px·선 2.1px |
+| 고른 표시는 바탕과 같은 계열 색으로 | 보색에 가까운 강조(짙은 초록 위 노랑)는 눈에 튀고 따로 놀아 보임. Material 3 활성 표시도 같은 색조의 밝은 톤 | 고른 탭·빠른 줄 막대, 초점 테두리는 민트 `--sel15`. 노랑(`--lab`)은 실제 라벨 종이 색을 뜻할 때만 |
+| 움직임은 바뀐 것을 알려 줄 때만, 짧게 | NN/g: 작은 반응 약 100ms, 창 같은 큰 변화 200~300ms, 500ms를 넘기지 않음. Material: 들어올 때 감속 곡선 | 창 0.18초, 알림 0.18초, 탭 0.14초, 단추 0.12초. 도면 창·작업 중 창은 움직이지 않음 |
+| '동작 줄이기' 설정은 꼭 따름 | NN/g 애니메이션 글, Chrome 최상위 층 애니메이션 안내 | `prefers-reduced-motion:reduce`면 모든 애니메이션·전환을 끔 |
 
-출처: [Wiedenbeck 1999](https://scilit.com/publications/69a8ee4f1d6cf726a650945daf8a929a) · [NN/g Icon Usability](https://www.nngroup.com/articles/icon-usability/) · [NN/g Icon Testing](https://nngroup.com/articles/icon-testing) · [Material 내비게이션 막대(SAP Fiori 안내)](https://www.sap.com/design-system/fiori-design-android/v26-1/components/m3-standard-components/navigation-bar/usage) · 피그마 파일 "Shelf44 아이콘 디자인 R15"
+출처: [NN/g Animation Duration](https://www.nngroup.com/articles/animation-duration/) · [Chrome: 최상위 층 애니메이션](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/animate-to-from-top-layer) · [Wiedenbeck 1999](https://scilit.com/publications/69a8ee4f1d6cf726a650945daf8a929a) · [NN/g Icon Usability](https://www.nngroup.com/articles/icon-usability/) · [NN/g Icon Testing](https://nngroup.com/articles/icon-testing) · [Material 내비게이션 막대(SAP Fiori 안내)](https://www.sap.com/design-system/fiori-design-android/v26-1/components/m3-standard-components/navigation-bar/usage) · 피그마 파일 "Shelf44 아이콘 디자인 R15"
 
 ## 4. 회귀 시험
 
