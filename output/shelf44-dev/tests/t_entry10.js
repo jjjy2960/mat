@@ -54,17 +54,19 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  await pg.click('[data-mk9="y?"]');await pg.fill('#fY1','2019');await pg.evaluate(()=>{const n=document.querySelector('#fNote');n.value='';n.dispatchEvent(new Event('input',{bubbles:true}))});
 
  // 9 한 줄 입력
+ const tools13=async()=>{if(await pg.evaluate(()=>{const b=document.querySelector('#inputTools13');return !!b&&b.offsetParent!==null&&b.getAttribute('aria-expanded')!=='true'}))await pg.click('#inputTools13')};  /* 12-15R13 휴대폰은 [도구]를 열어야 보임 */
+ await tools13();await wait(100);
  await pg.click('#line9t');await wait(150);ok(await pg.evaluate(()=>document.activeElement.id)==='line9','한 줄 입력 켜면 그 칸에 커서');
  await pg.keyboard.type('2016 예산서 행정실 5년 1/2');await wait(100);
  const chips=await pg.$$eval('#line9p .chip',b=>b.map(x=>x.textContent));console.log('chips',chips);ok(chips.includes('부서 행정실')&&chips.includes('보존 5년')&&chips.includes('권호 1/2'),'한 줄 해석 미리보기');
  await pg.press('#line9','Enter');await wait(450);a=await last();console.log(JSON.stringify(a));
  ok(a.title==='2016 예산서'&&a.y1===2016&&a.dept==='행정실'&&a.ret==='5'&&a.vol==='1/2','한 줄 입력 저장');
  ok(await val('#line9')===''&&await pg.evaluate(()=>document.activeElement.id)==='line9','저장 뒤 한 줄 칸 비우고 커서 유지');
- await pg.click('#line9t');await wait(100);ok(await pg.$eval('#line9box',e=>e.hidden),'한 줄 입력 끄기');
+ await tools13();await pg.click('#line9t');await wait(100);ok(await pg.$eval('#line9box',e=>e.hidden),'한 줄 입력 끄기');
 
  // 7 입력 묶음
  await pg.fill('#fDept','교무부');await pg.fill('#fTask','학적 관리');await pg.fill('#fRet','영');await pg.dispatchEvent('#fRet','input');
- await pg.click('#tpl9b');await wait(200);await pg.fill('#tp9n','학적');await mbtn('새 묶음 저장');
+ await tools13();await pg.click('#tpl9b');await wait(200);await pg.fill('#tp9n','학적');await mbtn('새 묶음 저장');
  await pg.fill('#fDept','');await pg.fill('#fTask','');await pg.fill('#fRet','');await pg.fill('#fTitle','');await pg.dispatchEvent('#fTitle','input');await wait(150);
  ok(!(await pg.$eval('#tpl9',e=>e.hidden)),'제목이 비면 묶음 칩');await pg.click('#tpl9 [data-tp9="0"]');await wait(150);
  ok(await val('#fDept')==='교무부'&&await val('#fTask')==='학적 관리'&&(await val('#fRet')).startsWith('영구'),'묶음 칩으로 부서·단위과제·보존 넣기');
@@ -72,7 +74,7 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  // 6 연도 × 권 여러 철
  await pg.fill('#fTitle','2010 학적부');await pg.fill('#fY1','2010');await pg.dispatchEvent('#fY1','input');
  const before=(await items()).length,startId=await val('#fId');
- await pg.click('#batch9');await wait(200);await pg.fill('#b9b','2012');await pg.fill('#b9n','2');await wait(150);
+ await tools13();await pg.click('#batch9');await wait(200);await pg.fill('#b9b','2012');await pg.fill('#b9n','2');await wait(150);
  ok((await pg.textContent('#b9p')).includes('6철'),'미리보기 6철');await mbtn('등록');
  const all=await items(),made=all.slice(before);console.log(made.map(x=>x.id+' '+x.title+' '+x.vol).join(' | '));
  ok(made.length===6&&made[0].id===startId&&made[5].title==='2012 학적부'&&made[5].vol==='2/2'&&made[0].y1===2010&&made.every(x=>x.dept==='교무부'&&x.ret==='영구'),'2010~2012 × 2권 = 6철');
@@ -81,7 +83,7 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  await tab('input');ok(await val('#fId')!==startId&&!made.some(x=>x.id===null),'다음 번호로 넘어감');
 
  // 10 서가 검토 표 + 1 기록
- await clear();await pg.click('#rev9');await wait(300);
+ await clear();await tools13();await pg.click('#rev9');await wait(300);
  const rv=await pg.evaluate(()=>[...document.querySelectorAll('#modalBox [data-rv9]')].map(r=>[r.dataset.rv9,r.className,r.cells[1].textContent,r.cells[6].textContent]));
  console.log(JSON.stringify(rv.slice(0,3)));ok(rv.length>=12&&rv[0][1].includes('w9'),'확인할 철이 맨 위');
  ok(rv.some(r=>r[3].includes('권호 3/2')),'권호 3/2 철에 표시');
@@ -93,7 +95,7 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  const ts=await toasts();console.log(ts);ok(ts.some(t=>t.includes('서가 07-01 마침')&&/\d+철/.test(t)),'서가를 옮기면 요약 알림');
  // 6-2 여러 철 묶음 취소 (라벨 확인 창에서 바로)
  await pg.fill('#fTitle','2020 졸업앨범');await pg.fill('#fRet','영구');
- const id2=await val('#fId');await pg.click('#batch9');await wait(200);await pg.fill('#b9b','2021');await pg.fill('#b9n','1');await wait(150);await mbtn('등록');
+ const id2=await val('#fId');await tools13();await pg.click('#batch9');await wait(200);await pg.fill('#b9b','2021');await pg.fill('#b9n','1');await wait(150);await mbtn('등록');
  const n2=await pg.evaluate(id=>{const I=window.__slr.I;return [...I.values()].filter(x=>x.batch&&x.batch===I.get(id)?.batch&&!x.del).length},id2);ok(n2===2,'묶음 2철 등록');
  await mbtn('묶음 취소');await wait(200);
  const left=await pg.evaluate(id=>{const I=window.__slr.I;const g=I.get(id)?.batch;return [...I.values()].filter(x=>x.batch===g&&!x.del).length},id2);

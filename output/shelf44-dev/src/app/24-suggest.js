@@ -30,5 +30,5 @@ sugAttach(fEl('Dept'),deptSrc);
 sugAttach(fEl('Task'),taskSrc,x=>{});
 sugAttach(fEl('Title'),titleSrc);
 sugAttach($('#inShelf'),shelfSrc,x=>{setShelf(x.v);setTimeout(()=>fEl('Title').focus(),0)});
-$('#inShelf').addEventListener('keydown',e=>{if(!e.isComposing&&e.key==='Enter'&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();setShelf($('#inShelf').value);sugClose();fEl('Title').focus()}});
+$('#inShelf').addEventListener('keydown',e=>{if(!e.isComposing&&e.key==='Enter'&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();sugClose();setShelf($('#inShelf').value).then(ok=>{if(ok)focusNext()})}});
 

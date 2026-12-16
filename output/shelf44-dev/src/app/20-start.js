@@ -82,7 +82,7 @@ function renderStart(){
    <div class="pan">
     <h3 style="margin-top:0">저장·합치기 <span class="sm mut">매일</span></h3>
     <p class="sm">마지막 작업 파일 저장: <b>${M.lastExport?fmtT(M.lastExport):'아직 없음'}</b></p>
-    <div class="row"><button class="btn p" id="stSave">작업 파일 저장 (JSON)</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
+    <div class="row"><button class="btn p" id="stSave">작업 파일 저장</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
     <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
     ${DESK?`<p class="sm">전용 프로그램 자동 백업: ${deskErr?'<b class="warnmsg">안 됨</b> '+esc(deskErr):deskLast?'마지막 '+fmtT(deskLast):'바뀌면 1분 안에 씀'} · 내보낸 파일은 [문서\\서가목록작성\\내보내기]에 바로 저장됩니다 <button class="btn s" id="stDeskB">백업 폴더 열기</button> <button class="btn s" id="stDeskE">내보내기 폴더 열기</button></p>`:''}
     ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
@@ -127,7 +127,7 @@ function renderStart(){
   $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();toast('저장했습니다')};
   $('#stArchGo').onclick=archStash;
   $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
-    if(v&&$('#wipeT').value.trim()==='지우기'){await snapTake('조사 지우기 전',true);await wipeAll();M=null;I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
+    if(v&&$('#wipeT').value.trim()==='지우기'){await snapTake('조사 지우기 전',true);await wipeAll();M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');

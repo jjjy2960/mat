@@ -10,7 +10,7 @@ const WorkP=(()=>{
      PC 관리 모드는 왼쪽 탭에 입력·현황이 있음. 휴대폰·태블릿 입력 화면에서는 입력칸이 먼저 보이도록 줄 자체를 숨김(메뉴에 같은 것이 있음) */
   const pcSide=s.mode==='pc'&&!field;
   const items=[...(led?[['handQ','한 손 모드']]:[]),...(pcSide?[]:[main,['hub','현황']]),...(led?[['sort','대장 정렬']]:[]),...(!field?[['history','이력'],['preview','보고서']]:[]),['workQ','작업 설정'],['safety','저장·복구']].filter(([a])=>a!==s.tab);
-  if(phone&&s.tab==='input'||tablet&&s.tab!=='start'){  /* 12-15R12 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
+  if(s.tab==='input'||s.tab==='draw'||tablet&&s.tab!=='start'){  /* 12-15R13 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
   host.hidden=false;
   const count=phone?2:tablet?4:items.length;
   const row=items.map(a=>btn(...a));

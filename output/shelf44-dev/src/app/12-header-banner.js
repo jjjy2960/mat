@@ -15,7 +15,7 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   let main,warn=false;
   if(!t){main='작업 파일 저장 안 함'+(unsaved?' · 바뀐 것 '+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&!auto}
   else{main='작업 파일 '+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 저장'+(unsaved?' · 그 뒤 '+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&hrs>2&&!auto}
-  const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · USB나 공유 폴더에 남기는 파일입니다">'+esc(main)+'</button><small class="dev60">'+esc(dev)+'</small>';
+  const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · USB나 공유 폴더에 남기는 파일입니다">'+icon13('backup')+esc(main)+'</button><small class="dev60">'+esc(dev)+'</small>';
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');

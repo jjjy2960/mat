@@ -12,7 +12,7 @@ const mode44=()=>{
 };
 function uxDevice(){StateP.notify();
  const root=document.documentElement,d=mode44(),phone=d==='phone',tablet=d==='tablet',switched=root.dataset.screen!==d;
- root.dataset.screen=d;root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
+ root.dataset.screen=d;root.dataset.layout13=phone?'phone':tablet?(innerWidth>=innerHeight?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
  document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&innerWidth<innerHeight&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);
  $('#uxPrefs').textContent=names44[d]+' · 화면 설정';
  $('#uxSide').open=d==='pc'&&uxWide.matches; if(switched||paneSw)pane50('write');
@@ -91,7 +91,7 @@ function uxSideDraw(){
  $('#uxPages').textContent=(uxIndex+1)+' / '+pages;$('#uxLeft').disabled=!uxIndex;$('#uxRight').disabled=uxIndex+1>=pages;
  const slice=rows.slice(uxIndex*60,uxIndex*60+60);
  $('#uxShelfRows').innerHTML=slice.map(a=>`<button aria-current="${a.id===s}"><b>${esc(a.id)}</b><small>${cache.get(a.id)||0}철 등록 · ${esc(a.asg||'미배정')}${a.done?' · 끝':''}</small></button>`).join('')||'해당 서가가 없습니다.';
- $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(fEl('Title').value&&s!==slice[j].id&&!await ask61('작성 중인 내용을 선택한 서가로 옮길까요?',{ok:'다른 서가 열기'}))return;setShelf(slice[j].id);if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
+ $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(!await setShelf(slice[j].id))return;if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
 }
 $('#uxFilter').oninput=$('#uxMine').onchange=()=>{uxIndex=0;uxSideDraw()};$('#uxLeft').onclick=()=>{uxIndex--;uxSideDraw()};$('#uxRight').onclick=()=>{uxIndex++;uxSideDraw()};
 function uxRemember(){

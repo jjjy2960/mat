@@ -209,7 +209,7 @@ function bulk47(){const host=$('#shNow');if(!host)return;let bar=$('#bulk47');
 function delShelf(k){const s=M.shelves[k];if(!s)return;shSet(s,'del',1);if(M.cur.shelf===k)M.cur.shelf='';markMeta()}
 function wireRack(el,pick,after){
  if(pick){const groups=layouts42();$$('table.rk .cells',el).forEach((host,j)=>grid42(host,groups[j]?.[1],$$('button',host)))}
-  $$('[data-go]',el).forEach(b=>b.onclick=()=>{setShelf(b.dataset.go);if(after)after();else go('input')});
+  $$('[data-go]',el).forEach(b=>b.onclick=()=>{if(after)after();setTimeout(async()=>{if(await setShelf(b.dataset.go)&&!after)go('input')},0)});
   $$('[data-ck]',el).forEach(b=>b.onclick=()=>{CKS.view='chk';CKS.shelf=b.dataset.ck;if(after)after();go('check')});
   $$('[data-rk]',el).forEach(b=>b.onclick=()=>rackStep(b.dataset.rk,+b.dataset.d));
   $$('[data-rkdel]',el).forEach(b=>b.onclick=()=>resize49([b.dataset.rkdel],0,true))}

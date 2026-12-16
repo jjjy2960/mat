@@ -1,13 +1,18 @@
 /* ==== 디자인: 탭 아이콘 · 빈 화면 그림 · 표 줄 높이 · 큰 글자·고대비 (이 PC 설정) ==== */
+function icon13(k){
+ const d={star:'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',backup:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',tool:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3v6h4V3zM13 15v6h4v-6z',check:'M4 12l5 5L20 6',more:'M4 8h16M4 16h16',down:'M5 9l7 7 7-7',chart:'M3 20h18M6 16v-5m6 5V4m6 12V8'}[k];
+ return '<svg class="glyph13" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+}
+
 const TAB_ICONS={hub:'<path d="M4 4v16h17 M8 16v-4 M13 16V6 M18 16V9"/>',
   start:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   codes:'<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M3 15h18M12 3v18"/>',
   labels:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.6"/>',
-  input:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  input:'<path d="M5 3h9l5 5v13H5zM14 3v6h5M9 14h6m-3-3v6"/>',
   check:'<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
   tidy:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
   move:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
-  draw:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M7 8v8M11 8v8M15 8h3M15 12h3M15 16h3"/>',
+  draw:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
   out:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>'};
 function tabIcons(){$$('#tabs button[data-t]').forEach(b=>{if(b.querySelector('.ti'))return;const p=TAB_ICONS[b.dataset.t];if(!p)return;
   b.insertAdjacentHTML('afterbegin',`<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`)})}

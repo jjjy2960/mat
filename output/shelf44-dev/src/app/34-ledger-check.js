@@ -300,11 +300,11 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
   if(CKS.q)ckFind();
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
-  $('#ckNew').onclick=()=>{setShelfQuiet(s);go('input')};
+  $('#ckNew').onclick=async()=>{if(await setShelf(s))go('input')};
   $('#ckXlsx').onclick=ledXlsx;
   $('#ckSeqBtn').onclick=()=>{CKS.seq=!CKS.seq;if(CKS.seq){if(CKS.flt==='all')CKS.flt='left';CKS.cid='';CKS.hist=[]}renderCheck();if(CKS.seq)goCard32()};
   box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else progress32()}
-function setShelfQuiet(s){M.cur.shelf=s;if(s&&(!M.shelves[s]||M.shelves[s].del))M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s]);markMeta()}
+
 /* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
 function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
   $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(nr,it)});

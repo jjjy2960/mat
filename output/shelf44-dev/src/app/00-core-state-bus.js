@@ -54,6 +54,6 @@ function renderDraw44(){const host=$('#draw44');if(!host)return;let d=$('#studio
  if(d&&d.parentElement!==host)return;
  if(d&&d.dirty44&&!d.dirty44()){d.remove();d=null}
  if(!d){host.textContent='';EMBED44=true;try{studio38()}finally{EMBED44=false}}
- if(!$('#studio38'))host.innerHTML='<p class="mut" style="padding:16px">조사를 시작하면 서가 도면을 볼 수 있습니다.</p>'}
-function quiet(e){try{console.debug('[서가목록] 무시한 오류',e)}catch(_){}}
+ if($('#studio38'))map13($('#studio38'));if(!$('#studio38'))host.innerHTML='<p class="mut" style="padding:16px">조사를 시작하면 서가 도면을 볼 수 있습니다.</p>'}
+function quiet(e){try{log13('handled',e);console.debug('[서가목록] 무시한 오류',e)}catch(_){}}
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.menu')||!d.open)return;const p=d.querySelector('.menupop');if(!p)return;p.style.left='';p.style.right='';const r=p.getBoundingClientRect();if(r.right>document.documentElement.clientWidth-4){p.style.left='auto';p.style.right='0'}},true);

@@ -777,7 +777,7 @@ body.pane32:not(.phone32) #t-input[data-pane=write] #form :is(#fSave,#dock27:not
 html[data-screen=tablet] body:not(.pane32) #t-input #form :is(input,select,textarea,button:not(#fSave)){scroll-margin-top:calc(var(--offset31,40px) + 160px)}
 body.pane32 #t-input[data-pane=write] #form :is(input,select,textarea){scroll-margin-bottom:96px}
 
-/* 12-15R12 갤럭시 탭 S7+ 기준 태블릿 다듬기: 겹치는 줄 빼기, 위쪽 띠 줄이기, 터치 대상 44px */
+/* 12-15R13 갤럭시 탭 S7+ 기준 태블릿 다듬기: 겹치는 줄 빼기, 위쪽 띠 줄이기, 터치 대상 44px */
 html[data-screen=tablet] body.field #bar32{display:none!important}
 html[data-screen=tablet] #hd #gsBtn{display:none}
 html[data-screen=tablet] #hd #saveSt :is(button,.btn){min-height:44px}
@@ -790,3 +790,81 @@ html[data-screen=tablet] #t-input #uxBar{justify-content:flex-end}
 /* 가로 태블릿 입력: [집중 입력·이 철 이력·배치도]를 현장 모드 띠 오른쪽 빈자리로 올려 한 줄 아낌 */
 html[data-screen=tablet] body:not(.pane32)[data-tab=input] #layer45{margin-right:300px}
 html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar{position:relative;z-index:3;margin:-56px 0 10px auto;width:fit-content;min-height:50px;align-items:center;flex-wrap:nowrap}
+
+/* 12-15R14 가상 키보드가 열린 동안(html.kb14): 위 메뉴줄·서가 줄은 붙여 두지 않음 → 번호·저장 줄과 입력칸이 보이게. 창은 키보드 위 높이에 맞추고 단추 줄을 아래에 붙임 */
+html.kb14:not([data-screen=pc]) :is(#mobile44,#status28){position:static!important}
+html.kb14[data-screen=tablet] body:not(.pane32) #t-input .numrow{top:0!important}
+html.kb14 #t-input :is(input,select,textarea){scroll-margin-top:96px!important;scroll-margin-bottom:12px}
+html.kb14 #toast{display:none}
+#modal #modalBox{max-height:calc(100dvh - 16px)}
+#modalBox>.acts:last-child{position:sticky;bottom:-15px;background-color:var(--pan,#fff);margin-bottom:-15px;padding:10px 0 12px;z-index:2;box-shadow:0 -8px 10px -8px #0002}
+
+/* 12-15R14 단추 아이콘 통일: 자주 쓰는 동작 단추에 같은 굵기(2px)·같은 크기(18px)의 선 아이콘을 붙임. 글자는 그대로라 화면 읽기·시험에 영향 없음.
+   이미 아이콘이 있는 단추(svg 포함)는 건너뜀. 색은 글자 색을 따름(currentColor) */
+:root{--i14-edit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16zM14 6l4 4'/%3E%3C/svg%3E")}
+:root{--i14-chart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 20h18M6 16v-5m6 5V4m6 12V8'/%3E%3C/svg%3E")}
+:root{--i14-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h5m4 0h9M3 18h10m4 0h4M8 3v6h4V3zM13 15v6h4v-6z'/%3E%3C/svg%3E")}
+:root{--i14-save:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'/%3E%3C/svg%3E")}
+:root{--i14-open:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5'/%3E%3C/svg%3E")}
+:root{--i14-history:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3'/%3E%3C/svg%3E")}
+:root{--i14-doc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6'/%3E%3C/svg%3E")}
+:root{--i14-more:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h.01M12 12h.01M19 12h.01'/%3E%3C/svg%3E")}
+:root{--i14-focus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E")}
+:root{--i14-map:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'/%3E%3C/svg%3E")}
+:root{--i14-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'/%3E%3C/svg%3E")}
+:root{--i14-layers:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5zM2 13l10 5 10-5'/%3E%3C/svg%3E")}
+:root{--i14-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E")}
+:root{--i14-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5m6-6-6 6 6 6'/%3E%3C/svg%3E")}
+:root{--i14-box:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10'/%3E%3C/svg%3E")}
+:root{--i14-swap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7'/%3E%3C/svg%3E")}
+:root{--i14-shield:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4'/%3E%3C/svg%3E")}
+:root{--i14-merge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3M12 14v7'/%3E%3C/svg%3E")}
+:root{--i14-refresh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10a8 8 0 1 0-1 7M20 4v6h-6'/%3E%3C/svg%3E")}
+:root{--i14-rows:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h10'/%3E%3C/svg%3E")}
+:root{--i14-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E")}
+:root{--i14-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'/%3E%3C/svg%3E")}
+:root{--i14-tag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V3h9l9 9-9 9zM8 8h.01'/%3E%3C/svg%3E")}
+:root{--i14-print:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z'/%3E%3C/svg%3E")}
+:root{--i14-compare:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H4v16h5M15 4h5v16h-5M12 2v20'/%3E%3C/svg%3E")}
+:root{--i14-hand:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13V5a2 2 0 0 1 4 0v6m0-2a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2'/%3E%3C/svg%3E")}
+:root{--i14-sort:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M4 12h7M4 18h4M18 4v16m-3-3 3 3 3-3'/%3E%3C/svg%3E")}
+:is([data-p54=input],#line9t,#goInput){--i14:var(--i14-edit)}
+:is([data-p54=check],#shDone){--i14:var(--i14-check)}
+:is([data-p54=hub]){--i14:var(--i14-chart)}
+:is([data-p54=workQ],#pin27){--i14:var(--i14-tool)}
+:is([data-p54=safety],#stSave,#hSave,[data-fav32=save]){--i14:var(--i14-save)}
+:is([data-p54=history],#uxPast,#allHistory49){--i14:var(--i14-history)}
+:is([data-p54=preview],#uxReport){--i14:var(--i14-doc)}
+:is([data-p54=extras]){--i14:var(--i14-more)}
+:is([data-p54=handQ]){--i14:var(--i14-hand)}
+:is([data-p54=sort]){--i14:var(--i14-sort)}
+:is(#uxFocus,#full13){--i14:var(--i14-focus)}
+:is(#uxGoMap,#map34,[data-fav32=map]){--i14:var(--i14-map)}
+:is(#shPick){--i14:var(--i14-grid)}
+:is(#series){--i14:var(--i14-layers)}
+:is(#back33){--i14:var(--i14-back)}
+:is(#advanced33,#plan38){--i14:var(--i14-box)}
+:is(#layerGo45){--i14:var(--i14-swap)}
+:is(#stImport){--i14:var(--i14-open)}
+:is(#hImport31){--i14:var(--i14-merge)}
+:is(#hZip31,[data-fav32=zip]){--i14:var(--i14-shield)}
+:is(#hRefresh){--i14:var(--i14-refresh)}
+:is(#batch9){--i14:var(--i14-rows)}
+:is(#tpl9b){--i14:var(--i14-mark)}
+:is(#rev9){--i14:var(--i14-search)}
+:is(#cmp27){--i14:var(--i14-compare)}
+:is([data-fav32=labels]){--i14:var(--i14-tag)}
+:is([data-fav32=out]){--i14:var(--i14-print)}
+:is([data-p54=input],[data-p54=check],[data-p54=hub],[data-p54=workQ],[data-p54=safety],[data-p54=history],[data-p54=preview],[data-p54=extras],[data-p54=handQ],[data-p54=sort],#uxFocus,#uxPast,#uxGoMap,#shPick,#series,#shDone,#back33,#advanced33,#map34,#plan38,#layerGo45,#stSave,#hSave,#stImport,#hImport31,#hZip31,#hRefresh,#allHistory49,#uxReport,#batch9,#tpl9b,#line9t,#rev9,#cmp27,#pin27,#full13,#goInput,[data-fav32=zip],[data-fav32=save],[data-fav32=map],[data-fav32=labels],[data-fav32=out]):not(:has(svg))::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i14) center/contain no-repeat;mask:var(--i14) center/contain no-repeat;opacity:.9}
+:is([data-p54=input],[data-p54=check],[data-p54=hub],[data-p54=workQ],[data-p54=safety],[data-p54=history],[data-p54=preview],[data-p54=extras],[data-p54=handQ],[data-p54=sort],#uxFocus,#uxPast,#uxGoMap,#shPick,#series,#shDone,#back33,#advanced33,#map34,#plan38,#layerGo45,#stSave,#hSave,#stImport,#hImport31,#hZip31,#hRefresh,#allHistory49,#uxReport,#batch9,#tpl9b,#line9t,#rev9,#cmp27,#pin27,#full13,#goInput,[data-fav32=zip],[data-fav32=save],[data-fav32=map],[data-fav32=labels],[data-fav32=out]):not(:has(svg)){display:inline-flex;align-items:center;justify-content:center;gap:7px}
+
+/* 12-15R14 단추 모양 맞춤(태블릿): 모서리 10px로 통일, 누르는 칸 44px 이상, 누를 때 살짝 눌림. 주 단추(.p)만 채운 색 */
+html[data-screen=tablet] :is(.btn,.ux-btn){border-radius:10px}
+html[data-screen=tablet] .btn:not(.p):not(.on){box-shadow:0 1px 0 #0000000d}
+html[data-screen=tablet] .btn:active{transform:translateY(1px)}
+html[data-screen=tablet] #stMap .cell{min-height:44px}
+html[data-screen=tablet] .btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+
+[data-mode33=review]{--i14:var(--i14-search)}[data-mode33=history]{--i14:var(--i14-history)}
+:is([data-mode33=review],[data-mode33=history]):not(:has(svg))::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i14) center/contain no-repeat;mask:var(--i14) center/contain no-repeat;opacity:.9}
+:is([data-mode33=review],[data-mode33=history]):not(:has(svg)){display:inline-flex;align-items:center;justify-content:center;gap:7px}

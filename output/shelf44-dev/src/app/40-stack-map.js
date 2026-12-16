@@ -739,7 +739,7 @@ function studio38(){
  el('view').innerHTML=art(true);dlg.version54=ver;MapP.paint(dlg,doc,byCell,sel,i=>{sel=i;face40=bay40=level40=1;draw()});
  el('view').setAttribute('aria-label',(elevation?'정면도':iso?'3D 도면':'평면도')+' · '+cells41.length+'칸');
  el('view').setAttribute('role','region');
- el('view').firstChild.style.width=zoom*100+'%';
+ el('view').firstChild.style.width=zoom*100+'%';el('view').style.setProperty('--z13',zoom*100+'%');
  const slider=dlg.querySelector('#zoomQ');if(slider){slider.value=zoom*100;dlg.querySelector('#pctQ').textContent=Math.round(zoom*100)+'%'}
  if(dlg.querySelector('#findQ')?.value.trim())el('view').querySelector('[data-obj="'+sel+'"]')?.classList.add('foundQ');
  for(const k of ['iso','flat'])el(k).setAttribute('aria-pressed',String(!elevation&&(k==='iso'?iso:!iso)));

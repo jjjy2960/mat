@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="app-version" content="@META@">
 <title>서가 목록 작성 (수정본 @LABEL@)</title>
 <style>
@@ -863,7 +863,7 @@ html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast2
 html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) #uxSide{grid-column:2;grid-row:1;margin:0}
 html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-rows:auto 1fr}
 html[data-screen=tablet] #t-input #uxSide #uxShelfRows{max-height:35dvh}
-html[data-screen=tablet] #t-input #uxBar:before{display:none}
+
 html[data-screen=tablet] #t-input #uxBar{gap:6px}
 html[data-screen=tablet] #t-input #uxBar strong{flex:1;overflow-wrap:anywhere}
 html[data-screen=tablet] #t-input:not(.focusWork) #form .numhint{margin:4px 0}
@@ -963,7 +963,112 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 #vqScroll{overscroll-behavior:contain}#vqJump{min-height:44px}
 @media(max-width:540px){.reviewR>input{font-size:16px}.reviewR>select{flex-basis:44%}.reviewR .btn{flex:auto}#modalBox:has(#pairs53){padding:14px}#modalBox:has(#pairs53) .acts{display:flex;flex-wrap:wrap;gap:5px}#modalBox:has(#pairs53) .acts button{min-height:44px;flex:1;padding:6px}}
 </style>
-</head>
+<style>
+@media screen{
+:root{--fg:var(--ink);--accent:var(--brand);--hit13:2.75rem}
+html[data-skin=day]{--bg:#f2f5f5;--ink:#182322}
+.glyph13,#tabs button .ti{display:inline-block;width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+.glyph13{margin-inline-end:.22em}
+:is(#shPrevB,#shNextB,.expand13) .glyph13{margin:0}
+#fId,.idt,.sv60,#todayCnt{font-variant-numeric:tabular-nums}
+.r13dlg{width:min(92vw,27rem);padding:1.25rem;background:var(--pan);color:var(--fg);border:1px solid var(--line);border-radius:.75rem}
+.r13dlg::backdrop{background:#031c20a6}
+.r13dlg form{display:grid;gap:.65rem}
+.r13dlg p{overflow-wrap:anywhere}
+.r13dlg button,.expand13,#layer45 button,#studio38 button{min-width:var(--hit13);min-height:var(--hit13)}
+:is(.r13dlg,#layer45,#tabs,#form,#studio38) button:focus-visible{outline:3px solid #338cff;outline-offset:-3px}
+button:active:not(:disabled){filter:brightness(.91)}
+#inputTools13,.expand13,.detail13,#mapTools13,.tools13,body.experienced13 #form:not(.edit) #numHint{display:none}
+#saveSt .dev60{font-size:.8rem}
+#saveSt .sv60{display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
+#layer45>span:first-child{margin-right:auto}
+#layer45{gap:.4rem}
+body:not(.simple32):is([data-tab=input],[data-tab=draw]) #layer45 .tools13{display:inline-flex;align-items:center}
+html:not([data-screen=phone]) body:not(.extras13):is([data-tab=input],[data-tab=draw]) #bar32{display:none!important}
+html[data-screen=pc] #form #last27{display:none}
+html[data-screen=pc] #t-input #uxBar{padding:.2rem .5rem;margin-bottom:.25rem}
+html[data-screen=pc] body[data-tab=input] #status28{display:none}
+html[data-screen=pc] #t-input .ibar{margin-bottom:.35rem}
+html[data-screen=tablet] #hd #svInfo{display:flex;flex-flow:row nowrap;align-items:center;gap:.5rem;min-width:0;flex:1 1 10rem}
+html[data-screen=tablet] #hd #svInfo>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-screen=tablet] #hd #svInfo>span{display:none}
+html[data-screen=tablet] #hd #chipDev{flex:0 0 auto;max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:var(--hit13);min-width:var(--hit13)}
+html[data-screen=tablet] #hd{padding:.3rem .75rem;gap:.5rem}
+html[data-screen=tablet] #tabs button[data-t]{min-width:var(--hit13);min-height:var(--hit13)}
+html[data-screen=tablet] #t-input :is(.ibar,.bar27,.quick,.more9,#uxBar) button{min-height:var(--hit13);min-width:var(--hit13)}
+html[data-layout13=wide] body #tabs button[data-t]{padding:.35rem clamp(.4rem,.78vw,.85rem);font-size:clamp(.84rem,1.27vw,1rem);flex:1 0 auto}
+html[data-layout13=wide] body #tabs button[data-t] .ti{display:inline-block;margin-right:.32rem}
+html[data-layout13=wide] body:is([data-tab=input],[data-tab=draw]) #main44{padding-top:.25rem}
+html[data-layout13=wide] body:is([data-tab=input],[data-tab=draw]) #status28{display:none}
+html[data-layout13=wide] #t-input .ibar{padding:.26rem .55rem;margin-bottom:.35rem}
+html[data-layout13=wide] #t-input #form{padding:.55rem .75rem}
+html[data-layout13=wide] #t-input #form .numrow{margin:.26rem 0;padding-bottom:.24rem}
+html[data-layout13=wide] #t-input #form .bar27{margin:0 0 .25rem}
+html[data-layout13=wide] #t-input #form #numHint{margin:0 0 .16rem}
+html[data-layout13=wide] #t-input #uxBar{margin-bottom:.18rem!important}
+html[data-layout13=wide] #studio38.embed44{display:flex;flex-direction:column;height:calc(100dvh - 11rem);min-height:24rem;border-radius:.4rem;overflow:hidden}
+html[data-layout13=wide] #studio38.embed44 :is(header,footer){position:static;flex:none;padding:.26rem .65rem;gap:.45rem}
+html[data-layout13=wide] #studio38.embed44 .ver44{display:none}
+html[data-layout13=wide] #studio38.embed44 #mapTools13{display:inline-flex;align-items:center;margin-left:auto}
+html[data-layout13=wide] #studio38.embed44 #mapTools13[aria-expanded=true]{background:var(--brand);color:white}
+html[data-layout13=wide] #studio38.embed44 .work38{min-height:0;flex:1;padding:.35rem;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,29%);gap:.5rem;grid-template-rows:100%}
+html[data-layout13=wide] #studio38.embed44 .work38>:is(div,aside){max-height:none;overflow:auto;min-height:0}
+html[data-layout13=wide] #studio38.embed44:not(.config13) .work38{grid-template-columns:minmax(0,1fr)}
+html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>aside,html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>:not(#view38){display:none!important}
+html[data-layout13=wide] #studio38.embed44:not(.config13) #view38{max-height:100%;height:100%;border-radius:.35rem}
+html[data-layout13=wide] #studio38.embed44:not(.config13) #view38>svg{display:block;margin:auto;height:100%;width:100%}
+html[data-layout13=portrait] #hd #svInfo>b{display:none}
+html[data-layout13=portrait] #hd #svInfo{flex:0 1 auto}
+html[data-layout13=portrait] #hd #saveSt{flex-wrap:wrap;gap:.2rem}
+html[data-layout13=portrait] #hd #saveSt small{white-space:normal}
+html[data-layout13=portrait] #tdWrap table.summary13{width:100%;min-width:0;table-layout:fixed}
+html[data-layout13=portrait] #tdWrap .summary13 tr:not(.detail13,.grph)>:is(:nth-child(6),:nth-child(7),:nth-child(8),:nth-child(n+10)){display:none}
+html[data-layout13=portrait] #tdWrap .summary13 tr:not(.detail13,.grph)>*{padding:.45rem .25rem;white-space:normal;overflow-wrap:anywhere}
+html[data-layout13=portrait] #tdWrap .summary13 th:first-child{width:2.5rem}
+html[data-layout13=portrait] #tdWrap .summary13 th:nth-child(2){width:5.6rem}
+html[data-layout13=portrait] #tdWrap .summary13 th:nth-child(3){width:4rem}
+html[data-layout13=portrait] #tdWrap .summary13 th:is(:nth-child(5),:nth-child(9)){width:4rem}
+html[data-layout13=portrait] #tdWrap .expand13{display:block;background:var(--pan);color:var(--fg);border:1px solid var(--line);border-radius:.35rem;margin-top:.25rem}
+.expand13[aria-expanded=true] svg{transform:rotate(180deg)}
+html[data-layout13=portrait] .detail13{display:table-row}
+.detail13 dl{display:grid;grid-template-columns:5em 1fr 5em 1fr;gap:.5em;margin:.35em}
+.detail13 dd{margin:0;overflow-wrap:anywhere}.detail13 dt{font-weight:700}
+html[data-screen=phone] #layer45{flex-wrap:wrap}
+html[data-screen=phone] #layer45 button{padding:.24rem .45rem}
+html[data-screen=phone] #layer45 .glyph13{display:none}
+html[data-screen=phone] #form #inputTools13{display:inline-flex;align-items:center;justify-content:center}
+html[data-screen=phone] #form #quickNew{grid-template-columns:1fr 1fr 4.5rem}
+html[data-screen=phone] #form #quickSlot:not(.opened13) :is(#more9,#qClear){display:none!important}
+html[data-screen=phone] #form #qClear{grid-column:1/-1;order:5;border-color:var(--warn);color:var(--warn)}
+html[data-screen=phone] #form #more9[hidden]{display:none!important}
+}
+@media screen{
+html[data-layout13=wide] body #t-input #uxBar:before{display:none!important}
+html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45{margin-right:17rem}
+html[data-layout13=wide] #studio38.embed44 .wide13{display:inline-flex;align-items:center}
+html[data-layout13=wide] #studio38.embed44.full13{position:fixed;inset:0;z-index:9000;background:var(--pan);width:100%;height:100dvh;max-height:100dvh;min-height:0}
+html[data-layout13=wide] #studio38.embed44:not(.config13) #view38>svg{height:var(--z13,100%);max-width:none}
+#studio38 .wide13{display:none}
+}
+@media screen{
+html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45{margin-right:clamp(17.5rem,26vw,20rem)}
+html[data-layout13=wide] #layer45 .d45{display:none}
+html[data-layout13=wide] #t-input #uxBar button{padding-inline:.5rem}
+html[data-layout13=wide] body.simple32 #t-input #form{margin-top:0}
+html[data-layout13=wide] #studio38.embed44 header b{white-space:nowrap}
+html[data-layout13=wide] #studio38.embed44 header button{white-space:nowrap;padding-inline:.54rem}
+html[data-layout13=wide] #studio38.embed44 footer button{padding-inline:.65rem}
+html[data-screen=phone] body #layer45 .tools13{display:none}
+html[data-screen=phone] body[data-tab=input] #bar32 .ctl32{display:flex}
+html[data-screen=phone] #bar32 .glyph13{display:none}
+@media(max-width:950px){
+ html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45{margin-right:0}
+ html[data-layout13=wide] body:not(.pane32)[data-tab=input] #t-input #uxBar{margin:0 0 .25rem auto}
+ html[data-layout13=wide] #studio38.embed44 header{flex-wrap:wrap}
+}
+}
+
+</style></head>
 <body>
 <a class="skip44" href="#main44">본문으로 건너뛰기</a>
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
@@ -976,7 +1081,7 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
  <button type="button" class="btn s gsbtn" id="kbBtn" title="단축키 목록 (F1)" aria-keyshortcuts="F1">단축키 <kbd>F1</kbd></button>
  <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-label="화면 색상 전환"></button><div class="savest" id="saveSt">불러오는 중…</div>
 </header>
-<nav id="tabs" role="tablist">
+<nav id="tabs" role="tablist" aria-label="조사 작업">
  <button data-t="start" role="tab">시작</button>
  <button data-t="hub" role="tab">작업 현황</button>
  <button data-t="codes" role="tab">양식·서가</button>
@@ -1155,7 +1260,7 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
     <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
    </div><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
    <div class="fg">
-    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
+    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
      <div><div class="lbl"><span id="lb_y1">생산연도 시작</span></div><input id="fY1" inputmode="numeric" maxlength="4" placeholder="15 또는 2015, 모르면 ?" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" inputmode="numeric" maxlength="4" placeholder="비우면 시작과 같음" autocomplete="off"></div>
@@ -1394,6 +1499,7 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 <!--#include app/55-batch-journal.js-->
 <!--#include app/56-delta-export.js-->
 <!--#include app/57-entry9.js-->
+<!--#include app/57r-r13.js-->
 <!--#include app/58-start.js-->
 </script>
 </body>

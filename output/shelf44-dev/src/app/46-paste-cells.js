@@ -14,29 +14,31 @@ function approvalBlock(g){
 }
 function warnLost(msg){let b=$('#opWarn');if(!b){b=document.createElement('div');b.id='opWarn';b.setAttribute('role','alert');document.body.prepend(b)}
  b.innerHTML='<b>'+esc(msg)+'</b> <button class="btn">다시 저장</button> <button class="btn">긴급 JSON</button>';b.firstElementChild.nextElementSibling.onclick=async()=>{await flush();if(!saveErr)b.remove()};b.lastElementChild.onclick=saveWork}
-let draftTouched=false;
+let draftTimer13,draftTouched=false;
 const draftKey=()=>uxKey()+':drafts';
 function draftId(mode,id,shelf){return JSON.stringify([mode,id,shelf])}
 function drafts(){return uxRead(draftKey(),{})}
-function putDrafts(d){try{localStorage.setItem(draftKey(),JSON.stringify(d))}catch{warnLost('초안 저장 실패 · 공간을 확인하세요')}}
-function rememberDraft(){
+function putDrafts(d){try{localStorage.setItem(draftKey(),JSON.stringify(d));return true}catch{log13('draft');warnLost('초안 저장 실패 · 공간을 확인하세요');return false}}
+function rememberDraft(){clearTimeout(draftTimer13);
  if(!M||!draftTouched||ux.resume===false||READONLY||LOCK_LOST)return;
  const mode=F.mode,id=mode==='edit'?F.id:fEl('Id').value,shelf=curShelf(),key=draftId(mode,id,shelf),d=drafts();
+ if(F.key13&&F.key13!==key&&F.storage13===draftKey()&&d[F.key13]?.shelf===shelf)delete d[F.key13];
+ F.key13=key;F.storage13=draftKey();draftTimer13=0;
  const v={...formVals(),id:fEl('Id').value,y1:fEl('Y1').value,y2:fEl('Y2').value,ret:fEl('Ret').value};
- d[key]={id,shelf,mode,t:now(),src:itT(I.get(id)||{}),v};putDrafts(d)
+ d[key]={id,shelf,mode,t:now(),src:itT(I.get(id)||{}),v};return putDrafts(d)
 }
-function clearDraft(mode,id){
- draftTouched=false;const d=drafts();delete d[draftId(mode,id,curShelf())];putDrafts(d)
+function clearDraft(mode,id){clearTimeout(draftTimer13);
+ draftTouched=false;const d=drafts();if(F.storage13===draftKey()&&d[F.key13]?.shelf===curShelf())delete d[F.key13];F.key13=null;delete d[draftId(mode,id,curShelf())];putDrafts(d)
 }
 function recoverDraft(a){
  if(!M||ux.resume===false)return;
  a??=Object.values(drafts()).filter(d=>d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];if(!a)return;
  const it=I.get(a.id);if(a.mode==='edit'&&(!it||it.del||itT(it)!==a.src)||a.mode==='new'&&it&&!it.del)return toast('원본이 바뀌어 초안 자동 복구를 보류했습니다. 작업 도구에서 비교하세요.','w');
- if(TAB!=='input'){draftTouched=true;go('input')}if(a.shelf!==curShelf())setShelf(a.shelf);
- if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);F.id=a.id;fEl('Ret').value=a.v.ret;draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
+ if(draftTouched&&rememberDraft()!==true)return;if(TAB!=='input'){draftTouched=true;go('input')}if(a.shelf!==curShelf())commitShelf13(a.shelf);
+ if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
 }
-for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;rememberDraft()});
-$('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;rememberDraft()}});
+for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;scheduleDraft13()});
+$('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;scheduleDraft13()}});
 async function zoneOK(p,s,box,count=1){
  const Z=M.zones||{},a=Z[M.dev.code],warn=[];
  if(a&&!a.del&&(p.code!==M.dev.code||p.n<a.lo||p.n+count-1>a.hi||!a.s.includes(s)||box!=null&&(+box<a.bl||+box>a.bh||!Number.isFinite(+box))))warn.push('배정된 번호·서가·상자 범위를 벗어납니다');
@@ -208,7 +210,7 @@ async function route27(){
  if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>칸 <input id="level27" type="number" min="1" placeholder="1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·칸은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
  const s=$('#rack27').value.trim(),n=$('#level27').value;if(!s||!shelfList().some(x=>x.id===s)||n&&(!Number.isInteger(+n)||n<1))return toast('등록된 서가와 칸 번호를 확인하세요','w');
  if(F.mode==='edit'||draftTouched&&s!==curShelf())return toast('현재 철을 먼저 저장하거나 입력을 정리하세요','w');
- setShelf(s);M.cur.p27={...p,side:$('#side27').value.trim(),level:n?n+'칸':''};markMeta();bar27()
+ const side=$('#side27').value.trim();if(!await setShelf(s))return;M.cur.p27={...p,side,level:n?n+'칸':''};markMeta();bar27()
 }
 function resume27(){const r=M.cur.stop27;if(!r||F.mode==='edit'||draftTouched||!M.shelves[r.s]||M.shelves[r.s].del)return toast('현재 입력이나 서가 상태를 확인하세요','w');setShelf(r.s);M.cur.p27={...pref27(),side:r.side,level:r.level};markMeta();bar27();focusNext()}
 function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','w');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'칸'};markMeta();bar27()}

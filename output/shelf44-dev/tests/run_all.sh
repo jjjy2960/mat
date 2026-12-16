@@ -70,6 +70,7 @@ run t_tablet         node t_tablet.js "$F"                  # 12-15R11 태블릿
 DEV="iPad (gen 7)" run t_tablet_ipad node t_tablet.js "$F"
 DEV="Galaxy Tab S7+" run t_tablet_s7 node t_tablet.js "$F"   # 12-15R12 갤럭시 탭 S7+ 기준
 DEV="Galaxy Tab S7+ landscape" run t_klm8_tablet node t_klm8.js "$F"
+run t_kb14 node t_kb14.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
