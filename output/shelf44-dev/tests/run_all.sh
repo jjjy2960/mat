@@ -53,6 +53,9 @@ run t_dialog         node t_dialog.js "$F"                  # 12-15R6 창 방식
 DEV="iPhone 13" run t_dialog_phone node t_dialog.js "$F"
 run t_csv            node t_csv.js "$F"                     # 12-15R6 CSV 내보내기
 DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
+run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
+LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
+DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

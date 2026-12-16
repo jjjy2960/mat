@@ -1,5 +1,6 @@
 /* ===================== 보존기간 경과 목록 ===================== */
-function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value;const L=listItems();let skip=0;const R=[];
+function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value;const o=memoV7obj('ex|'+Y+'|'+w,()=>exRows0(Y,w));return {Y:o.Y,R:o.R.slice(),skip:o.skip}}
+function exRows0(Y,w){const L=listItems();let skip=0;const R=[];
   for(const x of L){const e=expiry(x);if(typeof e!=='number'){if(x.ret!=='영구'&&x.ret!=='준영구')skip++;continue}
     if(e<Y||(w==='pastNow'&&e===Y))R.push({x,e,st:e<Y?'경과':`${Y}년 말 끝남`,over:Y-e})}
   R.sort((a,b)=>SORT_DT.dept(a.x,b.x));return {Y,R,skip}}

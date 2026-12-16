@@ -10,7 +10,8 @@ const auFields=()=>isLedSurvey()?AU_F_LED:AU_F_LIST;
 /* 씨앗이 같으면 같은 표본 (나중에 같은 표본을 다시 보여 줄 수 있게) */
 function auRng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 /* 모집단: 목록 만들기 = 목록용 철, 대장 점검 = 점검한 대장 철 + 대장외 철(권별 제외) */
-function auPop(scope){let P=isLedSurvey()?live().filter(x=>isLed(x)?!!x.chk:!x.ledOf):listItems();
+function auPop(scope){return memoV('au|'+JSON.stringify(scope||null),()=>auPop0(scope))}
+function auPop0(scope){let P=isLedSurvey()?live().filter(x=>isLed(x)?!!x.chk:!x.ledOf):listItems();
   if(scope&&scope.rack){const r=String(scope.rack).trim();P=P.filter(x=>String(x.shelf||'').startsWith(r))}
   if(scope&&scope.who){const w=String(scope.who).trim();P=P.filter(x=>(isLed(x)?x.cBy:x.by)===w)}
   return P.sort((a,b)=>ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0)||ncmp(a.id,b.id))}

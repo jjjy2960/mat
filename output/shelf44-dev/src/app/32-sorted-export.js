@@ -31,7 +31,8 @@ function soFillSelect(sel){if(!sel)return;const cur=sel.value;sel.querySelectorA
 
 const SO={keys:[{k:'dept',d:'asc'},{k:'task',d:'asc'},{k:'ret',d:'asc'},{k:'y2',d:'asc'}],group:'head',scope:'all',flt:{k:'',v:''},id:''};
 const soKeyOpts=(cur,none)=>(none?`<option value="">(없음)</option>`:'')+Object.entries(SK).map(([k,[n]])=>`<option value="${k}" ${k===cur?'selected':''}>${n}</option>`).join('');
-function soRows(set){const s=set||SO;const L=listItems();let R=s.scope==='ok'?L.filter(x=>x.ok):L;
+function soRows(set){const s=set||SO;return memoV('so|'+JSON.stringify([s.keys,s.scope,s.flt]),()=>soRows0(s))}
+function soRows0(s){const L=listItems();let R=s.scope==='ok'?L.filter(x=>x.ok):L;
   if(s.flt&&s.flt.k&&SK[s.flt.k]){const v=s.flt.v;R=R.filter(x=>skLabel(s.flt.k,x)===v)}
   return R.sort(soCmp(s.keys))}
 function soRead(){const seen=new Set();SO.keys=[0,1,2,3].map(i=>({k:$(`#soK${i}`).value,d:$(`#soD${i}`).value})).filter(x=>x.k&&!seen.has(x.k)&&seen.add(x.k));
