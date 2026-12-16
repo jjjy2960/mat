@@ -26,8 +26,10 @@ run(process.argv[2],30,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  const vis=sel=>pg.evaluate(sel=>{const e=document.querySelector(sel);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0},sel);
  ok(!(await vis('#bar32'))&&!(await vis('#hd #gsBtn')),'현장 모드: 즐겨찾기 줄·머리줄 찾기 숨김(메뉴줄에 있음)');
  await pg.evaluate(()=>scrollTo(0,0));await w();
- const row=await pg.evaluate(()=>{const a=document.querySelector('#layer45').getBoundingClientRect(),b=document.querySelector('#uxBar').getBoundingClientRect();return [a.top,a.right,b.top,b.left]});
- ok(Math.abs(row[0]-row[2])<12&&row[3]>=row[1],'가로 입력: 집중 입력 단추들이 현장 모드 띠 오른쪽 같은 줄 '+row.map(Math.round));
+ // v12: 모드 띠는 머리줄 안, 집중 입력 단추 줄은 입력 칸과 겹치지 않음(가로 레일이면 오른쪽 칸 위)
+ const row=await pg.evaluate(()=>{const ly=document.querySelector('#layer45'),u=document.querySelector('#uxBar').getBoundingClientRect(),f=document.querySelector('#form').getBoundingClientRect();
+  const ov=!(u.right<=f.left+1||u.left>=f.right-1||u.bottom<=f.top+1||u.top>=f.bottom-1);return {inHd:!!ly.closest('#hd'),ov,rail:document.documentElement.classList.contains('rail15'),u:[u.left,u.top].map(Math.round),f:[f.left,f.right,f.top].map(Math.round)}});
+ ok(row.inHd&&!row.ov,'가로 입력: 모드 칩은 머리줄 안, 집중 입력 단추 줄은 입력 칸과 겹치지 않음 '+JSON.stringify(row));
  const sv=await pg.evaluate(()=>document.querySelector('#saveSt button').getBoundingClientRect().height);ok(sv>=44,'작업 파일 저장 단추 높이 '+sv);
  await tab('move');await w(400);ok(!(await vis('#quick54')),'이동 탭: 빠른 작업 줄 없음');
  await tab('start');await w(400);ok(await vis('#quick54'),'시작 탭: 빠른 작업 줄 있음');

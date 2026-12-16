@@ -74,6 +74,8 @@ DEV="Galaxy Tab S7+" run t_tablet_s7 node t_tablet.js "$F"   # 12-15R12 갤럭�
 DEV="Galaxy Tab S7+ landscape" run t_klm8_tablet node t_klm8.js "$F"
 run t_kb14 node t_kb14.js "$F"
 run t_frame15 node t_frame15.js "$F"   # v11 태블릿 가로 왼쪽 레일·띠 합치기
+run t_frame16       node t_frame16.js "$F"                 # 12-15R17 v12 태블릿 위 띠 정리(가로)
+DEV="Galaxy Tab S7+" run t_frame16_p node t_frame16.js "$F"   # 세로
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

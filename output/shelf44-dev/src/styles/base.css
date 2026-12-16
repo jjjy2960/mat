@@ -979,3 +979,61 @@ html[data-skin=night] #hd #opOpen.btn{background:#99F6E4!important}
 html.rail15 #tabs button[aria-selected=true]{border-bottom-color:transparent!important}
 #hd button.chipdev{background:#ffffff14;color:#fff;border:1px solid #ffffff59;display:inline-flex;align-items:center;gap:8px}
 #hd button.chipdev::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--lab);flex:none}
+
+/* ===== v12(12-15R17) 태블릿 위 띠 정리 — reports/Shelf44 태블릿 디자인 검토 근거.md 1~4번 ===== */
+/* 1. 모드 띠를 머리줄 안 칩으로 (57t-frame16.js가 #layer45를 #hd로 옮김) */
+html.hd16 #hd #layer45:not(#x){display:flex;align-items:center;gap:6px;margin:0!important;padding:0;background:none;border:0;border-radius:0;min-height:0;flex:0 1 auto;flex-wrap:nowrap;color:#fff;font-size:13px}
+html.hd16 #hd #layer45[hidden]{display:none!important}
+html.hd16 #hd #layer45>span:first-child{margin-right:0;white-space:nowrap}
+html.hd16 #hd #layer45 b{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:18px;background:#ffffff1a;border:1px solid #ffffff59;font-weight:700}
+html.hd16 #hd #layer45.f45 b{background:#7EEAD42e;border-color:var(--sel15)}
+html.hd16 #hd #layer45 .d45{display:none}
+html.hd16 #hd #layer45 .btn{min-height:44px;padding:0 10px;background:#ffffff14;color:#fff;border:1px solid #ffffff4d}
+html.hd16 #hd #layer45 .btn:hover{background:#ffffff26}
+/* 3. 자주 안 쓰는 화면 설정은 [⋯ 설정] 안으로, 기기 저장 글자는 숨김(작업 파일 단추 하나만 저장 상태로) */
+#more16{position:relative;display:inline-flex}
+#more16p{position:absolute;right:0;top:calc(100% + 6px);z-index:85;display:flex;flex-direction:column;gap:6px;min-width:230px;padding:8px;background:#fff;border-radius:12px;box-shadow:0 10px 30px #0000003d}
+#more16p[hidden]{display:none}
+#hd #more16p .btn{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;min-height:48px;justify-content:flex-start;width:100%}
+#hd #more16b{background:#ffffff14;color:#fff;border:1px solid #ffffff4d;min-height:44px;white-space:nowrap}
+html.hd16 #hd #layer45 svg.glyph13{background:#ffffff1f!important;stroke:#fff!important}
+#hd #more16p #skin28::before{content:"화면 색 · ";font-weight:400}
+html.hd16 #saveSt .dev60{display:none}
+/* 3. 즐겨찾기 줄은 시작 탭에서만(다른 탭은 [도구]로 펼침), 서가 줄은 서가를 다루는 탭에서만 */
+html[data-screen=tablet] body:not([data-tab=start]):not(.extras13) #bar32{display:none!important}
+html[data-screen=tablet] body:not([data-tab=check]):not([data-tab=move]):not([data-tab=draw]):not([data-tab=input]) #status28{display:none!important}
+html.hd16 body:not(.simple32) #layer45 .tools13{display:inline-flex;align-items:center}
+/* 2. 가로 입력: 집중 입력 단추 줄을 오른쪽 칸 위로 */
+html.rail15 body[data-tab=input] #t-input .iwrap>#uxBar:not(#x){grid-column:2;grid-row:1;margin:0 0 8px!important;width:auto;justify-content:stretch;gap:6px;flex-wrap:nowrap;position:static}
+html.rail15 #t-input .iwrap>#uxBar strong{display:none}
+html.rail15 #t-input .iwrap>#uxBar .btn{flex:1 1 0;padding-inline:6px;white-space:nowrap;font-size:14px;gap:6px}
+html.rail15 #t-input .iwrap:has(>#uxBar)>#uxSide{grid-column:2;grid-row:2}
+html.rail15 #t-input .iwrap:has(>#uxBar)>.list{grid-column:2;grid-row:3}
+html.rail15 #t-input .iwrap:has(>#uxBar)>#form{grid-row:1/5}
+html.rail15 #t-input .iwrap:has(>#uxBar){grid-template-rows:auto auto auto 1fr}
+/* 4. 임시번호 칸: 진노랑 큰 면 → 흰 칸 + 왼쪽 라벨 색 띠(라벨 종이 색과의 연결은 유지) */
+#form .numbox,.numbox{background:#fff;border:2px solid #d9c57a;box-shadow:inset 8px 0 var(--lab)}
+#form .numbox #fId{color:var(--ink)}
+html[data-skin=night] .numbox{background:#132a2c;border-color:#8a7a3a}
+html[data-skin=night] .numbox #fId{color:#fff}
+
+/* ===== v12 고치면 좋은 것 5~9 ===== */
+/* 5. 세로 탭 줄: 아이콘+글자(가로 레일과 같은 모양), 뒤 3개도 같은 진하기 */
+#tabs button.sec{opacity:1}
+html[data-screen=tablet][data-layout13=portrait] #tabs button[data-t]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;font-size:12px;line-height:1.2;min-height:56px}
+html[data-screen=tablet][data-layout13=portrait] #tabs button[data-t] .ti{display:inline-block!important;margin:0!important;width:32px!important;height:24px!important;padding:3px 8px!important;border-radius:12px!important}
+/* 6. 레일 글자 11px → 13px(약 3.1mm) */
+html.rail15 #tabs button[data-t],html.rail15 #mobile44:not([hidden]) button{font-size:13px!important;line-height:1.2}
+html.rail15 #tabs button[data-t]{min-height:50px!important;padding-block:3px!important;gap:2px!important}
+/* 7. 28열 양식 미리보기: 머리글이 한 글자씩 세로로 서지 않게 가로 스크롤 + 첫 열 고정 */
+#fmPrev{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#fmPrev table{width:max-content;min-width:100%}
+#fmPrev :is(th,td){min-width:4.6em;word-break:keep-all;overflow-wrap:normal}
+#fmPrev tr>:first-child{position:sticky;left:0;z-index:1;background:inherit;box-shadow:1px 0 0 var(--line)}
+/* 8. 서가 도면: 위 띠가 줄어든 만큼 도면 높이를 키움 */
+html.rail15 #studio38.embed44{height:calc(100dvh - 5.2rem)!important;min-height:30rem}
+html[data-screen=tablet][data-layout13=portrait] #studio38.embed44{height:calc(100dvh - 15rem)}
+/* 9. 현장 메뉴: 태블릿에서 3열·넓게, 아래가 잘리지 않게 */
+html[data-screen=tablet] #modalBox:has(#sheet44){max-width:min(760px,94vw)}
+html[data-screen=tablet] #sheet44 .links44{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-screen=tablet] #sheet44 h4{margin:10px 0 6px}
