@@ -99,7 +99,7 @@ window.visualViewport?.addEventListener('scroll',adjust50);
 document.addEventListener('focusin',adjust50);document.addEventListener('focusout',adjust50);
 function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
 function setForm(v,mode){F.carried={};clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
-  F.mode=mode;F.id=v.id||'';fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
+  F.mode=mode;F.id=v.id||'';F.y2auto=null;fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
   fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
   $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
@@ -267,8 +267,10 @@ $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset
     /* 앞 철의 ‘제목 연도 → 생산연도’ 차이(0 또는 귀속처럼 1)를 그대로 따라감: 제목 연도만 바꾸고 생산연도를 안 바꾸는 실수 막기 */
     else if(F.carried.y1&&F.prevOff!=null&&+y1!==ty[0]+F.prevOff)off=F.prevOff;
     if(off!=null){fEl('Y1').value=ty[0]+off;fEl('Y2').value=ty[1]+off;F.carried.y1=false;F.carried.y2=false;F.autoY=true;F.autoOff=off}}}
- if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2'))F.carried.y2=false;if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
-fEl('Y1').addEventListener('input',()=>{const a=fEl('Y1').value;if(/^\d{4}$/.test(a)&&(!fEl('Y2').value||F.carried.y2!==false)){fEl('Y2').value=a}});
+ if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2')){F.carried.y2=false;F.y2auto=null}if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
+/* 시작연도를 넣으면 종료연도를 같은 값으로 채움. 12-15R8: 자동으로 채운 종료연도(F.y2auto)는 시작연도를 다시 고쳐도 따라감
+   (전에는 한 번 채운 값을 직접 쓴 값으로 보아, 저장이 막힌 뒤 시작연도만 고치면 '종료연도가 앞섭니다'로 계속 막힘) */
+fEl('Y1').addEventListener('input',()=>{const a=fEl('Y1').value,y2=fEl('Y2').value,auto=F.y2auto!=null&&y2===F.y2auto;if(/^\d{4}$/.test(a)&&(!y2||F.carried.y2!==false||auto)){fEl('Y2').value=a;F.y2auto=a}});
 ['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{if(parseY(fEl(k).value)==='미상')fEl(k).value='미상'}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
 fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){fEl('Ret').value=retL(t.ret);paintChips()}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});

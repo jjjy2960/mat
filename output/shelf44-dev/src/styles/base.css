@@ -729,3 +729,9 @@ dialog.ask61 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px
 dialog.ask61 .acts .btn{min-height:44px;min-width:88px}
 dialog.ask61 .btn.w{background:#b42318;color:#fff;border-color:#b42318}
 html[data-screen=phone] dialog.ask61 kbd{display:none}
+
+/* 12-15R8 휴대폰: 모드 띠를 한 줄로(설명은 숨김, 단추는 44px 유지) */
+html[data-screen=phone] #layer45{flex-wrap:nowrap;padding:4px 6px 4px 12px;margin:0 0 6px;font-size:14px}
+html[data-screen=phone] #layer45 .d45{display:none}
+html[data-screen=phone] #layer45 .btn{flex:none}
+#quick54[hidden]{display:none!important}

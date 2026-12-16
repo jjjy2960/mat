@@ -2,11 +2,16 @@ const WorkP=(()=>{
  const host=$('#quick54'),btn=(a,t)=>'<button type="button" class="btn s" data-p54="'+a+'">'+t+'</button>';
  let sig;
  StateP.listen(s=>{
-  host.hidden=!s.sid;if(!s.sid){sig=null;return}
+  if(!s.sid){host.hidden=true;sig=null;return}  /* 12-15R8 숨김은 아래에서 정함(같은 상태로 다시 불려도 숨김이 풀리지 않게) */
   const id=[s.sid,s.mode,s.tab,s.role,!!LG()].join('|');if(sig===id)return;sig=id;
   const field=s.role==='field',led=!!LG(),phone=s.mode==='phone',tablet=s.mode==='tablet';
   const main=led?['check','점검 계속']:['input','철 입력'];
-  const items=[['handQ','한 손 모드'],main,['hub','현황'],['draw','3D 도면'],...(led?[['sort','대장 정렬']]:[]),...(!field?[['history','이력'],['preview','보고서']]:[]),['workQ','작업 설정'],['safety','저장·복구']].filter(([a])=>a!==s.tab);
+  /* 12-15R8 겹치는 단추 빼기: 한 손 모드는 대장 점검 전용(목록 조사에서는 빈 점검 탭으로 감), 3D 도면은 [서가 도면] 탭과 같음,
+     PC 관리 모드는 왼쪽 탭에 입력·현황이 있음. 휴대폰·태블릿 입력 화면에서는 입력칸이 먼저 보이도록 줄 자체를 숨김(메뉴에 같은 것이 있음) */
+  const pcSide=s.mode==='pc'&&!field;
+  const items=[...(led?[['handQ','한 손 모드']]:[]),...(pcSide?[]:[main,['hub','현황']]),...(led?[['sort','대장 정렬']]:[]),...(!field?[['history','이력'],['preview','보고서']]:[]),['workQ','작업 설정'],['safety','저장·복구']].filter(([a])=>a!==s.tab);
+  if((phone||tablet)&&s.tab==='input'){host.hidden=true;host.innerHTML='';host.more=[];return}
+  host.hidden=false;
   const count=phone?2:tablet?4:items.length;
   const row=items.map(a=>btn(...a));
   host.innerHTML=(phone?'':'<b>'+names44[s.mode]+' · '+(tablet?'빠른 작업':'작업 바로가기')+'</b>')+row.slice(0,count).join('')+(count<row.length?btn('extras','더보기'):'');

@@ -56,6 +56,10 @@ DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
+run t_roundtrip      node t_roundtrip.js "$F"               # 12-15R8 특수 글자 제목 입력→작업 파일→다른 기기→대장 xlsx 왕복
+run t_ux8            node t_ux8.js "$F"                     # 12-15R8 겹치는 단추 정리
+DEV="iPhone SE" run t_ux8_phone node t_ux8.js "$F"
+DEV="iPad (gen 7)" run t_ux8_tablet node t_ux8.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
