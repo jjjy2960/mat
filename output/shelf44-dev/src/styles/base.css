@@ -1042,3 +1042,43 @@ html[data-screen=tablet] #sheet44 h4{margin:10px 0 6px}
 html.hd16 #hd #layer45 .diag13{display:none!important}
 html.hd16 #hd #more16p #kbBtn::before{content:""}
 html[data-screen=pc].hd16 #hd{flex-wrap:nowrap}
+
+/* ── v14 밝은 머리줄 (테마 조사 1번 결정) ─────────────────────────────
+   근거: Material 3 상단 바·탐색 레일은 바탕(surface)색, Polaris·Primer는 밝은 면 + 1px 선.
+   어두운 띠는 무채색일 때만 쓰임. 기본 색(주간)에서만 적용하고 야간·고대비는 그대로 둠.
+   위계: 머리줄 흰 면 + 아래 1px 선 / 레일·옆 탭 옅은 청록 회색 면 + 오른쪽 1px 선 / 고른 탭은 브랜드 옅은 면 + 브랜드 막대 */
+html:not([data-skin=night]):not([data-skin=high]){--hdbg16:#ffffff;--navbg16:#f4f7f6;--navtx16:#3c5054;--navsel16:#e0f3ee;--navbar16:var(--brand)}
+html:not([data-skin=night]):not([data-skin=high]) #hd{background:var(--hdbg16)!important;color:var(--ink)!important;border-bottom:1px solid var(--line);box-shadow:none}
+html:not([data-skin=night]):not([data-skin=high]) #hd :is(.btn,button.chipdev,#more16b,.gsbtn):not(#opOpen):not(.sv60){background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd :is(.btn,button.chipdev,#more16b,.gsbtn):not(#opOpen):not(.sv60):hover{background:#f1f6f5!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt .sv60{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.bad .sv60,html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.warn .sv60{background:#FFF4D6!important;border-color:#E0B84A!important;color:#5A3E00!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt small{color:var(--mut)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn{background:var(--brand)!important;color:#fff!important;border:1px solid var(--brand)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn:hover{background:var(--brand-d)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #layer45 b{background:var(--navsel16);border-color:#9fd6cb;color:var(--brand-d)}
+html:not([data-skin=night]):not([data-skin=high]) #hd #layer45.f45 b{background:#FFF4D6;border-color:#E0B84A;color:#5A3E00}
+html:not([data-skin=night]):not([data-skin=high]) #hd :is(b,span,small,strong,a):not(.btn *){color:inherit}
+html:not([data-skin=night]):not([data-skin=high]) #hd svg.glyph13,html:not([data-skin=night]):not([data-skin=high]) #hd #layer45 svg.glyph13{background:none!important;stroke:currentColor!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd .btn:focus-visible{outline-color:var(--brand)}
+/* 옆 탭(PC)·레일(태블릿 가로)·아래 탭 줄(태블릿 세로)·휴대폰 위 줄 */
+html:not([data-skin=night]):not([data-skin=high]) #tabs,html:not([data-skin=night]):not([data-skin=high]) #mobile44{background:var(--navbg16)!important;color:var(--navtx16)!important}
+html:not([data-skin=night]):not([data-skin=high]):not(.tablet) #tabs{border-right:1px solid var(--line)}
+html:not([data-skin=night]):not([data-skin=high]).rail15 :is(#tabs,#mobile44:not([hidden])){border-right:1px solid var(--line)}
+html:not([data-skin=night]):not([data-skin=high]) #mobile44{border-bottom:1px solid var(--line);box-shadow:none}
+html:not([data-skin=night]):not([data-skin=high]) #tabs button{color:var(--navtx16)!important}
+html:not([data-skin=night]):not([data-skin=high]) #tabs button:hover,html:not([data-skin=night]):not([data-skin=high]) #mobile44 button:hover{background:#e8efed!important}
+html:not([data-skin=night]):not([data-skin=high]) #tabs button[aria-selected=true]{background:var(--navsel16)!important;color:var(--brand-d)!important;box-shadow:inset 3px 0 var(--navbar16)!important}
+html:not([data-skin=night]):not([data-skin=high])[data-layout13=portrait] #tabs button[aria-selected=true]{box-shadow:inset 0 -3px var(--navbar16)!important}
+html:not([data-skin=night]):not([data-skin=high]) #mobile44 [aria-current=true]{background:var(--navsel16)!important;color:var(--brand-d)!important;box-shadow:inset 0 -3px var(--navbar16)!important}
+html:not([data-skin=night]):not([data-skin=high]).rail15 #mobile44 [aria-current=true]{box-shadow:inset 3px 0 var(--navbar16)!important}
+html:not([data-skin=night]):not([data-skin=high]) #mobile44 #view44{color:var(--brand)!important}
+html:not([data-skin=night]):not([data-skin=high]) #tabs .tabsep{background:var(--line)!important}
+html:not([data-skin=night]):not([data-skin=high]) :is(#tabs,#mobile44) button:focus-visible{outline-color:var(--brand)!important}
+html:not([data-skin=night]):not([data-skin=high]):not([data-screen=phone]) #tabs button[data-t] .ti{stroke:var(--navtx16)}
+html:not([data-skin=night]):not([data-skin=high]):not(.tablet) #tabs:before{color:var(--brand)!important;border-bottom-color:var(--line)!important}
+html:not([data-skin=night]):not([data-skin=high]) #mobile44 #menu44{--h15:#64748B;border:1px solid var(--line)!important}
+html:not([data-skin=night]):not([data-skin=high]).rail15 #mobile44 #menu44{border:0!important}
+/* 밝은 줄에서는 아이콘을 진한 선(고른 상태와 같은 그림)으로, 바탕은 분류 색을 옅게 */
+html:not([data-skin=night]):not([data-skin=high]) #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background:var(--m15d) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 38%,#fff)}
+html:not([data-skin=night]):not([data-skin=high])[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background-size:17px 17px,auto}
