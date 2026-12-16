@@ -99,14 +99,14 @@ window.visualViewport?.addEventListener('scroll',adjust50);
 document.addEventListener('focusin',adjust50);document.addEventListener('focusout',adjust50);
 function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
 function setForm(v,mode){F.carried={};clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
-  F.mode=mode;F.id=v.id||'';F.y2auto=null;fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
+  F.mode=mode;F.id=v.id||'';F.y2user=mode==='edit'&&v.y2!=null&&v.y2!==''&&String(v.y2)!==String(v.y1??'');fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
   fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
   $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
   $('#fSave').textContent=mode==='edit'?'고친 내용 저장':'저장하고 다음 철';
   $('#moreBox').open=!!(v.regNo||v.note||(v.cond&&v.cond.length)||(v.reg&&v.reg!=='미등록')||(v.form&&v.form!=='일반문서'));
-  paintChips();paintCarried();moreSum();checkForm()}
-function formVals(){const y1=fEl('Y1').value.trim(),y2=fEl('Y2').value.trim();
+  paintChips();paintCarried();moreSum();checkForm();renderRecentT()}
+function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:fEl('Vol').value.trim().replace(/\s/g,''),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:nmResolve('task',fEl('Task').value.trim()),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
@@ -204,7 +204,7 @@ async function clearForm(){
  }
  clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
 /* 서가 */
-function setShelf(s){if(F.mode==='new'&&draftTouched)rememberDraft();uxIndex=-1;s=String(s||'').trim();const prev=M.cur.shelf;if(prev!==s&&M.cur.p27){M.cur.p27.side='';M.cur.p27.level=''}M.cur.shelf=s;
+function setShelf(s){if(F.mode==='new'&&draftTouched)rememberDraft();uxIndex=-1;s=String(s||'').trim();const prev=M.cur.shelf;if(prev!==s&&M.cur.p27){M.cur.p27.side='';M.cur.p27.level=''}M.cur.shelf=s;queueMicrotask(renderRecentT);
   {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s])}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();preview50(formVals())}
 function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return;let i=S.indexOf(M.cur.shelf);i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]);fEl('Title').focus()}
 function renderShelfDone(){bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
@@ -248,10 +248,20 @@ function renderList(){
   /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
   const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';
   $$('div[data-id]',$('#recent')).forEach(r=>r.onclick=()=>openEdit(r.dataset.id))}
+/* 12-15R8 새 입력을 빠르게: 다음 해·다음 권 단추를 제목 바로 아래로 옮기고(휴대폰에서 엄지가 닿는 곳),
+   제목이 비어 있으면 이 서가에서 최근에 쓴 제목을 4개까지 칩으로 보여 줌(누르면 제목에 넣고 끝에 커서) */
+(()=>{const q=$('#quickNew'),slot=$('#quickSlot');if(q&&slot)slot.appendChild(q)})();
+function renderRecentT(){const box=$('#recentT');if(!box)return;
+  if(!M||F.mode!=='new'||fEl('Title').value.trim()){box.hidden=true;return}
+  const s=M.cur.shelf,seen=new Set(),out=[];
+  for(const it of [...I.values()].filter(x=>!x.del&&x.title&&x.shelf===s).sort((a,b)=>b.at-a.at)){const k=normT(it.title);if(seen.has(k))continue;seen.add(k);out.push(it.title);if(out.length>=4)break}
+  box.hidden=!out.length;box.innerHTML=out.length?'<span class="xs mut">최근 제목</span>'+out.map((t,i)=>'<button type="button" class="chip sm" data-rt="'+i+'">'+esc(t.length>18?t.slice(0,17)+'…':t)+'</button>').join(''):'';
+  $$('[data-rt]',box).forEach(b=>b.onmousedown=e=>e.preventDefault());
+  $$('[data-rt]',box).forEach(b=>b.onclick=()=>{const t=fEl('Title');t.value=out[+b.dataset.rt];t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(9999,9999)})}
 function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
   let rate='';if(mine.length>=10){const a=mine.reduce((t,x)=>Math.min(t,x.at),Infinity),b=mine.reduce((t,x)=>Math.max(t,x.at),0);const h=(b-a)/36e5;if(h>.2)rate=` · 시간당 ${Math.round(mine.length/h)}철`}
   $('#todayCnt').textContent=`오늘 이 기기 ${mine.length}철${rate}`}
-function renderInput(){if(!M)return;bar27();pane50('write');
+function renderInput(){if(!M)return;bar27();pane50('write');renderRecentT();
   paintFormLabels();
   $('#inShelf').value=M.cur.shelf||'';
   if(!M.cur.next||!parseId(M.cur.next))M.cur.next=nextFree(M.dev.code,1);
@@ -262,16 +272,24 @@ function renderInput(){if(!M)return;bar27();pane50('write');
   {const a0=document.activeElement;setTimeout(()=>{const a=document.activeElement;if(a!==a0&&a&&a!==document.body)return;if(TAB!=='input'||$('#modal.on'))return;if(!M.cur.shelf)$('#inShelf').focus({preventScroll:true});else focusNext()},30)}}
 /* 입력 칸 동작 */
 $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.x!=null){t.classList.remove('carried');moreSum()}
-  if(t===fEl('Title')){const ty=tYear(t.value);if(ty){const y1=fEl('Y1').value.trim();let off=null;
+  if(t===fEl('Title')){renderRecentT();const ty=tYear(t.value);if(ty){const y1=fEl('Y1').value.trim();let off=null;
     if(!y1)off=0;else if(F.autoY)off=F.autoOff||0;
     /* 앞 철의 ‘제목 연도 → 생산연도’ 차이(0 또는 귀속처럼 1)를 그대로 따라감: 제목 연도만 바꾸고 생산연도를 안 바꾸는 실수 막기 */
-    else if(F.carried.y1&&F.prevOff!=null&&+y1!==ty[0]+F.prevOff)off=F.prevOff;
+    /* 12-15R8 앞 철 제목에 연도가 없었어도(prevOff 없음) 이어받은 연도면 제목 연도를 따름: 학적부(2005) 다음 '2016 예산서'가 2005년으로 남던 문제 */
+    else if(F.carried.y1&&+y1!==ty[0]+(F.prevOff??0))off=F.prevOff??0;
     if(off!=null){fEl('Y1').value=ty[0]+off;fEl('Y2').value=ty[1]+off;F.carried.y1=false;F.carried.y2=false;F.autoY=true;F.autoOff=off}}}
- if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2')){F.carried.y2=false;F.y2auto=null}if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
-/* 시작연도를 넣으면 종료연도를 같은 값으로 채움. 12-15R8: 자동으로 채운 종료연도(F.y2auto)는 시작연도를 다시 고쳐도 따라감
-   (전에는 한 번 채운 값을 직접 쓴 값으로 보아, 저장이 막힌 뒤 시작연도만 고치면 '종료연도가 앞섭니다'로 계속 막힘) */
-fEl('Y1').addEventListener('input',()=>{const a=fEl('Y1').value,y2=fEl('Y2').value,auto=F.y2auto!=null&&y2===F.y2auto;if(/^\d{4}$/.test(a)&&(!y2||F.carried.y2!==false||auto)){fEl('Y2').value=a;F.y2auto=a}});
-['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{if(parseY(fEl(k).value)==='미상')fEl(k).value='미상'}));
+ if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2')){F.carried.y2=false;F.y2user=true}if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
+/* 시작연도를 넣으면 종료연도를 같은 값으로 채움. 12-15R8: 이 철에서 종료연도를 직접 쓰지 않았으면(F.y2user) 언제나 따라감.
+   전에는 시작연도를 한 글자 치는 순간 '이어받음' 표시가 꺼져, 앞 철 연도 위에 새 연도를 치면 종료연도가 앞 철 값으로 남았음
+   (2010 → 2012로 고치면 '종료연도가 앞섭니다'로 막히고, 2009로 고치면 2009~2010으로 말없이 저장). 고치려고 연 범위 철(시작≠종료)은 직접 쓴 것으로 봄. 새 철로 이어받은 범위는 따라감(이어받은 1995~1997 위에 1990을 치면 1990~1997로 말없이 저장되지 않게) */
+fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$/.test(a)&&!F.y2user)fEl('Y2').value=a});
+/* 12-15R8 앞 철에서 이어받은 칸(연도·부서·단위과제·보존기간)을 누르면 내용이 모두 선택되어, 바로 새 값을 치면 바뀜(지우는 동작이 필요 없음) */
+['Y1','Y2','Dept','Task','Ret'].forEach(k=>{const e=fEl(k);let fresh=false;
+  e.addEventListener('focus',()=>{if(!(e.classList.contains('carried')&&e.value))return;fresh=true;e.select();setTimeout(()=>{if(document.activeElement===e&&fresh)e.select()},0)});
+  /* 마우스·손가락으로 누르면 떼는 순간 브라우저가 선택을 풀어 버리므로, 처음 한 번은 막고 다시 전체 선택 */
+  e.addEventListener('mouseup',ev=>{if(fresh){ev.preventDefault();e.select()}fresh=false});
+  e.addEventListener('keydown',()=>{fresh=false});e.addEventListener('blur',()=>{fresh=false})});
+['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{const v=fEl(k).value;if(parseY(v)==='미상')fEl(k).value='미상';else if(/^\d{2}$/.test(v.trim()))fEl(k).value=yy2(v)}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
 fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){fEl('Ret').value=retL(t.ret);paintChips()}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
 fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){openEdit(p.id);return}}fEl('Title').focus()}});

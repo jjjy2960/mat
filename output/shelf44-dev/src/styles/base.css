@@ -735,3 +735,10 @@ html[data-screen=phone] #layer45{flex-wrap:nowrap;padding:4px 6px 4px 12px;margi
 html[data-screen=phone] #layer45 .d45{display:none}
 html[data-screen=phone] #layer45 .btn{flex:none}
 #quick54[hidden]{display:none!important}
+
+/* 12-15R8 제목 바로 아래: 최근 제목 칩, 다음 해·다음 권 */
+#recentT{margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap}
+#recentT[hidden]{display:none}
+#quickSlot #quickNew{margin-top:8px}
+#quickSlot #quickNew .btn{min-height:44px}
+@media(max-width:650px){#form #quickSlot #quickNew{grid-template-columns:1fr 1fr auto}#form #quickSlot #quickNew #qClear{grid-column:auto;margin-left:0;padding:0 10px}#form #quickSlot #quickNew .btn .xs{display:none}}

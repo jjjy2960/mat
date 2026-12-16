@@ -99,7 +99,7 @@ function renderNames(){const G=nmAll();
   $$('#tdWrap [data-rf]').forEach(b=>b.onclick=()=>{delete nmA(b.dataset.rf)[b.dataset.rk];markMeta();NMC=null;toast('규칙을 지웠습니다');renderTidy()})}
 
 /* [입력]: 사전의 이름이면 표준 이름으로 바꾸고, 기준표·입력한 이름과 비슷하면 알려 줌 */
-function nmHintEl(){let h=$('#nmHint');if(!h){h=document.createElement('div');h.id='nmHint';h.className='nmhint xs';fEl('Task').closest('.fg2').after(h)}return h}
+function nmHintEl(){let h=$('#nmHint');if(!h){h=document.createElement('div');h.id='nmHint';h.className='nmhint xs';/* 12-15R8 보존기간 줄 아래에 둠: 부서 칸을 떠날 때 안내가 생겨도 바로 누를 보존기간 칸·칩이 밀려 내려가지 않게 */($('#moreBox')||fEl('Task').closest('.fg2')).before(h)}return h}
 function nmCheck(f,el){if(!M)return;const v=el.value.trim();const h=nmHintEl();h.dataset[f]='';
   const paint=()=>{h.innerHTML=['dept','task'].map(k=>h.dataset[k]||'').join('');$$('[data-nmto]',h).forEach(b=>b.onmousedown=e=>{e.preventDefault();const tg=fEl(b.dataset.nmf==='dept'?'Dept':'Task');tg.value=b.dataset.nmto;if(b.dataset.keep58)tg.dataset.keep58=b.dataset.nmto;else delete tg.dataset.keep58;h.dataset[b.dataset.nmf]='';paint();tg.dispatchEvent(new Event('change',{bubbles:true}));checkForm()})};
   if(!v){paint();return}

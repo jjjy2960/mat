@@ -60,6 +60,10 @@ run t_roundtrip      node t_roundtrip.js "$F"               # 12-15R8 특수 글
 run t_ux8            node t_ux8.js "$F"                     # 12-15R8 겹치는 단추 정리
 DEV="iPhone SE" run t_ux8_phone node t_ux8.js "$F"
 DEV="iPad (gen 7)" run t_ux8_tablet node t_ux8.js "$F"
+run t_entry8         node t_entry8.js "$F"                  # 12-15R9 두 자리 연도·이어받은 칸 전체 선택·다음 해/다음 권·최근 제목
+DEV="iPhone SE" run t_entry8_phone node t_entry8.js "$F"
+run t_klm8           node t_klm8.js "$F"                    # 12-15R9 30철 키보드 입력: 키 수, 저장값, 누를 때 칸 밀림
+DEV="iPhone 13" run t_klm8_phone node t_klm8.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

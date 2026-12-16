@@ -1155,9 +1155,9 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
     <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
    </div><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
    <div class="fg">
-    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"></div>
+    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
-     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span></div><input id="fY1" inputmode="numeric" maxlength="4" placeholder="모르면 ?" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span></div><input id="fY1" inputmode="numeric" maxlength="4" placeholder="15 또는 2015, 모르면 ?" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" inputmode="numeric" maxlength="4" placeholder="비우면 시작과 같음" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_vol">권호</span></div><input id="fVol" placeholder="예: 1/2" autocomplete="off"></div>
     </div>
@@ -1179,8 +1179,8 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
     <div class="inline-warn" id="fWarn"></div>
     <div id="dock27" hidden><button id="dockDown27">−칸</button><button id="dockUp27">+칸</button><button id="dockSave27">저장 · 다음</button></div>
     <div class="quick" id="quickNew">
-     <button class="btn" id="qYear">앞 철에서 연도+1<br><span class="xs mut">Alt+↓</span></button>
-     <button class="btn" id="qVol">같은 철 다음 권<br><span class="xs mut">Alt+V</span></button>
+     <button class="btn" id="qYear">같은 제목 다음 해<br><span class="xs mut">연도+1 · Alt+↓</span></button>
+     <button class="btn" id="qVol">같은 철 다음 권<br><span class="xs mut">1/2→2/2 · Alt+V</span></button>
      <button class="btn" id="qClear">입력칸 비우기<br><span class="xs mut">Alt+X</span></button>
     </div>
     <div class="quick hide" id="quickEdit">

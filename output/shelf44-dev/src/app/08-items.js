@@ -23,6 +23,8 @@ const formList=()=>{const c=typeof fCol==='function'&&M?fCol('form'):null;return
 const YMIN=1000,YOLD=1900;
 const yOk=y=>y==null||y===''||y==='미상'||(Number.isInteger(+y)&&+y>=YMIN&&+y<=THIS_YEAR+1);
 /* 연도 칸: 숫자, 모르면 ‘미상’(? 로 쳐도 됨) — 보존문서기록대장에서 쓰는 표기 */
+/* 12-15R8 입력칸에서 두 자리 연도(15→2015, 98→1998). 올해 끝 두 자리+1까지는 20xx */
+const yy2=s=>{s=String(s??'').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
 const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
 const yNum=y=>typeof y==='number'?y:0;
 
