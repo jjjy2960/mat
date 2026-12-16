@@ -15,12 +15,15 @@ function validate35(){
  warning.textContent=message||'';
  if(target){target.focus();return false}return true
 }
+/* 12-15R6 창이 떠 있는지 한 곳에서: 키보드 처리기들이 이것만 씀.
+   #modal, 맨 위 층 <dialog>(확인 창·도면 창 전체 화면·작업 중 창), 전체 찾기, 옆 서랍. 도면 탭 안에 붙은 도면(show)은 창이 아님 */
+function uiBusy(){if(document.querySelector('#modal.on,#gs.on,#drawer.on'))return true;try{return !!document.querySelector('dialog:modal')}catch{return !!document.querySelector('dialog[open]:not(.embed44)')}}
 function modal(html,buttons){const prior=document.activeElement;return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
   b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
-  m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');b.scrollTop=0;
+  m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');if(m.showModal&&!m.open)try{m.showModal()}catch{}b.scrollTop=0;m.oncancel=e=>e.preventDefault();
  const local=!!b.querySelector('#audit37,#note34,#memo34,.events34,#ends34');
  const done=v=>{if(v&&b.querySelector('#warn35')&&!validate35())return;
- m.classList.remove('on');if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
+ m.classList.remove('on');if(m.open)try{m.close()}catch{}if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{
  if(!m.classList.contains('on')||e.target?.closest?.('dialog.ask61'))return;
  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();done(null);return}

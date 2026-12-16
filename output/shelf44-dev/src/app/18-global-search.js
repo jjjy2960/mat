@@ -20,7 +20,7 @@ function gsGo(it){
   else{go('input');openEdit(it.id)}
   setTimeout(()=>{const r=document.querySelector(`tr[data-id="${CSS.escape(it.id)}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh')}},60)}
 let gsOpen=false;
-async function gsShow(){if(!M||gsOpen||document.querySelector('#modal.on'))return;gsOpen=true;
+async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
   const p=modal(`<h3>찾기</h3><label class="fld"><span>제목 일부, 임시번호(A-0042 또는 42), 연번, 부서·단위과제</span><input id="gsQ" autocomplete="off" placeholder="예: 인사기록 / A-0042 / 7452"></label>
     <div id="gsR" class="gsr" role="listbox" aria-label="찾은 철"></div><p class="xs mut" style="margin:6px 0 0">↑↓로 고르고 Enter, 닫기는 Esc · 어디서든 Ctrl+K</p>`,[{label:'닫기',v:null}]);
   const q=$('#gsQ'),R=$('#gsR');let hits=[],sel=0;
@@ -43,7 +43,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&
    창: Enter 확인 · Esc 취소 (고친 것이 있으면 한 번 묻기) */
 let UNDO=null;                    /* 마지막 ‘되돌리기’ 알림: {fn,at,el} — 다음 저장까지 Ctrl+Z로 */
 const isTyping=t=>!!t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|submit)$/.test(t.type||''));
-const kbModalOpen=()=>!!document.querySelector('#modal.on');
+const kbModalOpen=()=>uiBusy();
 function kbTabs(){return $$('#tabs button[data-t]').filter(b=>!b.disabled&&!b.classList.contains('fhide')&&b.offsetParent!==null)}
 function kbTitles(){kbTabs().forEach((b,i)=>{if(i<9){b.title=`Alt+${i+1}`;b.setAttribute('aria-keyshortcuts',`Alt+${i+1}`)}});
   const s=$('#stSave');if(s){s.title='Ctrl+S';s.setAttribute('aria-keyshortcuts','Control+S')}

@@ -61,7 +61,7 @@ async function sqSet(res){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)r
   ckHeadOnly();if($('#ckPackN'))ckPackCount();sqGo(nx)}
 function sqBack(){const p=CKS.hist.pop();if(!p)return;CKS.cid=p;sqPaint()}
 document.addEventListener('keydown',e=>{if(TAB!=='check'||CKS.view!=='chk'||!CKS.seq||!M||!LG())return;
-  if($('#modal').classList.contains('on')||$('#gs')?.classList.contains('on'))return;
+  if(uiBusy())return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   const t=e.target;if(t&&t.matches&&t.matches('input,select,textarea,[contenteditable]'))return;
   const k=e.key;if(e.target.closest?.('#mobile44, #tabs, #uxPrefs, dialog'))return;

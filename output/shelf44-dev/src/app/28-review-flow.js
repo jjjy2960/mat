@@ -50,6 +50,6 @@ function rvWire(){const Q=rvQueue();const it=Q[0];
   $('#rvEdit').onclick=()=>openDrawer(it.id);
   $('#rvSkip').onclick=()=>{RV.skip.add(it.id);renderTidy()}}
 document.addEventListener('keydown',e=>{if(TAB!=='tidy'||TD.filter!=='rvq'||!M)return;
-  if($('#modal.on')||$('#drawer.on')||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(uiBusy()||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.matches&&e.target.matches('input,select,textarea'))return;
   const m={'1':'#rvOk','2':'#rvBack','3':'#rvEdit','ArrowRight':'#rvSkip'}[e.key];if(!m)return;const b=$(m);if(b){e.preventDefault();b.click()}});

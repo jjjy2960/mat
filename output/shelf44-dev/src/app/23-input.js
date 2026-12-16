@@ -280,7 +280,7 @@ $('#form').addEventListener('keydown',e=>{
 $('#fSave').onclick=saveForm;$('#qYear').onclick=yearPlus;$('#qVol').onclick=nextVol;$('#qClear').onclick=clearForm;
 $('#eCancel').onclick=cancelEdit;
 $('#eDel').onclick=async()=>{const it=I.get(F.id);if(!it)return;const v=await modal(`<h3>${esc(it.id)} 철을 지웁니다</h3><p>${esc(it.title)}</p><p class="sm mut">지운 철은 [목록 정리] &gt; ‘지운 철’에서 되살릴 수 있습니다. 라벨이 붙은 실물이 있으면 라벨도 떼세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;setF(it,'del',true);markItem(it.id);toast(`${it.id} 지웠습니다`,'',{label:'되살리기',fn:()=>{setF(it,'del',false);markItem(it.id);renderList()}});cancelEdit()};
-document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||$('#modal').classList.contains('on')||mode44()==='phone'&&$('#t-input').dataset.pane!=='write')return;
+document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||uiBusy()||mode44()==='phone'&&$('#t-input').dataset.pane!=='write')return;
   if(e.altKey&&e.key==='ArrowDown'){e.preventDefault();yearPlus()}
   else if(e.altKey&&(e.key==='v'||e.key==='V'||e.code==='KeyV')){e.preventDefault();nextVol()}
   else if(e.altKey&&(e.code==='KeyX')){e.preventDefault();clearForm()}

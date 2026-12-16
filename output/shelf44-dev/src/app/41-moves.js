@@ -145,7 +145,7 @@ async function export34(rows,csv=false){
  try{
  let blob;
  if(csv){
- const line=r=>r.map(v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')+'\r\n';
+ const line=csvLine;
  const parts=['\ufeff',line(heads)];
  for(let i=0;i<count;i+=3000){if(jobCancel)throw Error('취소');waitUI('CSV 작성',i,count);await delayFrame();parts.push(new Blob([get(i,i+3000).map(line).join('')]))}
  blob=new Blob(parts,{type:'text/csv;charset=utf-8'})

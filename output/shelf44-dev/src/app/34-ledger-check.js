@@ -365,6 +365,19 @@ TS.qty=['실물 권수 (대장 점검)',it=>isLed(it)?(it.chk==='있음'||it.chk
 for(const k of ['chk','real','cnote','cAt','cBy','cflags','qty','pack']){if(k!=='qty'&&k!=='pack')TEXTSRC.add(k);if(!TSORD.includes(k))TSORD.push(k);ONE.add(k)}
 function ledRowsAll(){const X=ledIndex();const L=[...X.L].sort((a,b)=>a.pos-b.pos);
   const E=live().filter(x=>!isLed(x)&&!x.ledOf).sort((a,b)=>ncmp(a.shelf,b.shelf)||a.at-b.at);return {L,E}}
+/* 점검 결과 대장 칸 값: 대장 철은 원본 값 그대로(결과 칸만 새로), 옮긴 철은 고르면 옮긴 서가로. 엑셀·CSV가 같이 씀 */
+const ledCell61=moved=>(c,it,ctx,st)=>{
+    if(moved&&c.src==='shelf'&&(it.mvd||previous34(it)))return locOf(it);
+    if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:v}
+    return cellVal(c,it,ctx,st)};
+/* 12-15R6 점검 결과 CSV: 엑셀의 첫 시트(대장 + 대장외 철)와 같은 줄·같은 값 */
+async function ledCsv(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
+  const mvC=TAB==='out'?$('#outMoved'):$('#ckMoved');const moved=!!(mvC&&mvC.checked);
+  const {L,E}=ledRowsAll();const R=[...L,...E];if(!R.length)return toast('대장 철이 없습니다','w');
+  waitUI('CSV 작성');await delayFrame();
+  try{const {heads,rows}=formCsvRows(F,R,{sheet:F.sheet,cell:ledCell61(moved)});
+    await csvSave(`점검결과_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'점검 결과')}
+  catch(err){toast('CSV 저장 중단 · '+err.message,'w')}finally{stopWait()}}
 async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
   if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const mvC=TAB==='out'?$('#outMoved'):$('#ckMoved');const moved=!!(mvC&&mvC.checked);
@@ -374,10 +387,7 @@ async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)
  if(!v)return;if(v===2)return fastLedger32()
  }
  const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
-  formSheet(wb,F,R,{sheet:F.sheet,cell:(c,it,ctx,st)=>{
-    if(moved&&c.src==='shelf'&&(it.mvd||previous34(it)))return locOf(it);
-    if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:v}
-    return cellVal(c,it,ctx,st)}});
+  formSheet(wb,F,R,{sheet:F.sheet,cell:ledCell61(moved)});
   /* 현황 시트 */
   const rk=r=>({'영구':0,'준영구':1})[r]??(r==='모름'||!r?99:100-(+r||0));
   const byRet=new Map();for(const it of L){const k=it.ret||'';if(!byRet.has(k))byRet.set(k,[]);byRet.get(k).push(it)}

@@ -49,6 +49,10 @@ run t_save           node t_save.js "$F"                    # 12-15R4 저장 상
 DEV="iPhone 13" run t_save_phone node t_save.js "$F"
 run t_ask61          node t_ask61.js "$F"                   # 12-15R5 앱 안 확인 창
 DEV="iPhone 13" run t_ask61_phone node t_ask61.js "$F"
+run t_dialog         node t_dialog.js "$F"                  # 12-15R6 창 방식 통일(#modal=dialog)
+DEV="iPhone 13" run t_dialog_phone node t_dialog.js "$F"
+run t_csv            node t_csv.js "$F"                     # 12-15R6 CSV 내보내기
+DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

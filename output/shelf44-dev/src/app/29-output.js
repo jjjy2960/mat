@@ -29,6 +29,23 @@ function outRows(){const L=listItems();const R=outScope()==='led'?foundRows():ou
   if(o==='auto')o=outScope()==='led'?'shelf':R.some(x=>x.serial!=null)?'serial':'shelf';
   const sh=(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos;
   return R.sort({serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.box??'~',b.box??'~')||sh(a,b),shelf:sh,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||sh(a,b),id:(a,b)=>ncmp(a.id,b.id),...SORT_DT}[o]||sh)}
+/* 12-15R6 CSV: 한 표(머리글 1줄 + 철마다 1줄). UTF-8 BOM(엑셀에서 한글 안 깨짐), 줄끝 CRLF, 모든 칸 따옴표.
+   =,+,@,탭,CR로 시작하거나 수식처럼 보이는 -로 시작하는 글자 값 앞에는 ' 를 붙여 엑셀이 수식으로 실행하지 않게 함(CSV 수식 주입 방지).
+   숫자 값은 그대로. 날짜 값은 2026-12-16 꼴. */
+function csvCell(v){if(v==null)return '""';if(v instanceof Date)v=isNaN(v)?'':`${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  if(typeof v==='object')v=v.richText?v.richText.map(x=>x.text).join(''):v.text??v.result??'';
+  let s=typeof v==='number'?String(v):String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]/g,'');
+  if(typeof v!=='number'&&(/^[=+@\t\r]/.test(s)||/^-(?!\d+(\.\d+)?$)./.test(s)))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"'}
+const csvLine=r=>r.map(csvCell).join(',')+'\r\n';
+function csvBlob(heads,rows){const parts=['﻿',csvLine(heads)];for(let i=0;i<rows.length;i+=3000)parts.push(rows.slice(i,i+3000).map(csvLine).join(''));return new Blob(parts,{type:'text/csv;charset=utf-8'})}
+async function csvSave(name,heads,rows,what){const ok=await download(csvBlob(heads,rows),name);
+  if(ok!==false)toast(`${what||'목록'} ${rows.length.toLocaleString()}줄을 CSV로 저장했습니다`+(DESK?'':' (다운로드 폴더)'));return ok!==false}
+/* 양식(목록대장·점검 결과) 표를 CSV 줄로: 엑셀과 같은 값이 나오도록 formSheet로 시트를 만든 뒤 데이터 줄만 읽음. 머리글은 양식 맨 아래 머리글 줄 이름 */
+function formCsvRows(F,R,opt={}){if(typeof ExcelJS==='undefined')throw Error('엑셀 만들기 도구를 불러오지 못했습니다');
+  const wb=new ExcelJS.Workbook(),{ws,keep}=formSheet(wb,F,R,opt);
+  const heads=keep.map(c=>String(c.leaf||c.label||c.top||c.letter||'').replace(/\s+/g,' ').trim()||c.letter);
+  const rows=R.map((_,k)=>{const row=ws.getRow(F.he+1+k);return keep.map((c,i)=>row.getCell(i+1).value)});return {heads,rows}}
 async function xlsxSave(name,sheets){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return}
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
@@ -75,6 +92,10 @@ $('#outForm').onclick=async()=>{const R=outRows();if(R.length){M.outT=now();mark
   if(!await formXlsx(`${fileSafe(F.name)}${sp?'_부서별':''}_${fileSafe(M.name)}_${stamp()}.xlsx`,R,o45))return;
   const ck=checks(),bad=R.filter(x=>(ck.flags.get(x.id)||[]).some(f=>['need','year','tyear','ret'].includes(f))).length;
   $('#outMsg').innerHTML=`${R.length.toLocaleString()}철을 ‘${esc(F.name)}’ 양식으로 저장했습니다${o45.sheets45?` · 시트 ${o45.sheets45}개(전체 + 부서 ${o45.sheets45-1}개)`:''} (${((performance.now()-t0)/1000).toFixed(1)}초).${bad?` <span style="color:var(--warn)">보완 필요·연도·보존기간 문제가 있는 철 ${bad}개가 들어 있습니다.</span>`:''}`};
+$('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
+  const F=form();try{const {heads,rows}=formCsvRows(F,R);
+  if(await csvSave(`${fileSafe(F.name)}_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'목록대장')){M.outT=now();markMeta();$('#outMsg').textContent=`${R.length.toLocaleString()}철을 ‘${F.name}’ 양식의 열 순서로 CSV 저장했습니다${$('#outSplit45')?.checked?' · CSV는 시트가 없어 부서별로 나누지 않고 한 표로 저장합니다':''}.`}}
+  catch(err){toast('CSV 저장 중단 · '+err.message,'w')}};
 $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','w');
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
   await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R,{ledger:true});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
@@ -122,8 +143,8 @@ function renderOutLed(){const b=$('#outLed'),G=LG();b.classList.toggle('hide',!G
   const X=ledIndex(),a=ledStats(X.L);const ext=live().filter(x=>!isLed(x)&&!x.ledOf).length;const left=a.n-a.done;const mv=live().some(x=>x.mvd||previous34(x));
   b.innerHTML=`<h2>점검 결과 엑셀 (대장 전수조사)</h2><p class="sm">점검 ${a.done.toLocaleString()} / ${a.n.toLocaleString()}철 · 있음 ${a.ok.toLocaleString()} · 없음 ${a.no.toLocaleString()} · 위치다름 ${a.mv.toLocaleString()} · 대장외 ${ext.toLocaleString()}${left?` · <b class="warnmsg">아직 ${left.toLocaleString()}철 남음</b>`:''}</p>
    <p class="sm mut">대장 원래 칸은 그대로 두고 결과 칸만 채웁니다. 보존기간별·서가별 현황, 불일치 목록, 대장외 발견 시트가 함께 들어갑니다.</p>
-   <div class="row"><button type="button" class="btn p" id="outLedX">점검 결과 엑셀 저장</button>${mv?'<label class="sm"><input type="checkbox" id="outMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>':''}</div>`;
-  $('#outLedX').onclick=ledXlsx}
+   <div class="row"><button type="button" class="btn p" id="outLedX">점검 결과 엑셀 저장</button> <button type="button" class="btn" id="outLedCsv" title="대장 시트만 한 표로 저장합니다 (현황·불일치 시트는 엑셀에만 있음)">CSV로 저장</button>${mv?'<label class="sm"><input type="checkbox" id="outMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>':''}</div>`;
+  $('#outLedX').onclick=ledXlsx;$('#outLedCsv').onclick=ledCsv}
 function renderOut(){if(!M)return;setTimeout(cards48,0);if($('#outSplit45'))$('#outSplit45').checked=!!M.outSplit45;renderOutLed();renderAudit();renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
   const L=listItems();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());

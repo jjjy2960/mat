@@ -494,7 +494,7 @@ function renderSort44(){
     <label class="fld"><span>2순위</span><select id="s44k2">${opt(S44.k2,1)}</select></label>
     <label class="fld"><span>3순위</span><select id="s44k3">${opt(S44.k3,1)}</select></label>
     <label class="fld" style="flex:1;min-width:12em"><span>찾기</span><input id="s44q" type="search" value="${esc(S44.q)}" placeholder="연번·제목·부서·과제·서가"></label>
-    <button class="btn" id="s44xl" style="align-self:flex-end" ${all.length?'':'disabled'}>엑셀 저장 (${all.length.toLocaleString()}철)</button>${[S44.k1,S44.k2,S44.k3].includes('dept')&&uiMode()==='admin'?'<button class="btn" id="dm58c" type="button" style="align-self:flex-end">부서 통합</button>':''}
+    <button class="btn" id="s44xl" style="align-self:flex-end" ${all.length?'':'disabled'}>엑셀 저장 (${all.length.toLocaleString()}철)</button><button class="btn" id="s44csv" style="align-self:flex-end" ${all.length?'':'disabled'} title="지금 순서 그대로 한 표로. 묶음 이름은 맨 앞 ‘묶음’ 열에">CSV</button>${[S44.k1,S44.k2,S44.k3].includes('dept')&&uiMode()==='admin'?'<button class="btn" id="dm58c" type="button" style="align-self:flex-end">부서 통합</button>':''}
     ${all.length>=10000&&zipOk30()&&typeof Worker==='function'?'<button id="fast53" class="btn p" type="button">분할 엑셀 · 시트당 1만 철</button>':''}
    </div>
    ${near.length?`<div class="near51"><label>유사도 기준 <select id="level51">${[['strict','띄어쓰기·기호 무시'],['normal','기본 · 연도와 제목 권차 무시'],['loose','넓게 · 한 글자 차이도 포함'],['meaning','동의어 · 오프라인 사전']].map(([v,t])=>'<option value="'+v+'" '+(v===S44.level?'selected':'')+'>'+t+'</option>').join('')}</select></label>
@@ -535,7 +535,7 @@ function renderSort44(){
    $('#only51').onchange=e=>{S44.only=e.target.checked;re('only51')}
   }
 
-  input.oninput=e=>{clearTimeout(timer);$('#s44xl').disabled=true;if($('#fast53'))$('#fast53').disabled=true;if(e.isComposing)return;timer=setTimeout(()=>{if(!input.isConnected||CKS.view!=='sort'||TAB!=='check')return;const pos=input.selectionStart;re('s44q');$('#s44q').setSelectionRange(pos,pos)},250)};
+  input.oninput=e=>{clearTimeout(timer);$('#s44xl').disabled=true;if($('#s44csv'))$('#s44csv').disabled=true;if($('#fast53'))$('#fast53').disabled=true;if(e.isComposing)return;timer=setTimeout(()=>{if(!input.isConnected||CKS.view!=='sort'||TAB!=='check')return;const pos=input.selectionStart;re('s44q');$('#s44q').setSelectionRange(pos,pos)},250)};
   input.oncompositionend=()=>input.oninput({});
   const host53=$('.sort44',box);
   host53.onclick=e=>{
@@ -550,6 +550,8 @@ function renderSort44(){
     const h=[...$$('[data-open44]',box)].find(x=>x.dataset.open44==='='+g);if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'})}}
   };
   if($('#fast53'))$('#fast53').onclick=()=>LedgerExport53.save(all,defs,keys);
+  $('#s44csv').onclick=async()=>{const rows=all.map(x=>[...(flat?[]:[K44[S44.k1][0]+': '+gLabel58(S44.k1,key(x),groups.get(key(x)))]),x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검']);
+    await csvSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.csv`,[...(flat?[]:['묶음']),'연번','기록물철 제목','생산부서','단위과제','보존기간','시작연도','종료연도','서가','점검 결과'],rows,'대장 정렬')};
   $('#s44xl').onclick=async()=>{const rows=[];let lg=null;for(const x of all){const g=key(x);if(!flat&&g!==lg){rows.push({grp:K44[S44.k1][0]+': '+gLabel58(S44.k1,g,groups.get(g))+' ('+st(groups.get(g))+')'});lg=g}
     rows.push([x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검'])}
    await xlsxSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'대장 정렬',title:M.name+' 대장 · '+K44[S44.k1][0]+'별'+keys.slice(1).map(k=>' → '+K44[k][0]).join('')+(near.length?' · '+$('#level51').selectedOptions[0].textContent+(S44.only?' · 2철 이상':''):'')+(S44.st!=='all'?' · '+(S44.st==='left'?'미점검':S44.st):'')+(sem&&S44.diff?' · 서로 다른 동의어만':'')+((flat||sem)&&q?' · 찾기: '+S44.q.trim():''),

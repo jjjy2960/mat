@@ -128,7 +128,7 @@ function count32(label){
 }
 let refreshing321=false;
 async function refresh321(){
- if(!M||lock33||refreshing321||busyImport||LOCK_LOST||READONLY||$('#modal.on')||$('#opWait'))return;
+ if(!M||lock33||refreshing321||busyImport||LOCK_LOST||READONLY||uiBusy()||$('#opWait'))return;
  const m=M,t=TAB;
  refreshing321=true;
  try{

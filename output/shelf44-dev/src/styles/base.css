@@ -149,6 +149,9 @@ details.more summary{cursor:pointer;font-weight:700;font-size:var(--fs-2);color:
 #modal .box{background:#fff;border-radius:12px;max-width:620px;width:100%;padding:18px 20px;max-height:90vh;overflow:auto}
 #modal .box h3{margin-top:0}
 #modal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+/* 12-15R6 #modal은 <dialog>(showModal) — 브라우저 기본 dialog 모양을 지우고 예전 덮개 모양 그대로 */
+dialog#modal{width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;color:inherit}
+dialog#modal::backdrop{background:transparent}
 .banner{background:#fff3c4;border:1px solid #e6cf72;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:var(--fs-3)}
 .banner.err{background:#fdecea;border-color:var(--warn);color:#5c1a05}
 .bars .br{display:grid;grid-template-columns:7em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:var(--fs-2);margin:3px 0}

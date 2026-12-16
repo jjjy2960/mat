@@ -281,7 +281,7 @@ async function report27(){
 }
 const qc27=['검사','번호','서가','내용','제목'];
 $('#pin27').onclick=pins27;$('#route27').onclick=route27;$('#last27').onclick=resume27;$('#cmp27').onclick=physical27;$('#dockSave27').onclick=()=>$('#fSave').click();$('#dockUp27').onclick=()=>step27(1);$('#dockDown27').onclick=()=>step27(-1);
-document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||e.isComposing||e.repeat||$('.on#modal,dialog[open]')||mode44()==='phone'&&$('#t-input').dataset.pane!=='write'||READONLY||LOCK_LOST)return;const fn=(e.altKey&&e.code==='KeyT'?focusNext:null)||({F4:route27,F6:physical27})[e.key]||(e.ctrlKey&&e.key==='Enter'?()=>$('#fSave').click():null);if(fn){e.preventDefault();e.stopImmediatePropagation();fn()}},true)
+document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||e.isComposing||e.repeat||uiBusy()||mode44()==='phone'&&$('#t-input').dataset.pane!=='write'||READONLY||LOCK_LOST)return;const fn=(e.altKey&&e.code==='KeyT'?focusNext:null)||({F4:route27,F6:physical27})[e.key]||(e.ctrlKey&&e.key==='Enter'?()=>$('#fSave').click():null);if(fn){e.preventDefault();e.stopImmediatePropagation();fn()}},true)
 async function book27(name,sheets){
  if(sheets.reduce((n,s)=>n+s.rows.length,0)<5000)return hlpXlsx(name,sheets);
  const lib=[...document.scripts].find(s=>s.textContent.includes('SheetJS')&&s.textContent.length>500000);
