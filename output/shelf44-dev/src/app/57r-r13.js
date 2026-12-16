@@ -14,7 +14,7 @@ async function diagnostic13(){
 }
 function tools13(el){
  const diag=document.createElement('button');diag.className='btn s diag13';diag.innerHTML=icon13('chart')+' 진단';diag.onclick=diagnostic13;
- const more=document.createElement('button');more.className='btn s tools13';more.innerHTML=icon13('tool')+' 바로가기';more.title='자주 쓰는 단추 줄 보이기·숨기기';more.setAttribute('aria-controls','bar32');
+ const more=document.createElement('button');more.className='btn s tools13';more.innerHTML=icon13('tool')+'<span class="lb60"> 바로가기</span>';more.setAttribute('aria-label','바로가기');more.title='자주 쓰는 단추 줄 보이기·숨기기';more.setAttribute('aria-controls','bar32');
  more.setAttribute('aria-expanded',String(document.body.classList.contains('extras13')));
  more.onclick=()=>more.setAttribute('aria-expanded',String(document.body.classList.toggle('extras13')));
  el.insertBefore(diag,el.lastElementChild);el.insertBefore(more,diag)

@@ -1082,3 +1082,18 @@ html:not([data-skin=night]):not([data-skin=high]).rail15 #mobile44 #menu44{borde
 /* 밝은 줄에서는 아이콘을 진한 선(고른 상태와 같은 그림)으로, 바탕은 분류 색을 옅게 */
 html:not([data-skin=night]):not([data-skin=high]) #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background:var(--m15d) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 38%,#fff)}
 html:not([data-skin=night]):not([data-skin=high])[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background-size:17px 17px,auto}
+
+/* v15 시연판: 밝은 머리줄·레일 경계를 진하게 (흰 머리줄과 흰 카드가 붙어 보이던 문제) */
+html:not([data-skin=night]):not([data-skin=high]){--edge16:#a9bbb7;--navbg16:#eef3f2}
+html:not([data-skin=night]):not([data-skin=high]) #hd{border-bottom:1px solid var(--edge16)!important;box-shadow:0 1px 3px rgba(16,42,40,.10)!important;position:relative;z-index:5}
+html:not([data-skin=night]):not([data-skin=high]):not(.tablet) #tabs{border-right:1px solid var(--edge16)!important}
+html:not([data-skin=night]):not([data-skin=high]).rail15 :is(#tabs,#mobile44:not([hidden])){border-right:1px solid var(--edge16)!important}
+html:not([data-skin=night]):not([data-skin=high]) #mobile44{border-bottom:1px solid var(--edge16)!important}
+html:not([data-skin=night]):not([data-skin=high])[data-layout13=portrait] #tabs{border-bottom:1px solid var(--edge16)!important}
+/* v15: 태블릿 세로 머리줄이 두 줄로 넘치던 문제 — 짧은 표기로 한 줄에 맞춤 */
+html[data-layout13=portrait] #hd :is(.cd60,.svp60,.svq60,.tools13 .lb60){display:none}
+html[data-layout13=portrait] #hd{gap:6px}
+/* v15: 밝은 탭 줄 오른쪽 끝 검은 그림자(가로 넘침 표시) → 바탕색으로 흐려지게 */
+html:not([data-skin=night]):not([data-skin=high]) #tabs:after{box-shadow:0 0 12px 8px var(--navbg16)}
+/* v15: 휴대폰 [마감 점검]이 두 줄로 꺾이던 문제 */
+#bar32 #end32{white-space:nowrap;min-width:max-content!important;flex:0 0 auto!important;width:auto!important;padding-inline:12px!important}
