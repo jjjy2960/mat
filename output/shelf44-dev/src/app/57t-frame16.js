@@ -4,7 +4,7 @@
    · 자주 안 쓰는 화면 설정(#uxPrefs, #skin28)은 머리줄 [⋯ 설정] 안으로 */
 var frame16Timer=0,more16=null;
 function frame16(){const root=document.documentElement,hd=document.getElementById('hd'),ly=document.getElementById('layer45'),main=document.getElementById('main44');
- if(!hd||!ly||!main)return;const tab=root.dataset.screen==='tablet';root.classList.toggle('hd16',tab);
+ if(!hd||!ly||!main)return;const tab=root.dataset.screen==='tablet'||root.dataset.screen==='pc';  /* v13: PC도 같은 머리줄 정리(모드 칩·설정 메뉴) */root.classList.toggle('hd16',tab);
  const op=document.getElementById('opOpen');
  if(tab&&ly.parentElement!==hd)hd.insertBefore(ly,op||null);
  if(!tab&&ly.parentElement!==main)main.insertBefore(ly,main.firstChild);
@@ -13,6 +13,9 @@ function frame16(){const root=document.documentElement,hd=document.getElementByI
   more16.querySelector('#more16b').onclick=e=>{e.stopPropagation();const p=document.getElementById('more16p'),b=document.getElementById('more16b');p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))};
   document.addEventListener('click',e=>{const p=document.getElementById('more16p');if(p&&!p.hidden&&!e.target.closest('#more16')){p.hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')}});
   more16.addEventListener('click',e=>{if(e.target.closest('#more16p button')){const p=document.getElementById('more16p');setTimeout(()=>{p.hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')},0)}})}
+ const pop16=more16&&more16.querySelector('#more16p');
+ if(pop16&&!pop16.querySelector('.diag16')){const b=document.createElement('button');b.type='button';b.className='btn diag16';b.textContent='상태 진단';b.onclick=()=>typeof diagnostic13==='function'&&diagnostic13();pop16.appendChild(b)}
+ const kb=document.getElementById('kbBtn');if(kb&&pop16){if(tab&&kb.parentElement!==pop16)pop16.appendChild(kb)}
  const ux=document.getElementById('uxPrefs'),sk=document.getElementById('skin28'),pop=more16.querySelector('#more16p');
  if(tab){if(more16.parentElement!==hd)hd.insertBefore(more16,document.getElementById('saveSt'));for(const b of [ux,sk])if(b&&b.parentElement!==pop)pop.appendChild(b)}
  else{for(const b of [ux,sk])if(b&&b.parentElement!==hd)hd.insertBefore(b,document.getElementById('saveSt'));if(more16.parentElement)more16.remove()}

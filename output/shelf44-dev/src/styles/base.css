@@ -1000,8 +1000,8 @@ html.hd16 #hd #layer45 svg.glyph13{background:#ffffff1f!important;stroke:#fff!im
 #hd #more16p #skin28::before{content:"화면 색 · ";font-weight:400}
 html.hd16 #saveSt .dev60{display:none}
 /* 3. 즐겨찾기 줄은 시작 탭에서만(다른 탭은 [도구]로 펼침), 서가 줄은 서가를 다루는 탭에서만 */
-html[data-screen=tablet] body:not([data-tab=start]):not(.extras13) #bar32{display:none!important}
-html[data-screen=tablet] body:not([data-tab=check]):not([data-tab=move]):not([data-tab=draw]):not([data-tab=input]) #status28{display:none!important}
+html.hd16 body:not([data-tab=start]):not(.extras13) #bar32{display:none!important}
+html.hd16 body:not([data-tab=check]):not([data-tab=move]):not([data-tab=draw]):not([data-tab=input]) #status28{display:none!important}
 html.hd16 body:not(.simple32) #layer45 .tools13{display:inline-flex;align-items:center}
 /* 2. 가로 입력: 집중 입력 단추 줄을 오른쪽 칸 위로 */
 html.rail15 body[data-tab=input] #t-input .iwrap>#uxBar:not(#x){grid-column:2;grid-row:1;margin:0 0 8px!important;width:auto;justify-content:stretch;gap:6px;flex-wrap:nowrap;position:static}
@@ -1037,3 +1037,8 @@ html[data-screen=tablet][data-layout13=portrait] #studio38.embed44{height:calc(1
 html[data-screen=tablet] #modalBox:has(#sheet44){max-width:min(760px,94vw)}
 html[data-screen=tablet] #sheet44 .links44{grid-template-columns:repeat(3,minmax(0,1fr))}
 html[data-screen=tablet] #sheet44 h4{margin:10px 0 6px}
+
+/* v13: 머리줄의 [진단]은 [설정 ▾] 안 '상태 진단'으로 옮김 (태블릿·PC) */
+html.hd16 #hd #layer45 .diag13{display:none!important}
+html.hd16 #hd #more16p #kbBtn::before{content:""}
+html[data-screen=pc].hd16 #hd{flex-wrap:nowrap}

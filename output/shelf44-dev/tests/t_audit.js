@@ -52,12 +52,26 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,errs})=>{
     }};
   const tabs=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>!b.disabled).map(b=>b.dataset.t));
   // 1) 관리 모드: 탭마다
-  for(const t of tabs){await calm();await tab(t);await pg.waitForTimeout(500);await pg.evaluate(()=>document.querySelectorAll('#t-'+document.body.dataset.tab+' details').forEach(d=>d.open=true)).catch(()=>{});await press('관리/'+t,'#t-'+t)}
+  for(const t of tabs){await calm();await tab(t);await pg.waitForTimeout(500);await pg.evaluate(()=>document.querySelectorAll('#t-'+document.body.dataset.tab+' details').forEach(d=>d.open=true)).catch(()=>{});await press('관리/'+t,'#t-'+t);
+    if(t==='out'){const ks=await pg.evaluate(()=>[...document.querySelectorAll('[data-k48]')].map(b=>b.dataset.k48));
+      for(const k of ks){await calm();await tab('out');await pg.evaluate(k=>document.querySelector('[data-k48="'+k+'"]')?.click(),k);await pg.waitForTimeout(400);await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));await press('관리/out 카드 '+k,'#t-out')}}}
   // 2) 도구 줄(즐겨찾기)과 머리줄
-  await tab('hub');await pg.evaluate(()=>document.querySelector('#layer45 .tools13 button, #layer45 button[aria-label*=도구]')?.click());await pg.waitForTimeout(300);await press('도구 줄','#bar32');
+  await tab('hub');await pg.evaluate(()=>document.body.classList.add('extras13'));await pg.waitForTimeout(300);await press('도구 줄','#bar32');
   await press('머리줄','#hd');
-  // 3) 작업 도구 창
-  await pg.evaluate(()=>document.getElementById('opOpen')?.click());await pg.waitForTimeout(400);await press('작업 도구','#modalBox,dialog[open]:not(.embed44)');await calm();
+  // 3) 작업 도구 창: 항목마다 다시 열어 누르고, 뜬 창 안의 단추도 한 겹 눌러 봄
+  await calm();await pg.evaluate(()=>document.getElementById('opOpen')?.click());await pg.waitForTimeout(400);
+  const ops=await pg.evaluate(()=>[...document.querySelectorAll('#modalBox [data-op]')].map(b=>[b.dataset.op,b.textContent.trim().slice(0,30)]));await calm();
+  for(const [k,label] of ops){if(SKIP.test(label)||/^(lock|projects)$/.test(k))continue;
+    const r={where:'작업 도구',btn:label+' ('+k+')'};rows.push(r);const e0=errs.length;const dls=[];const onDl=d=>dls.push(d);pg.on('download',onDl);
+    await pg.evaluate(()=>document.getElementById('opOpen')?.click());await pg.waitForTimeout(350);
+    await Promise.race([pg.evaluate(k=>document.querySelector('#modalBox [data-op="'+k+'"]')?.click(),k).catch(e=>errs.push('click '+e.message)),new Promise(r=>setTimeout(r,6000))]);
+    if(!(await alive())){r.freeze='5초 넘게 응답 없음';pg.off('download',onDl);await pg.reload().catch(()=>{});await pg.waitForTimeout(1500);continue}
+    await pg.waitForTimeout(900);
+    const st=await pg.evaluate(()=>({open:!!document.querySelector('dialog[open]:not(.embed44),#modal.on'),toast:(document.querySelector('#toast')?.innerText||'').replace(/\s+/g,' ').slice(0,80),txt:(document.querySelector('#modal.on #modalBox,dialog.ask61[open]')?.innerText||'').replace(/\s+/g,' ').slice(0,60)})).catch(()=>({}));
+    if(!st.open&&!st.toast&&!dls.length&&!r.chooser)r.dead='아무 반응 없음';if(st.toast)r.toast=st.toast;if(st.txt)r.opens=st.txt;
+    pg.off('download',onDl);if(errs.length>e0)r.err=errs.slice(e0).join(' | ').slice(0,300);
+    if(st.open)await press('작업 도구/'+k,'#modal.on #modalBox');
+    await calm()}
   // 4) 현장 모드
   await pg.evaluate(()=>window.setLayer45&&setLayer45('field'));await pg.waitForTimeout(500);
   const field=await pg.evaluate(()=>({tabs:[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>b.offsetParent).map(b=>b.dataset.t),input:!!document.querySelector('#fTitle')?.offsetParent,menu:!!document.querySelector('#mobile44,#rail15,#sheetBtn44')}));

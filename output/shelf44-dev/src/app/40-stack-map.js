@@ -85,7 +85,8 @@ function grid42(host,items,nodes){
  })
 }
 function studio38(){
- if(!M||$('#studio38'))return;
+ if(!M)return toast('조사를 먼저 시작하세요','w');
+ {const old=$('#studio38');if(old){if(old.classList.contains('embed44')&&TAB!=='draw')go('draw');else old.scrollIntoView?.({block:'nearest'});return}} // v13: 이미 열린 도면이 있으면 조용히 끝내지 않고 그 도면으로 보냄
  const dlg=document.createElement('dialog'),key=uxKey()+':drawing43',base=M,history=[],types=['벽','출입구','통로','책상','기둥','메모','화살표'];
  const initial=()=>{
  const d=mapGet();
@@ -287,10 +288,10 @@ function studio38(){
  q43('bulk').value='';preview();q('hint').textContent='모든 서가 묶음을 '+n+'칸으로 바꿨습니다. 초안을 저장하세요.\n'+q('hint').textContent
  };
  q('apply').onclick=async()=>{
- const p=preview();if(!p||!await ask61('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.',{ok:'다시 구성'}))return;
+ const p=preview();if(!p){toast((q('hint').textContent||'').split('\n')[0]||'먼저 열 구성을 적으세요','w');return}if(!await ask61('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.',{ok:'다시 구성'}))return;
  edit(()=>{doc=make42(doc,p);sel=0;face40=bay40=1;level40=p.rev?1:spec(hit()).levels;elevation=true;iso=solo=false});q('panel').open=false
  };
- q('fill').onclick=()=>{const p=preview();if(p){q('manual').value=p.groups.map(g=>g.cols.filter(a=>a.length).map(a=>a.join(',')).join(' / ')).join('\n');preview()}};
+ q('fill').onclick=()=>{const p=preview();if(!p)return toast((q('hint').textContent||'').split('\n')[0]||'먼저 열 구성을 적으세요','w');if(p){q('manual').value=p.groups.map(g=>g.cols.filter(a=>a.length).map(a=>a.join(',')).join(' / ')).join('\n');preview()}};
  preview()
  }
  function index41(){

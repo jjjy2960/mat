@@ -14,6 +14,6 @@ const {chromium,devices}=require('playwright');
   if(t!=='input')console.log('  목록 만들기 후 입력 아님 → 오류');if(bar.includes('대장 점검'))console.log('  목록 조사 빠른 줄에 대장 점검 → 오류');console.log('  목록 만들기 후 탭',t,'보이는 탭 수',vis2,'빠른 줄',JSON.stringify(bar),'도면 아이콘',await pg.evaluate(()=>!!document.querySelector('#tabs button[data-t=draw] .ti')));
   if(dev==='iPhone 13'){await pg.evaluate(()=>{localStorage.setItem('slr-mode','field')});await pg.reload();await pg.waitForTimeout(900);
     await pg.click('#menu44');await pg.waitForTimeout(400);{const m=await pg.evaluate(()=>[...document.querySelectorAll('[data-page44]')].map(b=>b.textContent.trim()));console.log('  현장 모드 메뉴 탭',m.join(','));if(m.length>6)console.log('  현장 모드인데 메뉴 탭이 많음 → 오류')}await pg.keyboard.press('Escape')}
-  if(dev==='PC'){await pg.click('#uxPrefs');await pg.waitForTimeout(400);{const h=await pg.evaluate(()=>Math.round(document.querySelector('#modalBox').getBoundingClientRect().height));console.log('  화면 설정 창 높이',h);if(h>880)console.log('  화면 설정 창이 화면보다 큼 → 오류')}await pg.keyboard.press('Escape')}
+  if(dev==='PC'){if(!(await pg.isVisible('#uxPrefs'))&&(await pg.$('#more16b')))await pg.click('#more16b');await pg.click('#uxPrefs');await pg.waitForTimeout(400);{const h=await pg.evaluate(()=>Math.round(document.querySelector('#modalBox').getBoundingClientRect().height));console.log('  화면 설정 창 높이',h);if(h>880)console.log('  화면 설정 창이 화면보다 큼 → 오류')}await pg.keyboard.press('Escape')}
   console.log('  errs',JSON.stringify(errs));await ctx.close()}
  await br.close()})();
