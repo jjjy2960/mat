@@ -15,8 +15,8 @@ run(process.argv[2],+process.env.N||120,async({pg,tab,modal,dl,card})=>{
   if(!b.tf||b.list||!b.tfBtn.some(t=>t.includes('이관목록 엑셀 저장')))bad('이관목록 카드');
   globalThis.DLN='tf48';const f=await dl(async()=>{await pg.click('#tfPan48 button:has-text("이관목록 엑셀 저장")');await pg.waitForTimeout(500);await modal('last')});console.log('  이관목록 파일',!!f);if(!f)bad('이관목록 저장 안 됨');
   await pg.click('[data-k48=rep]');await pg.waitForTimeout(200);const c=await info();console.log('보고서',JSON.stringify({rep:c.rep,rp:c.rp,au:c.au,list:c.list}));if(!c.rep||!c.rp||!c.au||c.list)bad('보고서 카드');
-  await pg.click('#rep48a');await pg.waitForTimeout(600);const r=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox h3')?.textContent||'');console.log('  관리자 결과보고서',JSON.stringify(r));if(!r.includes('보고서'))bad('관리자 결과보고서 안 열림');
-  await pg.keyboard.press('Escape');await pg.waitForTimeout(300);
+  await pg.click('#rep48 [data-p54=preview]');await pg.waitForTimeout(600);const r=await pg.evaluate(()=>{const d=document.querySelector('dialog#print54[open]');return {t:d?.querySelector('b')?.textContent||'',x:document.querySelectorAll('#print54 #excel54').length,f:document.querySelectorAll('#full54,#rep48a,#rep48b').length}});console.log('  결과보고서',JSON.stringify(r));if(r.t!=='결과보고서'||r.x!==1||r.f)bad('결과보고서 창(제목·Excel 단추 1개·옛 단추 없음)');
+  await pg.keyboard.press('Escape');await pg.waitForTimeout(300);if(await pg.$('dialog#print54[open]'))bad('결과보고서 창이 Esc로 안 닫힘');
   await pg.click('[data-k48=more]');await pg.waitForTimeout(200);const d=await info();console.log('그 밖의 출력',JSON.stringify({so:d.so,more:d.more}));if(!d.so||!d.more)bad('그 밖의 출력 카드');
   await tab('hub');await tab('out');await pg.waitForTimeout(300);if(!(await info()).cards.includes('그 밖의 출력*'))bad('탭을 옮겼다 오면 고른 카드가 바뀜');
   // 대장 불러오면 점검 결과 카드

@@ -8,7 +8,8 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,dl,card,modal})=>{
   globalThis.DLN='xlRep';chk(await dl(async()=>{await pg.evaluate(()=>opRun('report'));await pg.waitForTimeout(+process.env.N>1000?6000:1500)}),'종합보고서');
   if(!(+process.env.N>1000)){
     await tab('out');await pg.waitForTimeout(400);
-    globalThis.DLN='xlAdm';chk(await dl(async()=>{await pg.evaluate(()=>document.getElementById('rep48a').click());await pg.waitForTimeout(1500);await modal('last')}),'관리자 결과보고서');
+    globalThis.DLN='xlAdm';const pr=await dl(async()=>{await pg.evaluate(()=>document.querySelector('#rep48 [data-p54=preview]').click());await pg.waitForTimeout(500);await pg.click('#excel54');await pg.waitForTimeout(1500)});chk(pr,'결과보고서(창에서)');
+    if(pr){const r=cp.spawnSync('python3',['-I','-c','import zipfile,re,sys;print(",".join(re.findall(r\'<sheet [^>]*?name="([^"]+)"\',zipfile.ZipFile(sys.argv[1]).read("xl/workbook.xml").decode())))',pr]);const nm=String(r.stdout).trim();console.log('  시트',nm);if(nm!=='조사 개요,서가 현황,작업자 실적,확인 필요,납품 검사,품질 후보,실물 위치')bad('결과보고서 시트 구성 '+nm)}
     globalThis.DLN='xlLed';chk(await dl(async()=>{await pg.evaluate(()=>document.getElementById('outLedger').click());await pg.waitForTimeout(600);await modal('last')}),'목록대장');
     globalThis.DLN='xlWork';chk(await dl(async()=>{await pg.evaluate(()=>document.getElementById('outWork').click());await pg.waitForTimeout(600);await modal('last')}),'전체 작업목록');
   }

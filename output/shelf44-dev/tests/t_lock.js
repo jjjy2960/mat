@@ -28,7 +28,7 @@ run(process.argv[2],20,async({pg,toast})=>{
   await pg.evaluate(async()=>{const w=JSON.parse(await window.__slr.workText());const salt='s1';const enc=new TextEncoder(),c=crypto.subtle;
     const k=await c.importKey('raw',enc.encode('654321'),'PBKDF2',false,['deriveBits']);const hash=Array.from(new Uint8Array(await c.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:160000,salt:enc.encode(salt)},k,256))).join('-');
     const sfx=Object.keys(localStorage).find(k=>k.startsWith('Q:log'+JSON.stringify([w.sid]).slice(0,-1))).slice(5);localStorage.setItem('Q:role'+sfx,JSON.stringify({name:'점검',salt,hash}))});
-  await pg.waitForTimeout(1500);/* 바로 새로고침하면 브라우저가 아직 디스크에 안 쓴 localStorage를 잃을 수 있음 */await pg.reload();await pg.waitForFunction(()=>window.__slr&&window.__slr.I.size>0,null,{timeout:15000});
+  await pg.waitForTimeout(4000);/* 바로 새로고침하면 브라우저가 아직 디스크에 안 쓴 localStorage를 잃을 수 있음 */await pg.reload();await pg.waitForFunction(()=>window.__slr&&window.__slr.I.size>0,null,{timeout:15000});
   await pg.waitForFunction(()=>localStorage.getItem('slr-mode')==='field'&&/현장 모드/.test(document.querySelector('#layer45')?.textContent||''),null,{timeout:8000}).catch(()=>{});await pg.waitForTimeout(300);if(!(await pg.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('Q:log')))))return console.log('RETRY: 새로고침 때 브라우저가 localStorage를 통째로 잃음(앱은 Q:log를 지우지 않음)');await settings();
   const mig=await pg.$eval('#pinQ',e=>e.closest('section').innerText.replace(/\s+/g,' '));console.log('옮긴 뒤',await mode(),'|',mig.slice(0,200));
   if(await mode()!=='field')bad('예전 점검 역할이 현장 모드로 안 옮겨짐');if(!mig.includes('잠금 켜짐'))bad('예전 PIN이 잠금으로 안 옮겨짐');if(!(await pg.$eval('#strictQ',e=>e.checked)))bad('점검(입력 막음)이 안 옮겨짐');

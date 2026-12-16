@@ -172,15 +172,4 @@ function uxMapDraw(){
  $('#uxTurn').onclick=async()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(await ask61('표지를 삭제할까요?',{ok:'삭제',danger:1})){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
  $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();move({marker:true,i,label,k:'marker:'+i},$('#uxX').valueAsNumber,$('#uxY').valueAsNumber)}
 }
-async function uxReport(){
- if(uiMode()==='field')return;
- const a=hubData(),L=a.list,s=auStats(),n=L.filter(g=>g.state==='승인').length;
- const ok=await modal(`<h3>관리자 결과보고서</h3><p>${esc(M.name)} · ${esc(M.org)} · ${fmtT(now())}</p><p>승인 ${n} / ${L.length}칸 · 미해결 충돌 ${M.conflicts.length+(M.fconf||[]).length}건</p><p>현재 기기에 합친 자료로 요약, 서가, 작업자, 예외 목록을 만듭니다. 예외 목록에 관리번호와 제목이 포함됩니다.</p>`,[{label:'닫기',v:null},{label:'Excel 저장',v:1,cls:'p'}]);if(!ok)return;
- const sheet=(name,names,rows)=>({name,title:M.name+' · '+name,cols:names.map((name,j)=>({name,w:j===1?34:20,wrap:true})),rows});
- try{await hlpXlsx('관리자결과보고서',[
- sheet('조사 요약',['지표','결과'],[['기관',M.org],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev.name],['대상',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'미입력 서가 있음':a.total],['서가 수',L.length],['승인 수',n],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['표본 검수',s?.n||0],['표본 오류',s?.bad||0]]),
- sheet('서가별 현황',['서가','담당','실물 철','등록 철','차이','권 수','미점검','미발견','충돌 철','마감','처리자','메모'],L.map(g=>[g.id,g.s.asg,g.s.expected,g.n,g.s.expected==null?'':g.n-g.s.expected,g.q,g.left,g.missing,g.issues,g.state,g.s.sign?.by,g.s.sign?.note])),
- sheet('작업자별 실적',['작업자','입력 철','대장 점검','오늘 합계'],[...a.actual].map(([k,v])=>[k,...v])),
- sheet('예외 목록',['번호','기록물 제목','서가','확인 사유'],[...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back').map(x=>[x.id,x.title,x.shelf,x.rv==='back'?'반려':x.chk]),...M.conflicts.map(x=>[x.id,x.title,x.shelf,'번호 충돌']),...(M.fconf||[]).map(c=>[c.id,I.get(c.id)?.title,I.get(c.id)?.shelf,'칸 충돌 '+(FNAME[c.f]||c.f)])])
- ])}catch(e){toast('보고서 생성 실패 · '+e.message,'w')}
-}
+function uxReport(){if(uiMode()==='field')return;ReportsP.open()}
