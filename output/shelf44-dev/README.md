@@ -174,6 +174,21 @@
 34. **가상 키보드는 시험 브라우저가 스크롤을 대신 해 주지 않습니다.** 화면 높이를 줄여 흉내 내고, 초점 칸이 보이는지 `elementFromPoint`로 가림까지 확인합니다. 창 안에서는 아래에 붙인 단추 줄도 가림으로 칩니다.
 35. **아이콘 단추에 `display`를 직접 주지 않습니다.** R15 처음 판에서 `.btn:has(svg){display:inline-flex}`가 R13의 `.tools13{display:none}`을 이겨 숨은 [도구] 단추가 나타났고 가로 입력 띠가 겹쳤습니다. 숨김 규칙보다 구체적인 선택자로 display를 덮지 않게 합니다.
 
+## 3-1. 디자인 원칙 (논문·레퍼런스에서 배운 것, 새 화면·단추를 만들 때 먼저 확인)
+
+| 원칙 | 근거 | 이 앱에서 지키는 방법 |
+|---|---|---|
+| 아이콘은 늘 글자와 함께 | 아이콘+글자 단추가 아이콘만보다 배우기·기억이 낫고 글자만과 비슷하거나 낫다(Wiedenbeck 1999, *Behaviour & Information Technology*) | 아이콘만 있는 단추는 화살표(이전·다음)처럼 뜻이 하나뿐인 것만. 나머지는 글자를 지우지 않음 |
+| 탐색 아이콘의 글자는 숨기지 않음 | 탐색 아이콘은 글자가 특히 중요, 메뉴를 숨기면 찾는 비율이 크게 줄어듦(NN/g Icon Usability) | 탭 줄·빠른 줄은 휴대폰에서도 글자를 남김(아이콘 위·글자 아래) |
+| 고른 곳은 채움+표시 막대로 | Material 3 내비게이션: 고른 곳은 채운 아이콘과 활성 표시, 나머지는 윤곽 | 탭: 고른 탭만 꽉 찬 색 타일+어두운 아이콘+노란 밑줄(PC는 왼쪽 막대) |
+| 색만으로 구분하지 않음 | WCAG 1.4.1(색만으로 정보 전달 금지) | 분류 색 + 서로 다른 아이콘 모양 + 글자. 고른 상태는 채움으로도 보임 |
+| 분류 색은 의미별로 하나씩 | iOS 설정·One UI 설정의 색 타일, Material 3 색조 아이콘 단추 | 입력 청록·위치 파랑·기록 보라·저장 호박·완료 초록·도구 회색·모드 주황. 새 단추는 이 표에서 고르고 새 색을 만들지 않음 |
+| 아이콘 검사 기준 4가지 | NN/g 아이콘 시험: 찾기 쉬움·알아봄·정보 냄새(누르면 뭐가 될지)·보기 좋음 | 새 아이콘은 이 4가지를 화면 사진으로 확인 |
+| 누르는 칸 44px 이상 | Apple HIG 44pt, Material 48dp | 태블릿 단추·탭 44px 이상, 시험 `t_tablet`이 잼 |
+| 같은 굵기·같은 크기 | 선 굵기·크기가 섞이면 아이콘 묶음이 어수선해 보임(아이콘 체계 일반 원칙) | 단추 아이콘 18px·선 2.2px·타일 28px(휴대폰 24px), 탭 아이콘 18px·선 2.1px |
+
+출처: [Wiedenbeck 1999](https://scilit.com/publications/69a8ee4f1d6cf726a650945daf8a929a) · [NN/g Icon Usability](https://www.nngroup.com/articles/icon-usability/) · [NN/g Icon Testing](https://nngroup.com/articles/icon-testing) · [Material 내비게이션 막대(SAP Fiori 안내)](https://www.sap.com/design-system/fiori-design-android/v26-1/components/m3-standard-components/navigation-bar/usage) · 피그마 파일 "Shelf44 아이콘 디자인 R15"
+
 ## 4. 회귀 시험
 
 ```bash
