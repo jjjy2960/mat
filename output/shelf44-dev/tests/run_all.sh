@@ -64,6 +64,8 @@ run t_entry8         node t_entry8.js "$F"                  # 12-15R9 두 자리
 DEV="iPhone SE" run t_entry8_phone node t_entry8.js "$F"
 run t_klm8           node t_klm8.js "$F"                    # 12-15R9 30철 키보드 입력: 키 수, 저장값, 누를 때 칸 밀림
 DEV="iPhone 13" run t_klm8_phone node t_klm8.js "$F"
+run t_entry10        node t_entry10.js "$F"                 # 12-15R10 입력 간편화 10가지(기록·노란 표시·핀·표시·제안·묶음·한 줄·여러 철·검토 표)
+DEV="iPhone 13" run t_entry10_phone node t_entry10.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

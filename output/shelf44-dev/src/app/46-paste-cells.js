@@ -186,7 +186,7 @@ const pref27=()=>M.cur.p27||{},rules27=()=>M.policy27||{},all27=()=>live().filte
 function carry27(v){
  const a={id:M.cur.next,reg:'미등록'},keys=pref27().pins||fields27;
  for(const k of keys)if(fields27.includes(k))a[k]=v[k];
- if(keys.includes('y1'))a.y2=v.y2;setForm(a,'new');F.carried=Object.fromEntries(keys.map(k=>[k,!!a[k]]));F.carried.y2=!!a.y2;F.xc=keys.includes('x');setXVals(F.xv);paintCarried();bar27();preview50(formVals())
+ if(keys.includes('y1'))a.y2=v.y2;setForm(a,'new');F.carried=Object.fromEntries(keys.map(k=>[k,!!a[k]]));F.carried.y2=!!a.y2;F.xc=keys.includes('x');setXVals(F.xv);paintCarried();e9Snap();bar27();preview50(formVals())
 }
 function place27(){const p=pref27();return [p.side,p.level].filter(Boolean).join(' ')}
 function bar27(){
