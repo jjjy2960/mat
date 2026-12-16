@@ -1,7 +1,7 @@
 /* ==== 디자인: 탭 아이콘 · 빈 화면 그림 · 표 줄 높이 · 큰 글자·고대비 (이 PC 설정) ==== */
 function icon13(k){
  const d={star:'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',backup:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',tool:'M3 6h5m4 0h9M3 18h10m4 0h4M8 3v6h4V3zM13 15v6h4v-6z',check:'M4 12l5 5L20 6',more:'M4 8h16M4 16h16',down:'M5 9l7 7 7-7',chart:'M3 20h18M6 16v-5m6 5V4m6 12V8'}[k];
- return '<svg class="glyph13" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+ return '<svg class="glyph13 g13-'+k+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
 }
 
 const TAB_ICONS={hub:'<path d="M4 4v16h17 M8 16v-4 M13 16V6 M18 16V9"/>',
