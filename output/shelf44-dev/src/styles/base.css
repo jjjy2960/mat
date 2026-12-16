@@ -776,3 +776,17 @@ body.pane32:not(.phone32) #switch50 button{font-size:16px;min-height:48px}
 body.pane32:not(.phone32) #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){left:max(18px,calc(50% - 360px))!important;right:auto!important;width:min(calc(100% - 36px),720px)!important}
 html[data-screen=tablet] body:not(.pane32) #t-input #form :is(input,select,textarea,button:not(#fSave)){scroll-margin-top:calc(var(--offset31,40px) + 160px)}
 body.pane32 #t-input[data-pane=write] #form :is(input,select,textarea){scroll-margin-bottom:96px}
+
+/* 12-15R12 갤럭시 탭 S7+ 기준 태블릿 다듬기: 겹치는 줄 빼기, 위쪽 띠 줄이기, 터치 대상 44px */
+html[data-screen=tablet] body.field #bar32{display:none!important}
+html[data-screen=tablet] #hd #gsBtn{display:none}
+html[data-screen=tablet] #hd #saveSt :is(button,.btn){min-height:44px}
+html[data-screen=tablet] .dens button{min-height:44px;min-width:48px}
+html[data-screen=tablet] #hd #saveSt{display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
+html[data-screen=tablet] #hd #saveSt small{white-space:nowrap}
+html[data-screen=tablet] #form .bar27 #last27{display:none}
+html[data-screen=tablet] #t-input #uxBar>strong{display:none}
+html[data-screen=tablet] #t-input #uxBar{justify-content:flex-end}
+/* 가로 태블릿 입력: [집중 입력·이 철 이력·배치도]를 현장 모드 띠 오른쪽 빈자리로 올려 한 줄 아낌 */
+html[data-screen=tablet] body:not(.pane32)[data-tab=input] #layer45{margin-right:300px}
+html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar{position:relative;z-index:3;margin:-56px 0 10px auto;width:fit-content;min-height:50px;align-items:center;flex-wrap:nowrap}

@@ -51,7 +51,7 @@ function preview50(v){
   if(diff)changed.push(title);else if(enabled&&value&&F.mode==='new'&&F.carried[key]&&prior===value)keep.push(title)
  }
  box.hidden=!changed.length&&!keep.length;
- box.textContent=box.hidden?'':[(F.mode==='edit'?'원본':'직전')+' '+ref.id,keep.length?'유지 '+keep.join('·'):'',changed.length?'변경 '+changed.join('·'):''].filter(Boolean).join('　')
+ box.textContent=box.hidden?'':[F.mode==='edit'?'원본 '+ref.id:'',keep.length?'앞 철에서 유지 '+keep.join('·'):'',changed.length?'변경 '+changed.join('·'):''].filter(Boolean).join('　')
 }
 function showErrors50(v,idp){
  const issues=[],add=(el,msg)=>issues.push([el,msg]);

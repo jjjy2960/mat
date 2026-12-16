@@ -22,6 +22,19 @@ run(process.argv[2],30,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  ok(s.num.t>=0&&s.num.b<s.vh*0.45&&s.save.t>=0,'가로: 아래로 내려도 번호·저장 줄이 위에 보임');
  await pg.evaluate(()=>scrollTo(0,document.body.scrollHeight));await pg.focus('#fTitle');await pg.evaluate(()=>document.querySelector('#fTitle').scrollIntoView({block:'start'}));await w();s=await st();
  ok(s.title.t>=s.num.b-2,'가로: 제목 칸이 번호 줄에 가려지지 않음 ('+Math.round(s.title.t)+' ≥ '+Math.round(s.num.b)+')');
+ // 12-15R12 겹치는 줄과 터치 크기 (가로)
+ const vis=sel=>pg.evaluate(sel=>{const e=document.querySelector(sel);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0},sel);
+ ok(!(await vis('#bar32'))&&!(await vis('#hd #gsBtn')),'현장 모드: 즐겨찾기 줄·머리줄 찾기 숨김(메뉴줄에 있음)');
+ await pg.evaluate(()=>scrollTo(0,0));await w();
+ const row=await pg.evaluate(()=>{const a=document.querySelector('#layer45').getBoundingClientRect(),b=document.querySelector('#uxBar').getBoundingClientRect();return [a.top,a.right,b.top,b.left]});
+ ok(Math.abs(row[0]-row[2])<12&&row[3]>=row[1],'가로 입력: 집중 입력 단추들이 현장 모드 띠 오른쪽 같은 줄 '+row.map(Math.round));
+ const sv=await pg.evaluate(()=>document.querySelector('#saveSt button').getBoundingClientRect().height);ok(sv>=44,'작업 파일 저장 단추 높이 '+sv);
+ await tab('move');await w(400);ok(!(await vis('#quick54')),'이동 탭: 빠른 작업 줄 없음');
+ await tab('start');await w(400);ok(await vis('#quick54'),'시작 탭: 빠른 작업 줄 있음');
+ await pg.evaluate(()=>setLayer45('admin'));await w();await tab('tidy');await w(500);
+ const favs=await pg.$$eval('#bar32 [data-fav32]',a=>a.map(x=>x.dataset.fav32));ok(!favs.some(k=>['input','move','find','check','hub'].includes(k)),'관리 모드: 위 탭과 겹치는 즐겨찾기 없음 '+favs);
+ const dens=await pg.evaluate(()=>[...document.querySelectorAll('#t-tidy .dens button')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().height));ok(dens.length&&dens.every(h=>h>=44),'줄 높이 단추 44px 이상 '+dens);
+ await pg.evaluate(()=>setLayer45('field'));await tab('input');await w(400);
  // 다시 세로
  await pg.setViewportSize({width:s.vh,height:s.vw});await w(600);s=await st();ok(s.pane32&&s.pane==='write'&&s.list.d==='none','다시 세로: 전환 방식으로 돌아옴');
  console.log(bad?'실패 '+bad:'통과');if(bad)throw new Error('tablet '+bad);
