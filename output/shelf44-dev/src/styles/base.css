@@ -788,7 +788,8 @@ html[data-screen=tablet] #form .bar27 #last27{display:none}
 html[data-screen=tablet] #t-input #uxBar>strong{display:none}
 html[data-screen=tablet] #t-input #uxBar{justify-content:flex-end}
 /* 가로 태블릿 입력: [집중 입력·이 철 이력·배치도]를 현장 모드 띠 오른쪽 빈자리로 올려 한 줄 아낌 */
-html[data-screen=tablet] body:not(.pane32)[data-tab=input] #layer45{margin-right:300px}
+@media(min-width:951px){html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45:not(#x){margin-right:clamp(24rem,34vw,25.5rem)}}
+html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar .btn{padding-inline:12px}
 html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar{position:relative;z-index:3;margin:-56px 0 10px auto;width:fit-content;min-height:50px;align-items:center;flex-wrap:nowrap}
 
 /* 12-15R14 가상 키보드가 열린 동안(html.kb14): 위 메뉴줄·서가 줄은 붙여 두지 않음 → 번호·저장 줄과 입력칸이 보이게. 창은 키보드 위 높이에 맞추고 단추 줄을 아래에 붙임 */
