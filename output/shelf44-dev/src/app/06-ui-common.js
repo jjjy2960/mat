@@ -1,0 +1,46 @@
+/* ---------------- 공통 화면 도구 ---------------- */
+function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
+  const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
+  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d};b.title='Ctrl+Z'}}
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?5000:(kind==='w'?5000:2600))}
+function validate35(){
+ const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');
+ if(!field||!warning)return true;
+ const dest=warning.dataset.dest;
+ let target,message;
+ if(kind==='다른 서가'&&(!a.value.trim()||a.value.trim()===dest||/[<>~～,→]/.test(a.value)||a.value.trim().length>80)){
+ target=a;message='배치 위치 '+dest+'와 다른 발견 서가 한 곳을 입력하세요.'
+ }else if(kind==='권수 불일치'&&!/[0-9０-９]/.test(m.value)){target=m;message='메모에 실제 확인한 권수를 숫자로 적어 주세요. 예시 2권'}
+ for(const el of [a,m])el.setAttribute('aria-invalid',String(el===target));
+ warning.textContent=message||'';
+ if(target){target.focus();return false}return true
+}
+function modal(html,buttons){const prior=document.activeElement;return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
+  b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
+  m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');b.scrollTop=0;
+ const local=!!b.querySelector('#audit37,#note34,#memo34,.events34,#ends34');
+ const done=v=>{if(v&&b.querySelector('#warn35')&&!validate35())return;
+ m.classList.remove('on');if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
+  const kd=e=>{
+ if(!m.classList.contains('on'))return;
+ if(e.key==='Escape'&&!e.isComposing){e.preventDefault();done(null);return}
+ if(e.key==='Tab'){
+ const a=Array.from(b.querySelectorAll('button,input,textarea,select,summary,a[href],[tabindex]')).filter(x=>x.tabIndex>=0&&!x.disabled&&x.getClientRects().length);
+ const i=a.indexOf(document.activeElement);
+ if(a.length&&(i<0||(e.shiftKey?i===0:i===a.length-1))){e.preventDefault();a[e.shiftKey?a.length-1:0].focus()}
+ }
+};document.addEventListener('keydown',kd,true);
+  $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
+  /* Enter = 확인(실행하는 단추). 진한 단추가 ‘취소’면 그 옆의 실행 단추로. Esc = 취소 */
+  const ei=modalEnterIdx(buttons),eb=ei>=0?$(`.acts button[data-i="${ei}"]`,b):null;
+  {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
+  b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();eb.click()};
+  const head=local&&$('h3',b);if(head)head.tabIndex=-1;
+ const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{if(f&&m.classList.contains('on')&&b.contains(f)&&!b.contains(document.activeElement))f.focus({preventScroll:!!head})},30)})}
+function modalEnterIdx(B){const safe=B.findIndex(x=>x.v===null);if(safe>=0&&B.some(x=>/(^| )w( |$)/.test(x.cls||'')))return safe;const pi=B.findIndex(x=>/(^| )p( |$)/.test(x.cls||''));const cancel=x=>x.v===null||x.v===false;
+  if(pi>=0&&!cancel(B[pi]))return pi;const a=B.findIndex(x=>!cancel(x));return a>=0?a:(pi>=0?pi:0)}
+function download(blob,name){if(DESK)return deskSave(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)}
+function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.click()})}
+
+const readBuf=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(f)});
+

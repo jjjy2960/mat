@@ -1,0 +1,379 @@
+/* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
+function workFile(rows){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
+  policy27:M.policy27,from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},zones:M.zones||{},base:M.base||'',batches:M.batches||[],issues:M.issues||{},
+  codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
+  kind:M.kind||'',au:M.au||null,alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,items:rows??[...I.values()]}}
+let exporting49=false;
+async function saveWork(){return actions49('json')}
+async function actions49(k,id=''){
+ if(!M||busyImport)return toast('조사 상태를 확인하세요','w');
+ if(k==='history'){
+  const ops=uiMode()!=='field'&&(M.batches||[]).length;
+  const p=modal('<h3>이력</h3><label class="fld">관리번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">관리번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'병합 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
+  const field=$('#audit23'),v=await p;if(v==='undo60')return opRows('undo');if(v)return actions49(v,field.value.trim());return
+ }
+ if(k==='item'){if(!id)return actions49('history');return showHistory(id)}
+ if(k==='moves'){if(uiMode()==='field'&&!setUiMode('admin'))return;go('move');$('[data-mode33="history"]')?.click();return}
+ if(k==='rounds')return READONLY||LOCK_LOST?toast('읽기 전용입니다','w'):rounds29();
+ if(k==='backupMenu'){
+  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 작성 중인 초안은 파일에 포함되지 않습니다.</p><p><b>작업 JSON</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>검증 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 JSON',v:'json'},{label:'검증 ZIP',v:'zip',cls:'p'}]);
+  if(v)return actions49(v);return
+ }
+ if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast('작업 상태를 확인하세요','w');if(k==='points')return points23();
+ if(exporting49)return toast('이미 파일을 준비하고 있습니다','w');
+ exporting49=true;
+ try{if(k==='json')return await exportJson49();if(k==='zip'||k==='trial')return await package23(k==='trial')}
+ catch(e){toast('저장 중 오류 · '+e.message,'w')}finally{exporting49=false}
+}
+async function exportJson49(){const who32=identity32,at32=rev32();
+  const blob=new Blob([await workText()],{type:'application/json'});
+  const ok=await download(blob,`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`);if(ok===false)return;
+  if(identity32!==who32||rev32()!==at32){toast('내보내는 동안 자료가 변경됐습니다. 다시 저장하세요.','w');return}M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;exported32(who32,rev32());renderBanner();renderStart();
+  if(!DESK)toast('작업 JSON 다운로드를 요청했습니다. 파일을 확인하세요.')}
+function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
+const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);
+let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
+let sim=null;
+function titleIndex(){return hlp('titleLookup',()=>{const d=new Map();for(const x of I.values())if(!x.del&&!x.vol){const k=JSON.stringify([normT(x.title),x.y2||x.y1]);if(!d.has(k))d.set(k,x)}return d})}
+const custom=f=>f.startsWith('x.'),fieldVal=(a,f)=>custom(f)?a.x?.[f.slice(2)]:a[f];
+function writeVal(a,f,v){
+ if(custom(f)){const obj={...a.x},k=f.slice(2);if(BADK.has(k))return;if(v==null)delete obj[k];else obj[k]=clone(v);setF(a,'x',obj)}
+ else if(FIELDS.includes(f))setF(a,f,clone(v??null))
+}
+function hist(a,f,v,t,by=M.dev.name){
+ if(same(fieldVal(a,f),v))return;
+ (a.log??=[]).push({uid:crypto.randomUUID?.()||rid()+rid(),t,by,f,b:clone(fieldVal(a,f)??null),v:clone(v??null)})
+}
+function track(a,f,v,t){
+ if(I.get(a.id)!==a)return;capture(a);
+ if(f!=='x'){note29(a,f);const G=bundles.find(g=>g.includes(f));hist(a,f,v,t);if(G&&a.log?.length){const h=a.log.at(-1),prev=a.log.at(-2);h.bundle=prev?.bundle&&prev.t===t&&G.includes(prev.f)?prev.bundle:grpValue(a,G)}return}
+ const stamps=a.xt??={};for(const k of new Set([...Object.keys(a.x||{}),...Object.keys(v||{})])){
+ if(BADK.has(k))continue;
+ if(!same(a.x?.[k],v?.[k])){note29(a,'x.'+k);hist(a,'x.'+k,v?.[k],t);stamps[k]=t}
+ else stamps[k]??=a.ft.x||0}
+}
+const issueKey=c=>c.key||JSON.stringify([c.id,c.f,c.mine,c.theirs,c.t]);
+function joinIssues(w){
+ M.settled={...M.settled,...w.settled};let all=new Map();
+ for(const c of [...(M.fconf||[]),...(w.fconf||[])])if(c&&typeof c.f==='string'&&(FIELDS.includes(c.f)||custom(c.f))&&!M.settled[issueKey(c)])all.set(issueKey(c),c);
+ M.fconf=[...all.values()]
+}
+function mergeFields(cur,inc){
+ let ch=false;cur.ft??={};const primary=I.get(cur.id)===cur;ch=combine(cur,inc,primary);if(union34(cur,inc))ch=true;
+ if(inc.log?.length){const ids=new Set((cur.log||[]).map(h=>h.uid));for(const h of inc.log)if(!ids.has(h.uid)){(cur.log??=[]).push(h);ids.add(h.uid);ch=true}}
+ function one(f,v,ti,tc){
+ const old=fieldVal(cur,f),diff=!same(old,v),logic=clock29(cur,inc,f,old,v),win=logic?logic.win:ti>tc||(ti===tc&&ti>0&&JSON.stringify(v??null)>JSON.stringify(old??null));
+ if(logic?.change)ch=true;if(!logic&&primary&&MCTX&&diff&&ti&&tc&&!FC_SKIP.has(f)&&(!MCTX.prev||ti>MCTX.prev.r&&tc>MCTX.prev.l)){
+ problem(cur,f,clone((win?old:v)??null),clone((win?v:old)??null),win?tc:ti)}
+ if(!win||!diff&&ti===tc)return;
+ if(primary&&diff)hist(cur,f,v,now(),'병합 · '+(MCTX?.who||inc.by||''));
+ if(custom(f)){const k=f.slice(2);cur.x??={};if(v==null)delete cur.x[k];else cur.x[k]=clone(v);cur.xt[k]=ti}
+ else{cur[f]=clone(v??null);cur.ft[f]=ti}
+ ch=true}
+ for(const f of FIELDS)if(f!=='x'&&!bundleSet.has(f))one(f,inc[f],inc.ft?.[f]||0,cur.ft[f]||0);
+ const keys=new Set([...Object.keys(cur.x||{}),...Object.keys(inc.x||{}),...Object.keys(cur.xt||{}),...Object.keys(inc.xt||{})]);
+ for(const k of keys){if(BADK.has(k))continue;cur.xt??={};const tc=cur.xt[k]??(Object.hasOwn(cur.x||{},k)?cur.ft.x||0:0),ti=inc.xt?.[k]??(Object.hasOwn(inc.x||{},k)?inc.ft?.x||1:0);
+ cur.xt[k]=tc;one('x.'+k,inc.x?.[k],ti,tc)}
+ if(inc.ft?.x>(cur.ft.x||0)){cur.ft.x=inc.ft.x;ch=true}
+ return ch
+}
+let busyImport=false,confCache,confArr,jobCancel=false,killJob=null;
+function confIndex(){if(confArr!==M.conflicts||confCache?.size!==M.conflicts.length){confArr=M.conflicts;confCache=new Map(confArr.map(a=>[itemKey(a),a]))}return confCache}
+const stable=v=>JSON.stringify(v??null),newer=(x,y)=>(x.t||0)>(y.t||0)||x.t===y.t&&stable(x)>stable(y);
+const bundles=[['chk','real','cAt','cBy'],['mvd','mvBy','mvFrom','to','leg34'],['ok','okDev','rv','rvBy','rvWhy','rvAt','rvFix'],['pack','pkBy']];
+const bundleSet=new Set([...bundles.flat(),'del','delDecision']);
+const uid=()=>crypto.randomUUID?.()||rid()+rid();
+function grpValue(a,G){return Object.fromEntries(G.map(k=>[k,a[k]??null]))}
+function problem(a,f,alt,value,t,G,base,loser){
+ if(!MCTX||I.get(a.id)!==a)return;
+ const key=JSON.stringify([a.id,f,alt,loser?.op||t]),c={base29:base,op29:loser?.op,key,id:a.id,f,mine:alt,theirs:value,t,who:loser?.by||MCTX.who,group:G};
+ MCTX.keys??=new Set((M.fconf||[]).map(issueKey));
+ if(!M.settled?.[key]&&!MCTX.keys.has(key)){MCTX.keys.add(key);(M.fconf??=[]).push(c);MCTX.n++}
+}
+function combine(a,b,primary){
+ let changed=false;
+ const ta=a.ft,tb=b.ft||{},ma=ta.del||0,mb=tb.del||0,da=a.delDecision||0,db=b.delDecision||0;
+ const different=!same(a.xt,b.xt)||FIELDS.some(k=>!['del','delDecision','pos'].includes(k)&&!same(a[k],b[k])&&(ta[k]||tb[k]));
+ const deleted=mb>ma?b.del:ma>mb?a.del:a.del||b.del;
+ const pick=Math.max(da,db);
+ if((!!a.del!==!!b.del&&(different||ma===mb)&&(!pick||Math.max(itT(a),itT(b))>pick))||a.hold||b.hold){
+ const hold=Math.max(a.hold||0,b.hold||0,ma,mb,1);
+ if(hold>pick){if(a.hold!==hold||a.del||ta.del!==hold)changed=true;a.hold=hold;a.del=false;ta.del=hold}
+ else if(a.hold){delete a.hold;changed=true}
+ }
+ if(!a.hold&&(mb>ma||mb===ma&&!!deleted!==!!a.del)){a.del=!!deleted;ta.del=mb;changed=true}
+ if(db>da){a.delDecision=db;ta.delDecision=db;changed=true}
+ if(a.hold&&primary)problem(a,'del',true,false,a.hold);
+ for(const G of bundles){
+ const x=Math.max(...G.map(k=>ta[k]||0)),y=Math.max(...G.map(k=>tb[k]||0));
+ if(!y)continue;
+ const old=grpValue(a,G),val=grpValue(b,G),logic=clock29(a,b,G[0],old,val,G),win=logic?logic.win:y>x||y===x&&stable(val)>stable(old);
+ if(logic?.change)changed=true;if(!logic&&x&&primary&&!same(old,val)&&(!MCTX?.prev||x>MCTX.prev.l&&y>MCTX.prev.r))problem(a,G[0],win?old:val,win?val:old,win?x:y,G);
+ if(!win)continue;
+ for(const f of G){if(primary&&!same(a[f],val[f])){hist(a,f,val[f],now(),'병합 · '+(MCTX?.who||''));let h=a.log?.at(-1);if(h)h.bundle=old}
+ a[f]=val[f];ta[f]=tb[f]||0}changed=true
+ }
+ if(a.chk!=='위치다름'&&a.real&&ta.chk){a.real='';changed=true}
+ if(b.revision&&(!a.revision||b.revision.n>a.revision.n||b.revision.n===a.revision.n&&b.revision.id>a.revision.id)){a.revision=b.revision;changed=true}
+ return changed
+}
+function resolveField(c,use){
+ const a=I.get(c.id);if(!a)return;
+ if(c.f==='del'){decide(a,use);return}
+ const G=bundles.find(v=>v[0]===c.f);
+ if(G&&c.group){const v=use?c.mine:grpValue(a,G),t=Math.max(now(),itT(a)+1);for(const k of G){setF(a,k,v[k],t);a.ft[k]=t}}
+ else if(use)writeVal(a,c.f,c.mine);note29(a,c.f);
+ markItem(a.id)
+}
+function restoreField(a,h){
+ if(h.f==='del'){decide(a,!!h.b);return}
+ if(h.bundle)for(const [k,v] of safeEntries(h.bundle)){if(FIELDS.includes(k))setF(a,k,v)}
+ else writeVal(a,h.f,h.b)
+}
+function decide(a,del){
+ const t=Math.max(now(),itT(a)+1);setF(a,'del',del,t);a.ft.del=t;a.delDecision=t;a.ft.delDecision=t;delete a.hold;
+ M.fconf=(M.fconf||[]).filter(c=>{if(c.id===a.id&&c.f==='del'){(M.settled??={})[issueKey(c)]=t;return false}return true});markItem(a.id);markMeta()
+}
+function saveCoordinates(d){const old=M.map||{},t=Math.max(now(),(old.t||0)+1),ts={...old.ts},ms={...old.ms};
+ const initial=old.r||mapAuto(d.ks||Object.keys(d.r));for(const [k,v] of safeEntries(d.r))ts[k]=same(initial[k],v)?old.ts?.[k]??old.t??0:t;
+ for(const m of [...(old.m||[]),...d.m])if(!same(old.m?.find(z=>z.i===m.i),d.m.find(z=>z.i===m.i)))ms[m.i]=t;
+ M.map={r:d.r,m:d.m,t,ts,ms};markMeta()}
+function extraMeta(w){
+ for(const [k,v] of safeEntries(w.zones)){M.zones??={};if(!M.zones[k]||newer(v,M.zones[k]))M.zones[k]=v}
+ if(!M.base&&w.base)M.base=w.base;
+ const a=M.map,b=w.map;if(!b?.r)return;
+ const src=w.from?.id||'legacy';M.mapSources??={};
+ const prev=M.mapSources[src];if(!b.ts&&prev&&b.t>=prev.t){b.ts={};for(const [k,v] of safeEntries(b.r))b.ts[k]=same(prev.r[k],v)?prev.ts?.[k]??prev.t:b.t}
+ if(!prev||b.t>prev.t)M.mapSources[src]={r:clone(b.r),t:b.t,ts:clone(b.ts||{})};
+ if(!a){M.map=clone(b);return}
+ const ts={...a.ts},ms={...a.ms},r={...a.r},markers=new Map((a.m||[]).map(m=>[m.i,m]));
+ for(const [k,v] of safeEntries(b.r)){
+ if(!Array.isArray(v))continue;
+ const x=ts[k]??a.t,y=b.ts?.[k]??b.t;
+ if(!r[k]||y>x||y===x&&stable(v)>stable(r[k])){r[k]=v;ts[k]=y}
+ }
+ for(const k of Object.keys(r))ts[k]??=a.t;
+ for(const k of new Set([...Object.keys(b.ms||{}),...(b.m||[]).map(m=>m.i)])){
+ const m=b.m?.find(z=>z.i===k),x=ms[k]??(markers.has(k)?a.t:0),y=b.ms?.[k]??b.t;
+ if(y>x||y===x&&stable(m)>stable(markers.get(k))){if(m)markers.set(k,m);else markers.delete(k);ms[k]=y}}
+ for(const k of markers.keys())ms[k]??=a.t;
+ M.map={r,m:[...markers.values()].sort((x,y)=>ncmp(x.i,y.i)),t:Math.max(a.t,b.t),ts,ms}
+}
+const delayFrame=()=>new Promise(r=>setTimeout(r,0));
+function waitUI(label,n=0,total=1,cancel=true){
+ let d=$('#opWait');if(!d){d=document.createElement('dialog');d.id='opWait';d.innerHTML='<h3></h3><progress></progress><p></p><button class="btn">취소</button>';document.body.append(d);jobCancel=false;d.oncancel=e=>e.preventDefault();$('button',d).onclick=()=>{jobCancel=true;killJob?.()};d.showModal()}
+ $('h3',d).textContent=label;$('progress',d).max=total||1;$('progress',d).value=n;$('p',d).textContent=total>1?n.toLocaleString()+' / '+total.toLocaleString():'처리 중입니다. 창을 닫지 마세요.';$('button',d).disabled=!cancel
+}
+function stopWait(){$('#opWait')?.remove();killJob=null}
+function workerTask(code,data){
+ return new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let wk;
+ const done=(f,v)=>{wk?.terminate();URL.revokeObjectURL(url);killJob=null;f(v)};
+ try{wk=new Worker(url);killJob=()=>done(rej,Error('사용자 취소'));wk.onmessage=e=>e.data.err?done(rej,Error(e.data.err)):done(res,e.data.out);
+ wk.onerror=e=>done(rej,Error(e.message));wk.postMessage(data)}catch(e){done(rej,e)}})
+}
+async function parseFile(f){
+ if(f._w)return f._w;if(/\.jsonl$/i.test(f.name))return stream29(f);
+ if(/\.zip$/i.test(f.name))return archiveRead23(f);
+ {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f);
+  const head=new TextDecoder().decode(h.subarray(h[0]===0xEF?3:0)).trimStart();if(f.size&&head&&!/^[{\[]/.test(head))throw Error('작업 파일(.json)이나 검증 ZIP이 아닙니다. 이 앱에서 저장한 파일을 고르세요')}
+ waitUI('작업 파일 분석');
+ if(f.size>8000000){const w=JSON.parse(await f.text());if(jobCancel)throw Error('취소');return w}return workerTask(`onmessage=async({data})=>{try{const w=JSON.parse(await data.text());if(Array.isArray(w.items)){for(const x of w.items)if(!x||typeof x.id!=='string')throw Error('관리번호 누락')}postMessage({out:w})}catch(e){postMessage({err:e.message})}}`,f)
+}
+// Keep the staged transaction tied to the exact source revision.
+const MergeGuard53=(()=>{
+ function capture(){return {meta:M,items:I,revision:ver,sequence:M.sequence,commit:M.commit,epoch:metaEpoch53}}
+ function unchanged(g){
+  if(g&&(g.meta!==M||g.items!==I||g.revision!==ver||g.sequence!==M.sequence||g.commit!==M.commit||g.epoch!==metaEpoch53))
+   throw Error('계산 중 원본이 바뀌었습니다. 다시 병합하세요.')
+ }
+ function validate(s){
+  unchanged(s.guard);
+  if(!s.guard)return;
+  if(s.items.size!==I.size+s.rep.add)throw Error('병합 전후 철 수 불일치');
+  for(const id of s.ids)if(s.items.get(id)?.id!==id)throw Error('병합 대상 번호 불일치');
+  for(const id of I.keys())if(!s.items.has(id))throw Error('기존 철 누락 · '+id)
+ }
+ function review(s,deleted){
+  const {meta,items}=s, known=new Set((M.fconf||[]).map(issueKey)),before=new Set((M.conflicts||[]).map(itemKey));
+  const fields=meta.fconf.filter(c=>!known.has(issueKey(c))),collisions=meta.conflicts.filter(a=>!before.has(itemKey(a)));
+  const changes=[];
+  for(const id of s.ids){
+   const a=I.get(id),b=items.get(id);
+   if((b.del&&!a?.del)||(b.hold&&!a?.hold))changes.push([id,b.hold?'삭제 보류':'삭제 전환',b.title])
+  }
+  if(!fields.length&&!collisions.length&&!changes.length&&!deleted)return '';
+  const rows=changes.concat(collisions.map(x=>[x.id,'번호 충돌',x.title]),fields.map(c=>[c.id,FNAME[c.f]||c.f,'대안 '+fcV(c.f,c.mine)+' / 적용 예정 '+fcV(c.f,c.theirs)]));
+  const hint='삭제 전환 '+deleted+' · 삭제 보류 '+changes.filter(r=>r[1]==='삭제 보류').length+' · 새 항목 충돌 '+fields.length+' · 새 번호 충돌 '+collisions.length;
+  return '<div class="warnbox"><b>병합 전 확인</b><p>'+hint+'</p><div style="max-height:23vh;overflow:auto;overflow-wrap:anywhere">'+rows.slice(0,60).map(r=>'<p>'+r.map(t=>esc(String(t??'').slice(0,180))).join(' · ')+'</p>').join('')+'</div><p>최대 60건 표시 · 보류된 철은 목록 정리에서 결정하세요.</p><button type="button" id="risk53" class="btn s">전체 검토 목록 저장</button> <button type="button" class="btn s" id="pre53">병합 전 작업 저장</button><p><label><input id="ack53" type="checkbox"> 삭제·충돌 내역을 확인했습니다</label></p></div>'
+ }
+ function bind(s){
+  const ack=$('#ack53');if(!ack)return;
+  const btn=$('#modalBox .acts [data-i="1"]');btn.disabled=true;
+  ack.onchange=()=>btn.disabled=!ack.checked;
+  $('#risk53').onclick=()=>{
+   const changes=[];
+   for(const id of s.ids){const a=I.get(id),b=s.items.get(id);if((b.del&&!a?.del)||(b.hold&&!a?.hold))changes.push({id,title:b.title,action:b.hold?'보류':'삭제'})}
+   download(new Blob([JSON.stringify({survey:M.name,changes,allUnresolved:s.meta.fconf,allCollisions:s.meta.conflicts})],{type:'application/json'}),'merge-review-'+stamp()+'.json')
+  };
+  $('#pre53').onclick=async()=>{try{unchanged(s.guard);const txt=await workText();download(new Blob([txt],{type:'application/json'}),'pre-merge-'+stamp()+'.json')}catch(e){toast(e.message,'w')}}
+ }
+ return {capture,unchanged,validate,review,bind}
+})();
+
+async function prepareStage(w){
+ const guard=MergeGuard53.capture();
+ const m=M,i=I,meta=clone(m),items=new Map(i),ids=new Set(),ctx={causal:!!m.base&&m.base===w.base&&m.sid===w.sid&&verCmp(w.app||'','2026-12-14-29')>=0,prev:m.sync?.[w.from?.id],who:w.from?.name||'',n:0},rep={add:0,chg:0,conf:0,same:0},seen=new Set();
+ function run(fn){M=meta;I=items;sim=ids;MCTX=ctx;try{fn()}finally{M=m;I=i;sim=null;MCTX=null}}
+ const pool=pool30();meta.sequence??=0;run(()=>mergeMeta(w));
+ const chunk50=mode44()==='phone'?400:mode44()==='tablet'?800:1500;
+ for(let j=0;j<w.items.length;j+=chunk50){
+ waitUI('병합 계산',j,w.items.length);await delayFrame();if(jobCancel)throw Error('사용자 취소');
+ run(()=>{for(const a of w.items.slice(j,j+chunk50)){
+ if(!parseId(a.id)||seen.has(a.id))throw Error('유효하지 않거나 중복된 번호 '+a.id);seen.add(a.id);
+ let dst=meta.resolved[itemKey(a)];
+ for(const k of [a.id,dst?.startsWith('to:')?dst.slice(3):null])if(k&&i.has(k)&&i.get(k)===items.get(k))items.set(k,clone(i.get(k)));
+ delete a.m37;pool(a);mergeItem(a,rep)
+ }})
+ }
+ run(()=>{const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a);if(!M.resolved[k]&&!index.has(k)&&(!I.has(a.id)||itemKey(I.get(a.id))!==k)){index.set(k,a);M.conflicts.push(a);rep.conf++}}
+ for(const c of M.fconf){const a=I.get(c.id);if(a)c.theirs=c.group?grpValue(a,c.group):fieldVal(a,c.f)??null}
+ M.fconf.sort((a,b)=>ncmp(issueKey(a),issueKey(b)));M.conflicts.sort((a,b)=>ncmp(itemKey(a),itemKey(b)));
+ for(const k of ids){const a=I.get(k);if(!a)continue;for(const loc of [i.get(k)?.shelf,a.shelf,a.real,a.to])if(loc&&m.shelves[loc]?.sign&&same(m.shelves[loc].sign,M.shelves[loc]?.sign))invalidate(loc);a.localSeq=++M.sequence}
+ });
+ if(Object.values(meta.shelves).some(s=>s.sign))run(()=>{for(const g of hubData().list){const s=g.s;if(s.sign&&['승인','요청'].includes(s.sign.state)&&g.state==='재검토')invalidate(g.id)}});stopWait();const staged={meta,items,ids,ctx,rep,guard};MergeGuard53.validate(staged);return staged
+}
+async function previewStage(stage,name){
+ const {rep,ctx,ids,items,meta}=stage;let rows=[],del=0;
+ for(const id of ids){const a=I.get(id),b=items.get(id);if(!b)continue;if(b.del&&!a?.del)del++;if(rows.length<40)rows.push('<p>'+esc(id)+' · '+esc(a?FIELDS.filter(f=>!same(a[f],b[f])).map(f=>(FNAME[f]||f)+' '+fcV(f,a[f])+' → '+fcV(f,b[f])).join(' / ')||'이력':b.title)+'</p>')}
+ const result=modal('<h3>병합 미리보기</h3>'+MergeGuard53.review(stage,del)+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p><p>설정 변경 '+['shelves','map','au','zones','codes','forms','boxes'].filter(k=>!same(M[k],meta[k])).join(' ')+'</p><div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
+}
+async function commitStage(stage){
+ MergeGuard53.validate(stage);
+ const {meta,items,ids}=stage;const keys=ids.size>=3000?{length:ids.size}:[...ids];cache29.clear();meta.appVer=VER;meta.dirty=(meta.dirty||0)+1;meta.commit=uid();
+ waitUI('저장 준비',0,keys.length);await delayFrame();MergeGuard53.unchanged(stage.guard);if(LOCK_LOST||READONLY)throw Error('쓰기 권한이 변경되었습니다');if(jobCancel)throw Error('사용자 취소');
+ if(mode==='ls'){localStorage.setItem('slr-doc',JSON.stringify({meta,items:[...items.values()]}))}
+ else if(keys.length>=3000)await savePages30(meta,items,true);
+ else await new Promise((resolve,reject)=>{
+ const tx=DB.transaction(['kv','items'],'readwrite'),store=tx.objectStore('items'),kv=tx.objectStore('kv');let reason='';
+ let changed;
+ const abort=e=>{reason=e.message;try{tx.abort()}catch{}};
+ killJob=()=>abort(Error('사용자 취소'));
+ tx.onabort=()=>reject(Error(reason||tx.error?.message||'저장 중단'));tx.oncomplete=()=>{changed.finish();resolve()};
+ try{changed=touch30(store,keys,items);kv.put(meta,'meta');kv.get('meta').onsuccess=e=>{if(e.target.result?.commit!==meta.commit)abort(Error('버전 검증 실패'))};
+ store.count().onsuccess=e=>{if(e.target.result!==changed.physical)abort(Error('저장 건수 오류'))}
+ }catch(e){abort(e)}
+ });
+ M=meta;I=items;ver++;lastSaved=now();saveErr='';if(mode==='idb')lsSet('slr-idb','1');journalDrop();stopWait();showSave()
+}
+/* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
+function mergeItem(inc,rep){
+  if(!inc||!inc.id||!parseId(inc.id))return;
+  inc.ft=inc.ft||{};
+  const rk=M.resolved[itemKey(inc)];
+  if(rk){if(rk==='drop')return;if(rk.startsWith('to:')){const nid=rk.slice(3);const cur=I.get(nid);if(cur){if(mergeFields(cur,inc)){markItem(nid);rep.chg++}}return}
+    /* ‘나중 것이 맞음’으로 정한 철: 번호 겹침으로 다시 올리지 않고 그 철로 합침. 아직 옛 철을 가진 PC는 맞는 철로 바꿈 */
+    if(rk==='keep'){const cur=I.get(inc.id);
+      if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);rep.add++;return}
+      if(itemKey(cur)!==itemKey(inc)){const n=clone(inc);n.ft=n.ft||{};for(const f of ['ok','okDev','serial']){if((cur.ft&&cur.ft[f]||0)>(n.ft[f]||0)){n[f]=clone(cur[f]??null);n.ft[f]=cur.ft[f]}}I.set(n.id,n);markItem(n.id);rep.chg++;return}
+      if(mergeFields(cur,inc)){markItem(inc.id);rep.chg++}else rep.same++;return}}
+  const cur=I.get(inc.id);
+  if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);rep.add++;return}
+  if(cur.dev===inc.dev&&cur.at===inc.at){if(mergeFields(cur,inc)){markItem(inc.id);rep.chg++}else rep.same++;return}
+  /* 서로 다른 철 */
+  const [keep,other]=(inc.at<cur.at||(inc.at===cur.at&&inc.dev<cur.dev))?[clone(inc),cur]:[cur,clone(inc)];
+  if(keep!==cur){I.set(keep.id,keep);markItem(keep.id)}
+  const ok=itemKey(other);
+  const ex=confIndex().get(ok);
+  if(ex){mergeFields(ex,other);rep.prior50=(rep.prior50||0)+1}else{const copy=clone(other);M.conflicts.push(copy);confIndex().set(ok,copy);rep.conf++}
+  markMeta()}
+const BADK=new Set(['__proto__','constructor','prototype']);
+const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k])=>!BADK.has(k));
+function mergeMeta(w){
+ if(!M.policy27&&M.sid===w.sid&&Array.isArray(w.policy27?.required))M.policy27={required:w.policy27.required.filter(k=>Object.hasOwn(col27,k)),min:Number(w.policy27.min)||0};
+  /* 기준표: 더 나중 것 */
+  if(w.codes&&(w.codes.t||0)>(M.codes.t||0))M.codes=clone(w.codes);
+  for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
+  for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
+  for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
+  for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
+  if(w.tpl&&(w.tplT||0)>(M.tplT||0)){M.tpl=clone(w.tpl);M.tplT=w.tplT}
+  M.sorts=M.sorts||{};for(const [k,p] of safeEntries(w.sorts)){const c=M.sorts[k];if(!c||(p.t||0)>(c.t||0))M.sorts[k]=clone(p)}
+  M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
+  if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
+  if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
+  for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
+  extraMeta(w);
+  for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
+  M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
+  joinIssues(w);auMerge(w);nmMerge(w);
+  regDev();markMeta()}
+function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
+async function importWork(files,note){if(M&&!AccessQ.allow('작업 병합'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
+ const hold36=prior36&&!prior36.chk?{id:prior36.id,key:itemKey(prior36),sid:M.sid,s:CKS.shelf}:null;
+ busyImport=true;try{await receive(files,note);
+ if(hold36&&M?.sid===hold36.sid&&TAB==='check'&&CKS.seq&&CKS.view==='chk'&&CKS.flt==='left'&&CKS.cid===hold36.id&&CKS.shelf===hold36.s){
+ const x=I.get(hold36.id);
+ if(!x||x.del||itemKey(x)!==hold36.key||x.chk||(x.shelf||'(서가 없음)')!==hold36.s){
+ const next=sqNext(hold36.id)||sqList().find(sqPred);
+ CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('병합으로 대상이 바뀌어 남은 철을 다시 표시했습니다.','w')
+ }
+ }
+ }catch(e){stopWait();toast('병합 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
+async function receive(files,note){
+ const batch37=uid();let changed37=0;
+  const rep={files:[],add:0,chg:0,same:0,conf:0};
+  for(const f of files){let w;
+    try{w=await parseFile(f);if(w?.items&&Array.isArray(w.items)){await check23(w);validRows23(w.items)}}catch(e){rep.files.push(f.name+' · '+e.message);continue}finally{stopWait()}
+    if(w&&(w.fconf!=null&&!Array.isArray(w.fconf)||Array.isArray(w.items)&&w.items.some(a=>!a||typeof a.id!=='string'||a.log!=null&&(!Array.isArray(a.log)||a.log.some(h=>!h||typeof h.f!=='string'))))){rep.files.push(f.name+' · 파일 형식 오류');continue}
+    if(!w||w.schema!=='slr-work/1'&&!(w.schema==='slr-delta/1'&&w.delta?.id&&w.delta.count===w.items?.length)){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
+    if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
+    if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 판이 모르는 더 새 자료 형식 ${fmtOf(w)}. 새 판으로 합치세요)`);continue}
+    try{validRows23(w.items)}catch(e){rep.files.push(f.name+' · 변환 후 '+e.message);continue}
+    if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
+    if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
+    const first=!M;
+    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!confirm('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?'))continue;
+    if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
+    if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
+    if(!first&&w.sid!==M.sid&&!await modal('<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>',[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
+    if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
+    try{
+     if(first){await adoptSurvey(w);if(!M)return}
+     const seq=seq29(M,w,false);const stage=await prepareStage(w);
+ const risks=pre29(w,stage.meta);stage.ctx.notice=[seq,...risks].filter(Boolean).join(' · ');
+ if(risks.length&&!confirm('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?')){if(first)M=null;continue}
+ seq29(stage.meta,w,true);
+     if(!first&&!await previewStage(stage,f.name)){rep.files.push(f.name+' · 취소');continue}
+     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!confirm('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.'))continue;
+     if(LOCK_LOST||READONLY)throw Error('쓰기 권한 없음');if(first&&stage.meta.base)stage.meta.baselineSeq=stage.meta.sequence;
+     const {meta,rep:r,ctx}=stage,fid=w.from?.id;
+     if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
+     if(w.delta)(meta.applied??={})[w.delta.id]=now();
+     const applied37=!first&&stamp37(stage,batch37,String(w.from?.name||'작업자 미상'));
+     await commitStage(stage);AccessQ.event('병합 완료','',r.add+' 신규 / '+r.chg+' 수정');
+     if(applied37)changed37=applied37.key===batch37?1:0;
+     rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
+    }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}
+  }
+  if(M)clockCheck();renderAll();
+  let n37=0;if(changed37)for(const x of I.values())if(marked37(x))n37++;
+  const result37=await modal('<h3>작업 파일 합치기 결과</h3><b>반영 '+((rep.t44a||0)+(rep.t44c||0)).toLocaleString()+'철 (신규 '+(rep.t44a||0).toLocaleString()+' · 수정 '+(rep.t44c||0).toLocaleString()+')</b>'+(n37?'<p class="sm">이 기기 자료와 달라진 철 '+n37.toLocaleString()+'철은 [변경 철 보기]로 확인할 수 있습니다.</p>':'')+'<p>'+esc(note||'')+'</p>'+rep.files.map(x=>'<p>'+esc(x)+'</p>').join('')+'<p>미해결 항목은 작업 도구와 목록 정리에서 검토하세요.</p>',[...(n37?[{label:'변경 철 보기',v:37}]:[]),{label:'확인',v:1,cls:'p'}]);
+  if(result37===37)setTimeout(()=>finish32(1),0)
+}
+async function adoptSurvey(w){
+  const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
+  const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
+  let who='',code=sug,msg='',warned='';
+  for(;;){
+  const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>${msg?`<div class="warnbox">${esc(msg)}</div>`:''}
+   <p class="sm">이미 쓰는 라벨 기호: <b>${used.map(esc).join(', ')||'없음'}</b>. 이 기기는 다른 기호를 쓰세요.</p>
+   <div class="grid2"><label class="fld"><span>이 기기 입력자 이름</span><input id="adWho" value="${esc(who)}"></label><label class="fld"><span>이 기기 라벨 기호</span><input id="adCode" value="${esc(code)}" maxlength="2" style="text-transform:uppercase"></label></div>`,
+   [{label:'취소',v:null},{label:'이 조사로 시작',v:1,cls:'p'}]);
+  if(!v)return;
+  who=($('#adWho')&&$('#adWho').value.trim())||'';code=(($('#adCode')&&$('#adCode').value)||'').trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+  if(!code){msg='라벨 기호를 영문 1~2자로 적으세요.';continue}
+  if(code==='L'&&w.ledger){msg='라벨 기호 L은 대장 철 번호(L-행 번호)에 쓰므로 다른 글자를 고르세요.';continue}
+  if(used.includes(code)&&warned!==code){warned=code;msg=`라벨 기호 ${code}는 이미 다른 PC가 씁니다. 같은 기호를 쓰면 임시번호가 겹칩니다. 이 PC가 예전에 ${code}를 쓰던 PC라면 [이 조사로 시작]을 한 번 더 누르세요.`;continue}
+  who=who||'입력자';break}
+  M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev()}
+

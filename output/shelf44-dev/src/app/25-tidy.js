@@ -1,0 +1,199 @@
+/* ===================== 목록 정리 ===================== */
+const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
+const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
+function tdRows(){const ck=checks();let L;
+  if(TD.filter==='del')L=[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER');
+  else if(TD.filter==='conf'||TD.filter==='fconf')L=[];
+  else if(TD.filter==='all')L=listItems();
+  else if(TD.filter==='ok')L=listItems().filter(x=>x.ok);
+  else L=listItems().filter(x=>(ck.flags.get(x.id)||[]).includes(TD.filter));
+  const q=TD.q.trim().toLowerCase();
+  if(q)L=L.filter(x=>(x.id+' '+x.title+' '+x.dept+' '+x.task+' '+x.shelf).toLowerCase().includes(q));
+  const s=TD.sort;
+  if(s.startsWith('p:')){const p=soPreset(s.slice(2));if(p&&TD.filter!=='dup'){L.sort(soCmp(p.keys));return L}}
+  const so={shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,id:(a,b)=>ncmp(a.id,b.id),serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,title:(a,b)=>ncmp(a.title,b.title),...SORT_DT}[s]||((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);
+  if(TD.filter==='dup'){const order=new Map();ck.dupGroups.forEach((g,i)=>g.items.forEach(x=>order.set(x.id,i)));L.sort((a,b)=>(order.get(a.id)-order.get(b.id))||so(a,b))}
+  else L.sort(so);
+  return L}
+function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
+  const cnt=k=>k==='all'?L.length:k==='del'?[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER').length:k==='conf'?M.conflicts.length:k==='fconf'?(M.fconf||[]).length:k==='names'?nmAll().length:k==='ok'?L.filter(x=>x.ok).length:L.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
+  /* 0인 검사 항목은 ‘0인 항목 n개’ 한 줄로 접음 (전체·미확정·확정은 늘 보임) */
+  const ALWAYS=['all','unok','ok'];let hid=0;
+  const btn=(k,n,c)=>{const iss=['boxloc','rvback','need','year','tyear','dup','okchg','conf','fconf','boxmix','retdiff','volgap','names'].includes(k);
+    return `<button data-f="${k}" aria-pressed="${TD.filter===k}" class="${iss&&c?'hot':''}${!c&&k!=='all'&&TD.filter!==k?' zero':''}"><span>${n}</span><b class="${iss&&c?'w':''}">${c.toLocaleString()}</b></button>`};
+  const parts=[],zero=[];
+  const flush0=()=>{if(zero.length){parts.push(`<div class="zfold${TD.zero?'':' hide'}">${zero.join('')}</div>`);zero.length=0}};
+  for(const [k,n] of FILTERS){if(k==='-'){flush0();parts.push('<hr>');continue}
+    const c=cnt(k);const b=btn(k,n,c);if(!c&&!ALWAYS.includes(k)&&TD.filter!==k){zero.push(b);hid++}else parts.push(b)}
+  flush0();
+  if(hid)parts.push(`<button type="button" class="zbtn" id="tdZero" aria-expanded="${!!TD.zero}">${TD.zero?'▴ 0인 항목 접기':`▾ 문제 없는 검사·0인 항목 ${hid}개`}</button>`);
+  $('#tdFilters').innerHTML=parts.join('');
+  $$('#tdFilters button[data-f]').forEach(b=>b.onclick=()=>{TD.filter=b.dataset.f;TD.page=0;TD.sel.clear();renderTidy()});
+  if($('#tdZero'))$('#tdZero').onclick=()=>{TD.zero=!TD.zero;renderTidy()};
+  soFillSelect($('#tdSort'));if(TD.sort.startsWith('p:')&&!soPreset(TD.sort.slice(2)))TD.sort='shelf';
+  $('#tdSearch').value=TD.q;$('#tdSort').value=TD.sort;
+  const help={boxloc:'같은 상자에 든 철인데 서가가 상자 위치와 다릅니다. 철의 서가를 고치거나, [이동] > 상자 단위로 옮기기에서 [철 서가 맞추기]를 누르세요.',rvq:'아직 확정하지 않은 철을 한 장씩 봅니다. 1 확정 · 2 되돌림(사유 고르기) · 3 고치기 · → 건너뛰기. 표본 검수에서 넘긴 ‘검토 중’ 철이 먼저 나옵니다.',rvback:'검토자가 사유를 적어 되돌린 철입니다. 눌러서 고치고 저장하면 다시 검토 대기로 갑니다.',names:'띄어쓰기·끝말(과·팀)·글자 하나가 달라 따로 세어지는 부서명·단위과제입니다. 묶음마다 표준 이름을 고르고 합치면, 다음 입력부터 그 이름으로 자동으로 바뀝니다.',tyear:'제목 앞의 연도(예: 2012. ○○○)가 생산연도와 2년 이상 다릅니다 (귀속·학년도 같은 1년 차이는 올리지 않음). 실물을 보고 틀린 쪽을 고치세요.',need:'제목이나 연도가 빈 철입니다. 줄을 눌러 채우세요. 실물을 다시 봐야 하면 비고에 ‘재확인 필요’.',ret:'보존기간이 비었거나 ‘모름’인 철입니다. 같은 단위과제끼리 골라 아래 [적용]으로 한 번에 정할 수 있습니다.',retdiff:'단위과제 기준표의 보존기간과 다른 철입니다. 기록물 성격상 맞는지 확인하세요.',dup:'제목·종료연도·부서가 같은 철입니다(띄어쓰기·기호 무시). 묶음마다 판단하세요.',volgap:'권호에 빠진 권이 있습니다 (예: 1/3, 3/3만 있음). 실물을 다시 확인하세요.',boxmix:'한 상자에 종료연도·보존기간·단위과제가 다른 철이 있습니다. 담기 기준: 생산연도(종료연도)별·보존기간별, 단위과제별.',okchg:'확정한 뒤 다른 PC에서 내용이 바뀐 철입니다. 확인 후 다시 확정하세요.',conf:'같은 임시번호를 두 PC가 서로 다른 철에 썼습니다. 라벨이 두 번 찍혔거나 번호를 잘못 친 경우입니다.',nobox:'아직 상자에 안 담긴 철입니다. [상자 자동 배정]으로 담기 계획을 만들 수 있습니다.'}[TD.filter];
+  $('#tdSelHint').classList.toggle('hide',['conf','fconf','names'].includes(TD.filter));
+  $('#tdHelp').innerHTML=help?`<div class="note" style="margin-bottom:8px">${help}</div>`:'';
+  if(TD.filter==='rvq'){$('#tdHelp').innerHTML+=rvCard();rvWire()}
+  if(TD.filter==='conf'){renderConflicts();return}
+  if(TD.filter==='fconf'){renderFconf();return}
+  if(TD.filter==='names'){renderNames();return}
+  const R=tdRows();const pages=Math.max(1,Math.ceil(R.length/TD.per));TD.page=Math.min(TD.page,pages-1);
+  const P=R.slice(TD.page*TD.per,(TD.page+1)*TD.per);
+  $('#tdCount').textContent=`${R.length.toLocaleString()}철`;
+  const tp=TD.sort.startsWith('p:')&&TD.filter!=='dup'?soPreset(TD.sort.slice(2)):null;
+  const gk=TD.filter==='dup'?null:TDG45[TD.sort]||(tp&&tp.keys[0]&&SK[tp.keys[0].k]?[tp.keys[0].k]:null);const gv=x=>gk.map(k=>skLabel(k,x)||`(${k==='dept'?'부서':SK[k][0]} 없음)`).join(' · ');const gCnt=new Map();if(gk)for(const x of R){const k=gv(x);gCnt.set(k,(gCnt.get(k)||0)+1)}let prevK=null;
+  let prevG=null;const gOf=new Map();if(TD.filter==='dup')ck.dupGroups.forEach((g,i)=>g.items.forEach(x=>gOf.set(x.id,i)));
+  $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th><input type="checkbox" id="tdAll" style="width:auto;min-height:0" aria-label="이 쪽 전부 선택"></th><th>번호</th><th>서가</th><th>기록물철 제목</th><th>시작</th><th>종료</th><th>생산부서</th><th>단위과제</th><th>보존</th><th>상자</th><th>일련</th><th>확정</th><th>검사</th></tr></thead><tbody>${P.map(x=>{let gcls='',gh='';if(TD.filter==='dup'){const g=gOf.get(x.id);if(g!==prevG){gcls=' dupgrp';prevG=g}}
+    if(gk){const k=gv(x);if(k!==prevK){prevK=k;gh=`<tr class="grph"><td colspan="13">${esc(k)} <span class="mut">· ${gCnt.get(k).toLocaleString()}철</span></td></tr>`}}
+    return gh+`<tr data-id="${esc(x.id)}" class="${TD.sel.has(x.id)?'sel':''}${x.del?' del':''}${TD.cur===x.id?' cur':''}${gcls}"><td><input type="checkbox" data-c="${esc(x.id)}" ${TD.sel.has(x.id)?'checked':''} style="width:auto;min-height:0"></td><td class="nw"><span class="idt">${esc(x.id)}</span></td><td class="nw">${esc(x.shelf)}</td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'}${x.note?`<div class="xs mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(x.y1??'')}</td><td class="n">${esc(x.y2??'')}</td><td>${esc(x.dept)}</td><td>${esc(x.task)}</td><td>${esc(retL(x.ret))}</td><td class="n">${esc(x.box??'')}</td><td class="n">${esc(x.serial??'')}</td><td>${x.ok?'<span class="flag o">확정</span>':''}</td><td>${flagHtml(x.id,['unok','rvq','nobox'])}</td></tr>`}).join('')}</tbody></table>${TD.filter==='dup'&&ck.dupGroups.length?'':''}`;
+  if(!P.length)$('#tdWrap').innerHTML+=emptyArt('해당하는 철이 없습니다','찾는 말이나 왼쪽 거르기를 바꿔 보세요.');
+  $('#tdPager').innerHTML=pages>1?`<button class="btn s" id="pgP" ${TD.page?'':'disabled'}>앞</button><span>${TD.page+1} / ${pages} 쪽</span><button class="btn s" id="pgN" ${TD.page<pages-1?'':'disabled'}>다음</button>`:'';
+  if($('#pgP')){$('#pgP').onclick=()=>{TD.page--;renderTidy()};$('#pgN').onclick=()=>{TD.page++;renderTidy()}}
+  $$('#tdWrap tbody tr[data-id]').forEach(r=>r.onclick=e=>{if(e.target.matches('input[type=checkbox]'))return;TD.kc=r.dataset.id;openDrawer(r.dataset.id)});kcPaint();
+  $$('#tdWrap [data-c]').forEach(c=>c.onchange=()=>{c.checked?TD.sel.add(c.dataset.c):TD.sel.delete(c.dataset.c);renderBulk();c.closest('tr').classList.toggle('sel',c.checked)});
+  $('#tdAll').onchange=()=>{P.forEach(x=>$('#tdAll').checked?TD.sel.add(x.id):TD.sel.delete(x.id));renderTidy()};
+  if(TD.filter==='dup'&&P.length)addDupActions(P,gOf);
+  renderBulk()}
+function addDupActions(P,gOf){const ck=checks();const seen=new Set();
+  for(const x of P){const g=gOf.get(x.id);if(seen.has(g))continue;seen.add(g);const grp=ck.dupGroups[g];
+    const tr=$(`#tdWrap tr[data-id="${CSS.escape(x.id)}"]`);if(!tr)continue;const own=grp.items.filter(y=>!isLed(y)),led=grp.items.filter(isLed);
+    const row=document.createElement('tr');row.innerHTML=`<td colspan="13" style="background:#fff7f2"><div class="row sm"><b>묶음 ${g+1}: ${grp.items.length}철</b>${led.length?`<span class="xs mut">대장 철 ${led.length}개(연번 ${esc(led.map(y=>y.lsn??'').join(', '))})와 제목·연도가 같음. 대장 철은 여기서 바꾸지 않습니다</span>`:''}${own.length>1?`<button class="btn s" data-g="keep">같은 철: ${esc(own.slice().sort((a,b)=>a.at-b.at)[0].id)}만 남기고 지우기</button><button class="btn s" data-g="vol">다른 권: 1/${own.length}~${own.length}/${own.length} 붙이기</button>`:''}<button class="btn s" data-g="ign">서로 다른 철 (표시 안 함)</button></div></td>`;
+    tr.before(row);row.onclick=e=>e.stopPropagation();
+    $$('button',row).forEach(b=>b.onclick=()=>{const t=now();const items=own.slice().sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);
+      if(b.dataset.g==='keep'){const k=own.slice().sort((a,b)=>a.at-b.at)[0];for(const y of items)if(y!==k){setF(y,'del',true,t);setF(y,'note',(y.note?y.note+', ':'')+`${k.id}과 같은 철`,t);markItem(y.id)}toast(`${k.id}만 남겼습니다. 지운 철의 라벨은 실물에서 떼세요`)}
+      if(b.dataset.g==='vol'){items.forEach((y,i)=>{setF(y,'vol',`${i+1}/${items.length}`,t);markItem(y.id)});toast('권호를 붙였습니다')}
+      if(b.dataset.g==='ign'){M.dupIgnore[grp.gk]=t;markMeta();ver++;toast('이 묶음은 중복 후보에서 뺐습니다')}
+      renderTidy()})}}
+function renderBulk(){const n=TD.sel.size;{const s=$('#bkField'),cur=s.value;const base=[['dept','생산부서'],['task','단위과제'],['ret','보존기간'],['box','상자번호'],['shelf','서가'],['opinion','처리과 의견'],['form','형태']];s.innerHTML=base.map(([k,l])=>`<option value="${k}">${esc(k==='dept'||k==='task'||k==='form'?fLab(k,l):l)}</option>`).join('')+xCols(true).map(c=>`<option value="x:${esc(c.key)}">${esc(c.nice)}</option>`).join('');if([...s.options].some(o=>o.value===cur))s.value=cur}$('#tdBulk').classList.toggle('hide',!n);$('#tdSelHint').classList.toggle('hide',!!n||['conf','fconf','names'].includes(TD.filter));$('#bkN').textContent=`${n}철 선택`}
+$('#tdSearch').oninput=()=>{TD.q=$('#tdSearch').value;TD.page=0;renderTidy()};
+$('#tdSort').onchange=()=>{TD.sort=$('#tdSort').value;renderTidy()};
+$('#bkNone').onclick=()=>{TD.sel.clear();renderTidy()};
+$('#bkApply').onclick=()=>{snapTake('일괄 바꾸기 전');const f=$('#bkField').value;let v=$('#bkVal').value.trim();
+  if(f.startsWith('x:')){const key=f.slice(2),t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(!it)continue;const x={...(it.x||{})};if(v)x[key]=v;else delete x[key];if(setF(it,'x',x,t)){markItem(id);n++}}toast(`${n}철을 바꿨습니다`);return renderTidy()}
+  if(f==='ret'){v=normRet(v);if(v===null)return toast('보존기간: 1·3·5·10·30·준영구·영구·모름','w')}
+  if(f==='box')v=v===''?null:(/^\d+$/.test(v)?+v:v);
+  if(f==='shelf'&&!v)return toast('서가 번호를 적으세요','w');
+  const t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){markItem(id);n++}}
+  if(f==='task'&&v){const tk=M.codes.tasks.find(x=>x.name===v);if(tk&&tk.ret){const ask=true;if(ask)for(const id of TD.sel){const it=I.get(id);if(it&&(!it.ret||it.ret==='모름')){setF(it,'ret',tk.ret,t);markItem(id)}}}}
+  toast(`${n}철을 바꿨습니다`);renderTidy()};
+$('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
+$('#bkOk').onclick=()=>{snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
+$('#bkUnok').onclick=()=>{const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'ok',false,t);markItem(id)}}renderTidy()};
+$('#bkDel').onclick=async()=>{const v=await modal(`<h3>${TD.sel.size}철을 지웁니다</h3><p class="sm">‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'del',true,t);markItem(id)}}TD.sel.clear();renderTidy()};
+/* 줄 고치기 서랍 */
+function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#drawer');
+  const R=tdRows();const i=R.findIndex(x=>x.id===id);
+  d.innerHTML=`<div class="row" style="justify-content:space-between"><h3><span class="idt" style="font-size:17px">${esc(it.id)}</span> ${it.del?'<span class="flag">지운 철</span>':''}</h3><button class="btn s" id="dwX">닫기</button></div>
+  <p class="xs mut">${esc(it.by)} · ${fmtT(it.at)} 입력 · 서가 ${esc(it.shelf)}</p>
+  <div>${flagHtml(id)}</div>
+  ${it.rv==='back'&&!it.ok?`<div class="note" style="margin-top:6px"><b>되돌림</b> · ${esc(it.rvWhy||'')} <span class="xs mut">${esc(it.rvBy||'')} ${it.rvAt?fmtT(it.rvAt).slice(5,16):''} · 고쳐 저장하면 다시 검토 대기로 갑니다</span></div>`:''}
+  <div class="fg" style="margin-top:8px">
+   <label class="fld"><span>${esc(fLab('title','기록물철 제목'))}</span><input id="dTitle" value="${esc(it.title)}"></label>
+   <div class="fg3"><label class="fld"><span>시작</span><input id="dY1" value="${esc(it.y1??'')}" inputmode="numeric"></label><label class="fld"><span>종료</span><input id="dY2" value="${esc(it.y2??'')}" inputmode="numeric"></label><label class="fld"><span>권호</span><input id="dVol" value="${esc(it.vol)}"></label></div>
+   <div class="fg2"><label class="fld"><span>${esc(fLab('dept','생산부서'))}</span><input id="dDept" value="${esc(it.dept)}"></label><label class="fld"><span>${esc(fLab('task','단위과제'))}</span><input id="dTask" value="${esc(it.task)}"></label></div>
+   <div class="fg3"><label class="fld"><span>보존기간</span><input id="dRet" value="${esc(retL(it.ret))}"></label><label class="fld"><span>상자</span><input id="dBox" value="${esc(it.box??'')}" inputmode="numeric"></label><label class="fld"><span>서가</span><input id="dShelf" value="${esc(it.shelf)}"></label></div>
+   <div class="fg2"><label class="fld"><span>등록여부</span><select id="dReg">${REG.map(r=>`<option ${it.reg===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label class="fld"><span>등록번호</span><input id="dRegNo" value="${esc(it.regNo)}"></label></div>
+   <div class="fg2"><label class="fld"><span>형태</span><select id="dForm">${[...new Set([...formList(),it.form].filter(Boolean))].map(r=>`<option ${it.form===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label class="fld"><span>일련번호</span><input id="dSerial" value="${esc(it.serial??'')}" inputmode="numeric"></label></div>
+   <label class="fld"><span>상태</span><input id="dCond" value="${esc((it.cond||[]).join(', '))}"></label>
+   <label class="fld"><span>비고</span><input id="dNote" value="${esc(it.note)}"></label>
+   ${xCols(true).length?`<div class="fg2">${xCols(true).map(c=>`<label class="fld"><span>${esc(c.nice)}</span><input data-dx="${esc(c.key)}" value="${esc((it.x||{})[c.key]||'')}" placeholder="${esc(c.def||'')}" ${c.opts?`list="dxo_${esc(c.key)}"`:''}>${c.opts?`<datalist id="dxo_${esc(c.key)}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</label>`).join('')}</div>`:''}
+   <label class="fld"><span>처리과 의견</span><input id="dOp" value="${esc(it.opinion)}" placeholder="예: 이관, 이관시기 연장(업무참고)"></label>
+   <label class="row"><input type="checkbox" id="dOk" ${it.ok?'checked':''} style="width:auto;min-height:0"> <b>확정</b> <span class="sm mut">관리자가 내용을 확인함</span></label>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn p" id="dSave">저장 <span class="xs">(Enter)</span></button><button class="btn" id="dPrev" ${i>0?'':'disabled'}>◀ 앞</button><button class="btn" id="dNext" ${i>=0&&i<R.length-1?'':'disabled'}>다음 ▶</button>${it.del?'<button class="btn" id="dUndel">되살리기</button>':'<button class="btn w" id="dDel">지우기</button>'}</div>
+  <p class="xs mut" style="margin-top:8px">Enter: 저장하고 다음 줄 · Esc: 닫기</p>`;
+  d.classList.add('on');
+  sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=$('#dDept').value.trim();return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||t.dept===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
+  const save=adv=>{const t=now();const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
+    if((y1&&!yOk(parseY(y1)))||(y2&&!yOk(parseY(y2)))){toast('연도를 확인하세요 (모르면 미상)','w');return false}
+    const b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();if(s&&!/^\d+$/.test(s)){toast('일련번호는 숫자만 적으세요','w');return false}
+    const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()||it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
+    {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
+    let ch=false;for(const k of Object.keys(v))ch=setF(it,k,v[k],t)||ch;
+    const ok=$('#dOk').checked;if(ok!==it.ok||(ok&&ch)){setOk(it,ok,t+1);ch=true}
+    if(ok&&it.rv){setF(it,'rv','',t+1);ch=true}else if(ch&&rvFixed(it,t+1))ch=true;
+    if(ch)markItem(it.id);
+    const R2=tdRows();const j=R2.findIndex(x=>x.id===id);
+    renderTidy();
+    if(adv===true){const nx=R2[j+1]||(j<0?R2[Math.min(i,R2.length-1)]:null);if(nx&&nx.id!==id)openDrawer(nx.id);else closeDrawer()}else if(adv===false)openDrawer(id);
+    return true};
+  const snap=()=>$$('input,select',d).map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');const snap0=snap();
+  const ask=async()=>{if(snap()===snap0)return closeDrawer();const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(it.id)}에서 고친 칸이 있습니다.</p>`,[{label:'저장하고 닫기',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
+    if(v==='s'){if(save(null))closeDrawer()}else if(v==='d')closeDrawer();else{const f=$('input',d);f&&f.focus()}};
+  $('#dSave').onclick=()=>save(true);$('#dwX').onclick=ask;
+  if($('#dPrev'))$('#dPrev').onclick=()=>{if(save(null))openDrawer(R[i-1].id)};
+  if($('#dNext'))$('#dNext').onclick=()=>{if(save(null))openDrawer(R[i+1].id)};
+  if($('#dDel'))$('#dDel').onclick=()=>{setF(it,'del',true);markItem(id);renderTidy();closeDrawer()};
+  if($('#dUndel'))$('#dUndel').onclick=()=>{setF(it,'del',false);markItem(id);renderTidy();openDrawer(id)};
+  d.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.isComposing&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();save(true)}else if(e.key==='Escape'&&!SUG.open){e.preventDefault();ask()}};
+  setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
+function closeDrawer(){if(TD.cur&&$('#drawer').classList.contains('on')){TD.kc=TD.cur;setTimeout(()=>{kcPaint(true);if($('#drawer').contains(document.activeElement)||document.activeElement===document.body)document.activeElement.blur?.()},0)}$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
+/* 번호 겹침 */
+const FNAME={place27:'면·칸',shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수'};
+const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+x).join(', ')||'(빈칸)':String(v);
+function renderFconf(){const A=M.fconf||[];
+  $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
+  if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">같은 칸 충돌이 없습니다.</p>';return}
+  $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>철</th><th>칸</th><th>공통 기준</th><th>대안 값</th><th>현재 값</th><th>처리</th></tr></thead><tbody>${A.map((c,i)=>{const it=I.get(c.id);
+    return `<tr><td><span class="idt">${esc(c.id)}</span><div class="xs mut">${esc(it?titleV(it):'')}</div></td><td>${esc(FNAME[c.f]||c.f)}</td><td>${c.op29?esc(fcV(c.f,c.base29)):'기준 없음'}</td><td>${esc(fcV(c.f,c.mine))}</td><td>${esc(fcV(c.f,it?(c.group?grpValue(it,c.group):fieldVal(it,c.f)):c.theirs))}<div class="xs mut">${esc(c.who)} · ${c.op29?'동시 수정':esc(fmtT(c.t))}</div></td><td><div class="row"><button class="btn s" data-fc="mine" data-i="${i}">대안 값으로</button><button class="btn s" data-fc="keep" data-i="${i}">지금 값 그대로</button></div></td></tr>`}).join('')}</tbody></table>
+   <p class="sm mut" style="padding:8px 12px">공통 기준에서 독립적으로 바꾼 값은 비교 후 확정하세요. 이전 형식은 시각 기준으로 병합합니다. 두 PC가 모두 고친 칸은 여기에 대안 값을 남겨 둡니다. [대안 값으로]를 누르면 그 값이 새로 고친 값이 되어 다른 PC에도 퍼집니다.</p>`;
+  $$('#tdWrap [data-fc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=A[+b.dataset.i];if(!c)return;
+    resolveField(c,b.dataset.fc==='mine');
+    (M.settled??={})[issueKey(c)]=now();M.fconf=A.filter(x=>x!==c);markMeta();ver++;renderTidy()})}
+function renderConflicts(){
+  $('#tdCount').textContent=`${M.conflicts.length}건`;$('#tdPager').innerHTML='';
+  if(!M.conflicts.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">번호 겹침이 없습니다.</p>';return}
+  $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>번호</th><th>남아 있는 철 (먼저 입력)</th><th>겹친 철 (나중 입력)</th><th>처리</th></tr></thead><tbody>${M.conflicts.map((c,i)=>{const k=I.get(c.id);
+    const desc=x=>x?`${esc(titleV(x))||'(제목 없음)'}<div class="xs mut">서가 ${esc(x.shelf)} · ${esc(x.y2||'')} · ${esc(x.by)} ${fmtT(x.at)}</div>`:'-';
+    return `<tr><td><span class="idt">${esc(c.id)}</span></td><td>${desc(k)}</td><td>${desc(c)}</td><td><div class="row"><input data-nid="${i}" placeholder="새 번호 예: ${esc(c.code)}-9001" style="width:11em;min-height:36px"><button class="btn s" data-a="re" data-i="${i}">새 번호로 살리기</button><button class="btn s" data-a="same" data-i="${i}">같은 철 (나중 것 버림)</button><button class="btn s" data-a="swap" data-i="${i}">나중 것이 맞음</button></div></td></tr>`}).join('')}</tbody></table>
+   <p class="sm mut" style="padding:8px 12px">서로 다른 철이면 [새 번호로 살리기]: 새 라벨을 찍어 겹친 철에 붙이고 그 번호를 적으세요. 처리 결과는 작업 파일에 담겨 다른 PC에서 다시 합쳐도 같은 결과가 됩니다.</p>`;
+  $$('#tdWrap [data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=M.conflicts[+b.dataset.i];const key=itemKey(c);const t=now();
+    if(b.dataset.a==='same'){M.resolved[key]='drop'}
+    else if(b.dataset.a==='swap'){const k=I.get(c.id);const n=clone(c);n.ft=n.ft||{};
+      /* 남은 철 자리를 겹친 철(작업 파일의 그 철)로 바꿈: 다른 PC에서 다시 합쳐도 같은 철로 이어짐. 확정·일련번호는 남은 철 것 */
+      for(const f of FIELDS){if(['ok','okDev','serial'].includes(f)){n[f]=clone(k[f]??null);n.ft[f]=(k.ft&&k.ft[f])||0}else n.ft[f]=t}
+      M.resolved[itemKey(k)]='drop';M.resolved[key]='keep';I.set(n.id,n);markItem(n.id)}
+    else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','w');if(I.get(p.id)&&!I.get(p.id).del)return toast(`${p.id}는 이미 있습니다`,'w');
+      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;{const ex=I.get(p.id);if(ex){n.dev=ex.dev;n.at=ex.at}}I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
+    M.conflicts=M.conflicts.filter(x=>itemKey(x)!==key);markMeta();ver++;renderBanner();renderTidy()})}
+/* 일련번호 */
+$('#tdSerial').onclick=async()=>{snapTake('일련번호 매기기 전');const v=await modal(`<h3>일련번호 매기기</h3>
+  <label class="fld"><span>순서</span><select id="srO"><option value="box">상자 → 서가 → 서가 안 순서</option><option value="shelf">서가 → 서가 안 순서</option><option value="cls">보존기간 → 종료연도 → 단위과제 → 부서 → 서가</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option><option value="dret">부서 → 보존기간 → 종료연도</option><option value="ret">보존기간 → 부서 → 종료연도</option><option value="y2">종료연도 → 부서 → 보존기간</option></select></label>
+  <div class="grid2" style="margin-top:8px"><label class="fld"><span>시작 번호</span><input id="srS" value="1" inputmode="numeric"></label><label class="fld"><span>대상</span><select id="srW"><option value="ok">확정된 철만</option><option value="all">지운 것 빼고 전부</option></select></label></div>
+  <p class="sm mut" style="margin-top:8px">대상이 아닌 철의 일련번호는 지웁니다. 다시 매겨도 됩니다.</p>`,[{label:'취소',v:null},{label:'매기기',v:1,cls:'p'}]);
+  if(!v)return;const o=$('#srO').value,s=+$('#srS').value||1,w=$('#srW').value;const t=now();
+  const L=listItems();const T=w==='ok'?L.filter(x=>x.ok):L;
+  const so={box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,cls:clsSort,...SORT_DT}[o];
+  if(!T.length){toast(w==='ok'&&L.length?`확정된 철이 없어 아무것도 바꾸지 않았습니다. 대상을 '지운 것 빼고 전부'로 바꾸거나 철을 먼저 확정하세요 (전체 ${L.length}철)`:'일련번호를 매길 철이 없습니다','w');return}
+  T.sort(so);const set=new Set(T.map(x=>x.id));let n=s;for(const x of T){setF(x,'serial',n++,t);markItem(x.id)}
+  for(const x of L)if(!set.has(x.id)&&x.serial!=null){setF(x,'serial',null,t);markItem(x.id)}
+  toast(`${T.length}철에 일련번호 ${s}~${n-1}을 매겼습니다`);TD.sort='serial';renderTidy()};
+const RORD=r=>({'영구':1,'준영구':2,'30':3,'10':4,'5':5,'3':6,'1':7}[r]||9);
+/* 부서·단위과제 순: 빈 칸은 맨 뒤, 같으면 종료연도 → 서가 순 */
+const ncmpE=(a,b)=>{const x=String(a??'').trim(),y=String(b??'').trim();if(!x!==!y)return x?-1:1;return ncmp(x,y)};
+const yEnd=it=>yNum(it.y2)||yNum(it.y1)||0;
+const SORT_DT={dept:(a,b)=>ncmpE(a.dept,b.dept)||ncmpE(a.task,b.task)||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  task:(a,b)=>ncmpE(a.task,b.task)||ncmpE(a.dept,b.dept)||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||ncmpE(a.dept,b.dept)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  dret:(a,b)=>ncmpE(a.dept,b.dept)||RORD(a.ret)-RORD(b.ret)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  y2:(a,b)=>(yEnd(a)||9999)-(yEnd(b)||9999)||ncmpE(a.dept,b.dept)||RORD(a.ret)-RORD(b.ret)||ncmp(a.shelf,b.shelf)||a.pos-b.pos};
+/* v45: 목록 정리에서 정렬별 묶음 제목 */
+const TDG45={dept:['dept'],task:['task'],ret:['ret'],dret:['dept','ret'],y2:['y2']};
+function clsSort(a,b){return RORD(a.ret)-RORD(b.ret)||((yNum(a.y2)||yNum(a.y1))-(yNum(b.y2)||yNum(b.y1)))||ncmp(a.task,b.task)||ncmp(a.dept,b.dept)||ncmp(a.shelf,b.shelf)||a.pos-b.pos}
+/* 상자 자동 배정 */
+$('#tdBoxPlan').onclick=async()=>{snapTake('상자 자동 배정 전');const nb=listItems().filter(x=>x.box==null||x.box==='').length;
+  const v=await modal(`<h3>상자 자동 배정 (담기 계획)</h3><p class="sm">상자에 안 담긴 철 <b>${nb}</b>개를 보존기간 → 종료연도 → 단위과제 → 부서 → 서가 순으로 늘어놓고, 아래 기준이 바뀌는 곳이나 정한 철 수가 차면 다음 상자로 넘깁니다. 『기록관리실무』: 생산연도(종료연도)별·보존기간별로 나눠 담고, 단위과제별 상자에 넣어 이관.</p>
+  <div class="grid2"><label class="fld"><span>상자 하나에 철 수</span><input id="bpC" value="${M.boxCap||12}" inputmode="numeric"></label><label class="fld"><span>첫 상자 번호</span><input id="bpS" value="${maxBox()+1}" inputmode="numeric"></label></div>
+  <div class="sm" style="margin-top:8px"><b>이것이 바뀌면 다음 상자로</b> (보존기간·종료연도는 늘 나눔)</div>
+  <label class="row sm"><input type="checkbox" id="bpT" checked style="width:auto;min-height:0"> 단위과제</label>
+  <label class="row sm"><input type="checkbox" id="bpD" style="width:auto;min-height:0"> 생산부서</label>
+  <label class="row sm"><input type="checkbox" id="bpO" style="width:auto;min-height:0"> 확정된 철만</label>
+  <p class="sm mut" style="margin-top:8px">실제 두께는 철마다 달라 계획일 뿐입니다. 포장하면서 넘치면 상자 번호를 고치세요. 결과는 [목록 정리]와 [출력] 상자별 목록에 바로 나옵니다.</p>`,[{label:'취소',v:null},{label:'배정',v:1,cls:'p'}]);
+  if(!v)return;const cap=Math.max(1,+$('#bpC').value||12),st=+$('#bpS').value||maxBox()+1,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;M.boxCap=cap;markMeta();
+  const T=listItems().filter(x=>(x.box==null||x.box==='')&&(!onlyOk||x.ok)).sort(clsSort);
+  let b=st-1,cnt=cap,key=null;const t=now();
+  for(const x of T){const k=[x.ret,x.y2||x.y1,byT?x.task:'',byD?x.dept:''].join('|');if(k!==key||cnt>=cap){b++;cnt=0;key=k;M.boxes[b]={no:b,t,by:M.dev.name,dev:M.dev.id,plan:1}}setF(x,'box',b,t);markItem(x.id);cnt++}
+  markMeta();{const nb=b-st+1,avg=T.length/Math.max(1,nb);toast(T.length?`${T.length}철을 상자 ${st}~${b}에 배정했습니다`+(T.length>=6&&avg<Math.min(3,cap/2)?` · 상자당 평균 ${avg.toFixed(1)}철로 적습니다. 기준(단위과제·부서)이 자주 바뀌어서입니다. 빈 상자가 많으면 [되돌리기] 후 기준을 줄여 다시 배정하세요`:''):'배정할 철이 없습니다',T.length>=6&&avg<Math.min(3,cap/2)?'w':'')}TD.sort='box';renderTidy()};
+

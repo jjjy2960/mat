@@ -1,0 +1,50 @@
+/* ---------------- 머리·배너 ---------------- */
+function showSave(){device32();markEnd32();if(M&&TAB==='input')preview32();if(M&&TAB==='check')preview32(null,true);const e=$('#saveSt');if(!e)return;
+  if(saveErr){StateP.notify();e.textContent=saveErr;e.className='savest bad';return}
+  let s=mode==='ls'?'이 기기에 저장(작은 저장소)':'이 기기에 저장됨';
+  if(flushT||unsaved.size&&mode==='idb')s='저장 중…';else if(lastSaved)s+=' '+fmtHM(lastSaved);
+  if(DESK)s+=deskErr?' · 자동 백업 안 됨':` · 자동 백업 ${deskLast?fmtHM(deskLast):'대기'}`;
+  if(fsh&&fshOk)s+=` · 자동 저장 파일 ${fshLast?fmtHM(fshLast):'연결됨'}`;
+  else if(fsh&&!fshOk)s+=' · 자동 저장 파일 끊김'+(fshErr?' ('+fshErr.slice(0,60)+')':'');
+  sv60(e,s)}
+function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
+  if(dev==null)dev=e.dataset.dev60||'';e.dataset.dev60=dev;
+  const unsaved=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0)),t=M.lastExport,hrs=t?(now()-t)/36e5:null;
+  const today=t&&new Date(t).toDateString()===new Date().toDateString();
+  const auto=fsh&&fshOk||DESK&&deskLast&&!deskErr;
+  let main,warn=false;
+  if(!t){main='작업 파일 저장 안 함'+(unsaved?' · 바뀐 것 '+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&!auto}
+  else{main='작업 파일 '+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 저장'+(unsaved?' · 그 뒤 '+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&hrs>2&&!auto}
+  const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · USB나 공유 폴더에 남기는 파일입니다">'+esc(main)+'</button><small class="dev60">'+esc(dev)+'</small>';
+  if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
+  e.className='savest'}
+function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검';return}
+  $$('#tabs button').forEach(b=>b.disabled=false);
+  tabOrder();
+  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기">이 기기 ${esc(M.dev.code)} · ${esc(M.dev.name)}</button><button type="button" class="chipmode" id="chipMode"></button>`;applyMode();
+  $('#chipMode').onclick=()=>setLayer45(uiMode()==='field'?'admin':'field');
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기');
+  $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
+/* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
+const content321=location.protocol==='content:';
+const local321=content321||location.protocol==='file:'&&/Android/i.test(navigator.userAgent);
+function reopen321(){
+ if(!content321){location.reload();return}
+ blockScreen('<h2>파일에서 다시 열기</h2><p>이 탭을 닫고 내 파일 → 다운로드에서 같은 HTML을 다시 선택하세요. 브라우저 데이터를 삭제하지 마세요.</p>',[])
+}
+const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList(Solo)?\//i.test(decodeURIComponent(location.pathname))&&!/[?&]launcher=1\b/.test(location.search);
+const offLauncherMsg=()=>OFF_LAUNCHER?`<div class="banner err" role="alert"><span><b>바로가기로 열지 않았습니다.</b> 여기서 입력한 내용은 바탕화면 [서가 목록 작성]으로 연 화면에 보이지 않습니다. 이 창을 닫고 바탕화면의 [서가 목록 작성]으로 여세요.</span></div>`:'';
+const storeBadMsg=()=>STORE_BAD?`<div class="banner err" role="alert"><span><b>이 화면에서는 입력한 내용이 저장되지 않습니다.</b> 브라우저가 저장을 막았습니다. 창을 닫으면 사라집니다. 지금 입력한 것은 [시작] → [작업 파일 저장]으로 꼭 내보내고, 안내서의 ‘여는 방법’대로 다시 여세요.</span></div>`:'';
+function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()+storeBadMsg();return}
+  const parts=[];
+  const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
+  const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
+  try{sv60()}catch{}
+  if(document.documentElement.dataset.screen==='phone'&&unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'작업 파일을 아직 한 번도 저장하지 않았습니다.'} USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
+  if(DESK&&deskErr)parts.push(`<span>자동 백업 폴더에 쓰지 못했습니다: ${esc(deskErr)}</span>`);
+  if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
+  if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
+  b.innerHTML=offLauncherMsg()+storeBadMsg()+clockMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
+  $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
+

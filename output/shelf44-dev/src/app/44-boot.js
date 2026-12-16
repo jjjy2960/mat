@@ -1,0 +1,203 @@
+/* ===================== 시작 ===================== */
+/* 같은 PC의 두 창(탭)에서 함께 쓰면 같은 임시번호로 서로 덮어쓰므로 한 창만 쓰게 합니다.
+   먼저 연 창이 닫히면 기다리던 창이 저절로 이어서 열립니다. */
+const LOCK='slr-shelf-register-main';
+/* 태블릿(안드로이드)은 새로고침·다시 열기 때 앞 화면이 잠깐(또는 뒤에 얼어붙은 채로) 잠금을 쥐고 있을 수 있어:
+   ① 바로 막지 않고 잠깐 기다렸다 다시 해 보고 ② 그래도 막히면 [이 창에서 계속]으로 잠금을 가져올 수 있게 함.
+   잠금을 빼앗긴 창은 멈추고(저장 안 함) 알림을 띄움. */
+function dupTab(on,stolen){let o=$('#dupTab');if(!on){if(o)o.style.display='none';return}
+  if(!o){o=document.createElement('div');o.id='dupTab';o.setAttribute('role','alertdialog');document.body.appendChild(o)}
+  o.innerHTML=stolen
+    ?`<div class="dupbox"><h2>다른 창에서 이어서 쓰고 있습니다</h2><p>이 창은 멈췄습니다(여기서 입력해도 저장되지 않음). <b>이 창을 닫으세요.</b></p><div class="row" style="margin-top:12px"><button class="btn" id="dupReload">이 창에서 다시 쓰기 (새로 불러옴)</button></div></div>`
+    :`<div class="dupbox"><h2>이 화면이 다른 창에서 이미 열려 있습니다</h2><p>같은 기기의 두 창(탭)에서 함께 입력하면 같은 임시번호로 서로 덮어써서 <b>철이 사라질 수 있습니다.</b> 먼저 연 창에서 계속하세요.</p><p class="sm mut">먼저 연 창을 닫으면 이 창이 저절로 이어서 열립니다. 다른 창이 안 보이거나 이미 닫았다면(새로고침 직후, 태블릿에서 뒤에 남은 창) 아래 단추를 누르세요.</p><div class="row" style="margin-top:12px"><button class="btn p" id="dupSteal">이 창에서 계속</button></div></div>`;
+  const st=$('#dupSteal');if(st)st.onclick=()=>{st.disabled=true;navigator.locks.request(LOCK,{steal:true},lockHold).catch(lockLost)};
+  const rl=$('#dupReload');if(rl){if(content321)rl.textContent='다시 열기 안내';rl.onclick=()=>reopen321()}
+  o.style.display='flex'}
+let lockRes=null,lockGot=false;
+function lockHold(){lockGot=true;LOCK_LOST=false;dupTab(false);if(lockRes){lockRes(true);lockRes=null}return new Promise(()=>{})}
+function lockLost(e){if(lockGot&&e&&e.name==='AbortError'){LOCK_LOST=true;dupTab(true,true)}}
+function tabLock(){return new Promise(res=>{if(!navigator.locks||!navigator.locks.request)return res(true);
+  lockRes=res;
+  const tryOnce=n=>navigator.locks.request(LOCK,{ifAvailable:true},lk=>{if(lk)return lockHold();
+      if(n>0){setTimeout(()=>tryOnce(n-1),300);return}
+      dupTab(true);navigator.locks.request(LOCK,lockHold).catch(lockLost)})
+    .catch(e=>{if(lockGot)lockLost(e);else if(lockRes){lockRes(true);lockRes=null}});
+  tryOnce(performance.getEntriesByType('navigation')[0]?.type==='reload'?10:4)})}
+async function boot(){
+  if(content321)$('#help321').hidden=false;if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
+  await tabLock();
+  const ok=await dbOpen();
+  if(ok)await uiPrefsLoad();
+ let lite=false;try{lite=sessionStorage.getItem('lite29')==='1';sessionStorage.removeItem('lite29')}catch{}
+ if(lite&&ok&&!dirty23&&!content321){M=await idbGet('meta');if(M){READONLY=true;$('#saveSt').textContent='경량 조회';try{await browse29(curShelf(),[''],true)}catch(e){blockScreen('<h3>경량 조회 오류</h3><p>'+esc(e.message)+'</p>',[{label:'전체 편집으로',fn:()=>reopen321()}])}return}}
+  if(ok){try{const d=await idbGetAll();if(d.meta){lsSet('slr-idb','1');M=d.meta;I=d.items;const nj=(await BatchQ.restore())+journalRecover();if(nj){RECOVERED=nj;for(const id of pendItems)unsaved.add(id);metaUns=pendMeta.v}}fsh=d.fsh||null;try{dirh=(await idbGet("dirh"))||null}catch(e){quiet(e)}
+      if(fsh){try{fshOk=(await fsh.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fshOk=false}}}
+    catch(e){READONLY=true;M=null;I.clear();
+      blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(e&&e.message||'')})</p>`,[{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
+  else if(lsGet('slr-idb')==='1'){READONLY=true;
+    blockScreen(`<h2>이 PC의 저장소를 열지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다.</p>`,[{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
+  else mode='ls';
+  if(mode==='ls'){try{localStorage.setItem('slr-probe','1');if(localStorage.getItem('slr-probe')!=='1')throw 0;localStorage.removeItem('slr-probe')}catch(e){STORE_BAD=true}}
+  if(mode==='ls'){try{const d=JSON.parse(localStorage.getItem('slr-doc')||'null');if(d&&d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}}catch(e){quiet(e)}}
+  if(M&&((M.appVer&&verCmp(M.appVer,VER)>0)||fmtOf(M)>FMT)){READONLY=true;
+    blockScreen(`<h2>더 새 판으로 저장된 자료입니다</h2><p>이 브라우저의 자료는 판 <b>${esc(M.appVer)}</b>로 저장됐는데, 지금 연 화면은 그보다 옛 판 <b>${esc(VER)}</b>입니다. 옛 판으로 고치면 새 판의 내용이 망가질 수 있어 막았습니다.</p><p><b>새 판 HTML(또는 설치판 바로가기)로 여세요.</b> USB에 옛 판 파일이 남아 있으면 지워 주세요.</p>`,[{label:'작업 파일로 내보내기',fn:()=>saveWork()},{label:'닫기 안내',cls:'p',fn:()=>toast('이 창을 닫고 새 판으로 여세요','w')}])}
+  if(M){M.forms=M.forms||{};M.formId=M.formId||'base';M.cur=M.cur||{};M.conflicts=M.conflicts||[];M.resolved=M.resolved||{};M.dupIgnore=M.dupIgnore||{};M.devs=M.devs||{};regDev()}
+  if(M&&!READONLY&&fmtOf(M)<FMT){await snapTake('자료 형식 변환 전',true);const its=[...I.values()];migrate(M,its);for(const it of its)markItem(it.id);markMeta()}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){quiet(e)}
+  ver++;renderHead();renderBanner();showSave();
+  const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
+  for(const f of BOOT_HOOKS)f();uxRestore();if(M)setTimeout(askLayer45,600);
+  if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
+setInterval(()=>{if(M){renderBanner()}},5*60000);
+const hubEl=$('#t-hub'),hb=(id,t,p='')=>'<button class="btn '+p+'" id="'+id+'">'+t+'</button>';
+function hubData(){
+ const map=new Map(),actual=new Map(),people=new Map(),ledger=isLedSurvey(),hits=new Set([...(M.fconf||[]),...M.conflicts].map(x=>x.id));
+ function get(id){if(!map.has(id))map.set(id,{id,s:M.shelves[id]||{},n:0,q:0,left:0,missing:0,issues:0,items:[],at:0});return map.get(id)}
+ for(const s of Object.values(M.shelves))if(!s.del)get(s.id);
+ let total=0,done=0,unknown=0;
+ for(const it of I.values()){
+ if(it.del||it.ledOf)continue;
+ const led=isLed(it),found=!led||['있음','위치다름'].includes(it.chk),a=get(it.shelf||''),b=get(locOf(it)||'');
+ if(led&&!it.chk)a.left++;if(led&&it.chk==='없음')a.missing++;
+ if(found){b.n++;b.q+=qtyOf(it)}
+ for(const g of a===b?[a]:[a,b]){g.items.push(it);if(hits.has(it.id))g.issues++;g.at=Math.max(g.at,it.at||0,...Object.values(it.ft||{}))}
+ if(!led||it.chk){const user=(led?it.cBy:it.by)||'미상',z=actual.get(user)||[0,0,0];z[led?1:0]++;if((led?it.cAt:it.at)>=dayStart())z[2]++;actual.set(user,z)}
+ if(ledger&&!led)continue;
+ const w=a.s.asg||'미배정';if(!people.has(w))people.set(w,{w,n:0,total:0});
+ const z=people.get(w);if(led){total++;z.total++}
+ if(!led||it.chk){done++;z.n++}
+ }
+ const list=[...map.values()].sort((a,b)=>ncmp(a.id,b.id));
+ for(const g of list){
+ const {s,n}=g,ex=s.expected,sg=s.sign;
+ if(!ledger){if(ex==null)unknown++;else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
+ g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 미입력':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
+ g.sig=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')]);
+ g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig||g.block?'재검토':sg.state):g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
+ }
+ return {list,actual,people,done,total,unknown,ledger}
+}
+let back50=null;
+function return50(){
+ const button=$('#return50');if(!button)return;
+ button.hidden=!M||!back50||back50.sid!==M.sid||TAB==='hub'||!['input','move','tidy','check'].includes(TAB);
+ if(!button.hidden)button.textContent='← 현황 복귀 · '+back50.label
+}
+$('#return50').onclick=()=>{
+ if(!back50||back50.sid!==M?.sid)return;
+ const id=back50.id;back50=null;go('hub');
+ const t=$$('#hTiles button').find(el=>el.querySelector('b')?.textContent===id)||$('#hTilesH');
+ t.tabIndex=t.tagName==='BUTTON'?0:-1;t.focus({preventScroll:true});t.scrollIntoView({block:'center',behavior:'instant'})
+};
+function hub(){
+ if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
+ const pct=unknown||!total?'—':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
+ hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">관리자 보고서</button>${hb('hRefresh','현황 갱신')}${hb('hImport31','파일 병합')}${hb('hZip31','검증 ZIP 백업')}${hb('hSave','작업 파일 저장 (JSON)','p')}${hb('allHistory49','이력')}</div>
+ <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
+ <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'입력한 실물 합계',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
+ <progress aria-label="승인한 서가 비율" max="${list.length||1}" value="${approved}"></progress>
+ <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button></div>
+ <div id="board46"></div>
+ <div class="row"><input id="hId" autocomplete="off" placeholder="관리번호 예 A-0001" aria-label="이력 조회 관리번호">${hb('hLog','철 이력')}</div></div>
+ <div class="zone"><details id="uxMap"><summary>서고 배치도 · 위치와 마감 현황</summary><div id="uxMapInner"></div></details></div><div class="zone"><div class="row"><h3 id="hTilesH" style="margin:0">서가별 수량과 마감</h3><button class="btn s" id="hAll46" hidden>전체 서가 보기</button></div>
+ <div class="row"><input id="hFind" placeholder="서가 또는 배정자 검색" aria-label="서가 또는 배정자 검색"><select id="hState" aria-label="마감 상태"><option value="">전체 상태</option>${[...new Set(list.map(g=>g.state))].map(st=>'<option>'+esc(st)+'</option>').join('')}</select><label><input id="hGroup" type="checkbox" style="vertical-align:middle;min-height:20px;width:auto"> 열별 보기</label>${hb('hPrev','이전')}<span id="hPage" aria-live="polite"></span>${hb('hNext','다음')}</div>
+ <div id="hTiles" class="tiles"></div></div>
+ <div class="zone"><details id="actual50"><summary>입력자별 실적 · ${actual.size}명</summary><div class="scroll"><table class="t"><thead><tr><th>입력자</th><th>등록</th><th>대장 점검</th><th>오늘 합계</th></tr></thead><tbody>${[...actual].map(([w,z])=>'<tr><td>'+esc(w)+'</td><td>'+z.join('</td><td>')+'</td></tr>').join('')}</tbody></table></div></details></div>
+ <div class="zone"><details id="hPeople46"><summary>배정자별 진척과 완료 예상일 · ${people.size}명</summary>
+ <div class="scroll"><table class="t"><thead><tr><th>배정자</th><th>처리 / 목표</th><th>진행률</th><th>철 / 일</th><th>예상 완료</th></tr></thead><tbody>${[...people.values()].map((z,j)=>`<tr><td>${esc(z.w)}</td><td>${z.n} / ${z.total}</td><td>${unknown||!z.total?'—':(100*z.n/z.total).toFixed(1)+'%'}</td><td><input type="number" style="width:92px" min="1" class="hRate" aria-label="${esc(z.w)} 하루 처리량" value="${esc(lsGet('rate:'+M.sid+':'+z.w)||'')}"></td><td class="hEnd"></td></tr>`).join('')}</tbody></table></div><b id="hEta"></b></details></div>
+ <div class="zone"><details><summary>도움말 · 현황 보는 법</summary><p>완료는 현장 작업을 끝낸 상태이고 승인은 관리자가 확인한 상태입니다. 도면의 서가 묶음은 여러 번호대를 포함할 수 있습니다.</p><p>${unknown?'실물 수 미입력 '+unknown+'칸 · 모든 수량을 입력하면 전체 등록률과 완료일을 계산합니다.':ledger?'미발견도 점검 실적에 포함합니다. 실물 수는 발견한 철과 대장 외 철을 현재 위치에서 셉니다.':'등록률과 승인률은 다릅니다. 수량이 일치해도 실물을 대조하세요.'}</p><p>처리할 일의 숫자를 누르면 그 서가만 아래 목록에 남습니다. 서가를 눌러 실물 수를 입력하고 승인을 요청하세요. 카드에는 등록 철 / 실물 철과 권 수가 표시됩니다.</p><p>배정자별 진척은 배정 서가의 실적입니다. 실제 입력자는 각 기록물의 이력에서 확인하세요. 최근 하루 평균 처리량을 직접 입력하면 완료 예상일을 계산합니다. 주말을 제외하며 공휴일과 검수 시간은 별도입니다.</p><p>기존 ‘이 서가 끝’은 현장 표시입니다. 수량과 충돌을 확인한 후 요청하고, 관리 모드에서 승인하거나 반려합니다. 변경 시 재검토로 돌아갑니다. 관리 모드는 사용자 인증을 제공하지 않습니다.</p><p>이력은 수정판에서 기록한 변경부터 확인할 수 있습니다. 다른 기기에서도 수정판을 사용하세요. 조사 전체를 복구하려면 시작 탭의 사본을 이용하세요.</p></details></div>`;
+ const store50=uxKey()+':board50',state50=ux.resume===false?{}:uxRead(store50,{})||{};
+ const PS46=()=>mode44()==='phone'?24:mode44()==='tablet'?48:80;
+ let page=Math.max(0,Math.floor((Number(state50.offset)||0)/PS46())),f46=['idle','req','bad','unk'].includes(state50.f)?state50.f:'';
+ $('#hFind').value=String(state50.q||'');$('#hState').value=state50.state||'';if($('#hState').selectedIndex<0)$('#hState').selectedIndex=0;$('#hGroup').checked=!!state50.group;
+ for(const [a,d] of [['today50','actual50'],['people50','hPeople46']])$('#'+a).onclick=()=>{const box=$('#'+d);box.open=true;box.querySelector('summary').focus();box.scrollIntoView({block:'center'})};
+ const P46={bad:g=>['재검토','수량차이'].includes(g.state)||!!g.issues||!!g.missing&&!g.s.exception,req:g=>g.state==='요청',unk:g=>g.s.expected==null&&!!g.id,idle:g=>['미작업','배정'].includes(g.state)};
+ const N46={bad:'확인 필요 서가',req:'관리자 승인 대기',unk:'실물 수 미입력',idle:'아직 안 한 서가'};
+ function board46(){
+  const live=[...I.values()].filter(a=>!a.del),led=live.filter(isLed);
+  const rows=Object.keys(P46).map(k=>[k,N46[k],list.filter(P46[k]).length]);
+  const ext=ledger?[['left','미점검 대장 철',led.filter(a=>!a.chk).length],['없음','없음',led.filter(a=>a.chk==='없음').length],['위치다름','위치다름',led.filter(a=>a.chk==='위치다름').length]]:[];
+  const conf=(M.fconf||[]).length;
+  $('#board46').innerHTML='<h3 class="h46">처리할 일</h3><div class="chips46" role="group" aria-label="처리할 일">'+
+   rows.map(([k,l,n])=>'<button type="button" class="c46" data-f46="'+k+'" aria-pressed="'+(f46===k)+'"'+(n?'':' disabled')+'><b>'+n.toLocaleString()+'</b><span>'+l+'</span></button>').join('')+
+   ext.map(([k,l,n])=>'<button type="button" class="c46 l46" data-st46="'+k+'"'+(n?'':' disabled')+' title="대장 정렬에서 보기"><b>'+n.toLocaleString()+'</b><span>'+l+'</span></button>').join('')+
+   '<button type="button" class="c46 l46" id="conf46"'+(conf?'':' disabled')+(uiMode()==='field'?' hidden':'')+' title="목록 정리에서 보기"><b>'+conf+'</b><span>같은 칸 충돌</span></button></div>';
+  $$('#board46 [data-f46]').forEach(b=>b.onclick=()=>{const k=b.dataset.f46;f46=f46===k?'':k;$('#hState').value='';$('#hFind').value='';page=0;draw();board46();$('#hTilesH').tabIndex=-1;$('#hTilesH').focus({preventScroll:true});$('#hTilesH').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
+  $$('#board46 [data-st46]').forEach(b=>b.onclick=()=>{back50={sid:M.sid,label:b.querySelector('span').textContent};CKS.view='sort';S44.st=b.dataset.st46;S44.open=null;S44.q='';S44.diff=S44.only=false;S44.limit=80;go('check');renderCheck()});
+  $('#conf46').onclick=()=>{back50={sid:M.sid,label:'같은 칸 충돌'};TD.filter='fconf';go('tidy')};
+  $('#hTilesH').textContent='서가별 수량과 마감'+(f46?' · '+N46[f46]+'만':'');$('#hAll46').hidden=!f46&&!$('#hFind').value&&!$('#hState').value&&!page;
+ }
+ function draw(){const q=$('#hFind').value.trim().toLowerCase(),st=$('#hState').value,L=list.filter(g=>(!st||g.state===st)&&(!f46||P46[f46](g))&&(g.id+' '+(g.s.asg||'')).toLowerCase().includes(q));
+ page=Math.min(page,Math.max(0,Math.ceil(L.length/PS46())-1));const a=L.slice(page*PS46(),page*PS46()+PS46());
+ $('#hAll46').hidden=!f46&&!q&&!st&&!page;
+ if(ux.resume!==false)lsSet(store50,JSON.stringify({q:$('#hFind').value,state:st,group:$('#hGroup').checked,offset:page*PS46(),f:f46}));
+ $('#hPage').textContent=L.length?(page+1)+' / '+Math.ceil(L.length/PS46())+' · '+L.length+'칸':'0칸';$('#hPrev').disabled=!page;$('#hNext').disabled=(page+1)*PS46()>=L.length;
+ let prev=null;$('#hTiles').innerHTML=!a.length?'<p>표시할 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.n} / ${esc(g.s.expected??'—')}철 · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
+ $$('#hTiles button').forEach((b,j)=>b.onclick=()=>shelfPanel(a[j]))}
+ board46();$('#hAll46').onclick=()=>{f46='';$('#hFind').value='';$('#hState').value='';$('#hGroup').checked=false;page=0;draw();board46()};$('#hGroup').onchange=draw;$('#hFind').oninput=$('#hState').onchange=()=>{page=0;draw()};$('#hPrev').onclick=()=>{page--;draw()};$('#hNext').onclick=()=>{page++;draw()};draw();
+ $('#uxReport').onclick=uxReport;$('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#hSave').onclick=saveWork;$('#allHistory49').onclick=changes23;$('#hImport31').onclick=()=>opRun('import');$('#hZip31').onclick=()=>opRun('zip');
+ $('#hLog').onclick=()=>actions49('item',$('#hId').value.trim());$('#hId').onkeydown=e=>{if(e.key==='Enter')$('#hLog').click()};
+ function eta(){let max=0,missing=unknown;const ends=$$('.hEnd'),P=[...people.values()];
+ $$('.hRate').forEach((el,j)=>{const z=P[j],r=+el.value,left=Math.max(0,z.total-z.n),n=left?Math.ceil(left/r):0;
+ if(unknown||left&&(!(r>=1)||!Number.isFinite(n))){ends[j].textContent='—';missing++;return}
+ ends[j].textContent=n?workday(n):'완료';max=Math.max(max,n)});
+ $('#hEta').textContent=!total||missing?'목표와 잔여 작업자의 처리량을 입력하세요.':max?'전체 예상 완료 '+workday(max)+' · '+max+' 작업일':'목표 수량 도달'}
+ $$('.hRate').forEach((el,j)=>el.oninput=()=>{lsSet('rate:'+M.sid+':'+[...people.keys()][j],el.value);eta()});eta()
+}
+function workday(n){const d=new Date();if(n>1000000)return '범위 초과';while(d.getDay()%6===0&&n){d.setDate(d.getDate()+1);if(d.getDay()===1)n--}d.setDate(d.getDate()+7*Math.floor(n/5));n%=5;while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d.toLocaleDateString('ko-KR')}
+async function shelfPanel(g){
+ const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','w');
+ const sg=s.sign,acts=[{label:'닫기',v:null},{label:'수량 저장',v:'count',cls:'p'},{label:'입력으로',v:'input'},{label:'서가 이동',v:'move'},{label:'3D 위치',v:'map54'}];
+ if(g.missing&&uiMode()!=='field')acts.push({label:'미발견 사유',v:'reason'});if(!g.block&&!['요청','승인'].includes(g.state))acts.push({label:'마감 요청',v:'요청'});
+ if(uiMode()!=='field'&&g.state==='요청')acts.push({label:'관리자 승인',v:'승인'},{label:'반려',v:'반려'});
+ if(sg&&sg.state!=='해제'&&(uiMode()!=='field'||g.state!=='승인'))acts.push({label:'마감 해제',v:'해제'});
+ const dialog=modal(`<h3>${esc(id)} · ${esc(g.state)}</h3><p>배정 ${esc(s.asg||'없음')} · 등록 ${g.n}철 / ${g.q}권 · 미점검 ${g.left} · 미발견 ${g.missing} · 충돌 ${g.issues}</p>
+ <label class="fld">실물 철 수<input type="number" id="expected" min="0" value="${esc(s.expected??'')}"></label><p id="hDiff"></p>
+ <p>${esc(g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>
+ ${sg?'<p>최근 처리 '+esc(sg.state)+' · '+esc(sg.by)+' · '+fmtT(sg.t)+' '+esc(sg.note)+'</p>':''}
+ <label class="fld">처리 메모<input id="signMemo" placeholder="반려 사유 등"></label><details><summary>포함된 기록물 ${g.items.length}철</summary>${g.items.slice(0,100).map(it=>'<p>'+esc(it.id)+' '+esc(it.title)+'</p>').join('')}<small>최대 100건 표시</small></details>`,acts);
+ const el=$('#expected');el.oninput=()=>{const diff=g.n-Number(el.value);$('#hDiff').textContent=el.value===''?'실물을 먼저 세어 주세요.':diff===0?'수량 일치':diff<0?'등록이 '+(-diff)+'철 적습니다. 누락을 확인하세요.':'등록이 '+diff+'철 많습니다. 중복을 확인하세요.'};el.oninput();const a=await dialog;
+ if(!a||READONLY||LOCK_LOST)return;
+ if(a==='map54')return MapP.focus(id);
+ if(a==='move'||a==='input'){
+ if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','w');
+ if(a==='input'&&draftTouched&&curShelf()!==id&&!confirm('작성 중인 철을 '+id+' 위치로 옮길까요?'))return;
+ back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');setShelf(id);return
+ }
+ const v=$('#expected').value,t=now(),r=M.shelves[id]??=shNew(id,t,Object.keys(M.shelves).length);
+ if(a==='reason'){const memo=$('#signMemo').value.trim();if(!memo)return toast('처리 메모에 사유를 입력하세요','w');shSet(r,'exception',{memo,by:M.dev.name,t},t)}
+ else if(a==='count'){if(v===''||!Number.isSafeInteger(+v)||+v<0)return toast('0 이상의 실물 철 수를 입력하세요','w');if(r.expected!==+v)invalidate(id);shSet(r,'expected',+v,t)}
+ else{if(String(s.expected??'')!==v)return toast('수량을 먼저 저장하세요','w');shSet(r,'sign',{state:a,by:M.dev.name,t,note:$('#signMemo').value,sig:g.sig},t);
+ shSet(r,'done',a==='승인'?t:0,t);shSet(r,'by',M.dev.name,t)}
+ markMeta();await flush();hub();toast(saveErr||'서가에 반영했습니다',saveErr?'w':'')
+}
+async function showHistory(id,page=0){
+ const it=I.get(id.trim())||I.get(parseId(id)?.id);if(!it)return toast('관리번호를 확인하세요','w');
+ const all=[...(it.log||[])].reverse().sort((a,b)=>b.t-a.t),L=all.slice(page*30,page*30+30),btn=[{label:'닫기',v:null}];
+ if(page)btn.push({label:'이전',v:-1});if(all.length>(page+1)*30)btn.push({label:'다음',v:1});
+ const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 판에서 기록한 변경이 없습니다.'}</div></div>`,btn);
+ $$('#modalBox [data-restore]').forEach((b,j)=>b.onclick=async()=>{
+ const h=L[j];if(READONLY||LOCK_LOST||!confirm(esc(h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?'))return;
+ $('#modalBox .acts button').click();restoreField(it,h);markItem(it.id);await flush();hub();$('#hId').value=it.id;toast(saveErr||'해당 칸을 복원했습니다. 연관된 항목도 확인하세요.')});
+ const d=await p;if(d)showHistory(id,page+d)
+}
+$('#series').onclick=async()=>{
+ if(READONLY||LOCK_LOST||F.mode!=='new')return toast('새 입력 상태에서 사용하세요','w');
+ const v=formVals(),s=curShelf(),id=parseId(fEl('Id').value);
+ if(!s||!id||!v.title||!v.y1||!yOk(v.y1)||!yOk(v.y2)||yNum(v.y1)>yNum(v.y2)&&yNum(v.y2)||!v.ret)return toast('서가·번호·제목·보존기간과 연도를 확인하세요','w');
+ if(M.ledger&&id.code==='L')return toast('대장 기호 L은 사용할 수 없습니다','w');
+ if(v.regNo)return toast('등록번호는 개별 입력하세요. 공통 등록번호를 비워 주세요.','w');
+ const p=await modal(`<h3>묶음 등록</h3><p>${esc(s)} · ${esc(v.title)} · ${esc(id.id)}부터</p><p>입력 폼의 공통값을 복사합니다. 권호는 자동 생성합니다. 삭제된 번호도 건너뛰지 않고 중단합니다.</p><label class="fld">첫 권<input type="number" id="bs" value="1"></label><label class="fld">전체 권수<input type="number" id="bt" value="5"></label><label class="fld">이번 등록 수 (최대 500)<input type="number" id="bn" value="5"></label>`,[{label:'취소',v:null},{label:'미리보기',v:1,cls:'p'}]);if(!p)return;
+ const start=+$('#bs').value,total=+$('#bt').value,n=+$('#bn').value;
+ if(![start,total,n].every(x=>Number.isSafeInteger(x)&&x>0)||n>500||start+n-1>total||id.n+n-1>9999999)return toast('수량과 권호 범위를 확인하세요','w');
+ const ids=Array.from({length:n},(_,j)=>fmtId(id.code,id.n+j)),dup=ids.find(k=>I.has(k));if(dup)return toast(dup+' 번호가 이미 있습니다','w');
+ if(!await modal(`<h3>${n}철을 미확정으로 등록할까요?</h3><p>${esc(s)} · ${esc(v.title)} · ${esc(v.dept)} · ${esc(v.ret)}</p><div class="scroll" style="max-height:35vh">${ids.map((k,j)=>'<p>'+k+' · '+(start+j)+'/'+total+'</p>').join('')}</div>`,[{label:'취소',v:null},{label:'묶음 등록',v:1,cls:'p'}]))return;
+ if(ids.some(k=>I.has(k))||LOCK_LOST||READONLY)return;
+ if(!zoneOK(id,s,M.cur.boxOn?M.cur.box:null,n))return;clearDraft('new',id.id);const t=now(),group=rid();
+ for(const [j,k] of ids.entries()){const a=blankItem(k);Object.assign(a,clone(v),{shelf:s,vol:(start+j)+'/'+total,batch:group});if(M.cur.boxOn)a.box=M.cur.box;
+ for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(k,a);markItem(k)}
+ M.cur.next=nextFree(M.dev.code,id.code===M.dev.code?id.n+n:1);markMeta();setForm({id:M.cur.next,dept:v.dept,task:v.task,y1:v.y1,y2:v.y2,ret:v.ret,form:v.form},'new');renderInput();await flush();
+ if(saveErr)return toast(saveErr,'w');
+ toast(n+'철 등록 · 실물을 확인하세요','',{label:'묶음 취소',fn:()=>{if(ids.every(k=>I.get(k)?.batch===group&&I.get(k).log.length===0)){for(const k of ids){setF(I.get(k),'del',true);markItem(k)}renderAll()}else toast('변경된 철이 있어 취소할 수 없습니다','w')}})
+}
+
