@@ -717,3 +717,12 @@ body.field #opOpen{display:none!important}
 .sv60:hover{background:rgba(255,255,255,.22)}
 .sv60.warn{background:#fff3cd;color:#6b4400;border-color:#f0c36d}
 .dev60{font-size:12px;opacity:.75}
+/* 12-15R5 확인 창(ask61) */
+dialog.ask61{max-width:min(460px,92vw);border:0;border-radius:14px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);color:inherit;background:var(--card,#fff)}
+dialog.ask61::backdrop{background:rgba(10,30,30,.45)}
+dialog.ask61 h3{margin:0 0 8px;font-size:1.08rem;line-height:1.45;overflow-wrap:anywhere}
+dialog.ask61 p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere;color:var(--mut,#44515a)}
+dialog.ask61 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+dialog.ask61 .acts .btn{min-height:44px;min-width:88px}
+dialog.ask61 .btn.w{background:#b42318;color:#fff;border-color:#b42318}
+html[data-screen=phone] dialog.ask61 kbd{display:none}

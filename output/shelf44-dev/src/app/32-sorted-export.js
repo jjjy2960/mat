@@ -67,7 +67,7 @@ function soSave(){soRead();let name=$('#soName').value.trim()||(SO.id&&soPreset(
   M.sorts[id]={name,keys:clone(SO.keys),group:SO.group,scope:SO.scope,flt:clone(SO.flt),t:now()};SO.id=id;markMeta();
   $('#soName').value='';toast(`정렬 ‘${name}’을 저장했습니다. [목록 정리]·[목록대장] 순서에서도 고를 수 있습니다.`);renderSort();soRefreshSelects()}
 function soLoad(id){const p=soPreset(id);if(!p){SO.id='';renderSort();return}Object.assign(SO,{keys:clone(p.keys),group:p.group||'head',scope:p.scope||'all',flt:clone(p.flt||{k:'',v:''}),id});renderSort()}
-function soDelete(){const p=soPreset(SO.id);if(!p)return;if(!confirm(`저장한 정렬 ‘${p.name}’을 지울까요? (철은 그대로입니다)`))return;
+async function soDelete(){const p=soPreset(SO.id);if(!p)return;if(!await ask61(`저장한 정렬 ‘${p.name}’을 지울까요? (철은 그대로입니다)`,{ok:'지우기',danger:1}))return;
   M.sorts[SO.id]={name:p.name,del:true,t:now()};SO.id='';markMeta();renderSort();soRefreshSelects()}
 function soRefreshSelects(){soFillSelect($('#tdSort'));soFillSelect($('#outSort'))}
 /* 엑셀 시트 이름: 31자, []:*?/\ 빼기, 겹치지 않게 */

@@ -18,7 +18,7 @@ const UndoP=(()=>{
   $('#findUndo54').oninput=e=>{q=clean52(e.target.value);page=0;list=rows.filter(r=>clean52(r.id+' '+(I.get(r.id)?.title||'')).includes(q));show()};
   $('#none54').onclick=()=>{rows.forEach(r=>excluded.add(r));show()};$('#match54').onclick=()=>{list.forEach(r=>excluded.delete(r));show()};show();
   if(!await done||sid!==M?.sid||busyImport||READONLY||LOCK_LOST||batch)return;
-  const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!confirm(chosen.length+'철을 이전 값으로 복원할까요?'))return;
+  const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!await ask61(chosen.length+'철을 이전 값으로 복원할까요?',{ok:'복원'}))return;
   const restored=new Set();startGroup('복원 · '+op.name.slice(-34));
   try{for(const r of chosen){
     if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,clone(v));

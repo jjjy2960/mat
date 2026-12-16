@@ -332,7 +332,7 @@ async function receive(files,note){
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
     if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
-    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!confirm('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?'))continue;
+    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'}))continue;
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
     if(!first&&w.sid!==M.sid&&!await modal('<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>',[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
@@ -341,10 +341,10 @@ async function receive(files,note){
      if(first){await adoptSurvey(w);if(!M)return}
      const seq=seq29(M,w,false);const stage=await prepareStage(w);
  const risks=pre29(w,stage.meta);stage.ctx.notice=[seq,...risks].filter(Boolean).join(' · ');
- if(risks.length&&!confirm('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?')){if(first)M=null;continue}
+ if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;continue}
  seq29(stage.meta,w,true);
      if(!first&&!await previewStage(stage,f.name)){rep.files.push(f.name+' · 취소');continue}
-     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!confirm('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.'))continue;
+     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1}))continue;
      if(LOCK_LOST||READONLY)throw Error('쓰기 권한 없음');if(first&&stage.meta.base)stage.meta.baselineSeq=stage.meta.sequence;
      const {meta,rep:r,ctx}=stage,fid=w.from?.id;
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}

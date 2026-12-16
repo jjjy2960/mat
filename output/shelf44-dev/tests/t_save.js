@@ -46,4 +46,4 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
   const html=require('fs').readFileSync(process.argv[2],'utf8');
   for(const w of ["return `상자 ${v}","'상자 표지·목록'","TS.pack=['상자 (대장 점검)'"])if(!html.includes(w))bad('상자 용어 빠짐: '+w);
   if(/['`>]포장 박스|`박스 \$\{v\}/.test(html))bad('화면 문구에 박스 남음');
-});
+},process.env.DEV);

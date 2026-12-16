@@ -8,7 +8,7 @@ run(process.argv[2],800,async({pg,tab,modal,toast,dl})=>{
   console.log('작업파일',w&&require('fs').statSync(w).size,'ZIP',z&&require('fs').statSync(z).size);
   const before=await pg.evaluate(()=>{const a=[...window.__slr.I.values()].filter(x=>!x.del);return {n:a.length,t:a.map(x=>x.id+x.title+x.shelf+x.y1).sort().join('|').length}});
   for(const f of [z]){ if(!f)continue;
-    const br=await chromium.launch();const ctx=await br.newContext({viewport:{width:1440,height:900}});const p2=await ctx.newPage();p2.on('dialog',d=>d.accept());const e2=[];p2.on('pageerror',e=>e2.push(e.message));
+    const br=await chromium.launch();const ctx=await br.newContext({viewport:{width:1440,height:900}});const p2=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());p2.on('dialog',d=>d.accept());const e2=[];p2.on('pageerror',e=>e2.push(e.message));
     await p2.goto('file://'+process.argv[2]);await p2.waitForTimeout(700);
     const [fc]=await Promise.all([p2.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),p2.click('#nsImport').catch(()=>{})]);
     if(fc)await fc.setFiles(f);else console.log('파일 선택창 안 뜸');

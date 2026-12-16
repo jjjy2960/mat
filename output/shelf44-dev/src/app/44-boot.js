@@ -161,7 +161,7 @@ async function shelfPanel(g){
  if(a==='map54')return MapP.focus(id);
  if(a==='move'||a==='input'){
  if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','w');
- if(a==='input'&&draftTouched&&curShelf()!==id&&!confirm('작성 중인 철을 '+id+' 위치로 옮길까요?'))return;
+ if(a==='input'&&draftTouched&&curShelf()!==id&&!await ask61('작성 중인 철을 '+id+' 위치로 옮길까요?',{ok:'옮기기'}))return;
  back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');setShelf(id);return
  }
  const v=$('#expected').value,t=now(),r=M.shelves[id]??=shNew(id,t,Object.keys(M.shelves).length);
@@ -177,7 +177,7 @@ async function showHistory(id,page=0){
  if(page)btn.push({label:'이전',v:-1});if(all.length>(page+1)*30)btn.push({label:'다음',v:1});
  const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 판에서 기록한 변경이 없습니다.'}</div></div>`,btn);
  $$('#modalBox [data-restore]').forEach((b,j)=>b.onclick=async()=>{
- const h=L[j];if(READONLY||LOCK_LOST||!confirm(esc(h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?'))return;
+ const h=L[j];if(READONLY||LOCK_LOST||!await ask61((FNAME[h.f]||h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?',{ok:'복원'}))return;
  $('#modalBox .acts button').click();restoreField(it,h);markItem(it.id);await flush();hub();$('#hId').value=it.id;toast(saveErr||'해당 칸을 복원했습니다. 연관된 항목도 확인하세요.')});
  const d=await p;if(d)showHistory(id,page+d)
 }
@@ -193,7 +193,7 @@ $('#series').onclick=async()=>{
  const ids=Array.from({length:n},(_,j)=>fmtId(id.code,id.n+j)),dup=ids.find(k=>I.has(k));if(dup)return toast(dup+' 번호가 이미 있습니다','w');
  if(!await modal(`<h3>${n}철을 미확정으로 등록할까요?</h3><p>${esc(s)} · ${esc(v.title)} · ${esc(v.dept)} · ${esc(v.ret)}</p><div class="scroll" style="max-height:35vh">${ids.map((k,j)=>'<p>'+k+' · '+(start+j)+'/'+total+'</p>').join('')}</div>`,[{label:'취소',v:null},{label:'묶음 등록',v:1,cls:'p'}]))return;
  if(ids.some(k=>I.has(k))||LOCK_LOST||READONLY)return;
- if(!zoneOK(id,s,M.cur.boxOn?M.cur.box:null,n))return;clearDraft('new',id.id);const t=now(),group=rid();
+ if(!await zoneOK(id,s,M.cur.boxOn?M.cur.box:null,n))return;clearDraft('new',id.id);const t=now(),group=rid();
  for(const [j,k] of ids.entries()){const a=blankItem(k);Object.assign(a,clone(v),{shelf:s,vol:(start+j)+'/'+total,batch:group});if(M.cur.boxOn)a.box=M.cur.box;
  for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(k,a);markItem(k)}
  M.cur.next=nextFree(M.dev.code,id.code===M.dev.code?id.n+n:1);markMeta();setForm({id:M.cur.next,dept:v.dept,task:v.task,y1:v.y1,y2:v.y2,ret:v.ret,form:v.form},'new');renderInput();await flush();

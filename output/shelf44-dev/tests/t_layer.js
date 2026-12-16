@@ -2,7 +2,7 @@
 const {chromium,devices}=require('playwright');
 (async()=>{const F=process.argv[2];const br=await chromium.launch();const bad=m=>console.log('  Error: '+m);
  for(const dev of ['PC','Galaxy Tab S4','iPhone 13']){
-  const ctx=await br.newContext(dev==='PC'?{viewport:{width:1440,height:900}}:devices[dev]);const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  const ctx=await br.newContext(dev==='PC'?{viewport:{width:1440,height:900}}:devices[dev]);const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+F);await pg.waitForTimeout(700);
   await pg.click('input[name=nsKind][value=ledger]');await pg.fill('#nsName','층시험');await pg.fill('#nsWho','김');
   // 대장 조사는 파일 고르기가 먼저 → 만든 직후 질문 없음, 새로고침하면 질문

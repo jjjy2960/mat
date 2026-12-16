@@ -60,7 +60,7 @@ const AccessQ=(()=>{
    }catch(e){q('msg').textContent=e.message}
   };
   for(const k of ['log','samples'])q(k).onclick=()=>download(new Blob([JSON.stringify(get(k,[]),null,2)],{type:'application/json'}),k+'-'+stamp()+'.json');
-  q('erase').onclick=()=>{if(confirm('이 작업자의 평가 기록을 지울까요?')){put('samples',[]);close()}};
+  q('erase').onclick=async()=>{if(await ask61('이 작업자의 평가 기록을 지울까요?',{ok:'지우기',danger:1})){put('samples',[]);close()}};
   q('run').onclick=()=>{
    if(running){
     if(!q('rate').value||!q('err').value||!q('err').checkValidity()){q('rate').focus();return}

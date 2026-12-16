@@ -4,7 +4,7 @@ const file = process.argv[2], DEV = process.env.DEV;
   const br = await chromium.launch();
   const ctx = await br.newContext(DEV ? devices[DEV] : { viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} });
-  const pg = await ctx.newPage();
+  const pg = (await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());
   const errs = []; pg.on('pageerror', e => errs.push('PAGE '+e.message)); pg.on('console', m => { if (m.type()==='error') errs.push('CONSOLE '+m.text().slice(0,150)) }); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + file); await pg.waitForTimeout(800);
   await pg.fill('#nsName', '시험'); await pg.fill('#nsOrg', '기관'); await pg.fill('#nsWho', '김');

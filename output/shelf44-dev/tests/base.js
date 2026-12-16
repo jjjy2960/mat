@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright'); const seed=require('./seed.
 module.exports = async (file, N, body, devName) => {
   const br=await chromium.launch();const ctx=await br.newContext({...(devName?devices[devName]:{viewport:{width:1440,height:900}}),acceptDownloads:true});
   await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} });
-  const pg=await ctx.newPage();const dialogs=[];pg.on('dialog',d=>{dialogs.push(d.type()+':'+d.message().slice(0,100));d.accept()});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('C:'+m.text().slice(0,150))});
+  const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const dialogs=[];pg.on('dialog',d=>{dialogs.push(d.type()+':'+d.message().slice(0,100));d.accept()});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('C:'+m.text().slice(0,150))});
   await pg.goto('file://'+file);await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.click('#nsGo');await pg.waitForTimeout(400);
   const tab=t=>pg.evaluate(t=>document.querySelector('#tabs button[data-t='+t+']').click(),t);
   await tab('input');await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await pg.waitForTimeout(60);await pg.fill('#fTitle','철1');await pg.fill('#fY1','2010');await pg.press('#fTitle','Enter');await pg.waitForTimeout(200);

@@ -37,11 +37,11 @@ function recoverDraft(a){
 }
 for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;rememberDraft()});
 $('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;rememberDraft()}});
-function zoneOK(p,s,box,count=1){
+async function zoneOK(p,s,box,count=1){
  const Z=M.zones||{},a=Z[M.dev.code],warn=[];
  if(a&&!a.del&&(p.code!==M.dev.code||p.n<a.lo||p.n+count-1>a.hi||!a.s.includes(s)||box!=null&&(+box<a.bl||+box>a.bh||!Number.isFinite(+box))))warn.push('배정된 번호·서가·상자 범위를 벗어납니다');
  for(const [c,b] of safeEntries(Z))if(!b.del&&c!==M.dev.code&&(b.s.includes(s)||c===p.code||box!=null&&+box>=b.bl&&+box<=b.bh))warn.push(c+' 구역과 겹칩니다');
- return !warn.length||confirm(warn.join('\n')+'\n예외로 등록할까요?')
+ return !warn.length||await ask61(warn.join('\n')+'\n예외로 등록할까요?',{ok:'예외로 등록'})
 }
 let batch=null;
 function capture(a){if(batch&&!batch.before.has(a.id))batch.before.set(a.id,clone(a))}
@@ -55,7 +55,7 @@ function endGroup(){
 }
 for(const k of ['bkApply','bkDel','bkOk','bkUnok']){
  const b=$('#'+k),old=b.onclick;b.onclick=async()=>{if(batch||!M)return;if(M&&!AccessQ.allow('일괄 처리'))return;
- if(k!=='bkDel'&&!confirm(b.textContent+' · 선택 '+TD.sel.size+'철'+(k==='bkApply'?' · '+$('#bkField').selectedOptions[0].textContent+' → '+($('#bkVal').value||'빈칸'):'')+'\n계속할까요?'))return;
+ if(k!=='bkDel'&&!await ask61(b.textContent+' · 선택 '+TD.sel.size+'철'+(k==='bkApply'?' · '+$('#bkField').selectedOptions[0].textContent+' → '+($('#bkVal').value||'빈칸'):'')+'\n계속할까요?',{ok:'실행'}))return;
  startGroup(k==='bkApply'?'일괄 수정':b.textContent);try{await old.call(b)}finally{endGroup()}}
 }
 const closeOps=()=>$('#modalBox .acts button')?.click();
@@ -88,8 +88,8 @@ function opRows(k,page=0,q=''){
  $('#opFind').onclick=()=>{const v=$('#opQ').value;closeOps();opRows(k,0,v)};
  $$('#modalBox [data-op]').forEach(b=>b.onclick=async()=>{const x=b.dataset.op,del=x.startsWith('d'),a=rows[parseInt(del?x.slice(1):x)];closeOps();
  if(k==='undo')return UndoP.compare(a);
- if(k==='drafts'){if(!del)return recoverDraft(a);if(confirm('이 초안을 지울까요?')){const d=drafts();delete d[draftId(a.mode,a.id,a.shelf)];putDrafts(d);draftTouched=false}return}
- if(k==='trash'){if(!confirm(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?')))return;decide(a,del)}
+ if(k==='drafts'){if(!del)return recoverDraft(a);if(await ask61('이 초안을 지울까요?',{ok:'지우기',danger:1})){const d=drafts();delete d[draftId(a.mode,a.id,a.shelf)];putDrafts(d);draftTouched=false}return}
+ if(k==='trash'){if(!await ask61(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?'),{ok:del?'삭제 승인':'복원',danger:del}))return;decide(a,del)}
  else if(del){if(isLed(a)){ckOpen(a.shelf);CKS.q=a.title;renderCheck()}else{go('input');openEdit(a.id)}return}
  else{const text=prompt('담당자·조사 결과·다음 위치',a.reviewNote?.text||'');if(text==null)return;setF(a,'reviewNote',{text,by:M.dev.name,t:now(),done:!!a.chk&&a.chk==='있음'&&a.rv!=='back'});markItem(a.id)}
  await refreshOps()});
@@ -363,8 +363,8 @@ function tools28(options){
  filter();
 }
 const statusSize31=new ResizeObserver(([e])=>document.documentElement.style.setProperty('--offset31',Math.ceil(e.target.getBoundingClientRect().height)+'px'));statusSize31.observe($('#status28'));
-function jump28(i){
- const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(!confirm('입력 중인 내용이 있습니다. 다른 철을 열까요?'))return}
+async function jump28(i){
+ const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(!await ask61('입력 중인 내용이 있습니다. 다른 철을 열까요?',{ok:'다른 철 열기'}))return}
  if(isLed(it)){CKS.cid=it.id;CKS.seq=true;CKS.shelf=it.shelf||'(서가 없음)';CKS.view='chk';CKS.q='';CKS.flt='all';go('check');sqGo(it);goCard32()}
  else{go('input');openEdit(it.id);$('#fTitle').scrollIntoView({block:'center'});target32(i[0])}return}
  if(i[2]){const g=hubData().list.find(x=>x.id===i[2]);if(g)return shelfPanel(g)}

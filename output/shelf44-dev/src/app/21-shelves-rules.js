@@ -144,7 +144,7 @@ $('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입
 $('#asClr').onclick=()=>assign($('#asRk').value,'');
 function asWhoList(){$('#asWhoL').innerHTML=[...new Set(Object.values(M.devs||{}).map(d=>d.name).concat(M.dev.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
 function myRacks(){return rackGroups().filter(([,a])=>a.some(x=>x.s.asg===M.dev.name)).map(g=>g[0])}
-function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
+async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
  if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');const groups=new Map(rackGroups()),occupied=new Set(live().map(x=>x.shelf)),added=new Map(),removed=[],blocked=[],same=[],done=[];
  for(const key of keys){
   const rows=groups.get(key);if(!rows?.length)continue;
@@ -174,7 +174,7 @@ function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경')
  const warning=blocked.length?'변경 제외 '+blocked.length+'개 · '+blocked.slice(0,5).join(', ')+(blocked.length>5?' 외 '+(blocked.length-5)+'개':''):'';
  const status=t=>{let el=$('#result49');if(!el){el=document.createElement('p');el.id='result49';el.setAttribute('role','status');$('#bulk47').after(el)}el.textContent=t};
  if(!done.length){status(warning||'이미 지정한 칸 수입니다.');return}
- if((drop||removed.length||typeof target==='number')&&!confirm([summary,removed.length?'삭제할 칸 '+removed.slice(0,8).join(', ')+(removed.length>8?' 외 '+(removed.length-8)+'칸':''):'',warning,'적용할까요?'].filter(Boolean).join('\n')))return;
+ if((drop||removed.length||typeof target==='number')&&!await ask61([summary,removed.length?'삭제할 칸 '+removed.slice(0,8).join(', ')+(removed.length>8?' 외 '+(removed.length-8)+'칸':''):'',warning,'적용할까요?'].filter(Boolean).join('\n'),{ok:'적용',danger:removed.length>0}))return;
  if(added.size)addShelves(added.keys(),added);
  for(const id of removed)delShelf(id);
  AccessQ.event('칸 변경 완료','',summary);renderCodes();status([summary,warning].filter(Boolean).join(' / '))
@@ -190,7 +190,7 @@ $('#legacy49').onclick=async()=>{
  }
  r.oninput=c.oninput=preview;preview();
  if(!await p||!a.length||M?.sid!==sid||READONLY||LOCK_LOST||busyImport)return;
- if(!confirm(a.length+'개 번호를 미리보기대로 구분할까요?'))return;
+ if(!await ask61(a.length+'개 번호를 미리보기대로 구분할까요?',{ok:'구분하기'}))return;
  for(const [x,k,v] of a)shSet(x,'parts49',[k,'',v]);
  markMeta();renderCodes();toast(a.length+'개 번호를 구분했습니다')
 };

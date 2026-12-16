@@ -441,7 +441,7 @@ function renderMove(){
  <p class="hint33">계획 저장 후에도 현재 위치는 유지됩니다. 배치 완료 시 실제 위치가 바뀌며 대장의 원래 서가번호는 보존됩니다.</p>
  <button id="sheet33" class="btn" ${d.pending+d.finished?'':'disabled'}>이동 지시서 Excel</button>
  </aside></div>`;
- function change(fn){if(lock33)return;if(p.ids.size&&!confirm('선택한 '+p.ids.size+'철을 해제하고 전환할까요?')){renderMove();return}clean33(p);fn();renderMove();
+ async function change(fn){if(lock33)return;if(p.ids.size&&!await ask61('선택한 '+p.ids.size+'철을 해제하고 전환할까요?',{ok:'해제하고 전환'})){renderMove();return}clean33(p);fn();renderMove();
  if((p.view==='review'||p.view==='history')&&!p.classic&&innerWidth<=900){
  const bar=$('.flow33',el),current=$('[data-mode33][aria-pressed=true]',el);
  current?.focus({preventScroll:true});bar?.scrollIntoView({block:'start'})
@@ -470,7 +470,7 @@ function renderMove(){
  review()
  }
  $('#rows33').onchange=e=>{const k=e.target.dataset.row33;if(k){if(e.target.checked)p.ids.add(k);else p.ids.delete(k);review()}};
- $('#bulk33').onclick=()=>{if(filtered.length>30&&!confirm('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?'))return;filtered.forEach(x=>p.ids.add(x.id));rows()};
+ $('#bulk33').onclick=async()=>{if(filtered.length>30&&!await ask61('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?',{ok:'모두 선택'}))return;filtered.forEach(x=>p.ids.add(x.id));rows()};
  let timer35;$('#q33').oninput=e=>{p.q=e.target.value;p.page=0;clearTimeout(timer35);if(all.length<2000)return rows();
  $('#bulk33').disabled=true;$('#apply33').disabled=true;if(waiting)$('#cancel33').disabled=true;
  const field=e.target;

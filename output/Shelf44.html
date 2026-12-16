@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026-12-15-44">
-<title>서가 목록 작성 (수정본 12-15R4)</title>
+<meta name="app-version" content="2026-12-16-61">
+<title>서가 목록 작성 (수정본 12-15R5)</title>
 <style>
 
 
@@ -725,6 +725,15 @@ body.field #opOpen{display:none!important}
 .sv60:hover{background:rgba(255,255,255,.22)}
 .sv60.warn{background:#fff3cd;color:#6b4400;border-color:#f0c36d}
 .dev60{font-size:12px;opacity:.75}
+/* 12-15R5 확인 창(ask61) */
+dialog.ask61{max-width:min(460px,92vw);border:0;border-radius:14px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);color:inherit;background:var(--card,#fff)}
+dialog.ask61::backdrop{background:rgba(10,30,30,.45)}
+dialog.ask61 h3{margin:0 0 8px;font-size:1.08rem;line-height:1.45;overflow-wrap:anywhere}
+dialog.ask61 p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere;color:var(--mut,#44515a)}
+dialog.ask61 .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+dialog.ask61 .acts .btn{min-height:44px;min-width:88px}
+dialog.ask61 .btn.w{background:#b42318;color:#fff;border-color:#b42318}
+html[data-screen=phone] dialog.ask61 kbd{display:none}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:14px;padding:16px;margin-bottom:14px}
@@ -1687,7 +1696,7 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R4</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R5</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -2185,7 +2194,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matche
    대장 없는 서고에서 임시라벨을 붙인 철마다 목록을 만드는 화면.
    저장: IndexedDB 'shelf-register' (휴대폰 점검 앱의 'shelf-survey'·'ss-*' 와 겹치지 않음)
    여러 PC: [작업 파일 저장] → USB → 다른 PC에서 [불러오기]. 칸마다 나중에 바꾼 값이 이김. */
-const VER='2026-12-15-42';
+const VER='2026-12-16-61';  /* 자료 호환 판: 저장 자료에 새 칸·새 뜻이 생기면 올림. 12-15R2(부서 통합 m·d), R3(모드 잠금)에서 올렸어야 했음 */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2524,7 +2533,7 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
  const done=v=>{if(v&&b.querySelector('#warn35')&&!validate35())return;
  m.classList.remove('on');if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{
- if(!m.classList.contains('on'))return;
+ if(!m.classList.contains('on')||e.target?.closest?.('dialog.ask61'))return;
  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();done(null);return}
  if(e.key==='Tab'){
  const a=Array.from(b.querySelectorAll('button,input,textarea,select,summary,a[href],[tabindex]')).filter(x=>x.tabIndex>=0&&!x.disabled&&x.getClientRects().length);
@@ -2539,6 +2548,17 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
   b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();eb.click()};
   const head=local&&$('h3',b);if(head)head.tabIndex=-1;
  const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{if(f&&m.classList.contains('on')&&b.contains(f)&&!b.contains(document.activeElement))f.focus({preventScroll:!!head})},30)})}
+/* 12-15R5 확인 창: 브라우저 confirm() 대신. 자기 <dialog>를 맨 위에 띄우므로 #modal이나 도면 창 위에서도 보임.
+   ask61(문구, {ok:'실행 단추 이름', no:'취소 이름', danger:참이면 빨간 단추·처음 초점은 취소, title}) → Promise<참/거짓>
+   문구는 글자로 넣음(HTML 아님). 첫 줄은 제목, 나머지 줄은 본문. */
+function ask61(text,o={}){return new Promise(res=>{
+ const prior=document.activeElement,lines=String(text).split('\n').map(x=>x.trim()).filter(Boolean),d=document.createElement('dialog');
+ const head=o.title||lines.shift()||'확인';d.className='ask61';d.setAttribute('aria-labelledby','h61');d.setAttribute('role','alertdialog');
+ d.innerHTML='<h3 id="h61">'+esc(head)+'</h3>'+lines.map(l=>'<p>'+esc(l)+'</p>').join('')+'<div class="acts"><button type="button" class="btn" data-v="0">'+esc(o.no||'취소')+' <kbd>Esc</kbd></button><button type="button" class="btn '+(o.danger?'w':'p')+'" data-v="1">'+esc(o.ok||'계속')+'</button></div>';
+ let v=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v==='1';d.close()});
+ d.addEventListener('keydown',e=>e.stopPropagation());
+ d.onclose=()=>{d.remove();try{if(prior?.isConnected)prior.focus({preventScroll:true})}catch{}res(v)};
+ document.body.append(d);d.showModal();d.querySelector(o.danger?'[data-v="0"]':'[data-v="1"]').focus()})}
 function modalEnterIdx(B){const safe=B.findIndex(x=>x.v===null);if(safe>=0&&B.some(x=>/(^| )w( |$)/.test(x.cls||'')))return safe;const pi=B.findIndex(x=>/(^| )p( |$)/.test(x.cls||''));const cancel=x=>x.v===null||x.v===false;
   if(pi>=0&&!cancel(B[pi]))return pi;const a=B.findIndex(x=>!cancel(x));return a>=0?a:(pi>=0?pi:0)}
 function download(blob,name){if(DESK)return deskSave(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)}
@@ -2921,7 +2941,7 @@ async function receive(files,note){
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
     if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
-    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!confirm('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?'))continue;
+    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'}))continue;
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
     if(!first&&w.sid!==M.sid&&!await modal('<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>',[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
@@ -2930,10 +2950,10 @@ async function receive(files,note){
      if(first){await adoptSurvey(w);if(!M)return}
      const seq=seq29(M,w,false);const stage=await prepareStage(w);
  const risks=pre29(w,stage.meta);stage.ctx.notice=[seq,...risks].filter(Boolean).join(' · ');
- if(risks.length&&!confirm('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?')){if(first)M=null;continue}
+ if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;continue}
  seq29(stage.meta,w,true);
      if(!first&&!await previewStage(stage,f.name)){rep.files.push(f.name+' · 취소');continue}
-     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!confirm('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.'))continue;
+     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1}))continue;
      if(LOCK_LOST||READONLY)throw Error('쓰기 권한 없음');if(first&&stage.meta.base)stage.meta.baselineSeq=stage.meta.sequence;
      const {meta,rep:r,ctx}=stage,fid=w.from?.id;
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
@@ -3555,7 +3575,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 자동 사본을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">화면 버전 ${esc(VER)} (2026-12-13 수정) · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">수정본 12-15R5 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -3735,7 +3755,7 @@ $('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입
 $('#asClr').onclick=()=>assign($('#asRk').value,'');
 function asWhoList(){$('#asWhoL').innerHTML=[...new Set(Object.values(M.devs||{}).map(d=>d.name).concat(M.dev.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
 function myRacks(){return rackGroups().filter(([,a])=>a.some(x=>x.s.asg===M.dev.name)).map(g=>g[0])}
-function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
+async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
  if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');const groups=new Map(rackGroups()),occupied=new Set(live().map(x=>x.shelf)),added=new Map(),removed=[],blocked=[],same=[],done=[];
  for(const key of keys){
   const rows=groups.get(key);if(!rows?.length)continue;
@@ -3765,7 +3785,7 @@ function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경')
  const warning=blocked.length?'변경 제외 '+blocked.length+'개 · '+blocked.slice(0,5).join(', ')+(blocked.length>5?' 외 '+(blocked.length-5)+'개':''):'';
  const status=t=>{let el=$('#result49');if(!el){el=document.createElement('p');el.id='result49';el.setAttribute('role','status');$('#bulk47').after(el)}el.textContent=t};
  if(!done.length){status(warning||'이미 지정한 칸 수입니다.');return}
- if((drop||removed.length||typeof target==='number')&&!confirm([summary,removed.length?'삭제할 칸 '+removed.slice(0,8).join(', ')+(removed.length>8?' 외 '+(removed.length-8)+'칸':''):'',warning,'적용할까요?'].filter(Boolean).join('\n')))return;
+ if((drop||removed.length||typeof target==='number')&&!await ask61([summary,removed.length?'삭제할 칸 '+removed.slice(0,8).join(', ')+(removed.length>8?' 외 '+(removed.length-8)+'칸':''):'',warning,'적용할까요?'].filter(Boolean).join('\n'),{ok:'적용',danger:removed.length>0}))return;
  if(added.size)addShelves(added.keys(),added);
  for(const id of removed)delShelf(id);
  AccessQ.event('칸 변경 완료','',summary);renderCodes();status([summary,warning].filter(Boolean).join(' / '))
@@ -3781,7 +3801,7 @@ $('#legacy49').onclick=async()=>{
  }
  r.oninput=c.oninput=preview;preview();
  if(!await p||!a.length||M?.sid!==sid||READONLY||LOCK_LOST||busyImport)return;
- if(!confirm(a.length+'개 번호를 미리보기대로 구분할까요?'))return;
+ if(!await ask61(a.length+'개 번호를 미리보기대로 구분할까요?',{ok:'구분하기'}))return;
  for(const [x,k,v] of a)shSet(x,'parts49',[k,'',v]);
  markMeta();renderCodes();toast(a.length+'개 번호를 구분했습니다')
 };
@@ -4055,8 +4075,8 @@ async function saveForm(){if(M&&!AccessQ.allow('입력'))return;
   {const tt=v.title;
    if(!tt){const k=fEl('Id').value;if(warnT44!==k||Date.now()-warnT44t>15000){warnT44=k;warnT44t=Date.now();return fieldErr(fEl('Title'),'제목이 비었습니다. 이대로 저장하려면 한 번 더 저장하세요 (못 읽으면 ? 하나). 빈 제목 철은 [목록 정리]의 보완 필요에 잡힙니다')}}
    warnT44=''}
-  if(M.shelves[curShelf()]?.sign?.state==='승인'&&!confirm('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?'))return;
-  if(!zoneOK(idp,curShelf(),M.cur.boxOn?M.cur.box:null))return;const t=now();
+  if(M.shelves[curShelf()]?.sign?.state==='승인'&&!await ask61('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?',{ok:'저장하고 재검토로'}))return;
+  if(!await zoneOK(idp,curShelf(),M.cur.boxOn?M.cur.box:null))return;const t=now();
   if(F.mode==='new'){
     const ex=I.get(idp.id);
     if(ex&&!ex.del){const a=await modal(`<h3>${esc(idp.id)}는 이미 입력한 번호입니다</h3><p>${esc(ex.title||'제목 없음')} · 서가 ${esc(ex.shelf)} · ${fmtT(ex.at)} ${esc(ex.by)}</p><p class="sm">라벨이 두 장 찍혔거나 번호를 잘못 쳤을 수 있습니다.</p>`,[{label:'번호 다시 보기',v:null,cls:'p'},{label:'그 철 고치기로 열기',v:'edit'}]);if(a==='edit')openEdit(ex.id);else{fEl('Id').focus();fEl('Id').select()}return}
@@ -4164,7 +4184,7 @@ function renderList(){
   $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>`:emptyArt('이 서가에 입력한 철이 아직 없습니다','왼쪽에서 첫 철을 입력하고 <kbd>Enter</kbd>로 저장하세요.');
   $$('tbody tr',$('#listBody')).forEach(r=>{
    const cell=r.cells[0],b=document.createElement('button');b.className='row50';b.type='button';b.textContent=r.dataset.id;b.setAttribute('aria-label',r.dataset.id+' 수정');cell.replaceChildren(b);
-   r.onclick=()=>{if((draftTouched||F.mode==='edit'&&formSnap()!==F.snap)&&!confirm('작성 중인 값을 두고 다른 철을 열까요?'))return;if(draftTouched)rememberDraft();pane50('write');openEdit(r.dataset.id)}
+   r.onclick=async()=>{if((draftTouched||F.mode==='edit'&&formSnap()!==F.snap)&&!await ask61('작성 중인 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return;if(draftTouched)rememberDraft();pane50('write');openEdit(r.dataset.id)}
   });
   /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
   const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';
@@ -4931,7 +4951,7 @@ function soSave(){soRead();let name=$('#soName').value.trim()||(SO.id&&soPreset(
   M.sorts[id]={name,keys:clone(SO.keys),group:SO.group,scope:SO.scope,flt:clone(SO.flt),t:now()};SO.id=id;markMeta();
   $('#soName').value='';toast(`정렬 ‘${name}’을 저장했습니다. [목록 정리]·[목록대장] 순서에서도 고를 수 있습니다.`);renderSort();soRefreshSelects()}
 function soLoad(id){const p=soPreset(id);if(!p){SO.id='';renderSort();return}Object.assign(SO,{keys:clone(p.keys),group:p.group||'head',scope:p.scope||'all',flt:clone(p.flt||{k:'',v:''}),id});renderSort()}
-function soDelete(){const p=soPreset(SO.id);if(!p)return;if(!confirm(`저장한 정렬 ‘${p.name}’을 지울까요? (철은 그대로입니다)`))return;
+async function soDelete(){const p=soPreset(SO.id);if(!p)return;if(!await ask61(`저장한 정렬 ‘${p.name}’을 지울까요? (철은 그대로입니다)`,{ok:'지우기',danger:1}))return;
   M.sorts[SO.id]={name:p.name,del:true,t:now()};SO.id='';markMeta();renderSort();soRefreshSelects()}
 function soRefreshSelects(){soFillSelect($('#tdSort'));soFillSelect($('#outSort'))}
 /* 엑셀 시트 이름: 31자, []:*?/\ 빼기, 겹치지 않게 */
@@ -6629,7 +6649,7 @@ function studio38(){
  q43('note').textContent=n<low?(x=>(x?x.list.length+'곳':min.id)+' 등록 위치('+min.id+' 등)가 '+n+'칸 밖이라 도면에 안 보입니다. 모두 보이려면 '+low+'칸.')(out44(o))+' 높이 '+s.height+' mm · 칸 높이 약 '+Math.round(pitch43(s))+' mm':'1~12칸'+' · 높이 '+s.height+' mm · 칸 높이 약 '+pitch+' mm · 변경 후 초안 저장';
  q43('note').classList.toggle('warn43',n<low);
  }
- function change43(n){
+ async function change43(n){
  const o=hit();if(!israck(o))return;
  const old=spec(o).levels,limit=bound43(o);
  if(!Number.isInteger(n)||n<1||n>12){
@@ -6638,7 +6658,7 @@ function studio38(){
  q43('note').classList.add('warn43');q43('note').textContent=reason;msg(reason);return
  }
  if(old===n)return;
- if(n<old&&n<limit.n&&!confirm(limit.id+' 등 일부 등록 위치가 도면에서 숨겨집니다. 등록 자료는 유지됩니다. 축소할까요?')){sync43();$r('levels').value=old;return}
+ if(n<old&&n<limit.n&&!await ask61(limit.id+' 등 일부 등록 위치가 도면에서 숨겨집니다. 등록 자료는 유지됩니다. 축소할까요?',{ok:'축소'})){sync43();$r('levels').value=old;return}
  edit(()=>{
  o.spec=grow43(spec(o),n);
  if(o.cols42){
@@ -6685,19 +6705,19 @@ function studio38(){
  }
  for(const k of ['bays','sides','dir','manual'])q(k).oninput=preview;q43('bulk').oninput=preview;
  const same43=()=>doc.plan42&&+q('bays').value===doc.plan42.bays&&+q('sides').value===doc.plan42.faces&&!!+q('dir').value===doc.plan42.rev&&q('manual').value===doc.plan42.manual;
- q43('bulk').onchange=()=>{
+ q43('bulk').onchange=async()=>{
  const n=+q43('bulk').value;preview();
  if(!n)return;
  if(!same43()){q('hint').textContent+='\n→ 열 구성을 바꿨으므로 [서가 묶음 구성 적용]을 눌러야 반영됩니다.';return}
  const rs=doc.objects.filter(o=>o.cols42),bad=rs.map(o=>[o,bound43(o)]).find(([o,min])=>n<min.n&&n<spec(o).levels);
  if(bad){const t=bad[0].t+'의 '+bad[1].id+' 위치를 유지하려면 최소 '+bad[1].n+'칸이 필요합니다.';q('hint').textContent=t;msg(t);q43('bulk').value='';return}
- if(!confirm('모든 서가 묶음('+rs.length+'개)을 '+n+'칸으로 바꿀까요? 칸 높이는 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.')){q43('bulk').value='';preview();return}
+ if(!await ask61('모든 서가 묶음('+rs.length+'개)을 '+n+'칸으로 바꿀까요? 칸 높이는 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.',{ok:'바꾸기'})){q43('bulk').value='';preview();return}
  edit(()=>{for(const o of rs){const sp=spec(o);if(sp.levels===n)continue;o.spec=grow43(sp,n);const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;relink43(o,n)}
  doc.plan42.levels=n;if(hit()?.cols42)level40=doc.plan42.rev?1:n});
  q43('bulk').value='';preview();q('hint').textContent='모든 서가 묶음을 '+n+'칸으로 바꿨습니다. 초안을 저장하세요.\n'+q('hint').textContent
  };
- q('apply').onclick=()=>{
- const p=preview();if(!p||!confirm('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.'))return;
+ q('apply').onclick=async()=>{
+ const p=preview();if(!p||!await ask61('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.',{ok:'다시 구성'}))return;
  edit(()=>{doc=make42(doc,p);sel=0;face40=bay40=1;level40=p.rev?1:spec(hit()).levels;elevation=true;iso=solo=false});q('panel').open=false
  };
  q('fill').onclick=()=>{const p=preview();if(p){q('manual').value=p.groups.map(g=>g.cols.filter(a=>a.length).map(a=>a.join(',')).join(' / ')).join('\n');preview()}};
@@ -6780,10 +6800,10 @@ function studio38(){
  $r('preset').innerHTML='<option value="-1">직접 설정</option>'+presets.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('');
  $r('preset').onchange=e=>{if(+e.target.value>=0)edit(()=>{const p=profile(+e.target.value),o=hit();o.spec=o.cols42?{...spec(o),drive:p.drive,length:Math.round(p.length/p.bays*spec(o).bays),height:p.height,depth:p.depth,base:p.base}:{...p}})};
  fields.forEach((k,i)=>$r(k).onchange=e=>edit(()=>hit().spec={...spec(hit()),[k]:mint(e.target.value,...limits[i])}));
- $r('all').onclick=()=>{if(confirm('현재 규격을 모든 서가에 적용할까요? 서가 묶음 구성의 열 수와 칸 수는 유지하고 열 수에 따라 길이를 환산합니다.'))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
- $r('align').onclick=()=>{
+ $r('all').onclick=async()=>{if(await ask61('현재 규격을 모든 서가에 적용할까요? 서가 묶음 구성의 열 수와 칸 수는 유지하고 열 수에 따라 길이를 환산합니다.',{ok:'모두 적용'}))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
+ $r('align').onclick=async()=>{
  const rs=group39(),cap=mint($r('per').value,1,40),gap=mint($r('gap').value,0,5000),main=mint($r('main').value,0,8000);
- if(!rs.length||!confirm('도면의 서가만 번호 순서로 정렬합니다. 벽과 시설물은 유지합니다.'))return;
+ if(!rs.length||!await ask61('도면의 서가만 번호 순서로 정렬합니다. 벽과 시설물은 유지합니다.',{ok:'정렬'}))return;
  edit(()=>{let x=500;
  for(let i=0;i<rs.length;i+=cap){let y=500,longest=0;
  const line=rs.slice(i,i+cap);
@@ -6800,7 +6820,7 @@ function studio38(){
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
  const saved=uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null)))));const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R4</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R5</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="선택 랙 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -6910,11 +6930,11 @@ function studio38(){
   q('def').onclick=()=>{const dk=in44(key,o);if(!o.map44||!(dk in o.map44)){close();return}close();edit(()=>{delete o.map44[dk];const [f0,b0,l0]=key.split('/').map(Number),def0=number50(o.cols42[f0-1][b0-1],doc.plan42.rev?l0:spec(o).levels-l0+1);for(const [k2,x] of Object.entries(o.map44))if(x===def0)delete o.map44[k2];relink43(o,spec(o).levels)});msg('기본 번호로 되돌렸습니다. 초안을 저장하세요.')}}
  d.onkeydown=e=>e.stopPropagation();
  const close=()=>{d.close();d.remove()};node('close').onclick=close;d.oncancel=e=>{e.preventDefault();close()};
- function assign(v){
+ async function assign(v){
  if(v===linked)return;
  const other=v&&linkedBy.get(v);
  if(other&&other!==key&&validSlot40(other,spec(o))){node('hint').textContent='이미 '+label40(...other.split('/').map(Number))+'에 연결된 번호입니다. 먼저 기존 연결을 해제하세요.';return}
- if((other||linked)&&!confirm('기존 도면 연결을 변경할까요? 실제 서류 위치는 바뀌지 않습니다.'))return;
+ if((other||linked)&&!await ask61('기존 도면 연결을 변경할까요? 실제 서류 위치는 바뀌지 않습니다.',{ok:'연결 바꾸기'}))return;
  close();edit(()=>{o.links40??={};if(other)delete o.links40[other];if(v)o.links40[key]=v;else delete o.links40[key]});inspect40()
  }
  if(!o.cols42){node('link').onclick=()=>{const z=node('cell').value;if(z===''){node('hint').textContent='서가번호를 선택하세요.';return}assign(choices[+z])};
@@ -7192,7 +7212,7 @@ function studio38(){
  function face42(f){face40=f;bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;solo=iso=false;elevation=true;draw()}
  ctl42('rack').onchange=e=>{sel=+e.target.value;face42(1)};
  ctl42('a').onclick=()=>face42(1);ctl42('b').onclick=()=>face42(2);
-  el('reset').onclick=()=>{if(doc.plan42){if(confirm('서가 묶음 구성과 번호 연결은 유지하고 랙 좌표만 초기화할까요?'))edit(()=>{group39().forEach((o,j)=>{o.x=1+j%6*4;o.y=1+Math.floor(j/6)*32;o.w=2;o.h=3})});return}if(doc.rows41&&!confirm('줄별 도면을 닫고 기존 간편 배치로 돌아갈까요? 현재 연결은 실행 취소로 복구할 수 있습니다.'))return;edit(()=>{const prev=new Map(doc.objects.filter(israck).map(o=>[o.t,o])),next=initial();
+  el('reset').onclick=async()=>{if(doc.plan42){if(await ask61('서가 묶음 구성과 번호 연결은 유지하고 랙 좌표만 초기화할까요?',{ok:'좌표 초기화'}))edit(()=>{group39().forEach((o,j)=>{o.x=1+j%6*4;o.y=1+Math.floor(j/6)*32;o.w=2;o.h=3})});return}if(doc.rows41&&!await ask61('줄별 도면을 닫고 기존 간편 배치로 돌아갈까요? 현재 연결은 실행 취소로 복구할 수 있습니다.',{ok:'계속'}))return;edit(()=>{const prev=new Map(doc.objects.filter(israck).map(o=>[o.t,o])),next=initial();
  if(doc.report40)next.report40=doc.report40;
  for(const o of next.objects.filter(israck)){
  const old=prev.get(o.t);if(!old?.links40)continue;
@@ -7274,7 +7294,7 @@ function studio38(){
  if(d.ks.length!==racks.length||d.ks.some(k=>!by.has(k))||racks.some(o=>o.x>200||o.y>200))return msg('서가 이름·수 또는 좌표 범위가 맞지 않습니다. 현재 배치를 불러오세요.');
  const cells=new Set();
  for(const o of racks)for(let x=0;x<o.w;x++)for(let y=0;y<o.h;y++){const k=[Math.round(o.x)+x,Math.round(o.y)+y].join();if(cells.has(k))return msg('간편 배치도 격자로 환산하면 겹칩니다. 정밀 도면은 JSON으로 저장하세요.');cells.add(k)}
- if(doc.plan42&&(dirty||!uxRead(key,null)?.plan42))return msg('먼저 초안 저장 후 적용하세요.');if(!confirm('기존 배치도에 서가 시작 좌표를 격자로 반올림해 적용할까요? 상세 규격과 시설물은 도면에만 유지됩니다.'))return;
+ if(doc.plan42&&(dirty||!uxRead(key,null)?.plan42))return msg('먼저 초안 저장 후 적용하세요.');if(!await ask61('기존 배치도에 서가 시작 좌표를 격자로 반올림해 적용할까요? 상세 규격과 시설물은 도면에만 유지됩니다.',{ok:'적용'}))return;
  for(const k of d.ks){const o=by.get(k);d.r[k]=[Math.round(o.x),Math.round(o.y),o.w===3?1:0]}
  mapSave(d);try{await flush();msg(saveErr||STORE_BAD||metaUns?'저장 상태를 확인하세요.':'기존 배치도에 서가 좌표 반영 완료')}catch{msg('좌표 저장 오류 · 작업 파일을 확인하세요.')}
  };
@@ -7283,7 +7303,7 @@ function studio38(){
  el('load').onclick=()=>el('file').click();
  el('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  try{if(file.size>6000000)throw Error();const p=JSON.parse(await file.text());if(!['shelf-drawing/1','shelf-drawing/2','shelf-drawing/3','shelf-drawing/4','shelf-drawing/5','shelf-drawing/6'].includes(p.schema)||!good(p.doc))throw Error();
- if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!confirm('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?')){e.target.value='';return}
+ if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!await ask61('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?',{ok:'그래도 불러오기'})){e.target.value='';return}
  edit(()=>{ctl42('panel').open=false;doc=p.doc;sel=doc.objects.length?0:-1;if(doc.plan42){for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;face40=bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;elevation=true;iso=solo=false}})}catch{msg('유효한 도면 JSON 파일을 선택하세요.')}e.target.value=''};
  const svg=()=>new Blob([art(false)],{type:'image/svg+xml;charset=utf-8'});
  el('svg').onclick=()=>download(svg(),name()+'.svg');
@@ -7299,7 +7319,7 @@ function studio38(){
  frame.onload=()=>{const w=frame.contentWindow;w.onafterprint=()=>setTimeout(()=>frame.remove(),200);w.focus();w.print()};
  frame.srcdoc='<!doctype html><meta charset="utf-8"><title>서고 배치도</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0}svg{width:100%;height:auto;max-height:192mm}</style>'+art(false)
  };
- function close(){if(dirty&&!confirm('저장하지 않은 도면 편집을 닫을까요?'))return;dlg.close();dlg.remove();if(TAB==='check'&&CKS.view==='map')renderMap()}
+ async function close(){if(dirty&&!await ask61('저장하지 않은 도면 편집을 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;dlg.close();dlg.remove();if(TAB==='check'&&CKS.view==='map')renderMap()}
  dlg.oncancel=e=>{e.preventDefault();close()};el('exit').onclick=close;
  dlg.onkeydown=e=>e.stopPropagation();bind39();bind40();bind43();notice43=[lost43?'저장된 도면 초안을 읽지 못해 현재 배치로 새로 시작했습니다(이전 초안은 이 기기에 따로 보관).':'',heal43()].filter(Boolean).join(' ');if(doc.plan42){elevation=true;level40=doc.plan42.rev?1:spec(hit()).levels}else if(doc.rows41){elevation=true;level40=doc.rows41.rev?1:doc.rows41.levels}draw()
 }
@@ -7808,7 +7828,7 @@ function renderMove(){
  <p class="hint33">계획 저장 후에도 현재 위치는 유지됩니다. 배치 완료 시 실제 위치가 바뀌며 대장의 원래 서가번호는 보존됩니다.</p>
  <button id="sheet33" class="btn" ${d.pending+d.finished?'':'disabled'}>이동 지시서 Excel</button>
  </aside></div>`;
- function change(fn){if(lock33)return;if(p.ids.size&&!confirm('선택한 '+p.ids.size+'철을 해제하고 전환할까요?')){renderMove();return}clean33(p);fn();renderMove();
+ async function change(fn){if(lock33)return;if(p.ids.size&&!await ask61('선택한 '+p.ids.size+'철을 해제하고 전환할까요?',{ok:'해제하고 전환'})){renderMove();return}clean33(p);fn();renderMove();
  if((p.view==='review'||p.view==='history')&&!p.classic&&innerWidth<=900){
  const bar=$('.flow33',el),current=$('[data-mode33][aria-pressed=true]',el);
  current?.focus({preventScroll:true});bar?.scrollIntoView({block:'start'})
@@ -7837,7 +7857,7 @@ function renderMove(){
  review()
  }
  $('#rows33').onchange=e=>{const k=e.target.dataset.row33;if(k){if(e.target.checked)p.ids.add(k);else p.ids.delete(k);review()}};
- $('#bulk33').onclick=()=>{if(filtered.length>30&&!confirm('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?'))return;filtered.forEach(x=>p.ids.add(x.id));rows()};
+ $('#bulk33').onclick=async()=>{if(filtered.length>30&&!await ask61('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?',{ok:'모두 선택'}))return;filtered.forEach(x=>p.ids.add(x.id));rows()};
  let timer35;$('#q33').oninput=e=>{p.q=e.target.value;p.page=0;clearTimeout(timer35);if(all.length<2000)return rows();
  $('#bulk33').disabled=true;$('#apply33').disabled=true;if(waiting)$('#cancel33').disabled=true;
  const field=e.target;
@@ -8281,7 +8301,7 @@ async function shelfPanel(g){
  if(a==='map54')return MapP.focus(id);
  if(a==='move'||a==='input'){
  if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','w');
- if(a==='input'&&draftTouched&&curShelf()!==id&&!confirm('작성 중인 철을 '+id+' 위치로 옮길까요?'))return;
+ if(a==='input'&&draftTouched&&curShelf()!==id&&!await ask61('작성 중인 철을 '+id+' 위치로 옮길까요?',{ok:'옮기기'}))return;
  back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');setShelf(id);return
  }
  const v=$('#expected').value,t=now(),r=M.shelves[id]??=shNew(id,t,Object.keys(M.shelves).length);
@@ -8297,7 +8317,7 @@ async function showHistory(id,page=0){
  if(page)btn.push({label:'이전',v:-1});if(all.length>(page+1)*30)btn.push({label:'다음',v:1});
  const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 판에서 기록한 변경이 없습니다.'}</div></div>`,btn);
  $$('#modalBox [data-restore]').forEach((b,j)=>b.onclick=async()=>{
- const h=L[j];if(READONLY||LOCK_LOST||!confirm(esc(h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?'))return;
+ const h=L[j];if(READONLY||LOCK_LOST||!await ask61((FNAME[h.f]||h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?',{ok:'복원'}))return;
  $('#modalBox .acts button').click();restoreField(it,h);markItem(it.id);await flush();hub();$('#hId').value=it.id;toast(saveErr||'해당 칸을 복원했습니다. 연관된 항목도 확인하세요.')});
  const d=await p;if(d)showHistory(id,page+d)
 }
@@ -8313,7 +8333,7 @@ $('#series').onclick=async()=>{
  const ids=Array.from({length:n},(_,j)=>fmtId(id.code,id.n+j)),dup=ids.find(k=>I.has(k));if(dup)return toast(dup+' 번호가 이미 있습니다','w');
  if(!await modal(`<h3>${n}철을 미확정으로 등록할까요?</h3><p>${esc(s)} · ${esc(v.title)} · ${esc(v.dept)} · ${esc(v.ret)}</p><div class="scroll" style="max-height:35vh">${ids.map((k,j)=>'<p>'+k+' · '+(start+j)+'/'+total+'</p>').join('')}</div>`,[{label:'취소',v:null},{label:'묶음 등록',v:1,cls:'p'}]))return;
  if(ids.some(k=>I.has(k))||LOCK_LOST||READONLY)return;
- if(!zoneOK(id,s,M.cur.boxOn?M.cur.box:null,n))return;clearDraft('new',id.id);const t=now(),group=rid();
+ if(!await zoneOK(id,s,M.cur.boxOn?M.cur.box:null,n))return;clearDraft('new',id.id);const t=now(),group=rid();
  for(const [j,k] of ids.entries()){const a=blankItem(k);Object.assign(a,clone(v),{shelf:s,vol:(start+j)+'/'+total,batch:group});if(M.cur.boxOn)a.box=M.cur.box;
  for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(k,a);markItem(k)}
  M.cur.next=nextFree(M.dev.code,id.code===M.dev.code?id.n+n:1);markMeta();setForm({id:M.cur.next,dept:v.dept,task:v.task,y1:v.y1,y2:v.y2,ret:v.ret,form:v.form},'new');renderInput();await flush();
@@ -8414,7 +8434,7 @@ function uxSideDraw(){
  $('#uxPages').textContent=(uxIndex+1)+' / '+pages;$('#uxLeft').disabled=!uxIndex;$('#uxRight').disabled=uxIndex+1>=pages;
  const slice=rows.slice(uxIndex*60,uxIndex*60+60);
  $('#uxShelfRows').innerHTML=slice.map(a=>`<button aria-current="${a.id===s}"><b>${esc(a.id)}</b><small>${cache.get(a.id)||0}철 등록 · ${esc(a.asg||'미배정')}${a.done?' · 끝':''}</small></button>`).join('')||'해당 서가가 없습니다.';
- $$('#uxShelfRows button').forEach((b,j)=>b.onclick=()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(fEl('Title').value&&s!==slice[j].id&&!confirm('작성 중인 내용을 선택한 서가로 옮길까요?'))return;setShelf(slice[j].id);if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
+ $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(fEl('Title').value&&s!==slice[j].id&&!await ask61('작성 중인 내용을 선택한 서가로 옮길까요?',{ok:'다른 서가 열기'}))return;setShelf(slice[j].id);if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
 }
 $('#uxFilter').oninput=$('#uxMine').onchange=()=>{uxIndex=0;uxSideDraw()};$('#uxLeft').onclick=()=>{uxIndex--;uxSideDraw()};$('#uxRight').onclick=()=>{uxIndex++;uxSideDraw()};
 function uxRemember(){
@@ -8491,7 +8511,7 @@ function uxMapDraw(){
  b.onpointercancel=b.onpointerup=p=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;b.style.transform='';if(p.type==='pointerup'&&(x!==o.x||y!==o.y))move(o,x,y)}}});
  if(!edit)return;
  $('#uxMove').onclick=()=>move(sel,$('#uxX').valueAsNumber,$('#uxY').valueAsNumber);
- $('#uxTurn').onclick=()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(confirm('표지를 삭제할까요?')){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
+ $('#uxTurn').onclick=async()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(await ask61('표지를 삭제할까요?',{ok:'삭제',danger:1})){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
  $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();move({marker:true,i,label,k:'marker:'+i},$('#uxX').valueAsNumber,$('#uxY').valueAsNumber)}
 }
 async function uxReport(){
@@ -8545,11 +8565,11 @@ function recoverDraft(a){
 }
 for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;rememberDraft()});
 $('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;rememberDraft()}});
-function zoneOK(p,s,box,count=1){
+async function zoneOK(p,s,box,count=1){
  const Z=M.zones||{},a=Z[M.dev.code],warn=[];
  if(a&&!a.del&&(p.code!==M.dev.code||p.n<a.lo||p.n+count-1>a.hi||!a.s.includes(s)||box!=null&&(+box<a.bl||+box>a.bh||!Number.isFinite(+box))))warn.push('배정된 번호·서가·상자 범위를 벗어납니다');
  for(const [c,b] of safeEntries(Z))if(!b.del&&c!==M.dev.code&&(b.s.includes(s)||c===p.code||box!=null&&+box>=b.bl&&+box<=b.bh))warn.push(c+' 구역과 겹칩니다');
- return !warn.length||confirm(warn.join('\n')+'\n예외로 등록할까요?')
+ return !warn.length||await ask61(warn.join('\n')+'\n예외로 등록할까요?',{ok:'예외로 등록'})
 }
 let batch=null;
 function capture(a){if(batch&&!batch.before.has(a.id))batch.before.set(a.id,clone(a))}
@@ -8563,7 +8583,7 @@ function endGroup(){
 }
 for(const k of ['bkApply','bkDel','bkOk','bkUnok']){
  const b=$('#'+k),old=b.onclick;b.onclick=async()=>{if(batch||!M)return;if(M&&!AccessQ.allow('일괄 처리'))return;
- if(k!=='bkDel'&&!confirm(b.textContent+' · 선택 '+TD.sel.size+'철'+(k==='bkApply'?' · '+$('#bkField').selectedOptions[0].textContent+' → '+($('#bkVal').value||'빈칸'):'')+'\n계속할까요?'))return;
+ if(k!=='bkDel'&&!await ask61(b.textContent+' · 선택 '+TD.sel.size+'철'+(k==='bkApply'?' · '+$('#bkField').selectedOptions[0].textContent+' → '+($('#bkVal').value||'빈칸'):'')+'\n계속할까요?',{ok:'실행'}))return;
  startGroup(k==='bkApply'?'일괄 수정':b.textContent);try{await old.call(b)}finally{endGroup()}}
 }
 const closeOps=()=>$('#modalBox .acts button')?.click();
@@ -8596,8 +8616,8 @@ function opRows(k,page=0,q=''){
  $('#opFind').onclick=()=>{const v=$('#opQ').value;closeOps();opRows(k,0,v)};
  $$('#modalBox [data-op]').forEach(b=>b.onclick=async()=>{const x=b.dataset.op,del=x.startsWith('d'),a=rows[parseInt(del?x.slice(1):x)];closeOps();
  if(k==='undo')return UndoP.compare(a);
- if(k==='drafts'){if(!del)return recoverDraft(a);if(confirm('이 초안을 지울까요?')){const d=drafts();delete d[draftId(a.mode,a.id,a.shelf)];putDrafts(d);draftTouched=false}return}
- if(k==='trash'){if(!confirm(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?')))return;decide(a,del)}
+ if(k==='drafts'){if(!del)return recoverDraft(a);if(await ask61('이 초안을 지울까요?',{ok:'지우기',danger:1})){const d=drafts();delete d[draftId(a.mode,a.id,a.shelf)];putDrafts(d);draftTouched=false}return}
+ if(k==='trash'){if(!await ask61(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?'),{ok:del?'삭제 승인':'복원',danger:del}))return;decide(a,del)}
  else if(del){if(isLed(a)){ckOpen(a.shelf);CKS.q=a.title;renderCheck()}else{go('input');openEdit(a.id)}return}
  else{const text=prompt('담당자·조사 결과·다음 위치',a.reviewNote?.text||'');if(text==null)return;setF(a,'reviewNote',{text,by:M.dev.name,t:now(),done:!!a.chk&&a.chk==='있음'&&a.rv!=='back'});markItem(a.id)}
  await refreshOps()});
@@ -8871,8 +8891,8 @@ function tools28(options){
  filter();
 }
 const statusSize31=new ResizeObserver(([e])=>document.documentElement.style.setProperty('--offset31',Math.ceil(e.target.getBoundingClientRect().height)+'px'));statusSize31.observe($('#status28'));
-function jump28(i){
- const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(!confirm('입력 중인 내용이 있습니다. 다른 철을 열까요?'))return}
+async function jump28(i){
+ const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(!await ask61('입력 중인 내용이 있습니다. 다른 철을 열까요?',{ok:'다른 철 열기'}))return}
  if(isLed(it)){CKS.cid=it.id;CKS.seq=true;CKS.shelf=it.shelf||'(서가 없음)';CKS.view='chk';CKS.q='';CKS.flt='all';go('check');sqGo(it);goCard32()}
  else{go('input');openEdit(it.id);$('#fTitle').scrollIntoView({block:'center'});target32(i[0])}return}
  if(i[2]){const g=hubData().list.find(x=>x.id===i[2]);if(g)return shelfPanel(g)}
@@ -9122,7 +9142,7 @@ async function settings32(){
  function usage(){$('#usage32').innerHTML=Object.entries(counts32).sort((a,b)=>b[1]-a[1]).map(([l,n])=>'<div><span>'+esc(l)+'</span><b>'+Number(n).toLocaleString()+'회</b></div>').join('')||'아직 기록이 없습니다.'}
  $('#pick32').onclick=e=>{const k=e.target.dataset.pick32;if(!k)return;if(fav.includes(k))fav=fav.filter(x=>x!==k);else if(fav.length<5)fav.push(k);else return toast('먼저 하나를 해제하세요. 최대 5개까지 선택할 수 있습니다.','w');update();$('#pick32 [data-pick32="'+k+'"]').focus({preventScroll:true})};
  $$('[data-hand32]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand32;update()});
- $('#reset32').onclick=()=>{if(confirm('이 작업자의 버튼 사용 횟수를 지울까요?')){counts32={};lsSet(identity32+':count32','{}');usage()}};
+ $('#reset32').onclick=async()=>{if(await ask61('이 작업자의 버튼 사용 횟수를 지울까요?',{ok:'지우기',danger:1})){counts32={};lsSet(identity32+':count32','{}');usage()}};
  update();usage();const track=$('#tracking32');if(await result)set32({fav,hand,track:track.checked})
 }
 const statNames32={today50:'오늘 실적 조회',people50:'담당자 진척 조회',prev50:'이전 목록',next50:'다음 목록',edit47:'칸 편집 전환',go47:'칸 수 일괄 적용 요청',allHistory49:'이력',uxPast:'이 철 이력',hLog:'관리번호 조회',stSave:'작업 JSON 요청',listMove33:'서가 재배치',routeMove33:'서가 재배치',apply33:'이동 처리',sheet33:'이동 지시서',fSave:'철 저장',sqPrev:'앞 철',sqSkip:'건너뛰기',sqBack:'앞 철',ckSeqBtn:'점검 보기 전환',gsBtn:'철 찾기',opOpen:'작업 도구',end32:'마감 점검',hSave:'전체 JSON',hZip31:'검증 ZIP',hImport31:'파일 병합',ckXlsx:'대장 Excel',qClear:'입력칸 비우기',shDone:'서가 완료',shNextB:'다음 서가',shPrevB:'이전 서가',ckNext:'다음 서가',ckPrev:'이전 서가'};
@@ -9279,14 +9299,14 @@ function mount37(report,initial,choose){
  for(const [id,n] of [['prev37',-1],['next37',1]])$('#'+id).onclick=()=>{page+=n;draw();$('#search37').scrollIntoView({block:'start'})};
  filter()
 }
-function jump37(k,x){
+async function jump37(k,x){
  if(I.get(x.id)!==x)return toast('자료가 바뀌었습니다. 마감 점검을 다시 여세요.','w');
  if(k==='go'){
  if(isLed(x)){Object.assign(CKS,{view:'chk',seq:true,shelf:x.shelf||'(서가 없음)',cid:x.id,flt:'all',q:'',hist:[]});go('check');goCard32()}
  else gsGo(x);return
  }
  const p=state33();
- if(p.ids.size&&!confirm('현재 선택한 '+p.ids.size+'철을 해제하고 이동할까요?'))return;
+ if(p.ids.size&&!await ask61('현재 선택한 '+p.ids.size+'철을 해제하고 이동할까요?',{ok:'해제하고 이동'}))return;
  clean33(p);Object.assign(p,{view:k,classic:false,from:mvFromOf(x)||'',to:x.to||'',dest34:x.to||'',filter34:'전체',query34:x.id,page35:0,q:k==='wait'?x.id:'',anchor36:itemKey(x)});
  go('move');window.scrollTo(0,0)
 }
@@ -9477,7 +9497,7 @@ const UndoP=(()=>{
   $('#findUndo54').oninput=e=>{q=clean52(e.target.value);page=0;list=rows.filter(r=>clean52(r.id+' '+(I.get(r.id)?.title||'')).includes(q));show()};
   $('#none54').onclick=()=>{rows.forEach(r=>excluded.add(r));show()};$('#match54').onclick=()=>{list.forEach(r=>excluded.delete(r));show()};show();
   if(!await done||sid!==M?.sid||busyImport||READONLY||LOCK_LOST||batch)return;
-  const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!confirm(chosen.length+'철을 이전 값으로 복원할까요?'))return;
+  const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!await ask61(chosen.length+'철을 이전 값으로 복원할까요?',{ok:'복원'}))return;
   const restored=new Set();startGroup('복원 · '+op.name.slice(-34));
   try{for(const r of chosen){
     if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,clone(v));
@@ -9552,10 +9572,10 @@ const MapP=(()=>{
   const chosen=doc.objects[sel],g=chosen?.k==='서가'?groups.get(chosen.t):null;
   box.innerHTML='<div class="legend54"><b>작업 현황</b> <i style="background:#8fddd0"></i>등록 <i style="background:#ffe29c"></i>미점검 <i style="background:#ffaea0"></i>미발견·충돌 <i style="background:#d9e6ef"></i>기록 없음</div><div class="row"><select aria-label="연결 서가 선택" class="rack54"><option value="">서가 선택</option>'+doc.objects.map((o,i)=>{const v=groups.get(o.t);return o.k==='서가'&&v?'<option value="'+i+'" '+(sel===i?'selected':'')+'>'+esc(o.t)+' · '+v.n+'철 / 미점검 '+v.left+' / 주의 '+v.bad+'</option>':''}).join('')+'</select>'+(g?'<select aria-label="작업할 칸" class="cell54">'+g.ids.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+(snap.get(k)?.n||0)+'철</option>').join('')+'</select><button class="btn s go54">'+(LG()?'이 칸 점검':'이 칸 입력')+'</button>':'')+'</div>';
   box.querySelector('.rack54').onchange=e=>{if(e.target.value!=='')redraw(+e.target.value)};
-  if(g)box.querySelector('.go54').onclick=()=>{
+  if(g)box.querySelector('.go54').onclick=async()=>{
    const id=box.querySelector('.cell54').value;
    if(root.dirty44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');
-   if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');if(!LG()&&draftTouched&&curShelf()!==id&&!confirm('작성 중인 철을 '+id+' 위치로 옮길까요?'))return;
+   if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');if(!LG()&&draftTouched&&curShelf()!==id&&!await ask61('작성 중인 철을 '+id+' 위치로 옮길까요?',{ok:'옮기기'}))return;
    if(!root.classList.contains('embed44')){root.close();root.remove()}
    if(LG()){CKS.shelf=id;CKS.view='chk';CKS.flt='all';go('check')}else{setShelf(id);go('input')}
   }
@@ -9632,7 +9652,7 @@ const AccessQ=(()=>{
    }catch(e){q('msg').textContent=e.message}
   };
   for(const k of ['log','samples'])q(k).onclick=()=>download(new Blob([JSON.stringify(get(k,[]),null,2)],{type:'application/json'}),k+'-'+stamp()+'.json');
-  q('erase').onclick=()=>{if(confirm('이 작업자의 평가 기록을 지울까요?')){put('samples',[]);close()}};
+  q('erase').onclick=async()=>{if(await ask61('이 작업자의 평가 기록을 지울까요?',{ok:'지우기',danger:1})){put('samples',[]);close()}};
   q('run').onclick=()=>{
    if(running){
     if(!q('rate').value||!q('err').value||!q('err').checkValidity()){q('rate').focus();return}

@@ -91,7 +91,7 @@ function uxSideDraw(){
  $('#uxPages').textContent=(uxIndex+1)+' / '+pages;$('#uxLeft').disabled=!uxIndex;$('#uxRight').disabled=uxIndex+1>=pages;
  const slice=rows.slice(uxIndex*60,uxIndex*60+60);
  $('#uxShelfRows').innerHTML=slice.map(a=>`<button aria-current="${a.id===s}"><b>${esc(a.id)}</b><small>${cache.get(a.id)||0}철 등록 · ${esc(a.asg||'미배정')}${a.done?' · 끝':''}</small></button>`).join('')||'해당 서가가 없습니다.';
- $$('#uxShelfRows button').forEach((b,j)=>b.onclick=()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(fEl('Title').value&&s!==slice[j].id&&!confirm('작성 중인 내용을 선택한 서가로 옮길까요?'))return;setShelf(slice[j].id);if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
+ $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(fEl('Title').value&&s!==slice[j].id&&!await ask61('작성 중인 내용을 선택한 서가로 옮길까요?',{ok:'다른 서가 열기'}))return;setShelf(slice[j].id);if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
 }
 $('#uxFilter').oninput=$('#uxMine').onchange=()=>{uxIndex=0;uxSideDraw()};$('#uxLeft').onclick=()=>{uxIndex--;uxSideDraw()};$('#uxRight').onclick=()=>{uxIndex++;uxSideDraw()};
 function uxRemember(){
@@ -168,7 +168,7 @@ function uxMapDraw(){
  b.onpointercancel=b.onpointerup=p=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;b.style.transform='';if(p.type==='pointerup'&&(x!==o.x||y!==o.y))move(o,x,y)}}});
  if(!edit)return;
  $('#uxMove').onclick=()=>move(sel,$('#uxX').valueAsNumber,$('#uxY').valueAsNumber);
- $('#uxTurn').onclick=()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(confirm('표지를 삭제할까요?')){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
+ $('#uxTurn').onclick=async()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(await ask61('표지를 삭제할까요?',{ok:'삭제',danger:1})){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
  $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();move({marker:true,i,label,k:'marker:'+i},$('#uxX').valueAsNumber,$('#uxY').valueAsNumber)}
 }
 async function uxReport(){

@@ -219,7 +219,7 @@ function studio38(){
  q43('note').textContent=n<low?(x=>(x?x.list.length+'곳':min.id)+' 등록 위치('+min.id+' 등)가 '+n+'칸 밖이라 도면에 안 보입니다. 모두 보이려면 '+low+'칸.')(out44(o))+' 높이 '+s.height+' mm · 칸 높이 약 '+Math.round(pitch43(s))+' mm':'1~12칸'+' · 높이 '+s.height+' mm · 칸 높이 약 '+pitch+' mm · 변경 후 초안 저장';
  q43('note').classList.toggle('warn43',n<low);
  }
- function change43(n){
+ async function change43(n){
  const o=hit();if(!israck(o))return;
  const old=spec(o).levels,limit=bound43(o);
  if(!Number.isInteger(n)||n<1||n>12){
@@ -228,7 +228,7 @@ function studio38(){
  q43('note').classList.add('warn43');q43('note').textContent=reason;msg(reason);return
  }
  if(old===n)return;
- if(n<old&&n<limit.n&&!confirm(limit.id+' 등 일부 등록 위치가 도면에서 숨겨집니다. 등록 자료는 유지됩니다. 축소할까요?')){sync43();$r('levels').value=old;return}
+ if(n<old&&n<limit.n&&!await ask61(limit.id+' 등 일부 등록 위치가 도면에서 숨겨집니다. 등록 자료는 유지됩니다. 축소할까요?',{ok:'축소'})){sync43();$r('levels').value=old;return}
  edit(()=>{
  o.spec=grow43(spec(o),n);
  if(o.cols42){
@@ -275,19 +275,19 @@ function studio38(){
  }
  for(const k of ['bays','sides','dir','manual'])q(k).oninput=preview;q43('bulk').oninput=preview;
  const same43=()=>doc.plan42&&+q('bays').value===doc.plan42.bays&&+q('sides').value===doc.plan42.faces&&!!+q('dir').value===doc.plan42.rev&&q('manual').value===doc.plan42.manual;
- q43('bulk').onchange=()=>{
+ q43('bulk').onchange=async()=>{
  const n=+q43('bulk').value;preview();
  if(!n)return;
  if(!same43()){q('hint').textContent+='\n→ 열 구성을 바꿨으므로 [서가 묶음 구성 적용]을 눌러야 반영됩니다.';return}
  const rs=doc.objects.filter(o=>o.cols42),bad=rs.map(o=>[o,bound43(o)]).find(([o,min])=>n<min.n&&n<spec(o).levels);
  if(bad){const t=bad[0].t+'의 '+bad[1].id+' 위치를 유지하려면 최소 '+bad[1].n+'칸이 필요합니다.';q('hint').textContent=t;msg(t);q43('bulk').value='';return}
- if(!confirm('모든 서가 묶음('+rs.length+'개)을 '+n+'칸으로 바꿀까요? 칸 높이는 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.')){q43('bulk').value='';preview();return}
+ if(!await ask61('모든 서가 묶음('+rs.length+'개)을 '+n+'칸으로 바꿀까요? 칸 높이는 유지되고 높이가 바뀝니다. 실행 취소할 수 있습니다.',{ok:'바꾸기'})){q43('bulk').value='';preview();return}
  edit(()=>{for(const o of rs){const sp=spec(o);if(sp.levels===n)continue;o.spec=grow43(sp,n);const g=doc.plan42.groups.find(x=>x.t===o.t);if(g)g.levels=n;relink43(o,n)}
  doc.plan42.levels=n;if(hit()?.cols42)level40=doc.plan42.rev?1:n});
  q43('bulk').value='';preview();q('hint').textContent='모든 서가 묶음을 '+n+'칸으로 바꿨습니다. 초안을 저장하세요.\n'+q('hint').textContent
  };
- q('apply').onclick=()=>{
- const p=preview();if(!p||!confirm('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.'))return;
+ q('apply').onclick=async()=>{
+ const p=preview();if(!p||!await ask61('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.',{ok:'다시 구성'}))return;
  edit(()=>{doc=make42(doc,p);sel=0;face40=bay40=1;level40=p.rev?1:spec(hit()).levels;elevation=true;iso=solo=false});q('panel').open=false
  };
  q('fill').onclick=()=>{const p=preview();if(p){q('manual').value=p.groups.map(g=>g.cols.filter(a=>a.length).map(a=>a.join(',')).join(' / ')).join('\n');preview()}};
@@ -370,10 +370,10 @@ function studio38(){
  $r('preset').innerHTML='<option value="-1">직접 설정</option>'+presets.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('');
  $r('preset').onchange=e=>{if(+e.target.value>=0)edit(()=>{const p=profile(+e.target.value),o=hit();o.spec=o.cols42?{...spec(o),drive:p.drive,length:Math.round(p.length/p.bays*spec(o).bays),height:p.height,depth:p.depth,base:p.base}:{...p}})};
  fields.forEach((k,i)=>$r(k).onchange=e=>edit(()=>hit().spec={...spec(hit()),[k]:mint(e.target.value,...limits[i])}));
- $r('all').onclick=()=>{if(confirm('현재 규격을 모든 서가에 적용할까요? 서가 묶음 구성의 열 수와 칸 수는 유지하고 열 수에 따라 길이를 환산합니다.'))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
- $r('align').onclick=()=>{
+ $r('all').onclick=async()=>{if(await ask61('현재 규격을 모든 서가에 적용할까요? 서가 묶음 구성의 열 수와 칸 수는 유지하고 열 수에 따라 길이를 환산합니다.',{ok:'모두 적용'}))edit(()=>{const s=spec(hit());for(const o of group39())o.spec=o.cols42?{...spec(o),drive:s.drive,height:s.height,depth:s.depth,base:s.base,length:mint(Math.round(s.length/s.bays*spec(o).bays),300,20000)}:{...s}})};
+ $r('align').onclick=async()=>{
  const rs=group39(),cap=mint($r('per').value,1,40),gap=mint($r('gap').value,0,5000),main=mint($r('main').value,0,8000);
- if(!rs.length||!confirm('도면의 서가만 번호 순서로 정렬합니다. 벽과 시설물은 유지합니다.'))return;
+ if(!rs.length||!await ask61('도면의 서가만 번호 순서로 정렬합니다. 벽과 시설물은 유지합니다.',{ok:'정렬'}))return;
  edit(()=>{let x=500;
  for(let i=0;i<rs.length;i+=cap){let y=500,longest=0;
  const line=rs.slice(i,i+cap);
@@ -500,11 +500,11 @@ function studio38(){
   q('def').onclick=()=>{const dk=in44(key,o);if(!o.map44||!(dk in o.map44)){close();return}close();edit(()=>{delete o.map44[dk];const [f0,b0,l0]=key.split('/').map(Number),def0=number50(o.cols42[f0-1][b0-1],doc.plan42.rev?l0:spec(o).levels-l0+1);for(const [k2,x] of Object.entries(o.map44))if(x===def0)delete o.map44[k2];relink43(o,spec(o).levels)});msg('기본 번호로 되돌렸습니다. 초안을 저장하세요.')}}
  d.onkeydown=e=>e.stopPropagation();
  const close=()=>{d.close();d.remove()};node('close').onclick=close;d.oncancel=e=>{e.preventDefault();close()};
- function assign(v){
+ async function assign(v){
  if(v===linked)return;
  const other=v&&linkedBy.get(v);
  if(other&&other!==key&&validSlot40(other,spec(o))){node('hint').textContent='이미 '+label40(...other.split('/').map(Number))+'에 연결된 번호입니다. 먼저 기존 연결을 해제하세요.';return}
- if((other||linked)&&!confirm('기존 도면 연결을 변경할까요? 실제 서류 위치는 바뀌지 않습니다.'))return;
+ if((other||linked)&&!await ask61('기존 도면 연결을 변경할까요? 실제 서류 위치는 바뀌지 않습니다.',{ok:'연결 바꾸기'}))return;
  close();edit(()=>{o.links40??={};if(other)delete o.links40[other];if(v)o.links40[key]=v;else delete o.links40[key]});inspect40()
  }
  if(!o.cols42){node('link').onclick=()=>{const z=node('cell').value;if(z===''){node('hint').textContent='서가번호를 선택하세요.';return}assign(choices[+z])};
@@ -782,7 +782,7 @@ function studio38(){
  function face42(f){face40=f;bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;solo=iso=false;elevation=true;draw()}
  ctl42('rack').onchange=e=>{sel=+e.target.value;face42(1)};
  ctl42('a').onclick=()=>face42(1);ctl42('b').onclick=()=>face42(2);
-  el('reset').onclick=()=>{if(doc.plan42){if(confirm('서가 묶음 구성과 번호 연결은 유지하고 랙 좌표만 초기화할까요?'))edit(()=>{group39().forEach((o,j)=>{o.x=1+j%6*4;o.y=1+Math.floor(j/6)*32;o.w=2;o.h=3})});return}if(doc.rows41&&!confirm('줄별 도면을 닫고 기존 간편 배치로 돌아갈까요? 현재 연결은 실행 취소로 복구할 수 있습니다.'))return;edit(()=>{const prev=new Map(doc.objects.filter(israck).map(o=>[o.t,o])),next=initial();
+  el('reset').onclick=async()=>{if(doc.plan42){if(await ask61('서가 묶음 구성과 번호 연결은 유지하고 랙 좌표만 초기화할까요?',{ok:'좌표 초기화'}))edit(()=>{group39().forEach((o,j)=>{o.x=1+j%6*4;o.y=1+Math.floor(j/6)*32;o.w=2;o.h=3})});return}if(doc.rows41&&!await ask61('줄별 도면을 닫고 기존 간편 배치로 돌아갈까요? 현재 연결은 실행 취소로 복구할 수 있습니다.',{ok:'계속'}))return;edit(()=>{const prev=new Map(doc.objects.filter(israck).map(o=>[o.t,o])),next=initial();
  if(doc.report40)next.report40=doc.report40;
  for(const o of next.objects.filter(israck)){
  const old=prev.get(o.t);if(!old?.links40)continue;
@@ -864,7 +864,7 @@ function studio38(){
  if(d.ks.length!==racks.length||d.ks.some(k=>!by.has(k))||racks.some(o=>o.x>200||o.y>200))return msg('서가 이름·수 또는 좌표 범위가 맞지 않습니다. 현재 배치를 불러오세요.');
  const cells=new Set();
  for(const o of racks)for(let x=0;x<o.w;x++)for(let y=0;y<o.h;y++){const k=[Math.round(o.x)+x,Math.round(o.y)+y].join();if(cells.has(k))return msg('간편 배치도 격자로 환산하면 겹칩니다. 정밀 도면은 JSON으로 저장하세요.');cells.add(k)}
- if(doc.plan42&&(dirty||!uxRead(key,null)?.plan42))return msg('먼저 초안 저장 후 적용하세요.');if(!confirm('기존 배치도에 서가 시작 좌표를 격자로 반올림해 적용할까요? 상세 규격과 시설물은 도면에만 유지됩니다.'))return;
+ if(doc.plan42&&(dirty||!uxRead(key,null)?.plan42))return msg('먼저 초안 저장 후 적용하세요.');if(!await ask61('기존 배치도에 서가 시작 좌표를 격자로 반올림해 적용할까요? 상세 규격과 시설물은 도면에만 유지됩니다.',{ok:'적용'}))return;
  for(const k of d.ks){const o=by.get(k);d.r[k]=[Math.round(o.x),Math.round(o.y),o.w===3?1:0]}
  mapSave(d);try{await flush();msg(saveErr||STORE_BAD||metaUns?'저장 상태를 확인하세요.':'기존 배치도에 서가 좌표 반영 완료')}catch{msg('좌표 저장 오류 · 작업 파일을 확인하세요.')}
  };
@@ -873,7 +873,7 @@ function studio38(){
  el('load').onclick=()=>el('file').click();
  el('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  try{if(file.size>6000000)throw Error();const p=JSON.parse(await file.text());if(!['shelf-drawing/1','shelf-drawing/2','shelf-drawing/3','shelf-drawing/4','shelf-drawing/5','shelf-drawing/6'].includes(p.schema)||!good(p.doc))throw Error();
- if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!confirm('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?')){e.target.value='';return}
+ if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!await ask61('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?',{ok:'그래도 불러오기'})){e.target.value='';return}
  edit(()=>{ctl42('panel').open=false;doc=p.doc;sel=doc.objects.length?0:-1;if(doc.plan42){for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;face40=bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;elevation=true;iso=solo=false}})}catch{msg('유효한 도면 JSON 파일을 선택하세요.')}e.target.value=''};
  const svg=()=>new Blob([art(false)],{type:'image/svg+xml;charset=utf-8'});
  el('svg').onclick=()=>download(svg(),name()+'.svg');
@@ -889,7 +889,7 @@ function studio38(){
  frame.onload=()=>{const w=frame.contentWindow;w.onafterprint=()=>setTimeout(()=>frame.remove(),200);w.focus();w.print()};
  frame.srcdoc='<!doctype html><meta charset="utf-8"><title>서고 배치도</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0}svg{width:100%;height:auto;max-height:192mm}</style>'+art(false)
  };
- function close(){if(dirty&&!confirm('저장하지 않은 도면 편집을 닫을까요?'))return;dlg.close();dlg.remove();if(TAB==='check'&&CKS.view==='map')renderMap()}
+ async function close(){if(dirty&&!await ask61('저장하지 않은 도면 편집을 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;dlg.close();dlg.remove();if(TAB==='check'&&CKS.view==='map')renderMap()}
  dlg.oncancel=e=>{e.preventDefault();close()};el('exit').onclick=close;
  dlg.onkeydown=e=>e.stopPropagation();bind39();bind40();bind43();notice43=[lost43?'저장된 도면 초안을 읽지 못해 현재 배치로 새로 시작했습니다(이전 초안은 이 기기에 따로 보관).':'',heal43()].filter(Boolean).join(' ');if(doc.plan42){elevation=true;level40=doc.plan42.rev?1:spec(hit()).levels}else if(doc.rows41){elevation=true;level40=doc.rows41.rev?1:doc.rows41.levels}draw()
 }

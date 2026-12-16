@@ -2,7 +2,7 @@
 const {chromium,devices}=require('playwright');
 (async()=>{const F=process.argv[2];const br=await chromium.launch();
  for(const dev of ['PC','iPhone 13','Galaxy Tab S4']){
-  const ctx=await br.newContext(dev==='PC'?{viewport:{width:1440,height:900}}:devices[dev]);const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  const ctx=await br.newContext(dev==='PC'?{viewport:{width:1440,height:900}}:devices[dev]);const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+F);await pg.waitForTimeout(800);
   const vis=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.t));
   const go=await pg.evaluate(()=>{const b=document.querySelector('#nsGo').getBoundingClientRect();return Math.round(b.bottom)+'/'+innerHeight});

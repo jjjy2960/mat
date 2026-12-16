@@ -47,6 +47,8 @@ run t_lock           node t_lock.js "$F"                    # 12-15R3 모드 잠
 DEV="iPhone 13" run t_lock_phone node t_lock.js "$F"
 run t_save           node t_save.js "$F"                    # 12-15R4 저장 상태·이력 입구·상자
 DEV="iPhone 13" run t_save_phone node t_save.js "$F"
+run t_ask61          node t_ask61.js "$F"                   # 12-15R5 앱 안 확인 창
+DEV="iPhone 13" run t_ask61_phone node t_ask61.js "$F"
 run reload_pc node reload.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

@@ -40,10 +40,10 @@ const MapP=(()=>{
   const chosen=doc.objects[sel],g=chosen?.k==='서가'?groups.get(chosen.t):null;
   box.innerHTML='<div class="legend54"><b>작업 현황</b> <i style="background:#8fddd0"></i>등록 <i style="background:#ffe29c"></i>미점검 <i style="background:#ffaea0"></i>미발견·충돌 <i style="background:#d9e6ef"></i>기록 없음</div><div class="row"><select aria-label="연결 서가 선택" class="rack54"><option value="">서가 선택</option>'+doc.objects.map((o,i)=>{const v=groups.get(o.t);return o.k==='서가'&&v?'<option value="'+i+'" '+(sel===i?'selected':'')+'>'+esc(o.t)+' · '+v.n+'철 / 미점검 '+v.left+' / 주의 '+v.bad+'</option>':''}).join('')+'</select>'+(g?'<select aria-label="작업할 칸" class="cell54">'+g.ids.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+(snap.get(k)?.n||0)+'철</option>').join('')+'</select><button class="btn s go54">'+(LG()?'이 칸 점검':'이 칸 입력')+'</button>':'')+'</div>';
   box.querySelector('.rack54').onchange=e=>{if(e.target.value!=='')redraw(+e.target.value)};
-  if(g)box.querySelector('.go54').onclick=()=>{
+  if(g)box.querySelector('.go54').onclick=async()=>{
    const id=box.querySelector('.cell54').value;
    if(root.dirty44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');
-   if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');if(!LG()&&draftTouched&&curShelf()!==id&&!confirm('작성 중인 철을 '+id+' 위치로 옮길까요?'))return;
+   if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');if(!LG()&&draftTouched&&curShelf()!==id&&!await ask61('작성 중인 철을 '+id+' 위치로 옮길까요?',{ok:'옮기기'}))return;
    if(!root.classList.contains('embed44')){root.close();root.remove()}
    if(LG()){CKS.shelf=id;CKS.view='chk';CKS.flt='all';go('check')}else{setShelf(id);go('input')}
   }

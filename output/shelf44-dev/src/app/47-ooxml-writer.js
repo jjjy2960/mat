@@ -185,7 +185,7 @@ async function settings32(){
  function usage(){$('#usage32').innerHTML=Object.entries(counts32).sort((a,b)=>b[1]-a[1]).map(([l,n])=>'<div><span>'+esc(l)+'</span><b>'+Number(n).toLocaleString()+'회</b></div>').join('')||'아직 기록이 없습니다.'}
  $('#pick32').onclick=e=>{const k=e.target.dataset.pick32;if(!k)return;if(fav.includes(k))fav=fav.filter(x=>x!==k);else if(fav.length<5)fav.push(k);else return toast('먼저 하나를 해제하세요. 최대 5개까지 선택할 수 있습니다.','w');update();$('#pick32 [data-pick32="'+k+'"]').focus({preventScroll:true})};
  $$('[data-hand32]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand32;update()});
- $('#reset32').onclick=()=>{if(confirm('이 작업자의 버튼 사용 횟수를 지울까요?')){counts32={};lsSet(identity32+':count32','{}');usage()}};
+ $('#reset32').onclick=async()=>{if(await ask61('이 작업자의 버튼 사용 횟수를 지울까요?',{ok:'지우기',danger:1})){counts32={};lsSet(identity32+':count32','{}');usage()}};
  update();usage();const track=$('#tracking32');if(await result)set32({fav,hand,track:track.checked})
 }
 const statNames32={today50:'오늘 실적 조회',people50:'담당자 진척 조회',prev50:'이전 목록',next50:'다음 목록',edit47:'칸 편집 전환',go47:'칸 수 일괄 적용 요청',allHistory49:'이력',uxPast:'이 철 이력',hLog:'관리번호 조회',stSave:'작업 JSON 요청',listMove33:'서가 재배치',routeMove33:'서가 재배치',apply33:'이동 처리',sheet33:'이동 지시서',fSave:'철 저장',sqPrev:'앞 철',sqSkip:'건너뛰기',sqBack:'앞 철',ckSeqBtn:'점검 보기 전환',gsBtn:'철 찾기',opOpen:'작업 도구',end32:'마감 점검',hSave:'전체 JSON',hZip31:'검증 ZIP',hImport31:'파일 병합',ckXlsx:'대장 Excel',qClear:'입력칸 비우기',shDone:'서가 완료',shNextB:'다음 서가',shPrevB:'이전 서가',ckNext:'다음 서가',ckPrev:'이전 서가'};
@@ -342,14 +342,14 @@ function mount37(report,initial,choose){
  for(const [id,n] of [['prev37',-1],['next37',1]])$('#'+id).onclick=()=>{page+=n;draw();$('#search37').scrollIntoView({block:'start'})};
  filter()
 }
-function jump37(k,x){
+async function jump37(k,x){
  if(I.get(x.id)!==x)return toast('자료가 바뀌었습니다. 마감 점검을 다시 여세요.','w');
  if(k==='go'){
  if(isLed(x)){Object.assign(CKS,{view:'chk',seq:true,shelf:x.shelf||'(서가 없음)',cid:x.id,flt:'all',q:'',hist:[]});go('check');goCard32()}
  else gsGo(x);return
  }
  const p=state33();
- if(p.ids.size&&!confirm('현재 선택한 '+p.ids.size+'철을 해제하고 이동할까요?'))return;
+ if(p.ids.size&&!await ask61('현재 선택한 '+p.ids.size+'철을 해제하고 이동할까요?',{ok:'해제하고 이동'}))return;
  clean33(p);Object.assign(p,{view:k,classic:false,from:mvFromOf(x)||'',to:x.to||'',dest34:x.to||'',filter34:'전체',query34:x.id,page35:0,q:k==='wait'?x.id:'',anchor36:itemKey(x)});
  go('move');window.scrollTo(0,0)
 }
