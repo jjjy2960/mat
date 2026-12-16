@@ -881,3 +881,40 @@ html[data-screen=tablet] .btn:active{transform:translateY(1px)}
 html[data-screen=tablet] #stMap .cell{min-height:44px}
 html[data-screen=tablet] .btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 
+
+/* 12-15R15 위쪽 탭 줄 아이콘(피그마 'Shelf44 탭 줄 아이콘 비교' 제안안).
+   근거: 아이콘+글자를 함께 보일 때 가장 빨리 익힘(Wiedenbeck 1999), 탐색 아이콘은 글자를 늘 보이게(NN/g),
+   고른 곳은 채운 아이콘+표시 막대(Material 3 내비게이션 막대). 탭마다 다른 색으로 위치를 색으로도 기억하게 함.
+   안 고른 탭: 같은 색 16% 바탕 타일 + 그 색 아이콘 / 고른 탭: 꽉 찬 색 타일 + 어두운 아이콘(모양+채움으로 구분, 색만에 기대지 않음) */
+#tabs button[data-t=start]{--h15:#FDE68A}
+#tabs button[data-t=hub]{--h15:#7DD3FC}
+#tabs button[data-t=codes]{--h15:#C4B5FD}
+#tabs button[data-t=labels]{--h15:#F9A8D4}
+#tabs button[data-t=input]{--h15:#5EEAD4}
+#tabs button[data-t=tidy]{--h15:#86EFAC}
+#tabs button[data-t=out]{--h15:#FDBA74}
+#tabs button[data-t=check]{--h15:#BEF264}
+#tabs button[data-t=move]{--h15:#FCA5A5}
+#tabs button[data-t=draw]{--h15:#93C5FD}
+html:not([data-screen=phone]) #tabs button[data-t] .ti{box-sizing:border-box;width:28px;height:28px;padding:5px;border-radius:8px;stroke:var(--h15,#cee3e0);stroke-width:2.1;background:color-mix(in srgb,var(--h15,#cee3e0) 17%,transparent);margin-right:8px;flex:none}
+html:not([data-screen=phone]) #tabs button[data-t][aria-selected=true] .ti{background:var(--h15,#fff);stroke:#0B2B28}
+html:not([data-screen=phone]) #tabs button[data-t]{display:inline-flex;align-items:center}
+html:not([data-screen=phone]) #tabs button[data-t][aria-selected=true]{box-shadow:inset 0 -3px #f9ca52}
+html[data-screen=pc] #tabs button[data-t][aria-selected=true]{box-shadow:inset 4px 0 #f9ca52}
+:root{--m15-input:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235EEAD4' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h9l5 5v13H5zM14 3v6h5M9 14h6m-3-3v6'/%3E%3C/svg%3E");--m15d-input:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h9l5 5v13H5zM14 3v6h5M9 14h6m-3-3v6'/%3E%3C/svg%3E")}
+:root{--m15-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23BEF264' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='1.5'/%3E%3Cpath d='M9 4V3h6v1'/%3E%3Cpath d='m9 13 2 2 4-4'/%3E%3C/svg%3E");--m15d-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='1.5'/%3E%3Cpath d='M9 4V3h6v1'/%3E%3Cpath d='m9 13 2 2 4-4'/%3E%3C/svg%3E")}
+:root{--m15-move:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FCA5A5' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h14l-3-3M20 16H6l3 3'/%3E%3C/svg%3E");--m15d-move:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h14l-3-3M20 16H6l3 3'/%3E%3C/svg%3E")}
+:root{--m15-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237DD3FC' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'/%3E%3C/svg%3E");--m15d-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'/%3E%3C/svg%3E")}
+:root{--m15-menu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E2E8F0' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");--m15d-menu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")}
+:root{--m15-start:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FDE68A' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M10 21v-6h4v6'/%3E%3C/svg%3E");--m15d-start:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M10 21v-6h4v6'/%3E%3C/svg%3E")}
+#task44{--m15:var(--m15-input);--m15d:var(--m15d-input);--h15:#5EEAD4}
+#move44{--m15:var(--m15-move);--m15d:var(--m15d-move);--h15:#FCA5A5}
+#find44{--m15:var(--m15-find);--m15d:var(--m15d-find);--h15:#7DD3FC}
+#menu44{--m15:var(--m15-menu);--m15d:var(--m15d-menu);--h15:#E2E8F0}
+#task44[data-page=check]{--m15:var(--m15-check);--m15d:var(--m15d-check);--h15:#BEF264}
+#task44[data-page=start]{--m15:var(--m15-start);--m15d:var(--m15d-start);--h15:#FDE68A}
+#mobile44 :is(#task44,#move44,#find44,#menu44){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#mobile44 :is(#task44,#move44,#find44,#menu44)::before{content:"";flex:none;width:28px;height:28px;border-radius:8px;background:var(--m15) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 17%,transparent)}
+#mobile44 :is(#task44,#move44,#find44,#menu44)[aria-current=true]::before{background:var(--m15d) center/18px 18px no-repeat,var(--h15)}
+html[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44){flex-direction:column;gap:2px;font-size:12.5px;padding-block:3px}
+html[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44)::before{width:26px;height:24px;border-radius:7px;background-size:17px 17px,auto}
