@@ -11,6 +11,12 @@ function blockScreen(html,acts){let o=$('#blockScr');if(!o){o=document.createEle
 const SNAP_MAX=12;
 let snapIdx=null, snapLastT=0;
 async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];return snapIdx}
+/* v16: 12개를 넘기면 오래된 것부터 버리되, 다른 조사의 가장 새 사본 1개와 '조사 지우기 전' 사본(최근 5개)은 지킴.
+   (병합 때 파일마다 사본을 만들어 지운 조사의 유일한 사본이 밀려나던 문제) 지킬 것이 많아도 SNAP_MAX+8개에서 멈춤 */
+function snapPrune(idx){const keep=new Set(),seen=new Set();let wiped=0;
+  for(const x of idx){if(x.sid&&x.sid!==M?.sid&&!seen.has(x.sid)){seen.add(x.sid);keep.add(x)}if(/^조사 지우기 전/.test(x.why||'')&&wiped<5){wiped++;keep.add(x)}}
+  const drop=[];for(let i=idx.length-1;idx.length>SNAP_MAX&&i>=0;i--)if(!keep.has(idx[i]))drop.push(...idx.splice(i,1));
+  if(idx.length>SNAP_MAX+8)drop.push(...idx.splice(SNAP_MAX+8));return drop}
 function snapOk(){return mode==='idb'&&!!DB&&!!M&&!READONLY&&!LOCK_LOST}
 /* 상태는 바로(동기) 떠 두고 쓰기만 나중에: 부른 직후 바뀌는 내용이 사본에 섞이지 않게 */
 function snapTake(why,force){
@@ -21,7 +27,7 @@ function snapTake(why,force){
   return (async()=>{const idx=await snapIndex();const k='snap:'+t+':'+uid();const sha=crypto.subtle?await digest23(data):null;
     if(!await idbPut(k,data))return false;
     idx.unshift({k,t,why,n,sha,ver:VER,sid:M.sid,name:M.name});
-    const drop=idx.splice(SNAP_MAX);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
+    const drop=snapPrune(idx);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
     if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}
     return true})()}
 /* 하루 첫 실행: 오늘 사본이 없으면 하나 */

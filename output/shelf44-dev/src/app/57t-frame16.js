@@ -14,7 +14,7 @@ function frame16(){const root=document.documentElement,hd=document.getElementByI
   document.addEventListener('click',e=>{const p=document.getElementById('more16p');if(p&&!p.hidden&&!e.target.closest('#more16')){p.hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')}});
   more16.addEventListener('click',e=>{if(e.target.closest('#more16p button')){const p=document.getElementById('more16p');setTimeout(()=>{p.hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')},0)}})}
  const pop16=more16&&more16.querySelector('#more16p');
- if(pop16&&!pop16.querySelector('.diag16')){const b=document.createElement('button');b.type='button';b.className='btn diag16';b.textContent='상태 진단';b.onclick=()=>typeof diagnostic13==='function'&&diagnostic13();pop16.appendChild(b)}
+ if(pop16&&!pop16.querySelector('.diag16')){const b=document.createElement('button');b.type='button';b.className='btn diag16';b.textContent='기기 점검';b.title='이 기기의 저장소·브라우저 상태와 최근 오류 기록 보기';b.onclick=()=>typeof diagnostic13==='function'&&diagnostic13();pop16.appendChild(b)}
  const kb=document.getElementById('kbBtn');if(kb&&pop16){if(tab&&kb.parentElement!==pop16)pop16.appendChild(kb)}
  const ux=document.getElementById('uxPrefs'),sk=document.getElementById('skin28'),pop=more16.querySelector('#more16p');
  if(tab){if(more16.parentElement!==hd)hd.insertBefore(more16,document.getElementById('saveSt'));for(const b of [ux,sk])if(b&&b.parentElement!==pop)pop.appendChild(b)}

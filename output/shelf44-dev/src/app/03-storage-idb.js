@@ -104,11 +104,16 @@ const unsaved=new Set();let metaUns=false;
 function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
   const ids=[...new Set([...unsaved,...pendItems])];if(!ids.length&&!metaUns&&!pendMeta.v)return;
   try{let meta=null;if(metaUns||pendMeta.v){meta=M}
-    localStorage.setItem('slr-pend',JSON.stringify({sid:M.sid,t:now(),meta,items:ids.map(i=>I.get(i)).filter(Boolean)}));return true}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 JSON을 저장하세요')}}
+    const items=ids.map(i=>I.get(i)).filter(Boolean);let txt=JSON.stringify({sid:M.sid,t:now(),meta,items});
+    /* v16: 큰 일괄 작업의 되돌리기 기록(M.batches)이 localStorage 한도(약 5MB)를 넘겨 비상 저장이 꺼지던 문제 →
+       너무 크면 batches만 빼고 씀(되살릴 때는 기기 저장본의 batches를 씀) */
+    if(meta&&txt.length>1.5e6&&meta.batches?.length)txt=JSON.stringify({sid:M.sid,t:now(),meta:{...meta,batches:undefined,noBatches16:1},items});
+    localStorage.setItem('slr-pend',txt);return true}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 JSON을 저장하세요')}}
 function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v){try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}}}
 const itT=it=>Math.max(it.at||0,...Object.values(it.ft||{}).map(Number).filter(x=>x>0));
 function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('slr-pend')||'null');
   if(j&&M&&j.sid===M.sid){for(const it of (j.items||[])){if(!it||!it.id)continue;const c=I.get(it.id);if(!c||itT(it)>=itT(c)&&JSON.stringify(c)!==JSON.stringify(it)){I.set(it.id,it);pendItems.add(it.id);n++}}
+    if(j.meta?.noBatches16){delete j.meta.noBatches16;if(M.batches)j.meta.batches=M.batches}
     if(j.meta&&(j.meta.seenT||0)>=(M.seenT||0)&&JSON.stringify(j.meta)!==JSON.stringify(M)){M=j.meta;pendMeta.v=true;n++}}
   if(!n&&j?.sid===M.sid)localStorage.removeItem('slr-pend')}catch(e){toast('비상 저장 기록을 읽지 못했습니다. 최근 저장 내용을 확인하세요.','w')}
   return n}
@@ -145,3 +150,16 @@ function kvPut(k,v){if(!DB)return;try{const tx=DB.transaction('kv','readwrite');
 addEventListener('pagehide',()=>{journal();if(flushT)flush()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){journal();if(flushT)flush();autoWrite()}});
 
+
+/* v16 F2: 저장소를 읽다 실패해 막힌 화면에서도 자료를 꺼낼 수 있게, 해석하지 않고 원본 그대로 JSON 파일로 내려받음
+   (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 새 판에서 [작업 파일 불러오기]로 살펴볼 수 있음 */
+function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+e.message,'w');return res(false)}
+  rq.onerror=()=>{toast('저장소를 열 수 없습니다','w');res(false)};
+  rq.onsuccess=()=>{const d=rq.result,out={rawDump16:1,t:new Date().toISOString(),kv:{},items:[],bad:0};
+    const names=[...d.objectStoreNames].filter(n=>n==='kv'||n==='items');if(!names.length){toast('저장된 자료가 없습니다','w');return res(false)}
+    let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+e.message,'w');return res(false)}
+    for(const n of names){const c=tx.objectStore(n).openCursor();c.onsuccess=()=>{const r=c.result;if(!r)return;try{const v=r.value;if(n==='items')out.items.push(v);else out.kv[String(r.key)]=v}catch(e){out.bad++}r.continue()}}
+    tx.oncomplete=()=>{let txt;try{txt=JSON.stringify(out)}catch(e){toast('원본을 글자로 바꾸지 못했습니다','w');return res(false)}
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='저장소원본_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
+      toast('저장소 원본을 내려받았습니다 · 철 '+out.items.length+'건'+(out.bad?' · 읽지 못한 칸 '+out.bad:''));res(true)};
+    tx.onerror=()=>{toast('저장소를 끝까지 읽지 못했습니다','w');res(false)}}})}

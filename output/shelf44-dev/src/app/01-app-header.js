@@ -37,3 +37,6 @@ const FIELDS=['shelf','place27','title','y1','y2','dept','task','ret','vol','reg
   'rv','rvWhy','rvBy','rvAt','rvFix','pos','reviewNote','delDecision'];
 const WATCH=['shelf','title','y1','y2','dept','task','ret','vol','box','del'];   /* 확정 뒤 바뀌면 알릴 칸 */
 
+
+/* v16: 연구·개발용 화면(현장 사용성 평가, 버튼 사용 통계)은 평소 숨김. 주소에 ?research=1 을 붙여 열거나 localStorage slr-research=1 일 때만 보임 */
+try{if(/[?&]research=1/.test(location.search))localStorage.setItem('slr-research','1');if(localStorage.getItem('slr-research')==='1')document.documentElement.classList.add('research16')}catch{}

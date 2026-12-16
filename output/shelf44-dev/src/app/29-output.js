@@ -166,3 +166,6 @@ function renderOut(){if(!M)return;setTimeout(cards48,0);if($('#outSplit45'))$('#
    <h3>서가별</h3><div class="bars scroll" style="max-height:320px">${all.map(k=>`<div class="br"><span>${esc(k||'(서가 없음)')} ${M.shelves[k]&&M.shelves[k].done?'✓':''}</span><span class="tr"><i style="width:${(cnt.get(k)||0)/mx*100}%"></i></span><span>${cnt.get(k)||0}철</span></div>`).join('')}</div>`}
 
 
+
+/* v16: 출력 > 진행 현황을 작업 현황과 겹쳐 링크로 바꿈 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t16]');if(b)go(b.dataset.t16)});

@@ -1097,3 +1097,19 @@ html[data-layout13=portrait] #hd{gap:6px}
 html:not([data-skin=night]):not([data-skin=high]) #tabs:after{box-shadow:0 0 12px 8px var(--navbg16)}
 /* v15: 휴대폰 [마감 점검]이 두 줄로 꺾이던 문제 */
 #bar32 #end32{white-space:nowrap;min-width:max-content!important;flex:0 0 auto!important;width:auto!important;padding-inline:12px!important}
+/* v16 밤 화면: shell.html의 :is(input:not(#fId),…,.mut)는 id 때문에 우선순위가 높아 흐린 글(.mut·.hint·.lbl)에도
+   검은 바탕을 칠했음(카드 안 글자 뒤 검은 띠). :not(#_)로 우선순위를 올려 원래 뜻(투명 바탕)대로 */
+html[data-skin=night] :is(.hint,.mut,.lbl):not(#_){background:transparent!important}
+/* v16 밤 화면: 시작 화면 빠른 작업 판이 밝은 바탕으로 남던 문제 */
+html[data-skin=night] #quick54{background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-skin=night] #quick54 b{color:var(--ink)!important}
+/* v16 밤 화면: 흰 바탕으로 남아 글자가 안 보이던 판·카드(종이 미리보기·도면은 일부러 흰색 유지) */
+html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,#tdWrap,table.summary13,button.k48,.menupop,#t-input table.t){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,button.k48,.menupop) :is(b,span,small,strong,div,button){color:inherit}
+html[data-skin=night] :is(button.c46,#conf46,button.k48,#tdFilters button):is([aria-pressed=true],.on,[aria-selected=true]){background:var(--brand)!important;color:#fff!important}
+/* v16 밤 화면: 흰 임시번호 칸 안 글자가 밝은색이라 안 보이던 문제(가장 중요한 칸), 안내 줄 검은 띠, 표 줄 높이 단추 */
+html[data-skin=night] .numbox input#fId:not(#_){color:#292500!important;-webkit-text-fill-color:#292500}
+html[data-skin=night] .numhint:not(#_){background:transparent!important;color:#bcd4d9!important}
+html[data-skin=night] .dens button:not(#_){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:#fff!important}
+html:not(.research16) .research16{display:none!important}

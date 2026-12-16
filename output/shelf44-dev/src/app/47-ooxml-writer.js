@@ -183,7 +183,7 @@ function draw32(){
 }
 async function settings32(){
  let fav=fav32().slice(),hand=prefs32.hand||'right';
- const result=modal('<h3>내 작업 화면</h3><p class="sm">이 조사와 작업자에만 적용됩니다. 선택 순서대로 최대 5개까지 표시합니다.</p><div id="pick32"></div><h4>점검할 때 사용하는 손</h4><div class="ctl32"><button data-hand32="left">왼손</button><button data-hand32="right">오른손</button></div><p class="sm">선택한 손 쪽에 ‘있음’을 배치합니다.</p><details id="counts32"><summary>버튼 사용 통계</summary><label><input type="checkbox" id="tracking32" style="width:auto" '+(prefs32.track!==false?'checked':'')+'> 이 기기에 기능별 누른 횟수 기록</label><p class="sm">철 제목과 입력 내용은 통계에 저장하지 않습니다.</p><div id="usage32"></div><button class="btn" id="reset32">통계 초기화</button></details>',[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
+ const result=modal('<h3>내 작업 화면</h3><p class="sm">이 조사와 작업자에만 적용됩니다. 선택 순서대로 최대 5개까지 표시합니다.</p><div id="pick32"></div><h4>점검할 때 사용하는 손</h4><div class="ctl32"><button data-hand32="left">왼손</button><button data-hand32="right">오른손</button></div><p class="sm">선택한 손 쪽에 ‘있음’을 배치합니다.</p><details id="counts32" class="research16"><summary>버튼 사용 통계</summary><label><input type="checkbox" id="tracking32" style="width:auto" '+(prefs32.track!==false?'checked':'')+'> 이 기기에 기능별 누른 횟수 기록</label><p class="sm">철 제목과 입력 내용은 통계에 저장하지 않습니다.</p><div id="usage32"></div><button class="btn" id="reset32">통계 초기화</button></details>',[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
  function update(){
  $('#pick32').innerHTML=Object.entries(choices32).map(([k,l])=>'<button data-pick32="'+k+'" aria-pressed="'+fav.includes(k)+'">'+(fav.includes(k)?(fav.indexOf(k)+1)+' · ':'')+l+'</button>').join('');
  $$('[data-hand32]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hand32===hand)))
