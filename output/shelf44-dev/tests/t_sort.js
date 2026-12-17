@@ -12,7 +12,6 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,modal,toast,dl,card})=>{
   const chk=()=>pg.evaluate(()=>{const a=[...window.__slr.I.values()].filter(x=>x.lsn);const c={};for(const x of a)c[x.chk||'미점검']=(c[x.chk||'미점검']||0)+1;return JSON.stringify(c)});
   const a0=await pg.$('#ckAllOk');if(a0){await a0.click();await pg.waitForTimeout(300);await modal('last')}
   const before=await chk();console.log('점검 기록',before);
-  if(await pg.evaluate(()=>document.body.classList.contains("one32"))){console.log("간편 작업 켜짐 → 끔");await pg.evaluate(()=>document.querySelector("#simple32").click());await pg.waitForTimeout(400)}
   await pg.click('#ckBody [data-cv="sort"]');await pg.waitForTimeout(400);
   const info=()=>pg.evaluate(()=>{const b=document.querySelector('#ckBody');const vis=e=>e.getClientRects().length>0;
     return {grp:[...b.querySelectorAll('.g44h')].map(t=>t.textContent.replace(/\s+/g,' ').trim().slice(0,50)).slice(0,3),ngrp:b.querySelectorAll('.g44h').length,open:b.querySelectorAll('.g44.on').length,

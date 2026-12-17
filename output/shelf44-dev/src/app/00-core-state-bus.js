@@ -38,14 +38,7 @@ const RecoveryP=(()=>{
  }
  StateP.bind('backup',backup);
  StateP.bind('retry',async()=>{attempt=0;await flush();if(!saveErr&&!unsaved.size)toast('저장 확인 완료')});
- StateP.bind('safety',async()=>{
-  const m=M,html=await snapHtml();if(m!==M)return;
-  const wait=modal('<h3>저장·복구</h3><p>'+esc(M.name)+' · '+(saveErr?'저장 실패':unsaved.size||metaUns?'저장 중':'저장됨')+' · 미저장 '+unsaved.size+'철</p><p class="sm">복원 전 현재 작업을 JSON으로 보관하세요. 비상 기록은 같은 브라우저의 같은 조사에서만 복구됩니다.</p><div class="row"><button class="btn p" data-p54="backup">현재 작업 JSON</button><button class="btn" id="snap54">복원 지점 만들기</button></div><div class="scroll">'+html+'</div>',[{label:'닫기',v:null}]);
-  const close=()=>$('#modalBox .acts button').click();
-  $('#snap54').onclick=async()=>{if(m!==M)return;const ok=await snapTake('사용자 복원 지점',true);close();toast(ok?'복원 지점을 만들었습니다':'복원 지점 저장 실패 · JSON을 보관하세요',ok?'':'w')};
-  for(const b of $$('#modalBox [data-snap]'))b.onclick=()=>{close();if(m===M)snapRestore(b.dataset.snap)};
-  await wait
- });
+ StateP.bind('safety',()=>points23());
  StateP.listen(s=>{
   const el=$('#recover54');const issue=saveErr||failed&&'비상 기록 저장 실패'||notice;
   el.hidden=!s.sid||!issue;if(!el.hidden){$('span',el).textContent=issue+(saveErr?' · 자동 재시도 '+attempt+'/3':'');$('[data-p54=retry]',el).disabled=s.readonly}

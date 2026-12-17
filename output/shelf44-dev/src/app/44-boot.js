@@ -38,7 +38,10 @@ async function boot(){
     blockScreen(`<h2>이 PC의 저장소를 열지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다.</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
   else mode='ls';
   if(mode==='ls'){try{localStorage.setItem('slr-probe','1');if(localStorage.getItem('slr-probe')!=='1')throw 0;localStorage.removeItem('slr-probe')}catch(e){STORE_BAD=true}}
-  if(mode==='ls'){try{const d=JSON.parse(localStorage.getItem('slr-doc')||'null');if(d&&d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}}catch(e){quiet(e)}}
+  if(mode==='ls'){const raw=localStorage.getItem('slr-doc');let d=null,bad=false;try{d=JSON.parse(raw||'null');if(d&&d.meta&&!Array.isArray(d.items))bad=true}catch(e){bad=!!raw;quiet(e)}
+   /* 12-15R23(F7): 읽지 못한 자료로 앱을 띄우면 다음 저장이 빈 목록으로 덮어씀 → 멈추고 원본을 꺼낼 수 있게 */
+   if(bad){READONLY=true;blockScreen(`<h2>이 브라우저에 저장된 자료를 읽지 못했습니다</h2><p>자료를 덮어쓰지 않도록 여기서 멈췄습니다. [저장 원본 꺼내기]로 받은 파일을 담당자에게 보내 주세요.</p>`,[{label:'저장 원본 꺼내기',fn:()=>download(new Blob([raw||''],{type:'application/json'}),'저장소원본_ls_'+Date.now()+'.json')},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
+   if(d&&d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}}
   if(M&&((M.appVer&&verCmp(M.appVer,VER)>0)||fmtOf(M)>FMT)){READONLY=true;
     blockScreen(`<h2>더 새 판으로 저장된 자료입니다</h2><p>이 브라우저의 자료는 판 <b>${esc(M.appVer)}</b>로 저장됐는데, 지금 연 화면은 그보다 옛 판 <b>${esc(VER)}</b>입니다. 옛 판으로 고치면 새 판의 내용이 망가질 수 있어 막았습니다.</p><p><b>새 판 HTML(또는 설치판 바로가기)로 여세요.</b> USB에 옛 판 파일이 남아 있으면 지워 주세요.</p>`,[{label:'작업 파일로 내보내기',fn:()=>saveWork()},{label:'닫기 안내',cls:'p',fn:()=>toast('이 창을 닫고 새 판으로 여세요','w')}])}
   if(M){M.forms=M.forms||{};M.formId=M.formId||'base';M.cur=M.cur||{};M.conflicts=M.conflicts||[];M.resolved=M.resolved||{};M.dupIgnore=M.dupIgnore||{};M.devs=M.devs||{};regDev()}
@@ -180,24 +183,5 @@ async function showHistory(id,page=0){
  const h=L[j];if(READONLY||LOCK_LOST||!await ask61((FNAME[h.f]||h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?',{ok:'복원'}))return;
  $('#modalBox .acts button').click();restoreField(it,h);markItem(it.id);await flush();hub();$('#hId').value=it.id;toast(saveErr||'해당 칸을 복원했습니다. 연관된 항목도 확인하세요.')});
  const d=await p;if(d)showHistory(id,page+d)
-}
-$('#series').onclick=async()=>{
- if(READONLY||LOCK_LOST||F.mode!=='new')return toast('새 입력 상태에서 사용하세요','w');
- const v=formVals(),s=curShelf(),id=parseId(fEl('Id').value);
- if(!s||!id||!v.title||!v.y1||!yOk(v.y1)||!yOk(v.y2)||yNum(v.y1)>yNum(v.y2)&&yNum(v.y2)||!v.ret)return toast('서가·번호·제목·보존기간과 연도를 확인하세요','w');
- if(M.ledger&&id.code==='L')return toast('대장 기호 L은 사용할 수 없습니다','w');
- if(v.regNo)return toast('등록번호는 개별 입력하세요. 공통 등록번호를 비워 주세요.','w');
- const p=await modal(`<h3>묶음 등록</h3><p>${esc(s)} · ${esc(v.title)} · ${esc(id.id)}부터</p><p>입력 폼의 공통값을 복사합니다. 권호는 자동 생성합니다. 삭제된 번호도 건너뛰지 않고 중단합니다.</p><label class="fld">첫 권<input type="number" id="bs" value="1"></label><label class="fld">전체 권수<input type="number" id="bt" value="5"></label><label class="fld">이번 등록 수 (최대 500)<input type="number" id="bn" value="5"></label>`,[{label:'취소',v:null},{label:'미리보기',v:1,cls:'p'}]);if(!p)return;
- const start=+$('#bs').value,total=+$('#bt').value,n=+$('#bn').value;
- if(![start,total,n].every(x=>Number.isSafeInteger(x)&&x>0)||n>500||start+n-1>total||id.n+n-1>9999999)return toast('수량과 권호 범위를 확인하세요','w');
- const ids=Array.from({length:n},(_,j)=>fmtId(id.code,id.n+j)),dup=ids.find(k=>I.has(k));if(dup)return toast(dup+' 번호가 이미 있습니다','w');
- if(!await modal(`<h3>${n}철을 미확정으로 등록할까요?</h3><p>${esc(s)} · ${esc(v.title)} · ${esc(v.dept)} · ${esc(v.ret)}</p><div class="scroll" style="max-height:35vh">${ids.map((k,j)=>'<p>'+k+' · '+(start+j)+'/'+total+'</p>').join('')}</div>`,[{label:'취소',v:null},{label:'묶음 등록',v:1,cls:'p'}]))return;
- if(ids.some(k=>I.has(k))||LOCK_LOST||READONLY)return;
- if(!await zoneOK(id,s,M.cur.boxOn?M.cur.box:null,n))return;clearDraft('new',id.id);const t=now(),group=rid();
- for(const [j,k] of ids.entries()){const a=blankItem(k);Object.assign(a,clone(v),{shelf:s,vol:(start+j)+'/'+total,batch:group});if(M.cur.boxOn)a.box=M.cur.box;
- for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(k,a);markItem(k)}
- M.cur.next=nextFree(M.dev.code,id.code===M.dev.code?id.n+n:1);markMeta();setForm({id:M.cur.next,dept:v.dept,task:v.task,y1:v.y1,y2:v.y2,ret:v.ret,form:v.form},'new');renderInput();await flush();
- if(saveErr)return toast(saveErr,'w');
- toast(n+'철 등록 · 실물을 확인하세요','',{label:'묶음 취소',fn:()=>{if(ids.every(k=>I.get(k)?.batch===group&&I.get(k).log.length===0)){for(const k of ids){setF(I.get(k),'del',true);markItem(k)}renderAll()}else toast('변경된 철이 있어 취소할 수 없습니다','w')}})
 }
 

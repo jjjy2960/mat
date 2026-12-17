@@ -668,7 +668,7 @@ body.phone32 .sort44 #s44xl{width:100%}
 #layer45.f45{background:#fff4e0;border-color:#e8a33d;color:#5a3700}
 #layer45.a45{background:#eef3fb;border-color:#9fb6d9;color:#1d3557}
 #layer45 .btn{min-height:44px;padding:0 14px}
-#simple32,#uxFocus,#focus36,#chipMode{display:none!important}
+#uxFocus{display:none!important}
 body.field #opOpen{display:none!important}
 
 /* 12-15g 작업 도구 고급 접힘 */
@@ -1113,3 +1113,6 @@ html[data-skin=night] .numhint:not(#_){background:transparent!important;color:#b
 html[data-skin=night] .dens button:not(#_){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:#fff!important}
 html:not(.research16) .research16{display:none!important}
+
+/* v18: 복구 지점(되돌리기)은 저장 단추와 헷갈리지 않게 되돌림(기록) 아이콘 */
+[data-p54=safety]:not(#_){--i15:var(--i15-history);--i15w:var(--i15w-history);--t15:#E0F2FE}

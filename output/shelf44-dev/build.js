@@ -10,6 +10,8 @@
 //    파일 이름 앞 번호 순서가 곧 실행 순서입니다. 순서를 바꾸지 마세요.
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, 'src');
+// 12-15R23: JS가 바로 쓰는 #id가 화면에 없으면 시작이 통째로 멈추므로, 만들기 전에 막습니다(tools/idcheck.js).
+{const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'tools','idcheck.js')],{encoding:'utf8'});if(r.status){console.error(r.stdout);process.exit(1)}}
 const args = process.argv.slice(2);
 const OUT = args.includes('--out') ? path.resolve(args[args.indexOf('--out') + 1]) : path.join(__dirname, '..', 'Shelf44.html');
 const V = JSON.parse(fs.readFileSync(path.join(SRC, 'VERSION.json'), 'utf8'));

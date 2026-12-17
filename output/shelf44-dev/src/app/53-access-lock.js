@@ -82,17 +82,5 @@ StateP.bind('handQ',()=>{
   Object.assign(CKS,{view:'chk',seq:true,flt:'left',cid:'',hist:[],q:''});document.body.classList.add('handQ');go('check');renderCheck();
   if(!$('#ckSeq'))document.body.classList.remove('handQ');return
  }
- go('input');if(F.mode!=='new'||!curShelf()||READONLY||LOCK_LOST){toast('서가를 선택하고 새 철 입력 상태로 전환하세요','w');return}
- if(!AccessQ.allow('입력'))return;
- const {el,close}=PanelQ.start('한 손 연속 입력','entryQ');
- el.insertAdjacentHTML('beforeend','<p>현재 양식의 부서·과제·연도 등도 함께 저장합니다. 닫으면 기본 양식에서 확인할 수 있습니다.</p><div class="handBox"><strong id="labelQ"></strong><label>기록물철 제목<input id="titleQ" autocomplete="off" enterkeyhint="next"></label><button class="btn p" id="addQ">저장하고 다음 철</button></div>');
- const title=el.querySelector('#titleQ'),add=el.querySelector('#addQ');
- function fill(){el.querySelector('#labelQ').textContent=curShelf()+' · '+fEl('Id').value;title.value=fEl('Title').value;title.focus()}
- title.oninput=()=>{fEl('Title').value=title.value;fEl('Title').dispatchEvent(new Event('input',{bubbles:true}))};
- title.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add.click()}};
- add.onclick=async()=>{
-  if(!title.value.trim()){title.focus();return}
-  add.disabled=true;const before=lastNew;el.onclose=null;el.close();
-  try{await saveForm();if(lastNew!==before&&F.mode==='new'){el.showModal();el.onclose=()=>{if(!el.open)el.remove()};fill()}else el.remove()}finally{if(!el.open)el.remove();add.disabled=false}
- };fill()
+ toast('한 손 모드는 대장 점검에서 씁니다. 대장을 먼저 불러오세요','w')
 });

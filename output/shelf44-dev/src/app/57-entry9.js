@@ -141,16 +141,18 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   if(!v.ret)return toast('보존기간을 먼저 고르세요','w');if(v.regNo)return toast('등록번호는 철마다 따로 넣으세요. 공통 등록번호 칸을 비워 주세요','w');
   if(M.ledger&&id0.code==='L')return toast('대장 기호 L은 사용할 수 없습니다','w');
   const ty=tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:THIS_YEAR);
-  const rows=(a,b,n)=>{const out=[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&yOk(a)&&yOk(b)))return null;
-    for(let y=a;y<=b;y++)for(let k=1;k<=n;k++){const t=ty?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
-      out.push({title:t,y1:y,y2:y,vol:n>1?k+'/'+n:''})}
+  const keepY2=yNum(v.y2)&&yNum(v.y1)&&yNum(v.y2)>yNum(v.y1);
+  /* 12-15R23: [묶음 등록]을 합침 — 첫 권 번호(예: 3/5부터)와, 한 해만 고르면 입력 칸의 연도 범위(예: 2015~2019)를 그대로 씀 */
+  const rows=(a,b,n,s0=1)=>{const out=[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
+    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const t=ty?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
+      out.push({title:t,y1:a===b&&keepY2&&yNum(v.y1)===y?v.y1:y,y2:a===b&&keepY2&&yNum(v.y1)===y?v.y2:y,vol:n>1?k+'/'+n:''})}
     if(out.length>500)return null;return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))};
   const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${ty?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>
-   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="fld">첫 해<input id="b9a" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">끝 해<input id="b9b" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">해마다 권 수<input id="b9n" inputmode="numeric" maxlength="2" value="1"></label></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="fld">첫 해<input id="b9a" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">끝 해<input id="b9b" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">해마다 권 수<input id="b9n" inputmode="numeric" maxlength="2" value="1"></label><label class="fld">첫 권<input id="b9s" inputmode="numeric" maxlength="2" value="1"></label></div><p class="sm mut">같은 제목 여러 권은 첫 해=끝 해로 두고 권 수만 바꾸세요. 일부만 있으면 첫 권을 바꿉니다(예: 5권 중 3권부터).</p>
    <div id="b9p" class="scroll" style="max-height:38vh;margin-top:8px"></div>`,[{label:'취소',v:null},{label:'등록',v:1,cls:'p'}]);
-  const val=()=>rows(+yy2($('#b9a').value),+yy2($('#b9b').value),+$('#b9n').value);
-  const paint=()=>{const R=val();$('#b9p').innerHTML=!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50)를 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${r.y1}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`};
-  ['b9a','b9b','b9n'].forEach(i=>$('#'+i).addEventListener('input',paint));paint();
+  const val=()=>rows(+yy2($('#b9a').value),+yy2($('#b9b').value),+$('#b9n').value,+($('#b9s').value||1));
+  const paint=()=>{const R=val();$('#b9p').innerHTML=!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50), 첫 권(권 수 이하)을 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${r.y1}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`};
+  ['b9a','b9b','b9n','b9s'].forEach(i=>$('#'+i).addEventListener('input',paint));paint();
   if(!await p)return;const R=val();if(!R)return toast('연도와 권 수를 확인하세요','w');
   const dup=R.find(r=>I.has(r.id));if(dup)return toast(dup.id+' 번호가 이미 있습니다. 시작 번호를 바꾸세요','w');
   if(R.some(r=>r.id&&parseId(r.id)?.n>9999999))return toast('번호 범위를 넘습니다','w');

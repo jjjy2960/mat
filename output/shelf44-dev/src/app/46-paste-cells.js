@@ -65,7 +65,7 @@ async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify()
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 function operationHome(){
  if(!M)return toast('조사를 먼저 시작하세요','w');
- const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','모드 잠금'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['report','결과보고서 Excel'],['zip','검증 ZIP 백업'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['backup','공간·백업 진단'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+ const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','모드 잠금'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['report','결과보고서 Excel'],['zip','검증 ZIP 백업'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
  tools28(options);
  $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{const k=b.dataset.op;closeOps();setTimeout(()=>k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k),0)})
 }
@@ -75,7 +75,7 @@ document.addEventListener('focusin',ev=>{if(document.documentElement.classList.c
 window.addEventListener('beforeunload',e=>{const safely32=mode!=='idb'||!(unsaved.size||metaUns)||journal();if(content321&&M&&!READONLY&&!LOCK_LOST&&(I.size||draftTouched)||saveErr||M&&!READONLY&&!LOCK_LOST&&(exitRisk32())||jobCancel===false&&$('#opWait')||!safely32){e.preventDefault();e.returnValue=''}});
 
 function opRun(k){if(!M||READONLY||LOCK_LOST||busyImport)return toast('작업 상태를 확인하세요','w');Promise.resolve().then(()=>({
- lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),compare:()=>{if(uiMode()==='field'&&!setUiMode('admin'))return;TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>bundleExport(true),delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},backup:storageCheck,handoff:handoff,excel:()=>excelParts(false),final:()=>diagnose(true)
+ lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),compare:()=>{if(uiMode()==='field'&&!setUiMode('admin'))return;TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>bundleExport(true),delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,excel:()=>excelParts(false),final:()=>diagnose(true)
  })[k]()).catch(e=>{stopWait();toast(e.message,'w')})}
 function opRows(k,page=0,q=''){
  const titles={drafts:'기기에 저장한 초안',trash:'휴지통과 삭제 충돌',again:'재조사 대상',undo:'최근 일괄 작업 12개'};
@@ -126,11 +126,6 @@ async function bundleExport(full){
  if(full){M.base=w.base;M.round29=0;M.rounds29={};M.baselineSeq=n;M.lastExport=now();M.applied={};markMeta();await flush()}else{M.round29=w.delta.round;markMeta();await flush()}if(saveErr)throw Error(saveErr)
  toast((full?'전체 기준':'누적 변경')+' '+w.items.length+'철 · 다운로드 파일을 확인하세요')
  }finally{stopWait()}
-}
-async function storageCheck(){
- const x=await navigator.storage?.estimate?.().catch(()=>null),mb=n=>(n/1048576).toFixed(1)+' MB',idx=mode==='idb'?await snapIndex():[],count=idx.filter(s=>s.sid===M.sid).length;
- const v=await modal('<h3>공간·백업 진단</h3><p>'+esc(mode==='idb'?'IndexedDB':'소형 저장소')+' · '+(x?.quota?'브라우저 사용 '+mb(x.usage)+' / 허용 '+mb(x.quota):'용량 정보 없음')+'</p><p>현재 조사 복구 사본 '+count+'개 · 미저장 '+(mode==='idb'?unsaved.size:pendItems.size)+'철</p><p>최근 전체 파일 내보내기 요청 '+(M.lastExport?fmtT(M.lastExport):'없음')+' · 외부 자동 저장 '+(fshLast?fmtT(fshLast):'확인 안 됨')+'</p><p>브라우저 데이터 삭제에 대비해 외부 JSON도 보관하세요. 다운로드의 실제 완료 여부는 파일을 직접 확인하세요.</p>',[{label:'닫기',v:null},{label:'사본 생성',v:1},{label:'전체 JSON',v:2,cls:'p'}]);
- if(v===1)toast(await snapTake('수동 사본',true)?'사본 저장 완료':'사본 저장 실패 · 전체 JSON을 저장하세요');if(v===2)await saveWork()
 }
 function auditData(){
  const a=hubData(),ck=checks(),units=[],all=live(),seen=new Map();
@@ -194,16 +189,18 @@ function place27(){const p=pref27();return [p.side,p.level].filter(Boolean).join
 function bar27(){
  if(!M)return;context50();
  const p=pref27(),r=M.cur.stop27;
+ /* 12-15R23: [연속 입력 화면]은 [집중 입력]과 같은 화면이라 하나로 합침. 옛 설정이 켜져 있었으면 집중 입력을 켬 */
+ if(p.fast){delete M.cur.p27.fast;markMeta();if(!ux.focus){ux.focus=true;lsSet('slr-ux21',JSON.stringify(ux));uxDevice()}}
  $('#route27').textContent=[curShelf()||'서가 선택',place27()].filter(Boolean).join(' · ');
- $('#pin27').textContent=(p.fast?'연속 입력':'입력 설정')+' · 유지 '+(p.pins||fields27).length;
+ $('#pin27').textContent='입력 설정 · 유지 '+(p.pins||fields27).length;
  $('#last27').textContent=r?'직전 '+r.id+' · '+r.s:'이어서 입력';$('#last27').disabled=!r;
- $('#t-input').classList.toggle('fast27',!!p.fast);$('#dock27').hidden=!p.hand||TAB!=='input';$('#dock27').classList.toggle('left27',p.hand==='left');
+ $('#dock27').hidden=!p.hand||TAB!=='input';$('#dock27').classList.toggle('left27',p.hand==='left');
  $('#dockSave27').textContent=F.mode==='edit'?'수정 저장':'저장 · 다음'
 }
 async function pins27(){
  const p=pref27();
- if(!await modal('<h3>연속 입력 설정</h3><p>저장 후 다음 철에 유지할 값</p><div class="pick27">'+entries27(fields27,p.pins||fields27)+'</div><label><input type="checkbox" id="fast27" '+(p.fast?'checked':'')+'> 연속 입력 화면 · 목록 접기</label><p>한 손 조작 <select id="hand27">'+[['','사용 안 함'],['left','왼손'],['right','오른손']].map(([k,n])=>'<option value="'+k+'" '+(p.hand===k?'selected':'')+'>'+n+'</option>').join('')+'</select></p><p class="sm">Alt+T 제목 · F4 위치 · F6 실물 대조 · Ctrl+Enter 저장</p>',[cancel27,yes27('설정 적용')]))return;
- M.cur.p27={...p,pins:chosen27(),hand:$('#hand27').value,fast:$('#fast27').checked};markMeta();bar27();focusNext()
+ if(!await modal('<h3>연속 입력 설정</h3><p>저장 후 다음 철에 유지할 값</p><div class="pick27">'+entries27(fields27,p.pins||fields27)+'</div><p class="sm mut">목록을 접고 입력 칸만 크게 보려면 입력 화면 위 [집중 입력]을 누르세요.</p><p>한 손 조작 <select id="hand27">'+[['','사용 안 함'],['left','왼손'],['right','오른손']].map(([k,n])=>'<option value="'+k+'" '+(p.hand===k?'selected':'')+'>'+n+'</option>').join('')+'</select></p><p class="sm">Alt+T 제목 · F4 위치 · F6 실물 대조 · Ctrl+Enter 저장</p>',[cancel27,yes27('설정 적용')]))return;
+ M.cur.p27={...p,pins:chosen27(),hand:$('#hand27').value};markMeta();bar27();focusNext()
 }
 async function route27(){
  const p=pref27();
@@ -328,7 +325,7 @@ function status28(){
 function tools28(options){
  const names=new Map(options),field=uiMode()==='field';
  const groups=[
- ['저장·백업','box','backupMenu zip trial points backup changes undo',''],
+ ['저장·백업','box','backupMenu zip trial points changes undo',''],
  ['여러 기기 합치기','file','import compare trash rounds','base delta excel stream resume'],
  ['검사','chart','health final qa sample report','performance'],
  ['현장 작업 관리','check','zone handoff again insert drafts plan',''],

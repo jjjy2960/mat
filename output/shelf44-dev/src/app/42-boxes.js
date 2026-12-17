@@ -27,7 +27,7 @@ function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind=isLedSu
   for(const k of [...BX.sel])if(!all.some(b=>b.k===k))BX.sel.delete(k);
   const offN=all.filter(b=>b.off).length;
   box.insertAdjacentHTML('beforeend',`<div class="pan" id="bxPan"><h3 style="margin-top:0">상자 단위로 옮기기 <span class="sm mut">${kind} ${all.length.toLocaleString()}개${offN?` · <b class="warnmsg">위치 다른 철이 있는 상자 ${offN}개</b>`:''}</span></h3>
-   <p class="xs mut" style="margin:0 0 6px">상자를 옮기면 그 안 철의 서가가 함께 바뀝니다${isLedSurvey()?' (대장 철은 대장 서가를 그대로 두고 상자 위치만 적습니다)':''}. 옮기기 전에 자동 사본을 남깁니다. 위치를 정한 적 없는 상자는 안의 철이 가장 많은 서가로 봅니다.</p>
+   <p class="xs mut" style="margin:0 0 6px">상자를 옮기면 그 안 철의 서가가 함께 바뀝니다${isLedSurvey()?' (대장 철은 대장 서가를 그대로 두고 상자 위치만 적습니다)':''}. 옮기기 전에 복구 지점을 남깁니다. 위치를 정한 적 없는 상자는 안의 철이 가장 많은 서가로 봅니다.</p>
    ${all.length?`<div class="row" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label class="fld"><span>서가·상자로 거르기</span><input id="bxQ" value="${esc(BX.q)}" placeholder="예: 01-02 또는 01"></label>
     <label class="fld"><span>받을 서가</span><input id="bxTo" placeholder="예: 05-01"></label><button class="btn p" id="bxGo">고른 상자 옮기기 (${BX.sel.size})</button></div>
    <div class="scroll" style="max-height:340px;margin-top:8px"><table class="t"><thead><tr><th><input type="checkbox" id="bxAll" style="width:auto;min-height:0" aria-label="보이는 상자 전부"></th><th>상자</th><th>지금 위치</th><th>철</th><th>위치 다른 철</th><th>최근 이동</th><th></th></tr></thead><tbody>

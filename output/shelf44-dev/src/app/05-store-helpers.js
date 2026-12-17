@@ -79,10 +79,16 @@ async function package23(test=false){const who32=identity32,at32=rev32();
  }catch(e){stopWait();await modal('<h3>백업 검증 실패</h3><p>'+esc(e.message)+'</p><p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
 }
 async function points23(){
- const list=(await snapIndex()).filter(a=>a.sid===M.sid);
- const p=modal('<h3>복구 지점</h3><p>이 브라우저에 최근 '+SNAP_MAX+'개까지 보관합니다. 별도 ZIP도 보관하세요.</p><div class="opRows">'+list.map((s,i)=>'<article>'+esc(fmtT(s.t)+' · '+s.why+' · '+s.n+'철')+'<br>'+(s.sha?'SHA-256 포함':'이전 사본 · 검증값 없음')+' '+linkBtn(i,'되돌리기')+'</article>').join('')+'</div>',[{label:'닫기',v:null},{label:'복구 지점 생성',v:1,cls:'p'}]);
- $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>snapRestore(list[+b.dataset.op].k),0)});
- if(await p){if(!await snapTake('사용자 복구 지점',true))throw Error('사본 저장 실패');return points23()}
+ /* 12-15R23: 복구 지점 창 하나. 작업 도구 [복구 지점]·바로가기 [저장·복구]·시작 화면이 모두 이 창을 엽니다(공간 진단도 여기로 합침) */
+ const m=M;if(!M)return;
+ const x=await navigator.storage?.estimate?.().catch(()=>null),mb=n=>(n/1048576).toFixed(1)+' MB';
+ const html=await snapHtml(),cnt=mode==='idb'?(await snapIndex()).filter(s=>s.sid===M.sid).length:0;if(m!==M)return;
+ const st=saveErr?'저장 실패':unsaved.size||metaUns?'저장 중':'저장됨';
+ const wait=modal('<h3>복구 지점</h3><p>'+esc(M.name)+' · '+st+(unsaved.size?' · 미저장 '+unsaved.size+'철':'')+' · 복구 지점 '+cnt+'개</p><p class="sm">이 브라우저 안에 조사 전체를 하루 한 번, 그리고 일괄 작업·합치기 직전마다 남깁니다(최근 '+SNAP_MAX+'개 안팎). 실수했을 때 그 시점으로 되돌립니다. 브라우저 자료를 지우면 함께 사라지므로 작업 파일(JSON)도 따로 보관하세요.</p><div class="row"><button class="btn p" id="snapNow23">지금 복구 지점 만들기</button><button class="btn" data-p54="backup">작업 파일(JSON) 저장</button></div><div class="scroll">'+html+'</div><p class="sm mut">'+(mode==='idb'?'IndexedDB':'소형 저장소')+' · '+(x?.quota?'브라우저 사용 '+mb(x.usage)+' / 허용 '+mb(x.quota):'용량 정보 없음')+' · 마지막 작업 파일 저장 '+(M.lastExport?fmtT(M.lastExport):'없음')+'</p>',[{label:'닫기',v:null}]);
+ const close=()=>$('#modalBox .acts button')?.click();
+ $('#snapNow23').onclick=async()=>{if(m!==M)return;const ok=await snapTake('직접 만든 복구 지점',true);close();toast(ok?'복구 지점을 만들었습니다':'복구 지점 저장 실패 · 작업 파일을 저장하세요',ok?'':'w');if(ok)setTimeout(()=>points23(),300)};
+ for(const b of $$('#modalBox [data-snap]'))b.onclick=()=>{close();if(m===M)snapRestore(b.dataset.snap)};
+ await wait
 }
 function changes23(){return actions49('history')}
 async function workText(){return protected23(JSON.parse(JSON.stringify(workFile())))}

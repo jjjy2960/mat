@@ -52,7 +52,7 @@ $('#menu44').onclick=async()=>{
  if(!chosen){$('#menu44').focus({preventScroll:true});return}
  if(chosen.btn44==='studio44'){go('draw');return}
  if(chosen.favorite44){$('#bar32 [data-fav32="'+chosen.favorite44+'"]')?.click();return}
- if(chosen.page44)jump44(chosen.page44);else $('#'+chosen.btn44)?.click()
+ if(chosen.page44)jump44(chosen.page44);else if(chosen.btn44==='chipMode')setLayer45(uiMode()==='field'?'admin':'field');else $('#'+chosen.btn44)?.click()
 };
 function uxOrder(){
  if(!ux.order?.length)return;

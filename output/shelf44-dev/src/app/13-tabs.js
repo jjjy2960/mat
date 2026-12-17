@@ -23,7 +23,7 @@ async function askPin59(){let pin='';
  unlock59=true;try{setLayer45('admin')}finally{unlock59=false}}
 function applyMode(){StateP.notify();uxOrder();document.body.classList.toggle('nos45',!M);const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
   $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
-  const c=$('#chipMode');if(c){c.textContent=f?'현장 모드':'관리 모드';c.setAttribute('aria-pressed',String(f));c.title=f?'지금: 서고에서 쓰는 탭만 · 누르면 모든 탭(관리 모드)':'지금: 모든 탭 · 누르면 서고용 탭만(현장 모드)'}layer45()}
+  layer45()}
 function layer45(){const el=$('#layer45');if(!el)return;if(M)try{AccessQ.locked()}catch{}el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
   el.innerHTML=f?'<span><b>현장 모드</b><span class="d45"> · 서고에서 점검·입력</span>'+(locked59()?' · 잠금':'')+'</span><button type="button" class="btn s" id="layerGo45">관리 모드로</button>':'<span><b>관리 모드</b><span class="d45"> · 검토·정리·출력·도구</span></span><button type="button" class="btn s" id="layerGo45">현장 모드로</button>';
   tools13(el);$('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}

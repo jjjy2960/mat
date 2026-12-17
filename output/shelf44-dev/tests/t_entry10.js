@@ -78,9 +78,18 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  ok((await pg.textContent('#b9p')).includes('6철'),'미리보기 6철');await mbtn('등록');
  const all=await items(),made=all.slice(before);console.log(made.map(x=>x.id+' '+x.title+' '+x.vol).join(' | '));
  ok(made.length===6&&made[0].id===startId&&made[5].title==='2012 학적부'&&made[5].vol==='2/2'&&made[0].y1===2010&&made.every(x=>x.dept==='교무부'&&x.ret==='영구'),'2010~2012 × 2권 = 6철');
+
  await mbtn('이 번호들 라벨 출력');ok(await pg.evaluate(()=>document.querySelector('[data-t=labels]').getAttribute('aria-selected')==='true'||TAB==='labels'),'라벨 출력 탭으로');
  ok((await val('#lbList')).split(/,\s*/).length===6,'라벨 번호 6개');
  await tab('input');ok(await val('#fId')!==startId&&!made.some(x=>x.id===null),'다음 번호로 넘어감');
+
+ // 6-1 (v18) 옛 [묶음 등록]: 같은 제목 5권 중 3권부터, 연도 범위 유지
+ await pg.fill('#fTitle','인사기록 철');await pg.fill('#fY1','2015');await pg.fill('#fY2','2019');await pg.dispatchEvent('#fY2','input');
+ const b2=(await items()).length;await tools13();await pg.click('#batch9');await wait(200);await pg.fill('#b9a','2015');await pg.fill('#b9b','2015');await pg.fill('#b9n','5');await pg.fill('#b9s','3');await wait(150);
+ ok((await pg.textContent('#b9p')).includes('3철'),'첫 권 3 · 5권 → 미리보기 3철');await mbtn('등록');await pg.keyboard.press('Escape');await wait(300);
+ const m2=(await items()).slice(b2);console.log(m2.map(x=>x.id+' '+x.title+' '+x.vol+' '+x.y1+'~'+x.y2).join(' | '));
+ ok(m2.length===3&&m2.map(x=>x.vol).join()==='3/5,4/5,5/5'&&m2.every(x=>x.y1===2015&&+x.y2===2019&&x.title==='인사기록 철'),'묶음 등록 합침: 3/5~5/5, 2015~2019 유지');
+ ok(!(await pg.$('#series')),'옛 [묶음 등록] 단추 없음');
 
  // 10 서가 검토 표 + 1 기록
  await clear();await tools13();await pg.click('#rev9');await wait(300);

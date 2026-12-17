@@ -47,11 +47,10 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
 function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 새 판의 자료 형식이라 열지 않았습니다. 새 판으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
   if(mode!=='idb'||!DB){return flush()}
   try{return savePages30(M,I,false).then(()=>{lastSaved=now();saveErr='';showSave();return true}).catch(e=>{saveErr='저장 오류: '+e.message;showSave();return false})}catch(e){saveErr=e.message;return Promise.resolve(false)}}
-async function snapHtml(){if(mode!=='idb')return '<p class="sm mut">이 브라우저는 작은 저장소를 써서 자동 사본을 남기지 않습니다. 작업 파일을 자주 저장하세요.</p>';
+async function snapHtml(){if(mode!=='idb')return '<p class="sm mut">이 브라우저는 작은 저장소를 써서 복구 지점을 남기지 않습니다. 작업 파일을 자주 저장하세요.</p>';
   const idx=(await snapIndex()).filter(s=>s.sid===M.sid);
-  if(!idx.length)return '<p class="sm mut">아직 사본이 없습니다.</p>';
+  if(!idx.length)return '<p class="sm mut">아직 복구 지점이 없습니다.</p>';
   return `<table class="t snaps"><tbody>${idx.map(s=>`<tr><td class="nw">${esc(fmtT(s.t))}</td><td>${esc(s.why)}</td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-snap="${esc(s.k)}">이 시점으로 되돌리기</button></td></tr>`).join('')}</tbody></table>`}
-async function paintSnaps(){const el=$('#stSnaps');if(!el||!M)return;el.innerHTML=await snapHtml();$$('[data-snap]',el).forEach(b=>b.onclick=()=>snapRestore(b.dataset.snap))}
 
 /* ---- 시계: 합치기는 ‘나중에 고친 값’을 PC 시계로 고르므로, 시계가 틀린 PC를 알림 ---- */
 let CLOCK_MAX=0;   /* 저장된 내용 가운데 가장 늦은 시각. 지금보다 CLOCK_TOL 넘게 늦으면 어느 PC 시계가 틀린 것 */

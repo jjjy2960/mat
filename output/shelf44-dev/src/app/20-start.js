@@ -90,7 +90,7 @@ function renderStart(){
     ${fsSupported()?`<h4>자동 저장 파일</h4><div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button></div>
     <p class="sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). 브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</p>`:''}
     ${dirHtml()}</details>`:''}
-    <details class="more" id="stSnapD"><summary>자동 사본 (되돌리기) — 실수했을 때</summary><p class="sm mut" style="margin:6px 0">하루 한 번, 그리고 일괄 작업·합치기 직전에 이 PC 안에 조사 전체를 남깁니다 (최근 12개). 실수했을 때 그 시점으로 되돌립니다.</p><div id="stSnaps" class="scroll" style="max-height:240px"></div></details>
+    <div class="row" id="stSnapD"><button type="button" class="btn" data-p54="safety">복구 지점 (되돌리기)</button><span class="sm mut">실수했을 때 하루 시작·일괄 작업·합치기 직전으로 되돌립니다</span></div>
    </div>
    <div class="pan">
     <h3 style="margin-top:0">이 기기·조사</h3>
@@ -104,12 +104,12 @@ function renderStart(){
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
-    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 자동 사본을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
+    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
     <p class="xs mut" style="margin-top:8px">수정본 @LABEL@ · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
-  $('#stSave').onclick=saveWork;paintSnaps();paintArch();todoWire();
+  $('#stSave').onclick=saveWork;paintArch();todoWire();
   dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
   $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
   $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};

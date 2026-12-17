@@ -169,9 +169,8 @@ function draw32(){
  update44();$('#help321').hidden=!content321||!!M;if(!M)return;
  const key=[identity32,isPhone,mode44(),simple,scope,TAB,fav32().join(','),prefs32.hand].join('|');if(barKey32===key)return;barKey32=key;
  const favs=fav32().filter(k=>!((simple||mode44()==='tablet')&&['input','move','find','check','hub'].includes(k)));  /* 12-15R13 태블릿은 위 탭·메뉴줄에 같은 단추가 있음 */  /* 12-15R8 현장 모드는 위 메뉴줄에 같은 단추가 있음 */
- host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="simple32" aria-pressed="'+simple+'">'+(simple?'전체 화면 보기':'간편 작업')+'</button><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 맞춤</button><button id="safe321" type="button" title="현재 화면 갱신 · 파일 다시 열지 않음" aria-label="화면 갱신">'+icon13("refresh")+' 갱신</button><button id="end32">마감 점검</button></div>';
- $('#simple32').onclick=()=>{set32({['light_'+mode44()]:!simple});window.scrollTo(0,0)};
- $('#safe321').onclick=refresh321;$('#edit32').onclick=settings32;$('#end32').onclick=finish32;
+ host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 맞춤</button><button id="safe321" type="button" title="현재 화면 갱신 · 파일 다시 열지 않음" aria-label="화면 갱신">'+icon13("refresh")+' 갱신</button><button id="end32">마감 점검</button></div>';
+  $('#safe321').onclick=refresh321;$('#edit32').onclick=settings32;$('#end32').onclick=finish32;
  $$('[data-fav32]',host).forEach(b=>b.onclick=()=>{
  const k=b.dataset.fav32;
  if(['input','hub','check','move'].includes(k)){go(k);window.scrollTo(0,0)}

@@ -25,7 +25,6 @@ run(process.argv[2],60,async({pg,tab,modal,toast,dl,card})=>{
   if(!fc)return bad('파일 선택창 없음');await fc.setFiles(f);
   for(let i=0;i<20;i++){await pg.waitForTimeout(300);const m=await pg.$('#modal.on');if(m){const b=await pg.$$('#modalBox .acts button');await b[b.length-1].click()}}
   const a0=await pg.$('#ckAllOk');if(a0){await a0.click();await pg.waitForTimeout(300);await modal('last')}
-  if(await pg.evaluate(()=>document.body.classList.contains('one32'))){await pg.evaluate(()=>document.querySelector('#simple32').click());await pg.waitForTimeout(400)}
   await pg.click('#ckBody [data-cv="sort"]');await pg.waitForTimeout(400);
   globalThis.DLN='csvSx';const sx=keep(await dl(async()=>{await pg.click('#s44xl');await pg.waitForTimeout(400)}),'xlsx');
   globalThis.DLN='csvSc';const sc=keep(await dl(async()=>{await pg.click('#s44csv');await pg.waitForTimeout(400)}),'csv');

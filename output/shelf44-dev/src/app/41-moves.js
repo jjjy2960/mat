@@ -304,11 +304,10 @@ let panel33=null,lock33=false;
 function focus36(){
  const host=$('#ckSeq'),active=TAB==='check'&&CKS.seq&&CKS.view==='chk'&&host&&LG();
  document.body.classList.toggle('field36',!!(active&&uiMode()==='field'));update44();
- if(!active||$('#focus36'))return;
+ if(!active||$('#tools36'))return;
  const head=document.createElement('div');head.id='tools36';
- head.innerHTML='<button class="btn" id="focus36" aria-pressed="'+!!prefs32.focus36+'">'+(prefs32.focus36?'집중 종료':'집중 모드')+'</button><button class="btn" id="refresh36">갱신</button><button class="btn" id="save36">마감 점검</button>';
+ head.innerHTML='<button class="btn" id="refresh36">갱신</button><button class="btn" id="save36">마감 점검</button>';
  host.prepend(head);
- $('#focus36').onclick=()=>{set32({focus36:!prefs32.focus36});head.remove();focus36();window.scrollTo(0,0);$('#focus36').focus({preventScroll:true});uxRemember()};
  $('#refresh36').onclick=refresh321;$('#save36').onclick=finish32
 }
 function point36(p){

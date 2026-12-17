@@ -121,7 +121,7 @@ function studio38(){
  const pair41=id=>/^(0[1-9]|[1-9]\d)-(0[1-9]|1[0-6])$/.exec(id);
  
  const pad41=n=>String(n).padStart(2,'0');
- let first42=null;try{first42=plan42(cells41)}catch{}
+ let first42=null;try{first42=plan42(cells41)}catch(e){quiet(e)}
  function make42(base,p){
  const next=clone(base),taken=new Set(),before=new Map(base.objects.filter(israck).map(o=>[o.t,o])),racks=[];
  const ids=new Set(cells41);
