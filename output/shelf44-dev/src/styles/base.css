@@ -1249,3 +1249,9 @@ html:root[data-skin=high] #modalBox .acts .btn.danger25{color:#9b0000!important;
 @media (min-width:1100px){#t-shelf .cols27{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
  #t-shelf .cols27 .h27{margin-top:0}
  #t-shelf .cols27 #shNow{max-height:calc(100vh - 260px)!important}}
+
+/* v27: 탭이 11개가 되어 태블릿 가로(높이 610px) 레일에서 마지막 탭이 화면 아래로 밀림 → 낮은 화면에서는 레일 단추를 조금 낮춤(48px 이상 유지) */
+@media (max-height:700px){html.rail15 #tabs button[data-t]{min-height:48px!important;padding-block:1px!important;gap:1px!important}
+ html.rail15 #tabs button[data-t] .ti{height:24px!important;padding-block:3px!important}
+ html.rail15 #tabSep{margin:2px auto!important}
+ html.rail15 :is(#tabs,#mobile44:not([hidden])){padding-block:2px 4px!important;gap:0!important}}
