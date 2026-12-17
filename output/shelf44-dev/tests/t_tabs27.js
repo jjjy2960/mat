@@ -17,7 +17,7 @@ run(process.argv[2],20,async({pg,tab,errs})=>{let bad=0;const ok=(c,m)=>{console
  await tab('start');await w();const steps=await pg.evaluate(()=>[...document.querySelectorAll('.steps [data-go]')].map(b=>b.dataset.go));ok(steps[0]==='codes'&&steps[1]==='shelf','시작 단계: 양식 확인→codes, 서가·칸 만들기→shelf ('+steps.slice(0,2)+')');
  await pg.evaluate(()=>document.querySelectorAll('.steps [data-go]')[1].click());await w();ok(await pg.evaluate(()=>document.body.dataset.tab==='shelf'),'단계 단추가 서가·칸 탭을 엶');
  // 옛 탭 순서 설정에 새 탭 끼우기
- const ord=await pg.evaluate(()=>{localStorage.setItem('slr-ux21',JSON.stringify({order:['input','codes','labels','start','hub','tidy','out','check','move','draw']}));return 1});
+ await pg.addInitScript(()=>{if(!sessionStorage.getItem('t27')){sessionStorage.setItem('t27','1');localStorage.setItem('slr-ux21',JSON.stringify({order:['input','codes','labels','start','hub','tidy','out','check','move','draw']}))}});
  await pg.reload();await pg.waitForFunction(()=>window.__slr&&__slr.M&&document.querySelector('#tabs button[data-t]:not([disabled])[data-t=hub]'),null,{timeout:15000}).catch(()=>{});await pg.waitForFunction(()=>document.querySelector('#tabs button[data-t]')?.dataset.t==='input',null,{timeout:15000}).catch(()=>{});await w(300);const o2=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button[data-t]')].map(b=>b.dataset.t).join(','));ok(o2.startsWith('input,codes,shelf,labels'),'옛 탭 순서에 서가·칸이 양식 뒤로 ('+o2+')');
  await pg.evaluate(()=>localStorage.removeItem('slr-ux21'));
  // 현장 모드: 두 탭 다 숨김
