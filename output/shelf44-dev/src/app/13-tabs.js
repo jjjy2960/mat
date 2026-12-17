@@ -12,25 +12,18 @@ function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'l
 const FIELD_TABS={list:['start','hub','labels','input','move','draw'],ledger:['start','hub','check','input','move','draw']};
 function uiMode(){try{const v=localStorage.getItem('slr-mode');if(v==='field'||v==='admin')return v}catch(e){quiet(e)}return 'admin'}
 function layerSet45(){try{const v=localStorage.getItem('slr-mode');return v==='field'||v==='admin'}catch{return false}}
-let unlock59=false;
-function locked59(){try{return !!M&&AccessQ.locked()}catch{return false}}
-function setUiMode(v){if(v==='admin'&&uiMode()==='field'&&!unlock59&&locked59()){askPin59();return false}try{localStorage.setItem('slr-mode',v)}catch(e){quiet(e)}applyMode();return true}
-async function askPin59(){let pin='';
- const p=modal('<h3>관리 모드로 돌아가기</h3><p class="sm">이 기기는 모드 잠금이 켜져 있습니다. PIN을 입력하세요.</p><input type="password" inputmode="numeric" autocomplete="off" id="pin59" aria-label="PIN" style="width:100%;min-height:44px;font-size:16px;padding:8px 12px;box-sizing:border-box">',[{label:'취소',v:null},{label:'관리 모드로',v:1,cls:'p'}]);
- const el=$('#pin59');if(el){el.oninput=()=>{pin=el.value};setTimeout(()=>el.focus(),50)}
- if(!await p)return;
- if(!await AccessQ.check(pin)){AccessQ.event('관리 모드 전환','','PIN 틀림');return toast('PIN이 다릅니다. 현장 모드를 유지합니다','w')}
- unlock59=true;try{setLayer45('admin')}finally{unlock59=false}}
+/* v23: 모드 잠금(PIN) 기능을 없앰. 현장↔관리 모드는 단추 하나로 오감 */
+function setUiMode(v){try{localStorage.setItem('slr-mode',v)}catch(e){quiet(e)}applyMode();return true}
 function applyMode(){StateP.notify();uxOrder();document.body.classList.toggle('nos45',!M);const f=!!M&&uiMode()==='field';document.body.classList.toggle('field',f);const k=isLedSurvey()?'ledger':'list';
   $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
   layer45()}
-function layer45(){const el=$('#layer45');if(!el)return;if(M)try{AccessQ.locked()}catch{}el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
-  el.innerHTML=f?'<span><b>현장 모드</b><span class="d45"> · 서고에서 점검·입력</span>'+(locked59()?' · 잠금':'')+'</span><button type="button" class="btn s" id="layerGo45">관리 모드로</button>':'<span><b>관리 모드</b><span class="d45"> · 검토·정리·출력·도구</span></span><button type="button" class="btn s" id="layerGo45">현장 모드로</button>';
+function layer45(){const el=$('#layer45');if(!el)return;el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
+  el.innerHTML=f?'<span><b>현장 모드</b><span class="d45"> · 서고에서 점검·입력</span></span><button type="button" class="btn s" id="layerGo45">관리 모드로</button>':'<span><b>관리 모드</b><span class="d45"> · 검토·정리·출력·도구</span></span><button type="button" class="btn s" id="layerGo45">현장 모드로</button>';
   tools13(el);$('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}
 function setLayer45(v){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
   toast(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다')}
 async function askLayer45(){if(!M||READONLY||layerSet45())return;if(busyImport||uiBusy()){setTimeout(askLayer45,1500);return}
-  const v=await modal('<h3>오늘 이 기기에서 무엇을 하나요?</h3><p class="sm">고른 대로 화면을 맞춥니다. 화면 맨 위 띠에서 언제든 바꿀 수 있습니다.</p><ul class="sm"><li><b>현장 모드</b>: 서고에서 철 찾기·점검·입력·서가 이동만. 큰 단추, 짧은 메뉴</li><li><b>관리 모드</b>: 사무실에서 검토·목록 정리·출력·작업 도구 전체</li></ul>',[{label:'서고에서 점검·입력 (현장 모드)',v:'field',cls:'p'},{label:'사무실에서 검토·출력 (관리 모드)',v:'admin'}]);
+  const v=await modal('<h3>오늘 이 기기에서 무엇을 하나요?</h3><p class="sm">고른 대로 화면을 맞춥니다. 화면 맨 위 띠에서 언제든 바꿀 수 있습니다.</p><ul class="sm"><li><b>현장 모드</b>: 서고에서 철 찾기·점검·입력·서가 이동만. 큰 단추, 짧은 메뉴</li><li><b>관리 모드</b>: 사무실에서 검토·목록 정리·출력·작업 도구 전체</li></ul>',(document.documentElement.dataset.screen==='pc'?[{label:'서고에서 점검·입력 (현장 모드)',v:'field'},{label:'사무실에서 검토·출력 (관리 모드)',v:'admin',cls:'p'}]:[{label:'사무실에서 검토·출력 (관리 모드)',v:'admin'},{label:'서고에서 점검·입력 (현장 모드)',v:'field',cls:'p'}]));
   if(v==='field'||v==='admin')setLayer45(v)}
 function go(t){if(TAB==='tidy'&&t!=='tidy'&&$('#drawer')?.dirty22?.()){drawerLeave22().then(ok=>{if(ok)go(t)});return}
  /* v22: 현장 모드에서는 현장 탭만 (시작 카드·배너·주소 #으로 관리 탭에 들어가던 길을 막음) */

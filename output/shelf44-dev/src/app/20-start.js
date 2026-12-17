@@ -12,10 +12,10 @@ function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledSta
   return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>`}
 function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
-  const S=[['양식 확인','codes',!!M.formT||L.length>0,''],['서가·칸 만들기','codes',shelves.length>0,shelves.length?shelves.length+'개':''],
+  const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','codes',shelves.length>0,shelves.length?shelves.length+'개':''],
     ['임시라벨 출력','labels',lab||L.length>0,''],['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
-  let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;
+  let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
   return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 /* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
@@ -117,7 +117,6 @@ function renderStart(){
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
     if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
-    if(uiMode()==='field'&&locked59()&&(who!==M.dev.name||code!==M.dev.code))return toast('현장 모드 잠금 중에는 입력자를 바꿀 수 없습니다. 관리 모드에서 바꾸세요','w');
     if(code==='L'&&LG())return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
     if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');

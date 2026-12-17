@@ -45,7 +45,7 @@ DEV="iPhone 13" run t_outcards_phone node t_outcards.js "$F"
 run t_syn            node t_syn.js "$F"                     # 12-15R1 동의어 추천(실제형 제목·경고·승인)
 run t_dmerge         node t_dmerge.js "$F"                  # 12-15R2 부서 통합
 DEV="iPhone 13" run t_dmerge_phone node t_dmerge.js "$F"
-run t_lock           node t_lock.js "$F"                    # 12-15R3 모드 잠금
+run t_lock           node t_lock.js "$F"                    # v23 모드 잠금(PIN) 제거 확인
 DEV="iPhone 13" run t_lock_phone node t_lock.js "$F"
 run t_save           node t_save.js "$F"                    # 12-15R4 저장 상태·이력 입구·상자
 DEV="iPhone 13" run t_save_phone node t_save.js "$F"
@@ -67,6 +67,7 @@ run t_allx            node t_allx.js "$F"                    # v20 모든 엑셀
 run t_v20             node t_v20.js "$F"                     # v20 개인정보 경고·내보내기 전 확인
 run t_v21             node t_v21.js "$F"                     # v21 서가 글자 범위·서가 완료 때 실물 철 수·일일 보고 작업량
 run t_v22 node t_v22.js "$F"   # 12-15R27 v22 심층 리뷰 수정
+run t_v23 node t_v23.js "$F"   # 12-15R28 PIN 제거·대장 철 포함·첫 현장 시뮬레이션 수정
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

@@ -65,7 +65,7 @@ async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify()
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 function operationHome(){
  if(!M)return toast('조사를 먼저 시작하세요','w');
- const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','모드 잠금'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['report','결과보고서 Excel'],['zip','검증 ZIP 백업'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+ const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','작업 설정 (작업 이력·변경분 분할 저장·사용성 평가)'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['report','결과보고서 Excel'],['zip','검증 ZIP 백업'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
  tools28(options);
  $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{const k=b.dataset.op;closeOps();setTimeout(()=>k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k),0)})
 }
@@ -320,7 +320,7 @@ function status28(){
  const s=curShelf(),key=[M.sid,ver,I.size,s].join('|');
  if(key!==key28){num28=0;for(const x of I.values())if(!x.del&&!x.ledOf&&locOf(x)===s&&(!isLed(x)||['있음','위치다름'].includes(x.chk)))num28++;key28=key}
  const n=M.shelves[s]?.expected,has=n!=null&&n!=='',pct=n>0?Math.round(num28/n*100):null;
- el.innerHTML='<span>'+ico28('pin')+esc(s?'서가 '+s+' '+place27():'서가 미선택')+'</span><span>'+esc(M.dev.name)+'</span><span class="run28">'+(s?num28.toLocaleString()+'철'+(has?' / '+esc(n)+'철':' · 실물 수 미입력'):'전체 '+I.size.toLocaleString()+'철')+'</span>'+(pct!=null?'<progress max="100" value="'+Math.min(pct,100)+'" aria-label="현재 서가 수량 대비 등록률"></progress><b>'+pct+'%</b>':'')+(s&&TAB==='input'&&!READONLY?'<button type="button" class="btn s done22'+(M.shelves[s]?.done?' p':'')+'" data-done22>'+(M.shelves[s]?.done?'끝냄 · 풀기':'서가 완료')+'</button>':'');
+ el.innerHTML='<span>'+ico28('pin')+esc(s?'서가 '+s+' '+place27():'서가 미선택')+'</span><span>'+esc(M.dev.name)+'</span><span class="run28">'+(s?num28.toLocaleString()+'철'+(has?' / '+esc(n)+'철':' · 실물 수 미입력'):'전체 '+listItems().length.toLocaleString()+'철')+'</span>'+(pct!=null?'<progress max="100" value="'+Math.min(pct,100)+'" aria-label="현재 서가 수량 대비 등록률"></progress><b>'+pct+'%</b>':'')+(s&&TAB==='input'&&!READONLY?'<button type="button" class="btn s done22'+(M.shelves[s]?.done?' p':'')+'" data-done22>'+(M.shelves[s]?.done?'끝냄 · 풀기':'서가 완료')+'</button>':'');
 }
 /* v22 세로 화면에서는 [서가 완료]가 '서가·설정' 쪽에 숨어 있어, 위치 줄에도 같은 단추를 둠 */
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-done22]'))$('#shDone')?.click()});
@@ -334,7 +334,7 @@ function tools28(options){
  ['설정','tool','projects rules dmerge lock','']
  ];
  const hot=field?['zip','drafts','handoff','again']:['zip','import','health','zone'];
- const aliases={lock:'모드 잠금 PIN 현장 관리 권한 역할 점검 전용',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',excel:'엑셀 내보내기 xlsx',exports:'엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+ const aliases={lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',excel:'엑셀 내보내기 xlsx',exports:'엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
  const norm=v=>v.toLowerCase().replace(/[\s·]/g,'');
  const order=field?[0,3,1,2,4]:[0,1,2,3,4];
  modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+

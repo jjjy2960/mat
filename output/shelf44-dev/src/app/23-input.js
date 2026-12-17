@@ -70,7 +70,9 @@ function showErrors50(v,idp){
  const title=document.createElement('b');box.append(title);
  const update=()=>{const n=box.querySelectorAll('button').length;title.textContent='저장 전 확인 '+n+'건';box.hidden=!n};
  function jump(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'instant'})}
+ document.querySelectorAll('#t-input .err23').forEach(x=>x.remove());
  for(const [el,msg] of issues){
+  if(el.id!=='inShelf'){const m=document.createElement('small');m.className='err23';m.id='ie23'+el.id;m.setAttribute('aria-hidden','true');m.textContent=msg;el.insertAdjacentElement('afterend',m)}
   const b=document.createElement('button');b.type='button';b.textContent=msg;b.id='err50'+el.id;b.onclick=()=>jump(el);box.append(b);
   el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',b.id);el.classList.add('bad');
  }
@@ -78,7 +80,7 @@ function showErrors50(v,idp){
 }
 function clearOne50(el){
  const b=document.getElementById('err50'+el.id);if(!b)return;
- b.remove();el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');el.classList.remove('bad');
+ b.remove();document.getElementById('ie23'+el.id)?.remove();el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');el.classList.remove('bad');
  const box=$('#issues50'),n=box.querySelectorAll('button').length;box.hidden=!n;if(n)box.firstChild.textContent='저장 전 확인 '+n+'건'
 }
 $('#t-input').addEventListener('input',e=>{if(e.target.matches('input')){e.target.dataset.touched50='1';clearOne50(e.target)}},true);

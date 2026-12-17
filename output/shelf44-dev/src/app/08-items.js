@@ -6,6 +6,8 @@ function setOk(it,v,t){capture(it);t=Math.max(t||now(),itT(it)+1);if(v){if(!it.o
 const live=()=>{const a=[];for(const x of I.values())if(!x.del)a.push(x);return a};
 /* 목록 만들기용 철: 대장 점검의 대장 철(dev LEDGER)은 빼고. 목록 정리·일련번호·상자 배정·목록대장·분류 목록·일일 보고·경과 목록에 씀 */
 const listItems=()=>{const a=[];for(const x of I.values())if(!x.del&&x.dev!=='LEDGER')a.push(x);return a};
+/* v23: 보고·출력용 철. 대장 점검 조사면 대장 철(실물 없음으로 점검한 것은 뺌)과 대장외 철을 함께 셈. 권별 철(ledOf)은 대장 철과 겹치므로 뺌 */
+function repItems23(){if(!isLedSurvey())return listItems();const a=[];for(const x of I.values())if(!x.del&&(x.dev==='LEDGER'?x.chk!=='없음':!x.ledOf))a.push(x);return a}
 const expiry=it=>{if(it.ret==='영구'||it.ret==='준영구')return it.ret;const y=+it.y2||+it.y1;if(!y||!/^\d+$/.test(it.ret||''))return '';return y+(+it.ret)};
 const okChanged=it=>it.ok&&WATCH.some(f=>(it.ft[f]||0)>(it.ft.ok||0));
 const titleV=it=>it.title+(it.vol?` (${it.vol})`:'');

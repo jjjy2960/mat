@@ -1131,3 +1131,10 @@ html[data-skin=night] .pre20.ok{background:#0F2E24;border-color:#1F6B52}
 /* v22 세로·휴대폰: 위치 줄의 [서가 완료] (가로 화면에는 입력 칸 위에 이미 있음) */
 #status28 .done22{display:none;margin-left:8px;min-height:36px;padding:4px 12px;flex:none}
 html[data-layout13=portrait] #status28 .done22,body.phone32 #status28 .done22{display:inline-flex;align-items:center}
+
+/* v23: 입력칸 바로 아래 오류 문구(위쪽 요약이 화면 밖일 때도 보이게) · 첫 조사 빈 화면 */
+#t-input .err23{display:block;margin:4px 0 0;color:#B42318;font-size:13px;font-weight:600;line-height:1.35}
+html[data-skin=night] #t-input .err23{color:#FDA29B}
+#hTiles .empty23{grid-column:1/-1;padding:18px;color:var(--muted,#5b6770);background:var(--soft,#f4f7f8);border-radius:10px}
+/* v23: 조사를 만들기 전에는 쓸 수 없는 머리줄 항목 숨김 */
+body.nos45 #opOpen,body.nos45 #saveSt{display:none!important}
