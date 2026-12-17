@@ -237,7 +237,10 @@ async function clearForm(){
  clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
 /* 서가 */
 function commitShelf13(s){uxIndex=-1;s=String(s||'').trim();const prev=M.cur.shelf;if(prev!==s&&M.cur.p27){M.cur.p27.side='';M.cur.p27.level=''}M.cur.shelf=s;queueMicrotask(renderRecentT);if(prev&&prev!==s)queueMicrotask(()=>e9ShelfLeft(prev));
-  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s])}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();preview50(formVals())}
+  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s])}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();
+  /* v22: 서가를 옮긴 뒤 입력칸 번호가 다른 서가 초안이 쓰는 번호면 다음 빈 번호로 (그대로 두면 저장·여러 철 등록이 막힘) */
+  if(F.mode==='new'){const p=parseId(fEl('Id').value),h=reserved13();if(p&&h.has(p.id)){const q=parseId(M.cur.next);M.cur.next=nextFree(M.dev.code,q?.code===M.dev.code?q.n:1,h);fEl('Id').value=M.cur.next;markMeta()}}
+  preview50(formVals())}
 let choosing13=false,saving13=false,savedCount13=0;
 function reserved13(){
  return new Set(Object.values(drafts()).filter(x=>x.mode==='new'&&x.shelf!==curShelf()).map(x=>parseId(x.id)?.id||x.id))
