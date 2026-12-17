@@ -115,6 +115,7 @@ function combine(a,b,primary){
  }
  if(a.chk!=='위치다름'&&a.real&&ta.chk){a.real='';changed=true}
  if(b.revision&&(!a.revision||b.revision.n>a.revision.n||b.revision.n===a.revision.n&&b.revision.id>a.revision.id)){a.revision=b.revision;changed=true}
+ else if(changed&&b.revision&&a.revision&&a.revision.id!==b.revision.id)a.revision={n:Math.max(a.revision.n||0,b.revision.n||0)+1,id:uid(),by:'merge'};
  return changed
 }
 function resolveField(c,use){

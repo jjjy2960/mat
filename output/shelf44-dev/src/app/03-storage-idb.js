@@ -132,7 +132,7 @@ function doFlush(){
   clearTimeout(flushT);flushT=null;
   if(!M||LOCK_LOST||READONLY)return Promise.resolve();
   M.appVer=VER;{const t=now();if(t>(M.seenT||0))M.seenT=t}
-  if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;lastSaved=now();saveErr=''}catch(e){saveErr=STORE_BAD?'저장 안 됨 (브라우저가 막음). 작업 파일로 내보내세요.':'저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
+  if(mode==='ls'){try{localStorage.setItem('slr-doc',JSON.stringify({meta:M,items:[...I.values()]}));pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;lastSaved=now();saveErr=''}catch(e){saveErr=STORE_BAD?'저장 안 됨 (브라우저가 막음). 작업 파일로 내보내세요.':'저장 공간이 부족합니다. 작업 파일을 저장하세요.'}showSave();return Promise.resolve()}
   if(!DB)return Promise.resolve();
   const ids=[...pendItems];pendItems.clear();const wm=pendMeta.v||!!ids.length||metaUns;pendMeta.v=false;
   return new Promise(res=>{let tx;try{

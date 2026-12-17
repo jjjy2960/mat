@@ -1,6 +1,6 @@
 const AccessQ=(()=>{
- const key=()=>JSON.stringify([M.sid,M.dev.id,M.dev.name]);
- const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('Q:'+k+key()))??d}catch{return d}};
+ const key=()=>JSON.stringify([M.sid,M.dev.id]),old22=()=>JSON.stringify([M.sid,M.dev.id,M.dev.name]);
+ const get=(k,d)=>{try{const v=localStorage.getItem('Q:'+k+key())??localStorage.getItem('Q:'+k+old22());return JSON.parse(v)??d}catch{return d}};
  const put=(k,v)=>localStorage.setItem('Q:'+k+key(),JSON.stringify(v));
  const migrate=()=>{const o=get('role',null);if(o&&o.name&&o.hash){put('lock',{salt:o.salt,hash:o.hash,strict:o.name==='점검'});put('role',{});try{localStorage.setItem('slr-mode','field')}catch{}setTimeout(()=>{try{setLayer45('field');toast('예전 역할 설정을 모드 잠금으로 옮겼습니다 · 관리 모드로 돌아갈 때 같은 PIN','w')}catch{}},0)}};
  const lockInfo=()=>{if(!M)return {};migrate();return get('lock',{})};

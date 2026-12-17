@@ -143,7 +143,7 @@ function studio38(){
  if(old?.map44){o.map44=clone(old.map44);map44(o)}
  racks.push(o)
  }
- const rest=original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o));
+ const orig=new Set(original.objects.map(o=>o.t)),rest=[...original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o)),...base.objects.filter(o=>israck(o)&&!taken.has(o.t)&&!orig.has(o.t)).map(clone)];
  next.objects=[...racks,...rest,...next.objects.filter(o=>!israck(o))];delete next.rows41;next.plan42=p;return next
  }
  function valid42(p){
@@ -158,7 +158,7 @@ function studio38(){
  for(const k of c.flat()){if(typeof k!=='string'||!/^\d{2,3}$/.test(k)||!+k||seen.has(k))return false;seen.add(k)}
  for(const [key,id] of Object.entries(o.links40||{})){
  const [f,b,l]=key.split('/').map(Number);
- if(!c[f-1][b-1]||l>s.levels||id!==number50(c[f-1][b-1],v.rev?l:s.levels-l+1)&&o.map44?.[f+'/'+b+'/'+(v.rev?l:s.levels-l+1)]!==id)return false
+ if(!c[f-1]?.[b-1]||!(l>=1&&l<=s.levels)||typeof id!=='string'||!id)return false
  }
  }
  return true
@@ -862,7 +862,11 @@ function studio38(){
   for(const o of rs){const sp=spec(o);if(y+sp.depth+500>r.h&&n)break;y+=sp.depth+gap;n++}
   $r('per').value=Math.max(1,n);dlg.querySelector('#layout39').open=true;$r('align').click()};
  view.onpointercancel=()=>{drag=null;draw()};
- el('drawSave').onclick=()=>{try{if(!good(doc))return msg('랙 구성과 도면을 확인하세요.');localStorage.setItem(key,JSON.stringify(doc));try{localStorage.setItem(key+':t',String(now()))}catch{}if(M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(doc),t:Math.max(now(),(M.draw44?.t||0)+1),by:M.dev.id};markMeta()}dirty=false;notice43='';msg(M===base&&!READONLY&&!LOCK_LOST?'도면을 저장했습니다. 작업 파일에도 함께 담깁니다.':'이 기기에 도면 초안을 저장했습니다.')}catch{msg('저장 공간을 확인하거나 도면 JSON을 저장하세요.')}};
+ el('drawSave').onclick=()=>{if(!good(doc))return msg('랙 구성과 도면을 확인하세요.');const wf=M===base&&!READONLY&&!LOCK_LOST;let loc=true;
+  if(wf){M.draw44={d:clone(doc),t:Math.max(now(),(M.draw44?.t||0)+1),by:M.dev.id};markMeta()}
+  try{localStorage.setItem(key,JSON.stringify(doc));try{localStorage.setItem(key+':t',String(now()))}catch{}}catch{loc=false}
+  if(!wf&&!loc)return msg('저장 공간을 확인하거나 도면 JSON을 저장하세요.');dirty=false;notice43='';
+  msg(wf?(loc?'도면을 저장했습니다. 작업 파일에도 함께 담깁니다.':'도면을 작업 파일에 담았습니다. 이 기기 사본은 저장 공간이 모자라 남기지 못했습니다.'):'이 기기에 도면 초안을 저장했습니다.')};
  el('apply').onclick=async()=>{
  if(M!==base||LOCK_LOST||busyImport||READONLY||over||lock33)return msg('작업 상태를 확인하세요.');
  const d=mapGet(doc.plan42?group39().map(o=>[o.t,[]]):rackGroups()),racks=doc.objects.filter(o=>o.k==='서가'),by=new Map(racks.map(o=>[o.t,o]));

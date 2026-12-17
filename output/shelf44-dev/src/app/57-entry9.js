@@ -93,7 +93,7 @@ function e9After(){if(!M)return;e9Pins();e9MarksPaint();e9TplChips();e9Sug();$('
 /* ---- 7 입력 묶음 ---- */
 function e9TplApply(t){if(!t)return;
   if(t.title&&!fEl('Title').value.trim())fEl('Title').value=t.title;
-  for(const [k,el] of [['dept','Dept'],['task','Task']])if(t[k]!=null){fEl(el).value=t[k];F.carried[k]=false}
+  for(const [k,el] of [['dept','Dept'],['task','Task']])if(t[k]){fEl(el).value=t[k];F.carried[k]=false}
   if(t.ret){fEl('Ret').value=retL(t.ret);F.carried.ret=false}if(t.form)F.form=t.form;
   F.via='tpl';paintChips();paintCarried();['Title','Dept','Task','Ret'].forEach(k=>fEl(k).dispatchEvent(new Event('input',{bubbles:true})));
   fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`입력 묶음 ‘${t.name}’을 넣었습니다`)}
@@ -104,7 +104,7 @@ async function e9Tpl(){if(!M)return;const T=e9TplGet();const v=formVals();
    <label class="fld">이름<input id="tp9n" maxlength="20" placeholder="예: 행정실 예산"></label><label><input type="checkbox" id="tp9t" style="width:auto"> 제목(연도 뺀 것)도 넣기${v.title?': '+esc(v.title.replace(/(1[5-9]|20)\d{2}\s*(학?년도?)?\s*/,'')):''}</label>`,
    [{label:'닫기',v:null},{label:'새 묶음 저장',v:'save',cls:'p'}]);
   $$('#modalBox [data-tpa]').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.tpa];$('#modalBox .acts button').click();setTimeout(()=>e9TplApply(t),0)});
-  $$('#modalBox [data-tpd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tpd;e9TplPut(a=>a.filter((_,j)=>j!==i));b.closest('.row').remove();e9TplChips()});
+  $$('#modalBox [data-tpd]').forEach(b=>b.onclick=()=>{const nm=T[+b.dataset.tpd].name;e9TplPut(a=>a.filter(x=>x.name!==nm));b.closest('.row').remove();e9TplChips()});
   const r=await p;if(r!=='save')return;
   const name=($('#tp9n')?.value||'').trim().slice(0,20);if(!name)return toast('묶음 이름을 적으세요','w');
   if(!v.dept&&!v.task&&!v.ret)return toast('부서·단위과제·보존기간 중 하나는 있어야 합니다','w');
@@ -154,12 +154,13 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   const paint=()=>{const R=val();$('#b9p').innerHTML=!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50), 첫 권(권 수 이하)을 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${r.y1}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`};
   ['b9a','b9b','b9n','b9s'].forEach(i=>$('#'+i).addEventListener('input',paint));paint();
   if(!await p)return;const R=val();if(!R)return toast('연도와 권 수를 확인하세요','w');
-  const dup=R.find(r=>I.has(r.id));if(dup)return toast(dup.id+' 번호가 이미 있습니다. 시작 번호를 바꾸세요','w');
+  const held=reserved13(),dup=R.find(r=>I.get(r.id)&&!I.get(r.id).del||held.has(r.id));if(dup)return toast(dup.id+(I.get(dup.id)?.del?' 번호는 지운 철이 쓰던 번호입니다':held.has(dup.id)?' 번호는 다른 서가 초안이 쓰고 있습니다':' 번호가 이미 있습니다')+'. 시작 번호를 바꾸세요','w');
   if(R.some(r=>r.id&&parseId(r.id)?.n>9999999))return toast('번호 범위를 넘습니다','w');
   if(!await zoneOK(id0,s,M.cur.boxOn?M.cur.box:null,R.length))return;
   clearDraft('new',id0.id);const t=now(),group=rid();
   for(const r of R){const a=blankItem(r.id);Object.assign(a,clone(v),{title:r.title,y1:r.y1,y2:r.y2,vol:r.vol,shelf:s,batch:group,place27:place27()});if(M.cur.boxOn)a.box=M.cur.box;
-    for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(r.id,a);markItem(r.id);e9Put(o=>{o.log=(o.log||[]).concat({i:r.id,s,t:Date.now(),d:null,c:0,ck:[],w:0,via:'batch'}).slice(-3000)})}
+    const ex=I.get(r.id);if(ex&&ex.del){for(const f of FIELDS)setF(ex,f,clone(a[f]??null),t);ex.pos=t;ex.batch=group;ex.log=[]}else{for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(r.id,a)}markItem(r.id)}
+  {const T0=Date.now();e9Put(o=>{o.log=(o.log||[]).concat(R.map(r=>({i:r.id,s,t:T0,d:null,c:0,ck:[],w:0,via:'batch'}))).slice(-3000)})}
   const last=parseId(R[R.length-1].id);M.cur.next=nextFree(M.dev.code,last.code===M.dev.code?last.n+1:1);markMeta();lastNew=R[R.length-1].id;
   carry27(Object.assign({},v,{y1:R[R.length-1].y1,y2:R[R.length-1].y2}));renderList();renderTodayCnt();await flush();if(saveErr)return toast(saveErr,'w');
   const ids=R.map(r=>r.id);
@@ -182,7 +183,7 @@ async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)re
    ${R.map(r=>`<tr data-rv9="${esc(r.x.id)}" class="${r.w.length?'w9':''}"><td><button type="button" class="row50">${esc(r.x.id)}</button></td><td class="t9">${esc(r.x.title||'')}</td><td>${esc(r.x.y1??'')}${r.x.y2&&r.x.y2!==r.x.y1?'~'+esc(r.x.y2):''}</td><td>${r.x.vol?esc(r.x.vol)+'권':''}</td><td>${esc(r.x.dept||'')}</td><td>${esc(retL(r.x.ret))}</td><td>${r.w.map(m=>`<span class="flag9">${esc(m)}</span>`).join('')}${r.i.map(m=>`<span class="flag9 i">${esc(m)}</span>`).join('')}</td></tr>`).join('')||'<tr><td colspan="7">이 서가에 철이 없습니다</td></tr>'}
    </tbody></table></div><p class="xs mut">줄을 누르면 그 철을 고치기로 엽니다. 노란 표시는 저장을 막지 않습니다.</p>`,[{label:'닫기',v:null,cls:'p'}]);
   $('#modalBox').classList.add('wide9');
-  $$('#modalBox [data-rv9]').forEach(tr=>tr.onclick=()=>{const id=tr.dataset.rv9;$('#modalBox .acts button').click();setTimeout(()=>{if(TAB!=='input')go('input');pane50('write');openEdit(id)},0)});
+  $$('#modalBox [data-rv9]').forEach(tr=>tr.onclick=()=>{const id=tr.dataset.rv9;$('#modalBox .acts button').click();setTimeout(()=>{if(TAB!=='input')go('input');pane50('write');openEditAsk22(id)},0)});
   await p;$('#modalBox').classList.remove('wide9')}
 
 /* ---- 화면 붙이기 ---- */

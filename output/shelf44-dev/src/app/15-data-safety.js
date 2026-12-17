@@ -46,7 +46,9 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
 function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 새 판의 자료 형식이라 열지 않았습니다. 새 판으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
   if(mode!=='idb'||!DB){return flush()}
-  try{return savePages30(M,I,false).then(()=>{lastSaved=now();saveErr='';showSave();return true}).catch(e=>{saveErr='저장 오류: '+e.message;showSave();return false})}catch(e){saveErr=e.message;return Promise.resolve(false)}}
+  let ok22=false;const meta22=M,snap22=new Map([...I].map(([k,v])=>[k,clone(v)]));
+  saving=saving.catch(()=>{}).then(()=>savePages30(meta22,snap22,false)).then(()=>{lastSaved=now();saveErr='';showSave();ok22=true}).catch(e=>{saveErr='저장 오류: '+e.message;showSave()});
+  return saving.then(()=>ok22)}
 async function snapHtml(){if(mode!=='idb')return '<p class="sm mut">이 브라우저는 작은 저장소를 써서 복구 지점을 남기지 않습니다. 작업 파일을 자주 저장하세요.</p>';
   const idx=(await snapIndex()).filter(s=>s.sid===M.sid);
   if(!idx.length)return '<p class="sm mut">아직 복구 지점이 없습니다.</p>';

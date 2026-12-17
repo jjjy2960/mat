@@ -17,7 +17,7 @@ function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(
 const gsKind=it=>isLed(it)?'대장':it.ledOf?'권별':LG()?'대장외':'목록';
 function gsGo(it){
   if(isLed(it)){CKS.view='chk';go('check');CKS.shelf=it.shelf||'(서가 없음)';CKS.flt='all';CKS.q='';renderCheck()}
-  else{go('input');openEdit(it.id)}
+  else{go('input');openEditAsk22(it.id)}
   setTimeout(()=>{const r=document.querySelector(`tr[data-id="${CSS.escape(it.id)}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh')}},60)}
 let gsOpen=false;
 async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
@@ -134,7 +134,7 @@ document.addEventListener('keydown',e=>{
   if(!M)return;
   // [입력] F2: 방금 저장한 철 고치기
   if(TAB==='input'&&k==='F2'){e.preventDefault();const L=live().filter(x=>x.shelf===M.cur.shelf&&!isLed(x)).sort((a,b)=>b.pos-a.pos);
-    const id=(lastNew&&I.get(lastNew)&&!I.get(lastNew).del)?lastNew:(L[0]&&L[0].id);if(id)openEdit(id);else toast('이 서가에 고칠 철이 없습니다');return}
+    const id=(lastNew&&I.get(lastNew)&&!I.get(lastNew).del)?lastNew:(L[0]&&L[0].id);if(id)openEditAsk22(id);else toast('이 서가에 고칠 철이 없습니다');return}
   // [목록 정리] 고치기 칸: Alt+↑↓ 앞·다음 철
   if(TAB==='tidy'&&$('#drawer').classList.contains('on')&&e.altKey&&(k==='ArrowUp'||k==='ArrowDown')){const b=$(k==='ArrowUp'?'#dPrev':'#dNext');if(b&&!b.disabled){e.preventDefault();b.click()}return}
   // [목록 정리] 목록 키

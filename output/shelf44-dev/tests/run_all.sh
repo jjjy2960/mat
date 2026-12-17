@@ -66,6 +66,7 @@ run t_exp19           node t_exp19.js "$F"                   # v19 내보내기 
 run t_allx            node t_allx.js "$F"                    # v20 모든 엑셀·CSV 까다로운 자료·LibreOffice 열기
 run t_v20             node t_v20.js "$F"                     # v20 개인정보 경고·내보내기 전 확인
 run t_v21             node t_v21.js "$F"                     # v21 서가 글자 범위·서가 완료 때 실물 철 수·일일 보고 작업량
+run t_v22 node t_v22.js "$F"   # 12-15R27 v22 심층 리뷰 수정
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

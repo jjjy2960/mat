@@ -117,6 +117,7 @@ function renderStart(){
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
     if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
+    if(uiMode()==='field'&&locked59()&&(who!==M.dev.name||code!==M.dev.code))return toast('현장 모드 잠금 중에는 입력자를 바꿀 수 없습니다. 관리 모드에서 바꾸세요','w');
     if(code==='L'&&LG())return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
     if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');

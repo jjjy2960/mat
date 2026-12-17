@@ -1,5 +1,5 @@
 const UndoP=(()=>{
- const valid=r=>r.rev&&I.get(r.id)?.revision?.id===r.rev;
+ const valid=r=>{const it=I.get(r.id);return !!(r.rev&&it?.revision?.id===r.rev&&(!r.after||Object.entries(r.after).every(([k,v])=>JSON.stringify(it[k]??null)===JSON.stringify(v))))};
  async function compare(op){
   if(!M||!op)return;const sid=M.sid,rows=op.rows,excluded=new Set();let page=0,q='',list=rows;
   const done=modal('<h3>일괄 작업 비교</h3><p>'+esc(op.name)+' · '+esc(fmtT(op.t))+' · '+rows.length+'철</p><p>이후 수정된 철은 보호됩니다. 검색은 목록만 좁히며 선택은 유지됩니다.</p><input type="search" id="findUndo54" placeholder="관리번호 또는 제목" aria-label="이력 검색"><div class="row"><button class="btn s" id="none54">전체 선택 해제</button><button class="btn s" id="match54">검색 결과 선택</button></div><div id="changes54"></div><div class="row"><button class="btn s" id="back54">이전</button><span id="pages54"></span><button class="btn s" id="nextUndo54">다음</button></div><p id="total54" role="status"></p>',[{label:'닫기',v:null},{label:'선택 복원',v:1,cls:'p'}]);
