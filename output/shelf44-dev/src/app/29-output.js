@@ -148,6 +148,7 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   host.classList.add('c48');
   for(const [k,els] of Object.entries(P))for(const el of els)if(el)el.classList.toggle('off48',k!==card48);
   if(card48==='more'&&$('#outMore'))$('#outMore').open=true;
+  if(card48==='rep')renderAudit();if(card48==='more')renderSort();
   for(const col of grid.children)col.classList.toggle('off48',![...col.children].some(x=>!x.classList.contains('off48')&&!x.classList.contains('hide')))}
 function renderOutLed(){const b=$('#outLed'),G=LG();b.classList.toggle('hide',!G);if(!G){b.innerHTML='';return}
   const X=ledIndex(),a=ledStats(X.L);const ext=live().filter(x=>!isLed(x)&&!x.ledOf).length;const left=a.n-a.done;const mv=live().some(x=>x.mvd||previous34(x));
@@ -155,14 +156,9 @@ function renderOutLed(){const b=$('#outLed'),G=LG();b.classList.toggle('hide',!G
    <p class="sm mut">대장 원래 칸은 그대로 두고 결과 칸만 채웁니다. 보존기간별·서가별 현황, 불일치 목록, 대장외 발견 시트가 함께 들어갑니다.</p>
    <div class="row"><button type="button" class="btn p" id="outLedX">점검 결과 엑셀 저장</button> <button type="button" class="btn" id="outLedCsv" title="대장 시트만 한 표로 저장합니다 (현황·불일치 시트는 엑셀에만 있음)">CSV로 저장</button>${mv?'<label class="sm"><input type="checkbox" id="outMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>':''}</div>`;
   $('#outLedX').onclick=ledXlsx;$('#outLedCsv').onclick=ledCsv}
-function renderOut(){if(!M)return;setTimeout(cards48,0);if($('#outSplit45'))$('#outSplit45').checked=!!M.outSplit45;renderOutLed();renderAudit();renderTpl();rpRender();exRender();renderSort();soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
-  const L=listItems();outScopeInfo();const t0=dayStart();const S=shelfList();const cnt=new Map();for(const it of L)cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
-  const mx=Math.max(1,...cnt.values());
-  const byDev=new Map();for(const it of L){if(it.at<t0)continue;const k=it.by||'?';byDev.set(k,(byDev.get(k)||0)+1)}
-  const all=[...new Set([...S.map(s=>s.id),...cnt.keys()])].sort(ncmp);
-  $('#progress').innerHTML=`<div class="kpis"><div class="kpi"><b>${L.length.toLocaleString()}</b><span>철</span></div><div class="kpi"><b>${L.filter(x=>x.ok).length.toLocaleString()}</b><span>확정</span></div><div class="kpi"><b>${new Set(L.map(x=>x.box).filter(x=>x!=null&&x!=='')).size}</b><span>상자</span></div><div class="kpi"><b>${S.filter(s=>s.done).length}/${S.length}</b><span>끝낸 서가</span></div></div>
-   <h3>오늘 입력자별</h3><div class="bars">${[...byDev.entries()].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="br"><span>${esc(k)}</span><span class="tr"><i style="width:${v/Math.max(...byDev.values())*100}%"></i></span><span>${v}철</span></div>`).join('')||'<p class="sm mut">오늘 입력 없음 (다른 PC는 작업 파일을 합쳐야 보입니다)</p>'}</div>
-   <h3>서가별</h3><div class="bars scroll" style="max-height:320px">${all.map(k=>`<div class="br"><span>${esc(k||'(서가 없음)')} ${M.shelves[k]&&M.shelves[k].done?'✓':''}</span><span class="tr"><i style="width:${(cnt.get(k)||0)/mx*100}%"></i></span><span>${cnt.get(k)||0}철</span></div>`).join('')}</div>`}
+function renderOut(){if(!M)return;setTimeout(cards48,0);if($('#outSplit45'))$('#outSplit45').checked=!!M.outSplit45;renderOutLed();renderTpl();rpRender();exRender();  /* 12-15R23: 표본 검수(renderAudit)·정렬 미리보기(renderSort)는 그 카드를 고를 때 cards48이 그립니다(5만 철에서 0.55초 절약) */soFillSelect($('#outSort'));$('#outFormName').textContent=`${form().name} · ${form().cols.length}열`;
+  outScopeInfo()  /* 12-15R23: 숨긴 진행 현황(#progress)을 철마다 다시 세던 계산 삭제 → 작업 현황 탭이 맡음 */
+}
 
 
 

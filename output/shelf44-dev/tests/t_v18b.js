@@ -20,5 +20,16 @@ run(process.argv[2],20,async({pg,tab,errs})=>{
   const f=await pg.evaluate(()=>({focus:document.getElementById('t-input').classList.contains('focusWork'),fast:document.getElementById('t-input').classList.contains('fast27'),left:!!window.__slr.M.cur.p27?.fast,pin:document.getElementById('pin27')?.textContent||''}));console.log('옛 연속 입력',JSON.stringify(f));
   if(!f.focus||f.fast||f.left)bad('옛 연속 입력 설정이 집중 입력으로 안 옮겨짐');if(/연속 입력/.test(f.pin))bad('입력 설정 단추에 옛 이름이 남음');
   await pg.click('#pin27');await pg.waitForTimeout(500);if(await pg.$('#fast27'))bad('입력 설정 창에 연속 입력 화면 체크가 남음');await pg.keyboard.press('Escape');await pg.waitForTimeout(300);
+  // 적던 창을 Esc로 닫으면 한 번 묻기(적은 것 없으면 바로 닫힘)
+  await pg.evaluate(()=>{window.__ask61manual=true});
+  const fill=async()=>{await pg.fill('#fTitle','Esc 시험 철');await pg.fill('#fRet','5');await pg.dispatchEvent('#fRet','input');await pg.waitForTimeout(150);
+    if(await pg.evaluate(()=>{const b=document.querySelector('#inputTools13');return !!b&&b.offsetParent!==null&&b.getAttribute('aria-expanded')!=='true'}))await pg.click('#inputTools13');await pg.click('#batch9');await pg.waitForTimeout(400)};
+  const open=()=>pg.evaluate(()=>document.getElementById('modal').classList.contains('on'));const askN=()=>pg.evaluate(()=>document.querySelectorAll('dialog.ask61[open]').length);
+  await fill();await pg.keyboard.press('Escape');await pg.waitForTimeout(400);const e0=await open();console.log('안 적고 Esc → 열림',e0);if(e0)bad('적은 것이 없는데 Esc로 안 닫힘');
+  await fill();await pg.fill('#b9n','3');await pg.keyboard.press('Escape');await pg.waitForTimeout(400);const e1={open:await open(),ask:await askN()};console.log('적고 Esc',JSON.stringify(e1));
+  if(!e1.open||e1.ask!==1)bad('적은 뒤 Esc에 확인 창이 안 뜸');
+  await pg.click('dialog.ask61[open] [data-v="0"]');await pg.waitForTimeout(300);const e2={open:await open(),v:await pg.inputValue('#b9n').catch(()=>'')};console.log('취소 뒤',JSON.stringify(e2));if(!e2.open||e2.v!=='3')bad('취소했는데 창이나 적은 값이 사라짐');
+  await pg.keyboard.press('Escape');await pg.waitForTimeout(400);await pg.click('dialog.ask61[open] [data-v="1"]');await pg.waitForTimeout(400);const e3=await open();console.log('버리고 닫기 뒤 열림',e3);if(e3)bad('버리고 닫기를 눌렀는데 안 닫힘');
+  await pg.evaluate(()=>{window.__ask61manual=false});
   console.log('errs',JSON.stringify(errs));
 });

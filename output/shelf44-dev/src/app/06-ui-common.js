@@ -20,13 +20,16 @@ function validate35(){
 function uiBusy(){if(document.querySelector('#modal.on,#gs.on,#drawer.on'))return true;try{return !!document.querySelector('dialog:modal')}catch{return !!document.querySelector('dialog[open]:not(.embed44)')}}
 function modal(html,buttons){const prior=document.activeElement;return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
   b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
-  m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');if(m.showModal&&!m.open)try{m.showModal()}catch{}b.scrollTop=0;m.oncancel=e=>e.preventDefault();
+  m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');if(m.showModal&&!m.open)try{m.showModal()}catch{}b.scrollTop=0;let dirty=false,asking=false;b.oninput=e=>{const t=e.target;if(t.matches?.('textarea,input:not([type=search]):not([type=checkbox]):not([type=radio]):not([data-nodirty])'))dirty=true};
+  /* 12-15R23: 적던 내용이 있으면 Esc·뒤로 가기로 바로 닫지 않고 한 번 묻습니다 */
+  const leave=async()=>{if(asking)return;if(dirty&&buttons.some(x=>x.v!=null&&x.v!==false)){asking=true;const ok=await ask61('적은 내용을 버리고 닫을까요?',{ok:'버리고 닫기',danger:true});asking=false;if(!ok)return}done(null)};
+  m.oncancel=e=>{e.preventDefault();leave()};
  const local=!!b.querySelector('#audit37,#note34,#memo34,.events34,#ends34');
  const done=v=>{if(v&&b.querySelector('#warn35')&&!validate35())return;
  m.classList.remove('on');if(m.open)try{m.close()}catch{}if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{
  if(!m.classList.contains('on')||e.target?.closest?.('dialog.ask61'))return;
- if(e.key==='Escape'&&!e.isComposing){e.preventDefault();done(null);return}
+ if(e.key==='Escape'&&!e.isComposing){e.preventDefault();leave();return}
  if(e.key==='Tab'){
  const a=Array.from(b.querySelectorAll('button,input,textarea,select,summary,a[href],[tabindex]')).filter(x=>x.tabIndex>=0&&!x.disabled&&x.getClientRects().length);
  const i=a.indexOf(document.activeElement);

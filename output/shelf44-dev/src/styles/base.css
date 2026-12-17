@@ -241,8 +241,6 @@ table.rk td.rkctl b{min-width:3.2em;text-align:center;display:inline-block;font-
 .warnmsg{color:var(--warn);font-weight:700}
 table.t td.nw{white-space:nowrap}
 .filters button{gap:10px}
-#progress .kpis{grid-template-columns:repeat(4,1fr)}
-@media(max-width:560px){#progress .kpis{grid-template-columns:repeat(2,1fr)}}
 /* 태블릿(손가락) : 작은 단추·칩도 44px 이상 */
 @media(pointer:coarse){.btn.s{min-height:44px}.chip.sm{min-height:44px}#toast .ts button{min-height:44px}.stepper .btn.s{min-width:48px}}
 
@@ -1116,3 +1114,10 @@ html:not(.research16) .research16{display:none!important}
 
 /* v18: 복구 지점(되돌리기)은 저장 단추와 헷갈리지 않게 되돌림(기록) 아이콘 */
 [data-p54=safety]:not(#_){--i15:var(--i15-history);--i15w:var(--i15w-history);--t15:#E0F2FE}
+
+/* v18 글 읽기(최신 CSS, 안 되는 브라우저는 그냥 예전대로):
+   한국어는 낱말 중간에서 줄이 끊기지 않게(keep-all), 제목은 줄 길이를 고르게(balance), 메모 칸은 적은 만큼 늘어나게(field-sizing) */
+:is(h1,h2,h3,h4,p,label,.sm,.hint,.ferr,.inline-warn,dialog.ask61 p){word-break:keep-all;overflow-wrap:break-word}
+:is(h1,h2,h3,h4,#modalBox h3,dialog.ask61 h3){text-wrap:balance}
+:is(p,.sm,.hint){text-wrap:pretty}
+@supports (field-sizing:content){textarea:not([rows]):not(.big){field-sizing:content;min-block-size:3lh;max-block-size:10lh}}
