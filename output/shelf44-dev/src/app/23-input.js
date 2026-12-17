@@ -297,9 +297,18 @@ async function setShelf(raw){
 }
 
 function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','w');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return toast(d<0?'첫 서가입니다':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요');i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
+let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21=e.target.value},true);
 function renderShelfDone(){bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
-$('#shDone').onclick=()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 마감을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');{const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
-  if(s.done){const S=shelfList();const nx=S.find(x=>!x.done&&ncmp(x.id,s.id)>0);toast(`서가 ${s.id} 끝`,'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()}}:null)}};
+$('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 마감을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');
+  /* v21 서가를 끝낼 때 실물 철 수를 한 번 셈 (NAA 통제 합계): 작업 현황의 '실물 철 수'와 같은 칸. 건너뛸 수 있음 */
+  let mis='';if(!s.done&&!READONLY){const n=hubData().list.find(g=>g.id===s.id)?.n||0;let v=s.expected!=null?String(s.expected):'';
+    const r=await modal(`<h3>서가 ${esc(s.id)} 끝내기</h3><p class="sm">이 서가에 <b>실물로 몇 철</b> 있었나요? 세어 본 수를 적으면 입력한 철 수(<b>${n}철</b>)와 맞춰 봅니다.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" type="number" inputmode="numeric" min="0" max="9999" value="${esc(v)}" data-nodirty style="width:8em"></label><p class="xs mut">세지 않았으면 [건너뛰기]. 나중에 작업 현황에서도 적을 수 있습니다.</p>`,[{label:'건너뛰기',v:'skip'},{label:'끝내기',v:'ok',cls:'p'}]);
+    if(r==null)return;
+    if(r==='ok'){v=String(v21??v).trim();if(v!==''){const c=+v;if(!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t)}
+      if(c!==n)mis=`실물 ${c}철인데 입력은 ${n}철입니다 (${c>n?c-n+'철 덜 입력':n-c+'철 더 입력'}). 빠진 철·두 번 넣은 철을 확인하세요`}}
+    v21=null}
+  {const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
+  if(s.done){const S=shelfList();const nx=S.find(x=>!x.done&&ncmp(x.id,s.id)>0);toast(mis?`서가 ${s.id} 끝 · ${mis}`:`서가 ${s.id} 끝`,mis?'w':'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()}}:null)}};
 $('#shPick').onclick=()=>{modal(`<h3>서가 고르기</h3><p class="xs mut">칸의 작은 숫자: 입력한 철 수 · 초록: 끝낸 칸 · 파랑: 지금 칸</p><div class="scroll" style="max-height:62vh">${rackGrid(true)}</div>`,[{label:'닫기',v:null}]);wireRack($('#modalBox'),true,()=>{const b=$('#modalBox .acts button');if(b)b.click();setTimeout(()=>fEl('Title').focus(),60)})};
 $('#shPrevB').onclick=()=>shelfStep(-1);$('#shNextB').onclick=()=>shelfStep(1);
 $('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));

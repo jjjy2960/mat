@@ -46,7 +46,11 @@ function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();c
   for(const w of R.rows){const n=+w.n;if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};
     const a=String(w.a||'').trim(),b=String(w.b||'').trim();let racks=[];
     if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999)continue;for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1)))}
-    else if(a)racks=[a];
+    else if(a){/* v21 글자 범위: A~F, 앞 글자 같은 번호 A01~A20 (ArchivesSpace 위치 일괄 생성처럼) */
+      const L=/^[A-Za-z]$/,P=/^([A-Za-z가-힣]+)(\d+)$/;
+      if(L.test(a)&&L.test(b)&&a.toUpperCase()===a===(b.toUpperCase()===b)&&b>=a){for(let k=a.charCodeAt(0);k<=b.charCodeAt(0);k++)racks.push(String.fromCharCode(k))}
+      else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(y<+x||y-x>999)continue;for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
+      else if(!b||b===a)racks=[a];else continue}
     const fl=+w.face===2?faces:[''];let c=0;
     for(const r of racks)for(const fc of fl){for(let k=1;k<=n;k++){const cl=pad(k,Math.max(+f.pc||0,1)),sep=f.sep??'-',id=r+fc+sep+cl;out.push(id);parts.set(id,[r+fc,sep,cl]);c++}}
     sum.push({racks:racks.length*fl.length,n,c,first:racks[0],last:racks[racks.length-1],two:fl.length>1})}
