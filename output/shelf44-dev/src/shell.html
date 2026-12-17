@@ -1310,7 +1310,8 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
     <select id="tdSort" style="width:auto"><option value="shelf">서가 순</option><option value="id">임시번호 순</option><option value="serial">일련번호 순</option><option value="box">상자 순</option><option value="title">제목 순</option><option value="dept">부서 → 단위과제</option><option value="task">단위과제 → 부서</option><option value="dret">부서 → 보존기간</option><option value="ret">보존기간 → 부서</option><option value="y2">생산연도(종료) → 부서</option></select>
     <details class="menu" id="tdBatch"><summary class="btn s">일괄 작업 ▾</summary><div class="menupop">
      <button class="btn s" id="tdSerial">일련번호 매기기</button>
-     <button class="btn s" id="tdBoxPlan">상자 자동 배정</button></div></details>
+     <button class="btn s" id="tdBoxPlan">상자 자동 배정</button>
+     <button class="btn s" id="tdDue26" type="button">보존기간 경과 명단</button></div></details>
     <span class="sm mut" id="tdCount" style="margin-left:auto"></span>
    </div>
    <div id="tdHelp"></div>
@@ -1387,7 +1388,7 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
    <p class="xs mut" style="margin-top:6px">엑셀 첫 시트 ‘요약’에 1단계(·2단계)별 철 수가 들어갑니다. 빈 값(부서 없음 등)은 늘 맨 뒤에 모입니다.</p>
    <details class="more" style="margin-top:6px"><summary>내보낸 기록 (이 기기, 최근 30개)</summary><div id="soLog" style="margin-top:6px"></div></details>
   </div>
-   <details class="more opan" id="outMore"><summary>그 밖의 출력 · 보존상자표지 · 보존기간 경과 목록 · 전체 작업목록 · 진행 현황</summary>
+   <details class="more opan" id="outMore"><summary>그 밖의 출력 · 보존상자표지 · 전체 작업목록 · 진행 현황</summary>
    <div class="pan">
     <h2>보존상자표지·상자별 목록</h2>
     <p class="sm mut">상자 번호가 있는 철만 나옵니다. 표지는 공공기록물 관리에 관한 법률 시행규칙 별표 6(보존상자표지)을 참고한 양식이며, 기관이 쓰는 현행 서식과 한 번 맞춰 보세요.</p>
@@ -1396,12 +1397,15 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
     <p class="sm" id="cvMsg" style="margin-top:8px"></p>
    </div>
    <div class="pan" id="exPan">
-    <h2>보존기간 경과 목록 (평가 대상)</h2>
-    <p class="sm mut">보존기간은 종료연도 다음 해 1월 1일부터 셉니다. 예: 2015년 종결·5년 → 2020년 말까지, 2021년부터 경과. 영구·준영구와 연도·보존기간을 모르는 철은 빠집니다.</p>
+    <h2>보존기간 경과 명단 (평가·폐기 검토 대상)</h2>
+    <p class="sm mut">보존기간은 종료연도 다음 해 1월 1일부터 셉니다. 예: 2015년 종결·5년 → 2020년 말까지, 2021년부터 경과. 영구·준영구와 연도·보존기간을 모르는 철은 빠집니다. 폐기는 기록물평가심의를 거쳐 정하므로, 이 명단은 심의에 올릴 대상을 뽑는 용도입니다.</p>
     <div class="row"><label class="fld"><span>기준 연도</span><input id="exYear" inputmode="numeric" maxlength="4" style="width:6em"></label>
-     <label class="fld"><span>넣을 것</span><select id="exWhat" style="width:auto"><option value="past">이미 경과한 철</option><option value="pastNow">경과 + 기준 연도 말에 끝나는 철</option></select></label></div>
+     <label class="fld"><span>넣을 것</span><select id="exWhat" style="width:auto"><option value="past">이미 경과한 철</option><option value="pastNow">경과 + 기준 연도 말에 끝나는 철</option><option value="soon3">경과 + 3년 안에 끝나는 철</option></select></label>
+     <label class="fld hide" id="exSrcL"><span>대상</span><select id="exSrc" style="width:auto"><option value="all">전체 (대장 + 새로 입력)</option><option value="led">대장에 있던 철</option><option value="new">새로 입력한 철 (대장외)</option></select></label></div>
     <div id="exSum" class="sm" style="margin:8px 0"></div>
-    <div class="row"><button class="btn p" id="exXlsx">경과 목록 엑셀</button></div>
+    <div class="row"><button class="btn p" id="exXlsx">경과 명단 엑셀</button> <button class="btn" id="exCsv" type="button">CSV로 저장</button></div>
+    <div id="exBy" class="exby26"></div>
+    <div id="exPrev" class="exprev26"></div>
    </div>
    <div class="pan">
     <h2>다른 저장</h2>
