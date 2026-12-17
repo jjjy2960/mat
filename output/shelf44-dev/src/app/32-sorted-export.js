@@ -73,8 +73,8 @@ async function soDelete(){const p=soPreset(SO.id);if(!p)return;if(!await ask61(`
 function soRefreshSelects(){soFillSelect($('#tdSort'));soFillSelect($('#outSort'))}
 /* 엑셀 시트 이름: 31자, []:*?/\ 빼기, 겹치지 않게 */
 function sheetName(s,used){let n=String(s||'(없음)').replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28)||'(없음)';let m=n,i=2;while(used.has(m.toLowerCase()))m=n.slice(0,26)+'_'+i++;used.add(m.toLowerCase());return m}
-async function soExport(){soRead();const s=clone({keys:SO.keys,group:SO.group,scope:SO.scope,flt:SO.flt});const R=soRows(s);if(!R.length){toast('해당하는 철이 없습니다','w');return}
-  const T=tpl().filter(c=>c.on);const cols=T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)}));
+async function soExport(){if(!document.getElementById('soK0'))try{renderSort()}catch{};soRead();const s=clone({keys:SO.keys,group:SO.group,scope:SO.scope,flt:SO.flt});const R=soRows(s);if(!R.length){toast('해당하는 철이 없습니다','w');return}
+  const T=tpl().filter(c=>c.on);if(!T.length){toast('내보낼 칸을 하나 이상 고르세요','w');return}const cols=T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)}));
   const row=x=>T.map(c=>SRC[c.k][1](x));
   const k1=s.keys[0]&&s.keys[0].k,k2=s.keys[1]&&s.keys[1].k;
   const name=(SO.id&&soPreset(SO.id)?.name)||soSetName(s);

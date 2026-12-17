@@ -1127,3 +1127,7 @@ html:not(.research16) .research16{display:none!important}
 .pre20.ok{background:#ECFDF5;border-color:#A7F3D0}
 html[data-skin=night] .pre20{background:#3A2E12;border-color:#7A5B1E}
 html[data-skin=night] .pre20.ok{background:#0F2E24;border-color:#1F6B52}
+
+/* v22 세로·휴대폰: 위치 줄의 [서가 완료] (가로 화면에는 입력 칸 위에 이미 있음) */
+#status28 .done22{display:none;margin-left:8px;min-height:36px;padding:4px 12px;flex:none}
+html[data-layout13=portrait] #status28 .done22,body.phone32 #status28 .done22{display:inline-flex;align-items:center}

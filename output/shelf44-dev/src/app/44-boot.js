@@ -94,10 +94,10 @@ $('#return50').onclick=()=>{
 };
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
- const pct=unknown||!total?'—':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
+ const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 미입력')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
  hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">결과보고서</button>${hb('hRefresh','현황 갱신')}${hb('hImport31','파일 병합')}${hb('hZip31','검증 ZIP 백업')}${hb('hSave','작업 파일 저장','p')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
- <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'입력한 실물 합계',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
+ <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  <progress aria-label="승인한 서가 비율" max="${list.length||1}" value="${approved}"></progress>
  <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button></div>
  <div id="board46"></div>

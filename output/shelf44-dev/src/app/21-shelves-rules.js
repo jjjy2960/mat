@@ -29,11 +29,14 @@ $('#cdFile').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xls,.xlsm,.csv,
   catch(e){$('#cdMsg').textContent='파일을 열지 못했습니다 (보안 걸린 파일이면 엑셀에서 복사해 붙여 넣으세요): '+e.message}};
 /* 서가 칸: 필드마다 고친 시각(tf). 합칠 때 필드별로 더 새 값을 씀. tf 없는 예전 판 칸은 t를 모든 필드의 시각으로 봄 */
 const SHF=['parts49','exception','expected','sign','done','by','asg','del','order'];
-function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};if(old){r.del=0;r.tf={del:t,done:t,by:t}}return r}
-function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;r.tf=r.tf||{};r.tf[f]=t;r.t=Math.max(r.t||0,t)}
+/* v22: 새로 만든(또는 지웠다 다시 만든) 서가는 모든 칸에 만든 시각을 찍음. 그래야 병합 때 다른 기기의 더 옛날 값(삭제·배정·실물 수)이 되살아나지 않음 */
+function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};for(const f of SHF)r.tf[f]=t;if(old)r.del=0;return r}
+function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;if(!r.tf){r.tf={};for(const k of SHF)r.tf[k]=r.t||0}r.tf[f]=t;r.t=Math.max(r.t||0,t)}
 function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c);let ch=false;
   for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)||ts===tf(c,f)&&stable(s[f])>stable(c[f])){if(s[f]===undefined)delete n[f];else n[f]=s[f];n.tf=n.tf||{};n.tf[f]=ts;ch=true}}
   if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
+/* v22 서가 번호로 쓸 수 있는지 (붙여넣기·상자 옮기기·자리 찾기 공통). 안 되면 이유 문장 */
+function shelfBad22(k){k=String(k||'').trim();if(!k)return '서가 번호를 적으세요';if(k.length>20)return '서가 번호는 20자 이하';if(BADK.has(k)||k==='(서가 없음)')return '쓸 수 없는 서가 번호입니다';if(/[<>&"'`~～,→\u0000-\u001f]/.test(k))return '서가 번호에 ~ , < > 따옴표는 쓸 수 없습니다 (범위가 아니라 서가 하나만)';if(!/[0-9A-Za-z]/.test(k))return '서가 번호에는 숫자나 영문이 있어야 합니다';return ''}
 function addShelves(list,parts=null){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);if(parts?.has(k))shSet(M.shelves[k],"parts49",parts.get(k),t);n++}markMeta();return n}
 $('#shPaste').onkeydown=e=>e.stopPropagation();
 $('#shPasteGo').onclick=()=>{const bad=[],ok=[];for(const r of $('#shPaste').value.split(/\r?\n/)){const k=r.trim();if(!k)continue;if(k.length>20||/[<>&"'`\u0000-\u001f]/.test(k)||!/[0-9A-Za-z]/.test(k))bad.push(k);else ok.push(k)}
@@ -149,7 +152,7 @@ $('#asClr').onclick=()=>assign($('#asRk').value,'');
 function asWhoList(){$('#asWhoL').innerHTML=[...new Set(Object.values(M.devs||{}).map(d=>d.name).concat(M.dev.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
 function myRacks(){return rackGroups().filter(([,a])=>a.some(x=>x.s.asg===M.dev.name)).map(g=>g[0])}
 async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
- if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');const groups=new Map(rackGroups()),occupied=new Set(live().map(x=>x.shelf)),added=new Map(),removed=[],blocked=[],same=[],done=[];
+ if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');const groups=new Map(rackGroups()),occupied=new Set(live().flatMap(x=>[x.shelf,x.to,x.real,x.spot].filter(Boolean))),added=new Map(),removed=[],blocked=[],same=[],done=[];
  for(const key of keys){
   const rows=groups.get(key);if(!rows?.length)continue;
   const n=typeof target==='function'?target(rows.length):target;

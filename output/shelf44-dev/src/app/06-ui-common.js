@@ -1,7 +1,7 @@
 /* ---------------- 공통 화면 도구 ---------------- */
 function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
-  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d};b.title='Ctrl+Z'}}
+  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}}
   if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?5000:(kind==='w'?5000:2600))}
 function validate35(){
  const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');

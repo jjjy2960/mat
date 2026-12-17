@@ -78,7 +78,7 @@ function renderPlace(){const box=$('#ckBody');const U=placeAll(),L=placeLeft();
       rows:R.map(x=>{const c=placeFor(x);return [kv(x),x.lsn??'',titleV(x),x.dept,yrs(x),retL(x.ret),x.spot||'',c[0]?.s||'',c[1]?.s||'',c[2]?.s||'',c[0]?plGrade(c[0].w):'',''] })}])};
   $$('[data-po]',box).forEach(b=>b.onclick=()=>{const k=G[+b.dataset.po].k;PLS.open.has(k)?PLS.open.delete(k):PLS.open.add(k);renderPlace();$(`#ckBody [data-po="${b.dataset.po}"]`)?.focus()});
   const done=(i,s)=>{const X=G[i].left;const old=X.map(x=>x.spot||'');setSpot(X,s);renderPlace();$(`#ckBody [data-po="${i}"]`)?.focus();toast(`${G[i].k?`${cn} ${G[i].k} 묶음`:'묶음 값이 없는'} ${X.length}철의 위치를 서가 ${s}로 적었습니다`,'',{label:'되돌리기',fn:()=>{X.forEach((x,k)=>setSpot([x],old[k]));renderCheck()}})};
-  const put=async i=>{const inp=$(`#ckBody [data-pi="${i}"]`),s=inp.value.trim();if(!s){inp.focus();return toast('찾은 서가 번호를 적으세요','w')}
+  const put=async i=>{const inp=$(`#ckBody [data-pi="${i}"]`),s=inp.value.trim();if(!s){inp.focus();return toast('찾은 서가 번호를 적으세요','w')}{const bad=shelfBad22(s);if(bad){inp.focus();return toast(bad,'w')}}
     if(!shelfList().some(z=>z.id===s)){const v=await modal(`<h3>서가 목록에 없는 번호입니다</h3><p>‘${esc(s)}’를 새 서가로 추가하고 이 묶음의 위치로 적을까요?</p>`,[{label:'다시 적기',v:null},{label:'추가하고 적기',v:1,cls:'p'}]);if(!v){$(`#ckBody [data-pi="${i}"]`)?.focus();return}}
     done(i,s)};
   $$('[data-ps]',box).forEach(b=>b.onclick=()=>put(+b.dataset.ps));

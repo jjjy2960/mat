@@ -6,7 +6,7 @@ SK.chk=['점검결과','t',x=>isLed(x)?(x.chk||'미점검'):'대장외'];
 const locOf=it=>isLed(it)?(it.mvd&&it.to?it.to:previous34(it)?.to||(it.chk==='위치다름'&&it.real?it.real:it.shelf)):it.shelf;
 const mvFromOf=it=>it.mvd?(it.mvFrom||''):locOf(it);
 /* 옮길 수 있는 철: 지운 것·대장 ‘없음’ 빼고 */
-const movable=()=>live().filter(x=>!(isLed(x)&&x.chk==='없음'));
+const movable=()=>live().filter(x=>!(isLed(x)&&x.chk==='없음')&&!x.ledOf); /* v22: 권별 철은 대장 철을 따라 움직임 */
 /* 서가 목록 글자: ‘05-01~05-12’(끝 숫자만 다르면 번호를 늘려 만듦), ‘01~03’(아는 서가 중 사이), 쉼표·줄바꿈으로 여러 개 */
 function shelfSpan(q,known){const K=known||[...new Set([...shelfList().map(s=>s.id),...live().map(x=>locOf(x)).filter(Boolean)])].sort(ncmp);const out=[];
   for(const part of String(q||'').split(/[,\n]+/).map(s=>s.trim()).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
@@ -70,7 +70,7 @@ function union34(x,y){
  const known=new Map((x.moves34||[]).map(e=>[e.id,e]));let changed=false;
  for(const e of y.moves34){
  const old=known.get(e.id);
- if(old){if(!same(old,e))throw Error('이동 이력 ID 충돌 · '+x.id);continue}
+ if(old){if(!same(old,e)&&!(e.k==='old'&&old.k==='old'))throw Error('이동 이력 ID 충돌 · '+x.id);continue} /* v22: '이전 판 배치'는 기기마다 그때 제목·권수를 담아 내용이 달라도 같은 사건 */
  known.set(e.id,e);changed=true
  }
  if(changed)x.moves34=[...known.values()];
@@ -612,7 +612,9 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v)return;for(const it of L)setMoved(it,true);renderMove();toast(`${L.length}철을 옮김으로 했습니다`)}}
   $('#mvXlsx').onclick=moveXlsx;bxRender();
   $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
-function setMoved(it,on){record34(it,on?'wait':'done',mvFromOf(it),it.to,'이동 지시서');markItem(it.id)}
+/* v22: 고급 흐름도 간단 흐름(stage33)처럼 대장 철의 권별 철을 함께 옮김 */
+function setMoved(it,on){const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,'이동 지시서','',t);markItem(it.id);
+ if(isLed(it))for(const v of volsOf(it)){const want=on?to:from;if(want&&v.shelf!==want){push34(v,on?'move':'undo',v.shelf,want,'권별 이동 · '+it.id,{},t);setF(v,'shelf',want,t);markItem(v.id)}}}
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||a.pos-b.pos);if(!P.length)return;
   const totals33=new Map();for(const x of P){const f=mvFromOf(x);let a=totals33.get(f);if(!a)totals33.set(f,a=[0,0]);a[0]++;if(x.mvd)a[1]++}
  const rows=[];let g=null;for(const x of P){const f=mvFromOf(x);if(f!==g){g=f;const a=totals33.get(f);rows.push({grp:`보낼 서가 ${f} · ${a[0]}철 (옮김 ${a[1]})`})}

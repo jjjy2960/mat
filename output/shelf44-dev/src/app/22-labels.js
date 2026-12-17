@@ -23,7 +23,9 @@ function lblGeom(){const p=$('#lbPreset').value;
   if(p!=='c')return PRESETS[p];
   const g={cols:+$('#lcCols').value,rows:+$('#lcRows').value,w:+$('#lcW').value,h:+$('#lcH').value,top:+$('#lcTop').value,left:+$('#lcLeft').value,gx:+$('#lcGx').value||0,gy:+$('#lcGy').value||0};
   return g}
-function lblIds(){const code=($('#lbCode').value||M.dev.code).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+/* v22: 라벨 기호는 어디서나 같은 규칙(영문 대문자 1~2자)으로 */
+function lbCode22(){return ($('#lbCode').value||M.dev.code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)}
+function lblIds(){const code=lbCode22();if(!code)return [];
   const list=$('#lbList').value.trim();
   if(list){return list.split(/[,\s]+/).map(parseId).filter(Boolean).map(p=>p.id)}
   const a=+$('#lbFrom').value,b=+$('#lbTo').value;if(!(a>=1&&b>=a)||b-a>5000)return [];
@@ -47,7 +49,7 @@ function renderLabels(){if(!M)return;
   {const lo=loffGet()||{ox:st.ox||0,oy:st.oy||0};if($('#lbOx').value==='0'&&$('#lbOy').value==='0'){$('#lbOx').value=lo.ox||0;$('#lbOy').value=lo.oy||0}}
   loffMsg();
   lblRange(true);lblPreview()}
-function lblRange(init){const code=($('#lbCode').value||M.dev.code).toUpperCase();const g=lblGeom();const per=(g.cols*g.rows)||21;
+function lblRange(init){const code=lbCode22();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const done=(M.labels[code]&&M.labels[code].to)||0;
   if(init||!$('#lbFrom').value){$('#lbFrom').value=done+1;$('#lbTo').value=done+per*(+$('#lbSheets').value||1)-(+$('#lbSkip').value||1)+1}
   const ids=lblIds();
@@ -93,7 +95,7 @@ $('#lbCalIn').onclick=async()=>{const v=await modal(`<h3>잰 값으로 위치 �
 ['lbOx','lbOy'].forEach(i=>$('#'+i).addEventListener('change',lblSaveSet));
 $('#lbTest').onclick=()=>{const g=lblGeom();const ids=lblIds().slice(0,g.cols*g.rows);if(!ids.length)return toast('번호 범위를 확인하세요','w');lblSaveSet();doPrint(lblPages(ids,true))};
 $('#lbPrint').onclick=async()=>{const ids=lblIds();if(!ids.length)return toast('번호 범위를 확인하세요','w');
-  lblSaveSet();const re=!!$('#lbList').value.trim();const code=re?parseId(ids[0]).code:($('#lbCode').value||M.dev.code).toUpperCase();
+  lblSaveSet();const re=!!$('#lbList').value.trim();const code=re?parseId(ids[0]).code:lbCode22();
   const lab=M.labels[code]||(M.labels[code]={to:0,log:[]});
   if(!re){const a=parseId(ids[0]).n;if(a<=lab.to){const v=await modal(`<h3>이미 찍은 번호가 들어 있습니다</h3><p>${esc(code)} 기호는 ${esc(fmtId(code,lab.to))}까지 찍었습니다. 같은 번호 라벨이 두 장 생기면 철 두 개에 같은 번호가 붙을 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'그래도 인쇄',v:1}]);if(!v)return}}
   doPrint(lblPages(ids,$('#lbFrame').checked));

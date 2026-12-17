@@ -77,7 +77,7 @@ function xlsxAddSheets(wb,sheets){
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
 $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
-  const T=tpl().filter(c=>c.on);
+  const T=tpl().filter(c=>c.on);if(!T.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
   const noSerial=R.filter(x=>x.serial==null).length,noBox=R.filter(x=>x.box==null||x.box==='').length;
   const nums=new Set(['serial','y1','y2','exp']);
   await xlsxSave(`이관목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
@@ -111,7 +111,7 @@ $('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').
 $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','w');
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
   await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R,{ledger:true});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
-function boxRange(){const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)set.add(String(i))}else if(p)set.add(p)}return set}
+function boxRange(){const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)set.add(String(i))}else if(p)set.add(/^\d+$/.test(p)?String(+p):p)}return set}
 function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6 참고 양식)'){return `<div class="cov${half?' half':''}"><table>
   <tr><th>기관명</th><td>${esc(M.org||'')}</td></tr>
   <tr><th>상자번호</th><td><span class="bn">${esc(b.no)}</span></td></tr>

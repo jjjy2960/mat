@@ -66,6 +66,8 @@ async function kbPrint(){
 /* Ctrl+Z: [입력]에서 방금 저장한 철 되돌리기 (글자를 고치는 중이면 브라우저의 글자 되돌리기) */
 function kbUndo(e){const t=e.target;
   if(isTyping(t)&&t.value)return false;                      // 글자를 고치는 중이면 브라우저의 글자 되돌리기
+  /* v22: 같은 조사·[입력]에서 낸 '되돌리기'만 Ctrl+Z로 (다른 조사의 같은 번호 철, 다른 기능의 되돌리기를 건드리지 않게) */
+  if(UNDO&&(UNDO.sid!==M?.sid||UNDO.tab!=='input'))UNDO=null;
   if(TAB==='input'&&UNDO&&F.mode==='new'){
     if(fEl('Title').value.trim()){toast('제목 칸에 입력 중인 내용이 있어 되돌리지 않았습니다. 칸을 비우고 다시 Ctrl+Z','w');return true}
     const u=UNDO;UNDO=null;if(u.el)u.el.remove();u.fn();return true}
@@ -115,6 +117,11 @@ document.addEventListener('keydown',e=>{
   const k=e.key,ctrl=e.ctrlKey||e.metaKey,t=e.target;
   // 도움말
   if(k==='F1'||(k==='?'&&!ctrl&&!e.altKey&&!isTyping(t))){if(!kbModalOpen()){e.preventDefault();kbHelp()}return}
+  /* v22: [목록 정리] 고치기 칸이 열려 있을 때도 도움말에 적힌 단축키가 되게 (예전엔 '창 열림'으로 보고 모두 무시) */
+  if($('#drawer')?.classList.contains('on')&&!document.querySelector('#modal.on,#gs.on')){
+    if(ctrl&&!e.altKey&&!e.shiftKey&&(k==='s'||k==='S'||e.code==='KeyS')){e.preventDefault();if(M&&!e.repeat)saveWork();return}
+    if(e.altKey&&!ctrl&&(k==='ArrowUp'||k==='ArrowDown')){const b=$(k==='ArrowUp'?'#dPrev':'#dNext');if(b&&!b.disabled){e.preventDefault();b.click()}return}
+    if(ctrl&&!e.altKey&&(k==='d'||k==='D'||e.code==='KeyD'||e.code==='Quote')){if(M&&kbCopyAbove(e))e.preventDefault();return}}
   if(kbModalOpen())return;                                   // 확인 창은 창 안에서 처리
   // 어디서나
   if(ctrl&&!e.altKey&&!e.shiftKey&&(k==='s'||k==='S'||e.code==='KeyS')){e.preventDefault();if(M&&!e.repeat)saveWork();return}
