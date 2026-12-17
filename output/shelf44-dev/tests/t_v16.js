@@ -28,8 +28,8 @@ run(process.argv[2],8,async({pg,tab})=>{
   console.log('화면',JSON.stringify(ui));if(ui.research)bad('연구용 화면이 평소에 켜짐');if(ui.apphelp)bad('옛 2-앱 도움말이 남음');
   // 밤 화면 임시번호
   await tab('input');await pg.evaluate(()=>skin28('night'));await pg.waitForTimeout(200);
-  const c=await pg.evaluate(()=>getComputedStyle(document.getElementById('fId')).color);console.log('밤 화면 임시번호 글자',c);
-  const m=c.match(/\d+/g).map(Number);if(m[0]*.3+m[1]*.59+m[2]*.11>120)bad('밤 화면 임시번호 글자가 흰 칸에서 안 보임');
+  const [c,bg]=await pg.evaluate(()=>{const e=document.getElementById('fId');let b=e,g;while(b&&((g=getComputedStyle(b).backgroundColor)==='rgba(0, 0, 0, 0)'||g==='transparent'))b=b.parentElement;return [getComputedStyle(e).color,g]});console.log('밤 화면 임시번호 글자',c,'바탕',bg);
+  const L=x=>{const m=x.match(/\d+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*m[0]+.7152*m[1]+.0722*m[2]};const r=(Math.max(L(c),L(bg))+.05)/(Math.min(L(c),L(bg))+.05);console.log('대비',r.toFixed(1));if(r<4.5)bad('밤 화면 임시번호 글자 대비 부족');
   await pg.evaluate(()=>skin28('day'));
   // 단축키 도움말
   await pg.evaluate(()=>window.__slr.t16.kbHelp());await pg.waitForTimeout(300);
