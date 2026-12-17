@@ -1106,7 +1106,7 @@ html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,#tdWrap,table.summa
 html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,button.k48,.menupop) :is(b,span,small,strong,div,button){color:inherit}
 html[data-skin=night] :is(button.c46,#conf46,button.k48,#tdFilters button):is([aria-pressed=true],.on,[aria-selected=true]){background:var(--brand)!important;color:#fff!important}
 /* v16 밤 화면: 흰 임시번호 칸 안 글자가 밝은색이라 안 보이던 문제(가장 중요한 칸), 안내 줄 검은 띠, 표 줄 높이 단추 */
-html[data-skin=night] .numbox input#fId:not(#_){color:#292500!important;-webkit-text-fill-color:#292500}
+html[data-skin=night] .numbox input#fId:not(#_){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
 html[data-skin=night] .numhint:not(#_){background:transparent!important;color:#bcd4d9!important}
 html[data-skin=night] .dens button:not(#_){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:#fff!important}
@@ -1138,3 +1138,54 @@ html[data-skin=night] #t-input .err23{color:#FDA29B}
 #hTiles .empty23{grid-column:1/-1;padding:18px;color:var(--muted,#5b6770);background:var(--soft,#f4f7f8);border-radius:10px}
 /* v23: 조사를 만들기 전에는 쓸 수 없는 머리줄 항목 숨김 */
 body.nos45 #opOpen,body.nos45 #saveSt{display:none!important}
+
+/* ── v24 테마: 다크 = 청회색 슬레이트(눈부심 줄임·채도 낮춤·입력칸 테두리 3:1 이상), 고대비 = 흰 바탕 AAA(살구색 상자·노란 잔재 제거). 근거: reports/v24 다크·고대비 테마 추천.md ── */
+
+html:root[data-skin=night]{color-scheme:dark;--bg:#121619;--pan:#1b2124;--s28:#1b2124;--raise23:#242b2f;--ink:#e3e8ea;--fg:#e3e8ea;--mut:#a9b5ba;--line:#3b464c;--line2:#3b464c;--track:#3b464c;--brand:#24796c;--brand-d:#72d2c0;--brand-l:#1f3a35;--accent:#72d2c0;--focus:#f2c86b;--sel15:#72d2c0;--lab:#3a3322;--labk:#f1d48b;--warn:#f0a58a;--warnb:#3a2420;--ok:#8fdcab;--okb:#1d3a2a;--ctl:#3b464c}
+html:root[data-skin=night] body{background:var(--bg);color:var(--ink)}
+html:root[data-skin=night] #main44,html:root[data-skin=night] .zone,html:root[data-skin=night] .form,html:root[data-skin=night] .card,html:root[data-skin=night] #hd{background:var(--pan)!important;color:var(--ink)}
+html:root[data-skin=night] #tabs,html:root[data-skin=night] #mobile44{background:#0e1214!important}
+html:root[data-skin=night] #tabs button,html:root[data-skin=night] #mobile44 button{color:#cfd8db!important}
+html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:#1f3a35!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 #72d2c0}
+html:root[data-skin=night] input,html:root[data-skin=night] select,html:root[data-skin=night] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid #75848b!important}
+html:root[data-skin=night] input::placeholder,html:root[data-skin=night] textarea::placeholder{color:var(--mut)!important;opacity:1}
+html:root[data-skin=night] .btn,html:root[data-skin=night] button.btn{background:var(--raise23);color:var(--ink);border:1px solid var(--line)}
+html:root[data-skin=night] .btn.p,html:root[data-skin=night] #opOpen.btn,html:root[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
+html:root[data-skin=night] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid #f1d48b!important}
+html:root[data-skin=night] .numbox *,html:root[data-skin=night] .numbox input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
+html:root[data-skin=night] .idt{background:#3a3322!important;color:#f1d48b!important;border:1px solid #f1d48b}
+html:root[data-skin=night] #issues50,html:root[data-skin=night] .notice33{background:var(--warnb)!important;color:var(--ink)!important;border:1px solid var(--warn)!important}
+html:root[data-skin=night] #issues50 button{color:var(--warn)!important}
+html:root[data-skin=night] #t-input .err23{color:var(--warn)!important}
+html:root[data-skin=night] #toast button,html:root[data-skin=night] #toast .btn{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:root[data-skin=night] .stp{background:var(--raise23)!important;color:var(--ink)!important}
+html:root[data-skin=night] .stp .n{background:var(--line)!important;color:var(--ink)!important}
+html:root[data-skin=night] #studio38,html:root[data-skin=night] #studio38 header,html:root[data-skin=night] #studio38 footer,html:root[data-skin=night] #view38{background:var(--pan)!important;color:var(--ink)!important}
+html:root[data-skin=night] #studio38 button{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:root[data-skin=night] :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
+html:root[data-skin=night] .cell.has{filter:saturate(.75) brightness(.9)}
+
+html:root[data-skin=high]{color-scheme:light;--bg:#ffffff;--pan:#ffffff;--s28:#ffffff;--raise23:#ffffff;--ink:#000000;--fg:#000000;--mut:#1a1a1a;--line:#000000;--line2:#000000;--track:#000000;--brand:#003d36;--brand-d:#003d36;--brand-l:#003d36;--accent:#003d36;--focus:#0033cc;--sel15:#003d36;--lab:#ffffff;--labk:#000000;--warn:#9b0000;--warnb:#ffffff;--ok:#00562a;--okb:#ffffff;--ctl:#000000}
+html:root[data-skin=high] body{background:var(--bg);color:var(--ink)}
+html:root[data-skin=high] #main44,html:root[data-skin=high] .zone,html:root[data-skin=high] .form,html:root[data-skin=high] .card,html:root[data-skin=high] #hd{background:var(--pan)!important;color:var(--ink)}
+html:root[data-skin=high] #tabs,html:root[data-skin=high] #mobile44{background:#000000!important}
+html:root[data-skin=high] #tabs button,html:root[data-skin=high] #mobile44 button{color:#ffffff!important}
+html:root[data-skin=high] #tabs button.on,html:root[data-skin=high] #tabs button[aria-current],html:root[data-skin=high] #mobile44 button.on{background:#003d36!important;color:#ffffff!important;box-shadow:inset 3px 0 0 #003d36}
+html:root[data-skin=high] input,html:root[data-skin=high] select,html:root[data-skin=high] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid #000000!important}
+html:root[data-skin=high] input::placeholder,html:root[data-skin=high] textarea::placeholder{color:var(--mut)!important;opacity:1}
+html:root[data-skin=high] .btn,html:root[data-skin=high] button.btn{background:var(--raise23);color:var(--ink);border:2px solid var(--line)}
+html:root[data-skin=high] .btn.p,html:root[data-skin=high] #opOpen.btn,html:root[data-skin=high] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
+html:root[data-skin=high] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid #000000!important}
+html:root[data-skin=high] .numbox *,html:root[data-skin=high] .numbox input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
+html:root[data-skin=high] .idt{background:#ffffff!important;color:#000000!important;border:1px solid #000000}
+html:root[data-skin=high] #issues50,html:root[data-skin=high] .notice33{background:var(--warnb)!important;color:var(--ink)!important;border:2px solid var(--warn)!important}
+html:root[data-skin=high] #issues50 button{color:var(--warn)!important}
+html:root[data-skin=high] #t-input .err23{color:var(--warn)!important}
+html:root[data-skin=high] #toast button,html:root[data-skin=high] #toast .btn{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:root[data-skin=high] .stp{background:var(--raise23)!important;color:var(--ink)!important}
+html:root[data-skin=high] .stp .n{background:var(--line)!important;color:var(--ink)!important}
+html:root[data-skin=high] #studio38,html:root[data-skin=high] #studio38 header,html:root[data-skin=high] #studio38 footer,html:root[data-skin=high] #view38{background:var(--pan)!important;color:var(--ink)!important}
+html:root[data-skin=high] #studio38 button{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:root[data-skin=high] :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
+html:root[data-skin=high] .cell.has{filter:none}
+html:root[data-skin=night] #view38 svg,html:root[data-skin=night] #view38 canvas{filter:brightness(.86)}

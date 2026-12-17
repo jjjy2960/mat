@@ -95,7 +95,7 @@ $('#return50').onclick=()=>{
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 미입력')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
- hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">결과보고서</button>${hb('hRefresh','현황 갱신')}${hb('hImport31','파일 병합')}${hb('hZip31','검증 ZIP 백업')}${hb('hSave','작업 파일 저장','p')}${hb('allHistory49','이력')}</div>
+ hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">결과보고서</button>${hb('hRefresh','현황 갱신')}${hb('hImport31','파일 병합')}${hb('hZip31','검증 ZIP 백업')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  <progress aria-label="승인한 서가 비율" max="${list.length||1}" value="${approved}"></progress>
@@ -138,7 +138,7 @@ function hub(){
  let prev=null;$('#hTiles').innerHTML=!a.length?(Object.keys(M.shelves||{}).length?'<p class="empty23">조건에 맞는 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':'<p class="empty23">아직 만든 서가가 없습니다. [양식·서가]에서 서가·칸을 만들면 여기에 서가별 진행이 보입니다.</p>'):a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.n} / ${esc(g.s.expected??'—')}철 · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
  $$('#hTiles button').forEach((b,j)=>b.onclick=()=>shelfPanel(a[j]))}
  board46();$('#hAll46').onclick=()=>{f46='';$('#hFind').value='';$('#hState').value='';$('#hGroup').checked=false;page=0;draw();board46()};$('#hGroup').onchange=draw;$('#hFind').oninput=$('#hState').onchange=()=>{page=0;draw()};$('#hPrev').onclick=()=>{page--;draw()};$('#hNext').onclick=()=>{page++;draw()};draw();
- $('#uxReport').onclick=uxReport;$('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#hSave').onclick=saveWork;$('#allHistory49').onclick=changes23;$('#hImport31').onclick=()=>opRun('import');$('#hZip31').onclick=()=>opRun('zip');
+ $('#uxReport').onclick=uxReport;$('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#allHistory49').onclick=changes23;$('#hImport31').onclick=()=>opRun('import');$('#hZip31').onclick=()=>opRun('zip');
  $('#hLog').onclick=()=>actions49('item',$('#hId').value.trim());$('#hId').onkeydown=e=>{if(e.key==='Enter')$('#hLog').click()};
  function eta(){let max=0,missing=unknown;const ends=$$('.hEnd'),P=[...people.values()];
  $$('.hRate').forEach((el,j)=>{const z=P[j],r=+el.value,left=Math.max(0,z.total-z.n),n=left?Math.ceil(left/r):0;

@@ -2,7 +2,7 @@ const run=require('./base.js');
 const { chromium } = require('playwright');
 run(process.argv[2],800,async({pg,tab,modal,toast,dl})=>{
   await tab('hub');await pg.waitForTimeout(300);
-  globalThis.DLN='work';const w=await dl(async()=>{await pg.click('#hSave');await pg.waitForTimeout(500);for(let i=0;i<3;i++){const m=await modal('last');if(m)console.log('저장 모달',m.slice(0,120))}});
+  globalThis.DLN='work';const w=await dl(async()=>{await pg.click('#hd .sv60');await pg.waitForTimeout(500);for(let i=0;i<3;i++){const m=await modal('last');if(m)console.log('저장 모달',m.slice(0,120))}});
   globalThis.DLN='zip';let z=await dl(async()=>{await pg.click('#hZip31');await pg.waitForTimeout(800);for(let i=0;i<3;i++){const m=await modal('last');if(m)console.log('ZIP 모달',m.slice(0,120))}});
   if(z){require('fs').copyFileSync(z,z+'.zip');z=z+'.zip'}
   console.log('작업파일',w&&require('fs').statSync(w).size,'ZIP',z&&require('fs').statSync(z).size);
