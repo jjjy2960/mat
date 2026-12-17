@@ -2632,7 +2632,7 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
    <p class="xs mut" style="margin-top:6px">엑셀 첫 시트 ‘요약’에 1단계(·2단계)별 철 수가 들어갑니다. 빈 값(부서 없음 등)은 늘 맨 뒤에 모입니다.</p>
    <details class="more" style="margin-top:6px"><summary>내보낸 기록 (이 기기, 최근 30개)</summary><div id="soLog" style="margin-top:6px"></div></details>
   </div>
-   <details class="more opan" id="outMore"><summary>그 밖의 출력 · 보존상자표지 · 전체 작업목록 · 진행 현황</summary>
+   <details class="more opan" id="outMore"><summary>그 밖의 출력 · 보존상자표지 · 전체 작업목록</summary>
    <div class="pan">
     <h2>보존상자표지·상자별 목록</h2>
     <p class="sm mut">상자 번호가 있는 철만 나옵니다. 표지는 공공기록물 관리에 관한 법률 시행규칙 별표 6(보존상자표지)을 참고한 양식이며, 기관이 쓰는 현행 서식과 한 번 맞춰 보세요.</p>
@@ -4196,6 +4196,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
   if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 저장 안 함',s:'퇴근 전에 USB나 공유 폴더에 저장하세요',btn:'지금 저장',lv:'w',act:saveWork});
   return {C,inN,ckN}}
 function todoHtml(){const {C,inN,ckN}=todoCards();
+  if(!C.length&&!inN&&!ckN)return '<div id="stTodo" hidden></div>';  /* v26: 할 일도 오늘 실적도 없으면 빈 카드를 그리지 않음 */
   const sum=[inN?`입력 ${inN}철`:'',ckN?`대장 점검 ${ckN}철`:''].filter(Boolean).join(' · ')||'아직 없음';
   return `<div class="pan todo" id="stTodo"><h3 style="margin-top:0">오늘 할 일 <span class="sm mut">${fmtT(now()).slice(0,10)} · 오늘 이 기기 ${sum}</span></h3>
    ${C.length?`<div class="todos">${C.map((c,i)=>`<div class="tdc ${c.lv||''}" data-k="${c.k}"><span class="tdt">${c.t}</span><b>${c.b}</b><span class="xs mut">${c.s}</span>${c.btn?`<button class="btn s${c.lv==='w'?' p':''}" data-td="${i}">${c.btn}</button>`:''}</div>`).join('')}</div>`
@@ -9155,7 +9156,7 @@ $('#return50').onclick=()=>{
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 미입력')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
- hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">결과보고서</button>${hb('hRefresh','현황 갱신')}${hb('hImport31','파일 병합')}${hb('hZip31','검증 ZIP 백업')}${hb('allHistory49','이력')}</div>
+ hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">결과보고서</button>${hb('hRefresh','현황 갱신')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  <progress aria-label="승인한 서가 비율" max="${list.length||1}" value="${approved}"></progress>
@@ -9198,7 +9199,7 @@ function hub(){
  let prev=null;$('#hTiles').innerHTML=!a.length?(Object.keys(M.shelves||{}).length?'<p class="empty23">조건에 맞는 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':'<p class="empty23">아직 만든 서가가 없습니다. [양식·서가]에서 서가·칸을 만들면 여기에 서가별 진행이 보입니다.</p>'):a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.n} / ${esc(g.s.expected??'—')}철 · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
  $$('#hTiles button').forEach((b,j)=>b.onclick=()=>shelfPanel(a[j]))}
  board46();$('#hAll46').onclick=()=>{f46='';$('#hFind').value='';$('#hState').value='';$('#hGroup').checked=false;page=0;draw();board46()};$('#hGroup').onchange=draw;$('#hFind').oninput=$('#hState').onchange=()=>{page=0;draw()};$('#hPrev').onclick=()=>{page--;draw()};$('#hNext').onclick=()=>{page++;draw()};draw();
- $('#uxReport').onclick=uxReport;$('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#allHistory49').onclick=changes23;$('#hImport31').onclick=()=>opRun('import');$('#hZip31').onclick=()=>opRun('zip');
+ $('#uxReport').onclick=uxReport;$('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#allHistory49').onclick=changes23;
  $('#hLog').onclick=()=>actions49('item',$('#hId').value.trim());$('#hId').onkeydown=e=>{if(e.key==='Enter')$('#hLog').click()};
  function eta(){let max=0,missing=unknown;const ends=$$('.hEnd'),P=[...people.values()];
  $$('.hRate').forEach((el,j)=>{const z=P[j],r=+el.value,left=Math.max(0,z.total-z.n),n=left?Math.ceil(left/r):0;
@@ -10370,7 +10371,7 @@ const WorkP=(()=>{
      PC 관리 모드는 왼쪽 탭에 입력·현황이 있음. 휴대폰·태블릿 입력 화면에서는 입력칸이 먼저 보이도록 줄 자체를 숨김(메뉴에 같은 것이 있음) */
   const pcSide=s.mode==='pc'&&!field;
   const items=[...(led?[['handQ','한 손 모드']]:[]),...(pcSide?[]:[main,['hub','현황']]),...(led?[['sort','대장 정렬']]:[]),...(!field?[['history','이력'],['preview','보고서']]:[]),['workQ','작업 설정'],['safety','저장·복구']].filter(([a])=>a!==s.tab);
-  if(s.tab==='input'||s.tab==='draw'||(tablet||s.mode==='pc')&&s.tab!=='start'){  /* v13: PC도 머리줄 [작업 도구]와 겹치는 바로가기 줄은 시작 화면에만 */  /* 12-15R13 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
+  if(pcSide||s.tab==='input'||s.tab==='draw'||(tablet||s.mode==='pc')&&s.tab!=='start'){  /* v26: PC 관리 모드는 머리줄 [작업 도구]·즐겨찾기 줄과 같은 단추라 줄 자체를 없앰(시작 화면에 바로가기 줄이 셋이던 것) */ /* v13: PC도 머리줄 [작업 도구]와 겹치는 바로가기 줄은 시작 화면에만 */  /* 12-15R13 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
   host.hidden=false;
   const count=phone?2:tablet?4:items.length;
   const row=items.map(a=>btn(...a));

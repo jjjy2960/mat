@@ -38,6 +38,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
   if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 저장 안 함',s:'퇴근 전에 USB나 공유 폴더에 저장하세요',btn:'지금 저장',lv:'w',act:saveWork});
   return {C,inN,ckN}}
 function todoHtml(){const {C,inN,ckN}=todoCards();
+  if(!C.length&&!inN&&!ckN)return '<div id="stTodo" hidden></div>';  /* v26: 할 일도 오늘 실적도 없으면 빈 카드를 그리지 않음 */
   const sum=[inN?`입력 ${inN}철`:'',ckN?`대장 점검 ${ckN}철`:''].filter(Boolean).join(' · ')||'아직 없음';
   return `<div class="pan todo" id="stTodo"><h3 style="margin-top:0">오늘 할 일 <span class="sm mut">${fmtT(now()).slice(0,10)} · 오늘 이 기기 ${sum}</span></h3>
    ${C.length?`<div class="todos">${C.map((c,i)=>`<div class="tdc ${c.lv||''}" data-k="${c.k}"><span class="tdt">${c.t}</span><b>${c.b}</b><span class="xs mut">${c.s}</span>${c.btn?`<button class="btn s${c.lv==='w'?' p':''}" data-td="${i}">${c.btn}</button>`:''}</div>`).join('')}</div>`

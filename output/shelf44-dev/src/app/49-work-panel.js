@@ -10,7 +10,7 @@ const WorkP=(()=>{
      PC 관리 모드는 왼쪽 탭에 입력·현황이 있음. 휴대폰·태블릿 입력 화면에서는 입력칸이 먼저 보이도록 줄 자체를 숨김(메뉴에 같은 것이 있음) */
   const pcSide=s.mode==='pc'&&!field;
   const items=[...(led?[['handQ','한 손 모드']]:[]),...(pcSide?[]:[main,['hub','현황']]),...(led?[['sort','대장 정렬']]:[]),...(!field?[['history','이력'],['preview','보고서']]:[]),['workQ','작업 설정'],['safety','저장·복구']].filter(([a])=>a!==s.tab);
-  if(s.tab==='input'||s.tab==='draw'||(tablet||s.mode==='pc')&&s.tab!=='start'){  /* v13: PC도 머리줄 [작업 도구]와 겹치는 바로가기 줄은 시작 화면에만 */  /* 12-15R13 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
+  if(pcSide||s.tab==='input'||s.tab==='draw'||(tablet||s.mode==='pc')&&s.tab!=='start'){  /* v26: PC 관리 모드는 머리줄 [작업 도구]·즐겨찾기 줄과 같은 단추라 줄 자체를 없앰(시작 화면에 바로가기 줄이 셋이던 것) */ /* v13: PC도 머리줄 [작업 도구]와 겹치는 바로가기 줄은 시작 화면에만 */  /* 12-15R13 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
   host.hidden=false;
   const count=phone?2:tablet?4:items.length;
   const row=items.map(a=>btn(...a));
