@@ -2,6 +2,7 @@
 # Shelf44.html 회귀 시험 묶음. 사용법: bash run_all.sh [검사할 html 경로]
 # 필요: node, playwright(크로미움 포함). 결과 파일·다운로드는 tests/out/ 에 저장됩니다.
 cd "$(dirname "$0")"
+export LANG=C.UTF-8 LC_ALL=C.UTF-8   # 12-15R30: 한글 파일 이름이 "download"로 바뀌지 않게(시험 환경에 UTF-8 로캘이 없으면 크로미움이 이름을 버림)
 F="$(realpath "${1:-../../Shelf44.html}")"
 T="$PWD"; mkdir -p out/dl; rm -f out/dl/*
 R15="01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01,08-01,09-01,10-01,11-01,12-01"
@@ -68,6 +69,8 @@ run t_v20             node t_v20.js "$F"                     # v20 개인정보 
 run t_v21             node t_v21.js "$F"                     # v21 서가 글자 범위·서가 완료 때 실물 철 수·일일 보고 작업량
 run t_v22 node t_v22.js "$F"   # 12-15R27 v22 심층 리뷰 수정
 run t_v23 node t_v23.js "$F"   # 12-15R28 PIN 제거·대장 철 포함·첫 현장 시뮬레이션 수정
+run t_contrast node t_contrast.js "$F"   # 12-15R30 낮·다크·고대비 모든 탭 글자 대비(탭 S7+ 가로)
+run t_contrast_pc env DEV="Desktop Chrome" node t_contrast.js "$F"
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

@@ -1189,3 +1189,49 @@ html:root[data-skin=high] #studio38 button{background:var(--raise23)!important;c
 html:root[data-skin=high] :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
 html:root[data-skin=high] .cell.has{filter:none}
 html:root[data-skin=night] #view38 svg,html:root[data-skin=night] #view38 canvas{filter:brightness(.86)}
+
+/* v25: 고대비 흰 머리줄 위에서 흰 글자로 남던 단추(찾기·관리 모드·바로가기·현장 모드로·설정·기기 칩) */
+html:root[data-skin=high] #hd :is(button,.btn,#chipDev):not(#opOpen):not(#_){color:#000!important;background:#fff!important;border:2px solid #000!important;-webkit-text-fill-color:#000}
+html:root[data-skin=high] #hd :is(button,.btn,#chipDev):not(#opOpen):not(#_) :is(svg,i){color:#000!important;stroke:currentColor}
+html:root[data-skin=high] #hd #layer45:not(#_){background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
+/* v25 대비 자동 검사(cscan)에서 찾은 것 */
+/* 다크: 서가 진행 지도·서가 판의 칸(흰 칸·밝은 청록 단계·밝은 파랑 지금 칸) */
+html:root[data-skin=night] .cell:not(#_){background:var(--raise);border-color:var(--fline);color:var(--ink)}
+html:root[data-skin=night] .cell.has.lv1:not(#_){background:#1e3532}
+html:root[data-skin=night] .cell.has.lv2:not(#_){background:#22463f}
+html:root[data-skin=night] .cell.has.lv3:not(#_){background:#28594f}
+html:root[data-skin=night] .cell.has.lv4:not(#_){background:#2f6c60}
+html:root[data-skin=night] :is(.cell.done,.cell.has.done):not(#_){background:#1d3a2a;border-color:#5fbf8a;color:var(--ink)}
+html:root[data-skin=night] :is(.cell.now,.cell.has.now,.cell.done.now):not(#_){background:#24508f;border-color:#8fb4ff;color:#fff}
+html:root[data-skin=night] .cell:not(#_) :is(small,b,span){color:inherit}
+html:root[data-skin=night] :is(.rkrow,.note):not(#_){background:var(--pan);border-color:var(--line)}
+html:root[data-skin=night] #uxShelfRows button[aria-current=true]:not(#_){background:#1e3532;box-shadow:inset 4px 0 var(--accent,#72d2c0);color:var(--ink)}
+html:root[data-skin=night] #uxShelfRows button[aria-current=true] :is(b,small,span){color:inherit}
+html:root[data-skin=night] details.danger>summary{color:var(--warn,#f0a58a)}
+/* 고대비: 단계 번호(검정 위 검정), 고른 단추(진한 바탕 위 진한 글자) */
+html:root[data-skin=high] :is(.stp,.steps) .n:not(#_){background:#000!important;color:#fff!important}
+html:root[data-skin=high] [aria-pressed=true]:not(#_):not(#__){background:var(--brand)!important;border-color:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
+html:root[data-skin=high] [aria-pressed=true] *:not(svg *){color:#fff!important;-webkit-text-fill-color:#fff}
+/* 다크: 서가 도면 탭의 흰·옅은 패널(오른쪽 설정 칸, 묶음 구성, 작업 현황 띠, 서고 크기, 안내) */
+html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout39,#info40,#rack39,aside,aside details):not(#_){background:var(--pan)!important;border-color:var(--line)!important;color:var(--ink)}
+html:root[data-skin=night] #studio38 :is(#panel42,#bar43,#info40,#rack39) :is(b,small,label,p,summary,span):not(.sw){color:inherit}
+html:root[data-skin=night] #studio38 #range42{color:var(--mut)!important}
+html:root[data-skin=night] #studio38 #msg38{color:var(--warn,#f0a58a)!important}
+html:root[data-skin=night] #studio38 small{color:var(--mut)}
+html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout39,#info40,#rack39,aside) :is(label,p,small,b,span,div,summary):not(.sw):not(#_){color:var(--ink)!important}
+html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout39,#info40,#rack39,aside) :is(small,p):not(#_){color:var(--mut)!important}
+html:root[data-skin=night] #studio38 :is(#panel42,#room44,#layout39,#info40,aside details)>summary:not(#_){color:var(--accent,#72d2c0)!important}
+html:root[data-skin=night] #studio38 :is(#hint42,#loc40,.map54,details,section):not(#_){background:var(--pan)!important;border-color:var(--line)!important;color:var(--ink)}
+html:root[data-skin=night] #studio38 :is(#hint42,#loc40,details,section) :is(p,small):not(#_){color:var(--mut)!important}
+html:root[data-skin=night] #studio38 #state40:not(#_){color:var(--accent,#72d2c0)!important}
+html:root[data-skin=night] #studio38 summary:not(#_){color:var(--accent,#72d2c0)!important}
+/* v25: PC 1280~1490px에서 머리줄이 한 줄을 넘쳐 왼쪽으로 밀리고 단추가 겹치던 것 → 두 줄로 접고 단추 글자는 한 줄 유지 */
+#hd :is(button,.btn,.brand16,#layer45 b){white-space:nowrap}
+@media (max-width:1490px){html[data-screen=pc].hd16 #hd{flex-wrap:wrap;row-gap:8px}}
+/* v25 다크: 저장 밀림 경고 칩을 밝은 노랑 대신 어두운 호박색 칩으로(슬레이트 위에서 눈부심 줄임, 대비 8.7:1) */
+html:root[data-skin=night] #hd :is(.sv60.warn,#saveSt.warn .sv60,#saveSt.bad .sv60):not(#_){background:#3a3322!important;color:#f1d48b!important;border-color:#8a7440!important}
+/* 고대비: 경고는 흰 바탕·검정 굵은 테두리 + 진한 갈색 글자 */
+html:root[data-skin=high] #hd :is(.sv60.warn,#saveSt.warn .sv60,#saveSt.bad .sv60):not(#_){background:#fff!important;color:#5a3a00!important;border:3px solid #000!important}
+/* v25: 되돌리기 어려운 보조 동작(묶음 취소)은 왼쪽 끝으로 떼고 경고색 테두리로 — 안전한 [나중에]·주 단추와 붙어 잘못 누르는 일 방지 (NN/g: 파괴 동작은 분리·구분) */
+#modalBox .acts .btn.danger25{margin-right:auto;background:transparent;color:var(--warn,#b42318);border:1.5px solid currentColor}
+html:root[data-skin=high] #modalBox .acts .btn.danger25{color:#9b0000!important;border:2px solid #9b0000!important;background:#fff!important}

@@ -167,7 +167,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   const undo=async()=>{if(!ids.every(k=>I.get(k)?.batch===group&&!I.get(k).del&&!(I.get(k).log||[]).length))return toast('고친 철이 있어 묶음 전체를 취소할 수 없습니다','w');
     for(const k of ids){setF(I.get(k),'del',true);markItem(k)}M.cur.next=ids[0];markMeta();renderAll();await flush();toast(`${ids.length}철 묶음을 취소했습니다`)};
   toast(`${ids.length}철 등록 · 실물과 번호를 맞춰 보세요`,'',{label:'묶음 취소',fn:undo});
-  const r=await modal(`<h3>${ids.length}철을 등록했습니다</h3><p>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}. 철에 붙일 임시라벨을 지금 출력할까요?</p><p class="xs mut">잘못 만들었으면 [묶음 취소]로 한꺼번에 지울 수 있습니다.</p>`,[{label:'묶음 취소',v:'undo'},{label:'나중에',v:null},{label:'이 번호들 라벨 출력',v:1,cls:'p'}]);
+  const r=await modal(`<h3>${ids.length}철을 등록했습니다</h3><p>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}. 철에 붙일 임시라벨을 지금 출력할까요?</p><p class="xs mut">잘못 만들었으면 [묶음 취소]로 한꺼번에 지울 수 있습니다.</p>`,[{label:'묶음 취소',v:'undo',cls:'danger25'},{label:'나중에',v:null},{label:'이 번호들 라벨 출력',v:1,cls:'p'}]);
   if(r==='undo')return undo();
   if(r){$('#lbList').value=ids.join(', ');go('labels');$('#lbList').dispatchEvent(new Event('input',{bubbles:true}))}}
 
