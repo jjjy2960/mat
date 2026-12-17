@@ -1255,3 +1255,16 @@ html:root[data-skin=high] #modalBox .acts .btn.danger25{color:#9b0000!important;
  html.rail15 #tabs button[data-t] .ti{height:24px!important;padding-block:3px!important}
  html.rail15 #tabSep{margin:2px auto!important}
  html.rail15 :is(#tabs,#mobile44:not([hidden])){padding-block:2px 4px!important;gap:0!important}}
+
+/* v28 [서가 도면] 보기(view28): 도면·찾기·칸 조회·확대·저장만. 편집 도구는 [편집]을 눌러야 나옴. 태블릿 가로는 기존 [도면 설정](config13)이 맡음 */
+#studio38 #edit28{display:none}
+html:not([data-layout13=wide]) #studio38.embed44 #edit28{display:inline-flex;align-items:center;gap:4px}
+html:not([data-layout13=wide]) #studio38.embed44 #edit28[aria-pressed=true]{background:var(--brand);color:#fff}
+html:not([data-layout13=wide]) #studio38.embed44.view28 .work38{grid-template-columns:minmax(0,1fr)!important}
+html:not([data-layout13=wide]) #studio38.embed44.view28 :is(.work38>aside,#panel42,#bar43,#room44,#layout39,#undo38,#rotq44,#dup44,#reset38,#drawSave38,.work38>div>details:not([id]),.work38>div>small){display:none!important}
+html:not([data-layout13=wide]) #studio38.embed44.view28 #view38{max-height:calc(100dvh - 330px);min-height:320px}
+/* v28 보기에서는 도면을 위로: 랙 고르기 → 도면 → 찾기·작업 현황·칸 조회 */
+html:not([data-layout13=wide]) #studio38.embed44.view28 .work38>div{display:flex;flex-direction:column}
+html:not([data-layout13=wide]) #studio38.embed44.view28 #nav42{order:-3}
+html:not([data-layout13=wide]) #studio38.embed44.view28 #view38{order:-2}
+html:not([data-layout13=wide]) #studio38.embed44.view28 #view38+*{margin-top:8px}

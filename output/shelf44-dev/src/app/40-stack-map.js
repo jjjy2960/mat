@@ -829,6 +829,7 @@ function studio38(){
   if(!iso||!angle)return [du,dv];return angle===1?[dv,-du]:angle===2?[-du,-dv]:[-dv,du]};
  const toScreen44=(dx,dy)=>{let du=dx,dv=dy;if(iso&&angle)[du,dv]=angle===1?[-dy,dx]:angle===2?[-dx,-dy]:[dy,-dx];return iso?[(du-dv)*.866*scale,(du+dv)*.5*scale]:[du*scale,dv*scale]};
  view.onpointerdown=e=>{
+ if(dlg.classList.contains('view28')&&document.documentElement.dataset.layout13!=='wide')return;  /* v28 보기에서는 랙을 끌어 옮기지 않음 */
  if(elevation||iso&&solo)return;const slot=e.target.closest('[data-slot40]');if(slot&&!iso)return;const g=e.target.closest('[data-obj]');if(!g||e.button||!e.isPrimary)return;
  const i=+g.dataset.obj,o=doc.objects[i];if(!o)return;
  drag={g,i,slot,touch:e.pointerType==='touch',id:e.pointerId,x:e.clientX,y:e.clientY,bx:o.x,by:o.y,k:k44(),dx:0,dy:0,moved:false}
@@ -847,7 +848,7 @@ function studio38(){
  const nudge44=(ax,ay,mm)=>{const o=hit();if(!o||elevation)return;const st=(mm||+el('step44').value||500)/500;edit(()=>{o.x=Math.min(200,Math.max(0,Math.round((o.x+ax*st)*10)/10));o.y=Math.min(200,Math.max(0,Math.round((o.y+ay*st)*10)/10))})};
  el('nudge44').onclick=e=>{const b=e.target.closest('[data-n44]');if(!b)return;const [ax,ay]=b.dataset.n44.split(',').map(Number);nudge44(ax,ay)};
  view.tabIndex=0;view.setAttribute('aria-label','도면 보기 · 화살표 키로 선택한 대상을 옮깁니다');
- view.onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!elevation){if(e.key==='r'||e.key==='R'){e.preventDefault();rot44();return}if(e.key==='d'||e.key==='D'){e.preventDefault();dup44();return}}const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m||elevation)return;e.preventDefault();nudge44(m[0],m[1],e.shiftKey?1000:0)};
+ view.onkeydown=e=>{if(dlg.classList.contains('view28')&&document.documentElement.dataset.layout13!=='wide')return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!elevation){if(e.key==='r'||e.key==='R'){e.preventDefault();rot44();return}if(e.key==='d'||e.key==='D'){e.preventDefault();dup44();return}}const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m||elevation)return;e.preventDefault();nudge44(m[0],m[1],e.shiftKey?1000:0)};
  const room44=()=>{const r=doc.room44;el('rw44').value=r?r.w:'';el('rh44').value=r?r.h:'';
   const n=doc.objects.filter(israck).length,ext=ext44();
   el('roomnote44').textContent=r?'격자 한 칸 1m · 굵은 선이 서고 벽입니다.'+(rout44.length?' 공간 밖 랙 '+rout44.length+'개는 빨간색으로 표시됩니다.':' 모든 서가 묶음이 공간 안에 있습니다.'):'서고 크기를 넣으면 벽과 1m 격자가 그려지고, 공간 밖에 놓인 랙을 알려 줍니다. 랙 '+n+'개가 차지하는 범위: 가로 '+ext[0].toLocaleString()+' × 세로 '+ext[1].toLocaleString()+' mm'};

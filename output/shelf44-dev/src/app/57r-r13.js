@@ -35,7 +35,18 @@ $('#tabs').addEventListener('keydown',e=>{
  if(n==null)return;
  e.preventDefault();e.stopPropagation();list[(n+list.length)%list.length].focus()
 });
+/* v28 [서가 도면] 보기/편집: 태블릿 가로는 예전부터 [도면 설정]으로 나뉨(config13). 그 밖의 화면(PC·세로 태블릿·휴대폰)도
+   처음에는 도면만 보이고(view28), [편집]을 눌러야 묶음 구성·규격·좌표·공간 설정이 나옴. 고른 쪽은 기기에 기억 */
+function view28(d){
+ if(d.querySelector('#edit28'))return;
+ const b=document.createElement('button');b.id='edit28';b.type='button';
+ const set=on=>{d.classList.toggle('view28',!on);b.setAttribute('aria-pressed',String(on));b.innerHTML=icon13('tool')+(on?' 편집 끝내기':' 편집');b.title=on?'도면만 보기로 돌아갑니다':'서가 묶음 구성·규격·위치·공간 설정을 엽니다'};
+ let on=false;try{on=localStorage.getItem('slr-draw28')==='edit'}catch(e){quiet(e)}
+ set(on);d.querySelector('header .ver44')?.before(b);
+ b.onclick=()=>{const v=d.classList.contains('view28');set(v);try{localStorage.setItem('slr-draw28',v?'edit':'view')}catch(e){quiet(e)}const w=d.querySelector('.work38');if(w)w.scrollTop=0;d.querySelector('#fit38')?.click()}
+}
 function map13(d){
+ view28(d);
  if(d.querySelector('#mapTools13'))return;
  const b=document.createElement('button');b.id='mapTools13';b.innerHTML=icon13('tool')+' 도면 설정';b.setAttribute('aria-expanded','false');
  d.querySelector('header').append(b);

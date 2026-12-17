@@ -72,9 +72,14 @@ run t_v23 node t_v23.js "$F"   # 12-15R28 PIN 제거·대장 철 포함·첫 현
 run t_contrast node t_contrast.js "$F"   # 12-15R30 낮·다크·고대비 모든 탭 글자 대비(탭 S7+ 가로)
 run t_contrast_pc env DEV="Desktop Chrome" node t_contrast.js "$F"
 run t_due26 node t_due26.js "$F"   # 12-15R31 보존기간 경과 명단(카드·대상·미리보기·엑셀·CSV)
+run t_next28 node t_next28.js "$F"   # v28 다음 단추
 run t_tabs27 node t_tabs27.js "$F"   # v27 탭 나누기·겹치는 단추 삭제
 DEV="Galaxy Tab S7+ landscape" run t_tabs27_tab node t_tabs27.js "$F"
 DEV="iPhone 13" run t_tabs27_phone node t_tabs27.js "$F"
+run t_draw28 node t_draw28.js "$F"   # v28 서가 도면 보기/편집, 서가 이동 겹치는 단추
+DEV="Galaxy Tab S7+" run t_draw28_tabp node t_draw28.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_draw28_tab node t_draw28.js "$F"
+DEV="iPhone 13" run t_draw28_phone node t_draw28.js "$F"
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

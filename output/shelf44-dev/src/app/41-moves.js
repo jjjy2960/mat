@@ -422,7 +422,7 @@ function renderMove(){
  const select=aux?'':plan?names.map(s=>'<option '+(s===p.from?'selected':'')+' value="'+esc(s)+'">'+esc(from33(s))+' · '+place(s).rows.length+'철</option>').join(''):routes.map((k,i)=>'<option value="'+i+'" '+(route33(p.from,p.to)===k?'selected':'')+'>'+esc(JSON.parse(k).map(from33).join(' → '))+' · '+map.get(k).length+'철</option>').join('');
  el.innerHTML=`<div class="mHead33"><h2>서가 이동</h2><button class="btn s" id="back33">${LG()?'대장 점검':'입력'}으로</button><button class="btn s" id="advanced33">고급 · 상자</button></div>
  <div class="flow33">${[['plan','이동 계획'],['wait','배치 대기 '+d.pending],['done','완료 '+d.finished]].map(([k,l])=>'<button data-mode33="'+k+'" aria-pressed="'+(v===k)+'">'+l+'</button>').join('')}</div>
- <div class="nav34"><button class="btn" id="map34">배치도</button><button class="btn" id="plan38">도면 · 3D</button><button class="btn" data-mode33="review" aria-pressed="${v==='review'}">재검수</button><button class="btn" data-mode33="history" aria-pressed="${v==='history'}">이동 이력</button></div>
+ <div class="nav34"><button class="btn" id="map34">배치도에서 고르기</button><button class="btn" data-mode33="review" aria-pressed="${v==='review'}">재검수</button><button class="btn" data-mode33="history" aria-pressed="${v==='history'}">이동 이력</button></div>
  <div id="main34"></div><div class="grid33"><div class="card33">
  <label class="label33" for="src33">${plan?'출발 서가 · 현재 실물 위치':'출발 → 도착 서가'}</label>
  <select id="src33" ${select?'':'disabled'}>${select||'<option>해당하는 서가 없음</option>'}</select>
@@ -448,7 +448,7 @@ function renderMove(){
  receipt36(d);$('#advanced33').onclick=()=>change(()=>p.classic=true);
  $('#back33').onclick=()=>{go(LG()?'check':'input');window.scrollTo(0,0)};
  $$('[data-mode33]',el).forEach(b=>b.onclick=()=>{if(v!==b.dataset.mode33)change(()=>{p.page35=0;p.view=b.dataset.mode33;p.query34='';if(v==='review'&&p.view==='plan'&&p.dest34)p.from=p.dest34;p.dest34=p.to;p.filter34='미검수';if(p.view==='plan'){if(v==='done'&&p.to)p.from=p.to;p.to=''}})});
- $('#plan38',el).onclick=()=>go('draw');$('#map34').onclick=()=>map34(p,d,(from,to)=>{
+ $('#map34').onclick=()=>map34(p,d,(from,to)=>{
  const use=()=>{p.view='plan';p.from=from;p.to=to;p.cap=''};
  if(plan&&from===p.from){use();renderMove()}else change(use)
  });
