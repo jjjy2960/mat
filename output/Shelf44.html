@@ -3352,7 +3352,7 @@ const MergeGuard53=(()=>{
  function validate(s){
   unchanged(s.guard);
   if(!s.guard)return;
-  if(s.items.size!==I.size+s.rep.add)throw Error('병합 전후 철 수 불일치');
+  if(s.items.size!==I.size+s.rep.add+(s.rep.gone23||0))throw Error('병합 전후 철 수 불일치');
   for(const id of s.ids)if(s.items.get(id)?.id!==id)throw Error('병합 대상 번호 불일치');
   for(const id of I.keys())if(!s.items.has(id))throw Error('기존 철 누락 · '+id)
  }

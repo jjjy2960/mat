@@ -21,7 +21,7 @@ const {chromium,devices}=require('playwright');
   await pg.fill('#find28','');await pg.click('#toolNav28 button:has-text("설정")');await pg.waitForTimeout(200);
   const gone=await pg.evaluate(()=>!!document.querySelector('.tools28 button[data-op=prefs],.tools28 button[data-op=dev]'));if(gone)bad('화면 설정·작업자 설정이 작업 도구에 남아 있음(머리줄 설정으로 옮김)');
   await pg.click('.tools28 button[data-op=lock]');await pg.waitForTimeout(600);
-  const pref=await pg.evaluate(()=>[...document.querySelectorAll('dialog[open],#modal.on #modalBox,.drawer.on,[role=dialog]')].map(e=>e.textContent).join(' ').replace(/\s+/g,' ').slice(0,80));console.log('  모드 잠금 열림',JSON.stringify(pref));if(!/잠금/.test(pref))bad('설정 묶음의 모드 잠금이 안 열림');
+  const pref=await pg.evaluate(()=>[...document.querySelectorAll('dialog[open],#modal.on #modalBox,.drawer.on,[role=dialog]')].map(e=>e.textContent).join(' ').replace(/\s+/g,' ').slice(0,80));console.log('  모드 잠금 열림',JSON.stringify(pref));if(!/작업 설정|작업 이력/.test(pref)||/PIN/.test(pref))bad('설정 묶음의 작업 설정이 안 열림');
   await pg.keyboard.press('Escape');await pg.waitForTimeout(300);
   await pg.evaluate(()=>operationHome());await pg.waitForTimeout(300);await pg.click('#hot31 button[data-op=health]');await pg.waitForTimeout(900);
   const hl=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox h3')?.textContent||'');console.log('  상태 진단',JSON.stringify(hl));if(!hl)bad('주요 작업 상태 진단이 안 열림');

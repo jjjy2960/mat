@@ -11,7 +11,7 @@ const {chromium,devices}=require('playwright');
   await pg.reload();await pg.waitForTimeout(1500);
   const q=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox')?.textContent||'');
   if(!q.includes('무엇을 하나요'))bad('저장된 층이 없는데 질문이 안 나옴');
-  await pg.click('#modalBox .acts button:first-child');await pg.waitForTimeout(500);
+  await pg.evaluate(()=>[...document.querySelectorAll('#modalBox .acts button')].find(b=>b.textContent.includes('현장 모드')).click());await pg.waitForTimeout(500);
   const f=await pg.evaluate(()=>({mode:localStorage.getItem('slr-mode'),band:document.querySelector('#layer45')?.textContent||'',bandVis:!!document.querySelector('#layer45')?.getClientRects().length,
     tab:document.body.dataset.tab,simple:document.body.classList.contains('simple32'),op:!!document.querySelector('#opOpen')?.getClientRects().length,
     old:['simple32','uxFocus','focus36','chipMode'].filter(i=>document.getElementById(i)?.getClientRects().length),nav:!document.querySelector('#mobile44').hidden,
