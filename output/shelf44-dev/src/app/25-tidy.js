@@ -1,6 +1,6 @@
 /* ===================== 목록 정리 ===================== */
 const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
-const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
+const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['pii','개인정보 모양'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
 /* v19: 같은 자료·같은 조건이면 정렬 결과를 기억(5만 철에서 탭 열 때마다 다시 정렬하던 65ms) */
 function tdRows(){return memoV('td19:'+TD.filter+'\u0001'+TD.q+'\u0001'+TD.sort,tdRows0)}
 function tdRows0(){const ck=checks();let L;
@@ -23,7 +23,7 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
   const cnt=k=>k==='all'?L.length:k==='conf'?M.conflicts.length:k==='fconf'?(M.fconf||[]).length:k==='names'?nmAll().length:C.get(k)||0;
   /* 0인 검사 항목은 ‘0인 항목 n개’ 한 줄로 접음 (전체·미확정·확정은 늘 보임) */
   const ALWAYS=['all','unok','ok'];let hid=0;
-  const btn=(k,n,c)=>{const iss=['boxloc','rvback','need','year','tyear','dup','okchg','conf','fconf','boxmix','retdiff','volgap','names'].includes(k);
+  const btn=(k,n,c)=>{const iss=['boxloc','rvback','need','year','tyear','dup','okchg','conf','fconf','boxmix','retdiff','volgap','names','pii'].includes(k);
     return `<button data-f="${k}" aria-pressed="${TD.filter===k}" class="${iss&&c?'hot':''}${!c&&k!=='all'&&TD.filter!==k?' zero':''}"><span>${n}</span><b class="${iss&&c?'w':''}">${c.toLocaleString()}</b></button>`};
   const parts=[],zero=[];
   const flush0=()=>{if(zero.length){parts.push(`<div class="zfold${TD.zero?'':' hide'}">${zero.join('')}</div>`);zero.length=0}};

@@ -124,7 +124,7 @@ function schedule(){RecoveryP.queue();clearTimeout(barTimer28);barTimer28=setTim
   /* v19: 빠르게 연달아 저장하면 120ms 타이머가 계속 밀려 디스크에 한 번도 안 쓰인 채 새로고침·탭 종료를 맞던 문제 →
      저장 지연을 40ms로 줄이고, 첫 변경 뒤 200ms가 지나면 더 미루지 않고 바로 씀, 그리고 비상 기록(localStorage)도 1초에 한 번은 미리 써 둠 */
   if(!flushFirst19)flushFirst19=performance.now();flushT=setTimeout(flush,performance.now()-flushFirst19>200?0:40);
-  if(!jT19)jT19=setTimeout(()=>{jT19=0;if(unsaved.size||metaUns)journal()},1000);showSave()}
+  if(!jT19)jT19=setTimeout(()=>{jT19=0;if((unsaved.size||metaUns)&&unsaved.size<=1200)journal()},1000);showSave()}
 let flushFirst19=0,jT19=0;
 let saving=Promise.resolve();
 function flush(){clearTimeout(flushT);flushT=null;flushFirst19=0;return saving=saving.catch(()=>{}).then(BatchQ.prepare).then(doFlush).finally(RecoveryP.result)}

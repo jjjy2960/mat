@@ -55,7 +55,7 @@ function renderSort(){if(!M||!$('#soPan'))return;
   $('#soSum').innerHTML=!R.length?`<span class="warnmsg">해당하는 철이 없습니다.</span>`
     :`<b>${R.length.toLocaleString()}철</b>${k1?` · ${esc(SK[k1][0])} 묶음 ${gl.length}개: ${gl.slice(0,8).map(([v,n])=>`${v?esc(v):'(없음)'} ${n}`).join(', ')}${gl.length>8?` 외 ${gl.length-8}개`:''}`:''}`
     +(SO.group==='sheet'&&gl.length>200?`<br><span class="warnmsg">묶음이 ${gl.length}개라 시트로 나누기엔 너무 많습니다. ‘머리줄’로 고르세요.</span>`:'');
-  $('#soXlsx').disabled=!R.length||(SO.group==='sheet'&&gl.length>200);
+  $('#soXlsx').disabled=!R.length||(SO.group==='sheet'&&gl.length>200);$('#soXlsx').title=!R.length?'조건에 맞는 철이 없습니다':SO.group==='sheet'&&gl.length>200?'시트가 200개를 넘습니다(묶음 방식을 바꾸세요)':'';
   const lg=(M.expLog||[]);
   $('#soLog').innerHTML=lg.length?`<table class="t sm"><thead><tr><th>때</th><th>정렬</th><th>철</th><th>파일</th><th></th></tr></thead><tbody>${lg.map((e,i)=>`<tr><td class="nw">${esc(fmtT(e.t))}</td><td>${esc(e.name)}</td><td class="n">${e.n}</td><td class="xs">${esc(e.file)}</td><td><button class="btn s" data-relog="${i}">같은 설정으로 다시 저장</button></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">아직 없습니다.</p>';
   $$('[data-relog]').forEach(b=>b.onclick=()=>{const e=lg[+b.dataset.relog];if(!e||!e.set)return;Object.assign(SO,clone(e.set),{id:e.id&&soPreset(e.id)?e.id:''});renderSort();soExport()});

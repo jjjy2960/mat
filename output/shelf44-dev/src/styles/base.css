@@ -1121,3 +1121,9 @@ html:not(.research16) .research16{display:none!important}
 :is(h1,h2,h3,h4,#modalBox h3,dialog.ask61 h3){text-wrap:balance}
 :is(p,.sm,.hint){text-wrap:pretty}
 @supports (field-sizing:content){textarea:not([rows]):not(.big){field-sizing:content;min-block-size:3lh;max-block-size:10lh}}
+
+/* v20 내보내기 전 확인 */
+.pre20{margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:#FFF7E6;border:1px solid #F5D08A}
+.pre20.ok{background:#ECFDF5;border-color:#A7F3D0}
+html[data-skin=night] .pre20{background:#3A2E12;border-color:#7A5B1E}
+html[data-skin=night] .pre20.ok{background:#0F2E24;border-color:#1F6B52}

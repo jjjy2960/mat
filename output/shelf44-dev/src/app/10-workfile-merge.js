@@ -245,7 +245,7 @@ async function prepareStage(w){
 async function previewStage(stage,name){
  const {rep,ctx,ids,items,meta}=stage;let rows=[],del=0;
  for(const id of ids){const a=I.get(id),b=items.get(id);if(!b)continue;if(b.del&&!a?.del)del++;if(rows.length<40)rows.push('<p>'+esc(id)+' · '+esc(a?FIELDS.filter(f=>!same(a[f],b[f])).map(f=>(FNAME[f]||f)+' '+fcV(f,a[f])+' → '+fcV(f,b[f])).join(' / ')||'이력':b.title)+'</p>')}
- const result=modal('<h3>병합 미리보기</h3>'+MergeGuard53.review(stage,del)+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p><p>설정 변경 '+['shelves','map','au','zones','codes','forms','boxes'].filter(k=>!same(M[k],meta[k])).join(' ')+'</p><div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
+ const result=modal('<h3>병합 미리보기</h3>'+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p><p>설정 변경 '+['shelves','map','au','zones','codes','forms','boxes'].filter(k=>!same(M[k],meta[k])).join(' ')+'</p><div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
 }
 async function commitStage(stage){
  MergeGuard53.validate(stage);
@@ -302,7 +302,7 @@ function mergeMeta(w){
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
   /* v19 서고 도면: 작업 파일에 함께 담고, 더 늦게 저장한 쪽을 씀 */
-  if(w.draw44&&typeof w.draw44==='object'&&w.draw44.d&&typeof w.draw44.d==='object'&&(w.draw44.t||0)>((M.draw44&&M.draw44.t)||0))M.draw44=clone(w.draw44);
+  if(M.sid===w.sid&&w.draw44&&typeof w.draw44==='object'&&w.draw44.d&&typeof w.draw44.d==='object'&&Array.isArray(w.draw44.d.objects)&&(w.draw44.t||0)>((M.draw44&&M.draw44.t)||0))M.draw44=clone(w.draw44);
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   extraMeta(w);
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;

@@ -144,6 +144,7 @@ function checkForm(){if(composing50)return [];const w=[];const v=formVals();prev
   if(v.title&&F.mode==='new'){const nt=normT(v.title),y=v.y2||v.y1;const d=!v.vol&&titleIndex().get(JSON.stringify([nt,y]));if(d)w.push(d.dev==='LEDGER'?`대장에 있는 철입니다 (연번 ${d.lsn??''}, 대장 서가 ${d.shelf||'없음'}). 이 서가에 있으면 [대장 점검]에서 찾아 ‘여기 있음’을 누르세요`:`같은 제목·연도 ${d.id}(서가 ${d.shelf})가 있습니다. 다른 권이면 [같은 철 다음 권]`)}
   if(M.cur.boxOn&&M.cur.box!=null){const g=packIn(M.cur.box).filter(x=>x.id!==F.id);if(g.length){const y=v.y2||v.y1;const mix=[];if(y&&g.some(x=>(x.y2||x.y1)&&(x.y2||x.y1)!==y))mix.push('종료연도');if(v.ret&&g.some(x=>x.ret&&x.ret!==v.ret))mix.push('보존기간');if(v.task&&g.some(x=>x.task&&x.task!==v.task))mix.push('단위과제');if(mix.length)w.push(`상자 ${M.cur.box}에 ${mix.join('·')}이(가) 다른 철이 있습니다`)}}
   w.push(...e9Soft(v,F.mode==='edit'?F.id:''));
+  if(pii20(v.title+' '+(fEl('Note')?.value||'')))w.push('제목·비고에 주민등록번호나 전화번호 같은 개인정보 모양이 있습니다. 목록대장에 그대로 나가니 빼거나 가리세요 (예: 홍○○)');
   if(!composing50)$('#fWarn').textContent=w.join(' · ');return w}
 function curShelf(){return M.cur.shelf||''}
 /* 저장을 막은 칸 바로 아래에 이유를 적고 그 칸으로 감 */

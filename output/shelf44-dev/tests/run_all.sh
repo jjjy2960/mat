@@ -62,6 +62,9 @@ run t_v18            node t_v18.js "$F"                     # v18 안정성(F7: 
 run t_v18b           node t_v18b.js "$F"                    # v18 복구 지점 창 하나
 run t_v19            node t_v19.js "$F"                     # v19 서고 도면을 작업 파일에
 run t_loss19          node t_loss19.js "$F"                  # v19 저장 직후 새로고침·목록대장 빠짐 없음
+run t_exp19           node t_exp19.js "$F"                   # v19 내보내기 모음
+run t_allx            node t_allx.js "$F"                    # v20 모든 엑셀·CSV 까다로운 자료·LibreOffice 열기
+run t_v20             node t_v20.js "$F"                     # v20 개인정보 경고·내보내기 전 확인
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

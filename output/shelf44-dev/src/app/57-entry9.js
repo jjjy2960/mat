@@ -4,7 +4,7 @@
    2 고치려고 연 철의 값은 다음 새 철로 이어받지 않음(23-input saveForm 편집 분기)
    3 이상한 값은 저장을 막지 않고 노란 표시(권호, 같은 제목의 다른 보존기간)
    4 칸마다 [유지] 핀(다음 철에도 이 값)
-   5 한 번 누르기 표시: 연도 모름·연도 추정·표지 훼손·표지와 내용 다름
+   5 한 번 누르기 표시: 연도 모름·연도 추정·표지 훼손·표지와 내용 다름·임의 제목
    6 연도 범위 × 권 여러 철 한 번에(미리보기 → 등록 → 라벨 출력)
    7 이름 붙인 입력 묶음
    8 같은 제목 철의 단위과제·보존기간 제안(채우지 않음)
@@ -14,7 +14,7 @@ const e9Sec=ms=>ms<10000?(ms/1000).toFixed(1):String(Math.round(ms/1000));
 var E9K=()=>uxKey()?uxKey()+':e9':'';
 function e9Get(){const k=E9K();if(!k)return {};try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}}
 function e9Put(f){const k=E9K();if(!k)return;const o=e9Get();f(o);try{localStorage.setItem(k,JSON.stringify(o))}catch(e){quiet(e)}}
-var E9_MARKS=[['y?','연도 모름'],['연도 추정','연도 추정'],['표지 훼손','표지 훼손'],['표지와 내용 다름','표지·내용 다름']];
+var E9_MARKS=[['y?','연도 모름'],['연도 추정','연도 추정'],['표지 훼손','표지 훼손'],['표지와 내용 다름','표지·내용 다름'],['임의 제목','제목 임의 부여']];
 var e9Key=t=>normT(String(t||'').replace(/(1[5-9]|20)\d{2}(\s*[-~]\s*(1[5-9]|20)?\d{2})?\s*(학?년도?)?/g,' '));
 var e9Note=()=>String(fEl('Note').value||'').split(/\s*,\s*/).filter(Boolean);
 
