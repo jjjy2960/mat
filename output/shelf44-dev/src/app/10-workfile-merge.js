@@ -375,6 +375,7 @@ async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
   const sug=['A','B','C','D','E','F','G','H','J','K','M','N','P','R','S','T'].find(c=>!used.includes(c))||'Z';
   let who='',code=sug,msg='',warned='';
+  const j30=w.join30&&typeof w.join30==='object'?w.join30:null;if(j30){who=String(j30.who||'').slice(0,40);code=String(j30.code||sug).toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)||sug;msg='관리자가 이 기기에 정해 준 이름과 기호입니다. 맞으면 그대로 시작하세요.'}
   for(;;){
   const v=await modal(`<h3>‘${esc(w.name)}’ 조사를 이 기기에서 이어서 합니다</h3>${msg?`<div class="warnbox">${esc(msg)}</div>`:''}
    <p class="sm">이미 쓰는 라벨 기호: <b>${used.map(esc).join(', ')||'없음'}</b>. 이 기기는 다른 기호를 쓰세요.</p>
