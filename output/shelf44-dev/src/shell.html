@@ -732,7 +732,7 @@ html[data-screen=phone] #move33 .nav34 button{min-height:48px}
 html[data-screen=phone] #move33 .nav34 #plan38{border:1.5px solid var(--accent);font-weight:bold}
 html[data-screen=phone] body #move33 .flow33 button{min-width:0;overflow-wrap:anywhere}
 html[data-screen=phone] #move33 .flow33{scroll-margin-top:65px}
-html[data-screen=phone] #t-codes .rkrow :is(input,select){font-size:16px}
+html[data-screen=phone] #t-shelf .rkrow :is(input,select){font-size:16px}
 html[data-screen=phone] #ckBody #ckSeq .sqbtns{scroll-margin-top:65px}
 html[data-screen=phone] #modalBox:has(#sheet44) .acts{margin-top:4px}
 html[data-screen=phone] #bar32 #end32{font-weight:750}
@@ -1082,7 +1082,8 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
 <nav id="tabs" role="tablist" aria-label="조사 작업">
  <button data-t="start" role="tab">시작</button>
  <button data-t="hub" role="tab">작업 현황</button>
- <button data-t="codes" role="tab">양식·서가</button>
+ <button data-t="codes" role="tab">양식·기준표</button>
+ <button data-t="shelf" role="tab">서가·칸</button>
  <button data-t="labels" role="tab">임시라벨 출력</button>
  <button data-t="input" role="tab">입력</button>
  <button data-t="check" role="tab">대장 점검</button>
@@ -1142,8 +1143,22 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
   <div class="fmprev" id="fmPrev"></div>
   <details class="more" id="fmMapBox" style="margin-top:8px"><summary>열마다 들어갈 값 보기·고치기</summary><div id="fmMap" class="scroll" style="max-height:520px"></div></details>
  </div>
- <div class="grid2">
   <div class="pan">
+   <h2>부서·단위과제 기준표</h2>
+   <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
+   <textarea id="cdPaste" placeholder="머리글 줄 포함해서 붙여넣기 (예: 부서명 ⇥ 단위과제명 ⇥ 보존기간)"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기</label></div>
+   <div id="cdMsg" class="sm" style="margin-top:8px"></div>
+   <h3>지금 기준표</h3>
+   <div id="cdNow"></div>
+   <p class="sm" id="cdNm" style="margin-top:8px"></p>
+  </div>
+</section>
+
+<!-- v27 서가·칸: [양식·서가] 탭에서 나눔 -->
+<section class="tab" id="t-shelf">
+  <div class="pan cols27">
+  <div>
    <h2>서가·칸 만들기</h2>
    <p class="sm mut">각 세로열의 칸 수를 정하면 ‘서가-칸’ 번호(예: 01-04)가 만들어집니다. 칸 수가 다른 서가는 줄을 더 추가하세요. 미리 안 만들어도 입력 화면에서 새 번호를 치면 추가됩니다.</p>
    <div id="rkRows" class="rkrows"></div>
@@ -1167,21 +1182,13 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
    <p class="fold xs mut" style="margin:0 0 6px">서가(한 줄)를 입력자에게 나눠 줍니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">배정은 작업 파일로 다른 PC에 퍼집니다(아침에 한 번 합치세요). 배정되지 않은 사람이 그 서가를 입력하면 알림만 나오고 막지는 않습니다.</span></p>
    <div class="row"><label class="fld"><span>서가 (예: 01, 03~05)</span><input id="asRk" style="width:9em" placeholder="01~03"></label><label class="fld"><span>입력자</span><input id="asWho" list="asWhoL" style="width:9em"></label><datalist id="asWhoL"></datalist>
     <button class="btn" id="asGo">배정</button><button class="btn s" id="asClr">배정 지우기</button></div>
-   <h3>지금 서가 <span id="shCount" class="mut sm"></span></h3>
+  </div>
+  <div>
+   <h3 class="h27">지금 서가 <span id="shCount" class="mut sm"></span></h3>
    <p class="xs mut" style="margin:0 0 6px">칸을 누르면 그 칸으로 입력을 시작합니다. −/+는 그 서가의 끝 칸을 빼고 더합니다 (철이 들어간 칸은 빠지지 않음).</p>
    <div id="shNow" class="scroll" style="max-height:440px"></div>
   </div>
-  <div class="pan">
-   <h2>부서·단위과제 기준표</h2>
-   <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
-   <textarea id="cdPaste" placeholder="머리글 줄 포함해서 붙여넣기 (예: 부서명 ⇥ 단위과제명 ⇥ 보존기간)"></textarea>
-   <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기</label></div>
-   <div id="cdMsg" class="sm" style="margin-top:8px"></div>
-   <h3>지금 기준표</h3>
-   <div id="cdNow"></div>
-   <p class="sm" id="cdNm" style="margin-top:8px"></p>
   </div>
- </div>
 </section>
 
 <!-- 임시라벨 -->
@@ -1343,7 +1350,7 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
   <div>
   <div class="pan">
    <h2>목록대장 엑셀 (양식대로)</h2>
-   <p class="sm mut">[양식·서가]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
+   <p class="sm mut">[양식·기준표]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
    <div class="row" style="margin-bottom:8px"><label class="row sm"><input type="radio" name="outScope" value="ok" checked style="width:auto;min-height:0"> <span id="osOk">확정된 철만</span></label><label class="row sm"><input type="radio" name="outScope" value="all" style="width:auto;min-height:0"> <span id="osAll">지운 것 빼고 전부</span></label><label class="row sm hide" id="osLedW"><input type="radio" name="outScope" value="led" style="width:auto;min-height:0"> <span id="osLed">대장 점검: 실제 있는 철 전부</span></label></div>
    <label class="fld"><span>줄 순서</span><select id="outSort" style="width:auto"><option value="auto">일련번호가 있으면 일련번호 순, 없으면 서가 순</option><option value="shelf">서가 → 서가 안 순서</option><option value="box">상자 → 서가</option><option value="serial">일련번호</option><option value="id">임시번호</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option><option value="dret">부서 → 보존기간 → 종료연도</option><option value="ret">보존기간 → 부서 → 종료연도</option><option value="y2">종료연도 → 부서 → 보존기간</option></select></label>
    <label class="chk" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="outSplit45" style="width:auto;min-height:0"> <span>생산부서(실과)별로 시트 나누기 <span class="xs mut">· 맨 앞에 전체 시트, 시트마다 연번은 1부터</span></span></label>

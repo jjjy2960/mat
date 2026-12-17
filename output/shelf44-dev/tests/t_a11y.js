@@ -1,6 +1,6 @@
 const run=require('./base.js');
 run(process.argv[2],60,async({pg,tab})=>{
-  for(const t of ['start','hub','input','tidy','check','move','codes','labels','out']){
+  for(const t of ['start','hub','input','tidy','check','move','codes','shelf','labels','out']){
     await tab(t);await pg.waitForTimeout(300);
     const r=await pg.evaluate(t=>{
       const root=document.querySelector('#t-'+t);const vis=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';

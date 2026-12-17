@@ -5,7 +5,7 @@ run(process.argv[2],20,async({pg,tab})=>{const w=t=>pg.waitForTimeout(t||400);
  const vis=s=>pg.evaluate(s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'},s);
  const portrait=(await pg.evaluate(()=>document.documentElement.dataset.layout13))==='portrait';
  for(const L of ['admin','field']){await pg.evaluate(L=>setLayer45(L),L);await w();
-  for(const t of L==='admin'?['hub','codes','labels','out','tidy']:['input']){await tab(t).catch(()=>{});await w(500);await pg.evaluate(()=>document.activeElement&&document.activeElement.blur());
+  for(const t of L==='admin'?['hub','codes','shelf','labels','out','tidy']:['input']){await tab(t).catch(()=>{});await w(500);await pg.evaluate(()=>document.activeElement&&document.activeElement.blur());
    const y=await top(),inHd=await pg.evaluate(()=>!!document.querySelector('#hd #layer45'));
    ok(inHd,L+' '+t+' 모드 칩이 머리줄 안');ok(y<=(portrait?240:140),L+' '+t+' 내용 시작 '+y+'px (v11 가로 약 190)')}}
  await pg.evaluate(()=>setLayer45('admin'));await tab('codes');await w();

@@ -21,8 +21,7 @@ run(process.argv[2],30,async({pg,tab,modal,dl,errs})=>{
   }
   await open();const log=await pg.evaluate(()=>document.querySelector('#modalBox details summary')?.textContent||'');console.log('기록',log);if(!/최근 내보낸 파일 [4-9]/.test(log))bad('최근 내보낸 파일 기록이 없음');
   await pg.keyboard.press('Escape');await wait(200);
-  await pg.evaluate(()=>operationHome());await wait(300);await pg.fill('#find28','내보내기');await wait(150);
-  const vis=await pg.evaluate(()=>{const b=document.querySelector('#modalBox [data-op=exports]');return !!b&&b.offsetParent!==null});if(!vis)bad('작업 도구 검색에 내보내기 모음이 안 나옴');
-  await pg.click('#modalBox [data-op=exports]');await wait(400);if(!await pg.$('#modalBox .exp19'))bad('작업 도구에서 내보내기 모음이 안 열림');
+  await pg.evaluate(()=>operationHome());await wait(300);await pg.fill('#find28','내보내기 모음');await wait(150);
+  if(await pg.$('#modalBox [data-op=exports]'))bad('작업 도구에 내보내기 모음이 남아 있음(v27: 출력 탭에만)');await pg.keyboard.press('Escape');await wait(200);
   if(errs.length)bad('오류 '+errs.join(' | '));console.log('끝');
 },process.env.DEV);

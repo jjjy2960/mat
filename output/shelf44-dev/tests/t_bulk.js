@@ -2,7 +2,7 @@
 const run=require('./base.js');
 run(process.argv[2],+process.env.N||300,async({pg,tab,toast})=>{
   const bad=m=>console.log('Error: '+m);
-  await tab('codes');await pg.waitForTimeout(400);
+  await tab('shelf');await pg.waitForTimeout(400);
   const info=()=>pg.evaluate(()=>{const h=document.querySelector('#shNow');const vis=e=>e.getClientRects().length>0;
     const racks=[...h.querySelectorAll('table.rk tr')].map(tr=>[tr.querySelector('.rkchk47')?.value,tr.querySelectorAll('.cells button').length]);
     return {btn:[...h.querySelectorAll('button')].filter(vis).length,steppers:[...h.querySelectorAll('.rkctl')].filter(vis).length,chk:[...h.querySelectorAll('.rkchk47')].filter(vis).length,racks,
@@ -26,7 +26,7 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,toast})=>{
   let d=await info();console.log('서가',r0,'1칸으로: 9 →',d.racks.find(([k])=>k===r0)[1],await toast());if(d.racks.find(([k])=>k===r0)[1]!==1)bad('빈 칸이 1칸까지 안 줄어듦');
   const last=await pg.evaluate(r=>{const tr=[...document.querySelectorAll('#shNow table.rk tr')].find(t=>t.querySelector('.rkchk47')?.value===r);const c=[...tr.querySelectorAll('.cells button')];return c[c.length-1].dataset.go},r1);
   await tab('input');await pg.fill('#inShelf',last);await pg.press('#inShelf','Enter');await pg.waitForTimeout(100);await pg.fill('#fTitle','끝 칸 철');await pg.fill('#fY1','2011');await pg.press('#fTitle','Enter');await pg.waitForTimeout(300);
-  await tab('codes');await pg.waitForTimeout(300);if(!(await pg.evaluate(()=>document.querySelector('#shNow').classList.contains('edit47'))))await pg.click('#edit47');
+  await tab('shelf');await pg.waitForTimeout(300);if(!(await pg.evaluate(()=>document.querySelector('#shNow').classList.contains('edit47'))))await pg.click('#edit47');
   await pg.check('.rkchk47[value="'+r1+'"]');await pg.fill('#to47','1');await pg.click('#go47');await pg.waitForTimeout(500);
   d=await info();const t=await toast();console.log('서가',r1,'끝 칸',last,'에 철 넣고 1칸으로: 9 →',d.racks.find(([k])=>k===r1)[1],'알림',t);
   const st=await pg.evaluate(()=>document.querySelector('#result49')?.textContent||'');console.log('  상태',st);if(!st.includes(last))bad('철 있는 끝 칸을 남겼다는 알림 없음');if(d.racks.find(([k])=>k===r1)[1]!==9)bad('철 있는 끝 칸이 빠짐');

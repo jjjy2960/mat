@@ -56,6 +56,7 @@ $('#menu44').onclick=async()=>{
 };
 function uxOrder(){
  if(!ux.order?.length)return;
+ if(!ux.order.includes('shelf')){const i=ux.order.indexOf('codes');ux.order.splice(i<0?ux.order.length:i+1,0,'shelf')}  /* v27: 옛 탭 순서에 새 [서가·칸] 탭 끼우기 */
  const nav=$('#tabs'),all=uxTabs().sort((a,b)=>(ux.order.indexOf(a.dataset.t)+1||99)-(ux.order.indexOf(b.dataset.t)+1||99));
  for(const b of all)nav.appendChild(b);const sep=$('#tabSep');if(sep)sep.style.display='none'
 }
@@ -69,7 +70,7 @@ $('#uxPrefs').onclick=async()=>{
  $('#uxDevice').value=Object.hasOwn(names44,ux.device)?ux.device:'auto';let changed=false;
  function sort(){ $('#uxSort').innerHTML=tabs.map((b,i)=>`<div class="uxOrder"><span>${esc(b.textContent.trim())}</span><button class="btn s" aria-label="위로" ${!i?'disabled':''}>↑</button><button class="btn s" aria-label="아래로" ${i===tabs.length-1?'disabled':''}>↓</button></div>`).join('');
  $$('#uxSort button').forEach((b,i)=>b.onclick=()=>{const k=i>>1,j=k+(i%2?1:-1);[tabs[k],tabs[j]]=[tabs[j],tabs[k]];changed=true;sort()})}
- $('#uxDefault').onclick=()=>{const main=TAB_MAIN[M&&isLedSurvey()?'ledger':'list'];const order=[...new Set([...main,'start','hub','codes','labels','input','check','tidy','move','draw','out'])];tabs.sort((a,b)=>order.indexOf(a.dataset.t)-order.indexOf(b.dataset.t));changed=null;sort()};sort();
+ $('#uxDefault').onclick=()=>{const main=TAB_MAIN[M&&isLedSurvey()?'ledger':'list'];const order=[...new Set([...main,'start','hub','codes','shelf','labels','input','check','tidy','move','draw','out'])];tabs.sort((a,b)=>order.indexOf(a.dataset.t)-order.indexOf(b.dataset.t));changed=null;sort()};sort();
  if(!await p)return;
  ux.big=$('#opBig').checked;ux.device=$('#uxDevice').value;ux.calm=$('#uxCalm').checked;ux.resume=$('#uxResume').checked;
  if(changed!==false)ux.order=changed?tabs.map(t=>t.dataset.t):[];
@@ -133,7 +134,7 @@ uxTouch.addEventListener('change',resize44);window.addEventListener('resize',res
 function uxMapDraw(){
  const host=$('#uxMapInner');if(!host||!M)return;
  const group=layouts42(),d=mapGet(group),summary=new Map(hubData().list.map(g=>[g.id,g]));
- if(!group.length){host.textContent='양식·서가에서 서가를 먼저 추가하세요.';return}
+ if(!group.length){host.textContent='[서가·칸] 탭에서 서가를 먼저 추가하세요.';return}
  const coords=group.map(([k,a])=>{const [x,y,h]=d.r[k],[w,l]=mapWH(h),gs=a.map(v=>summary.get(v.s.id)).filter(Boolean);
  return {k,x,y,w,l,gs,h,label:k,warn:gs.some(g=>g.issues||g.state==='수량차이'||g.state==='재검토')}});
  for(const m of d.m)coords.push({...m,k:'marker:'+m.i,w:3,l:1,label:m.t,marker:true});
@@ -172,4 +173,3 @@ function uxMapDraw(){
  $('#uxTurn').onclick=async()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(await ask61('표지를 삭제할까요?',{ok:'삭제',danger:1})){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
  $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();move({marker:true,i,label,k:'marker:'+i},$('#uxX').valueAsNumber,$('#uxY').valueAsNumber)}
 }
-function uxReport(){if(uiMode()==='field')return;ReportsP.open()}

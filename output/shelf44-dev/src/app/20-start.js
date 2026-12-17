@@ -12,7 +12,7 @@ function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledSta
   return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>`}
 function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
-  const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','codes',shelves.length>0,shelves.length?shelves.length+'개':''],
+  const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','shelf',shelves.length>0,shelves.length?shelves.length+'개':''],
     ['임시라벨 출력','labels',lab||L.length>0,''],['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
   let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
@@ -136,7 +136,7 @@ $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').val
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
-  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·서가]에서 넣으세요.');setTimeout(askLayer45,400)}};
+  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·기준표]·[서가·칸] 탭에서 넣으세요.');setTimeout(askLayer45,400)}};
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
 

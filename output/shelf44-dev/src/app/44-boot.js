@@ -48,7 +48,7 @@ async function boot(){
   if(M&&!READONLY&&fmtOf(M)<FMT){await snapTake('자료 형식 변환 전',true);const its=[...I.values()];migrate(M,its);for(const it of its)markItem(it.id);markMeta()}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){quiet(e)}
   ver++;renderHead();renderBanner();showSave();
-  const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
+  const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','shelf','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
   for(const f of BOOT_HOOKS)f();uxRestore();if(M)setTimeout(askLayer45,600);
   if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
 setInterval(()=>{if(M){renderBanner()}},5*60000);
@@ -95,7 +95,7 @@ $('#return50').onclick=()=>{
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 미입력')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
- hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2><button class="btn uxAdmin" id="uxReport">결과보고서</button>${hb('hRefresh','현황 갱신')}${hb('allHistory49','이력')}</div>
+ hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 갱신')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  <progress aria-label="승인한 서가 비율" max="${list.length||1}" value="${approved}"></progress>
@@ -135,10 +135,10 @@ function hub(){
  $('#hAll46').hidden=!f46&&!q&&!st&&!page;
  if(ux.resume!==false)lsSet(store50,JSON.stringify({q:$('#hFind').value,state:st,group:$('#hGroup').checked,offset:page*PS46(),f:f46}));
  $('#hPage').textContent=L.length?(page+1)+' / '+Math.ceil(L.length/PS46())+' · '+L.length+'칸':'0칸';$('#hPrev').disabled=!page;$('#hNext').disabled=(page+1)*PS46()>=L.length;
- let prev=null;$('#hTiles').innerHTML=!a.length?(Object.keys(M.shelves||{}).length?'<p class="empty23">조건에 맞는 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':'<p class="empty23">아직 만든 서가가 없습니다. [양식·서가]에서 서가·칸을 만들면 여기에 서가별 진행이 보입니다.</p>'):a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.n} / ${esc(g.s.expected??'—')}철 · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
+ let prev=null;$('#hTiles').innerHTML=!a.length?(Object.keys(M.shelves||{}).length?'<p class="empty23">조건에 맞는 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':'<p class="empty23">아직 만든 서가가 없습니다. [서가·칸] 탭에서 서가·칸을 만들면 여기에 서가별 진행이 보입니다.</p>'):a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.n} / ${esc(g.s.expected??'—')}철 · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
  $$('#hTiles button').forEach((b,j)=>b.onclick=()=>shelfPanel(a[j]))}
  board46();$('#hAll46').onclick=()=>{f46='';$('#hFind').value='';$('#hState').value='';$('#hGroup').checked=false;page=0;draw();board46()};$('#hGroup').onchange=draw;$('#hFind').oninput=$('#hState').onchange=()=>{page=0;draw()};$('#hPrev').onclick=()=>{page--;draw()};$('#hNext').onclick=()=>{page++;draw()};draw();
- $('#uxReport').onclick=uxReport;$('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#allHistory49').onclick=changes23;
+ $('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#allHistory49').onclick=changes23;
  $('#hLog').onclick=()=>actions49('item',$('#hId').value.trim());$('#hId').onkeydown=e=>{if(e.key==='Enter')$('#hLog').click()};
  function eta(){let max=0,missing=unknown;const ends=$$('.hEnd'),P=[...people.values()];
  $$('.hRate').forEach((el,j)=>{const z=P[j],r=+el.value,left=Math.max(0,z.total-z.n),n=left?Math.ceil(left/r):0;

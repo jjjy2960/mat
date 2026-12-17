@@ -98,7 +98,7 @@ function ledCell(s,cl){const a=ledIndex().by.get(s.id)||[];const m=a.length,n=a.
   return `<button type="button" class="cell${full?' done':''}${lv?' has lv'+lv:''}${!m?' noled':''}${CKS.shelf===s.id?' now':''}" data-ck="${esc(s.id)}" title="${esc(s.id)}${m?` · 점검 ${n}/${m}`:' · 대장 철 없음'}${s.asg?' · 배정 '+esc(s.asg):''}">${full?'<i class="ck" aria-hidden="true">✓</i>':''}${esc(cl||s.id)}<small>${m?(full?m:`${n}/${m}`):''}</small></button>`}
 function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it))cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());const lv=n=>n?Math.min(4,Math.ceil(n/mx*4)):0;
-  const G=pick?layouts42():rackGroups();const LM=pick&&isLedSurvey()&&!!LG();if(!G.length)return '<p class="sm mut">아직 서가가 없습니다. [양식·서가] 탭에서 만들거나, 서가 칸에 새 번호를 치세요.</p>';
+  const G=pick?layouts42():rackGroups();const LM=pick&&isLedSurvey()&&!!LG();if(!G.length)return '<p class="sm mut">아직 서가가 없습니다. [서가·칸] 탭에서 만들거나, 서가 칸에 새 번호를 치세요.</p>';
   return `<table class="rk"><tbody>${G.map(([rk,a])=>`<tr><th>${pick?'':`<label class="target49"><input type="checkbox" class="rkchk47" value="${esc(rk)}" aria-label="${esc(rk)} 선택"></label>`}${esc(rk)}${(w=>w?`<span class="asg${w===M.dev.name?' me':''}">${esc(w)}</span>`:'')(rackWho(a))}</th><td><div class="cells">${a.map(({s,cl})=>{if(LM)return ledCell(s,cl);const n=cnt.get(s.id)||0;return `<button type="button" class="cell${s.done?' done':''}${n?' has lv'+lv(n):''}${M.cur.shelf===s.id?' now':''}" data-go="${esc(s.id)}" title="${esc(s.id)}${n?` · ${n}철`:''}${s.done?' · 끝':''}${s.asg?' · 배정 '+esc(s.asg):''}">${s.done?'<i class="ck" aria-hidden="true">✓</i>':''}${esc(cl||s.id)}<small>${n||''}</small></button>`}).join('')}</div></td>${pick?'':`<td class="rkctl"><span class="stepper"><button type="button" class="btn s" data-rk="${esc(rk)}" data-d="-1" aria-label="${esc(rk)} 끝 칸 빼기">−</button><b>${a.length}칸</b><button type="button" class="btn s" data-rk="${esc(rk)}" data-d="1" aria-label="${esc(rk)} 칸 더하기">+</button></span>${a.every(x=>!cnt.get(x.s.id))?`<button type="button" class="btn s" data-rkdel="${esc(rk)}">서가 빼기</button>`:''}</td>`}</tr>`).join('')}</tbody></table>`}
 /* ---- v44 접근성: 이름 없는 입력칸에 이름 붙이기, 서가 지도 찾기 ---- */
 {const nm=e=>!!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||(e.labels&&e.labels.length)||e.closest('label')||e.title);
@@ -221,14 +221,16 @@ function wireRack(el,pick,after){
   $$('[data-rk]',el).forEach(b=>b.onclick=()=>rackStep(b.dataset.rk,+b.dataset.d));
   $$('[data-rkdel]',el).forEach(b=>b.onclick=()=>resize49([b.dataset.rkdel],0,true))}
 function renderCodes(){if(!M)return;$('#result49')?.remove();
-  renderForm();renderRk();
-  $('#legacy49').hidden=!Object.values(M.shelves).some(x=>!x.del&&!x.parts49&&/^\d{3,}$/.test(x.id));
-  {const n=['dept','task'].reduce((s,f)=>s+Object.keys(nmA(f)).length,0),g=nmAll().length;
+  /* v27: 탭을 둘로 나눔. 보이는 탭 것만 그림(다른 탭에서 불리면 예전처럼 둘 다) */
+  const sh27=TAB!=='codes',cd27=TAB!=='shelf';
+  if(cd27)renderForm();if(sh27)renderRk();
+  if(sh27)$('#legacy49').hidden=!Object.values(M.shelves).some(x=>!x.del&&!x.parts49&&/^\d{3,}$/.test(x.id));
+  if(cd27){const n=['dept','task'].reduce((s,f)=>s+Object.keys(nmA(f)).length,0),g=nmAll().length;
    $('#cdNm').innerHTML=`이름 사전 ${n}개${g?` · <b class="warnmsg">비슷한 이름 ${g}묶음</b>`:''} — 띄어쓰기·끝말이 달라 따로 세어지는 부서명·단위과제는 <button type="button" class="btn s" id="cdNmGo">[목록 정리] 이름 정리</button>에서 합칩니다.`;
    $('#cdNmGo').onclick=()=>{TD.filter='names';go('tidy')}}
-  const c=M.codes;
-  $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th><th>코드</th><th>보존기간</th></tr></thead><tbody>${c.tasks.slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td><td>${esc(t.code)}</td><td>${esc(retL(t.ret))}</td></tr>`).join('')||c.depts.map(d=>`<tr><td>${esc(d)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';
-  const S=shelfList(),cnt=new Map();for(const it of live())cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
-  $('#shCount').textContent=`${S.length}개`;
+  if(cd27){const c=M.codes;
+  $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th><th>코드</th><th>보존기간</th></tr></thead><tbody>${c.tasks.slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td><td>${esc(t.code)}</td><td>${esc(retL(t.ret))}</td></tr>`).join('')||c.depts.map(d=>`<tr><td>${esc(d)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';}
+  if(!sh27)return;
+  const S=shelfList();  /* v27: 쓰지 않던 철 수 세기(철마다 한 바퀴)와 겹친 줄 삭제 */
   $('#shCount').textContent=`번호대 ${rackGroups().length}개 · 칸 ${S.length}개`;$('#shNow').innerHTML=rackGrid(false);wireRack($('#shNow'));bulk47();asWhoList()}
 

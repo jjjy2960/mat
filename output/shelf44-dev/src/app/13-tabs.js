@@ -1,9 +1,9 @@
 /* ---------------- 탭 ---------------- */
 let TAB='start';
 /* 조사 종류에 맞는 탭을 앞에, 잘 안 쓰는 탭은 뒤에 흐리게 (누르면 그대로 열림) */
-const TAB_MAIN={list:['start','hub','codes','labels','input','tidy','out'],ledger:['start','hub','check','input','move','draw','out']};
+const TAB_MAIN={list:['start','hub','codes','shelf','labels','input','tidy','out'],ledger:['start','hub','check','input','move','draw','out']};
 function tabOrder(){const nav=$('#tabs');if(!nav)return;const k=isLedSurvey()?'ledger':'list';if(nav.dataset.kind===k)return;nav.dataset.kind=k;
-  const all=['start','hub','codes','labels','input','check','tidy','move','draw','out'],main=TAB_MAIN[k],sec=all.filter(t=>!main.includes(t));
+  const all=['start','hub','codes','shelf','labels','input','check','tidy','move','draw','out'],main=TAB_MAIN[k],sec=all.filter(t=>!main.includes(t));
   let sep=$('#tabSep',nav);if(!sep){sep=document.createElement('span');sep.id='tabSep';sep.className='tabsep';sep.setAttribute('aria-hidden','true')}
   for(const t of main){const b=$(`button[data-t="${t}"]`,nav);b.classList.toggle('sec',false);b.title='';nav.appendChild(b)}
   nav.appendChild(sep);

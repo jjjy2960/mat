@@ -329,7 +329,7 @@ function tools28(options){
  const groups=[
  ['저장·백업','box','backupMenu zip trial points changes undo',''],
  ['여러 기기 합치기','file','import compare trash rounds','base delta excel stream resume'],
- ['검사·내보내기','chart','exports health final qa sample report','performance'],
+ ['검사','chart','health final qa','performance']  /* v27: 파일로 나가는 것(내보내기 모음·표본 검수·결과보고서)은 [출력] 탭에만 */,
  ['현장 작업 관리','check','zone handoff again insert drafts plan',''],
  ['설정','tool','projects rules dmerge lock','']
  ];
@@ -339,7 +339,7 @@ function tools28(options){
  const order=field?[0,3,1,2,4]:[0,1,2,3,4];
  modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+
  '<div id="toolNav28">'+[-1,...order].map(i=>'<button class="btn s" data-group="'+i+'" aria-pressed="'+(i===-1)+'">'+(i===-1?'전체':groups[i][0])+'</button>').join('')+'</div>'+
- '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다.</p><p class="hint">변경분은 동일한 전체 기준본을 사용하는 기기에서 병합하세요.</p>',[{label:'닫기',v:null}]);
+ '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다. 엑셀·보고서·표본 검수는 [출력] 탭에 있습니다.</p><p class="hint">변경분은 동일한 전체 기준본을 사용하는 기기에서 병합하세요.</p>',[{label:'닫기',v:null}]);
  const search=$('#find28'),quick=$('#hot31'),list=$('.tools28'),buttons=new Map();
  for(const [id,label] of options){const btn=document.createElement('button');btn.dataset.op=id;btn.innerHTML=esc(label)+ico28('next');buttons.set(id,btn)}
  let group=-1;

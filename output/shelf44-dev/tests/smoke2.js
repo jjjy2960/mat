@@ -16,7 +16,7 @@ const file = process.argv[2], DEV = process.env.DEV;
     await pg.fill('#fTitle', t); await pg.fill('#fY1', String(y)); await pg.fill('#fDept', d); await pg.press('#fTitle', 'Enter'); await pg.waitForTimeout(120);
   }
   const res = {};
-  for (const t of ['start','hub','input','tidy','check','move','codes','labels','out']) {
+  for (const t of ['start','hub','input','tidy','check','move','codes','shelf','labels','out']) {
     const n0 = errs.length; await tab(t); await pg.waitForTimeout(350);
     if(t==='tidy')console.log('OFF',JSON.stringify(await pg.evaluate(()=>[...document.querySelectorAll('button,a,input,select')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1}).map(e=>{let p=e.parentElement;while(p&&getComputedStyle(p).overflowX==='visible')p=p.parentElement;return e.outerHTML.slice(0,70)+' | scroller '+(p&&(p.id||p.className))+' '+(p&&p.scrollWidth)+'/'+(p&&p.clientWidth)}))));
     const r = await pg.evaluate(() => {
