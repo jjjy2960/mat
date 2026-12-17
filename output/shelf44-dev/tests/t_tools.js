@@ -13,7 +13,7 @@ const {chromium,devices}=require('playwright');
    h:Math.round(document.querySelector('#modalBox').getBoundingClientRect().height)}));
   console.log(dev,JSON.stringify(r));
   if(r.nav.join(',')!=='전체,저장·백업,여러 기기 합치기,검사,현장 작업 관리,설정')bad('묶음 이름·순서');
-  if(r.all!==31)bad("도구 수 "+r.all+" (31이어야 함: v16에서 화면 설정·작업자 설정, v18에서 공간·백업 진단(복구 지점 창으로 합침)을 뺌)");
+  if(r.all!==32)bad("도구 수 "+r.all+" (32여야 함: v19에서 내보내기 모음을 더함, v16에서 화면 설정·작업자 설정, v18에서 공간·백업 진단(복구 지점 창으로 합침)을 뺌)");
   if(r.secs.some(x=>x.includes('(열림)')))bad('고급이 처음부터 열림');
   await pg.fill('#find28','분할');await pg.waitForTimeout(200);
   const f=await pg.evaluate(()=>({btn:[...document.querySelectorAll('.tools28 button')].filter(b=>b.getClientRects().length).map(b=>b.dataset.op),open:[...document.querySelectorAll('.tools28 details')].filter(d=>d.open&&!d.hidden).length}));

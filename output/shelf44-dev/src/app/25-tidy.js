@@ -1,7 +1,9 @@
 /* ===================== 목록 정리 ===================== */
 const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
 const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
-function tdRows(){const ck=checks();let L;
+/* v19: 같은 자료·같은 조건이면 정렬 결과를 기억(5만 철에서 탭 열 때마다 다시 정렬하던 65ms) */
+function tdRows(){return memoV('td19:'+TD.filter+'\u0001'+TD.q+'\u0001'+TD.sort,tdRows0)}
+function tdRows0(){const ck=checks();let L;
   if(TD.filter==='del')L=[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER');
   else if(TD.filter==='conf'||TD.filter==='fconf')L=[];
   else if(TD.filter==='all')L=listItems();
@@ -16,7 +18,9 @@ function tdRows(){const ck=checks();let L;
   else L.sort(so);
   return L}
 function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
-  const cnt=k=>k==='all'?L.length:k==='del'?[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER').length:k==='conf'?M.conflicts.length:k==='fconf'?(M.fconf||[]).length:k==='names'?nmAll().length:k==='ok'?L.filter(x=>x.ok).length:L.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
+  /* v19: 검사 항목별 개수를 한 번에 셈(예전엔 항목마다 전체를 다시 훑음) */
+  const C=memoV7obj('tdCnt19',()=>{const c=new Map();let ok=0,del=0;for(const x of L){if(x.ok)ok++;for(const f of ck.flags.get(x.id)||[])c.set(f,(c.get(f)||0)+1)}for(const x of I.values())if(x.del&&x.dev!=='LEDGER')del++;c.set('ok',ok);c.set('del',del);return c});
+  const cnt=k=>k==='all'?L.length:k==='conf'?M.conflicts.length:k==='fconf'?(M.fconf||[]).length:k==='names'?nmAll().length:C.get(k)||0;
   /* 0인 검사 항목은 ‘0인 항목 n개’ 한 줄로 접음 (전체·미확정·확정은 늘 보임) */
   const ALWAYS=['all','unok','ok'];let hid=0;
   const btn=(k,n,c)=>{const iss=['boxloc','rvback','need','year','tyear','dup','okchg','conf','fconf','boxmix','retdiff','volgap','names'].includes(k);

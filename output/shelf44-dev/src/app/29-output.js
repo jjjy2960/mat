@@ -35,7 +35,8 @@ function outRows(){const L=listItems();const R=outScope()==='led'?foundRows():ou
 function csvCell(v){if(v==null)return '""';if(v instanceof Date)v=isNaN(v)?'':`${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
   if(typeof v==='object')v=v.richText?v.richText.map(x=>x.text).join(''):v.text??v.result??'';
   let s=typeof v==='number'?String(v):String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]/g,'');
-  if(typeof v!=='number'&&(/^[=+@\t\r]/.test(s)||/^-(?!\d+(\.\d+)?$)./.test(s)))s="'"+s;
+  /* v19 OWASP CSV 수식 막기 보강: 줄바꿈·앞 공백 뒤 수식 기호·전각(＝＋＠－)도 */
+  if(typeof v!=='number'&&(/^[\t\r\n]/.test(s)||/^\s*[=+@＝＋＠]/.test(s)||/^\s*[-－](?!\d+(\.\d+)?$)./.test(s)))s="'"+s;
   return '"'+s.replace(/"/g,'""')+'"'}
 const csvLine=r=>r.map(csvCell).join(',')+'\r\n';
 function csvBlob(heads,rows){const parts=['﻿',csvLine(heads)];for(let i=0;i<rows.length;i+=3000)parts.push(rows.slice(i,i+3000).map(csvLine).join(''));return new Blob(parts,{type:'text/csv;charset=utf-8'})}

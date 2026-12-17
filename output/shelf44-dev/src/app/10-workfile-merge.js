@@ -2,7 +2,7 @@
 function workFile(rows){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   policy27:M.policy27,from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},zones:M.zones||{},base:M.base||'',batches:M.batches||[],issues:M.issues||{},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
-  kind:M.kind||'',au:M.au||null,alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,items:rows??[...I.values()]}}
+  kind:M.kind||'',au:M.au||null,alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,draw44:M.draw44||null,items:rows??[...I.values()]}}
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
@@ -301,6 +301,8 @@ function mergeMeta(w){
   M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
+  /* v19 서고 도면: 작업 파일에 함께 담고, 더 늦게 저장한 쪽을 씀 */
+  if(w.draw44&&typeof w.draw44==='object'&&w.draw44.d&&typeof w.draw44.d==='object'&&(w.draw44.t||0)>((M.draw44&&M.draw44.t)||0))M.draw44=clone(w.draw44);
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   extraMeta(w);
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;

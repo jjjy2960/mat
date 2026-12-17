@@ -120,9 +120,14 @@ function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('s
 let metaEpoch53=0;
 function markMeta(){if(sim)return;metaEpoch53++;pendMeta.v=true;metaUns=true;schedule()}
 function markItem(id,batch53=false){if(sim){sim.add(id);return}CK=null;const a=I.get(id);if(a&&M){versionItem(a);invalidate(a.shelf);if(a.real)invalidate(a.real);if(a.to)invalidate(a.to)} pendItems.add(id);unsaved.add(id);ver++;if(batch53!==true)schedule()}
-function schedule(){RecoveryP.queue();clearTimeout(barTimer28);barTimer28=setTimeout(status28,240);M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);flushT=setTimeout(flush,120);showSave()}
+function schedule(){RecoveryP.queue();clearTimeout(barTimer28);barTimer28=setTimeout(status28,240);M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);
+  /* v19: 빠르게 연달아 저장하면 120ms 타이머가 계속 밀려 디스크에 한 번도 안 쓰인 채 새로고침·탭 종료를 맞던 문제 →
+     저장 지연을 40ms로 줄이고, 첫 변경 뒤 200ms가 지나면 더 미루지 않고 바로 씀, 그리고 비상 기록(localStorage)도 1초에 한 번은 미리 써 둠 */
+  if(!flushFirst19)flushFirst19=performance.now();flushT=setTimeout(flush,performance.now()-flushFirst19>200?0:40);
+  if(!jT19)jT19=setTimeout(()=>{jT19=0;if(unsaved.size||metaUns)journal()},1000);showSave()}
+let flushFirst19=0,jT19=0;
 let saving=Promise.resolve();
-function flush(){clearTimeout(flushT);flushT=null;return saving=saving.catch(()=>{}).then(BatchQ.prepare).then(doFlush).finally(RecoveryP.result)}
+function flush(){clearTimeout(flushT);flushT=null;flushFirst19=0;return saving=saving.catch(()=>{}).then(BatchQ.prepare).then(doFlush).finally(RecoveryP.result)}
 function doFlush(){
   clearTimeout(flushT);flushT=null;
   if(!M||LOCK_LOST||READONLY)return Promise.resolve();

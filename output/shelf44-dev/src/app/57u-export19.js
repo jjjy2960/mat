@@ -1,0 +1,50 @@
+/* ===================== v19 내보내기 모음 =====================
+   엑셀·CSV 내보내기 단추가 출력·대장 점검·이동·검수 등 여러 화면에 흩어져 있어 찾기 어려웠음 →
+   한 창에 일하는 순서대로(고정 순서) 모으고, 철 수·못 쓰는 이유를 미리 보여 줌.
+   각 화면의 단추는 그대로 둠(그 화면에서 바로 내보내기). 이 창은 같은 함수를 부를 뿐 새 저장 방식을 만들지 않음.
+   근거: research_notes/내보내기 통합과 입력 누락 검토/export_hub.md (Power BI·SAP·Carbon·HubSpot 내보내기 기록, 정보 냄새·고정 순서) */
+const EXP19_KEY=()=>M?'slr-exp19:'+M.sid:'';
+function expLog19(name,size){try{if(!M||/\.json$/i.test(name)&&!/작업|work|백업/i.test(name))return;const k=EXP19_KEY(),a=JSON.parse(lsGet(k)||'[]');a.unshift({n:String(name).slice(0,120),t:now(),s:size||0});lsSet(k,JSON.stringify(a.slice(0,30)))}catch(e){quiet(e)}}
+function expList19(){
+  const click=id=>()=>{const b=$('#'+id);if(b)b.click();else toast('이 판에는 그 단추가 없습니다','w')};
+  const n=v=>v==null?'':Number(v).toLocaleString()+'철';
+  const out=(()=>{try{return outRows().length}catch{return 0}})(),all=I.size,led=LG(),mv=(()=>{try{return movePlanned().length}catch{return 0}})();
+  const scope=(()=>{try{return outScope()}catch{return 'all'}})(),scopeT=scope==='ok'?'확정한 철만':scope==='led'?'대장과 맞춘 철만':'살아 있는 철 전부';
+  return [
+   ['조사 목록',[
+    {k:'form',name:'목록대장',d:'고른 양식 그대로 (기관 제출용). 범위: '+scopeT,c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outForm'),csv:click('outFormCsv')},
+    {k:'transfer',name:'이관목록',d:'이관할 철 목록',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outTransfer')},
+    {k:'work',name:'전체 작업목록',d:'지운 철·검사 표시까지 모든 칸 (작업 확인용)',c:n(all),off:!all&&'철이 없습니다',xl:click('outWork')},
+    {k:'sorted',name:'분류 목록',d:'[출력 > 정렬]에서 고른 기준으로 묶어 정렬',c:'',xl:click('soXlsx')}]],
+   ['대장 점검',[
+    {k:'led',name:'점검 결과',d:'대장 + 대장 밖 철, 현황·불일치 시트',c:led?n(led.n):'',off:!led&&'대장을 먼저 불러오세요 ([대장 점검])',xl:()=>ledXlsx(),csv:()=>ledCsv()},
+    {k:'led2',name:'2차 대조용 대장',d:'다음 점검 때 대장으로 다시 불러오는 파일',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outLedger')},
+    {k:'ledsort',name:'대장 정렬',d:'[대장 점검 > 대장 정렬] 화면에서 묶음·순서를 고른 뒤 저장',c:'',off:!led&&'대장을 먼저 불러오세요',open:()=>{CKS.view='sort';go('check')}}]],
+   ['보고',[
+    {k:'report',name:'결과보고서 (7시트)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all),off:!all&&'철이 없습니다',xl:()=>opRun('report')},
+    {k:'daily',name:'일일보고',d:'[출력 > 일일보고]에서 고른 날짜 ('+rpDay()+')',c:'',xl:click('rpXlsx')},
+    {k:'retain',name:'보존기간 경과 목록',d:'[출력]에서 고른 기준 연도',c:'',xl:click('exXlsx')},
+    {k:'audit',name:'표본 검수 결과',d:'무작위 표본 대조 결과',c:M.au?n((M.au.ids||[]).length):'',off:!M.au&&'표본 검수를 먼저 하세요 ([작업 도구 > 무작위 표본검수])',xl:()=>auXlsx()}]],
+   ['이동',[
+    {k:'move',name:'이동 목록 (지시서)',d:'옮길 자리를 정한 철',c:n(mv),off:!mv&&'옮길 자리를 정한 철이 없습니다',xl:()=>moveXlsx()}]],
+   ['작업 파일',[
+    {k:'json',name:'작업 파일 (JSON)',d:'다른 기기와 합치거나 다시 열 때 쓰는 원본. 엑셀이 아닙니다',c:n(all),json:true}]]
+  ]}
+async function exportHub19(){
+  if(!M)return toast('조사를 먼저 시작하세요','w');
+  const G=expList19(),log=(()=>{try{return JSON.parse(lsGet(EXP19_KEY())||'[]')}catch{return []}})();
+  const row=x=>`<tr data-k19="${x.k}"><td><b>${esc(x.name)}</b><div class="xs mut">${esc(x.d)}</div>${x.off?`<div class="xs" style="color:#B45309">${esc(x.off)}</div>`:''}</td><td class="sm" style="white-space:nowrap;text-align:right">${esc(x.c||'')}</td><td style="white-space:nowrap">`+
+    (x.json?'<button class="btn s" data-p54="backup">저장</button>':x.open?`<button class="btn s" data-x19="open" ${x.off?'disabled':''}>화면 열기</button>`:`<button class="btn s p" data-x19="xl" ${x.off?'disabled':''}>엑셀</button>`+(x.csv?` <button class="btn s" data-x19="csv" ${x.off?'disabled':''}>CSV</button>`:''))+'</td></tr>';
+  const html='<h3>내보내기 모음</h3><p class="sm">엑셀·CSV로 내보내는 것을 모두 모았습니다. 각 화면의 단추와 같은 파일을 만듭니다. 기관 제출용은 <b>엑셀</b>, 다른 프로그램에 넣을 때는 <b>CSV</b>를 쓰세요.</p>'+
+    '<div class="scroll" style="max-height:60vh"><table class="t exp19">'+G.map(([g,L])=>`<tbody><tr><th colspan="3">${esc(g)}</th></tr>${L.map(row).join('')}</tbody>`).join('')+'</table>'+
+    (log.length?'<details style="margin-top:10px"><summary class="sm">최근 내보낸 파일 '+log.length+'개 (이 기기)</summary><ul class="xs">'+log.slice(0,15).map(a=>'<li>'+esc(fmtT(a.t))+' · '+esc(a.n)+(a.s?' · '+Math.max(1,Math.round(a.s/1024)).toLocaleString()+' KB':'')+'</li>').join('')+'</ul></details>':'')+'</div>';
+  const wait=modal(html,[{label:'닫기',v:null}]);
+  const close=()=>$('#modalBox .acts button')?.click();
+  const find=k=>G.flatMap(g=>g[1]).find(x=>x.k===k);
+  for(const b of $$('#modalBox [data-x19]'))b.onclick=()=>{const x=find(b.closest('tr').dataset.k19);if(!x||x.off)return;const f=x[b.dataset.x19];close();setTimeout(()=>{try{const r=f();r&&r.catch&&r.catch(e=>toast(e.message,'w'))}catch(e){toast(e.message,'w')}},60)};
+  for(const b of $$('#modalBox [data-p54=backup]'))b.addEventListener('click',()=>setTimeout(close,0));
+  await wait}
+StateP.bind('export19',exportHub19);
+/* 출력 탭 맨 위와 작업 도구에서 엽니다 */
+(()=>{const t=$('#t-out');if(!t||$('#exp19Open'))return;const d=document.createElement('div');d.className='row exp19bar';
+  d.innerHTML='<button type="button" class="btn" id="exp19Open" data-p54="export19">내보내기 모음 (엑셀·CSV 전부)</button><span class="xs mut">흩어진 내보내기를 한 창에서 고릅니다</span>';t.prepend(d)})();

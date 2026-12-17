@@ -60,6 +60,8 @@ N=6000 run t_xlsx_big node t_xlsx.js "$F"                   # 대용량 작성�
 run t_v16            node t_v16.js "$F"                     # v16 안정성(F1~F4)·정리·밤 화면
 run t_v18            node t_v18.js "$F"                     # v18 안정성(F7: IDB 없는 브라우저의 깨진 자료 보호)
 run t_v18b           node t_v18b.js "$F"                    # v18 복구 지점 창 하나
+run t_v19            node t_v19.js "$F"                     # v19 서고 도면을 작업 파일에
+run t_loss19          node t_loss19.js "$F"                  # v19 저장 직후 새로고침·목록대장 빠짐 없음
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
