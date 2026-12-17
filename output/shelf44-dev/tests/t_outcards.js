@@ -10,7 +10,7 @@ run(process.argv[2],+process.env.N||120,async({pg,tab,modal,dl,card})=>{
       rp:vis(document.querySelector('#rpPan')),au:vis(document.querySelector('#auPan')),rep:vis(document.querySelector('#rep48')),so:vis(document.querySelector('#soPan')),more:vis(document.querySelector('#outMore'))&&document.querySelector('#outMore').open,
       led:vis(document.querySelector('#outLedX')),h:Math.round(document.querySelector('#t-out').scrollHeight/innerHeight*10)/10}});
   const a=await info();console.log('처음',JSON.stringify(a));
-  if(a.cards.join(',')!=='목록대장*,이관목록,보고서,그 밖의 출력')bad('카드 이름·순서·기본값');if(!a.list||a.tf||a.rp||a.so)bad('목록대장 카드인데 다른 판이 보임');
+  if(a.cards.join(',')!=='목록대장*,이관목록,보고서,보존기간 경과,그 밖의 출력')bad('카드 이름·순서·기본값');if(!a.list||a.tf||a.rp||a.so)bad('목록대장 카드인데 다른 판이 보임');
   await pg.click('[data-k48=tf]');await pg.waitForTimeout(200);const b=await info();console.log('이관목록',JSON.stringify({tf:b.tf,list:b.list,btn:b.tfBtn}));
   if(!b.tf||b.list||!b.tfBtn.some(t=>t.includes('이관목록 엑셀 저장')))bad('이관목록 카드');
   globalThis.DLN='tf48';const f=await dl(async()=>{await pg.click('#tfPan48 button:has-text("이관목록 엑셀 저장")');await pg.waitForTimeout(500);await modal('last')});console.log('  이관목록 파일',!!f);if(!f)bad('이관목록 저장 안 됨');
