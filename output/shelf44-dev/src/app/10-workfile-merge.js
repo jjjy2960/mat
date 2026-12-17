@@ -246,7 +246,13 @@ async function prepareStage(w){
 async function previewStage(stage,name){
  const {rep,ctx,ids,items,meta}=stage;let rows=[],del=0;
  for(const id of ids){const a=I.get(id),b=items.get(id);if(!b)continue;if(b.del&&a&&!a.del)del++;if(rows.length<40)rows.push('<p>'+esc(id)+' · '+esc(a?FIELDS.filter(f=>!same(a[f],b[f])).map(f=>(FNAME[f]||f)+' '+fcV(f,a[f])+' → '+fcV(f,b[f])).join(' / ')||'이력':b.title)+'</p>')}
- const result=modal('<h3>병합 미리보기</h3>'+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
+ const tips29=[];{const mine=new Map();for(const x of I.values())if(!x.del&&x.shelf&&x.by){if(!mine.has(x.shelf))mine.set(x.shelf,new Set());mine.get(x.shelf).add(x.by)}
+  const two=new Map();for(const id of ids){const b=items.get(id);if(!b||b.del||I.has(id)||!b.shelf||!b.by)continue;const m=mine.get(b.shelf);if(m&&[...m].some(w=>w!==b.by)){if(!two.has(b.shelf))two.set(b.shelf,new Set(m));two.get(b.shelf).add(b.by)}}
+  if(two.size)tips29.push('<b>같은 서가를 두 사람이 입력했습니다:</b> '+[...two].slice(0,6).map(([s,w])=>esc(s)+' ('+esc([...w].join(', '))+')').join(' · ')+(two.size>6?' 외 '+(two.size-6)+'곳':'')+'. 같은 철이 두 번 들어갔는지 [목록 정리]의 "중복 후보"에서 확인하세요.');
+  if(rep.conf)tips29.push('<b>임시번호가 겹칩니다.</b> 두 기기가 같은 기기 기호를 쓰고 있을 수 있습니다. 한쪽 기기에서 [설정]의 기기 기호를 바꾼 뒤 이어서 입력하세요. 겹친 철은 새 번호를 받습니다.');
+  let old=0;const base=Math.min(...[...I.values()].filter(x=>x.dev!=='LEDGER').map(x=>x.at||Infinity),M.seenT||Infinity);for(const id of ids){const b=items.get(id);if(b&&!I.has(id)&&b.at&&isFinite(base)&&b.at<base-366*864e5)old++}
+  if(old)tips29.push('<b>상대 기기 시계를 확인하세요.</b> 받을 철 '+old+'건의 저장 시각이 1년 넘게 이릅니다. 시계가 틀리면 나중에 고친 내용이 옛 내용에 밀릴 수 있습니다.')}
+ const result=modal('<h3>병합 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
 }
 async function commitStage(stage){
  MergeGuard53.validate(stage);
@@ -342,6 +348,7 @@ async function receive(files,note){
     if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
     try{
      if(first){await adoptSurvey(w);if(!M)return}
+     if(M&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;clockCheck()}  /* v29: 받은 파일이 이 기기 지금보다 뒤에 저장됐으면 시계 경고가 뜨게(빈 조사에 참여할 때도) */
      const seq=seq29(M,w,false);const stage=await prepareStage(w);
  const risks=pre29(w,stage.meta);stage.ctx.notice=[seq,...risks].filter(Boolean).join(' · ');
  if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;continue}

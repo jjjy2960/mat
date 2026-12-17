@@ -62,4 +62,4 @@ function clockCheck(){if(!M)return;let mx=M.seenT||0;
   for(const it of I.values()){if(it.at>mx&&it.dev!=='LEDGER')mx=it.at;const f=it.ft;if(f)for(const k in f)if(f[k]>mx)mx=f[k]}
   CLOCK_MAX=mx}
 function clockMsg(){const gap=CLOCK_MAX-now();if(!M||gap<=CLOCK_TOL)return '';
-  return `<div class="banner err" role="alert"><span><b>PC 시계를 확인하세요.</b> 이미 저장된 내용에 지금(${esc(fmtT(now()))})보다 ${clockGap(gap)} 늦은 시각이 있습니다. 이 PC 시계가 늦거나, 작업 파일을 보낸 다른 PC 시계가 빠릅니다. 시계가 틀리면 여러 PC를 합칠 때 늦게 고친 내용이 옛 내용에 밀릴 수 있습니다. 각 PC의 Windows 날짜·시간을 맞추세요.</span></div>`}
+  return `<div class="banner err" role="alert"><span><b>이 기기 시계를 확인하세요.</b> 이미 저장된 내용에 지금(${esc(fmtT(now()))})보다 ${clockGap(gap)} 늦은 시각이 있습니다. 이 기기 시계가 늦거나, 작업 파일을 보낸 다른 기기 시계가 빠릅니다. 시계가 틀리면 여러 기기를 합칠 때 늦게 고친 내용이 옛 내용에 밀릴 수 있습니다. 각 기기의 날짜·시간을 맞추세요.</span></div>`}

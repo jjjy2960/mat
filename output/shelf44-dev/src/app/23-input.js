@@ -184,7 +184,8 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     
     slice50=0;$('#find50').value='';carry27(v);
     {const ty=tYear(v.title);const o=ty&&v.y1?v.y1-ty[0]:null;F.prevOff=o!=null&&Math.abs(o)<=1?o:null}
-    toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
+    const twin29=it.title?[...I.values()].find(x=>x!==it&&!x.del&&x.shelf===it.shelf&&x.title===it.title&&x.y1===it.y1&&x.y2===it.y2&&(x.vol||'')===(it.vol||'')):null;
+    toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:twin29?`${it.id} 저장 · 이 서가에 제목·연도가 같은 철(${twin29.id})이 이미 있습니다. 두 번 입력했다면 [되돌리기]`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other||twin29?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
     renderList();renderTodayCnt();
     focusNext();
   }else{
@@ -262,8 +263,15 @@ function shelfChoice13(from,to){
  document.body.append(d);
  return new Promise(res=>{d.onclose=()=>{const v=d.returnValue;d.remove();res(v)};d.showModal()})
 }
+/* v29 서가 번호 오타 막이: 목록에 없는 번호가 0 빠짐·줄표 빠짐만 다르면(01-1, 1-1, 0101 → 01-01) 목록 번호로 맞춤. 후보가 하나일 때만 */
+function shelfNear29(to){if(!to||!M||M.shelves[to])return '';const K=Object.keys(M.shelves);if(!K.length)return '';
+ const parts=v=>String(v).toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?String(+x):x).join('-'),flat=v=>String(v).toUpperCase().replace(/[^0-9A-Z가-힣]/g,'');
+ const a=parts(to);let hit=K.filter(k=>parts(k)===a);if(hit.length!==1){const f=flat(to);hit=K.filter(k=>flat(k)===f)}
+ return hit.length===1?hit[0]:''}
 async function setShelf(raw){
- const to=String(raw||'').trim(),from=curShelf(),field=$('#inShelf');
+ let to=String(raw||'').trim();const from=curShelf(),field=$('#inShelf');
+ {const fix=shelfNear29(to);if(fix&&fix!==to){toast(`${to} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`,'');to=fix}
+  else if(to&&to!==from&&M&&!M.shelves[to]&&Object.keys(M.shelves).length)toast(`${to}는 서가 목록에 없는 번호입니다. 철을 저장하면 새 서가로 추가됩니다`,'w')}
  field.value=from;
  if(choosing13||saving13)return false;
  if(to===from)return true;

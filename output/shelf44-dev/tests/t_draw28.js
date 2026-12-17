@@ -9,7 +9,7 @@ run(process.argv[2],20,async({pg,tab,errs})=>{let bad=0;const ok=(c,m)=>{console
  if(a.wide){ok(!a.edit28,'태블릿 가로: [편집] 단추 없음(기존 [도면 설정] 사용)');ok(a.svg&&a.png,'도면과 저장 단추 보임')}
  else{
   ok(a.view&&a.edit28,'처음에는 보기, [편집] 단추 있음');ok(!a.aside&&!a.panel&&!a.bar&&!a.room&&!a.undo&&!a.save,'보기: 편집 도구 숨김');ok(a.svg&&a.png&&a.nav&&a.look&&a.fit,'보기: 도면·랙 고르기·칸 조회·맞춤·저장 보임');ok(a.hs<=1,'가로 넘침 없음');
-  const lim=(process.env.DEV||'').includes('iPhone')?0.8:0.62;ok(a.top<a.ih*lim,'도면이 첫 화면에서 시작('+a.top+'/'+a.ih+')');  /* 휴대폰은 위 메뉴 줄들이 높아 기준을 따로 둠 */
+  const lim=0.62;ok(a.top<a.ih*lim,'도면이 첫 화면에서 시작('+a.top+'/'+a.ih+')');  /* 휴대폰은 위 메뉴 줄들이 높아 기준을 따로 둠 */
   // 보기에서는 끌어도 랙이 안 움직임
   await pg.click('#flat38');await w();const p0=await pg.evaluate(()=>JSON.stringify((__slr.M.draw44||{}).doc?.objects?.map(o=>[o.x,o.y])||null));
   const box=await pg.evaluate(()=>{const g=document.querySelector('#view38 [data-obj]');if(!g)return null;const r=g.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});

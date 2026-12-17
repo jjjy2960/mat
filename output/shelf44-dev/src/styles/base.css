@@ -1268,3 +1268,13 @@ html:not([data-layout13=wide]) #studio38.embed44.view28 .work38>div{display:flex
 html:not([data-layout13=wide]) #studio38.embed44.view28 #nav42{order:-3}
 html:not([data-layout13=wide]) #studio38.embed44.view28 #view38{order:-2}
 html:not([data-layout13=wide]) #studio38.embed44.view28 #view38+*{margin-top:8px}
+
+/* v29 휴대폰 서가 도면: 위 띠(맞춤·마감 점검 줄, 모드 줄)와 도면 머리줄이 화면 3/4를 차지해 도면이 아래에서 시작하던 것 → 도면 탭에서만 접음 */
+html[data-screen=phone] body[data-tab=draw] #bar32,html[data-screen=phone] body[data-tab=draw] #layer45{display:none!important}
+html[data-screen=phone] #studio38.embed44>header{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;padding:6px 8px!important;scrollbar-width:none}
+html[data-screen=phone] #studio38.embed44>header>b,html[data-screen=phone] #studio38.embed44>header>.ver44{display:none!important}
+html[data-screen=phone] #studio38.embed44>header>button{flex:0 0 auto;white-space:nowrap}
+html[data-screen=phone] #studio38.embed44.view28 #nav42{display:flex!important;flex-wrap:nowrap;gap:6px;align-items:center}
+html[data-screen=phone] #studio38.embed44.view28 #nav42 #rack42{flex:1 1 0;min-width:0}
+html[data-screen=phone] #studio38.embed44.view28 #range42{display:none!important}
+html[data-screen=phone] #studio38.embed44>header>#edit28{position:sticky;right:0;z-index:2;box-shadow:-8px 0 8px -4px rgba(15,23,42,.18)}
