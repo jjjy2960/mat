@@ -400,7 +400,7 @@ $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset
 /* 시작연도를 넣으면 종료연도를 같은 값으로 채움. 12-15R8: 이 철에서 종료연도를 직접 쓰지 않았으면(F.y2user) 언제나 따라감.
    전에는 시작연도를 한 글자 치는 순간 '이어받음' 표시가 꺼져, 앞 철 연도 위에 새 연도를 치면 종료연도가 앞 철 값으로 남았음
    (2010 → 2012로 고치면 '종료연도가 앞섭니다'로 막히고, 2009로 고치면 2009~2010으로 말없이 저장). 고치려고 연 범위 철(시작≠종료)은 직접 쓴 것으로 봄. 새 철로 이어받은 범위는 따라감(이어받은 1995~1997 위에 1990을 치면 1990~1997로 말없이 저장되지 않게) */
-fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$/.test(a)&&!F.y2user)fEl('Y2').value=a});
+fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$/.test(a)&&!F.y2user)fEl('Y2').value=a;else if(/^(미상|\?|？|모름)$/.test(a.trim())&&!F.y2user)fEl('Y2').value='미상'});
 /* 12-15R8 앞 철에서 이어받은 칸(연도·부서·단위과제·보존기간)을 누르면 내용이 모두 선택되어, 바로 새 값을 치면 바뀜(지우는 동작이 필요 없음) */
 ['Y1','Y2','Dept','Task','Ret'].forEach(k=>{const e=fEl(k);let fresh=false;
   e.addEventListener('focus',()=>{if(!(e.classList.contains('carried')&&e.value))return;fresh=true;e.select();setTimeout(()=>{if(document.activeElement===e&&fresh)e.select()},0)});

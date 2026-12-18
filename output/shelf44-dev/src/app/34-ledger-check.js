@@ -309,7 +309,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
   if(CKS.q)ckFind();
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
-  $('#ckNew').onclick=async()=>{if(await setShelf(s))go('input')};
+  $('#ckNew').onclick=async()=>{if(s==='(서가 없음)')return toast('서가가 정해지지 않은 보기입니다. 서가를 먼저 고르세요','w');if(await setShelf(s))go('input')};
   $('#ckXlsx').onclick=ledXlsx;
   $('#ckSeqBtn').onclick=()=>{CKS.seq=!CKS.seq;if(CKS.seq){if(CKS.flt==='all')CKS.flt='left';CKS.cid='';CKS.hist=[]}renderCheck();if(CKS.seq)goCard32()};
   box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else progress32()}
@@ -328,9 +328,9 @@ function ckHeadOnly(){progress32();const X=ledIndex();const s=CKS.shelf;const st
   const b=$('#ckAllOk');if(b){const n=(X.by.get(s)||[]).filter(x=>!x.chk).length;b.textContent=`남은 ${n}철 모두 있음`;b.disabled=!n}}
 async function ckWhere(it){const S=ledIndex().shelves;
   const v=await modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
-   <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(CKS.shelf!==it.shelf?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(CKS.shelf!==it.shelf&&CKS.shelf!=='(서가 없음)'?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.filter(x=>x!=='(서가 없음)').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
    <p class="xs mut">어디 있는지 모르면 [없음]을 누르고, 나중에 찾은 서가에서 ‘대장에서 찾기’로 고치세요.</p>`,[{label:'취소',v:null},{label:'위치다름으로',v:1,cls:'p'}]);
-  if(!v)return null;const w=$('#ckWh').value.trim();if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','w');return null}if(!w){toast('서가를 적으세요','w');return null}return w}
+  if(!v)return null;const w=$('#ckWh').value.trim();if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','w');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','w');return null}return w}
 async function ckMemo(it){
   const v=await modal(`<h3>메모 · 실물과 다른 칸</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, 대장 서가 ${esc(it.shelf)})</span></p>
    <div class="chips" style="margin:6px 0">${[...CONDS,...NOTES.filter(n=>n!=='재확인 필요'),'재확인 필요'].map(c=>`<button type="button" class="chip sm" data-c="${esc(c)}" aria-pressed="${(it.cond||[]).includes(c)||String(it.note||'').split(/\s*,\s*/).includes(c)}">${esc(c)}</button>`).join('')}</div>
@@ -351,15 +351,16 @@ async function ckMemo(it){
   if(Number.isNaN(y1)||Number.isNaN(y2)){toast('연도는 숫자로 적으세요 (모르면 미상)','w')}else{setF(it,'y1',y1,t);setF(it,'y2',y2??y1,t)}
   if(r===null&&$('#mmR').value.trim())toast('보존기간을 알아보지 못해 그대로 둡니다','w');else setF(it,'ret',r||'',t);
   setF(it,'title',$('#mmT').value.trim(),t);setF(it,'dept',$('#mmD').value.trim(),t);
-  if(!it.chk){setF(it,'chk','있음',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t)}
+  /* v31: 메모만 저장해도 '있음'이 되던 것을 없앰 — 결과는 [있음]·[없음]·[위치다름]으로만 정함 */
   markItem(it.id);renderCheck()}
 document.addEventListener('click',e=>{const b=e.target.closest('#modalBox [data-c]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 function ckFind(){const q=CKS.q;const box=$('#ckRes');if(!box)return;if(!q){box.innerHTML='';return}
   const X=ledIndex();const nq=normT(q);let R;
-  if(/^\d+$/.test(q))R=X.L.filter(x=>String(x.lsn??'')===q);else R=X.L.filter(x=>normT(x.title).includes(nq));
+  /* v31: 숫자만 적어도 연번과 제목을 함께 찾음 (제목에 숫자가 든 철) */
+  if(/^\d+$/.test(q))R=X.L.filter(x=>String(x.lsn??'')===q||normT(x.title).includes(nq));else R=X.L.filter(x=>normT(x.title).includes(nq));
   const s=CKS.shelf;R.sort((a,b)=>(a.shelf===s?-1:0)-(b.shelf===s?-1:0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos);
   box.innerHTML=R.length?`<ul class="sm cklist">${R.slice(0,30).map(x=>`<li><b>${esc(titleV(x))}</b> <span class="xs mut">대장 ${esc(x.shelf)} · 연번 ${esc(x.lsn??'')} · ${esc(x.y2||x.y1||'')} · ${esc(x.dept)}${x.chk?` · 지금 ${esc(x.chk)}${x.real?' '+esc(x.real):''}`:''}</span> <button type="button" class="btn s p" data-here="${esc(x.id)}">${x.shelf===s?'여기 있음':`여기(${esc(s)}) 있음`}</button></li>`).join('')}</ul>${R.length>30?`<p class="xs mut">앞 30개만 보입니다 (${R.length}개). 더 길게 적어 보세요.</p>`:''}`:`<p class="sm">대장에서 찾지 못했습니다. <b>대장외</b>이면 오른쪽 [대장에 없는 철 입력]으로 입력하세요.</p>`;
-  $$('[data-here]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.here);if(it.shelf===s){if(it.chk!=='있음')setChk(it,'있음')}else if(!(it.chk==='위치다름'&&it.real===s))setChk(it,'위치다름',s);
+  $$('[data-here]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.here);if(s==='(서가 없음)'&&it.shelf!==s){toast('서가가 정해지지 않은 보기에서는 위치를 적을 수 없습니다. 서가를 고른 뒤 누르세요','w');return}if(it.shelf===s){if(it.chk!=='있음')setChk(it,'있음')}else if(!(it.chk==='위치다름'&&it.real===s))setChk(it,'위치다름',s);
     toast(it.shelf===s?'있음으로 했습니다':`위치다름 · 실제 ${s} (대장 ${it.shelf})`);CKS.q='';renderCheck()})}
 
 /* ---- 결과 엑셀 ---- */

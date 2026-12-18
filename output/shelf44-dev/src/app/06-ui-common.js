@@ -42,7 +42,7 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
   {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
   b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();eb.click()};
   const head=local&&$('h3',b);if(head)head.tabIndex=-1;
- const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{if(f&&m.classList.contains('on')&&b.contains(f)&&!b.contains(document.activeElement))f.focus({preventScroll:!!head})},30)})}
+ const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{const ae=document.activeElement;if(f&&m.classList.contains('on')&&b.contains(f)&&(!b.contains(ae)||(f===eb&&ae!==eb&&ae?.tagName==='BUTTON')))f.focus({preventScroll:!!head})},30)})}
 /* 12-15R5 확인 창: 브라우저 confirm() 대신. 자기 <dialog>를 맨 위에 띄우므로 #modal이나 도면 창 위에서도 보임.
    ask61(문구, {ok:'실행 단추 이름', no:'취소 이름', danger:참이면 빨간 단추·처음 초점은 취소, title}) → Promise<참/거짓>
    문구는 글자로 넣음(HTML 아님). 첫 줄은 제목, 나머지 줄은 본문. */

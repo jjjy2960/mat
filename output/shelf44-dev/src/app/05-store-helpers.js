@@ -69,7 +69,7 @@ async function package23(test=false){const who32=identity32,at32=rev32();
  const txt=await workText(),c=XLSX.CFB,z=c.utils.cfb_new();
  waitUI('전체 작업 파일과 검증 목록 생성',1,4,false);
  for(const [k,s] of [['work.json',txt],['manifest-sha256.txt',await digest23(txt)+'  work.json\n']])c.utils.cfb_add(z,k,new TextEncoder().encode(s));
- f=new File([c.write(z,{type:'array',fileType:'zip',compression:false})],'서가백업_'+fileSafe(M.name)+'_'+stamp()+'.zip',{type:'application/zip'})
+ f=new File([c.write(z,{type:'array',fileType:'zip',compression:true})],'서가백업_'+fileSafe(M.name)+'_'+stamp()+'.zip',{type:'application/zip'})
  }
  waitUI('ZIP 다시 읽기 · 손상 검사',2,4,false);
  const w=await archiveRead23(f);waitUI('임시 저장소에 복원 후 원본 대조',3,4,false);

@@ -1287,3 +1287,8 @@ html[data-screen=phone] :is([data-p54=input],[data-p54=check],[data-p54=hub],[da
 :not(#hd *)>.btn>svg.glyph13:not(:only-child),#bar32 button>svg.glyph13:not(:only-child),#layer45 button>svg.glyph13,#bar32 button>svg:not(.glyph13):not(:only-child){background:none!important;stroke:currentColor!important;box-shadow:none!important;width:22px!important;height:22px!important;padding:2px!important}
 :is(#bar32,#layer45,.btn) svg:is(.g13-star,.g13-check){background:none!important;stroke:currentColor!important}
 html[data-skin=high].hd16 #hd #layer45 svg.glyph13,html[data-skin=high] #hd #layer45 svg.glyph13{stroke:currentColor!important;background:none!important}
+
+/* v31 밤 화면: 양식 미리보기는 종이 모양이라 글자를 어둡게 고정 (어두운 글자 위 흰 종이에 밝은 글자가 남아 안 보이던 것) */
+html:root[data-skin=night] .fmprev,html:root[data-skin=night] .fmprev :is(td,th,p,span,b){color:#172026!important;-webkit-text-fill-color:#172026}
+/* v31 밤 화면 [서가 도면]: 지금 고른 보기(평면·3D·정면도, A면·B면)가 다른 단추와 똑같이 보이던 것 */
+html:root[data-skin=night] #studio38 button[aria-pressed=true],html:root[data-skin=night] #studio38 .solid38{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}

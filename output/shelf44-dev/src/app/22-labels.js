@@ -93,8 +93,8 @@ $('#lbCalIn').onclick=async()=>{const v=await modal(`<h3>잰 값으로 위치 �
   const ox=Math.round((CAL.x-mx)*10)/10,oy=Math.round((CAL.y-my)*10)/10;$('#lbOx').value=ox;$('#lbOy').value=oy;lblSaveSet();lblPreview();
   toast(`위치 보정을 가로 ${ox>0?'+':''}${ox}mm, 세로 ${oy>0?'+':''}${oy}mm로 했습니다. [맞춤 시험]으로 확인하세요`)};
 ['lbOx','lbOy'].forEach(i=>$('#'+i).addEventListener('change',lblSaveSet));
-$('#lbTest').onclick=()=>{const g=lblGeom();const ids=lblIds().slice(0,g.cols*g.rows);if(!ids.length)return toast('번호 범위를 확인하세요','w');lblSaveSet();doPrint(lblPages(ids,true))};
-$('#lbPrint').onclick=async()=>{const ids=lblIds();if(!ids.length)return toast('번호 범위를 확인하세요','w');
+$('#lbTest').onclick=()=>{const g=lblGeom();const ids=lblIds().slice(0,g.cols*g.rows);if(!ids.length)return toast('번호 범위를 확인하세요','w');const h=lblPages(ids,true);if(!h)return toast('라벨지 규격(칸 수·크기)을 확인하세요','w');lblSaveSet();doPrint(h)};
+$('#lbPrint').onclick=async()=>{const ids=lblIds();if(!ids.length)return toast('번호 범위를 확인하세요','w');if(!lblPages(ids.slice(0,1),false))return toast('라벨지 규격(칸 수·크기)을 확인하세요. 비어 있으면 빈 종이가 나옵니다','w');
   lblSaveSet();const re=!!$('#lbList').value.trim();const code=re?parseId(ids[0]).code:lbCode22();
   const lab=M.labels[code]||(M.labels[code]={to:0,log:[]});
   if(!re){const a=parseId(ids[0]).n;if(a<=lab.to){const v=await modal(`<h3>이미 찍은 번호가 들어 있습니다</h3><p>${esc(code)} 기호는 ${esc(fmtId(code,lab.to))}까지 찍었습니다. 같은 번호 라벨이 두 장 생기면 철 두 개에 같은 번호가 붙을 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'그래도 인쇄',v:1}]);if(!v)return}}

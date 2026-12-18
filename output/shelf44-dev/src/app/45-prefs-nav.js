@@ -12,8 +12,8 @@ const mode44=()=>{
 };
 function uxDevice(){StateP.notify();
  const root=document.documentElement,d=mode44(),phone=d==='phone',tablet=d==='tablet',switched=root.dataset.screen!==d;
- root.dataset.screen=d;root.dataset.layout13=phone?'phone':tablet?(innerWidth>=innerHeight?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
- document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&innerWidth<innerHeight&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);
+ root.dataset.screen=d;const kbOpen=root.classList.contains('kb14')&&(root.dataset.layout13==='wide'||root.dataset.layout13==='portrait');const land=kbOpen?root.dataset.layout13==='wide':(screen.orientation?.type?screen.orientation.type.startsWith('landscape'):innerWidth>=innerHeight);root.dataset.layout13=phone?'phone':tablet?(land?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
+ document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&!land&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);
  $('#uxPrefs').textContent=names44[d]+' · 화면 설정';
  $('#uxSide').open=d==='pc'&&uxWide.matches; if(switched||paneSw)pane50('write');
  $('#tabs').setAttribute('aria-orientation',d==='pc'&&innerWidth>=1024?'vertical':'horizontal');
@@ -51,7 +51,7 @@ $('#menu44').onclick=async()=>{
  await p;
  if(!chosen){$('#menu44').focus({preventScroll:true});return}
  if(chosen.btn44==='studio44'){go('draw');return}
- if(chosen.favorite44){$('#bar32 [data-fav32="'+chosen.favorite44+'"]')?.click();return}
+ if(chosen.favorite44){const fb=$('#bar32 [data-fav32="'+chosen.favorite44+'"]');if(fb){fb.click();return}const k=chosen.favorite44;if(k==='find'){$('#gsBtn')?.click();return}jump44(k);return}
  if(chosen.page44)jump44(chosen.page44);else if(chosen.btn44==='chipMode')setLayer45(uiMode()==='field'?'admin':'field');else $('#'+chosen.btn44)?.click()
 };
 function uxOrder(){
@@ -173,3 +173,9 @@ function uxMapDraw(){
  $('#uxTurn').onclick=async()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(await ask61('표지를 삭제할까요?',{ok:'삭제',danger:1})){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
  $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();move({marker:true,i,label,k:'marker:'+i},$('#uxX').valueAsNumber,$('#uxY').valueAsNumber)}
 }
+/* v31 (W2): 입력·대장 점검 화면이 보이는 동안 태블릿 화면이 꺼지지 않게 (Screen Wake Lock, 지원하는 브라우저만. 못 쓰면 아무 일 없음) */
+let wake31=null;
+async function wake31Sync(){const want=document.visibilityState==='visible'&&['input','check'].includes(document.body.dataset.tab);
+ try{if(want&&!wake31&&navigator.wakeLock){wake31=await navigator.wakeLock.request('screen');wake31.addEventListener('release',()=>{wake31=null})}else if(!want&&wake31){const w=wake31;wake31=null;await w.release()}}catch(e){wake31=null}}
+document.addEventListener('visibilitychange',wake31Sync);
+new MutationObserver(wake31Sync).observe(document.body,{attributes:true,attributeFilter:['data-tab']});

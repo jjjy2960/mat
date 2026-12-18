@@ -8,7 +8,7 @@ const live=()=>{const a=[];for(const x of I.values())if(!x.del)a.push(x);return 
 const listItems=()=>{const a=[];for(const x of I.values())if(!x.del&&x.dev!=='LEDGER')a.push(x);return a};
 /* v23: 보고·출력용 철. 대장 점검 조사면 대장 철(실물 없음으로 점검한 것은 뺌)과 대장외 철을 함께 셈. 권별 철(ledOf)은 대장 철과 겹치므로 뺌 */
 function repItems23(){if(!isLedSurvey())return listItems();const a=[];for(const x of I.values())if(!x.del&&(x.dev==='LEDGER'?x.chk!=='없음':!x.ledOf))a.push(x);return a}
-const expiry=it=>{if(it.ret==='영구'||it.ret==='준영구')return it.ret;const y=+it.y2||+it.y1;if(!y||!/^\d+$/.test(it.ret||''))return '';return y+(+it.ret)};
+const expiry=it=>{if(it.ret==='영구'||it.ret==='준영구')return it.ret;const y=it.y2==='미상'?0:(+it.y2||+it.y1);if(!y||!/^\d+$/.test(it.ret||''))return '';return y+(+it.ret)};
 const okChanged=it=>it.ok&&WATCH.some(f=>(it.ft[f]||0)>(it.ft.ok||0));
 const titleV=it=>it.title+(it.vol?` (${it.vol})`:'');
 /* 12-15R7 normT는 검사(checks)가 저장할 때마다 모든 철에 두 번씩 부름 → 같은 글자는 기억해 두고 다시 씀(5만 철에서 저장 1번에 약 30ms 절약) */

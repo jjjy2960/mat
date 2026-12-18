@@ -52,7 +52,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
   $('[data-sq=m]',box).onclick=async()=>{await ckMemo(it);ckHeadOnly();sqPaint()};
   $('#sqPrev').onclick=sqBack;$('#sqSkip').onclick=()=>sqGo(sqNext(it.id));paint32()}
 async function sqSet(res){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)return;
- const ts=performance.now();if(phone32()&&seqAt32&&ts-seqAt32<260){toast('연속 터치 방지 · 현재 철을 확인하세요');return}seqAt32=ts;
+ const ts=performance.now();if((phone32()||matchMedia('(pointer:coarse)').matches)&&seqAt32&&ts-seqAt32<260){toast('연속 터치 방지 · 현재 철을 확인하세요');return}seqAt32=ts;
  const it=sqCur();if(!it)return;
   const nx=sqNext(it.id);/* 결과를 바꾸기 전에 다음 철을 정함 (‘남은 것’ 보기에서 지금 철이 빠져도 순서가 그대로) */
   if(res==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,res,v)}
