@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-18-90">
-<title>서가 목록 작성 (수정본 12-15R39)</title>
+<meta name="app-version" content="2026-12-18-91">
+<title>서가 목록 작성 (수정본 12-15R40)</title>
 <style>
 
 
@@ -1332,6 +1332,24 @@ html[data-screen=phone] #toastTop{inset:auto 12px calc(16px + env(safe-area-inse
 html[data-layout13=wide] #tdWrap table.t :is(th,td){padding-left:5px;padding-right:5px}
 .gsh{margin:6px 2px 0;font-weight:600}
 .gsa .idt{color:var(--brand)}
+
+/* v35 A1: 조사 만들기 — 참여 파일 입구를 위로, 기호 칩, 기기 대수 */
+#startNew .join35{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 10px}
+#startNew .code35{gap:6px;flex-wrap:nowrap;align-items:center}
+#startNew .code35 .chips35{display:flex;gap:6px}
+#startNew .code35 .chip{min-width:44px;padding:6px 10px}
+#startNew .code35 .chip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:#fff}
+#startNew .devs35{border:0;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+#startNew .devs35 label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+#startNew input[aria-invalid=true]{border-color:var(--warn)!important;border-width:2px!important;background:var(--warnb)!important}
+#t-start .prep35{margin:10px 0 0;padding:0 0 0 1.2em;color:var(--mut)}
+#t-start .prep35 li{margin:2px 0}
+#t-start .prep35 b{color:var(--ink)}
+/* v35 휴대폰: 기기 줄이 늘어난 만큼 기관명·입력자 칸을 한 줄에 둘씩 → [이 조사 만들기]가 첫 화면 안에 (iPhone 13) */
+html[data-screen=phone] #startNew .grid2{grid-template-columns:1fr 1fr;column-gap:8px}
+html[data-screen=phone] #startNew .grid2>:nth-child(1),html[data-screen=phone] #startNew .grid2>:nth-child(4){grid-column:1/-1}
+html[data-screen=phone] #startNew .devs35:not(:has(input[value=n]:checked)) #nsDevsHint{display:none}
+html[data-screen=phone] #startNew .devs35{gap:4px 14px}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:16px;padding:16px;margin-bottom:14px}
@@ -2420,7 +2438,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R39</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R40</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -2451,7 +2469,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <div id="startNew" class="hide">
   <div class="pan">
    <h2>새 조사 시작</h2>
-   <p class="mut">이 기기 브라우저에 저장합니다. 인터넷 없이도 사용할 수 있습니다.</p>
+   <p class="join35 mut">이 기기에 저장하고 인터넷 없이 씁니다. 다른 기기에서 만든 조사에 참여하면 <button type="button" class="btn s" id="nsJoin35">받은 참여 파일로 시작</button></p>
    <fieldset class="kinds" aria-label="조사 종류">
     <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
     <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
@@ -2460,9 +2478,12 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
     <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
     <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" placeholder="예: 김등록"></label>
-    <label class="fld"><span>이 기기 라벨 기호 (영문 1~2자)</span><input id="nsCode" value="A" maxlength="2" style="text-transform:uppercase"></label>
+    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자)</span><div class="row code35"><input id="nsCode" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocomplete="off" style="text-transform:uppercase;width:5em"><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
    </div>
-   <p class="sm mut" style="margin-top:8px">라벨 기호는 임시번호 앞 글자입니다(A-0001). 노트북마다 다른 기호를 쓰면 여러 대가 동시에 입력해도 번호가 겹치지 않습니다.</p>
+   <fieldset class="devs35" aria-label="이 조사에 쓰는 기기 수"><span class="sm"><b>기기</b></span>
+    <label><input type="radio" name="nsDevs" value="1" checked> 한 대</label>
+    <label><input type="radio" name="nsDevs" value="n"> 여러 대</label>
+    <span class="sm mut" id="nsDevsHint">라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요</span></fieldset>
    <div class="row"><button class="btn p" id="nsGo">이 조사 만들기</button><span class="sm mut" id="nsKindHint"></span></div>
   </div>
   <div class="pan hide" data-archpan>
@@ -2471,9 +2492,9 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div id="nsArch"></div>
   </div>
   <div class="pan">
-   <h2>다른 PC에서 만든 조사를 이어서 하기</h2>
+   <h2>다른 기기에서 만든 조사를 이어서 하기</h2>
    <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
-   <div class="row"><button class="btn" id="nsImport">작업 파일 불러와서 시작 · JSON / JSONL / ZIP</button></div>
+   <div class="row"><button class="btn" id="nsImport">받은 참여 파일·작업 파일로 시작</button></div>
   </div>
  </div>
  <div id="startHome" class="hide"></div>
@@ -3281,7 +3302,8 @@ function toastBox32(){const main=$('#toast'),top=$('#toastTop');let modalOpen=fa
   [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
 function toast(msg,kind,act){const box=toastBox32();const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
-  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}}
+  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}
+    if(act.more){const b2=document.createElement('button');b2.textContent=act.more.label;b2.onclick=()=>{act.more.fn();d.remove()};d.appendChild(b2)}}  /* v35 알림 단추 둘(예: 되돌리기 + 실물 수 고치기) */
   if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);const max34=document.body.classList.contains('pane32')&&!document.body.classList.contains('one32')&&TAB==='input'?1:2;while(box.children.length>max34)box.firstChild.remove();  /* v34 휴대폰·태블릿 세로 입력: 알림은 한 번에 하나 */setTimeout(()=>{d.remove();if(box.id==='toastTop'&&!box.children.length)try{box.hidePopover()}catch{}},act?5000:(kind==='w'?5000:2600))}
 function validate35(){
  const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');
@@ -3425,7 +3447,7 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   /* v32: 태블릿·휴대폰에서 받은 파일을 바로 메신저·메일·드라이브로 보냄 (브라우저가 파일 공유를 지원할 때만) */
   const file=share32File(blob,name);
   if(file)toast('작업 파일을 저장했습니다. 관리 PC로 바로 보낼 수 있습니다',null,{label:'보내기',fn:()=>navigator.share({files:[file],title:name}).catch(e=>{if(e&&e.name!=='AbortError')toast('보내지 못했습니다. 저장된 파일을 직접 보내 주세요','w')})});
-  else toast('작업 JSON 다운로드를 요청했습니다. 파일을 확인하세요.')}
+  else toast('작업 파일을 저장했습니다. 다운로드 폴더를 확인하세요')}
 function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
 const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);
@@ -3736,6 +3758,13 @@ function mergeMeta(w){
   joinIssues(w);auMerge(w);nmMerge(w);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
+/* v35 A1: 이름이 같은 다른 조사 = 기기마다 따로 [이 조사 만들기]를 누른 경우가 대부분. 원인과 할 일을 먼저 말함 */
+function otherSurvey35(w){const codes=o=>new Set(Object.values(o?.devs||{}).map(d=>d&&d.code).filter(Boolean));
+  const a=codes(M),b=codes(w);if(M.dev?.code)a.add(M.dev.code);if(w.dev?.code)b.add(w.dev.code);const same=[...a].filter(c=>b.has(c));
+  if((w.name||'').trim()&&(w.name||'').trim()===(M.name||'').trim())return '<h3>기기마다 따로 만든 조사로 보입니다</h3><p><b>'+esc(w.name)+'</b> · 이름은 같지만 조사 번호가 다릅니다. 두 기기에서 각각 [이 조사 만들기]를 누르면 이렇게 됩니다.</p>'+
+    (same.length?'<p class="sm"><b>라벨 기호 '+same.map(esc).join(', ')+'가 두 조사에 모두 있습니다.</b> 합치면 겹친 임시번호는 새 번호를 받으므로, 바뀐 철의 라벨을 다시 붙여야 합니다.</p>':'<p class="sm">라벨 기호는 겹치지 않아 임시번호는 그대로입니다.</p>')+
+    '<p class="xs mut">다음부터는 한 기기에서 조사를 만들고 [작업 도구]의 기기별 참여 파일로 다른 기기를 시작하세요.</p>';
+  return '<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>'}
 async function importWork(files,note){if(M&&!AccessQ.allow('작업 병합'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
  const hold36=prior36&&!prior36.chk?{id:prior36.id,key:itemKey(prior36),sid:M.sid,s:CKS.shelf}:null;
  busyImport=true;try{await receive(files,note);
@@ -3763,7 +3792,7 @@ async function receive(files,note){
     if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'}))continue;
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
-    if(!first&&w.sid!==M.sid&&!await modal('<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>',[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
+    if(!first&&w.sid!==M.sid&&!await modal(otherSurvey35(w),[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
     if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
     try{
      if(first){await adoptSurvey(w);if(!M)return}
@@ -3932,11 +3961,13 @@ function applyMode(){StateP.notify();uxOrder();document.body.classList.toggle('n
 function layer45(){const el=$('#layer45');if(!el)return;el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
   el.innerHTML=f?'<span><b>현장 모드</b><span class="d45"> · 서고에서 점검·입력</span></span><button type="button" class="btn s" id="layerGo45">관리 모드로</button>':'<span><b>관리 모드</b><span class="d45"> · 검토·정리·출력·도구</span></span><button type="button" class="btn s" id="layerGo45">현장 모드로</button>';
   tools13(el);$('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}
-function setLayer45(v){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
-  toast(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다')}
-async function askLayer45(){if(!M||READONLY||layerSet45())return;if(busyImport||uiBusy()){setTimeout(askLayer45,1500);return}
+function setLayer45(v,msg){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
+  toast(msg||(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다'))}
+/* v35 A7: 조사를 만든 직후 알림은 모드를 고른 뒤, 고른 모드에 보이는 탭만 가리켜 두 줄 안에 */
+function madeMsg35(v){return v==='field'?'조사를 만들었습니다 · 현장 모드. 서가 번호를 적고 철을 입력하세요':'조사를 만들었습니다 · 관리 모드. 바로 입력해도 되고, 서가 목록은 [서가·칸]에서 만듭니다'}
+async function askLayer45(made){if(!M||READONLY)return;if(layerSet45()){if(made)toast(madeMsg35(uiMode()));return}if(busyImport||uiBusy()){setTimeout(()=>askLayer45(made),1500);return}
   const v=await modal('<h3>오늘 이 기기에서 무엇을 하나요?</h3><p class="sm">고른 대로 화면을 맞춥니다. 화면 맨 위 띠에서 언제든 바꿀 수 있습니다.</p><ul class="sm"><li><b>현장 모드</b>: 서고에서 철 찾기·점검·입력·서가 이동만. 큰 단추, 짧은 메뉴</li><li><b>관리 모드</b>: 사무실에서 검토·목록 정리·출력·작업 도구 전체</li></ul>',(document.documentElement.dataset.screen==='pc'?[{label:'서고에서 점검·입력 (현장 모드)',v:'field'},{label:'사무실에서 검토·출력 (관리 모드)',v:'admin',cls:'p'}]:[{label:'사무실에서 검토·출력 (관리 모드)',v:'admin'},{label:'서고에서 점검·입력 (현장 모드)',v:'field',cls:'p'}]));
-  if(v==='field'||v==='admin')setLayer45(v)}
+  if(v==='field'||v==='admin')setLayer45(v,made?madeMsg35(v):'');else if(made)toast(madeMsg35(uiMode()))}
 function go(t){if(t!==TAB&&typeof UNDO!=='undefined')UNDO=null;  /* v32: 탭을 옮기면 Ctrl+Z 되돌리기 끝 */
  if(TAB==='tidy'&&t!=='tidy'&&$('#drawer')?.dirty22?.()){drawerLeave22().then(ok=>{if(ok)go(t)});return}
  /* v22: 현장 모드에서는 현장 탭만 (시작 카드·배너·주소 #으로 관리 탭에 들어가던 길을 막음) */
@@ -4364,7 +4395,16 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
   let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
   return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+   ${prep35()}
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
+/* v35 A5: 처음 가는 날 확인 두 줄 — 이 기기 라벨을 몇 번까지 찍었나, 기기마다 기호가 다른가 (새 칸 없이 있는 자료만 읽음) */
+function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[code]?.to||0,nx=parseId(M.cur?.next||'')?.n||1;
+  const lab=to?`라벨 <b>${esc(fmtId(code,to))}</b>까지 출력 · 남은 ${Math.max(0,to-nx+1).toLocaleString()}장`:'이 기기 기호 <b>'+esc(code)+'</b> 라벨을 아직 출력하지 않았습니다';
+  const by=new Map();for(const d of Object.values(M.devs||{})){if(!d?.code)continue;const a=by.get(d.code)||new Set();a.add(d.name||'');by.set(d.code,a)}
+  const dup=[...by].filter(([,a])=>a.size>1);
+  const dev=dup.length?`<span style="color:var(--warn)">⚠ 기호 ${dup.map(([c,a])=>esc(c)+'('+[...a].map(esc).join('·')+')').join(', ')}를 여러 기기가 씁니다. 한쪽 기기 기호를 바꾸세요</span>`
+    :`기기 기호 ${[...by].map(([c,a])=>'<b>'+esc(c)+'</b> '+[...a].map(esc).join('·')).join(', ')||esc(code)} · 겹침 없음`;
+  return `<ul class="prep35 sm"><li>${lab}</li><li>${dev}</li></ul>`}
 /* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
 const TODO_DAYS=2;
 function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
@@ -4453,7 +4493,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">수정본 12-15R39 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">수정본 12-15R40 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -4478,13 +4518,21 @@ function renderStart(){
     if(v&&$('#wipeT').value.trim()==='지우기'){if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;resetUi22();await wipeAll();M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
-  if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
-  if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
+  const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];
+  for(const [bad,sel] of miss){const el=$(sel);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
+  const empty=miss.filter(m=>m[0]);
+  if(empty.length){$(empty[0][1]).focus();return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
+  const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
-  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·기준표]·[서가·칸] 탭에서 넣으세요.');setTimeout(askLayer45,400)}};
+  else{go('input');setTimeout(async()=>{await askLayer45(true);if(multi)joinFiles30()},400)}};
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
+/* v35 A1: 기호 고르기 칩, 빈 칸 표시 지우기, 기기 대수 안내, 위쪽 참여 파일 입구 */
+$$('#startNew [data-c35]').forEach(b=>b.onclick=()=>{const i=$('#nsCode');i.value=b.dataset.c35;i.removeAttribute('aria-invalid');$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+$$('#nsName,#nsWho,#nsCode').forEach(i=>i.addEventListener('input',()=>{if(i.value.trim())i.removeAttribute('aria-invalid');if(i.id==='nsCode')$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c35===i.value.trim().toUpperCase()?'true':'false'))}));
+$$('input[name=nsDevs]').forEach(r=>r.onchange=()=>{$('#nsDevsHint').textContent=$('input[name=nsDevs][value=n]').checked?'만든 뒤 다른 기기에 줄 참여 파일(이름·기호가 들어간 파일)을 바로 만듭니다':'라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요'});
+$('#nsJoin35').onclick=()=>$('#nsImport').click();
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
 
 /* ===================== 기준표·서가 ===================== */
@@ -4587,7 +4635,7 @@ function ledCell(s,cl){const a=ledIndex().by.get(s.id)||[];const m=a.length,n=a.
   return `<button type="button" class="cell${full?' done':''}${lv?' has lv'+lv:''}${!m?' noled':''}${CKS.shelf===s.id?' now':''}" data-ck="${esc(s.id)}" title="${esc(s.id)}${m?` · 점검 ${n}/${m}`:' · 대장 철 없음'}${s.asg?' · 배정 '+esc(s.asg):''}">${full?'<i class="ck" aria-hidden="true">✓</i>':''}${esc(cl||s.id)}<small>${m?(full?m:`${n}/${m}`):''}</small></button>`}
 function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it))cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
   const mx=Math.max(1,...cnt.values());const lv=n=>n?Math.min(4,Math.ceil(n/mx*4)):0;
-  const G=pick?layouts42():rackGroups();const LM=pick&&isLedSurvey()&&!!LG();if(!G.length)return '<p class="sm mut">아직 서가가 없습니다. [서가·칸] 탭에서 만들거나, 서가 칸에 새 번호를 치세요.</p>';
+  const G=pick?layouts42():rackGroups();const LM=pick&&isLedSurvey()&&!!LG();if(!G.length)return '<p class="sm mut">'+(uiMode()==='field'?'아직 서가가 없습니다. 입력 화면 서가 칸에 번호를 치면 시작됩니다. 서가 목록은 관리 모드의 [서가·칸]에서 만듭니다.':'아직 서가가 없습니다. [서가·칸] 탭에서 만들거나, 서가 칸에 새 번호를 치세요.')+'</p>';
   return `<table class="rk"><tbody>${G.map(([rk,a])=>`<tr><th>${pick?'':`<label class="target49"><input type="checkbox" class="rkchk47" value="${esc(rk)}" aria-label="${esc(rk)} 선택"></label>`}${esc(rk)}${(w=>w?`<span class="asg${w===M.dev.name?' me':''}">${esc(w)}</span>`:'')(rackWho(a))}</th><td><div class="cells">${a.map(({s,cl})=>{if(LM)return ledCell(s,cl);const n=cnt.get(s.id)||0;return `<button type="button" class="cell${s.done?' done':''}${n?' has lv'+lv(n):''}${M.cur.shelf===s.id?' now':''}" data-go="${esc(s.id)}" title="${esc(s.id)}${n?` · ${n}철`:''}${s.done?' · 끝':''}${s.asg?' · 배정 '+esc(s.asg):''}">${s.done?'<i class="ck" aria-hidden="true">✓</i>':''}${esc(cl||s.id)}<small>${n||''}</small></button>`}).join('')}</div></td>${pick?'':`<td class="rkctl"><span class="stepper"><button type="button" class="btn s" data-rk="${esc(rk)}" data-d="-1" aria-label="${esc(rk)} 끝 칸 빼기">−</button><b>${a.length}칸</b><button type="button" class="btn s" data-rk="${esc(rk)}" data-d="1" aria-label="${esc(rk)} 칸 더하기">+</button></span>${a.every(x=>!cnt.get(x.s.id))?`<button type="button" class="btn s" data-rkdel="${esc(rk)}">서가 빼기</button>`:''}</td>`}</tr>`).join('')}</tbody></table>`}
 /* ---- v44 접근성: 이름 없는 입력칸에 이름 붙이기, 서가 지도 찾기 ---- */
 {const nm=e=>!!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||(e.labels&&e.labels.length)||e.closest('label')||e.title);
@@ -5015,6 +5063,12 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     slice50=0;$('#find50').value='';carry27(v);
     {const ty=tYear(v.title);const o=ty&&v.y1?v.y1-ty[0]:null;F.prevOff=o!=null&&Math.abs(o)<=1?o:null}
     const twin29=it.title?[...I.values()].find(x=>x!==it&&!x.del&&x.shelf===it.shelf&&x.title===it.title&&x.y1===it.y1&&x.y2===it.y2&&(x.vol||'')===(it.vol||'')):null;
+    /* v35 끝낸 서가에 늦게 찾은 철을 넣음: 저장은 그대로, 적어 둔 실물 수와 입력 수가 어긋남을 알림(막지 않음, 교훈 74) */
+    const sh35=M.shelves[it.shelf];if(sh35?.done&&!other&&!twin29){const n=hubData().list.find(g=>g.id===sh35.id)?.n||0;
+      toast(`${it.id} 저장 · 서가 ${sh35.id}는 ${fmtHM(sh35.done)}에 끝낸 서가입니다`+(sh35.expected!=null?` (센 실물 ${sh35.expected}철 · 입력 ${n}철)`:` (입력 ${n}철)`),'w',{label:'되돌리기',fn:()=>undoNew(it.id),more:{label:'실물 수 고치기',fn:()=>fixCount35(sh35.id)}});
+      renderList();renderTodayCnt();focusNext();return}
+    const left35=other||twin29?null:labLeft35(it.id);
+    if(left35){toast(`${it.id} 저장 · ${left35}`,'w',{label:'되돌리기',fn:()=>undoNew(it.id)});renderList();renderTodayCnt();focusNext();return}
     toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:twin29?`${it.id} 저장 · 이 서가에 제목·연도가 같은 철(${twin29.id})이 이미 있습니다. 두 번 입력했다면 [되돌리기]`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other||twin29?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
     renderList();renderTodayCnt();
     focusNext();
@@ -5103,11 +5157,20 @@ function shelfNear29(to){if(!to||!M||M.shelves[to])return '';const K=Object.keys
  const parts=v=>String(v).toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?String(+x):x).join('-'),flat=v=>String(v).toUpperCase().replace(/[^0-9A-Z가-힣]/g,'');
  const a=parts(to);let hit=K.filter(k=>parts(k)===a);if(hit.length!==1&&!/[^0-9A-Za-z가-힣]/.test(String(to).trim())){const f=flat(to);hit=K.filter(k=>flat(k)===f)}
  return hit.length===1?hit[0]:''}
+/* v35 A2: 미리 만든 서가 목록이 없는 조사에서 1-1, 1 1, 1.1 처럼 친 번호를 조사의 번호 모양(기본 01-01)으로 맞춤.
+   이미 입력한 서가 중 같은 숫자가 있으면 그 이름을 따름(적은 대로 쓰기로 정한 모양 유지) */
+function shelfFmt35(to){if(!to||!M||M.rk||isLedSurvey()||Object.values(M.shelves).some(r=>!r.del&&Array.isArray(r.parts49)))return '';  /* 미리 만든 서가 목록([서가·칸]을 연 기기, 서가 만들기로 만든 칸)이 있으면 하지 않음 */
+ const m=/^\s*(\d{1,3})[^0-9A-Za-z가-힣]+(\d{1,3})\s*$/.exec(to);if(!m)return '';
+ const seen=shelfList().map(x=>x.id).find(id=>{const q=/^(\d+)[^0-9A-Za-z가-힣]+(\d+)$/.exec(id);return q&&+q[1]===+m[1]&&+q[2]===+m[2]});
+ if(seen)return seen===to?'':seen;
+ const ids=shelfList().map(x=>x.id),q0=ids.map(id=>/^(\d+)([^0-9A-Za-z가-힣]+)(\d+)$/.exec(id)).find(Boolean);
+ const f=q0?{pa:q0[1].length,sep:q0[2],pc:q0[3].length}:M.rk?.fmt||{pa:2,sep:'-',pc:2},pad=(x,n)=>String(+x).padStart(Math.min(4,+n||1),'0'),sep=typeof f.sep==='string'&&!/\d/.test(f.sep)?f.sep:'-';
+ const v=pad(m[1],f.pa)+sep+pad(m[2],f.pc);return v===to?'':v}
 /* v32: 목록 정리에서 서가를 고칠 때도 입력 탭과 같은 기준으로 맞춤 (1-1 → 01-01). 목록에 없는 번호면 알리고 그대로 씀 */
 function shelfFix32(v){v=String(v||'').trim();const fix=shelfNear29(v);if(fix&&fix!==v){toast(`${v} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`);return fix}if(v&&M&&!M.shelves[v]&&Object.keys(M.shelves).length)toast(`${v}는 서가 목록에 없는 번호입니다`,'w');return v}
 async function setShelf(raw,exact){
  let to=String(raw||'').trim();const from=curShelf(),field=$('#inShelf');
- {const fix=exact?'':shelfNear29(to);if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`,'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}
+ {const near=exact?'':shelfNear29(to),fix=near||(exact?'':shelfFmt35(to));if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · `+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'),'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}
   else if(to&&to!==from&&M&&!M.shelves[to]&&Object.keys(M.shelves).length)toast(`${to}는 서가 목록에 없는 번호입니다. 철을 저장하면 새 서가로 추가됩니다`,'w')}
  field.value=from;
  if(choosing13||saving13)return false;
@@ -5158,7 +5221,26 @@ function nextShelf34(cur){const me=M.dev.name,S=shelfList().filter(x=>!x.done&&x
   const after=S.filter(x=>ncmp(x.id,cur)>0),before=S.filter(x=>ncmp(x.id,cur)<0);
   for(const pool of [after,before]){const mine=pool.find(x=>M.shelves[x.id]?.asg===me);if(mine)return mine;const free=pool.find(x=>!M.shelves[x.id]?.asg);if(free)return free}
   return null}
-function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','w');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return toast(d<0?'첫 서가입니다':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요');i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
+/* v35 끝낸 서가의 실물 철 수만 다시 적기 (서가는 끝낸 그대로) */
+async function fixCount35(sid){const s=M.shelves[sid];if(!s)return;v21=null;
+  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${s.expected??''}"></label>`,[{label:'그만두기',v:null},{label:'적기',v:'ok',cls:'p'}]);
+  if(r!=='ok')return;const v=String(v21??$('#cnt21')?.value??'').trim();v21=null;const c=+v;if(v===''||!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');
+  const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t);markMeta()}
+  const n=hubData().list.find(g=>g.id===sid)?.n||0;toast(c===n?`서가 ${sid} · 실물과 입력 수가 맞습니다 (${c}철)`:`서가 ${sid} · 실물 ${c}철 · 입력 ${n}철 (${c>n?c-n+'철 덜 입력':n-c+'철 더 입력'})`,c===n?'':'w')}
+/* v35 A6: 남은 임시라벨 알림. 출력한 끝 번호는 이미 조사 자료(M.labels[기호].to, 합치기에서 큰 값)에 있음 → 방금 쓴 번호와 비교.
+   20·10·5·3·1장 남았을 때와 다 썼을 때 한 번씩, 다 쓴 뒤에는 10철마다 */
+function labLeft35(id){const p=parseId(id);if(!p||!M?.labels)return '';const to=M.labels[p.code]?.to||0;if(!to)return '';const left=to-p.n;
+ if(left<0)return (-left)%10===1?`출력한 라벨(${fmtId(p.code,to)}까지)을 넘었습니다. [임시라벨]에서 더 출력하세요`:'';
+ if(left===0)return `${fmtId(p.code,to)}까지 출력한 라벨을 다 썼습니다. [임시라벨]에서 더 출력하세요`;
+ return [20,10,5,3,1].includes(left)?`라벨이 ${left}장 남았습니다 (${fmtId(p.code,to)}까지 출력)`:''}
+/* v35 A3: 목록 끝 서가에서 멈추지 않고 아직 없는 다음 번호 두 개를 제안 (01-02 → 다음 칸 01-03, 다음 서가 02-01) */
+function newIds35(cur){if(!cur)return [];const [rk,sep,cl]=parts49(cur);if(sep==null||!/^\d+$/.test(cl))return [];
+ const pad=(n,w)=>String(n).padStart(w,'0'),have=new Set(shelfList().map(x=>x.id)),out=[];
+ const c=rk+sep+pad(+cl+1,cl.length);if(!have.has(c))out.push({id:c,label:'다음 칸 '+c});
+ const m=/^(.*?)(\d+)$/.exec(rk);if(m){const r=m[1]+pad(+m[2]+1,m[2].length)+sep+pad(1,cl.length);if(!have.has(r))out.push({id:r,label:'다음 서가 '+r})}
+ return out}
+function newActs35(cur){const a=newIds35(cur).map(o=>({label:o.label,fn:()=>{setShelf(o.id).then(ok=>{if(ok)focusNext()})}}));if(!a.length)return null;const act=a[0];if(a[1])act.more=a[1];return act}
+function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','w');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return d<0?toast('첫 서가입니다'):(a=>toast(a?'마지막 서가입니다. 이어서 만들 번호를 고르세요':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요','',a))(newActs35(M.cur.shelf));i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
 let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21=e.target.value},true);
 /* v34 라벨 확인 안내는 이 조사에서 이 기기가 처음 3철을 저장할 때까지만(다시 열어도). 따로 저장하지 않고 자료에서 셈
    (저장 직후 새로 열면 localStorage 기록이 빠질 수 있어 자료 기준으로 함) */
@@ -5184,7 +5266,7 @@ $('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요�
     mis=`실물 ${c}철인데 입력은 ${n}철입니다 (${gap}). 빠진 철·두 번 넣은 철을 확인하세요`;break}
     v21=null}
   {const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
-  if(s.done){const nx=nextShelf34(s.id);toast(mis?`서가 ${s.id} 끝 · ${mis}`:same33?`서가 ${s.id} 끝 · 실물과 입력 수가 맞습니다`:`서가 ${s.id} 끝`,mis?'w':'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()}}:null)}};
+  if(s.done){const nx=nextShelf34(s.id);toast(mis?`서가 ${s.id} 끝 · ${mis}`:same33?`서가 ${s.id} 끝 · 실물과 입력 수가 맞습니다`:`서가 ${s.id} 끝`,mis?'w':'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()},more:ncmp(nx.id,s.id)<0?(a=>a&&{label:a.label,fn:a.fn})(newActs35(s.id))||undefined:undefined}:newActs35(s.id))}};  /* 남은 서가가 앞쪽에만 있으면 새 번호(다음 칸)도 같이 */
 $('#shPick').onclick=()=>{modal(`<h3>서가 고르기</h3><p class="xs mut">칸의 작은 숫자: 입력한 철 수 · 초록: 끝낸 칸 · 파랑: 지금 칸</p><div class="scroll" style="max-height:62vh">${rackGrid(true)}</div>`,[{label:'닫기',v:null}]);wireRack($('#modalBox'),true,()=>{const b=$('#modalBox .acts button');if(b)b.click();setTimeout(()=>fEl('Title').focus(),60)})};
 $('#shPrevB').onclick=()=>shelfStep(-1);$('#shNextB').onclick=()=>shelfStep(1);
 $('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));
@@ -7993,7 +8075,7 @@ function studio38(){
  const saved=pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good);const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R39</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R40</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="선택 랙 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -9641,7 +9723,7 @@ uxTouch.addEventListener('change',resize44);window.addEventListener('resize',res
 function uxMapDraw(){
  const host=$('#uxMapInner');if(!host||!M)return;
  const group=layouts42(),d=mapGet(group),summary=new Map(hubData().list.map(g=>[g.id,g]));
- if(!group.length){host.textContent='[서가·칸] 탭에서 서가를 먼저 추가하세요.';return}
+ if(!group.length){host.textContent=uiMode()==='field'?'아직 서가가 없습니다. 서가 번호를 적고 철을 입력하면 여기에 나타납니다.':'[서가·칸] 탭에서 서가를 먼저 추가하세요.';return}
  const coords=group.map(([k,a])=>{const [x,y,h]=d.r[k],[w,l]=mapWH(h),gs=a.map(v=>summary.get(v.s.id)).filter(Boolean);
  return {k,x,y,w,l,gs,h,label:k,warn:gs.some(g=>g.issues||g.state==='수량차이'||g.state==='재검토')}});
  for(const m of d.m)coords.push({...m,k:'marker:'+m.i,w:3,l:1,label:m.t,marker:true});

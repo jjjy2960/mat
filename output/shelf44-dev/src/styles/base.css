@@ -1324,3 +1324,21 @@ html[data-screen=phone] #toastTop{inset:auto 12px calc(16px + env(safe-area-inse
 html[data-layout13=wide] #tdWrap table.t :is(th,td){padding-left:5px;padding-right:5px}
 .gsh{margin:6px 2px 0;font-weight:600}
 .gsa .idt{color:var(--brand)}
+
+/* v35 A1: 조사 만들기 — 참여 파일 입구를 위로, 기호 칩, 기기 대수 */
+#startNew .join35{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:2px 0 10px}
+#startNew .code35{gap:6px;flex-wrap:nowrap;align-items:center}
+#startNew .code35 .chips35{display:flex;gap:6px}
+#startNew .code35 .chip{min-width:44px;padding:6px 10px}
+#startNew .code35 .chip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:#fff}
+#startNew .devs35{border:0;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+#startNew .devs35 label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+#startNew input[aria-invalid=true]{border-color:var(--warn)!important;border-width:2px!important;background:var(--warnb)!important}
+#t-start .prep35{margin:10px 0 0;padding:0 0 0 1.2em;color:var(--mut)}
+#t-start .prep35 li{margin:2px 0}
+#t-start .prep35 b{color:var(--ink)}
+/* v35 휴대폰: 기기 줄이 늘어난 만큼 기관명·입력자 칸을 한 줄에 둘씩 → [이 조사 만들기]가 첫 화면 안에 (iPhone 13) */
+html[data-screen=phone] #startNew .grid2{grid-template-columns:1fr 1fr;column-gap:8px}
+html[data-screen=phone] #startNew .grid2>:nth-child(1),html[data-screen=phone] #startNew .grid2>:nth-child(4){grid-column:1/-1}
+html[data-screen=phone] #startNew .devs35:not(:has(input[value=n]:checked)) #nsDevsHint{display:none}
+html[data-screen=phone] #startNew .devs35{gap:4px 14px}

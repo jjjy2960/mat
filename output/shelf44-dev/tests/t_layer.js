@@ -6,7 +6,7 @@ const {chromium,devices}=require('playwright');
   await pg.goto('file://'+F);await pg.waitForTimeout(700);
   await pg.click('input[name=nsKind][value=ledger]');await pg.fill('#nsName','층시험');await pg.fill('#nsWho','김');
   // 대장 조사는 파일 고르기가 먼저 → 만든 직후 질문 없음, 새로고침하면 질문
-  pg.on('filechooser',()=>{});await pg.click('#nsGo');await pg.waitForTimeout(900);
+  pg.on('filechooser',()=>{});await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(900);
   await pg.evaluate(()=>{const m=document.querySelector('#modal.on');if(m)m.querySelector('.acts button:last-child')?.click()});
   await pg.reload();await pg.waitForTimeout(1500);
   const q=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox')?.textContent||'');

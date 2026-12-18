@@ -8,7 +8,7 @@ const [file, shelvesArg] = process.argv.slice(2);
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + file); await pg.waitForTimeout(800);
   await pg.fill('#nsName', '시험'); await pg.fill('#nsOrg', '기관'); await pg.fill('#nsWho', '김');
-  await pg.click('#nsGo'); await pg.waitForTimeout(400);
+  await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo'); await pg.waitForTimeout(400);
   await pg.evaluate(()=>document.querySelector('#tabs button[data-t=input]').click());
   for (const sh of shelvesArg.split(',')) {
     await pg.fill('#inShelf', sh); await pg.press('#inShelf', 'Enter'); await pg.waitForTimeout(80);

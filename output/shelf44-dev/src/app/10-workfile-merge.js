@@ -34,7 +34,7 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   /* v32: 태블릿·휴대폰에서 받은 파일을 바로 메신저·메일·드라이브로 보냄 (브라우저가 파일 공유를 지원할 때만) */
   const file=share32File(blob,name);
   if(file)toast('작업 파일을 저장했습니다. 관리 PC로 바로 보낼 수 있습니다',null,{label:'보내기',fn:()=>navigator.share({files:[file],title:name}).catch(e=>{if(e&&e.name!=='AbortError')toast('보내지 못했습니다. 저장된 파일을 직접 보내 주세요','w')})});
-  else toast('작업 JSON 다운로드를 요청했습니다. 파일을 확인하세요.')}
+  else toast('작업 파일을 저장했습니다. 다운로드 폴더를 확인하세요')}
 function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
 const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);
@@ -345,6 +345,13 @@ function mergeMeta(w){
   joinIssues(w);auMerge(w);nmMerge(w);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}
+/* v35 A1: 이름이 같은 다른 조사 = 기기마다 따로 [이 조사 만들기]를 누른 경우가 대부분. 원인과 할 일을 먼저 말함 */
+function otherSurvey35(w){const codes=o=>new Set(Object.values(o?.devs||{}).map(d=>d&&d.code).filter(Boolean));
+  const a=codes(M),b=codes(w);if(M.dev?.code)a.add(M.dev.code);if(w.dev?.code)b.add(w.dev.code);const same=[...a].filter(c=>b.has(c));
+  if((w.name||'').trim()&&(w.name||'').trim()===(M.name||'').trim())return '<h3>기기마다 따로 만든 조사로 보입니다</h3><p><b>'+esc(w.name)+'</b> · 이름은 같지만 조사 번호가 다릅니다. 두 기기에서 각각 [이 조사 만들기]를 누르면 이렇게 됩니다.</p>'+
+    (same.length?'<p class="sm"><b>라벨 기호 '+same.map(esc).join(', ')+'가 두 조사에 모두 있습니다.</b> 합치면 겹친 임시번호는 새 번호를 받으므로, 바뀐 철의 라벨을 다시 붙여야 합니다.</p>':'<p class="sm">라벨 기호는 겹치지 않아 임시번호는 그대로입니다.</p>')+
+    '<p class="xs mut">다음부터는 한 기기에서 조사를 만들고 [작업 도구]의 기기별 참여 파일로 다른 기기를 시작하세요.</p>';
+  return '<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>'}
 async function importWork(files,note){if(M&&!AccessQ.allow('작업 병합'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
  const hold36=prior36&&!prior36.chk?{id:prior36.id,key:itemKey(prior36),sid:M.sid,s:CKS.shelf}:null;
  busyImport=true;try{await receive(files,note);
@@ -372,7 +379,7 @@ async function receive(files,note){
     if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'}))continue;
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
-    if(!first&&w.sid!==M.sid&&!await modal('<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>',[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
+    if(!first&&w.sid!==M.sid&&!await modal(otherSurvey35(w),[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
     if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
     try{
      if(first){await adoptSurvey(w);if(!M)return}

@@ -185,6 +185,12 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     slice50=0;$('#find50').value='';carry27(v);
     {const ty=tYear(v.title);const o=ty&&v.y1?v.y1-ty[0]:null;F.prevOff=o!=null&&Math.abs(o)<=1?o:null}
     const twin29=it.title?[...I.values()].find(x=>x!==it&&!x.del&&x.shelf===it.shelf&&x.title===it.title&&x.y1===it.y1&&x.y2===it.y2&&(x.vol||'')===(it.vol||'')):null;
+    /* v35 끝낸 서가에 늦게 찾은 철을 넣음: 저장은 그대로, 적어 둔 실물 수와 입력 수가 어긋남을 알림(막지 않음, 교훈 74) */
+    const sh35=M.shelves[it.shelf];if(sh35?.done&&!other&&!twin29){const n=hubData().list.find(g=>g.id===sh35.id)?.n||0;
+      toast(`${it.id} 저장 · 서가 ${sh35.id}는 ${fmtHM(sh35.done)}에 끝낸 서가입니다`+(sh35.expected!=null?` (센 실물 ${sh35.expected}철 · 입력 ${n}철)`:` (입력 ${n}철)`),'w',{label:'되돌리기',fn:()=>undoNew(it.id),more:{label:'실물 수 고치기',fn:()=>fixCount35(sh35.id)}});
+      renderList();renderTodayCnt();focusNext();return}
+    const left35=other||twin29?null:labLeft35(it.id);
+    if(left35){toast(`${it.id} 저장 · ${left35}`,'w',{label:'되돌리기',fn:()=>undoNew(it.id)});renderList();renderTodayCnt();focusNext();return}
     toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:twin29?`${it.id} 저장 · 이 서가에 제목·연도가 같은 철(${twin29.id})이 이미 있습니다. 두 번 입력했다면 [되돌리기]`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other||twin29?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
     renderList();renderTodayCnt();
     focusNext();
@@ -273,11 +279,20 @@ function shelfNear29(to){if(!to||!M||M.shelves[to])return '';const K=Object.keys
  const parts=v=>String(v).toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?String(+x):x).join('-'),flat=v=>String(v).toUpperCase().replace(/[^0-9A-Z가-힣]/g,'');
  const a=parts(to);let hit=K.filter(k=>parts(k)===a);if(hit.length!==1&&!/[^0-9A-Za-z가-힣]/.test(String(to).trim())){const f=flat(to);hit=K.filter(k=>flat(k)===f)}
  return hit.length===1?hit[0]:''}
+/* v35 A2: 미리 만든 서가 목록이 없는 조사에서 1-1, 1 1, 1.1 처럼 친 번호를 조사의 번호 모양(기본 01-01)으로 맞춤.
+   이미 입력한 서가 중 같은 숫자가 있으면 그 이름을 따름(적은 대로 쓰기로 정한 모양 유지) */
+function shelfFmt35(to){if(!to||!M||M.rk||isLedSurvey()||Object.values(M.shelves).some(r=>!r.del&&Array.isArray(r.parts49)))return '';  /* 미리 만든 서가 목록([서가·칸]을 연 기기, 서가 만들기로 만든 칸)이 있으면 하지 않음 */
+ const m=/^\s*(\d{1,3})[^0-9A-Za-z가-힣]+(\d{1,3})\s*$/.exec(to);if(!m)return '';
+ const seen=shelfList().map(x=>x.id).find(id=>{const q=/^(\d+)[^0-9A-Za-z가-힣]+(\d+)$/.exec(id);return q&&+q[1]===+m[1]&&+q[2]===+m[2]});
+ if(seen)return seen===to?'':seen;
+ const ids=shelfList().map(x=>x.id),q0=ids.map(id=>/^(\d+)([^0-9A-Za-z가-힣]+)(\d+)$/.exec(id)).find(Boolean);
+ const f=q0?{pa:q0[1].length,sep:q0[2],pc:q0[3].length}:M.rk?.fmt||{pa:2,sep:'-',pc:2},pad=(x,n)=>String(+x).padStart(Math.min(4,+n||1),'0'),sep=typeof f.sep==='string'&&!/\d/.test(f.sep)?f.sep:'-';
+ const v=pad(m[1],f.pa)+sep+pad(m[2],f.pc);return v===to?'':v}
 /* v32: 목록 정리에서 서가를 고칠 때도 입력 탭과 같은 기준으로 맞춤 (1-1 → 01-01). 목록에 없는 번호면 알리고 그대로 씀 */
 function shelfFix32(v){v=String(v||'').trim();const fix=shelfNear29(v);if(fix&&fix!==v){toast(`${v} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`);return fix}if(v&&M&&!M.shelves[v]&&Object.keys(M.shelves).length)toast(`${v}는 서가 목록에 없는 번호입니다`,'w');return v}
 async function setShelf(raw,exact){
  let to=String(raw||'').trim();const from=curShelf(),field=$('#inShelf');
- {const fix=exact?'':shelfNear29(to);if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`,'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}
+ {const near=exact?'':shelfNear29(to),fix=near||(exact?'':shelfFmt35(to));if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · `+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'),'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}
   else if(to&&to!==from&&M&&!M.shelves[to]&&Object.keys(M.shelves).length)toast(`${to}는 서가 목록에 없는 번호입니다. 철을 저장하면 새 서가로 추가됩니다`,'w')}
  field.value=from;
  if(choosing13||saving13)return false;
@@ -328,7 +343,26 @@ function nextShelf34(cur){const me=M.dev.name,S=shelfList().filter(x=>!x.done&&x
   const after=S.filter(x=>ncmp(x.id,cur)>0),before=S.filter(x=>ncmp(x.id,cur)<0);
   for(const pool of [after,before]){const mine=pool.find(x=>M.shelves[x.id]?.asg===me);if(mine)return mine;const free=pool.find(x=>!M.shelves[x.id]?.asg);if(free)return free}
   return null}
-function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','w');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return toast(d<0?'첫 서가입니다':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요');i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
+/* v35 끝낸 서가의 실물 철 수만 다시 적기 (서가는 끝낸 그대로) */
+async function fixCount35(sid){const s=M.shelves[sid];if(!s)return;v21=null;
+  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${s.expected??''}"></label>`,[{label:'그만두기',v:null},{label:'적기',v:'ok',cls:'p'}]);
+  if(r!=='ok')return;const v=String(v21??$('#cnt21')?.value??'').trim();v21=null;const c=+v;if(v===''||!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');
+  const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t);markMeta()}
+  const n=hubData().list.find(g=>g.id===sid)?.n||0;toast(c===n?`서가 ${sid} · 실물과 입력 수가 맞습니다 (${c}철)`:`서가 ${sid} · 실물 ${c}철 · 입력 ${n}철 (${c>n?c-n+'철 덜 입력':n-c+'철 더 입력'})`,c===n?'':'w')}
+/* v35 A6: 남은 임시라벨 알림. 출력한 끝 번호는 이미 조사 자료(M.labels[기호].to, 합치기에서 큰 값)에 있음 → 방금 쓴 번호와 비교.
+   20·10·5·3·1장 남았을 때와 다 썼을 때 한 번씩, 다 쓴 뒤에는 10철마다 */
+function labLeft35(id){const p=parseId(id);if(!p||!M?.labels)return '';const to=M.labels[p.code]?.to||0;if(!to)return '';const left=to-p.n;
+ if(left<0)return (-left)%10===1?`출력한 라벨(${fmtId(p.code,to)}까지)을 넘었습니다. [임시라벨]에서 더 출력하세요`:'';
+ if(left===0)return `${fmtId(p.code,to)}까지 출력한 라벨을 다 썼습니다. [임시라벨]에서 더 출력하세요`;
+ return [20,10,5,3,1].includes(left)?`라벨이 ${left}장 남았습니다 (${fmtId(p.code,to)}까지 출력)`:''}
+/* v35 A3: 목록 끝 서가에서 멈추지 않고 아직 없는 다음 번호 두 개를 제안 (01-02 → 다음 칸 01-03, 다음 서가 02-01) */
+function newIds35(cur){if(!cur)return [];const [rk,sep,cl]=parts49(cur);if(sep==null||!/^\d+$/.test(cl))return [];
+ const pad=(n,w)=>String(n).padStart(w,'0'),have=new Set(shelfList().map(x=>x.id)),out=[];
+ const c=rk+sep+pad(+cl+1,cl.length);if(!have.has(c))out.push({id:c,label:'다음 칸 '+c});
+ const m=/^(.*?)(\d+)$/.exec(rk);if(m){const r=m[1]+pad(+m[2]+1,m[2].length)+sep+pad(1,cl.length);if(!have.has(r))out.push({id:r,label:'다음 서가 '+r})}
+ return out}
+function newActs35(cur){const a=newIds35(cur).map(o=>({label:o.label,fn:()=>{setShelf(o.id).then(ok=>{if(ok)focusNext()})}}));if(!a.length)return null;const act=a[0];if(a[1])act.more=a[1];return act}
+function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','w');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return d<0?toast('첫 서가입니다'):(a=>toast(a?'마지막 서가입니다. 이어서 만들 번호를 고르세요':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요','',a))(newActs35(M.cur.shelf));i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
 let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21=e.target.value},true);
 /* v34 라벨 확인 안내는 이 조사에서 이 기기가 처음 3철을 저장할 때까지만(다시 열어도). 따로 저장하지 않고 자료에서 셈
    (저장 직후 새로 열면 localStorage 기록이 빠질 수 있어 자료 기준으로 함) */
@@ -354,7 +388,7 @@ $('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요�
     mis=`실물 ${c}철인데 입력은 ${n}철입니다 (${gap}). 빠진 철·두 번 넣은 철을 확인하세요`;break}
     v21=null}
   {const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
-  if(s.done){const nx=nextShelf34(s.id);toast(mis?`서가 ${s.id} 끝 · ${mis}`:same33?`서가 ${s.id} 끝 · 실물과 입력 수가 맞습니다`:`서가 ${s.id} 끝`,mis?'w':'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()}}:null)}};
+  if(s.done){const nx=nextShelf34(s.id);toast(mis?`서가 ${s.id} 끝 · ${mis}`:same33?`서가 ${s.id} 끝 · 실물과 입력 수가 맞습니다`:`서가 ${s.id} 끝`,mis?'w':'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()},more:ncmp(nx.id,s.id)<0?(a=>a&&{label:a.label,fn:a.fn})(newActs35(s.id))||undefined:undefined}:newActs35(s.id))}};  /* 남은 서가가 앞쪽에만 있으면 새 번호(다음 칸)도 같이 */
 $('#shPick').onclick=()=>{modal(`<h3>서가 고르기</h3><p class="xs mut">칸의 작은 숫자: 입력한 철 수 · 초록: 끝낸 칸 · 파랑: 지금 칸</p><div class="scroll" style="max-height:62vh">${rackGrid(true)}</div>`,[{label:'닫기',v:null}]);wireRack($('#modalBox'),true,()=>{const b=$('#modalBox .acts button');if(b)b.click();setTimeout(()=>fEl('Title').focus(),60)})};
 $('#shPrevB').onclick=()=>shelfStep(-1);$('#shNextB').onclick=()=>shelfStep(1);
 $('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));

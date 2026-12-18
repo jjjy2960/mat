@@ -9,7 +9,8 @@ function toastBox32(){const main=$('#toast'),top=$('#toastTop');let modalOpen=fa
   [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
 function toast(msg,kind,act){const box=toastBox32();const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
-  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}}
+  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}
+    if(act.more){const b2=document.createElement('button');b2.textContent=act.more.label;b2.onclick=()=>{act.more.fn();d.remove()};d.appendChild(b2)}}  /* v35 알림 단추 둘(예: 되돌리기 + 실물 수 고치기) */
   if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);const max34=document.body.classList.contains('pane32')&&!document.body.classList.contains('one32')&&TAB==='input'?1:2;while(box.children.length>max34)box.firstChild.remove();  /* v34 휴대폰·태블릿 세로 입력: 알림은 한 번에 하나 */setTimeout(()=>{d.remove();if(box.id==='toastTop'&&!box.children.length)try{box.hidePopover()}catch{}},act?5000:(kind==='w'?5000:2600))}
 function validate35(){
  const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');

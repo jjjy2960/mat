@@ -17,7 +17,7 @@ const edit=(pg,title,f,v)=>pg.evaluate(([title,f,v])=>{const S=__slr;const it=[.
 const send=async(pg,name)=>{const t=await pg.evaluate(()=>__slr.workText());const p=OUT+name;fs.writeFileSync(p,t);return p};
 const load=async(pg,p)=>{await tab(pg,'start');await pg.waitForTimeout(200);const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:6000}),pg.click('#stImport')]);await fc.setFiles(p);await clear(pg)};
 (async()=>{const br=await chromium.launch();
-  const pc=await page(br,true);await pc.fill('#nsName','합치기시험');await pc.fill('#nsOrg','기관');await pc.fill('#nsWho','관리');await pc.click('#nsGo');await clear(pc);
+  const pc=await page(br,true);await pc.fill('#nsName','합치기시험');await pc.fill('#nsOrg','기관');await pc.fill('#nsWho','관리');await pc.fill('#nsCode',(await pc.inputValue('#nsCode'))||'A');await pc.click('#nsGo');await clear(pc);
   await add(pc,'가철');await add(pc,'나철');await add(pc,'다철');
   // PC가 처음부터 비고를 넣어 둔 철(양쪽 모두 칸 시각이 있음)
   await edit(pc,'가철','note','PC 처음 값');await edit(pc,'나철','note','PC 처음 값');await edit(pc,'다철','note','PC 처음 값');

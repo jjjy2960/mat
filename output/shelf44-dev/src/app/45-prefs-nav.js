@@ -134,7 +134,7 @@ uxTouch.addEventListener('change',resize44);window.addEventListener('resize',res
 function uxMapDraw(){
  const host=$('#uxMapInner');if(!host||!M)return;
  const group=layouts42(),d=mapGet(group),summary=new Map(hubData().list.map(g=>[g.id,g]));
- if(!group.length){host.textContent='[서가·칸] 탭에서 서가를 먼저 추가하세요.';return}
+ if(!group.length){host.textContent=uiMode()==='field'?'아직 서가가 없습니다. 서가 번호를 적고 철을 입력하면 여기에 나타납니다.':'[서가·칸] 탭에서 서가를 먼저 추가하세요.';return}
  const coords=group.map(([k,a])=>{const [x,y,h]=d.r[k],[w,l]=mapWH(h),gs=a.map(v=>summary.get(v.s.id)).filter(Boolean);
  return {k,x,y,w,l,gs,h,label:k,warn:gs.some(g=>g.issues||g.state==='수량차이'||g.state==='재검토')}});
  for(const m of d.m)coords.push({...m,k:'marker:'+m.i,w:3,l:1,label:m.t,marker:true});

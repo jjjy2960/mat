@@ -1126,7 +1126,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <div id="startNew" class="hide">
   <div class="pan">
    <h2>새 조사 시작</h2>
-   <p class="mut">이 기기 브라우저에 저장합니다. 인터넷 없이도 사용할 수 있습니다.</p>
+   <p class="join35 mut">이 기기에 저장하고 인터넷 없이 씁니다. 다른 기기에서 만든 조사에 참여하면 <button type="button" class="btn s" id="nsJoin35">받은 참여 파일로 시작</button></p>
    <fieldset class="kinds" aria-label="조사 종류">
     <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
     <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
@@ -1135,9 +1135,12 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
     <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
     <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" placeholder="예: 김등록"></label>
-    <label class="fld"><span>이 기기 라벨 기호 (영문 1~2자)</span><input id="nsCode" value="A" maxlength="2" style="text-transform:uppercase"></label>
+    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자)</span><div class="row code35"><input id="nsCode" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocomplete="off" style="text-transform:uppercase;width:5em"><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
    </div>
-   <p class="sm mut" style="margin-top:8px">라벨 기호는 임시번호 앞 글자입니다(A-0001). 노트북마다 다른 기호를 쓰면 여러 대가 동시에 입력해도 번호가 겹치지 않습니다.</p>
+   <fieldset class="devs35" aria-label="이 조사에 쓰는 기기 수"><span class="sm"><b>기기</b></span>
+    <label><input type="radio" name="nsDevs" value="1" checked> 한 대</label>
+    <label><input type="radio" name="nsDevs" value="n"> 여러 대</label>
+    <span class="sm mut" id="nsDevsHint">라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요</span></fieldset>
    <div class="row"><button class="btn p" id="nsGo">이 조사 만들기</button><span class="sm mut" id="nsKindHint"></span></div>
   </div>
   <div class="pan hide" data-archpan>
@@ -1146,9 +1149,9 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div id="nsArch"></div>
   </div>
   <div class="pan">
-   <h2>다른 PC에서 만든 조사를 이어서 하기</h2>
+   <h2>다른 기기에서 만든 조사를 이어서 하기</h2>
    <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
-   <div class="row"><button class="btn" id="nsImport">작업 파일 불러와서 시작 · JSON / JSONL / ZIP</button></div>
+   <div class="row"><button class="btn" id="nsImport">받은 참여 파일·작업 파일로 시작</button></div>
   </div>
  </div>
  <div id="startHome" class="hide"></div>

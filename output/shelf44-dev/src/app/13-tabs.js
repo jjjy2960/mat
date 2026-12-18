@@ -20,11 +20,13 @@ function applyMode(){StateP.notify();uxOrder();document.body.classList.toggle('n
 function layer45(){const el=$('#layer45');if(!el)return;el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
   el.innerHTML=f?'<span><b>현장 모드</b><span class="d45"> · 서고에서 점검·입력</span></span><button type="button" class="btn s" id="layerGo45">관리 모드로</button>':'<span><b>관리 모드</b><span class="d45"> · 검토·정리·출력·도구</span></span><button type="button" class="btn s" id="layerGo45">현장 모드로</button>';
   tools13(el);$('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}
-function setLayer45(v){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
-  toast(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다')}
-async function askLayer45(){if(!M||READONLY||layerSet45())return;if(busyImport||uiBusy()){setTimeout(askLayer45,1500);return}
+function setLayer45(v,msg){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
+  toast(msg||(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다'))}
+/* v35 A7: 조사를 만든 직후 알림은 모드를 고른 뒤, 고른 모드에 보이는 탭만 가리켜 두 줄 안에 */
+function madeMsg35(v){return v==='field'?'조사를 만들었습니다 · 현장 모드. 서가 번호를 적고 철을 입력하세요':'조사를 만들었습니다 · 관리 모드. 바로 입력해도 되고, 서가 목록은 [서가·칸]에서 만듭니다'}
+async function askLayer45(made){if(!M||READONLY)return;if(layerSet45()){if(made)toast(madeMsg35(uiMode()));return}if(busyImport||uiBusy()){setTimeout(()=>askLayer45(made),1500);return}
   const v=await modal('<h3>오늘 이 기기에서 무엇을 하나요?</h3><p class="sm">고른 대로 화면을 맞춥니다. 화면 맨 위 띠에서 언제든 바꿀 수 있습니다.</p><ul class="sm"><li><b>현장 모드</b>: 서고에서 철 찾기·점검·입력·서가 이동만. 큰 단추, 짧은 메뉴</li><li><b>관리 모드</b>: 사무실에서 검토·목록 정리·출력·작업 도구 전체</li></ul>',(document.documentElement.dataset.screen==='pc'?[{label:'서고에서 점검·입력 (현장 모드)',v:'field'},{label:'사무실에서 검토·출력 (관리 모드)',v:'admin',cls:'p'}]:[{label:'사무실에서 검토·출력 (관리 모드)',v:'admin'},{label:'서고에서 점검·입력 (현장 모드)',v:'field',cls:'p'}]));
-  if(v==='field'||v==='admin')setLayer45(v)}
+  if(v==='field'||v==='admin')setLayer45(v,made?madeMsg35(v):'');else if(made)toast(madeMsg35(uiMode()))}
 function go(t){if(t!==TAB&&typeof UNDO!=='undefined')UNDO=null;  /* v32: 탭을 옮기면 Ctrl+Z 되돌리기 끝 */
  if(TAB==='tidy'&&t!=='tidy'&&$('#drawer')?.dirty22?.()){drawerLeave22().then(ok=>{if(ok)go(t)});return}
  /* v22: 현장 모드에서는 현장 탭만 (시작 카드·배너·주소 #으로 관리 탭에 들어가던 길을 막음) */

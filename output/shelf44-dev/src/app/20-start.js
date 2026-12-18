@@ -17,7 +17,16 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
   let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
   return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+   ${prep35()}
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
+/* v35 A5: 처음 가는 날 확인 두 줄 — 이 기기 라벨을 몇 번까지 찍었나, 기기마다 기호가 다른가 (새 칸 없이 있는 자료만 읽음) */
+function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[code]?.to||0,nx=parseId(M.cur?.next||'')?.n||1;
+  const lab=to?`라벨 <b>${esc(fmtId(code,to))}</b>까지 출력 · 남은 ${Math.max(0,to-nx+1).toLocaleString()}장`:'이 기기 기호 <b>'+esc(code)+'</b> 라벨을 아직 출력하지 않았습니다';
+  const by=new Map();for(const d of Object.values(M.devs||{})){if(!d?.code)continue;const a=by.get(d.code)||new Set();a.add(d.name||'');by.set(d.code,a)}
+  const dup=[...by].filter(([,a])=>a.size>1);
+  const dev=dup.length?`<span style="color:var(--warn)">⚠ 기호 ${dup.map(([c,a])=>esc(c)+'('+[...a].map(esc).join('·')+')').join(', ')}를 여러 기기가 씁니다. 한쪽 기기 기호를 바꾸세요</span>`
+    :`기기 기호 ${[...by].map(([c,a])=>'<b>'+esc(c)+'</b> '+[...a].map(esc).join('·')).join(', ')||esc(code)} · 겹침 없음`;
+  return `<ul class="prep35 sm"><li>${lab}</li><li>${dev}</li></ul>`}
 /* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
 const TODO_DAYS=2;
 function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
@@ -131,12 +140,20 @@ function renderStart(){
     if(v&&$('#wipeT').value.trim()==='지우기'){if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;resetUi22();await wipeAll();M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
-  if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
-  if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
+  const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];
+  for(const [bad,sel] of miss){const el=$(sel);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
+  const empty=miss.filter(m=>m[0]);
+  if(empty.length){$(empty[0][1]).focus();return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
+  const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
-  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·기준표]·[서가·칸] 탭에서 넣으세요.');setTimeout(askLayer45,400)}};
+  else{go('input');setTimeout(async()=>{await askLayer45(true);if(multi)joinFiles30()},400)}};
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
+/* v35 A1: 기호 고르기 칩, 빈 칸 표시 지우기, 기기 대수 안내, 위쪽 참여 파일 입구 */
+$$('#startNew [data-c35]').forEach(b=>b.onclick=()=>{const i=$('#nsCode');i.value=b.dataset.c35;i.removeAttribute('aria-invalid');$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+$$('#nsName,#nsWho,#nsCode').forEach(i=>i.addEventListener('input',()=>{if(i.value.trim())i.removeAttribute('aria-invalid');if(i.id==='nsCode')$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c35===i.value.trim().toUpperCase()?'true':'false'))}));
+$$('input[name=nsDevs]').forEach(r=>r.onchange=()=>{$('#nsDevsHint').textContent=$('input[name=nsDevs][value=n]').checked?'만든 뒤 다른 기기에 줄 참여 파일(이름·기호가 들어간 파일)을 바로 만듭니다':'라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요'});
+$('#nsJoin35').onclick=()=>$('#nsImport').click();
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
 

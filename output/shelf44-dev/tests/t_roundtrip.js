@@ -23,7 +23,7 @@ run(process.argv[2],1,async({pg,tab,modal,dl,card,errs,dialogs})=>{
   // 새 기기
   const br=await chromium.launch();const ctx=await br.newContext({viewport:{width:1440,height:900}});await ctx.addInitScript(()=>{try{localStorage.setItem('slr-mode','admin')}catch{}});await ctx.addInitScript({path:__dirname+'/ask61auto.js'});
   const B=await ctx.newPage();const errB=[];B.on('pageerror',e=>errB.push(e.message));B.on('dialog',d=>{errB.push('dialog '+d.message());d.dismiss()});
-  await B.goto('file://'+process.argv[2]);await B.waitForTimeout(700);await B.fill('#nsName','다른 기기');await B.fill('#nsOrg','기관');await B.fill('#nsWho','이');await B.click('#nsGo');await B.waitForTimeout(400);
+  await B.goto('file://'+process.argv[2]);await B.waitForTimeout(700);await B.fill('#nsName','다른 기기');await B.fill('#nsOrg','기관');await B.fill('#nsWho','이');await B.fill('#nsCode',(await B.inputValue('#nsCode'))||'A');await B.click('#nsGo');await B.waitForTimeout(400);
   let done=null;const p=B.evaluate(async t=>{await window.__slr.importWork([new File([t],'w.json',{type:'application/json'})]);return 1},wt).then(v=>done=v).catch(e=>done='ERR '+e.message);
   for(let i=0;i<60&&!done;i++){await B.waitForTimeout(250);const b=await B.$('#modal.on #modalBox .acts button:last-child');if(b&&await b.evaluate(x=>x.disabled)){const c=await B.$('#modalBox input[type=checkbox]:not(:checked)');if(c){console.log('삭제·충돌 확인 체크');await c.check()}await B.waitForTimeout(150)}
     if(b){await b.click({timeout:5000}).catch(e=>console.log('Error: B 창 단추를 못 누름 '+e.message.split('\n').slice(0,3).join(' ')))}}
@@ -37,7 +37,7 @@ run(process.argv[2],1,async({pg,tab,modal,dl,card,errs,dialogs})=>{
   await B.evaluate(()=>document.querySelector('#tabs button[data-t=check]').click());await B.waitForTimeout(300);
   const ctx2=await br.newContext({viewport:{width:1440,height:900}});await ctx2.addInitScript(()=>{try{localStorage.setItem('slr-mode','admin')}catch{}});await ctx2.addInitScript({path:__dirname+'/ask61auto.js'});
   const C=await ctx2.newPage();C.on('pageerror',e=>errB.push('C '+e.message));C.on('dialog',d=>{errB.push('dialog '+d.message());d.dismiss()});
-  await C.goto('file://'+process.argv[2]);await C.waitForTimeout(700);await C.fill('#nsName','대장 왕복');await C.fill('#nsOrg','기관');await C.fill('#nsWho','박');await C.click('#nsGo');await C.waitForTimeout(400);
+  await C.goto('file://'+process.argv[2]);await C.waitForTimeout(700);await C.fill('#nsName','대장 왕복');await C.fill('#nsOrg','기관');await C.fill('#nsWho','박');await C.fill('#nsCode',(await C.inputValue('#nsCode'))||'A');await C.click('#nsGo');await C.waitForTimeout(400);
   await C.evaluate(()=>document.querySelector('#tabs button[data-t=check]').click());await C.waitForTimeout(300);
   const [fc]=await Promise.all([C.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),C.click('#ckLoad')]);await fc.setFiles(lf);
   for(let i=0;i<20;i++){await C.waitForTimeout(300);const m=await C.$('#modal.on');if(m){const bs=await C.$$('#modalBox .acts button');await bs[bs.length-1].click()}}

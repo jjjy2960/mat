@@ -125,5 +125,9 @@ run t_frame15 node t_frame15.js "$F"   # v11 태블릿 가로 왼쪽 레일·띠
 run t_frame16       node t_frame16.js "$F"                 # 12-15R17 v12 태블릿 위 띠 정리(가로)
 DEV="Galaxy Tab S7+" run t_frame16_p node t_frame16.js "$F"   # 세로
 run reload_pc node reload.js "$F"
+run t_v35 node t_v35.js "$F"   # v35 조사 만들기·모드 뒤 안내·서가 번호 모양·다음 칸/서가·끝낸 서가 늦은 철·남은 라벨·준비 두 줄·같은 이름 다른 조사
+DEV="Galaxy Tab S7+" run t_v35_tp node t_v35.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v35_tl node t_v35.js "$F"
+DEV="iPhone 13" run t_v35_ph node t_v35.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

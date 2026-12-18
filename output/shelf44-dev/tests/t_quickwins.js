@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright');
   const vis=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.t));
   const go=await pg.evaluate(()=>{const b=document.querySelector('#nsGo').getBoundingClientRect();return Math.round(b.bottom)+'/'+innerHeight});
   console.log(dev,'조사 전 보이는 탭',JSON.stringify(vis),'만들기 단추 아래끝/화면',go);if(vis.some(t=>t!=='start'))console.log('  조사 전 다른 탭 보임 → 오류');{const [a,b]=go.split('/').map(Number);if(a>b)console.log('  만들기 단추가 화면 밖 → 오류')}
-  await pg.fill('#nsName','시험');await pg.fill('#nsWho','김');await pg.click('#nsGo');await pg.waitForTimeout(900);
+  await pg.fill('#nsName','시험');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(900);
   {const q=await pg.evaluate(()=>document.querySelector('#modal.on #modalBox h3')?.textContent||'');if(!q.includes('무엇을 하나요'))console.log('  Error: 만든 뒤 층 질문이 안 나옴');await pg.evaluate(()=>[...document.querySelectorAll('#modalBox .acts button')].find(b=>b.textContent.includes('관리 모드')).click());await pg.waitForTimeout(300)}
   const t=await pg.evaluate(()=>document.body.dataset.tab);const vis2=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>b.getClientRects().length).length);
   const bar=await pg.evaluate(()=>[...document.querySelectorAll('#bar32 button')].filter(b=>b.getClientRects().length).map(b=>b.textContent.trim()).slice(0,6));

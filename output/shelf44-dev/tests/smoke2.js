@@ -8,7 +8,7 @@ const file = process.argv[2], DEV = process.env.DEV;
   const errs = []; pg.on('pageerror', e => errs.push('PAGE '+e.message)); pg.on('console', m => { if (m.type()==='error') errs.push('CONSOLE '+m.text().slice(0,150)) }); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + file); await pg.waitForTimeout(800);
   await pg.fill('#nsName', '시험'); await pg.fill('#nsOrg', '기관'); await pg.fill('#nsWho', '김');
-  await pg.click('#nsGo'); await pg.waitForTimeout(400);
+  await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo'); await pg.waitForTimeout(400);
   const tab = t => pg.evaluate(t => document.querySelector('#tabs button[data-t='+t+']').click(), t);
   await tab('input'); await pg.waitForTimeout(200);
   for (const [sh,t,y,d] of [['01-01','예산 철',2010,'총무과'],['01-02','인사 철',2015,'인사과'],['02-01','<b>태그</b> 철',2020,'교무과'],['02-03','"따옴표"&철',2001,'']]) {
