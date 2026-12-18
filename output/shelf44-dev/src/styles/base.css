@@ -1292,3 +1292,18 @@ html[data-skin=high].hd16 #hd #layer45 svg.glyph13,html[data-skin=high] #hd #lay
 html:root[data-skin=night] .fmprev,html:root[data-skin=night] .fmprev :is(td,th,p,span,b){color:#172026!important;-webkit-text-fill-color:#172026}
 /* v31 밤 화면 [서가 도면]: 지금 고른 보기(평면·3D·정면도, A면·B면)가 다른 단추와 똑같이 보이던 것 */
 html:root[data-skin=night] #studio38 button[aria-pressed=true],html:root[data-skin=night] #studio38 .solid38{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
+
+/* v31 디자인 규칙(README 3-1-1) — 작업 현황 '처리할 일': 0인 칸은 상자 없이 뒤로 물러나고(뒤쪽 순서), 할 일이 있는 칸만 상자와 굵은 숫자로 앞에 */
+#board46 .c46:disabled{order:1;background:none!important;border-color:transparent!important;box-shadow:none!important;min-height:44px;opacity:.6}
+#board46 .c46:disabled b{font-weight:500}
+#board46 .c46:not(:disabled) b{font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums}
+#board46 .c46:not(:disabled){border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
+html[data-skin=high] #board46 .c46:disabled{opacity:1;color:#333}
+/* v31 움직임: 의미 있는 상태 변화에만, 한 가지 감속 곡선. 움직임 줄이기 설정이면 하지 않음 */
+@media (prefers-reduced-motion:no-preference){
+ :root{--ease31:cubic-bezier(.16,1,.3,1)}
+ .btn,#bar32 button,#layer45 button,.c46{transition:background-color .18s var(--ease31),border-color .18s var(--ease31),color .18s var(--ease31),box-shadow .18s var(--ease31)}
+ #toast .ts{animation:up16 .22s var(--ease31)}
+ #modal[open] #modalBox{animation:in31 .22s var(--ease31)}
+ @keyframes in31{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
