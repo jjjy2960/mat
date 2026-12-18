@@ -7,11 +7,11 @@ function checks(){
   const dupG=new Map(), volG=new Map(), volI=new Map(), boxG=new Map();
   for(const it of L){
     {const tt=String(it.title||'').trim();if(!tt||/[?？]/.test(tt)||!it.y2&&!it.y1)add(it.id,'need')}
-    if(!yOk(it.y1)||!yOk(it.y2)||(yNum(it.y1)&&yNum(it.y2)&&it.y1>it.y2))add(it.id,'year');
+    if(!yOk(it.y1)||!yOk(it.y2)||(yNum(it.y1)&&yNum(it.y2)&&it.y1>it.y2)||!it.ok&&[it.y1,it.y2].some(y=>yNum(y)&&+y<YOLD))add(it.id,'year'); /* v41: 1900년 이전은 확정 전까지 '연도 이상'으로(1998→1098·1898 오타가 하한 1000에 걸리지 않던 문제). 옛 문서는 확정하면 빠짐 */
     if(tyOff(tYear(it.title),it.y1,it.y2,1))add(it.id,'tyear');
     if(!it.ret||it.ret==='모름')add(it.id,'ret');
     if(pii20(it.title+' '+(it.note||'')))add(it.id,'pii');
-    if(it.task&&taskRet.has(it.task)&&taskRet.get(it.task)!==it.ret)add(it.id,'retdiff');
+    if(it.ret&&it.ret!=='모름'&&it.task&&taskRet.has(it.task)&&taskRet.get(it.task)!==it.ret)add(it.id,'retdiff'); /* v41: 빈 보존기간은 '미정'에만(두 번 세던 문제) */
     if(it.box==null||it.box==='')add(it.id,'nobox');
     if(!it.ok){add(it.id,'unok');if(!isLed(it))add(it.id,it.rv==='back'?'rvback':'rvq')}
     if(okChanged(it))add(it.id,'okchg');

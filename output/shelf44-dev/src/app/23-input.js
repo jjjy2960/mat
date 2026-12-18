@@ -1,6 +1,7 @@
 /* ===================== 입력 ===================== */
 const F={mode:'new',id:'',reg:'미등록',form:'일반문서',cond:[],carried:{}};
 let lastNew=null;                /* 바로 앞에 새로 저장한 철 */
+let lastNewT41=0;                /* v41: 그 철을 저장한 때(빈 폼을 곧바로 또 저장하는 실수 막기) */
 let freshId=null,freshT=0;       /* 방금 저장한 철: 목록에서 잠깐 노랗게 */
 const fEl=k=>$('#f'+k);
 /* 양식 이름으로 입력 칸 이름 바꾸기 + 양식의 다른 칸 */
@@ -164,6 +165,8 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
   if(composing50||busyImport||READONLY||LOCK_LOST||!M)return;clearErr();const v=formVals();const idp=parseId(fEl('Id').value);
   if(showErrors50(v,idp))return;
   {const tt=v.title;
+   /* v41: 저장 직후 2.5초 안에 빈 폼으로 또 [저장]을 누르면 빈 철을 묻지 않고 방금 저장했다고 알림(단위과제 Enter 뒤 [저장] 두 번으로 제목 없는 철이 생기던 문제) */
+   if(!tt&&F.mode==='new'&&lastNew&&Date.now()-lastNewT41<2500){/* 이어받은 연도·부서는 남아 있으므로 제목만 봄 */toast(`방금 ${lastNew}를 저장했습니다. 다음 철 제목을 적으세요`);fEl('Title').focus();return}
    if(!tt){const k=fEl('Id').value;if(warnT44!==k||Date.now()-warnT44t>15000){warnT44=k;warnT44t=Date.now();return fieldErr(fEl('Title'),'제목이 비었습니다. 이대로 저장하려면 한 번 더 저장하세요 (못 읽으면 ? 하나). 빈 제목 철은 [목록 정리]의 보완 필요에 잡힙니다')}}
    warnT44=''}
   if(M.shelves[curShelf()]?.sign?.state==='승인'&&!await ask61('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?',{ok:'저장하고 재검토로'}))return;
@@ -177,7 +180,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
       const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t;it.by=M.dev.name}
     setF(it,'shelf',curShelf(),t);setF(it,'place27',place27(),t);M.cur.stop27={id:it.id,s:curShelf(),side:pref27().side,level:pref27().level};for(const k of Object.keys(v))setF(it,k,v[k],t);
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
-    markItem(it.id);if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
+    lastNewT41=Date.now();markItem(it.id);if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
     if(it.dept&&!M.codes.depts.includes(it.dept)){}
     /* 다음 번호 */
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */
@@ -188,14 +191,15 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     
     slice50=0;$('#find50').value='';carry27(v);
     {const ty=tYear(v.title);const o=ty&&v.y1?v.y1-ty[0]:null;F.prevOff=o!=null&&Math.abs(o)<=1?o:null}
-    const twin29=it.title?[...I.values()].find(x=>x!==it&&!x.del&&x.shelf===it.shelf&&x.title===it.title&&x.y1===it.y1&&x.y2===it.y2&&(x.vol||'')===(it.vol||'')):null;
+    /* v41: 띄어쓰기·기호만 다른 제목('회의 록')과 다른 서가의 같은 철도 잡음(같은 서가·글자까지 같은 제목만 잡던 문제). 같은 서가를 먼저 고름 */
+    const twin29=it.title?(()=>{const nt=normT(it.title);let o=null;for(const x of I.values()){if(x===it||x.del||!x.title||x.dev==='LEDGER'||x.y1!==it.y1||x.y2!==it.y2||(x.vol||'')!==(it.vol||'')||normT(x.title)!==nt)continue;if(x.shelf===it.shelf)return x;o??=x}return o})():null;
     /* v35 끝낸 서가에 늦게 찾은 철을 넣음: 저장은 그대로, 적어 둔 실물 수와 입력 수가 어긋남을 알림(막지 않음, 교훈 74) */
     const sh35=M.shelves[it.shelf];if(sh35?.done&&!other&&!twin29){const n=hubData().list.find(g=>g.id===sh35.id)?.n||0;
       toast(`${it.id} 저장 · 서가 ${sh35.id}는 ${fmtHM(sh35.done)}에 끝낸 서가입니다`+(sh35.expected!=null?` (센 실물 ${sh35.expected}철 · 입력 ${n}철)`:` (입력 ${n}철)`),'w',{label:'되돌리기',fn:()=>undoNew(it.id),more:{label:'실물 수 고치기',fn:()=>fixCount35(sh35.id)}});
       renderList();renderTodayCnt();focusNext();return}
     const left35=other||twin29?null:labLeft35(it.id);
     if(left35){toast(`${it.id} 저장 · ${left35}`,'w',{label:'되돌리기',fn:()=>undoNew(it.id)});renderList();renderTodayCnt();focusNext();return}
-    toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:twin29?`${it.id} 저장 · 이 서가에 제목·연도가 같은 철(${twin29.id})이 이미 있습니다. 두 번 입력했다면 [되돌리기]`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other||twin29?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
+    toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:twin29?`${it.id} 저장 · ${twin29.shelf===it.shelf?'이 서가':'서가 '+twin29.shelf}에 제목·연도가 같은 철(${twin29.id})이 이미 있습니다. 두 번 입력했다면 [되돌리기]`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other||twin29?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
     renderList();renderTodayCnt();
     focusNext();
   }else{
@@ -268,7 +272,7 @@ async function clearForm(){
  volUndo32();clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
 /* 서가 */
 function commitShelf13(s){uxIndex=-1;s=String(s||'').trim();const prev=M.cur.shelf;if(prev!==s&&M.cur.p27){M.cur.p27.side='';M.cur.p27.level=''}M.cur.shelf=s;queueMicrotask(renderRecentT);if(prev&&prev!==s)queueMicrotask(()=>e9ShelfLeft(prev));
-  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){const fresh=!M.shelves[s];M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s]);if(fresh)M.shelves[s].typed37=1}
+  {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){const fresh=!M.shelves[s];M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s]);if(fresh){M.shelves[s].typed37=1;/* v41: 입력하다 처음 연 서가는 실물 수·완료·서명 등의 시각을 0으로(값이 없으니). 합칠 때 다른 기기가 먼저 적은 실물 수·서가 완료가 이 빈 칸에 지워지던 문제. 삭제·순서 시각만 남김 */for(const f of SHF)if(f!=='del'&&f!=='order')M.shelves[s].tf[f]=0}}
   /* v37: 번호만 치고 철도 서가 기록(실물 수·완료·배정·예외)도 없이 떠난 서가는 지움 — 잘못 친 번호(01-0l 등)가 서가 목록·남은 서가 수에 남지 않게 */
   if(prev&&prev!==s){const r=M.shelves[prev];if(r&&r.typed37&&!r.done&&(r.expected==null||r.expected==='')&&!r.asg&&!r.exception&&!r.sign&&![...I.values()].some(x=>!x.del&&x.shelf===prev)&&!Object.values(drafts()).some(d=>d&&d.shelf===prev))delete M.shelves[prev]}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();
   /* v22: 서가를 옮긴 뒤 입력칸 번호가 다른 서가 초안이 쓰는 번호면 다음 빈 번호로 (그대로 두면 저장·여러 철 등록이 막힘) */

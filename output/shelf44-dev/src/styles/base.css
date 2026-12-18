@@ -1426,3 +1426,7 @@ html:root[data-skin=night] .fmprev tr.src td{background:#dbe7ff!important;color:
 .empty .steps40 li b{display:inline;font-size:inherit;margin:0;color:inherit}
 .empty .steps40 li.on b{color:var(--ink)}
 .empty .steps40 .nw40{white-space:nowrap;font-size:inherit}
+
+/* v41: 저장 단추 아래로 옮긴 경고 줄은 비었을 때 자리를 차지하지 않음 */
+#fWarn:empty{min-height:0;margin:0}
+#fWarn:not(:empty){margin:6px 0 2px}

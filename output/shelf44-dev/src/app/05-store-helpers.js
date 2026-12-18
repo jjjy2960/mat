@@ -1,6 +1,8 @@
 /* ===================== 작은 저장 도우미 ===================== */
 /* IndexedDB kv 저장소에 값 하나 읽기·쓰기 (태블릿 저장 확인 등) */
 function idbGet(k){return new Promise(res=>{if(!DB)return res(undefined);try{const rq=DB.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(undefined)}catch(e){res(undefined)}})}
+/* v41: 큰 사본은 Blob으로 저장(문자열 한 칸 한도 약 127MB를 5만 철 사본이 넘던 문제) → 읽을 때 글자로 되돌림 */
+async function idbGetText(k){const v=await idbGet(k);return (typeof Blob!=='undefined'&&v instanceof Blob)?await v.text():v}
 function idbPut(k,v){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 function idbDel(k){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 /* 작업 파일 내용 (JSON) */

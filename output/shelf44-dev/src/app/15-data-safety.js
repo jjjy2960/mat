@@ -25,7 +25,7 @@ function snapTake(why,force){
   let n=0;for(const x of I.values())if(!x.del)n++;
   const data=JSON.stringify({meta:M,items:[...I.values()]});
   return (async()=>{const idx=await snapIndex();const k='snap:'+t+':'+uid();const sha=crypto.subtle?await digest23(data):null;
-    if(!await idbPut(k,data))return false;
+    if(!await idbPut(k,new Blob([data],{type:'application/json'})))return false; /* v41: 문자열 대신 Blob(4.25만 철 넘으면 저장 실패) */
     idx.unshift({k,t,why,n,sha,ver:VER,sid:M.sid,name:M.name});
     const drop=snapPrune(idx);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
     if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}
@@ -38,7 +38,7 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
   const v=await modal(`<h3>${esc(fmtT(s.t))} 시점으로 되돌립니다</h3><p>${esc(s.why)} · 철 ${s.n.toLocaleString()}건 (지금 ${live().length.toLocaleString()}건)</p>
    <p class="sm">지금 상태는 ‘되돌리기 전’ 사본으로 남기므로 다시 돌아올 수 있습니다. 다른 PC의 작업 파일을 다시 합치면 그 PC가 고친 내용은 다시 들어옵니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'되돌리기',v:1,cls:'w'}]);
   if(!v)return;
-  const raw=await idbGet(k);let d;try{if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){return toast('사본을 읽지 못했습니다','w')}
+  const raw=await idbGetText(k);let d;try{if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){return toast('사본을 읽지 못했습니다','w')}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   await flush();if(saveErr||!await snapTake('되돌리기 전',true))return toast('현재 자료 사본 저장 실패 · 복원 중단','w');
   if(d.meta.base&&d.meta.base===M.base&&d.meta.dev.id===M.dev.id)d.meta.round29=Math.max(d.meta.round29||0,M.round29||0);

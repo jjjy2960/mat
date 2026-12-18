@@ -54,7 +54,7 @@ function endGroup(){
  const rows=[];
  for(const [id,a] of op.before){const b=I.get(id);if(!b)continue;const keys=FIELDS.filter(k=>!same(a[k],b[k])||a.ft[k]!==b.ft[k]);if(!keys.length)continue;
  rows.push({id,rev:b.revision?.id,after:Object.fromEntries(keys.map(k=>[k,b[k]??null])),prev:Object.fromEntries(keys.map(k=>[k,a[k]??null]))})}
- if(rows.length){(M.batches??=[]).unshift({name:op.name,id:op.id,t:op.t,rows,by:M.dev.name});M.batches=M.batches.slice(0,12);markMeta()}
+ if(rows.length){(M.batches??=[]).unshift({name:op.name,id:op.id,t:op.t,rows,by:M.dev.name});M.batches=M.batches.slice(0,12);/* v41: 되돌리기 기록 줄 합계 6만 줄까지만 둠(5만 철 일괄 작업 몇 번이면 설정이 수십 MB가 되어 철 하나 저장마다 다시 쓰던 문제). 가장 최근 작업은 늘 남김 */{let n=0;M.batches=M.batches.filter((b,i)=>(n+=b.rows?.length||0)<=60000||i===0)}markMeta()}
 }
 for(const k of ['bkApply','bkDel','bkOk','bkUnok']){
  const b=$('#'+k),old=b.onclick;b.onclick=async()=>{if(batch||!M)return;if(M&&!AccessQ.allow('일괄 처리'))return;

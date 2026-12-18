@@ -155,7 +155,7 @@ async function export34(rows,csv=false){
  if(count<=3000){
  const data=get(0,count);
  if(data.some(r=>r.some(v=>typeof v==='string'&&v.length>32767)))throw Error('한 셀이 Excel 길이 한도를 초과했습니다.');
- const wb=new ExcelJS.Workbook();xlsxAddSheets(wb,[{name:'이동 이력',cols,rows:data.map(row=>row.map(v=>typeof v==='string'?v.replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_'):v))}]);
+ const wb=new ExcelJS.Workbook();xlsxAddSheets(wb,[{name:'이동 이력',cols,rows:data}/* v41: _x 처리는 모든 저장이 지나는 xlBuf로 옮김(두 번 바꾸지 않게) */]);
  const buf=await xlBuf(wb);
  const check=XLSX.read(new Uint8Array(buf),{type:'array',cellHTML:false,cellText:false});
  const tab=check.Sheets[check.SheetNames[0]];

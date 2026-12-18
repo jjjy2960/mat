@@ -1282,7 +1282,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <button class="preview32" id="lastI32" hidden></button><div class="numrow">
     <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false"></div>
     <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
-   </div><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
+   </div><div class="inline-warn" id="fWarn" role="status"></div><!-- v41: 저장 전 경고를 저장 단추 바로 아래로(태블릿에서 화면 밖 920px에 떠서 안 보이던 문제) --><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
    <div class="fg">
     <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
@@ -1305,7 +1305,6 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
       <div id="xFields"></div>
      </div>
     </details>
-    <div class="inline-warn" id="fWarn"></div>
     <div id="dock27" hidden><button id="dockDown27">−칸</button><button id="dockUp27">+칸</button><button id="dockSave27">저장 · 다음</button></div>
     <div class="quick" id="quickNew">
      <button class="btn" id="qYear">같은 제목 다음 해<br><span class="xs mut">연도+1 · Alt+↓</span></button>

@@ -7,7 +7,7 @@ async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr|
   const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
   /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
   const idx=await archIndex();if(!archOk())return false;const k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
-  if(!await idbPut('arch:'+k,JSON.stringify({meta:M,items:[...I.values()]})))return false;
+  if(!await idbPut('arch:'+k,new Blob([JSON.stringify({meta:M,items:[...I.values()]})],{type:'application/json'})))return false; /* v41: Blob 저장 */
   idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid)});
   return idbPut('archIdx',idx)}
 async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.sid)!==k);await idbPut('archIdx',idx);await idbDel('arch:'+k)}
@@ -23,7 +23,7 @@ async function archStash(){if(!archOk()||!M)return;
   const nm=M.name;if(await archLeave()===false)return;renderAll();go('start');toast(`‘${nm}’을 보관했습니다`)}
 async function archOpen(k){if(!archOk())return;
   const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
-  let d;try{d=JSON.parse(await idbGet('arch:'+k))}catch(e){d=null}
+  let d;try{d=JSON.parse(await idbGetText('arch:'+k))}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
   if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 새 판(${d.meta.appVer})으로 보관한 조사입니다. 새 판으로 여세요.`,'w');
   if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
@@ -44,7 +44,7 @@ async function archDelete(k){const idx=await archIndex(),a=idx.find(x=>(x.k||x.s
 async function lostSnaps(idx){if(mode!=='idb'||!DB)return [];const S=await snapIndex(),seen=new Set(idx.map(x=>x.sid));if(M)seen.add(M.sid);
   const out=[];for(const s of S){if(!s.sid||seen.has(s.sid))continue;seen.add(s.sid);out.push(s)}return out}
 async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)return;
-  let d;try{const raw=await idbGet(k);if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){d=null}
+  let d;try{const raw=await idbGetText(k);if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 복구 지점(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
   if(!v)return;

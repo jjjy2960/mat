@@ -141,5 +141,6 @@ DEV="Galaxy Tab S7+ landscape" run t_v37_tl node t_v37.js "$F"
 run t_v38 node t_v38.js "$F"   # v38 심층 리뷰 수정 확인(바뀐 것 수·기기 점검·두 자리 연도 범위·통합 규칙 고리·지움 충돌·모두 지우기)
 run t_v39 node t_v39.js "$F"   # v39 심층 리뷰 수정 확인(창 Enter 확인·코드/양식 되돌리기·현장 가져오기 막음·변경분 ZIP·보관본 지우기·건너뛰기 확인·서가 번호)
 run t_v40 node t_v40.js "$F"   # v40 처음 쓰는 작업자(입력자 알림 색·빈 목록 3단계 안내·주의 표시 !)
+run t_v41 node t_v41.js "$F"   # v41 5만 철 시뮬레이션 수정(사본 Blob·같은 기호 두 기기·서가 실물 수 시각·연도/보존기간 검사·엑셀 _x·저장 경고 위치·같은 철 알림·단위과제 Enter·빈 폼 연타)
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

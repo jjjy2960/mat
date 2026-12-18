@@ -278,7 +278,7 @@ async function previewStage(stage,name){
  const tips29=[];{const mine=new Map();for(const x of I.values())if(!x.del&&x.shelf&&x.by){if(!mine.has(x.shelf))mine.set(x.shelf,new Set());mine.get(x.shelf).add(x.by)}
   const two=new Map();for(const id of ids){const b=items.get(id);if(!b||b.del||I.has(id)||!b.shelf||!b.by)continue;const m=mine.get(b.shelf);if(m&&[...m].some(w=>w!==b.by)){if(!two.has(b.shelf))two.set(b.shelf,new Set(m));two.get(b.shelf).add(b.by)}}
   if(two.size)tips29.push('<b>같은 서가를 두 사람이 입력했습니다:</b> '+[...two].slice(0,6).map(([s,w])=>esc(s)+' ('+esc([...w].join(', '))+')').join(' · ')+(two.size>6?' 외 '+(two.size-6)+'곳':'')+'. 같은 철이 두 번 들어갔는지 [목록 정리]의 "중복 후보"에서 확인하세요.');
-  if(rep.conf)tips29.push('<b>임시번호가 겹칩니다.</b> 두 기기가 같은 기기 기호를 쓰고 있을 수 있습니다. 한쪽 기기에서 [설정]의 기기 기호를 바꾼 뒤 이어서 입력하세요. 겹친 철은 새 번호를 받습니다.');
+  if(rep.conf)tips29.push('<b>임시번호가 겹칩니다.</b> 두 기기가 같은 기기 기호를 쓰고 있을 수 있습니다. 한쪽 기기에서 [설정]의 기기 기호를 바꾼 뒤 이어서 입력하세요. 겹친 철은 목록에 들어가지 않고 [목록 정리]의 번호 겹침 보관함에 있습니다. 거기서 한 줄씩 새 번호를 주세요.'); /* v41: 실제로는 새 번호를 붙이지 않는데 붙인다고 쓰던 문구 */
   let old=0;const base=Math.min(...[...I.values()].filter(x=>x.dev!=='LEDGER').map(x=>x.at||Infinity),M.seenT||Infinity);for(const id of ids){const b=items.get(id);if(b&&!I.has(id)&&b.at&&isFinite(base)&&b.at<base-366*864e5)old++}
   if(old)tips29.push('<b>상대 기기 시계를 확인하세요.</b> 받을 철 '+old+'건의 저장 시각이 1년 넘게 이릅니다. 시계가 틀리면 나중에 고친 내용이 옛 내용에 밀릴 수 있습니다.')}
  for(const g of moved33(stage).slice(0,6))tips29.push('<b>옮긴 서가에 새 철이 들어옵니다:</b> 이 기기에서 서가 '+esc(g.from)+(g.to?'의 철을 '+esc(g.to)+'로 옮겼는데':'를 지웠는데')+', '+esc(g.who||'상대 기기')+'가 '+esc(g.from)+'에 '+g.ids.length+'철을 넣었습니다. '+(g.to?'합친 뒤 [서가 '+esc(g.to)+'로 옮기기]를 누르면 맞출 수 있습니다.':'합친 뒤 [목록 정리]에서 서가를 고쳐 주세요.'));
@@ -384,7 +384,7 @@ function rawWork39(w,rep,name){
  return o
 }
 async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각을 이어 넣으려고 사본으로(J-2) */
- const batch37=uid();let changed37=0,join23=null;
+ const batch37=uid();let changed37=0,join23=null;let snap41=false; /* v41: 한 번 고른 파일 묶음에 '병합 전' 사본은 하나(파일마다 만들어 12개가 2.4작업일 만에 차던 문제) */
   const rep={files:[],add:0,chg:0,same:0,conf:0};
   for(const f of files){let w;
     try{w=await parseFile(f);if(w?.deltaParts39){/* v39: 변경분 ZIP → 조각마다 따로 고른 파일처럼 이어서 합침(J-2) */files.splice(files.indexOf(f)+1,0,...w.deltaParts39.map(p=>({name:f.name+' › '+p.name,_w:p.w})));continue}if(w?.rawDump16)w=rawWork39(w,rep,f.name);if(w?.items&&Array.isArray(w.items)){await check23(w);validRows23(w.items)}}catch(e){rep.files.push(f.name+' · '+plainErr39(e));continue}finally{stopWait()}  /* v39: 원본 꺼내기 파일 받기(rawWork39), 검증 실패는 쉬운 문장으로(plainErr39) */
@@ -400,6 +400,9 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
     if(!first&&w.sid!==M.sid&&!await modal(otherSurvey35(w),[{label:'취소',v:null},{label:'그래도 합치기',v:1}])){rep.files.push(f.name+' · 취소');continue}
+    /* v41: 참여 파일 하나를 두 기기가 같이 쓴 경우(같은 라벨 기호, 다른 기기) 합치기 전에 막음. 그대로 합치면 겹친 철이 '번호 겹침' 보관함으로 빠져 목록·엑셀에서 사라졌음 */
+    if(!first&&w.from?.id&&w.from.code){let n=0,other='';for(const a of w.items){if(a.del)continue;const x=I.get(a.id);if(x&&!x.del&&x.dev&&a.dev&&x.dev!==a.dev&&x.dev!=='LEDGER'&&parseId(a.id)?.code===w.from.code){n++;other||=x.dev}/* 철을 만든 기기(dev)가 서로 다르면 겹침(기기 교체로 이어받은 철은 dev가 같아 걸리지 않음) */}
+     if(n&&!await ask61(`${f.name}: 이 파일의 기기(${w.from.name||'이름 없음'})와 이미 합친 다른 기기가 같은 라벨 기호 ${w.from.code}를 씁니다. 번호가 같은데 내용이 다른 철이 ${n}개입니다. 그대로 합치면 이 철들은 목록에 들어가지 않고 [목록 정리]의 번호 겹침 보관함으로 갑니다. 나중에 시작한 기기에서 [설정]의 라벨 기호를 바꾸고 번호를 다시 붙인 뒤 파일을 다시 받으세요.`,{ok:'그래도 합치기(보관함으로)',danger:1})){rep.files.push(f.name+' · 같은 라벨 기호를 다른 기기가 씀 · 합치지 않음');continue}}
     if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
     try{
      if(first){await adoptSurvey(w);if(!M){rep.files.push(f.name+' · 취소');continue}}  /* v39: 참여 취소도 return 대신 취소로 남기고 끝의 알림을 보여 줌 */
@@ -409,7 +412,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
  if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;rep.files.push(f.name+' · 취소');continue}
  seq29(stage.meta,w,true);
      if(!first&&!await previewStage(stage,f.name)){rep.files.push(f.name+' · 취소');continue}
-     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1})){rep.files.push(f.name+' · 취소');continue}
+     if(!first&&!snap41&&!(snap41=await snapTake('병합 전 · '+(files.length>1?f.name+' 외 '+(files.length-1)+'개':f.name)+' · '+seq,true))&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1})){rep.files.push(f.name+' · 취소');continue}
      if(LOCK_LOST||READONLY)throw Error('쓰기 권한 없음');if(first&&stage.meta.base)stage.meta.baselineSeq=stage.meta.sequence;
      const {meta,rep:r,ctx}=stage,fid=w.from?.id;
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}

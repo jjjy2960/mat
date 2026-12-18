@@ -51,9 +51,12 @@ function formCsvRows(F,R,opt={}){if(typeof ExcelJS==='undefined')throw Error('�
   const rows=R.map((_,k)=>{const row=ws.getRow(F.he+1+k);return keep.map((c,i)=>row.getCell(i+1).value)});return {heads,rows}}
 async function xlsxSave(name,sheets){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return}
-  const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
+  /* v41: 큰 엑셀(3천 줄 넘음)은 진행 창을 먼저 띄우고 한 번 쉬었다가 만듦(이관·분류·경과·전체 작업목록·2차 대조용이 안내 없이 수십 초 굳던 문제). 이미 진행 창이 있으면 그대로 둠 */
+  const nrow=(sheets||[]).reduce((a,s)=>a+(s?.rows?.length||0),0),own=nrow>3000&&!$('#opWait');
+  if(own){waitUI('엑셀 만드는 중 · '+nrow.toLocaleString()+'줄',0,1,false);await new Promise(r=>setTimeout(r,50))}
+  try{const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
   xlsxAddSheets(wb,sheets);
-  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
+  const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}finally{if(own)stopWait()}}
 // v13 엑셀 칸 값 다듬기: 엑셀이 "복구" 창을 띄우는 값(제어 문자, 32,767자 초과, NaN, 객체)을 미리 고친다
 function xlVal(v){if(v==null||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;if(typeof v==='boolean')return v?'예':'아니오';
   if(v instanceof Date)return isNaN(v)?null:v;if(typeof v==='object'){if('formula' in v||'richText' in v||'hyperlink' in v)return v;try{v=Array.isArray(v)?v.join(', '):JSON.stringify(v)}catch{v=String(v)}}
@@ -61,8 +64,9 @@ function xlVal(v){if(v==null||v==='')return null;if(typeof v==='number')return N
 function xlName(s,used){let n=String(s??'').replace(/[\x00-\x1f]/g,'').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'시트';let m=n,i=2;while(used.has(m.toLowerCase()))m=n.slice(0,28)+'_'+i++;used.add(m.toLowerCase());return m}
 // v13 모든 ExcelJS 저장이 거치는 문: 쓰기 직전에 칸 값을 한 번 더 다듬는다(양식·대장 등 xlsxAddSheets를 안 거치는 저장 포함)
 function xlBuf(wb){for(const ws of wb.worksheets)ws.eachRow({includeEmpty:false},row=>row.eachCell({includeEmpty:false},c=>{const v=c.value;
-  if(typeof v==='string'){const t=xlVal(v);if(t!==v)c.value=t}else if(typeof v==='number'&&!Number.isFinite(v))c.value=null
-  else if(v&&typeof v==='object'&&!(v instanceof Date)&&!('formula' in v||'richText' in v||'hyperlink' in v||'sharedFormula' in v||'error' in v))c.value=xlVal(v)}));
+  /* v41: '_x000D_' 같은 글자는 엑셀이 제어 문자로 읽음 → 모든 저장이 지나는 여기서 한 번만 바꿈(xlVal은 두 번 불리므로 거기 두면 두 번 바뀜) */
+  if(typeof v==='string'){let t=xlVal(v);if(typeof t==='string')t=t.replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_');if(t!==v)c.value=t}else if(typeof v==='number'&&!Number.isFinite(v))c.value=null
+  else if(v&&typeof v==='object'&&!(v instanceof Date)&&!('formula' in v||'richText' in v||'hyperlink' in v||'sharedFormula' in v||'error' in v)){const t=xlVal(v);c.value=typeof t==='string'?t.replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_'):t}}));
   return wb.xlsx.writeBuffer()}
 function xlsxAddSheets(wb,sheets){
   const used29=new Set(wb.worksheets.map(w=>w.name.toLowerCase()));
@@ -136,9 +140,13 @@ function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번
   for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
   return pages}
-$('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+$('#cvPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+  /* v41: 범위 없이 상자가 많으면 먼저 물음(4,650상자를 한 번에 그려 수십 초 멈추던 문제) */
+  if(!rg&&B.length>300&&!await ask61(`범위를 정하지 않아 상자 ${B.length.toLocaleString()}개의 표지를 한 번에 그립니다. 수십 초 멈출 수 있습니다. 위 범위 칸에 1-300처럼 적어 300상자씩 나눠 찍기를 권합니다.`,{ok:'전부 그리기'}))return;
   $('#cvMsg').textContent=`상자 ${B.length}개 표지`+cvCut39();  /* v39: #cvMsg 문구를 범위에 맞춤 */doPrint(coverPages(B,+$('#cvPer').value))};
-$('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+$('#blPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+  /* v41: 범위 없이 상자가 많으면 먼저 물음(4,650상자를 한 번에 그려 수십 초 멈추던 문제) */
+  if(!rg&&B.length>300&&!await ask61(`범위를 정하지 않아 상자 ${B.length.toLocaleString()}개의 상자별 목록을 한 번에 그립니다. 수십 초 멈출 수 있습니다. 위 범위 칸에 1-300처럼 적어 300상자씩 나눠 찍기를 권합니다.`,{ok:'전부 그리기'}))return;
   const pages=listPages(B);$('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`+cvCut39();doPrint(pages.join(''))};
 /* 대장 조사: 가장 중요한 결과물을 출력 맨 위에 */
 let card48='';

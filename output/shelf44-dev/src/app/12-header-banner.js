@@ -1,5 +1,8 @@
 /* ---------------- 머리·배너 ---------------- */
-function showSave(){device32();markEnd32();if(M&&TAB==='input')preview32();if(M&&TAB==='check')preview32(null,true);const e=$('#saveSt');if(!e)return;
+/* v41: 조사가 1.5만·2만 철을 넘으면 한 번씩 알림(5만 철 시뮬레이션: 2만 넘으면 저장·탭 이동이 느려지고 사본이 커짐. 앱 어디에도 나누기 권고가 없었음). 기기마다 조사별로 한 번 */
+function big41(){if(!M||I.size<15000)return;const k='slr-big41:'+M.sid,had=+lsGet(k)||0;if(had>=2)return;let n=0;for(const x of I.values())if(!x.del)n++;const lvl=n>=20000?2:n>=15000?1:0;if(lvl<=had)return;lsSet(k,String(lvl));
+ toast(`이 조사가 ${n.toLocaleString()}철이 되었습니다. 태블릿에서는 한 조사에 2만 철 이하를 권합니다. 남은 서고는 구역별로 새 조사를 만들어 나누세요`,'w')}
+function showSave(){device32();markEnd32();queueMicrotask(big41);if(M&&TAB==='input')preview32();if(M&&TAB==='check')preview32(null,true);const e=$('#saveSt');if(!e)return;
   if(saveErr){StateP.notify();e.textContent=saveErr;e.className='savest bad';return}
   let s=mode==='ls'?'이 기기에 저장(작은 저장소)':'이 기기에 저장됨';
   if(flushT||unsaved.size&&mode==='idb')s='저장 중…';else if(lastSaved)s+=' '+fmtHM(lastSaved);

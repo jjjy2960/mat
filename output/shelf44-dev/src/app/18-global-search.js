@@ -45,10 +45,13 @@ async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
     $$('.gsi',R).forEach(b=>b.onclick=()=>pick(+b.dataset.i))};
   const pick=i=>{const a=acts[i];const h=hits[i-acts.length];if(!a&&!h)return;const b=$('#modalBox .acts button');if(b)b.click();if(a){recent34(a.k);setTimeout(a.run,0)}else gsGo(h[1])};
   const recentActs=()=>{const all=acts34(),m=new Map(all.map(a=>[a.k,a]));return recentList34().map(k=>m.get(k)).filter(Boolean)};
-  q.addEventListener('input',()=>{const v=q.value.trim();acts=v?actFind34(v):recentActs();hits=gsFind(v);sel=0;paint()});
+  /* v41: 글자마다 모든 철을 훑던 것을 잠깐(철 많을 때 140ms) 모아서 찾음. 한글 조합 중에는 찾지 않음(5만 철에서 글자 하나 0.16~0.34초) */
+  let gsT41=0;const run41=()=>{gsT41=0;const v=q.value.trim();acts=v?actFind34(v):recentActs();hits=gsFind(v);sel=0;paint()};
+  q.addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(gsT41);if(I.size<3000)run41();else gsT41=setTimeout(run41,140)});
+  q.addEventListener('compositionend',()=>{clearTimeout(gsT41);gsT41=setTimeout(run41,I.size<3000?0:140)});
   q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,acts.length+Math.min(hits.length,30)-1);paint()}
     else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);paint()}
-    else if(e.key==='Enter'){e.preventDefault();pick(sel)}});
+    else if(e.key==='Enter'){e.preventDefault();if(gsT41){clearTimeout(gsT41);gsT41=0;run41()}pick(sel)}});
   acts=recentActs();paint();setTimeout(()=>q.focus(),0);
   await p;gsOpen=false}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();gsShow()}});
