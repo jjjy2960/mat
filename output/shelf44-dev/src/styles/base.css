@@ -163,7 +163,7 @@ dialog#modal::backdrop{background:transparent}
 .appsel>div.me{border:2px solid var(--brand);background:var(--brand-l)}
 @media(max-width:700px){.appsel{grid-template-columns:1fr}}
 /* 태블릿: 손가락 */
-@media(pointer:coarse){.btn{min-height:48px}.chip{min-height:48px;padding:8px 13px}input,select{min-height:48px!important}.filters button{min-height:48px}}
+@media(pointer:coarse){.btn{min-height:48px}.chip{min-height:48px;padding:8px 13px}input:not([type=checkbox],[type=radio]),select{min-height:48px!important}input:is([type=checkbox],[type=radio]){min-width:22px;min-height:22px!important}.filters button{min-height:48px}}
 /* 인쇄 */
 #print{display:none}
 @media print{
@@ -1316,3 +1316,9 @@ td.mv30,th.mv30{min-width:48px;width:48px;text-align:center;padding:0!important;
 #toastTop:not(:popover-open){display:none}
 #toastTop .ts button{pointer-events:auto}
 html[data-screen=phone] #toastTop{inset:auto 12px calc(16px + env(safe-area-inset-bottom)) 12px;align-items:stretch}
+
+/* v32 목록 정리 표 밀도: 터치 기기 48px 규칙이 체크박스까지 늘려 한 줄이 83px였음 → 체크박스는 22px, 대신 첫 칸 전체(44px)가 누름 영역 */
+#tdWrap td.ck32{width:44px;min-width:44px;text-align:center;cursor:pointer}
+/* v32 목록 정리: 제목 칸이 다른 칸에 눌려 87px로 두 줄이 되던 것 → 제목 최소 폭, 가로 태블릿은 칸 좌우 여백을 줄여 자리 확보 */
+#tdWrap table.t tbody td:nth-child(4){min-width:8.5rem}
+html[data-layout13=wide] #tdWrap table.t :is(th,td){padding-left:5px;padding-right:5px}

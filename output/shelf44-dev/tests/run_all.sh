@@ -78,6 +78,8 @@ run t_input32 node t_input32.js "$F"   # v32 서가 번호 맞춤·다음 권 �
 run t_ledger32 node t_ledger32.js "$F"   # v32 대장: 글자 대장·건명·합계, 시트 고르기, 연도 모양, 지난 대장외 줄
 run t_toast32 node t_toast32.js "$F"   # v32 창이 떠 있을 때 알림이 창 위에, 되돌리기 눌림
 DEV="iPhone 13" run t_toast32_phone node t_toast32.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_density32_tab node t_density32.js "$F"   # v32 목록 정리 표 밀도·첫 칸 누름
+DEV="Galaxy Tab S7+" run t_density32_tabp node t_density32.js "$F"
 run t_guard29 node t_guard29.js "$F"   # v29 현장 변수 안전장치
 DEV="Galaxy Tab S7+ landscape" run t_guard29_tab node t_guard29.js "$F"
 run t_next28 node t_next28.js "$F"   # v28 다음 단추
