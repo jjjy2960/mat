@@ -93,7 +93,7 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
 
  // 10 서가 검토 표 + 1 기록
  await clear();await tools13();await pg.click('#rev9');await wait(300);
- const rv=await pg.evaluate(()=>[...document.querySelectorAll('#modalBox [data-rv9]')].map(r=>[r.dataset.rv9,r.className,r.cells[1].textContent,r.cells[6].textContent]));
+ const rv=await pg.evaluate(()=>[...document.querySelectorAll('#modalBox [data-rv9]')].map(r=>[r.dataset.rv9,r.className,r.querySelector(".t9").textContent,r.cells[r.cells.length-1].textContent]));
  console.log(JSON.stringify(rv.slice(0,3)));ok(rv.length>=12&&rv[0][1].includes('w9'),'확인할 철이 맨 위');
  ok(rv.some(r=>r[3].includes('권호 3/2')),'권호 3/2 철에 표시');
  const head=await pg.textContent('#modalBox p');console.log('head',head);ok(/이 기기 입력 \d+철/.test(head)&&/철당 [\d.]+초/.test(head),'입력 기록 요약(철당 초)');
