@@ -15,7 +15,7 @@ function takeCodes(rows){
     if(d)depts.add(d);
     if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
       tasks.set(d+'|'+t,{dept:d,name:t,code:iC>=0?String(r[iC]||'').trim():'',ret:ret||''});nt++}}
-  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};markMeta();
+  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};CK=null;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시 */
   const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)))];if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)setTimeout(()=>toast(`이 파일에 서가번호 ${ss.length}개가 있습니다`,'',{label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}),50)}}
   return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}).`}
 $('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};

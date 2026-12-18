@@ -118,9 +118,11 @@ function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('s
   if(!n&&j?.sid===M.sid)localStorage.removeItem('slr-pend')}catch(e){toast('비상 저장 기록을 읽지 못했습니다. 최근 저장 내용을 확인하세요.','w')}
   return n}
 let metaEpoch53=0;
-function markMeta(){if(sim)return;metaEpoch53++;pendMeta.v=true;metaUns=true;schedule()}
-function markItem(id,batch53=false){if(sim){sim.add(id);return}CK=null;const a=I.get(id);if(a&&M){versionItem(a);invalidate(a.shelf);if(a.real)invalidate(a.real);if(a.to)invalidate(a.to)} pendItems.add(id);unsaved.add(id);ver++;if(batch53!==true)schedule()}
-function schedule(){RecoveryP.queue();clearTimeout(barTimer28);barTimer28=setTimeout(status28,240);M&&(M.dirty=(M.dirty||0)+1);clearTimeout(flushT);
+/* v38: '바뀐 것 N건'이 저장 횟수를 세어 2~3배로 부풀던 문제 → 내보낸 뒤 바뀐 철 수(+설정 변경 1)만 셈 */
+const dirty38=new Set();function dirtyAdd38(k){if(M&&!dirty38.has(k)){dirty38.add(k);M.dirty=(M.dirty||0)+1}}
+function markMeta(){if(sim)return;metaEpoch53++;pendMeta.v=true;metaUns=true;dirtyAdd38('#meta');schedule()}
+function markItem(id,batch53=false){if(sim){sim.add(id);return}CK=null;const a=I.get(id);if(a&&M){versionItem(a);invalidate(a.shelf);if(a.real)invalidate(a.real);if(a.to)invalidate(a.to)} pendItems.add(id);unsaved.add(id);dirtyAdd38(id);ver++;if(batch53!==true)schedule()}
+function schedule(){RecoveryP.queue();clearTimeout(barTimer28);barTimer28=setTimeout(status28,240);clearTimeout(flushT);
   /* v19: 빠르게 연달아 저장하면 120ms 타이머가 계속 밀려 디스크에 한 번도 안 쓰인 채 새로고침·탭 종료를 맞던 문제 →
      저장 지연을 40ms로 줄이고, 첫 변경 뒤 200ms가 지나면 더 미루지 않고 바로 씀, 그리고 비상 기록(localStorage)도 1초에 한 번은 미리 써 둠 */
   if(!flushFirst19)flushFirst19=performance.now();flushT=setTimeout(flush,performance.now()-flushFirst19>200?0:40);
@@ -150,8 +152,11 @@ function doFlush(){
     tx.oncomplete=()=>{changed.finish();BatchQ.committed();for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';lsSet('slr-idb','1');showSave();res()};
     tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
   }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr='저장 오류: '+e.message;showSave();res()}})}
-function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}return new Promise(res=>{if(mode==='ls'){localStorage.removeItem('slr-doc');return res()}
-  const tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear();tx.oncomplete=()=>{reset30(new Map(),0);res()};tx.onerror=()=>res()})}
+function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
+  const fail=e=>{saveErr='지우지 못했습니다: '+(e&&e.message||'');showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
+  if(mode==='ls'){try{localStorage.removeItem('slr-doc');res(true)}catch(e){fail(e)}return}
+  let tx;try{tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear()}catch(e){try{tx?.abort()}catch{}return fail(e)}
+  tx.oncomplete=()=>{reset30(new Map(),0);res(true)};tx.onerror=tx.onabort=()=>fail(tx.error)})}
 function kvPut(k,v){if(!DB)return;try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k)}catch(e){quiet(e)}}
 addEventListener('pagehide',()=>{journal();if(flushT)flush()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){journal();if(flushT)flush();autoWrite()}});

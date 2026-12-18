@@ -2,8 +2,9 @@
 # Shelf44.html 회귀 시험 묶음. 사용법: bash run_all.sh [검사할 html 경로]
 # 필요: node, playwright(크로미움 포함). 결과 파일·다운로드는 tests/out/ 에 저장됩니다.
 cd "$(dirname "$0")"
-export LANG=C.UTF-8 LC_ALL=C.UTF-8   # 12-15R30: 한글 파일 이름이 "download"로 바뀌지 않게(시험 환경에 UTF-8 로캘이 없으면 크로미움이 이름을 버림)
-F="$(realpath "${1:-../../Shelf44.html}")"
+[ "$(uname)" = Linux ] && export LANG=C.UTF-8 LC_ALL=C.UTF-8   # 12-15R30: 한글 파일 이름이 "download"로 바뀌지 않게(시험 환경에 UTF-8 로캘이 없으면 크로미움이 이름을 버림)
+F="$(node -e 'console.log(require("path").resolve(process.argv[1]))' "${1:-../../Shelf44.html}")"   # v38: 옛 맥에는 realpath 없음
+[ -f "$F" ] || { echo "검사할 파일이 없습니다: $F"; exit 2; }
 T="$PWD"; mkdir -p out/dl; rm -f out/dl/*
 R15="01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01,08-01,09-01,10-01,11-01,12-01"
 fail=0
@@ -12,9 +13,11 @@ run(){ # 이름, 명령...
   case "$name" in t_monkey*) if [ -n "$QUICK" ]; then echo "건너뜀  $name  (QUICK=1)"; return; fi;; esac  # 빠른 묶음: 단추 전부 누르기(약 4.5분)는 뺌
   local t0=$SECONDS
   local log="out/$name.log"
-  timeout 600 "$@" >"$log" 2>&1
-  if grep -q "^RETRY:" "$log"; then cp "$log" "$log.retry1"; timeout 600 "$@" >"$log" 2>&1; fi  # 브라우저 환경 문제로 표시한 시험만 한 번 더
-  if grep -qE "^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
+  local lim=600; case "$name" in t_monkey*|t_allx*) lim=1200;; esac   # v38: 느린 PC에서 긴 시험이 잘리지 않게
+  node to.js $lim "$@" >"$log" 2>&1; local rc=$?   # v38: GNU timeout 대신 node(맥·윈도 공통)
+  if grep -q "^RETRY:" "$log"; then cp "$log" "$log.retry1"; node to.js $lim "$@" >"$log" 2>&1; rc=$?; fi  # 브라우저 환경 문제로 표시한 시험만 한 번 더
+  # v38: 종료 코드가 0이 아니거나(시간 초과 124·강제 종료 137 포함) 기록이 비면 실패로 셈
+  if [ "$rc" -ne 0 ] || [ ! -s "$log" ] || grep -qE "command not found|^TIMEOUT:|^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
 }
 # 도면(서가 도면 탭)
 run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
@@ -135,5 +138,6 @@ DEV="Galaxy Tab S7+ landscape 130%" run t_v36_l130 node t_v36.js "$F"
 DEV="Galaxy Tab S7+ portrait 150%" run t_v36_p150 node t_v36.js "$F"
 run t_v37 node t_v37.js "$F"   # v37 전수 점검 버그 재현·디자인 개선·남은 기간 어림
 DEV="Galaxy Tab S7+ landscape" run t_v37_tl node t_v37.js "$F"
+run t_v38 node t_v38.js "$F"   # v38 심층 리뷰 수정 확인(바뀐 것 수·기기 점검·두 자리 연도 범위·통합 규칙 고리·지움 충돌·모두 지우기)
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

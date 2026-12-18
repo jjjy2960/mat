@@ -1,4 +1,4 @@
-// v20 모든 내보내기 전수 검사: 까다로운 값을 넣고 엑셀·CSV를 하나씩 내려받아
+const __ENV=require('./env.js');// v20 모든 내보내기 전수 검사: 까다로운 값을 넣고 엑셀·CSV를 하나씩 내려받아
 // (1) tools/xlsx_strict.py(엑셀 '복구' 창 원인) (2) LibreOffice로 실제 열기 (3) 값 왕복(앞자리 0·"1-2"·수식 모양·이모지·잘림) 확인
 const run=require('./base.js'),fs=require('fs'),cp=require('child_process'),path=require('path');
 const OUT=path.join(__dirname,'out','allx');fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
@@ -50,7 +50,7 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,modal,dl,card,toast,errs})=
       if(await pg.$('#plX'))await grab('자리찾기목록',()=>pg.evaluate(()=>document.querySelector('#plX').click()));else console.log('자리 찾기 단추 없음(대상 없음일 수 있음)');
     }else bad('대장 파일 선택창 없음')}
   fs.writeFileSync(path.join(OUT,'list.json'),JSON.stringify(files));
-  const r=cp.spawnSync('python3',['-I',path.join(__dirname,'chk_allx.py'),OUT],{encoding:'utf8',timeout:600000});
+  const r=__ENV.pyRun(['-I',path.join(__dirname,'chk_allx.py'),OUT],{encoding:'utf8',timeout:600000});
   console.log(r.stdout.trim());if(r.status)bad('내보내기 검사 실패 (위 목록)');if(r.stderr.trim())console.log(r.stderr.trim().slice(-800));
   if(errs.length)bad('오류 '+errs.join(' | '));console.log('끝');
 },process.env.DEV);

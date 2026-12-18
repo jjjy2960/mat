@@ -199,13 +199,16 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     renderList();renderTodayCnt();
     focusNext();
   }else{
-    const it=I.get(F.id);if(!it)return;
+    const it=I.get(F.id);if(!it)return;const idp0=F.id;
     if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}는 다른 철이 씁니다`,'w');return}
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
       const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id)}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id;
       /* v37: 다음 번호로 바꿔 쓰면 그 번호를 새 철에 또 내던 문제 */
       if(M.cur.next===n.id){M.cur.next=nextFree(n.code,n.n+1);markMeta()}}
-    const cur=I.get(F.id);let chg=false;for(const k of Object.keys(v))chg=setF(cur,k,v[k],t)||chg;if(chg)rvFixed(cur,t);markItem(cur.id);
+    const cur=I.get(F.id);let chg=false;
+    /* v38: 고치려고 연 뒤 손대지 않은 칸은 쓰지 않음 — 그사이 합친 다른 기기 값을 옛 화면 값으로 덮던 문제 */
+    const o38=F.orig38&&(F.orig38.id===F.id||F.orig38.id===idp0)?F.orig38.v:null;
+    for(const k of Object.keys(v)){if(o38&&k in o38&&same(v[k],o38[k]))continue;chg=setF(cur,k,v[k],t)||chg}if(chg)rvFixed(cur,t);markItem(cur.id);
     AccessQ.event('철 수정',cur.id);clearDraft('edit',cur.id);UNDO=null;preview32(cur.id);toast(`${cur.id} 고쳤습니다`);
     /* 12-15R10 고치려고 연 철의 값은 다음 새 철로 이어받지 않음: 바로 앞에 새로 저장한 철 값을 다시 이어받음 */
     {const p=parseId(M.cur.next);if(p&&I.get(p.id)&&!I.get(p.id).del){M.cur.next=nextFree(p.code,p.n,reserved13());markMeta()}}
@@ -220,8 +223,10 @@ function undoNew(id){const it=I.get(id);if(!it)return;if(READONLY||LOCK_LOST)ret
   setForm({...it,id},'new');F.carried={};paintCarried();renderList();renderTodayCnt();fEl('Title').focus();toast(`${id} 입력을 되돌렸습니다. 다시 입력하세요`)}
 const formSnap=()=>$$('#form input,#form select').map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');
 /* v22: 고치던 철의 바뀐 값을 묻지 않고 버리지 않게 하는 입구 */
-async function openEditAsk22(id){if(F.mode==='edit'&&F.id!==id&&formSnap()!==F.snap&&!await ask61('고치던 철의 바뀐 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return false;openEdit(id);return true}
-function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){if(draftTouched&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');const back=M.cur.shelf;commitShelf13(it.shelf);setForm(it,'edit');F.back32=back}else setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();fEl('Title').focus();fEl('Title').select()}
+async function openEditAsk22(id){if(F.mode==='edit'&&F.id!==id&&formSnap()!==F.snap&&!await ask61('고치던 철의 바뀐 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return false;
+  /* v38: '마지막 작업 위치로 복귀'를 꺼 두면 입력 중인 새 철이 말없이 사라지던 문제 */
+  if(F.mode==='new'&&ux.resume===false&&(draftTouched||fEl('Title').value.trim())&&!await ask61('입력 중인 새 철을 버리고 다른 철을 열까요?',{ok:'버리고 열기'}))return false;openEdit(id);return true}
+function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){if(draftTouched&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');const back=M.cur.shelf;commitShelf13(it.shelf);const keep=F.back32;setForm(it,'edit');F.back32=keep||back}else setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();F.orig38={id:F.id,v:formVals()};fEl('Title').focus();fEl('Title').select()}
 async function editEsc(){if(F.snap!==undefined&&formSnap()===F.snap)return cancelEdit();
   const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(F.id||'')}에서 고친 칸이 있습니다.</p>`,[{label:'저장',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
   if(v==='s')saveForm();else if(v==='d')cancelEdit();else fEl('Title').focus()}
@@ -231,14 +236,14 @@ function back32(){const b=F.back32;F.back32=null;if(b&&M.shelves[b]&&b!==curShel
 /* v22: 다른 철을 고치러 가기 전에 적던 새 철(초안)을 고치기가 끝나면 되돌려 놓음 */
 function restoreNew22(){try{const a=Object.values(drafts()).filter(d=>d.mode==='new'&&d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];const it=a&&I.get(a.id);if(a&&!(it&&!it.del))recoverDraft(a)}catch{}}
 const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
-function yearPlus(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
+function yearPlus(){if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 쓰세요','w');if(fEl('Title').value.trim()&&!F.carried?.title&&F.via!=='vol'&&F.via!=='year')return toast('제목 칸에 입력 중인 내용이 있습니다. 저장하거나 칸을 비운 뒤 쓰세요','w');const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
   const dy=1;let t=base.title;
   const ys=[base.y1,base.y2].filter(y=>yNum(y)).map(String);let done=false;
   if(ys.length)t=t.replace(new RegExp([...new Set(ys)].join('|'),'g'),m=>{done=true;return String(+m+dy)});
   if(!done){t=t.replace(/(1[5-9]|20)\d{2}/,m=>String(+m+dy))}
   setForm({id:M.cur.next,title:t,y1:yNum(base.y1)?base.y1+dy:base.y1,y2:yNum(base.y2)?base.y2+dy:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x},'new');F.xc=true;setXVals(F.xv);
   F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='year';draftTouched=true;scheduleDraft13();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);checkForm()}
-function nextVol(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
+function nextVol(){if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 쓰세요','w');if(fEl('Title').value.trim()&&!F.carried?.title&&F.via!=='vol'&&F.via!=='year')return toast('제목 칸에 입력 중인 내용이 있습니다. 저장하거나 칸을 비운 뒤 쓰세요','w');const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
   let pv=parseVol(base.vol);const t=now();const undo=[];
   const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf&&(x.dept||'')===(base.dept||'')&&(x.task||'')===(base.task||'')); /* v37: 부서·단위과제·전체 권수가 다른 철은 다른 묶음 */
   let vol;
@@ -263,7 +268,7 @@ async function clearForm(){
 function commitShelf13(s){uxIndex=-1;s=String(s||'').trim();const prev=M.cur.shelf;if(prev!==s&&M.cur.p27){M.cur.p27.side='';M.cur.p27.level=''}M.cur.shelf=s;queueMicrotask(renderRecentT);if(prev&&prev!==s)queueMicrotask(()=>e9ShelfLeft(prev));
   {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){const fresh=!M.shelves[s];M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s]);if(fresh)M.shelves[s].typed37=1}
   /* v37: 번호만 치고 철도 서가 기록(실물 수·완료·배정·예외)도 없이 떠난 서가는 지움 — 잘못 친 번호(01-0l 등)가 서가 목록·남은 서가 수에 남지 않게 */
-  if(prev&&prev!==s){const r=M.shelves[prev];if(r&&r.typed37&&!r.done&&(r.expected==null||r.expected==='')&&!r.asg&&!r.exception&&!r.sign&&![...I.values()].some(x=>!x.del&&x.shelf===prev))delete M.shelves[prev]}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();
+  if(prev&&prev!==s){const r=M.shelves[prev];if(r&&r.typed37&&!r.done&&(r.expected==null||r.expected==='')&&!r.asg&&!r.exception&&!r.sign&&![...I.values()].some(x=>!x.del&&x.shelf===prev)&&!Object.values(drafts()).some(d=>d&&d.shelf===prev))delete M.shelves[prev]}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();
   /* v22: 서가를 옮긴 뒤 입력칸 번호가 다른 서가 초안이 쓰는 번호면 다음 빈 번호로 (그대로 두면 저장·여러 철 등록이 막힘) */
   if(F.mode==='new'){const p=parseId(fEl('Id').value),h=reserved13();if(p&&h.has(p.id)){const q=parseId(M.cur.next);M.cur.next=nextFree(M.dev.code,q?.code===M.dev.code?q.n:1,h);fEl('Id').value=M.cur.next;markMeta()}}
   preview50(formVals())}

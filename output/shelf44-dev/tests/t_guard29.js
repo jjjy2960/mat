@@ -1,4 +1,4 @@
-// v29 현장 변수 안전장치: 서가 번호 오타 맞춤, 목록에 없는 서가 알림, 같은 철 두 번 입력 알림, 시계 경고(받은 파일 시각), 병합 미리보기 안내(같은 서가 두 사람)
+const __ENV=require('./env.js');// v29 현장 변수 안전장치: 서가 번호 오타 맞춤, 목록에 없는 서가 알림, 같은 철 두 번 입력 알림, 시계 경고(받은 파일 시각), 병합 미리보기 안내(같은 서가 두 사람)
 const run=require('./base.js');
 run(process.argv[2],0,async({pg,tab,modal,dl,errs})=>{let bad=0;const ok=(c,m)=>{console.log((c?'ok ':'BAD ')+m);if(!c)bad++};const w=(n=450)=>pg.waitForTimeout(n);
  const toast=()=>pg.evaluate(()=>(document.querySelector('#toast')?.innerText||'').replace(/\s+/g,' '));
@@ -15,7 +15,7 @@ run(process.argv[2],0,async({pg,tab,modal,dl,errs})=>{let bad=0;const ok=(c,m)=>
  ok(await pg.evaluate(()=>{const b=__slr.M.seenT;__slr.M.seenT=Date.now()+3*864e5;clockCheck();const m=clockMsg();__slr.M.seenT=b;clockCheck();return /이 기기 시계를 확인/.test(m)}),'시계 경고 문구(기기 공통)');
  // 병합 미리보기: 같은 서가 두 사람
  const wf=await dl(()=>pg.click('#saveSt'));for(let i=0;i<2;i++){if(await mt()){await modal('last');await w()}}ok(!!wf,'작업 파일 저장');
- if(wf){const ctx=await pg.context().browser().newContext({acceptDownloads:true});const p2=await ctx.newPage();const e2=[];p2.on('pageerror',e=>e2.push(e.message));await p2.goto('file://'+process.argv[2]);await p2.waitForTimeout(900);
+ if(wf){const ctx=await pg.context().browser().newContext({acceptDownloads:true});const p2=await ctx.newPage();const e2=[];p2.on('pageerror',e=>e2.push(e.message));await p2.goto(__ENV.fileUrl(process.argv[2]));await p2.waitForTimeout(900);
   const [fc]=await Promise.all([p2.waitForEvent('filechooser'),p2.click('#nsImport')]);await fc.setFiles(wf);await p2.waitForTimeout(1300);
   const lastBtn=async()=>p2.evaluate(()=>{const b=[...document.querySelectorAll('#modalBox .acts button')].filter(x=>!x.disabled);b.length&&b[b.length-1].click()});
   for(let i=0;i<5;i++){const m=await p2.evaluate(()=>document.querySelector('#modal.on')?document.querySelector('#modalBox').innerText:'');if(!m)break;if(await p2.$('#adWho')){await p2.fill('#adWho','둘째사람');await p2.fill('#adCode','B')}else{const ins=await p2.$$('#modalBox input:not([type=checkbox]):not([type=radio])');if(ins[0]&&/이름/.test(m)){await ins[0].fill('둘째사람');if(ins[1])await ins[1].fill('B')}}await lastBtn();await p2.waitForTimeout(900)}

@@ -44,6 +44,9 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
   if(d.meta.base&&d.meta.base===M.base&&d.meta.dev.id===M.dev.id)d.meta.round29=Math.max(d.meta.round29||0,M.round29||0);
   /* v31: 같은 기기면 다음 임시번호는 되돌리기 전 값과 사본 값 중 큰 쪽(이미 붙인 라벨 번호를 새 철에 다시 주던 문제) */
   try{if(d.meta.dev&&M.dev&&d.meta.dev.id===M.dev.id&&d.meta.cur&&M.cur){const a=parseId(d.meta.cur.next),b=parseId(M.cur.next);if(a&&b&&a.code===b.code&&b.n>a.n)d.meta.cur.next=M.cur.next}}catch(e){quiet(e)}
+  /* v38: 되돌려도 이미 찍은 라벨 번호(M.labels)와 만든 상자 번호(M.boxes)는 잊지 않음 (같은 번호 라벨·상자를 또 내던 문제) */
+  try{if(d.meta.dev&&M.dev&&d.meta.dev.id===M.dev.id){d.meta.labels??={};for(const [k,c] of Object.entries(M.labels||{})){const v=d.meta.labels[k];if(!v)d.meta.labels[k]=clone(c);else if((c.to||0)>(v.to||0))d.meta.labels[k]={to:c.to,log:mergeLog(v.log,c.log)}}
+    d.meta.boxes??={};for(const [k,b] of Object.entries(M.boxes||{}))if(!(k in d.meta.boxes))d.meta.boxes[k]=clone(b)}}catch(e){quiet(e)}
   if(await replaceAll(d.meta,d.items)===false){await modal('<h3>되돌리지 못했습니다</h3><p>이 PC에 저장하지 못했습니다. 되돌리기 전 자료는 그대로입니다. 저장 공간을 확인하세요.</p>',[{label:'확인',v:1,cls:'p'}]);reopen321();return}
   AccessQ.event('복원 완료','',s.n);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */

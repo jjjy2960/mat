@@ -17,7 +17,7 @@ function nmSimilar(a,b){const x=nmKey(a),y=nmKey(b);if(!x||!y||a===b)return fals
 const nmA=f=>{M.alias=M.alias||{dept:{},task:{}};M.alias[f]=M.alias[f]||{};return M.alias[f]};
 /* 사전을 따라간 표준 이름 (사슬은 5번까지) */
 function nmResolve(f,v){let s=String(v??'').trim();if(!s||!M)return s;const A=nmA(f);
-  for(let i=0;i<5;i++){const a=A[s];if(!a||!a.to||a.to===s)break;s=a.to}return s}
+  const seen=new Set([s]);for(let i=0;i<5;i++){const a=A[s];if(!a||!a.to||a.to===s||seen.has(a.to))break;s=a.to;seen.add(s)}return s}  /* v38: 고리(A→B→A)면 멈춤 */
 function nmDict(f){/* 기준표 이름 */return f==='dept'?new Set(M.codes.depts||[]):new Set((M.codes.tasks||[]).map(t=>t.name).filter(Boolean))}
 function nmCounts(f){const m=new Map();for(const it of listItems()){const v=String(it[f]||'').trim();if(v)m.set(v,(m.get(v)||0)+1)}return m}
 let NMC=null,NMCv=-1,NMCa='';const NMG32={};
@@ -57,6 +57,9 @@ async function nmApply(f,from,to,keep){if(!from.length&&!keep.length)return 0;
 /* v37: 규칙을 그냥 지우면 옛 작업 파일을 합칠 때 되살아남 → '그대로 둠'(자기 이름)을 새 시각으로 적어 이기게 함 */
 function nmDrop37(f,k){const A=nmA(f),c=A[k];if(!c)return;if(c.to===k)delete A[k];else A[k]={to:k,t:Math.max(now(),(c.t||0)+1)}}
 function nmMerge(w){if(!w||!w.alias||typeof w.alias!=='object')return;
-  for(const f of ['dept','task']){const A=nmA(f);for(const [k,v] of safeEntries(w.alias[f])){if(!v||typeof v.to!=='string')continue;const c=A[k];if(!c||(v.t||0)>(c.t||0))A[k]={to:v.to,t:v.t||0,...(v.m?{m:1,d:String(v.d||'').slice(0,10)}:{})}}}}
+  for(const f of ['dept','task']){const A=nmA(f);for(const [k,v] of safeEntries(w.alias[f])){if(!v||typeof v.to!=='string')continue;const c=A[k];if(!c||(v.t||0)>(c.t||0))A[k]={to:v.to,t:v.t||0,...(v.m?{m:1,d:String(v.d||'').slice(0,10)}:{})}}
+    /* v38: 두 기기가 서로 반대 표준을 정하면 고리가 생김(총무과→총무팀→총무과) → 고리에서 가장 새 규칙만 남기고 나머지는 '그대로 둠' */
+    for(const k0 of Object.keys(A)){const path=[];let k=k0;const seen=new Set();while(A[k]&&A[k].to&&A[k].to!==k&&!seen.has(k)){seen.add(k);path.push(k);k=A[k].to}
+      if(seen.has(k)){const cyc=path.slice(path.indexOf(k));const keep=cyc.reduce((a,b)=>(A[b].t||0)>(A[a].t||0)?b:a);const mt=Math.max(...cyc.map(x=>A[x].t||0));for(const x of cyc)if(x!==keep)A[x]={to:x,t:mt+1}}}}}
 
 

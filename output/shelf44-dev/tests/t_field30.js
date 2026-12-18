@@ -1,4 +1,4 @@
-// v30 현장 변수 장치: 기기별 참여 파일, 서가 검토 창에서 철 한꺼번에 옮기기, 하루 첫 실행 입력자 확인, 저장 권유
+const __ENV=require('./env.js');// v30 현장 변수 장치: 기기별 참여 파일, 서가 검토 창에서 철 한꺼번에 옮기기, 하루 첫 실행 입력자 확인, 저장 권유
 const run=require('./base.js');
 run(process.argv[2],0,async({pg,tab,modal,errs})=>{let bad=0;const ok=(c,m)=>{console.log((c?'ok ':'BAD ')+m);if(!c)bad++};const w=(n=450)=>pg.waitForTimeout(n);
  const toast=()=>pg.evaluate(()=>(document.querySelector('#toast')?.innerText||'').replace(/\s+/g,' '));
@@ -15,7 +15,7 @@ run(process.argv[2],0,async({pg,tab,modal,errs})=>{let bad=0;const ok=(c,m)=>{co
  ok(files.length===2&&files.every(f=>/^참여_/.test(f.name)),'참여 파일 2개 ('+files.map(f=>f.name).join(' | ')+')');ok(!await mt(),'만든 뒤 창 닫힘');
  await pg.evaluate(()=>opRun('joinfiles'));await w(600);const codes2=await pg.evaluate(()=>[...document.querySelectorAll('#modalBox .jc30')].map(e=>e.value));ok(!codes2.includes(codes[0])&&!codes2.includes(codes[1]),'나눠 준 기호는 다음에 다시 안 줌 ('+codes2.join(',')+')');await modal('first');await w();
  if(files.length===2){const br=pg.context().browser();const got=[];
-  for(const f of files){const ctx=await br.newContext();const p2=await ctx.newPage();const e2=[];p2.on('pageerror',e=>e2.push(e.message));await p2.goto('file://'+process.argv[2]);await p2.waitForTimeout(900);
+  for(const f of files){const ctx=await br.newContext();const p2=await ctx.newPage();const e2=[];p2.on('pageerror',e=>e2.push(e.message));await p2.goto(__ENV.fileUrl(process.argv[2]));await p2.waitForTimeout(900);
    const [fc]=await Promise.all([p2.waitForEvent('filechooser'),p2.click('#nsImport')]);await fc.setFiles(f.p);await p2.waitForTimeout(1400);
    const pre={who:await p2.inputValue('#adWho').catch(()=>'?'),code:await p2.inputValue('#adCode').catch(()=>'?'),msg:await p2.evaluate(()=>document.querySelector('#modalBox')?.innerText||'')};
    await p2.evaluate(()=>{const b=[...document.querySelectorAll('#modalBox .acts button')];b[b.length-1].click()});await p2.waitForTimeout(1200);

@@ -43,7 +43,8 @@ function lblPages(ids,frame){const g=lblGeom();if(!(g.cols>0&&g.rows>0&&g.w>0&&g
 function renderLabels(){if(!M)return;
   const sel=$('#lbPreset');if(!sel.options.length){const E=Object.entries(PRESETS),op=([k,p])=>`<option value="${k}">${esc(p.n)}</option>`;sel.innerHTML=`<optgroup label="폼텍 (Formtec)">${E.filter(x=>x[1].fm).map(op).join('')}</optgroup><optgroup label="그 밖의 라벨지">${E.filter(x=>!x[1].fm).map(op).join('')}</optgroup>`}
   const st=M.lbl||{};sel.value=PRESETS[st.preset]?st.preset:'F3105';$('#lbCustom').classList.toggle('hide',sel.value!=='c');
-  if(!$('#lbCode').value)$('#lbCode').value=M.dev.code;
+  /* v38: 다른 조사로 바꾸거나 기기 기호를 바꾸면 라벨 기호도 새로 (옛 조사 기호로 라벨을 찍던 문제) */
+  {const el=$('#lbCode'),k=M.sid+'|'+M.dev.code;if(el.dataset.k!==k){el.value=M.dev.code;el.dataset.k=k;if($('#lbList'))$('#lbList').value=''}else if(!el.value)el.value=M.dev.code}
   const c=st.custom||{cols:3,rows:7,w:63.5,h:38.1,top:15.15,left:7.25,gx:2.5,gy:0};
   if(!$('#lcCols').value){$('#lcCols').value=c.cols;$('#lcRows').value=c.rows;$('#lcW').value=c.w;$('#lcH').value=c.h;$('#lcTop').value=c.top;$('#lcLeft').value=c.left;$('#lcGx').value=c.gx;$('#lcGy').value=c.gy}
   {const lo=loffGet()||{ox:st.ox||0,oy:st.oy||0};if($('#lbOx').value==='0'&&$('#lbOy').value==='0'){$('#lbOx').value=lo.ox||0;$('#lbOy').value=lo.oy||0}}

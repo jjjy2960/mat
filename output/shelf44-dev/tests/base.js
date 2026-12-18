@@ -1,4 +1,4 @@
-const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
+const __ENV=require('./env.js');const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
 const { chromium, devices: dev0 } = require('playwright');
 /* 12-15R12 갤럭시 탭 S7+ (2800x1752, 배율 2.5 → 1120x700, 크롬 주소줄·상태줄을 뺀 보이는 크기) */
 const S7UA='Mozilla/5.0 (Linux; Android 13; SM-T976B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -12,7 +12,7 @@ module.exports = async (file, N, body, devName) => {
   /* v28: [서가 도면]은 처음에 보기만 나옴. 기존 시험은 편집 도구를 쓰므로 편집으로 시작(VIEW28=1이면 기본값 그대로) */
   if(!process.env.VIEW28)await ctx.addInitScript(() => { try { if(!localStorage.getItem('slr-draw28'))localStorage.setItem('slr-draw28', 'edit') } catch (e) {} });
   const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const dialogs=[];pg.on('dialog',d=>{dialogs.push(d.type()+':'+d.message().slice(0,100));d.accept()});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('C:'+m.text().slice(0,150))});
-  await pg.goto('file://'+file);await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(400);
+  await pg.goto(__ENV.fileUrl(file));await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(400);
   const tab=t=>pg.evaluate(t=>document.querySelector('#tabs button[data-t='+t+']').click(),t);
   await tab('input');await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await pg.waitForTimeout(60);await pg.fill('#fTitle','철1');await pg.fill('#fY1','2010');await pg.press('#fTitle','Enter');await pg.waitForTimeout(200);
   if(N>1){const p=seed(pg,N);for(let i=0;i<30;i++){await pg.waitForTimeout(250);const b=await pg.$('#modal.on #modalBox .acts button:last-child');if(b)await b.click();if(i>6&&!(await pg.$('#modal.on')))break}await p;}

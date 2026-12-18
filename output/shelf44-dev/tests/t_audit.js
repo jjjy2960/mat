@@ -1,4 +1,4 @@
-// v12 기능 점검 준비: 탭·도구 줄·작업 도구·현장 메뉴의 단추를 모두 눌러
+const __ENV=require('./env.js');// v12 기능 점검 준비: 탭·도구 줄·작업 도구·현장 메뉴의 단추를 모두 눌러
 //  ① 스크립트 오류 ② 화면 멈춤(5초 안에 응답 없음) ③ 아무 반응 없는 단추 ④ 내려받은 파일 깨짐(xlsx/zip/csv/json/html)
 //  ⑤ 파일 고르기(불러오기·합치기)는 앞에서 내려받은 파일을 넣어 끝까지 따라감 을 기록한다.
 // 사용: DEV="Galaxy Tab S7+ landscape" N=60 node tests/t_audit.js /abs/Shelf44.html  → tests/out/audit.json, audit.md
@@ -9,8 +9,8 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,errs})=>{
   const SKIP=/지우|삭제|초기화|새 조사|비우|없애|끝내기|로그아웃|인쇄|잠금|PIN/;
   const files={};const rows=[];
   const check=(p)=>{const b=fs.readFileSync(p),ext=(p.match(/\.([a-z0-9]+)$/i)||[,''])[1].toLowerCase();
-    try{if(/xlsx|zip|docx|hwpx/.test(ext)){if(b.slice(0,2).toString()!=='PK')return 'ZIP 머리 없음';const r=cp.spawnSync('unzip',['-tq',p]);if(r.status)return 'zip 검사 실패 '+String(r.stdout).slice(0,80);
-        if(ext==='xlsx'){const r2=cp.spawnSync('python3',['-I','-c','import openpyxl,sys;wb=openpyxl.load_workbook(sys.argv[1]);print(sum(ws.max_row for ws in wb.worksheets))',p]);if(r2.status)return 'openpyxl 열기 실패 '+String(r2.stderr).split('\n').slice(-2).join(' ').slice(0,120);return 'ok 행 '+String(r2.stdout).trim()}return 'ok'}
+    try{if(/xlsx|zip|docx|hwpx/.test(ext)){if(b.slice(0,2).toString()!=='PK')return 'ZIP 머리 없음';const r=__ENV.pyRun(['-I','-c','import zipfile,sys;sys.exit(1 if zipfile.ZipFile(sys.argv[1]).testzip() else 0)',p]);if(r.status)return 'zip 검사 실패 '+String(r.stdout).slice(0,80);
+        if(ext==='xlsx'){const r2=__ENV.pyRun(['-I','-c','import openpyxl,sys;wb=openpyxl.load_workbook(sys.argv[1]);print(sum(ws.max_row for ws in wb.worksheets))',p]);if(r2.status)return 'openpyxl 열기 실패 '+String(r2.stderr).split('\n').slice(-2).join(' ').slice(0,120);return 'ok 행 '+String(r2.stdout).trim()}return 'ok'}
       if(ext==='csv'){if(!(b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF))return 'BOM 없음(엑셀에서 한글 깨짐)';const s=new TextDecoder('utf-8',{fatal:true}).decode(b);return s.split('\n').length>1?'ok':'내용 1줄'}
       if(ext==='json'){JSON.parse(b.toString('utf8'));return 'ok'}
       if(/html?/.test(ext)){return /<html|<!doctype/i.test(b.toString('utf8',0,400))?'ok':'html 아님'}
@@ -42,7 +42,7 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,errs})=>{
       r.ms=Date.now()-t0;if(r.ms>3000)r.slow=r.ms+'ms';
       await pg.waitForTimeout(300);pg.off('download',onDl);
       for(const d of dls){const p=OUT+'audit_dl/'+Date.now()+'_'+d.suggestedFilename();fs.mkdirSync(OUT+'audit_dl',{recursive:true});await d.saveAs(p).catch(()=>{});const ext=(p.match(/\.([a-z0-9]+)$/i)||[,'?'])[1].toLowerCase();
-        let q=p;if(fs.existsSync(p)&&!/\.[a-z0-9]{2,5}$/i.test(d.suggestedFilename())){const k=cp.spawnSync('file',['-b',p]).stdout.toString();const e=/Excel/.test(k)?'xlsx':/Zip/.test(k)?'zip':/JSON/.test(k)?'json':/PNG/.test(k)?'png':/SVG/.test(k)?'svg':/HTML/.test(k)?'html':/CSV|text/.test(k)?'csv':'bin';q=p+'.'+e;fs.renameSync(p,q);r.noext=(r.noext||0)+1}
+        let q=p;if(fs.existsSync(p)&&!/\.[a-z0-9]{2,5}$/i.test(d.suggestedFilename())){const k=(b=>{const h=b.slice(0,8).toString('latin1'),t=b.slice(0,400).toString('utf8');if(h.startsWith('PK'))return /xl\/workbook/.test(b.toString('latin1'))?'Excel':'Zip';if(h.startsWith('\x89PNG'))return 'PNG';if(/^\s*[\[{]/.test(t))return 'JSON';if(/<svg/i.test(t))return 'SVG';if(/<html|<!doctype/i.test(t))return 'HTML';return 'text'})(fs.readFileSync(p));/* v38: file 명령 없는 윈도·맥에서도 */const e=/Excel/.test(k)?'xlsx':/Zip/.test(k)?'zip':/JSON/.test(k)?'json':/PNG/.test(k)?'png':/SVG/.test(k)?'svg':/HTML/.test(k)?'html':/CSV|text/.test(k)?'csv':'bin';q=p+'.'+e;fs.renameSync(p,q);r.noext=(r.noext||0)+1}
         const ext2=(q.match(/\.([a-z0-9]+)$/i)||[,'?'])[1].toLowerCase();const v=fs.existsSync(q)?check(q):'저장 실패';(r.files=r.files||[]).push(d.suggestedFilename()+'('+ext2+') → '+v);if(v.startsWith('ok'))files[ext2]=q}
       const st=await pg.evaluate(()=>({mut:window.__mut,toast:(document.querySelector('#toast')?.innerText||'').replace(/\s+/g,' ').slice(0,80),open:!!document.querySelector('dialog[open]:not(.embed44),#modal.on')})).catch(()=>({mut:-1}));
       if(!st.mut&&!dls.length&&!r.chooser)r.dead='아무 반응 없음';

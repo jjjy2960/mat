@@ -34,7 +34,7 @@ const RecoveryP=(()=>{
   const who=identity32,at=rev32(),text=await workText();
   const ok=await download(new Blob([text],{type:'application/json'}),'작업보관_'+fileSafe(M.name)+'_'+stamp()+'.json');
   /* v16: 긴급 JSON도 완전한 작업 파일이므로 머리줄 저장 상태를 갱신(전에는 받아도 계속 '저장 안 함'으로 보였음). 내보내는 동안 바뀌었으면 갱신 안 함 */
-  if(ok!==false&&M&&identity32===who&&rev32()===at){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;exported32(who,rev32());renderBanner()}
+  if(ok!==false&&M&&identity32===who&&rev32()===at){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who,rev32());renderBanner()}
  }
  StateP.bind('backup',backup);
  StateP.bind('retry',async()=>{attempt=0;await flush();if(!saveErr&&!unsaved.size)toast('저장 확인 완료')});

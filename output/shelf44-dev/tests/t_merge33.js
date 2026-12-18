@@ -1,4 +1,4 @@
-// v33 첫 합치기 거짓 충돌: PC가 만든 조사에 태블릿이 참여해 한쪽만 고친 칸이,
+const __ENV=require('./env.js');// v33 첫 합치기 거짓 충돌: PC가 만든 조사에 태블릿이 참여해 한쪽만 고친 칸이,
 // PC의 첫 합치기에서 '충돌'로 잡히면 안 된다. 양쪽이 다 고친 칸은 충돌로 잡혀야 한다.
 // 사용: node t_merge33.js /abs/Shelf44.html   (TB=다른 판 html 이면 태블릿만 그 판으로: 판 섞어 쓰기 확인용)
 const {chromium}=require('playwright');const fs=require('fs');
@@ -7,7 +7,7 @@ const errs=[];let ok=true;const chk=(c,m)=>{console.log((c?'통과 ':'실패 →
 async function page(br,admin,f=file){const ctx=await br.newContext({viewport:{width:1280,height:850},acceptDownloads:true});
   await ctx.addInitScript(a=>{try{localStorage.setItem('slr-mode',a?'admin':'field')}catch(e){}},admin);
   await ctx.addInitScript({path:__dirname+'/ask61auto.js'});const pg=await ctx.newPage();
-  pg.on('dialog',d=>d.accept());pg.on('pageerror',e=>errs.push(e.message));await pg.goto('file://'+f);await pg.waitForTimeout(700);return pg}
+  pg.on('dialog',d=>d.accept());pg.on('pageerror',e=>errs.push(e.message));await pg.goto(__ENV.fileUrl(f));await pg.waitForTimeout(700);return pg}
 async function clear(pg){for(let i=0;i<24;i++){await pg.waitForTimeout(250);const b=await pg.$('#modal.on #modalBox .acts button:last-child:not([disabled])');if(b){if(process.env.DBG)console.log('  창:',(await pg.innerText('#modalBox')).replace(/\s+/g,' ').slice(0,260));await b.click()}else{const cb=await pg.$('#modal.on #modalBox input[type=checkbox]:not(:checked)');if(cb){await cb.check();continue}if(await pg.$('#modal.on')){console.log('  막힌 창:',(await pg.innerText('#modalBox')).replace(/\s+/g,' ').slice(0,400));break}if(i>5)break}}}
 const L=m=>console.log('· '+m);
 const tab=(pg,t)=>pg.evaluate(t=>document.querySelector('#tabs button[data-t='+t+']').click(),t);

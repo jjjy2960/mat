@@ -26,11 +26,16 @@ function auDraw(n,meth,scope,seed){const P=auPop(scope);n=Math.max(1,Math.min(P.
 function auStats(au=M.au){if(!au)return null;const R=au.res||{};const done=au.ids.filter(id=>{const x=I.get(id);return x&&!x.del&&R[id]&&R[id].r}),ok=done.filter(id=>R[id].r==='ok').length,n=done.length;
   const z=1.96,p=n?ok/n:0;const den=1+z*z/n,c=n?(p+z*z/(2*n))/den:0,h=n?z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den:0;
   const byF={};for(const id of done)for(const f of (R[id].f||[]))byF[f]=(byF[f]||0)+1;
-  return {total:au.ids.length,n,ok,bad:n-ok,pct:n?Math.round(p*1000)/10:0,lo:n?Math.max(0,Math.round((c-h)*1000)/10):0,hi:n?Math.min(100,Math.round((c+h)*1000)/10):0,byF}}
+  const total=au.ids.filter(id=>{const x=I.get(id);return x&&!x.del}).length; /* v38: 뽑은 뒤 지운 철은 표본 수에서 뺌 */
+  return {total,gone:au.ids.length-total,n,ok,bad:n-ok,pct:n?Math.round(p*1000)/10:0,lo:n?Math.max(0,Math.round((c-h)*1000)/10):0,hi:n?Math.min(100,Math.round((c+h)*1000)/10):0,byF}}
 function auSet(id,r,f,m){const au=M.au;if(!au||!au.ids.includes(id))return;au.res=au.res||{};
   au.res[id]={r:r||"",f:r==='bad'?(f||[]):[],m:m||'',t:Math.max(now(),(au.res[id]?.t||0)+1),by:M.dev.name};au.t2=now();markMeta()}
 /* 작업 파일 합치기 */
-function auMerge(w){const x=w&&w.au;if(!x||!Array.isArray(x.ids)||typeof x.id!=='string'||x.seed!=null&&!Number.isFinite(+x.seed))return;
+function auMerge(w){const x=w&&w.au;{const g=w&&w.auGone;if(g&&typeof g.id==='string'&&(!M.auGone||(+g.t||0)>(M.auGone.t||0))){M.auGone={id:g.id,t:+g.t||0};if(M.au&&M.au.id===g.id)M.au=null}}if(!x||!Array.isArray(x.ids)||typeof x.id!=='string'||x.seed!=null&&!Number.isFinite(+x.seed))return;
+  /* v38: 이 기기에서 [새 표본]으로 버린 표본(또는 그보다 옛 표본)은 다시 들이지 않음 */
+  {const g=w.auGone;if(g&&typeof g.id==='string'&&(!M.auGone||(g.t||0)>(M.auGone.t||0)))M.auGone={id:g.id,t:+g.t||0};
+   if(M.auGone&&(x.id===M.auGone.id||!M.au&&(x.t||0)<=M.auGone.t))return;
+   if(M.au&&M.auGone&&M.au.id===M.auGone.id)M.au=null}
   if(!M.au||M.au.id!==x.id){if(!M.au||newer(x,M.au))M.au=clone(x);return}
   const R=M.au.res||(M.au.res={});for(const [k,v] of safeEntries(x.res||{})){const c=R[k];if(!c||v.t>c.t||v.t===c.t&&((!v.r&&c.r)||!!v.r===!!c.r&&(v.r==='bad'&&c.r!=='bad'||v.r===c.r&&stable(v)>stable(c))))R[k]=clone(v)}}
 const auRow=x=>isLed(x)?{no:'연번 '+(x.lsn??''),rec:`${x.chk||''}${x.chk==='위치다름'&&x.real?' → '+x.real:''}${qtyOf(x)>1?' · '+qtyOf(x)+'권':''}${hasPack(x)?' · '+packTxt(x):''}`}:{no:x.id,rec:`${x.y1&&x.y2&&x.y1!==x.y2?x.y1+'~'+x.y2:(x.y2||x.y1||'')} · ${x.dept||''}${x.task?' · '+x.task:''} · ${retL(x.ret)}`};
@@ -52,7 +57,7 @@ function renderAudit(){const el=$('#auBody');if(!el||!M)return;const au=M.au;
   $$('tr[data-id]',el).forEach(tr=>{const id=tr.dataset.id;
     $('[data-au=ok]',tr).onclick=()=>{auSet(id,R[id]&&R[id].r==='ok'?'':'ok');renderAudit()};
     $('[data-au=bad]',tr).onclick=()=>auBad(id)});
-  $('#auNew').onclick=async()=>{const v=await modal(`<h3>새 표본을 뽑을까요?</h3><p class="sm">지금 검수(${s.n}/${s.total}철 대조)는 엑셀로 저장해 두세요. 새로 뽑으면 지금 결과는 이 화면에서 사라집니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지금 결과 지우고 새로',v:1,cls:'w'}]);if(!v)return;M.au=null;markMeta();renderAudit()};
+  $('#auNew').onclick=async()=>{const v=await modal(`<h3>새 표본을 뽑을까요?</h3><p class="sm">지금 검수(${s.n}/${s.total}철 대조)는 엑셀로 저장해 두세요. 새로 뽑으면 지금 결과는 이 화면에서 사라집니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지금 결과 지우고 새로',v:1,cls:'w'}]);if(!v)return;if(M.au)M.auGone={id:M.au.id,t:now()};M.au=null;markMeta();renderAudit()};
   $('#auXlsx').onclick=auXlsx;$('#auPrint').onclick=auPrint}
 function auForm(P){const n0=Math.min(P,Math.max(30,Math.ceil(P*0.05)));
   return `<div class="grid2"><div class="fld"><span id="auNL">뽑을 철 수</span><div class="row au36"><input id="auN" aria-labelledby="auNL" inputmode="numeric" value="${n0}"><button type="button" class="btn s" data-aupct="3" title="국가기록원 목록 작성 지침의 최종 표본 최소 비율">3%</button><button type="button" class="btn s" data-aupct="5">5%</button></div></div>

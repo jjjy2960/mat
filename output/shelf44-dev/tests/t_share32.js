@@ -1,4 +1,4 @@
-// v32 기기 기능: ① 작업 JSON 저장 뒤 [보내기](파일 공유) ② 배터리 15% 이하·저장 안 한 변경이 있으면 저장 권유
+const __ENV=require('./env.js');// v32 기기 기능: ① 작업 JSON 저장 뒤 [보내기](파일 공유) ② 배터리 15% 이하·저장 안 한 변경이 있으면 저장 권유
 const {chromium,devices}=require('playwright');
 (async()=>{let bad=0;const ok=(c,m)=>{console.log((c?'ok ':'BAD ')+m);if(!c)bad++};const errs=[];
  const br=await chromium.launch();const ctx=await br.newContext({...devices['Galaxy Tab S4'],acceptDownloads:true});
@@ -9,7 +9,7 @@ const {chromium,devices}=require('playwright');
  const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
  const clearToasts=()=>pg.evaluate(()=>document.querySelectorAll('.ts').forEach(x=>x.parentNode.removeChild(x)));
  const battToast=()=>pg.evaluate(()=>[...document.querySelectorAll('.ts')].some(x=>/배터리/.test(x.innerText)));
- await pg.goto('file://'+process.argv[2]);await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(500);
+ await pg.goto(__ENV.fileUrl(process.argv[2]));await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(500);
  for(let i=0;i<4;i++){if(!await pg.$('#modal.on'))break;const b=await pg.$$('#modalBox .acts button');await b[b.length-1].click();await pg.waitForTimeout(300)}
  await pg.evaluate(()=>document.querySelector('#tabs button[data-t=input]').click());await pg.waitForTimeout(300);
  await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await pg.waitForTimeout(200);

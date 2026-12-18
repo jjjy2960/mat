@@ -1,4 +1,4 @@
-// v37 전체 코드 전수 점검에서 찾은 버그 재현(고친 뒤 통과해야 함)과 디자인 개선 확인
+const __ENV=require('./env.js');// v37 전체 코드 전수 점검에서 찾은 버그 재현(고친 뒤 통과해야 함)과 디자인 개선 확인
 // 사용: node t_v37.js /abs/Shelf44.html   (DEV=기기 이름. 없으면 PC)
 const {chromium,devices:d0}=require('playwright');
 const file=process.argv[2];
@@ -11,7 +11,7 @@ async function page(br,mode){const ctx=await br.newContext({...dv,acceptDownload
   await ctx.addInitScript(a=>{try{localStorage.setItem('slr-mode',a)}catch(e){}},mode);
   await ctx.addInitScript({path:__dirname+'/ask61auto.js'});const pg=await ctx.newPage();
   pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await pg.goto('file://'+file);await pg.waitForTimeout(700);return pg}
+  await pg.goto(__ENV.fileUrl(file));await pg.waitForTimeout(700);return pg}
 async function make(pg,name){await pg.fill('#nsName',name||'2027 본청 지하서고');await pg.fill('#nsWho','김');await pg.fill('#nsCode','A');await pg.click('#nsGo');await pg.waitForTimeout(1200)}
 const shelf=async(pg,sh)=>{await pg.fill('#inShelf',sh);await pg.press('#inShelf','Enter');await pg.waitForTimeout(200)};
 const put=async(pg,sh,t,y)=>{await tab(pg,'input');if(sh)await shelf(pg,sh);await pg.fill('#fTitle',t);await pg.fill('#fY1',y||'2010');await pg.press('#fTitle','Enter');await pg.waitForTimeout(350)};

@@ -6,6 +6,7 @@
 const EXP19_KEY=()=>M?'slr-exp19:'+M.sid:'';
 function expLog19(name,size){try{if(!M||/\.json$/i.test(name)&&!/작업|work|백업/i.test(name))return;const k=EXP19_KEY(),a=JSON.parse(lsGet(k)||'[]');a.unshift({n:String(name).slice(0,120),t:now(),s:size||0});lsSet(k,JSON.stringify(a.slice(0,30)))}catch(e){quiet(e)}}
 function expList19(){
+  try{outScopeInfo()}catch(e){quiet(e)}/* v38: 출력 탭을 열기 전에 목록을 열면 범위 정보가 비어 멈추던 문제 */
   const click=id=>()=>{const b=$('#'+id);if(b&&b.disabled)toast((b.title||'지금은 이 파일을 만들 수 없습니다')+' — 해당 화면에서 조건을 확인하세요','w');else if(b)b.click();else toast('이 판에는 그 단추가 없습니다','w')};
   const n=v=>v==null?'':Number(v).toLocaleString()+'철';
   const out=(()=>{try{return outRows().length}catch{return 0}})(),all=I.size,led=LG(),mv=(()=>{try{return movePlanned().length}catch{return 0}})();

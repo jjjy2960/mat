@@ -52,9 +52,13 @@ for f in xl:
     note(f,ok,' · '.join(msgs))
 # LibreOffice로 실제 열기 (csv로 변환이 되면 열린 것)
 if xl:
-    td=tempfile.mkdtemp();prof='file://'+tempfile.mkdtemp()
+    import shutil,pathlib
+    # v38: 맥·윈도는 soffice가 PATH에 없음 → SOFFICE 환경 변수, PATH, 표준 설치 위치 순으로 찾음
+    so=os.environ.get('SOFFICE') or shutil.which('soffice') or shutil.which('libreoffice') or next((c for c in ['/Applications/LibreOffice.app/Contents/MacOS/soffice',r'C:\Program Files\LibreOffice\program\soffice.exe',r'C:\Program Files (x86)\LibreOffice\program\soffice.exe'] if os.path.exists(c)),None)
+    td=tempfile.mkdtemp();prof=pathlib.Path(tempfile.mkdtemp()).as_uri()
     try:
-        r=subprocess.run(['soffice','-env:UserInstallation='+prof,'--headless','--convert-to','csv:Text - txt - csv (StarCalc):44,34,76','--outdir',td]+xl,capture_output=True,text=True,timeout=400)
+        if not so:raise FileNotFoundError('LibreOffice(soffice)를 찾지 못함 — 설치하거나 SOFFICE 환경 변수로 지정')
+        r=subprocess.run([so,'-env:UserInstallation='+prof,'--headless','--convert-to','csv:Text - txt - csv (StarCalc):44,34,76','--outdir',td]+xl,capture_output=True,text=True,timeout=400)
     except Exception as e:
         rows.append('문제  LibreOffice 실행 실패 '+str(e)[:80]);fail+=1
     else:

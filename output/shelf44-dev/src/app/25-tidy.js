@@ -118,7 +118,7 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
     const b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();if(s&&!/^\d+$/.test(s)){toast('일련번호는 숫자만 적으세요','w');return false}
     const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
     {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
-    let ch=false;for(const k of Object.keys(v))ch=setF(it,k,v[k],t)||ch;
+    const sh38=it.shelf;let ch=false;for(const k of Object.keys(v))ch=setF(it,k,v[k],t)||ch;if(it.shelf!==sh38)followMv37(it,it.shelf,t);
     const ok=$('#dOk').checked;if(ok!==it.ok||(ok&&ch)){setOk(it,ok,t+1);ch=true}
     if(ok&&it.rv){setF(it,'rv','',t+1);ch=true}else if(ch&&rvFixed(it,t+1))ch=true;
     if(ch)markItem(it.id);
@@ -175,7 +175,7 @@ $('#tdSerial').onclick=async()=>{snapTake('일련번호 매기기 전');const v=
   <label class="fld"><span>순서</span><select id="srO"><option value="box">상자 → 서가 → 서가 안 순서</option><option value="shelf">서가 → 서가 안 순서</option><option value="cls">보존기간 → 종료연도 → 단위과제 → 부서 → 서가</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option><option value="dret">부서 → 보존기간 → 종료연도</option><option value="ret">보존기간 → 부서 → 종료연도</option><option value="y2">종료연도 → 부서 → 보존기간</option></select></label>
   <div class="grid2" style="margin-top:8px"><label class="fld"><span>시작 번호</span><input id="srS" value="1" inputmode="numeric"></label><label class="fld"><span>대상</span><select id="srW"><option value="ok">확정된 철만</option><option value="all">지운 것 빼고 전부</option></select></label></div>
   <p class="sm mut" style="margin-top:8px">대상이 아닌 철의 일련번호는 지웁니다. 다시 매겨도 됩니다.</p>`,[{label:'취소',v:null},{label:'매기기',v:1,cls:'p'}]);
-  if(!v)return;const o=$('#srO').value,s=+$('#srS').value||1,w=$('#srW').value;const t=now();
+  if(!v)return;const sv=$('#srS').value.trim()||'1';if(!/^\d+$/.test(sv)||+sv<1||+sv>9999999)return toast('시작 번호는 1 이상 정수로 적으세요','w');const o=$('#srO').value,s=+sv,w=$('#srW').value;const t=now();
   const L=listItems();const T=w==='ok'?L.filter(x=>x.ok):L;
   const so={box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,cls:clsSort,...SORT_DT}[o];
   if(!T.length){toast(w==='ok'&&L.length?`확정된 철이 없어 아무것도 바꾸지 않았습니다. 대상을 '지운 것 빼고 전부'로 바꾸거나 철을 먼저 확정하세요 (전체 ${L.length}철)`:'일련번호를 매길 철이 없습니다','w');return}

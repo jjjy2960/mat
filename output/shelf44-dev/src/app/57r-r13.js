@@ -9,7 +9,7 @@ window.addEventListener('unhandledrejection',e=>log13('비동기',e.reason));
 async function diagnostic13(){
  let storage='확인 실패';
  try{const k='slr-test-'+Date.now();localStorage.setItem(k,'ok');storage=localStorage.getItem(k)==='ok'?'정상':'오류';localStorage.removeItem(k)}catch(e){log13('storage',e)}
- const checks=[['화면',mode44()+' · '+innerWidth+' × '+innerHeight],['조사 저장소',mode+(saveErr?' · 오류':flushT||unsaved.size?' · 저장 대기':' · 대기 작업 없음')],['임시 저장소',storage],['보관된 초안',Object.keys(drafts()).length+'건'],['파일 내보내기',M.lastExport?fmtHM(M.lastExport)+' 요청':'기록 없음'],['Excel / ZIP',[typeof XLSX,typeof window.XLSX?.CFB].map(s=>s==='undefined'?'확인 필요':'로드됨').join(' / ')]];
+ const checks=[['화면',mode44()+' · '+innerWidth+' × '+innerHeight],['조사 저장소',mode+(saveErr?' · 오류':flushT||unsaved.size?' · 저장 대기':' · 대기 작업 없음')],['임시 저장소',storage],['보관된 초안',(()=>{try{return M?Object.keys(drafts()).length+'건':'조사 없음'}catch(e){return '확인 실패'}})()],['파일 내보내기',M?.lastExport?fmtHM(M.lastExport)+' 요청':(M?'기록 없음':'조사 없음')],['Excel / ZIP',[typeof XLSX,typeof window.XLSX?.CFB].map(s=>s==='undefined'?'확인 필요':'로드됨').join(' / ')]];
  await modal('<h3>기기 점검</h3>'+checks.map(([k,v])=>'<p><b>'+k+'</b>　'+esc(v)+'</p>').join('')+'<hr><b>이번 실행의 최근 기록</b><p class="sm">‘handled’는 앱이 스스로 처리한 오류입니다. 철 제목 같은 입력 내용은 기록하지 않습니다.</p><div style="white-space:pre-wrap">'+esc(events13.slice(-8).reverse().join('\n')||'기록된 예외 없음')+'</div>',[{label:'닫기',v:null}])
 }
 function tools13(el){

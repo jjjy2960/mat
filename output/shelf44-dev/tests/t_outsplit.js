@@ -1,4 +1,4 @@
-const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
+const __ENV=require('./env.js');const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
 const run=require('./base.js');
 // 출력 탭 목록대장: 생산부서(실과)별 시트 나누기
 run(process.argv[2],120,async({pg,tab,modal,dl})=>{
@@ -10,7 +10,7 @@ run(process.argv[2],120,async({pg,tab,modal,dl})=>{
   globalThis.DLN='split';const f=await dl(async()=>{await pg.click('#outForm');await pg.waitForTimeout(700);await modal('last');await modal('last')});
   console.log('안내',await pg.innerText('#outMsg'));
   if(f){require('fs').copyFileSync(f,OUT+'out_split.xlsx');console.log('파일',require('path').basename(f))}else console.log('Error: 파일 없음');
-  if(f)console.log(require('child_process').execSync('python3 '+__dirname+'/chk_outsplit.py '+OUT+'out_split.xlsx').toString().trim());
+  if(f)console.log(String(__ENV.pyRun([require('path').join(__dirname,'chk_outsplit.py'),OUT+'out_split.xlsx']).stdout).trim());
   await pg.uncheck('#outSplit45');
   globalThis.DLN='nosplit';const g=await dl(async()=>{await pg.click('#outForm');await pg.waitForTimeout(500);await modal('last');await modal('last')});
   if(g)require('fs').copyFileSync(g,OUT+'out_nosplit.xlsx');console.log('끄면 안내',await pg.innerText('#outMsg'));

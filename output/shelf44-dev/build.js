@@ -19,7 +19,7 @@ if (!/^[0-9A-Za-z-]+$/.test(V.label) || !/^\d{4}-\d{2}-\d{2}-\d+$/.test(V.meta))
 
 function build() {
   const used = new Set();
-  const lines = fs.readFileSync(path.join(SRC, 'shell.html'), 'utf8').split('\n');
+  const lines = fs.readFileSync(path.join(SRC, 'shell.html'), 'utf8').replace(/\r\n/g, '\n').split('\n'); // v38: 윈도에서 CRLF로 받아도 조각을 찾게
   if (lines.pop() !== '') throw new Error('shell.html은 줄바꿈으로 끝나야 합니다');
   const out = [];
   const sub = t => t.replace(/@LABEL@/g, V.label).replace(/@META@/g, V.meta);
@@ -31,6 +31,7 @@ function build() {
     if (used.has(rel)) throw new Error('같은 조각을 두 번 넣음: ' + rel);
     used.add(rel);
     let t = fs.readFileSync(file, 'utf8');
+    if (!rel.startsWith('vendor/')) t = t.replace(/\r\n/g, '\n');
     if (!t.endsWith('\n')) throw new Error(rel + '은 줄바꿈으로 끝나야 합니다');
     out.push(rel.startsWith('vendor/') ? t : sub(t));
   }

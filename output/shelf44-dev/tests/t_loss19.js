@@ -1,4 +1,4 @@
-// v19 입력 누락 시험: 저장 직후 바로 새로고침(120ms 저장 지연 안)에도 철이 남는지 — 한 철씩·여러 철 한 번에·고치기·지우기·적던 칸
+const __ENV=require('./env.js');// v19 입력 누락 시험: 저장 직후 바로 새로고침(120ms 저장 지연 안)에도 철이 남는지 — 한 철씩·여러 철 한 번에·고치기·지우기·적던 칸
 // + 목록대장 엑셀: 화면의 살아 있는 철이 빠짐없이·겹침 없이 들어갔는지(제목·연도 대조, 지운 철은 없어야)
 const run=require('./base.js'),{execFileSync}=require('child_process');
 run(process.argv[2],40,async({pg,tab,modal,dl,card,errs})=>{
@@ -35,7 +35,7 @@ run(process.argv[2],40,async({pg,tab,modal,dl,card,errs})=>{
   const L=await live();await tab('out');
   const p=await dl(async()=>{await card('outForm');await pg.click('#outForm');await wait(700);await modal('last');await modal('last')});
   if(!p)return bad('목록대장 엑셀이 내려받아지지 않음');
-  const r=JSON.parse(execFileSync('python3',[__dirname+'/chk_loss19.py',p,JSON.stringify(L)]).toString());
+  const r=JSON.parse(String(__ENV.pyRun([require('path').join(__dirname,'chk_loss19.py'),p,JSON.stringify(L)]).stdout));
   console.log('E 목록대장',JSON.stringify(r));
   if(r.missing.length)bad('목록대장에 빠진 철 '+r.missing.length+': '+r.missing.slice(0,5).join(','));
   if(r.extra)bad('목록대장 줄 수가 살아 있는 철보다 많음 '+r.extra);

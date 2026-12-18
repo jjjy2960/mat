@@ -2,7 +2,7 @@
 function workFile(rows){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
   policy27:M.policy27,from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},sync:M.sync||{},zones:M.zones||{},base:M.base||'',batches:M.batches||[],issues:M.issues||{},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
-  kind:M.kind||'',au:M.au||null,alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,draw44:M.draw44||null,items:rows??[...I.values()]}}
+  kind:M.kind||'',au:M.au||null,...(M.auGone?{auGone:M.auGone}:{}),alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,draw44:M.draw44||null,items:rows??[...I.values()]}}
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
@@ -29,7 +29,7 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   const blob=new Blob([await workText()],{type:'application/json'});
   const name=`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`;
   const ok=await download(blob,name);if(ok===false)return;
-  if(identity32!==who32||rev32()!==at32){toast('내보내는 동안 자료가 변경됐습니다. 다시 저장하세요.','w');return}M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;exported32(who32,rev32());renderBanner();renderStart();
+  if(identity32!==who32||rev32()!==at32){toast('내보내는 동안 자료가 변경됐습니다. 다시 저장하세요.','w');return}M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who32,rev32());renderBanner();renderStart();
   if(DESK)return;
   /* v32: 태블릿·휴대폰에서 받은 파일을 바로 메신저·메일·드라이브로 보냄 (브라우저가 파일 공유를 지원할 때만) */
   const file=share32File(blob,name);
@@ -102,7 +102,12 @@ function combine(a,b,primary){
  const different=!same(a.xt,b.xt)||FIELDS.some(k=>!['del','delDecision','pos'].includes(k)&&!same(a[k],b[k])&&(ta[k]||tb[k]));
  const deleted=mb>ma?b.del:ma>mb?a.del:a.del||b.del;
  const pick=Math.max(da,db);
- if((!!a.del!==!!b.del&&(different||ma===mb)&&(!pick||Math.max(itT(a),itT(b))>pick))||a.hold||b.hold){
+ /* v38: 지움과 고침이 정말 맞설 때만 보류 — 지운 쪽의 지움이 가장 새 지움 결정이고, 살아 있는 쪽에 그보다 늦은 고침이 있을 때.
+    (옛 사본이 지운 철을 되살리거나, 지운 번호를 다시 쓴 새 철에 거짓 '지움' 충돌이 나던 문제) */
+ const dS=a.del?a:b,lS=a.del?b:a,dT=(dS.ft||{}).del||0,lDel=(lS.ft||{}).del||0;
+ const liveEdit=Math.max(0,...Object.entries(lS.ft||{}).filter(([k])=>!['del','delDecision','pos'].includes(k)).map(([,v])=>+v||0));
+ const clash=different&&dT>lDel&&liveEdit>dT;
+ if((!!a.del!==!!b.del&&(clash||ma===mb)&&(!pick||Math.max(itT(a),itT(b))>pick))||a.hold||b.hold){
  const hold=Math.max(a.hold||0,b.hold||0,ma,mb,1);
  if(hold>pick){if(a.hold!==hold||a.del||ta.del!==hold)changed=true;a.hold=hold;a.del=false;ta.del=hold}
  else if(a.hold){delete a.hold;changed=true}
@@ -331,7 +336,7 @@ const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:
 function mergeMeta(w){
  if(!M.policy27&&M.sid===w.sid&&Array.isArray(w.policy27?.required))M.policy27={required:w.policy27.required.filter(k=>Object.hasOwn(col27,k)),min:Number(w.policy27.min)||0};
   /* 기준표: 더 나중 것 */
-  if(w.codes&&(w.codes.t||0)>(M.codes.t||0))M.codes=clone(w.codes);
+  if(w.codes&&(w.codes.t||0)>(M.codes.t||0)){M.codes=clone(w.codes);CK=null}
   for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
   for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}

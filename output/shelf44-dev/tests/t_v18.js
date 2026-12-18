@@ -1,6 +1,6 @@
-// v18 안정성: (F7) IndexedDB를 못 쓰는 브라우저에서 localStorage 자료가 깨졌을 때 멈추고 덮어쓰지 않음, 멀쩡한 자료는 그대로 열림
+const __ENV=require('./env.js');// v18 안정성: (F7) IndexedDB를 못 쓰는 브라우저에서 localStorage 자료가 깨졌을 때 멈추고 덮어쓰지 않음, 멀쩡한 자료는 그대로 열림
 const { chromium } = require('playwright');const bad=m=>console.log('  Error: '+m);
-(async()=>{const F='file://'+process.argv[2];const br=await chromium.launch();
+(async()=>{const F=__ENV.fileUrl(process.argv[2]);const br=await chromium.launch();
  async function open(doc){const ctx=await br.newContext({viewport:{width:1280,height:800}});
   await ctx.addInitScript(d=>{try{Object.defineProperty(window,'indexedDB',{get(){return {open(){throw Error('no idb (시험)')}}}})}catch(e){}if(!sessionStorage.getItem('t18')){sessionStorage.setItem('t18','1');localStorage.clear();localStorage.setItem('slr-mode','admin');localStorage.setItem('slr-doc',d)}},doc);
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));await pg.goto(F);await pg.waitForTimeout(2500);return {ctx,pg,errs}}

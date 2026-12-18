@@ -1,6 +1,6 @@
 // 비동기 함수(async)를 부른 결과를 참/거짓·값으로 바로 쓰는 곳 찾기 (Promise는 늘 참이라 버그)
 // 사용: node tools/async_misuse.js tools/.lint/app.js
-const espree=require('/home/user/mat/node_modules/espree');const fs=require('fs');
+const espree=require('espree');const fs=require('fs');
 const src=fs.readFileSync(process.argv[2],'utf8');const ast=espree.parse(src,{ecmaVersion:'latest',loc:true,range:true});
 const asyncNames=new Set();
 (function walk(n){if(!n||typeof n.type!=='string')return;

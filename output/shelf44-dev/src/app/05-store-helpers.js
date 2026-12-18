@@ -75,7 +75,8 @@ async function package23(test=false){const who32=identity32,at32=rev32();
  const w=await archiveRead23(f);waitUI('임시 저장소에 복원 후 원본 대조',3,4,false);
  const p=await sandbox23(w);stopWait();
  const ok=await modal('<h3>시험 복원 통과</h3><p>'+esc(w.name)+' · 삭제 포함 '+p.count.toLocaleString()+'철 · 서가 그룹 '+p.shelves.length+'개</p><p>전체 작업 데이터와 서가별 SHA-256 일치</p><p class="sm">현재 조사는 바뀌지 않았습니다. 다른 기기에서는 첫 화면의 작업 파일 불러오기에서 ZIP을 선택하세요. 현재 조사에 병합하려면 작업 파일 병합을 이용하세요. 로컬 초안과 기기 내 사본은 포함하지 않습니다.</p>',test?[{label:'닫기',v:null}]:[{label:'취소',v:null},{label:'ZIP 저장',cls:'p',v:1}]);
- if(ok&&await download(f,f.name)!==false&&!test)exported32(who32,at32)
+ /* v38: 검증한 백업 ZIP도 작업 파일 저장으로 셈 (머리줄·배터리 경고가 계속 '저장 안 함'이던 문제) */
+ if(ok&&await download(f,f.name)!==false&&!test){if(M&&identity32===who32&&rev32()===at32){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who32,rev32());renderBanner()}else exported32(who32,at32)}
  }catch(e){stopWait();await modal('<h3>백업 검증 실패</h3><p>'+esc(e.message)+'</p><p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
 }
 async function points23(){

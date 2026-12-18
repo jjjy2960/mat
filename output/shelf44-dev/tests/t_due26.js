@@ -1,4 +1,4 @@
-// t_due26 (12-15R31): 보존기간 경과 명단 — 출력 카드, 넣을 것 3가지, 미리보기·요약, 엑셀·CSV, 목록 정리에서 바로 가기, 대장 조사의 대상 고르기
+const __ENV=require('./env.js');// t_due26 (12-15R31): 보존기간 경과 명단 — 출력 카드, 넣을 것 3가지, 미리보기·요약, 엑셀·CSV, 목록 정리에서 바로 가기, 대장 조사의 대상 고르기
 const run=require('./base.js');
 run(process.argv[2],30,async({pg,tab,dl})=>{const bad=m=>console.log('  Error: '+m);
  // 자료: 2000년 5년(경과), 올해 말 끝남, 2년 뒤 끝남, 영구, 연도 모름
@@ -13,7 +13,7 @@ run(process.argv[2],30,async({pg,tab,dl})=>{const bad=m=>console.log('  Error: '
  const fx=await dl(()=>pg.click('#exXlsx'),'due');const fc=await dl(()=>pg.click('#exCsv'),'duecsv');console.log('파일',fx&&require('path').basename(fx),fc&&require('path').basename(fc));
  if(!fx||!fc)bad('파일이 안 나옴');
  if(fc){const t=require('fs').readFileSync(fc,'utf8');const lines=t.trim().split(/\r?\n/);console.log('CSV 줄',lines.length,lines[0].slice(0,60));if(lines.length!==5)bad('CSV 줄 수 '+lines.length);if(!/출처/.test(lines[0]))bad('CSV 머리글')}
- if(fx){const xml=require('child_process').spawnSync('unzip',['-p',fx,'xl/workbook.xml']).stdout.toString();const names=[...xml.matchAll(/<sheet [^>]*name="([^"]+)"/g)].map(m=>m[1]);console.log('시트',names.join(','));if(!names.includes('요약')||!names.includes('계산 못 한 철'))bad('엑셀 시트 '+names)}
+ if(fx){const xml=String(__ENV.pyRun(['-I','-c','import zipfile,sys;sys.stdout.write(zipfile.ZipFile(sys.argv[1]).read("xl/workbook.xml").decode())',fx]).stdout||'');const names=[...xml.matchAll(/<sheet [^>]*name="([^"]+)"/g)].map(m=>m[1]);console.log('시트',names.join(','));if(!names.includes('요약')||!names.includes('계산 못 한 철'))bad('엑셀 시트 '+names)}
  // 대장 조사: 대상 고르기 (대장 철 / 새로 입력한 철), 없음 판정은 빠짐, 출처 열
  const led=await pg.evaluate(()=>{const M=__slr.M,I=__slr.I;M.kind='ledger';const t=Date.now();
   const mk=(id,chk)=>{const x={id,dev:'LEDGER',title:'대장 '+id,y1:'2001',y2:'2001',ret:'5',dept:'총무과',shelf:'01-01',at:t-864e5*30,chk,cAt:chk?t:0,cBy:chk?'박':'',log:[]};I.set(id,x);markItem(id)};

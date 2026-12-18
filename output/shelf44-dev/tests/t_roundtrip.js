@@ -1,4 +1,4 @@
-// 12-15R8 자료 왕복: 특수 글자 철을 화면으로 입력·수정·삭제 → 작업 파일 → 새 기기에서 불러오기 → 값이 같은지,
+const __ENV=require('./env.js');// 12-15R8 자료 왕복: 특수 글자 철을 화면으로 입력·수정·삭제 → 작업 파일 → 새 기기에서 불러오기 → 값이 같은지,
 // 2차 대조용 대장 엑셀 → 새 조사에서 대장으로 불러오기 → 제목이 같은지, 화면에 HTML이 실행되지 않는지
 const run=require('./base.js'),fs=require('fs'),{chromium}=require('playwright');
 const W=['이모지 📚 철 𠀀𠀁 (서로게이트)','RTL ‏עברית‏ 섞임','제로폭​문자​철','=SUM(A1)+1','<img src=x onerror="window.__x=1">철','앞 공백 철','"큰따옴표" \'작은\' & 철','가'.repeat(300),'\\역슬래시\\ / 슬래시 철','% _ * ? 와일드카드 철'];
@@ -23,7 +23,7 @@ run(process.argv[2],1,async({pg,tab,modal,dl,card,errs,dialogs})=>{
   // 새 기기
   const br=await chromium.launch();const ctx=await br.newContext({viewport:{width:1440,height:900}});await ctx.addInitScript(()=>{try{localStorage.setItem('slr-mode','admin')}catch{}});await ctx.addInitScript({path:__dirname+'/ask61auto.js'});
   const B=await ctx.newPage();const errB=[];B.on('pageerror',e=>errB.push(e.message));B.on('dialog',d=>{errB.push('dialog '+d.message());d.dismiss()});
-  await B.goto('file://'+process.argv[2]);await B.waitForTimeout(700);await B.fill('#nsName','다른 기기');await B.fill('#nsOrg','기관');await B.fill('#nsWho','이');await B.fill('#nsCode',(await B.inputValue('#nsCode'))||'A');await B.click('#nsGo');await B.waitForTimeout(400);
+  await B.goto(__ENV.fileUrl(process.argv[2]));await B.waitForTimeout(700);await B.fill('#nsName','다른 기기');await B.fill('#nsOrg','기관');await B.fill('#nsWho','이');await B.fill('#nsCode',(await B.inputValue('#nsCode'))||'A');await B.click('#nsGo');await B.waitForTimeout(400);
   let done=null;const p=B.evaluate(async t=>{await window.__slr.importWork([new File([t],'w.json',{type:'application/json'})]);return 1},wt).then(v=>done=v).catch(e=>done='ERR '+e.message);
   for(let i=0;i<60&&!done;i++){await B.waitForTimeout(250);const b=await B.$('#modal.on #modalBox .acts button:last-child');if(b&&await b.evaluate(x=>x.disabled)){const c=await B.$('#modalBox input[type=checkbox]:not(:checked)');if(c){console.log('삭제·충돌 확인 체크');await c.check()}await B.waitForTimeout(150)}
     if(b){await b.click({timeout:5000}).catch(e=>console.log('Error: B 창 단추를 못 누름 '+e.message.split('\n').slice(0,3).join(' ')))}}
@@ -37,7 +37,7 @@ run(process.argv[2],1,async({pg,tab,modal,dl,card,errs,dialogs})=>{
   await B.evaluate(()=>document.querySelector('#tabs button[data-t=check]').click());await B.waitForTimeout(300);
   const ctx2=await br.newContext({viewport:{width:1440,height:900}});await ctx2.addInitScript(()=>{try{localStorage.setItem('slr-mode','admin')}catch{}});await ctx2.addInitScript({path:__dirname+'/ask61auto.js'});
   const C=await ctx2.newPage();C.on('pageerror',e=>errB.push('C '+e.message));C.on('dialog',d=>{errB.push('dialog '+d.message());d.dismiss()});
-  await C.goto('file://'+process.argv[2]);await C.waitForTimeout(700);await C.fill('#nsName','대장 왕복');await C.fill('#nsOrg','기관');await C.fill('#nsWho','박');await C.fill('#nsCode',(await C.inputValue('#nsCode'))||'A');await C.click('#nsGo');await C.waitForTimeout(400);
+  await C.goto(__ENV.fileUrl(process.argv[2]));await C.waitForTimeout(700);await C.fill('#nsName','대장 왕복');await C.fill('#nsOrg','기관');await C.fill('#nsWho','박');await C.fill('#nsCode',(await C.inputValue('#nsCode'))||'A');await C.click('#nsGo');await C.waitForTimeout(400);
   await C.evaluate(()=>document.querySelector('#tabs button[data-t=check]').click());await C.waitForTimeout(300);
   const [fc]=await Promise.all([C.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),C.click('#ckLoad')]);await fc.setFiles(lf);
   for(let i=0;i<20;i++){await C.waitForTimeout(300);const m=await C.$('#modal.on');if(m){const bs=await C.$$('#modalBox .acts button');await bs[bs.length-1].click()}}

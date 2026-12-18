@@ -140,11 +140,14 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   if(!s||!id0)return toast('서가와 임시번호를 확인하세요','w');if(!v.title)return toast('제목을 먼저 적으세요 (연도가 있으면 해마다 바꿔 넣습니다)','w');
   if(!v.ret)return toast('보존기간을 먼저 고르세요','w');if(v.regNo)return toast('등록번호는 철마다 따로 넣으세요. 공통 등록번호 칸을 비워 주세요','w');
   if(M.ledger&&id0.code==='L')return toast('대장 기호 L은 사용할 수 없습니다','w');
-  const ty=tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:THIS_YEAR);
+  /* v38: '2015-16'·'2015~16'처럼 끝 해를 두 자리로 쓴 제목은 두 해를 함께 옮김 ('2016-16' 같은 거꾸로 된 범위 방지) */
+  const sr38=/^(\s*[‘'"(\[]?)((?:1[5-9]|20)\d{2})(\s*년?\s*[-~～]\s*)(\d{2})(?!\d)/.exec(v.title||'');
+  const short38=y=>{const d=y-(+sr38[2]);return sr38[1]+y+sr38[3]+String((+sr38[4]+d+100)%100).padStart(2,'0')+v.title.slice(sr38[0].length)};
+  const ty=sr38?[+sr38[2],+sr38[2]]:tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:THIS_YEAR);
   const keepY2=yNum(v.y2)&&yNum(v.y1)&&yNum(v.y2)>yNum(v.y1);
   /* 12-15R23: [묶음 등록]을 합침 — 첫 권 번호(예: 3/5부터)와, 한 해만 고르면 입력 칸의 연도 범위(예: 2015~2019)를 그대로 씀 */
   const rows=(a,b,n,s0=1)=>{const out=[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
-    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=ty&&!keep?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
+    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=sr38&&!keep?short38(y):ty&&!keep?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
       out.push({title:t,y1:keep?v.y1:y,y2:keep?v.y2:y,vol:n>1?k+'/'+n:''})}
     if(out.length>500)return null;return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))};
   const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${ty?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>

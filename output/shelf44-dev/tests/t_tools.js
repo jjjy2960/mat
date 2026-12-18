@@ -1,10 +1,10 @@
-// 12-15g 작업 도구: 5묶음(저장·백업, 여러 기기 합치기, 검사, 현장 작업 관리, 설정), 고급 접힘, 찾기, 설정 묶음 단추, 29개+2개 빠짐없음
+const __ENV=require('./env.js');// 12-15g 작업 도구: 5묶음(저장·백업, 여러 기기 합치기, 검사, 현장 작업 관리, 설정), 고급 접힘, 찾기, 설정 묶음 단추, 29개+2개 빠짐없음
 const {chromium,devices}=require('playwright');
 (async()=>{const F=process.argv[2];const br=await chromium.launch();const bad=m=>console.log('  Error: '+m);
  for(const dev of ['PC','iPhone 13']){
   const ctx=await br.newContext(dev==='PC'?{viewport:{width:1440,height:900}}:devices[dev]);const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   await pg.addInitScript(()=>localStorage.setItem('slr-mode','admin'));
-  await pg.goto('file://'+F);await pg.waitForTimeout(700);await pg.fill('#nsName','도구시험');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(800);
+  await pg.goto(__ENV.fileUrl(F));await pg.waitForTimeout(700);await pg.fill('#nsName','도구시험');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(800);
   await pg.evaluate(()=>operationHome());await pg.waitForTimeout(400);
   const r=await pg.evaluate(()=>({nav:[...document.querySelectorAll('#toolNav28 button')].map(b=>b.textContent.trim()),
    hot:[...document.querySelectorAll('#hot31 button')].map(b=>b.dataset.op),

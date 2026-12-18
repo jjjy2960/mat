@@ -1,8 +1,8 @@
-// v34 5번: 색을 고른 적 없는 기기는 기기 설정(다크·대비 높임)을 따르고, 고른 적이 있으면 그대로. 윈도 고대비는 덧씌우지 않음
+const __ENV=require('./env.js');// v34 5번: 색을 고른 적 없는 기기는 기기 설정(다크·대비 높임)을 따르고, 고른 적이 있으면 그대로. 윈도 고대비는 덧씌우지 않음
 const {chromium}=require('playwright');const F=process.argv[2];
 (async()=>{let bad=0;const ok=(c,m)=>{console.log((c?'ok ':'BAD ')+m);if(!c)bad++};const errs=[];const br=await chromium.launch();
  async function skin(opts,init){const ctx=await br.newContext({viewport:{width:1200,height:800},...opts});if(init)await ctx.addInitScript(init);const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+F);await pg.waitForTimeout(600);const r=await pg.evaluate(()=>({s:document.documentElement.dataset.skin,stored:localStorage.getItem('slr-skin28'),label:document.getElementById('skin28').textContent}));return {pg,ctx,r}}
+  await pg.goto(__ENV.fileUrl(F));await pg.waitForTimeout(600);const r=await pg.evaluate(()=>({s:document.documentElement.dataset.skin,stored:localStorage.getItem('slr-skin28'),label:document.getElementById('skin28').textContent}));return {pg,ctx,r}}
  let x=await skin({colorScheme:'light'});ok(x.r.s==='day'&&!x.r.stored,'밝은 기기, 고른 적 없음 → 기본, 저장 안 함');await x.ctx.close();
  x=await skin({colorScheme:'dark'});ok(x.r.s==='night'&&!x.r.stored&&x.r.label.includes('기기 설정'),'다크 기기 → 다크(기기 설정 표시) '+x.r.label);
  // 기기 설정이 바뀌면 따라감

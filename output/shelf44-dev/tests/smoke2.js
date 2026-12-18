@@ -1,4 +1,4 @@
-const { chromium, devices } = require('playwright');
+const __ENV=require('./env.js');const { chromium, devices } = require('playwright');
 const file = process.argv[2], DEV = process.env.DEV;
 (async () => {
   const br = await chromium.launch();
@@ -6,7 +6,7 @@ const file = process.argv[2], DEV = process.env.DEV;
   await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} });
   const pg = (await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());
   const errs = []; pg.on('pageerror', e => errs.push('PAGE '+e.message)); pg.on('console', m => { if (m.type()==='error') errs.push('CONSOLE '+m.text().slice(0,150)) }); pg.on('dialog', d => d.accept());
-  await pg.goto('file://' + file); await pg.waitForTimeout(800);
+  await pg.goto(__ENV.fileUrl(file)); await pg.waitForTimeout(800);
   await pg.fill('#nsName', '시험'); await pg.fill('#nsOrg', '기관'); await pg.fill('#nsWho', '김');
   await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo'); await pg.waitForTimeout(400);
   const tab = t => pg.evaluate(t => document.querySelector('#tabs button[data-t='+t+']').click(), t);

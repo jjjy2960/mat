@@ -1,4 +1,4 @@
-// v36 2차 피드백(연령대·비슷한 프로그램): B1 글자 키운 태블릿(휴대폰 틀) 위 띠 줄이기, B2 글자 크기 3단계(고대비와 나눔),
+const __ENV=require('./env.js');// v36 2차 피드백(연령대·비슷한 프로그램): B1 글자 키운 태블릿(휴대폰 틀) 위 띠 줄이기, B2 글자 크기 3단계(고대비와 나눔),
 // B3 알림 시간(글자 수·손가락 대면 멈춤), B4 쉬운 말 먼저인 칸 이름, C1 남은 서가 수, C2 다른 기기 합친 때, C3 표본 검수 "그날 입력분"·3%
 // 사용: node t_v36.js /abs/Shelf44.html   (DEV=기기 이름. 없으면 PC)
 const {chromium,devices:d0}=require('playwright');const fs=require('fs');
@@ -16,7 +16,7 @@ async function page(br,mode,init){const ctx=await br.newContext({...dv,acceptDow
   await ctx.addInitScript(([a,b])=>{try{if(a)localStorage.setItem('slr-mode',a);for(const [k,v] of Object.entries(b||{}))localStorage.setItem(k,v)}catch(e){}},[mode,init]);
   await ctx.addInitScript({path:__dirname+'/ask61auto.js'});const pg=await ctx.newPage();
   pg.on('dialog',d=>d.accept());pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await pg.goto('file://'+file);await pg.waitForTimeout(700);return pg}
+  await pg.goto(__ENV.fileUrl(file));await pg.waitForTimeout(700);return pg}
 async function make(pg){await pg.fill('#nsName','v36');await pg.fill('#nsWho','김');await pg.fill('#nsCode','A');await pg.click('#nsGo');await pg.waitForTimeout(1500)}
 const put=async(pg,sh,t)=>{await tab(pg,'input');await pg.fill('#inShelf',sh);await pg.press('#inShelf','Enter');await pg.waitForTimeout(150);
   await pg.fill('#fTitle',t);await pg.fill('#fY1','2010');await pg.press('#fTitle','Enter');await pg.waitForTimeout(300)};

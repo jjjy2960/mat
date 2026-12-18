@@ -1,0 +1,10 @@
+# v38: 윈도(git core.autocrlf)에서 받아도 줄 끝이 LF로 유지되게 — CRLF면 빌드·시험이 깨짐
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.zip binary
+*.pdf binary
+*.docx binary
+*.hwpx binary

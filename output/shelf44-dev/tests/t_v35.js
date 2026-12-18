@@ -1,4 +1,4 @@
-// v35 첫 서가 조사 문서 A1~A8: 조사 만들기(빈 칸·기호 칩·기기 대수), 모드 고른 뒤 안내, 서가 번호 모양,
+const __ENV=require('./env.js');// v35 첫 서가 조사 문서 A1~A8: 조사 만들기(빈 칸·기호 칩·기기 대수), 모드 고른 뒤 안내, 서가 번호 모양,
 // 목록 끝 [다음 칸]·[다음 서가], 끝낸 서가 늦은 철 알림, 남은 라벨 알림, 시작 화면 준비 두 줄, 같은 이름 다른 조사 합치기 안내
 // 사용: node t_v35.js /abs/Shelf44.html   (DEV=기기 이름)
 const {chromium,devices:d0}=require('playwright');const fs=require('fs');
@@ -15,7 +15,7 @@ async function page(br,mode){const ctx=await br.newContext({...dv,acceptDownload
   if(mode)await ctx.addInitScript(a=>{try{localStorage.setItem('slr-mode',a)}catch(e){}},mode);
   await ctx.addInitScript({path:__dirname+'/ask61auto.js'});const pg=await ctx.newPage();
   pg.on('dialog',d=>d.accept());pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await pg.goto('file://'+file);await pg.waitForTimeout(700);return pg}
+  await pg.goto(__ENV.fileUrl(file));await pg.waitForTimeout(700);return pg}
 const put=async(pg,sh,t)=>{await tab(pg,'input');await pg.fill('#inShelf',sh);await pg.press('#inShelf','Enter');await pg.waitForTimeout(150);
   await pg.fill('#fTitle',t);await pg.fill('#fY1','2010');await pg.press('#fTitle','Enter');await pg.waitForTimeout(250)};
 const cur=pg=>pg.evaluate(()=>__slr.M.cur.shelf);

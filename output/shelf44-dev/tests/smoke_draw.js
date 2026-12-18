@@ -1,8 +1,8 @@
-const { chromium, devices } = require('playwright');
+const __ENV=require('./env.js');const { chromium, devices } = require('playwright');
 (async()=>{const file=process.argv[2];for(const D of ['', 'iPad (gen 7)','Galaxy Tab S4','iPhone 13']){
  const br=await chromium.launch();const ctx=await br.newContext(D?devices[D]:{viewport:{width:1440,height:900}});await ctx.addInitScript(()=>{try{localStorage.setItem('slr-mode','field')}catch(e){}});
  const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const errs=[];pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto('file://'+file);await pg.waitForTimeout(600);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(400);
+ await pg.goto(__ENV.fileUrl(file));await pg.waitForTimeout(600);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(400);
  await pg.evaluate(()=>document.querySelector('#tabs button[data-t=input]').click());for(const s of ['01-01','01-03','02-01']){await pg.fill('#inShelf',s);await pg.press('#inShelf','Enter');await pg.fill('#fTitle','철');await pg.fill('#fY1','2010');await pg.press('#fTitle','Enter');await pg.waitForTimeout(120)}
  const vis=await pg.evaluate(()=>{const b=document.querySelector('#tabs button[data-t=draw]');return !!b&&!b.classList.contains('fhide')});
  await pg.evaluate(()=>document.querySelector('#tabs button[data-t=draw]').click());await pg.waitForTimeout(500);

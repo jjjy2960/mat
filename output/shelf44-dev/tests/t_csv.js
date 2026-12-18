@@ -1,8 +1,8 @@
-// 12-15R6 CSV 내보내기: 목록대장·대장 정렬·점검 결과. 엑셀과 같은 값인지, BOM·CRLF, 수식 주입 막기, 따옴표·쉼표·줄바꿈
+const __ENV=require('./env.js');// 12-15R6 CSV 내보내기: 목록대장·대장 정렬·점검 결과. 엑셀과 같은 값인지, BOM·CRLF, 수식 주입 막기, 따옴표·쉼표·줄바꿈
 const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
 const run=require('./base.js'),cp=require('child_process'),fs=require('fs');
 const keep=(p,ext)=>{if(!p)return null;const q=p+'.'+ext;fs.copyFileSync(p,q);return q};
-const chk=(c,x,si)=>console.log(cp.execSync(`python3 ${__dirname}/chk_csv.py "${c}" "${x}" ${si||0}`).toString().trim());
+const chk=(c,x,si)=>console.log(String(__ENV.pyRun([require('path').join(__dirname,'chk_csv.py'),c,x,String(si||0)]).stdout).trim());
 run(process.argv[2],60,async({pg,tab,modal,toast,dl,card})=>{
   const bad=m=>console.log('Error: '+m);
   await pg.evaluate(()=>{const a=[...window.__slr.I.values()].filter(x=>!x.del);a[0].title='=HYPERLINK("http://x","눌러")';a[1].title='쉼표, "따옴표" 그리고\n줄바꿈';a[2].dept='+부서';a[3].title='@SUM(1)';a[4].title='-1+2';a[5].title='-';a[6].note='-5';window.__slr.ver?.()});
@@ -28,7 +28,7 @@ run(process.argv[2],60,async({pg,tab,modal,toast,dl,card})=>{
   await pg.click('#ckBody [data-cv="sort"]');await pg.waitForTimeout(400);
   globalThis.DLN='csvSx';const sx=keep(await dl(async()=>{await pg.click('#s44xl');await pg.waitForTimeout(400)}),'xlsx');
   globalThis.DLN='csvSc';const sc=keep(await dl(async()=>{await pg.click('#s44csv');await pg.waitForTimeout(400)}),'csv');
-  if(!sx||!sc)bad('대장 정렬 파일 없음');else{const rows=cp.execSync(`python3 -c "import csv,sys;r=list(csv.reader(open(sys.argv[1],encoding='utf-8-sig',newline='')));print(len(r)-1,'|'.join(r[0]),r[1][0])" "${sc}"`).toString().trim();console.log('대장 정렬 CSV',rows);
+  if(!sx||!sc)bad('대장 정렬 파일 없음');else{const rows=String(__ENV.pyRun(['-c',"import csv,sys;r=list(csv.reader(open(sys.argv[1],encoding='utf-8-sig',newline='')));print(len(r)-1,'|'.join(r[0]),r[1][0])",sc]).stdout).trim();console.log('대장 정렬 CSV',rows);
     const n=await pg.evaluate(()=>[...window.__slr.I.values()].filter(x=>x.lsn&&!x.del).length);if(+rows.split(' ')[0]!==n)bad(`대장 정렬 CSV 줄 수 ${rows.split(' ')[0]} ≠ 대장 ${n}`);if(!/^묶음\|연번/.test(rows.split(' ')[1]))bad('묶음 열 없음')}
   // 3) 점검 결과
   await tab('out');await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));
