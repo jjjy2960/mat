@@ -92,14 +92,18 @@ $('#return50').onclick=()=>{
  const t=$$('#hTiles button').find(el=>el.querySelector('b')?.textContent===id)||$('#hTilesH');
  t.tabIndex=t.tagName==='BUTTON'?0:-1;t.focus({preventScroll:true});t.scrollIntoView({block:'center',behavior:'instant'})
 };
+/* v37 남은 기간 어림: 최근 14일 동안 서가를 마감한 날(작업일)만 세어 하루 평균 마감 서가 수로 나눔. 작업하지 않은 날은 빼므로 '작업일' 기준 */
+function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!g.s.done).length;if(!real.length)return '';if(!left)return '모든 서가 마감';
+ const from=now()-14*864e5,days=new Set();let n=0;for(const g of real){const d=+g.s.done||0;if(d>=from){n++;days.add(new Date(d).toDateString())}}
+ if(!n)return '남은 서가 '+left+'곳 · 서가를 마감하면 남은 기간을 어림합니다';
+ const per=n/days.size,need=Math.ceil(left/per);return '남은 서가 '+left+'곳 · 최근 작업일 하루 '+(Math.round(per*10)/10)+'곳 마감 → 약 '+need+' 작업일'}
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 미입력')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
  hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 갱신')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
- <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
- <progress aria-label="승인한 서가 비율" max="${list.length||1}" value="${approved}"></progress>
- <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button></div>
+ <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v],i)=>i===3?'<div class="apv37">'+k+'<b>'+v+'</b><progress aria-label="승인한 서가 비율" max="'+(list.length||1)+'" value="'+approved+'"></progress></div>':'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
+ <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button><span class="eta37" id="eta37">${esc(eta37(list))}</span></div>
  <div id="board46"></div>
  <div class="row"><input id="hId" autocomplete="off" placeholder="관리번호 예 A-0001" aria-label="이력 조회 관리번호">${hb('hLog','철 이력')}</div></div>
  <div class="zone"><details id="uxMap"><summary>서고 배치도 · 위치와 마감 현황</summary><div id="uxMapInner"></div></details></div><div class="zone"><div class="row"><h3 id="hTilesH" style="margin:0">서가별 수량과 마감</h3><button class="btn s" id="hAll46" hidden>전체 서가 보기</button></div>

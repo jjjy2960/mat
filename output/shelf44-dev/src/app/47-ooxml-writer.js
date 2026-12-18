@@ -402,7 +402,7 @@ function goCard32(){
  else if(phone32()||document.documentElement.classList.contains('tablet'))$('#ckSeq')?.scrollIntoView({block:'start',behavior:'instant'})
 }
 async function fastLedger32(){
- const {L,E}=ledRowsAll(),n=L.length+E.length;
+ const {L,E}=ledRowsAll(),n=L.length+E.length;if(!n)return toast('내보낼 대장 철이 없습니다','w');
  const header=['관리번호','연번','대장 서가','기록물철 제목','부서명','시작연도','종료연도','보존기간','대장 상자','점검결과','실제 서가번호','비고','점검일시','점검자','실물 권수','포장박스','현재 위치','권호','등록번호'];
  waitUI('대장 점검표 준비');
  try{

@@ -624,3 +624,7 @@ async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvF
    {name:'이동 목록',title:`${M.name} · 이동 목록 ${P.length}철 (옮김 ${P.filter(x=>x.mvd).length}) · ${ymd()}`,cols:[{name:'보낼 서가',w:10},{name:'받을 서가',w:10},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'권수',w:6},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'옮김',w:7},{name:'옮긴 때',w:16},{name:'옮긴 사람',w:9}],rows},
    {name:'받을 서가별',title:'받을 서가별 철 수',cols:[{name:'받을 서가',w:12},{name:'계획(철)',w:9},{name:'권',w:8},{name:'옮김',w:9},{name:'남음',w:9}],rows:[...byTo.entries()].sort((a,b)=>ncmp(a[0],b[0])).map(([s,a])=>{const d=a.filter(x=>x.mvd).length;return [s,a.length,a.reduce((m,x)=>m+qtyOf(x),0),d,a.length-d]})}]);
   toast('이동 목록 엑셀을 저장했습니다')}
+
+/* v37: 상자 옮기기·서가 옮기기·일괄 서가 바꾸기처럼 이동 기록 밖에서 서가를 바꿀 때, 이미 끝난 이동의 목적지(to)도 따라가게 함
+   (그대로 두면 마감 점검이 '경로 확인'으로 잡고 검토 화면에 옛 목적지 서가에 있다고 나옴) */
+function followMv37(x,sh,t){if(x&&x.mvd&&x.to&&x.to!==sh)setF(x,'to',sh,t)}

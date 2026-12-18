@@ -36,7 +36,7 @@ async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();const
   const isNew=!M.shelves[to]||M.shelves[to].del;
   if(!await ask61(`서가 ${from}의 ${L.length}철을 서가 ${to}${isNew?' (새 서가)':''}로 옮깁니다.\n[작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'옮기기'}))return false;
   if(isNew)M.shelves[to]=shNew(to,now(),Object.keys(M.shelves).length,M.shelves[to]);
-  startGroup('서가 옮기기 · '+from+' → '+to);let n=0;try{for(const x of L)if(setF(x,'shelf',to)){markItem(x.id,true);n++}}finally{endGroup()}
+  startGroup('서가 옮기기 · '+from+' → '+to);let n=0;try{for(const x of L)if(setF(x,'shelf',to)){followMv37(x,to,now());markItem(x.id,true);n++}}finally{endGroup()}
   invalidate(from);invalidate(to);markMeta();renderAll();toast(`${n}철을 서가 ${to}로 옮겼습니다`);return true}
 function shelfMoveUi30(shelf){const box=$('#modalBox'),tb=box&&box.querySelector('table.rv9');if(!tb||READONLY||$('#mvBar30'))return;
   const rows=$$('tr[data-rv9]',tb);if(!rows.length)return;

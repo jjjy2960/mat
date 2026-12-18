@@ -356,8 +356,12 @@ async function ckMemo(it){
   let note=String($('#mmNote').value||'').trim();for(const n of nts)if(!note.split(/\s*,\s*/).includes(n))note=note?note+', '+n:n;
   for(const n of NOTES)if(!nts.includes(n))note=note.split(/\s*,\s*/).filter(x=>x!==n).join(', ');
   setF(it,'cond',cond,t);setF(it,'note',note,t);
-  const y1=parseY($('#mmY1').value),y2=parseY($('#mmY2').value),r=normRet($('#mmR').value);
-  if(Number.isNaN(y1)||Number.isNaN(y2)){toast('연도는 숫자로 적으세요 (모르면 미상)','w')}else{setF(it,'y1',y1,t);setF(it,'y2',y2??y1,t)}
+  /* v37: 입력 화면처럼 두 자리 연도(15→2015)를 바꾸고, 범위 밖·시작>종료는 저장하지 않음 */
+  const y1=parseY(yy2($('#mmY1').value)),y2=parseY(yy2($('#mmY2').value)),r=normRet($('#mmR').value);
+  if(Number.isNaN(y1)||Number.isNaN(y2)){toast('연도는 숫자로 적으세요 (모르면 미상)','w')}
+  else if(!yOk(y1)||!yOk(y2))toast(`연도는 ${YMIN}~${THIS_YEAR+1} 사이로 적으세요. 연도는 고치지 않았습니다`,'w')
+  else if(typeof y1==='number'&&typeof y2==='number'&&y1>y2)toast('시작 연도가 종료 연도보다 늦습니다. 연도는 고치지 않았습니다','w')
+  else{setF(it,'y1',y1,t);setF(it,'y2',y2??y1,t)}
   if(r===null&&$('#mmR').value.trim())toast('보존기간을 알아보지 못해 그대로 둡니다','w');else setF(it,'ret',r||'',t);
   setF(it,'title',$('#mmT').value.trim(),t);setF(it,'dept',$('#mmD').value.trim(),t);
   /* v31: 메모만 저장해도 '있음'이 되던 것을 없앰 — 결과는 [있음]·[없음]·[위치다름]으로만 정함 */

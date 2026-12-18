@@ -1,11 +1,15 @@
 /* ---------------- 공통 화면 도구 ---------------- */
 /* v32 W1: 확인 창(dialog 맨 위 층)이 떠 있으면 알림이 창 뒤에 가려졌음 → 그동안은 맨 위 층 알림 상자(#toastTop, popover)에 냄 */
-function toastBox32(){const main=$('#toast'),top=$('#toastTop');let modalOpen=false;try{modalOpen=!!document.querySelector('dialog:modal')}catch{}
+function toastBox32(){const main=$('#toast');let top=$('#toastTop');
+  if(!top&&main){top=document.createElement('div');top.id='toastTop';top.setAttribute('popover','manual');top.setAttribute('aria-live','polite');document.body.appendChild(top)}let modalOpen=false;try{modalOpen=!!document.querySelector('dialog:modal')}catch{}
   if(!top||!top.showPopover)return main;
   const hide=()=>{try{if(top.matches(':popover-open'))top.hidePopover()}catch{}};
   if(!modalOpen){[...top.children].forEach(x=>main.appendChild(x));hide();if(top.parentElement!==document.body)document.body.appendChild(top);return main}
   /* 창 밖 요소는 창이 떠 있는 동안 눌리지 않으므로(inert) 지금 창 안으로 옮겨 띄움 */
-  const dl=[...document.querySelectorAll('dialog:modal')].pop();hide();if(top.parentElement!==dl)dl.appendChild(top);
+  const dl=[...document.querySelectorAll('dialog:modal')].pop();hide();if(top.parentElement!==dl){dl.appendChild(top);
+    /* v37: 창이 닫히거나 지워지면(ask61·opWait는 remove) 알림 상자를 body로 돌려놓음 */
+    const back=()=>{if(top.parentElement===dl){[...top.children].forEach(x=>main.appendChild(x));hide();document.body.appendChild(top)}};dl.addEventListener('close',back,{once:true});
+    const mo=new MutationObserver(()=>{if(!dl.isConnected||!dl.open){mo.disconnect();if(!top.isConnected||top.parentElement===dl){hide();document.body.appendChild(top)}}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})}
   [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
 function toast(msg,kind,act){const box=toastBox32();const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);

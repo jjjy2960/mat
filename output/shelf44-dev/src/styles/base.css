@@ -1381,3 +1381,14 @@ html.fsL :is(.btn,#tabs button,#mobile44 button){font-size:16px!important}
 html.fsXL :is(.btn,#tabs button,#mobile44 button){font-size:17px!important}
 /* v36 B2·B3: 글자를 키우면 알림이 두 줄에서 잘림("…이름을…") → 큰 글자에서는 세 줄까지 */
 html:is(.fsL,.fsXL) :is(#toast,#toastTop) .ts>span{-webkit-line-clamp:3}
+
+/* v37 디자인 검토
+   1) 태블릿 머리줄: 오른쪽에 빈자리가 있는데 조사 이름이 230px에서 잘려 "2027 본청…"으로 보였음 → 넓은 태블릿에서는 360px까지
+   2) 입력 탭 오른쪽 목록: PC에서 번호 칸이 좁아 "A-/0001"로 갈라짐 → 번호는 한 줄
+   3) 목록 검색칸 글자 13px → 16px(현장 장갑·노안, 다른 입력칸과 같은 크기) */
+@media (min-width:1000px){html[data-screen=tablet] #hd #svInfo{max-width:360px}}
+#listBody .row50{white-space:nowrap}
+#find50{font-size:16px}
+#find50::placeholder{font-size:15px}
+.stats .apv37 progress{display:block;width:100%;margin-top:8px;height:8px}
+.insights50 .eta37{align-self:center;font-size:14px;color:var(--mut,#475569);margin-left:4px}

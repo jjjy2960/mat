@@ -15,13 +15,13 @@ async function bxMove(nos,to){to=String(to||'').trim();if(!nos.length)return toa
   for(const k of nos){if(BADK.has(k))continue;const a=g.get(k)||[];const from=bxLoc(k,a);
     const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});
     b.loc=to;b.t=t;b.mv=[...(b.mv||[]),{f:from||'',to,t,by:M.dev.name}].slice(-20);m++;
-    for(const x of a)if(!isLed(x)&&x.shelf!==to){push34(x,'box',x.shelf,to,'상자 '+k,{},t);setF(x,'shelf',to,t);markItem(x.id);n++}}
+    for(const x of a)if(!isLed(x)&&x.shelf!==to){push34(x,'box',x.shelf,to,'상자 '+k,{},t);setF(x,'shelf',to,t);followMv37(x,to,t);markItem(x.id);n++}}
   if(!M.shelves[to]||M.shelves[to].del)M.shelves[to]=shNew(to,t,Object.keys(M.shelves).length,M.shelves[to]);
   markMeta();BX.sel.clear();renderMove();toast(`상자 ${m}개를 ${to}(으)로 옮겼습니다${n?` · 철 ${n}건의 서가가 바뀜`:''}`);return {m,n}}
 /* 상자 위치만 정함 (안의 철 서가는 그대로) — 위치 다른 철을 상자 쪽에 맞추려면 [철 서가 맞추기] */
 function bxFit(k){const g=bxItems();const a=g.get(k)||[];const loc=bxLoc(k,a);if(!loc)return 0;const t=now();let n=0;
   if(!M.boxes[k]||!M.boxes[k].loc){const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});b.loc=loc;b.t=t;markMeta()}
-  for(const x of a)if(!isLed(x)&&x.shelf!==loc){push34(x,'fit',x.shelf,loc,'상자 '+k,{},t);setF(x,'shelf',loc,t);markItem(x.id);n++}return n}
+  for(const x of a)if(!isLed(x)&&x.shelf!==loc){push34(x,'fit',x.shelf,loc,'상자 '+k,{},t);setF(x,'shelf',loc,t);followMv37(x,loc,t);markItem(x.id);n++}return n}
 function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind=isLedSurvey()?'포장 상자':'보존상자';
   const all=bxList();const q=BX.q.trim();const L=all.filter(b=>!q||b.loc===q||b.loc.startsWith(q)||b.k===q);const show=L.slice(0,300);
   for(const k of [...BX.sel])if(!all.some(b=>b.k===k))BX.sel.delete(k);

@@ -316,7 +316,10 @@ function mergeItem(inc,rep){
   /* v31: 밀려나는 철도 이미 해결한 겹침인지 확인(관리 PC에서 푼 겹침이 태블릿에 다시 뜨고 같은 철이 둘이 되던 문제) */
   const ork=M.resolved[ok];
   if(ork==='drop'){markMeta();return}
-  if(ork&&ork.startsWith('to:')){const nid=ork.slice(3),c2=I.get(nid);if(c2){if(mergeFields(c2,other)){markItem(nid);rep.chg++}else rep.same++}else{const n=clone(other);n.id=nid;I.set(nid,n);markItem(nid);rep.add++}markMeta();return}
+  if(ork&&ork.startsWith('to:')){const nid=ork.slice(3);let c2=I.get(nid);
+   /* v37: 미리보기 묶음은 살아 있는 철 객체를 함께 쓰므로, 바꾸기 전에 복사(취소해도 살아 있는 철이 바뀌지 않게) */
+   if(c2){c2=clone(c2);I.set(nid,c2)}
+   if(c2){if(mergeFields(c2,other)){markItem(nid);rep.chg++}else rep.same++}else{const n=clone(other);n.id=nid;{const p=parseId(nid);if(p){n.code=p.code;n.n=p.n}}I.set(nid,n);markItem(nid);rep.add++}markMeta();return}
   if(ork==='keep'){I.set(other.id,clone(other));markItem(other.id);rep.chg++;markMeta();return}
   const ex=confIndex().get(ok);
   if(ex){mergeFields(ex,other);rep.prior50=(rep.prior50||0)+1}else{const copy=clone(other);M.conflicts.push(copy);confIndex().set(ok,copy);rep.conf++}
@@ -425,5 +428,5 @@ async function adoptSurvey(w){
   if(code==='L'&&w.ledger){msg='라벨 기호 L은 대장 철 번호(L-행 번호)에 쓰므로 다른 글자를 고르세요.';continue}
   if(used.includes(code)&&warned!==code){warned=code;msg=`라벨 기호 ${code}는 이미 다른 PC가 씁니다. 같은 기호를 쓰면 임시번호가 겹칩니다. 이 PC가 예전에 ${code}를 쓰던 PC라면 [이 조사로 시작]을 한 번 더 누르세요.`;continue}
   who=who||'입력자';break}
-  M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;M.digits=w.digits||4;M.cur.next=fmtId(code,1);regDev()}
+  M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;M.digits=w.digits||4;M.cur.next=fmtId(code,1);CLOCK_MAX=0;regDev()}
 
