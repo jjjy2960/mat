@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>포트폴리오 · 서가 전수조사 프로그램</title>
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#1B2421;--mut:#5A6763;--line:rgba(27,36,33,.14);--paper:#FBFAF6;--tint:#EFF5F3;--acc:#0F6B5F;--warn:#9A5B00}
+*{box-sizing:border-box}
+html,body{margin:0;background:#ddd}
+body{font-family:Pretendard,"Noto Sans KR",sans-serif;color:var(--ink);font-size:10.2pt;line-height:1.6;word-break:keep-all}
+.pg{width:210mm;height:297mm;padding:18mm 18mm 16mm;background:var(--paper);margin:0 auto 8mm;position:relative;overflow:hidden;page-break-after:always}
+@media print{body{background:none}.pg{margin:0}}
+.foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--mut);border-top:1px solid var(--line);padding-top:2.5mm}
+.kicker{font-size:8.5pt;letter-spacing:.08em;color:var(--acc);font-weight:700;text-transform:uppercase}
+h1{font-size:30pt;line-height:1.15;letter-spacing:-.03em;margin:3mm 0 5mm;font-weight:800}
+h2{font-size:15pt;letter-spacing:-.02em;margin:0 0 3mm;font-weight:800}
+h3{font-size:11pt;margin:0 0 1.5mm;font-weight:700}
+p{margin:0 0 2.5mm}
+.lead{font-size:11.5pt;color:#2E3A36;max-width:150mm}
+.mut{color:var(--mut)}.xs{font-size:8.3pt}
+.ph{background:#FFF4D6;color:var(--warn);padding:0 1.5mm;border-radius:1mm;font-weight:700}
+.split{display:grid;grid-template-columns:1.25fr .75fr;gap:8mm}
+.band{background:var(--tint);margin:0 -18mm;padding:6mm 18mm}
+table{width:100%;border-collapse:collapse;font-size:9pt}
+th,td{border-bottom:1px solid var(--line);padding:1.8mm 2mm;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:8.3pt}
+.lab{display:inline-block;font-size:7.6pt;font-weight:700;padding:.2mm 1.6mm;border-radius:1mm;border:1px solid currentColor;margin-left:1mm;white-space:nowrap}
+.l-m{color:var(--acc)}.l-t{color:#3B5BA9}.l-e{color:var(--warn)}.l-q{color:#7A5C8E}
+.card{border-top:2.5px solid var(--ink);padding-top:3mm}
+.cards{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6mm;margin-top:3mm}
+.metric{font-size:13pt;font-weight:800;letter-spacing:-.02em;margin:2mm 0 1mm;line-height:1.3}
+.shot{width:100%;border:1px solid var(--line);border-radius:1.5mm;display:block}
+.cap{font-size:8pt;color:var(--mut);margin-top:1.2mm}
+.num{font-feature-settings:"tnum"}
+ol,ul{margin:0 0 2.5mm;padding-left:5mm}li{margin-bottom:1mm}
+.q{border-left:3px solid var(--acc);padding:1mm 0 1mm 4mm;margin-bottom:3mm}
+.flag td:first-child{text-decoration:line-through;text-decoration-color:#C0392B;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<!-- 1. 허브 -->
+<section class="pg">
+  <div class="kicker">포트폴리오 · <span class="ph">[직무명]</span></div>
+  <h1>현장의 종이·엑셀 작업을,<br>끝까지 검증된 도구로 바꿉니다</h1>
+  <p class="lead">기록관 서가 전수조사를 태블릿 한 대로 끝내는 오프라인 앱을 기획하고, AI 코딩 도구와 함께 만들고, 회귀 시험으로 지켜 왔습니다. 무엇을 만들었는지보다 <b>무엇을 확인했는지</b>를 근거와 함께 적었습니다.</p>
+
+  <div class="split" style="margin-top:7mm">
+    <div>
+      <h2>핵심 역량</h2>
+      <table>
+        <tr><th style="width:36%">역량</th><th>증명하는 프로젝트</th></tr>
+        <tr><td><b>현장 업무 분석</b></td><td>서가 전수조사 앱: 작업자 흐름(서가 → 칸 → 철)을 그대로 화면 순서로</td></tr>
+        <tr><td><b>AI 도구로 만들고 검증하기</b></td><td>AI 코딩 품질 관리: 고치기 전 판에서 실패하는 시험을 먼저 만들고 고침</td></tr>
+        <tr><td><b>사용성 설계</b></td><td>태블릿 입력 간편화: 철당 키 수와 판단 횟수를 재고 줄임</td></tr>
+        <tr><td><b>근거 기반 문서화</b></td><td>판마다 보고서(전·후 표, 확인 못 한 것, 판단할 것)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>근거 표시</h2>
+      <p class="xs">수치마다 어디서 나온 값인지 붙였습니다.</p>
+      <p class="xs"><span class="lab l-m">실측</span> 시험 환경에서 직접 잰 값</p>
+      <p class="xs"><span class="lab l-t">시험</span> 자동 시험으로 확인한 사실</p>
+      <p class="xs"><span class="lab l-e">추정</span> 모형·계산으로 어림한 값</p>
+      <p class="xs"><span class="lab l-q">정성</span> 관찰·판단</p>
+      <p class="xs mut" style="margin-top:3mm">현장 파일럿 전이라, 기존 방식 대비 "몇 % 단축" 같은 효과 수치는 쓰지 않았습니다.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:8mm">대표 프로젝트</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="kicker">01 · 기획·구현</div>
+      <h3>서가 전수조사를 태블릿 한 대로</h3>
+      <p class="xs">종이에 적고 엑셀로 옮기던 이중 작업을, 인터넷 없이 도는 단일 HTML 앱 하나로 통합.</p>
+      <div class="metric num">5만 철 합치기 3.0초</div>
+      <p class="xs">작업 파일 만들기 0.8초 <span class="lab l-m">실측</span></p>
+    </div>
+    <div class="card">
+      <div class="kicker">02 · 품질</div>
+      <h3>AI가 짠 코드를 시험으로 지키기</h3>
+      <p class="xs">판마다 전체 회귀 시험을 혼자 돌리고, 실패하면 원인부터 찾음.</p>
+      <div class="metric num">회귀 시험 129개</div>
+      <p class="xs">v38 리뷰 지적 44건 중 42건 수정 <span class="lab l-t">시험</span></p>
+    </div>
+    <div class="card">
+      <div class="kicker">03 · 사용성</div>
+      <h3>태블릿 입력 간편화</h3>
+      <p class="xs">앞 철 값 이어받기, 연도×권 일괄 생성, 이상값 노란 표시.</p>
+      <div class="metric num">철당 약 12.5키</div>
+      <p class="xs">엑셀 직접 입력 약 25.3키 <span class="lab l-e">추정</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>서가 전수조사 프로그램 포트폴리오</span><span>1 / 5</span></div>
+</section>
+
+<!-- 2. 케이스 스터디 1 -->
+<section class="pg">
+  <div class="kicker">케이스 스터디 01</div>
+  <h1 style="font-size:24pt">서가 전수조사 입력을<br>오프라인 앱 하나로 통합</h1>
+  <table style="margin-bottom:6mm">
+    <tr><th>역할</th><th>기간</th><th>방법</th><th>결과물</th></tr>
+    <tr><td>기획·설계·검증, 구현은 AI 코딩 도구와 함께</td><td class="num">2026-12 (판 v10 → v38)</td><td>현장 시뮬레이션, 판별 회귀 시험</td><td>단일 HTML 3.5MB, 탭 11개</td></tr>
+  </table>
+
+  <div class="split">
+    <div>
+      <h2>1. 문제</h2>
+      <p>서가 조사는 보통 종이에 적고 사무실에서 엑셀로 옮깁니다. 위치가 빠지고, 대장과 실물을 맞춰 보는 일은 다시 손으로 합니다. 서고는 와이파이가 없는 경우가 많고, 처음 가는 기관에서는 서가 번호 체계부터 만들어야 합니다.</p>
+      <h2 style="margin-top:5mm">2. 해외도 같은 문제</h2>
+      <ul class="xs">
+        <li><b>Dorset History Centre(영국):</b> 휴관 2주에 상자 단위 전수 감사를 하지만, 다른 업무에 밀린 해도 있음. 전체를 보려면 "여러 해". <span class="lab l-q">요약</span></li>
+        <li><b>미주리대 기록관(미국):</b> 1년 2번 인쇄 목록과 실물을 대조한 뒤 전자 목록을 다시 고침 → 현장 대조와 전산 반영이 두 번 일. <span class="lab l-q">요약</span></li>
+        <li><b>Yale(ArchivesSpace):</b> 서가 점검 중 위치 화면에서 바로 고칠 수 없었다는 보고. <span class="lab l-q">요약</span></li>
+      </ul>
+      <p class="xs mut">해외 사례는 문제의 규모를 보이는 데만 썼고, 속도 비교에는 쓰지 않았습니다(인원 수가 공개되지 않음).</p>
+    </div>
+    <div>
+      <img class="shot" src="img/tab_input.png" alt="갤럭시 탭 S7+ 가로 화면의 철 입력 화면">
+      <div class="cap">갤럭시 탭 S7+ 가로: 서가·칸을 고른 뒤 철을 이어서 입력</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:6mm">3. 대안과 선택</h2>
+  <table>
+    <tr><th style="width:22%">대안</th><th>택하지 않은 이유</th></tr>
+    <tr><td>엑셀에 바로 입력</td><td>태블릿에서 칸 이동이 느리고, 번호 열이 숫자로 바뀌어 망가짐(해외 커뮤니티 도구도 같은 경고)</td></tr>
+    <tr><td>범용 재고 앱</td><td>보존기간·단위과제 같은 기록관리 항목이 없음</td></tr>
+    <tr><td>기관 시스템에 직접 입력</td><td>서고는 오프라인, 시스템 반입·계정 절차가 큼</td></tr>
+    <tr><td><b>단일 HTML 오프라인 앱</b></td><td>설치 없이 파일로 열고, 기기마다 작업 파일로 합침. 외부 라이브러리·서버 없음</td></tr>
+  </table>
+  <div class="foot"><span>서가 전수조사 프로그램 포트폴리오</span><span>2 / 5</span></div>
+</section>
+
+<!-- 3. 케이스 스터디 2 -->
+<section class="pg">
+  <div class="kicker">케이스 스터디 01 (이어서)</div>
+  <h2 style="margin-top:3mm">4. 설계</h2>
+  <div class="split">
+    <div>
+      <ul>
+        <li><b>위치 모델:</b> 서가 번호 + 칸(단) + 철 순서. 서가 위치를 일괄로 만들고 도면에서 확인.</li>
+        <li><b>여러 기기 합치기:</b> 칸마다 고친 시각을 기록해, 두 기기가 같은 철을 고쳐도 새 값이 이기고 진짜 충돌만 "보류"로 남김.</li>
+        <li><b>대장 점검:</b> 기존 대장을 불러와 있음·없음·위치 다름을 기록하고, 실과·보존기간별로 바로 정렬.</li>
+        <li><b>내보내기 한 곳:</b> 목록대장·이관목록·점검 결과를 엑셀로. 일련번호는 모든 시트에서 같은 철 = 같은 번호. <span class="lab l-t">시험</span></li>
+        <li><b>잃지 않기:</b> 기기 안 저장 + 복구 지점 + 작업 파일. 하루 끝 내보내기 권장.</li>
+      </ul>
+    </div>
+    <div>
+      <img class="shot" src="img/tab_check.png" alt="대장 점검 화면">
+      <div class="cap">PC 관리 화면의 대장 점검: 기존 대장 600철과 실물 대조</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:6mm">5. 결과</h2>
+  <table>
+    <tr><th style="width:44%">항목</th><th>값</th><th>근거</th></tr>
+    <tr><td>5만 철 작업 파일 합치기</td><td class="num">3.0초</td><td><span class="lab l-m">실측</span> 시험 PC, 1회 측정</td></tr>
+    <tr><td>5만 철 작업 파일 만들기</td><td class="num">0.8초 / 27MB</td><td><span class="lab l-m">실측</span></td></tr>
+    <tr><td>출력 탭 3번 열기(5만 철)</td><td class="num">2,352ms → 436ms</td><td><span class="lab l-m">실측</span> 결과 다시 쓰기 적용 전·후</td></tr>
+    <tr><td>전체 회귀 시험</td><td class="num">129개</td><td><span class="lab l-t">시험</span> 태블릿·PC·휴대폰, 낮·밤·고대비</td></tr>
+    <tr><td>현장 효과(입력 시간 단축 등)</td><td>측정 예정</td><td>파일럿에서 기준값부터 잼</td></tr>
+  </table>
+
+  <h2 style="margin-top:6mm">6. 다음 단계</h2>
+  <p>2주 파일럿 1구역 → 철 1건당 입력 시간, 서가 단위 완료율, 대장 불일치 건수를 잼. 계속·수정·중단 기준을 미리 정함. 해외 상용 도구(Axiell Move)처럼 "평소 위치 / 현재 위치" 구분과 이동 이력은 확장 후보.</p>
+  <div class="foot"><span>서가 전수조사 프로그램 포트폴리오</span><span>3 / 5</span></div>
+</section>
+
+<!-- 4. AI 사용·검수 -->
+<section class="pg">
+  <div class="kicker">케이스 스터디 02 · AI 사용 공개</div>
+  <h1 style="font-size:22pt">AI가 짠 코드를,<br>사람이 정한 기준으로 검증</h1>
+  <table style="margin-bottom:6mm">
+    <tr><th style="width:24%">단계</th><th>본인</th><th>AI 도구</th></tr>
+    <tr><td>문제 정의</td><td>현장 흐름, 필요한 항목, 우선순위 결정</td><td>해외 사례·논문 조사 초안</td></tr>
+    <tr><td>설계</td><td>탭 구성, 없앨 기능 결정, 디자인 규칙 지정</td><td>대안 비교, 화면 시안</td></tr>
+    <tr><td>구현</td><td>결과 확인, 판단 요청에 답</td><td>코드 작성·수정</td></tr>
+    <tr><td>검증</td><td>"고치기 전 판에서 실패하는 시험"을 규칙으로 정함, 실사용 피드백</td><td>재현 스크립트, 회귀 시험 실행</td></tr>
+    <tr><td>보고</td><td>최종 판단</td><td>전·후 표, 확인 못 한 것 정리</td></tr>
+  </table>
+  <h2>작업 규칙 (실제로 쓴 것)</h2>
+  <ol>
+    <li>버그는 고치기 전 판에서 먼저 재현한다. 재현 못 하면 "코드로만 찾음"이라고 적는다.</li>
+    <li>새 시험은 고치기 전 판에서 실패하고, 고친 판에서 통과해야 인정한다.</li>
+    <li>전체 회귀 시험은 다른 작업과 섞지 않고 혼자 돌린다.</li>
+    <li>시험이 실패하면 앱이 틀렸는지 시험 기준이 낡았는지부터 가린다. <span class="xs mut">(v38: 실패 4건 = 앱 버그 2 + 낡은 기준 2)</span></li>
+  </ol>
+  <div class="band" style="margin-top:6mm">
+    <h2>검수 메모: 쓰지 않기로 한 표현</h2>
+    <table class="flag">
+      <tr><th style="width:40%">피한 표현</th><th>이유 → 대신 쓴 표현</th></tr>
+      <tr><td>입력 시간 ○○% 단축</td><td>기존 방식 기준값이 없음 → "측정 예정"</td></tr>
+      <tr><td>국내 최초 / 유일</td><td>근거 없음 → "이번 조사 범위에서 확인하지 못함"</td></tr>
+      <tr><td>자료 손실 없음</td><td>기기 분실·저장소 삭제 위험 → "복구 지점과 파일 내보내기 제공"</td></tr>
+      <tr><td>보안성 검토 통과</td><td>받은 적 없음 → "외부 전송 코드 없음(코드 확인 범위), 반입 전 기관 검토 필요"</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>서가 전수조사 프로그램 포트폴리오</span><span>4 / 5</span></div>
+</section>
+
+<!-- 5. 면접 대비·요약본 -->
+<section class="pg">
+  <div class="kicker">면접 대비</div>
+  <h2 style="margin-top:3mm">예상 꼬리 질문 3개</h2>
+  <div class="q"><h3>"코드는 AI가 짰는데, 본인이 한 건 무엇인가요?"</h3><p class="xs">무엇을 만들지·없앨지 결정, 검증 규칙(고치기 전 판에서 실패하는 시험), 현장 시뮬레이션과 판단. AI가 낸 결과가 틀린 사례(v38 라벨 목록 버그)를 시험으로 잡아낸 과정을 예로 듭니다.</p></div>
+  <div class="q"><h3>"5만 철 3.0초는 어떤 환경에서 잰 값인가요?"</h3><p class="xs">시험용 PC의 헤드리스 크롬, 자동 생성 자료, 1회 측정. 실제 태블릿 값은 아직 없고, 파일럿에서 잴 항목으로 두었다고 답합니다.</p></div>
+  <div class="q"><h3>"기관에 들이려면 보안은 어떻게 하나요?"</h3><p class="xs">인터넷 없이 동작, 외부 전송 코드 없음(코드 확인 범위), 개인정보 수집 항목 없음. 다만 철 제목에 이름이 들어갈 수 있고, 반입 판단은 기관 정보보안 담당자 몫이라고 답합니다.</p></div>
+
+  <h2 style="margin-top:7mm">공공기관 제출용 요약 (약 900자)</h2>
+  <div style="border:1px solid var(--line);padding:4mm 5mm;background:#fff;font-size:9.3pt;line-height:1.7">
+    기록관 서가 전수조사는 종이에 적고 엑셀로 옮기는 이중 작업이어서 위치 누락과 대장 대조에 시간이 많이 듭니다. 이를 줄이기 위해 인터넷 없이 태블릿에서 동작하는 단일 HTML 앱을 기획하고 AI 코딩 도구와 함께 구현했습니다. 작업자는 서가와 칸을 고른 뒤 철 정보를 입력하고, 앞 철의 부서·보존기간은 이어받으며, 여러 기기의 작업 파일은 칸 단위로 합쳐 진짜 충돌만 따로 검토합니다. 기존 대장을 불러와 있음·없음·위치 다름을 기록하고, 결과를 목록대장·이관목록 엑셀로 내보냅니다.<br><br>
+    저의 역할은 현장 흐름 분석, 기능 선택과 정리, 검증 기준 수립이었습니다. 버그는 고치기 전 판에서 먼저 재현하고, 고치기 전에는 실패하고 고친 뒤 통과하는 시험을 남기도록 규칙을 정했습니다. 그 결과 태블릿·PC·휴대폰과 낮·밤·고대비 화면을 포함한 회귀 시험 129개를 판마다 돌렸고, 시험 PC 기준 5만 철 작업 파일을 3.0초에 합쳤습니다. 현장 효과는 아직 측정 전이어서, 2주 파일럿에서 철 1건당 입력 시간과 대장 불일치 건수를 기준값부터 잴 계획입니다.
+  </div>
+  <p class="xs mut" style="margin-top:3mm">블라인드 채용 기준에 맞춰 학교·사진·나이·출신지는 넣지 않았습니다. <span class="ph">[직무명]</span>은 지원 공고의 직무기술서 용어로 바꿔 쓰십시오.</p>
+  <div class="foot"><span>서가 전수조사 프로그램 포트폴리오</span><span>5 / 5</span></div>
+</section>
+</body>
+</html>
