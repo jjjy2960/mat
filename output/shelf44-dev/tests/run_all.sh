@@ -82,6 +82,7 @@ DEV="Galaxy Tab S7+ landscape" run t_density32_tab node t_density32.js "$F"   # 
 DEV="Galaxy Tab S7+" run t_density32_tabp node t_density32.js "$F"
 run t_perf32 node t_perf32.js "$F"   # v32 기준표가 클 때 목록 정리 저장 속도
 run t_share32 node t_share32.js "$F"   # v32 저장 뒤 [보내기](파일 공유), 배터리 15% 이하 저장 권유
+run t_merge33 node t_merge33.js "$F"   # v33 첫 합치기: 한쪽만 고친 칸은 충돌 아님, 양쪽 다 고친 칸만 충돌
 run t_guard29 node t_guard29.js "$F"   # v29 현장 변수 안전장치
 DEV="Galaxy Tab S7+ landscape" run t_guard29_tab node t_guard29.js "$F"
 run t_next28 node t_next28.js "$F"   # v28 다음 단추

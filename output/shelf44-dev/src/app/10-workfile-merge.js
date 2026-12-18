@@ -1,6 +1,6 @@
 /* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
 function workFile(rows){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
-  policy27:M.policy27,from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},zones:M.zones||{},base:M.base||'',batches:M.batches||[],issues:M.issues||{},
+  policy27:M.policy27,from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},sync:M.sync||{},zones:M.zones||{},base:M.base||'',batches:M.batches||[],issues:M.issues||{},
   codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
   kind:M.kind||'',au:M.au||null,alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,draw44:M.draw44||null,items:rows??[...I.values()]}}
 let exporting49=false;
@@ -227,9 +227,13 @@ const MergeGuard53=(()=>{
  return {capture,unchanged,validate,review,bind}
 })();
 
+/* v33 첫 합치기: 이 기기가 그 기기와 처음 합칠 때는 맞춘 시점(prev)이 없어, 한쪽만 고친 칸도 충돌로 잡혔다.
+   상대가 내 파일로 참여했으면 상대 파일의 sync[나]에 {r: 내 파일 시각, l: 상대가 받은 시각}이 있다. 관점을 바꿔 {r: 상대 시각, l: 내 시각}으로 쓴다. */
+function prev33(m,w){const own=m.sync?.[w.from?.id];if(own)return own;const me=m.dev?.id,b=me&&w.sync&&typeof w.sync==='object'?w.sync[me]:null;
+  return b&&Number.isFinite(b.r)&&Number.isFinite(b.l)?{r:b.l,l:b.r}:undefined}
 async function prepareStage(w){
  const guard=MergeGuard53.capture();
- const m=M,i=I,meta=clone(m),items=new Map(i),ids=new Set(),ctx={causal:!!m.base&&m.base===w.base&&m.sid===w.sid&&verCmp(w.app||'','2026-12-14-29')>=0,prev:m.sync?.[w.from?.id],who:w.from?.name||'',n:0},rep={add:0,chg:0,conf:0,same:0},seen=new Set();
+ const m=M,i=I,meta=clone(m),items=new Map(i),ids=new Set(),ctx={causal:!!m.base&&m.base===w.base&&m.sid===w.sid&&verCmp(w.app||'','2026-12-14-29')>=0,prev:prev33(m,w),who:w.from?.name||'',n:0},rep={add:0,chg:0,conf:0,same:0},seen=new Set();
  function run(fn){M=meta;I=items;sim=ids;MCTX=ctx;try{fn()}finally{M=m;I=i;sim=null;MCTX=null}}
  const pool=pool30();meta.sequence??=0;run(()=>mergeMeta(w));
  const chunk50=mode44()==='phone'?400:mode44()==='tablet'?800:1500;
