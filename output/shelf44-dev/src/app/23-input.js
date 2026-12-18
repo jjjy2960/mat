@@ -173,7 +173,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
       const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t}
     setF(it,'shelf',curShelf(),t);setF(it,'place27',place27(),t);M.cur.stop27={id:it.id,s:curShelf(),side:pref27().side,level:pref27().level};for(const k of Object.keys(v))setF(it,k,v[k],t);
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
-    markItem(it.id);document.body.classList.toggle('experienced13',++savedCount13>=3);preview32(it.id);clearDraft('new',it.id);lastNew=it.id;e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
+    markItem(it.id);if(++savedCount13>=3){document.body.classList.add('experienced13');try{localStorage.setItem('slr-exp34:'+M.sid,'1')}catch{}}/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
     if(it.dept&&!M.codes.depts.includes(it.dept)){}
     /* 다음 번호 */
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */
@@ -324,7 +324,8 @@ async function setShelf(raw,exact){
 
 function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','w');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return toast(d<0?'첫 서가입니다':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요');i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
 let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21=e.target.value},true);
-function renderShelfDone(){bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
+function renderShelfDone(){try{if(M&&localStorage.getItem('slr-exp34:'+M.sid))document.body.classList.add('experienced13')}catch{}  /* v34 라벨 확인 안내는 이 조사에서 처음 3철만(다시 열어도) */
+ bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
 $('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 마감을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');
   /* v21 서가를 끝낼 때 실물 철 수를 한 번 셈 (NAA 통제 합계): 작업 현황의 '실물 철 수'와 같은 칸. 건너뛸 수 있음 */
   /* v33 보지 않고 세기(블라인드 카운트): 입력한 철 수를 먼저 보이면 세지 않고 그 수를 적기 쉬움 → 수를 먼저 적게 하고, 적은 뒤에 맞춰 봄. 다르면 [다시 세기]·[이대로 끝내기] */
@@ -385,6 +386,7 @@ function renderList(){
 /* 12-15R8 새 입력을 빠르게: 다음 해·다음 권 단추를 제목 바로 아래로 옮기고(휴대폰에서 엄지가 닿는 곳),
    제목이 비어 있으면 이 서가에서 최근에 쓴 제목을 4개까지 칩으로 보여 줌(누르면 제목에 넣고 끝에 커서) */
 (()=>{const q=$('#quickNew'),slot=$('#quickSlot');if(q&&slot)slot.appendChild(q)})();
+
 function renderRecentT(){const box=$('#recentT');if(!box)return;
   if(!M||F.mode!=='new'||fEl('Title').value.trim()){box.hidden=true;return}
   const s=M.cur.shelf,seen=new Set(),out=[];

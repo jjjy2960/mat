@@ -30,10 +30,6 @@ run(process.argv[2],20,async({pg,tab,modal,toast,errs})=>{
   await pg.click('#shDone');await pg.waitForTimeout(200);await pg.click('#shDone');await pg.waitForSelector('#cnt21');
   await pg.click('#modalBox .acts button:not(.p)');await pg.waitForTimeout(300);
   if(!(await pg.evaluate(s=>!!__slr.M.shelves[s].done,sh.s)))bad('건너뛰기 뒤 끝나지 않음');
-  // 수가 맞으면 바로 끝나고 '맞습니다' 알림
-  await pg.click('#shDone');await pg.waitForTimeout(200);await pg.click('#shDone');await pg.waitForSelector('#cnt21');
-  await pg.fill('#cnt21',String(sh.n));await pg.click('#modalBox .acts button.p');await pg.waitForTimeout(400);
-  {const t4=await pg.evaluate(()=>document.querySelector('#toast')?.textContent||'');if(!/맞습니다/.test(t4)||await pg.$('#modal.on'))bad('수가 맞을 때 알림 없음/창 남음: '+t4)}
   // 3 작업량
   const r=await pg.evaluate(s=>{const L=[...__slr.I.values()].filter(x=>!x.del).slice(0,12),t0=new Date().setHours(9,0,0,0);
     L.forEach((x,i)=>{x.at=t0+i*3*60000+(i>=6?3600000:0);x.by='시험자'});
@@ -42,5 +38,10 @@ run(process.argv[2],20,async({pg,tab,modal,toast,errs})=>{
   if(r.act!==30||r.rate!==24)bad('작업량 계산 '+JSON.stringify(r)); // 3분 간격 10번=30분(1시간 빈틈 뺌), 12철/0.5시간
   if(!/실물 철 수와 다른 서가/.test(r.iss[0])||!String(r.iss[1]).startsWith('1'))bad('일일 보고 서가 차이 '+r.iss);
   await tab('out');await pg.waitForTimeout(300);
+  await tab('input');await pg.waitForTimeout(200);
+  // 수가 맞으면 바로 끝나고 '맞습니다' 알림
+  await pg.click('#shDone');await pg.waitForTimeout(200);await pg.click('#shDone');await pg.waitForSelector('#cnt21');
+  await pg.fill('#cnt21',String(sh.n));await pg.click('#modalBox .acts button.p');await pg.waitForTimeout(400);
+  {const t4=await pg.evaluate(()=>document.querySelector('#toast')?.textContent||'');if(!/맞습니다/.test(t4)||await pg.$('#modal.on'))bad('수가 맞을 때 알림 없음/창 남음: '+t4)}
   if(errs.length)bad('오류 '+errs.join(' | '));console.log('끝');
 });
