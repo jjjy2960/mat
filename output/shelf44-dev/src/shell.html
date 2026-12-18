@@ -1075,6 +1075,17 @@ body{font-variant-numeric:tabular-nums}
 #quick54{background:none!important;border:0!important;padding:0!important;margin:4px 0 12px!important}
 #quick54 .btn{background:var(--card,#fff)!important}
 .cell small{font-size:12px!important}
+/* v34 저장 알림 한 줄: 휴대폰·태블릿 세로 입력 화면은 [저장하고 다음 철]이 아래에 고정됨(bottom 8px, 높이 56px).
+   알림을 그 단추 바로 위 한 줄로 붙이고(하나만), 글자 부분은 터치가 통과해 아래 입력 칸을 누를 수 있게. 키보드가 열리면 아래 kb14 규칙이 이김 */
+body.pane32:not(.one32)[data-tab=input] #toast{top:auto!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;transform:none!important;align-items:stretch!important}
+body.pane32:not(.one32)[data-tab=input] #toast .ts{max-width:none!important;width:100%;box-sizing:border-box;min-height:44px;padding-top:6px!important;padding-bottom:6px!important;pointer-events:none}
+body.pane32:not(.one32)[data-tab=input] #toast .ts>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.pane32:not(.one32)[data-tab=input] #toast .ts button{pointer-events:auto}
+body.pane32[data-tab=input] #form :is(input,select,textarea){scroll-margin-bottom:150px}
+/* v34 세로 화면 서가 줄 하나로: 위치 줄(#status28)과 서가 고르기 줄이 둘 다 '서가 01-01'을 보여 줌 → 고르기 줄에 [서가 완료]를 붙이고 위치 줄은 숨김 */
+body.pane32 #t-input[data-pane=write] #shEnd34{display:flex!important;align-items:center;gap:8px;margin-left:auto}
+body.pane32[data-tab=input]:has(#t-input[data-pane=write]) #status28{display:none!important}
+html[data-screen=phone] body.pane32 #t-input[data-pane=write] #todayCnt{display:none}
 /* v31: 키보드가 열려 있을 때 알림은 화면 위쪽(키보드에 가리지 않는 곳)에 */
 html.kb14 body[data-tab] #toast{display:flex;top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:10px!important;transform:none!important;align-items:flex-end!important}
 html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
@@ -1260,7 +1271,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <div class="ibar">
   <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button></div>
   <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="numeric" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
-  <div class="grp" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span><button class="btn s" id="shDone">이 서가 끝</button></div>
+  <div class="grp" id="shEnd34" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span><button class="btn s" id="shDone">이 서가 끝</button></div>
  </div>
  <div class="iwrap"><details id="uxSide"><summary>서가 탐색</summary><input type="search" id="uxFilter" placeholder="서가 · 담당자" aria-label="서가 또는 담당자"><label><input type="checkbox" id="uxMine" style="width:auto"> 내 배정만</label><div id="uxShelfRows"></div><div class="row"><button id="uxLeft" class="btn s">이전</button><small id="uxPages"></small><button class="btn s" id="uxRight">다음</button></div></details>
   <div class="form" id="form">
