@@ -16,7 +16,7 @@ async function actions49(k,id=''){
  if(k==='moves'){if(uiMode()==='field'&&!setUiMode('admin'))return;go('move');$('[data-mode33="history"]')?.click();return}
  if(k==='rounds')return READONLY||LOCK_LOST?toast('읽기 전용입니다','w'):rounds29();
  if(k==='backupMenu'){
-  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 작성 중인 초안은 파일에 포함되지 않습니다.</p><p><b>작업 JSON</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>검증 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 JSON',v:'json'},{label:'검증 ZIP',v:'zip',cls:'p'}]);
+  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 작성 중인 초안은 파일에 포함되지 않습니다.</p><p><b>작업 JSON</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>백업 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 JSON',v:'json'},{label:'백업 ZIP',v:'zip',cls:'p'}]);
   if(v)return actions49(v);return
  }
  if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast('작업 상태를 확인하세요','w');if(k==='points')return points23();
@@ -176,7 +176,7 @@ async function parseFile(f){
  if(f._w)return f._w;if(/\.jsonl$/i.test(f.name))return stream29(f);
  if(/\.zip$/i.test(f.name))return archiveRead23(f);
  {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f);
-  const head=new TextDecoder().decode(h.subarray(h[0]===0xEF?3:0)).trimStart();if(f.size&&head&&!/^[{\[]/.test(head))throw Error('작업 파일(.json)이나 검증 ZIP이 아닙니다. 이 앱에서 저장한 파일을 고르세요')}
+  const head=new TextDecoder().decode(h.subarray(h[0]===0xEF?3:0)).trimStart();if(f.size&&head&&!/^[{\[]/.test(head))throw Error('작업 파일(.json)이나 백업 ZIP이 아닙니다. 이 앱에서 저장한 파일을 고르세요')}
  waitUI('작업 파일 분석');
  if(f.size>8000000){const w=JSON.parse(await f.text());if(jobCancel)throw Error('취소');return w}return workerTask(`onmessage=async({data})=>{try{const w=JSON.parse(await data.text());if(Array.isArray(w.items)){for(const x of w.items)if(!x||typeof x.id!=='string')throw Error('관리번호 누락')}postMessage({out:w})}catch(e){postMessage({err:e.message})}}`,f)
 }

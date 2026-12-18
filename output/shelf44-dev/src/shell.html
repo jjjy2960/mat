@@ -778,7 +778,7 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 #t-input .iwrap>*{min-width:0}
 #t-input .list{align-self:start}
 #listBody{overflow:auto;max-height:64dvh}
-#t-input #form,#t-input .list,#t-input #uxSide{border-top:3px solid #19827a}
+#t-input #form,#t-input .list,#t-input #uxSide{border-top:1px solid var(--line)}
 #layer45{padding:5px 10px;margin:4px 0}
 #t-input input{scroll-margin-block:90px}
 #form #fSave[data-next]:after,#dockSave27[data-next]:after{content:attr(data-next);display:block;font-size:12px;line-height:1.3;font-weight:500}
@@ -1066,6 +1066,13 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
 }
 }
 
+
+/* v31 '장부' 정리: 굵기 3단계(제목 700 · 단추 600 · 본문 400), 상자 안의 상자 줄이기, 숫자 자리 맞춤, 12px 미만 글자 없앰 */
+body{font-variant-numeric:tabular-nums}
+.btn:not(.p),#bar32 button,#layer45 button{font-weight:600}
+#quick54{background:none!important;border:0!important;padding:0!important;margin:4px 0 12px!important}
+#quick54 .btn{background:var(--card,#fff)!important}
+.cell small{font-size:12px!important}
 </style></head>
 <body>
 <a class="skip44" href="#main44">본문으로 건너뛰기</a>
