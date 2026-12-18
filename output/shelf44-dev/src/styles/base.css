@@ -1310,3 +1310,9 @@ html[data-skin=high] #board46 .c46:disabled{opacity:1;color:#333}
 /* v32 서가 검토 창: 고르기 칸 자리 전체를 누를 수 있게 (살짝 빗나가면 창이 닫히고 수정 화면으로 넘어가던 것) */
 td.mv30,th.mv30{min-width:48px;width:48px;text-align:center;padding:0!important;cursor:pointer}
 .mvc30,#mvAll30{width:24px;height:24px}
+
+/* v32 W1: 창이 떠 있을 때 쓰는 맨 위 층 알림 상자 (브라우저 기본 popover 모양은 지움) */
+#toastTop{position:fixed;inset:auto 16px 24px auto;margin:0;border:0;padding:0;background:transparent;color:inherit;overflow:visible;width:auto;height:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
+#toastTop:not(:popover-open){display:none}
+#toastTop .ts button{pointer-events:auto}
+html[data-screen=phone] #toastTop{inset:auto 12px calc(16px + env(safe-area-inset-bottom)) 12px;align-items:stretch}

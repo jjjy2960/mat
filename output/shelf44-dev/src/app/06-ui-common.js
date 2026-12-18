@@ -1,8 +1,16 @@
 /* ---------------- 공통 화면 도구 ---------------- */
-function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
+/* v32 W1: 확인 창(dialog 맨 위 층)이 떠 있으면 알림이 창 뒤에 가려졌음 → 그동안은 맨 위 층 알림 상자(#toastTop, popover)에 냄 */
+function toastBox32(){const main=$('#toast'),top=$('#toastTop');let modalOpen=false;try{modalOpen=!!document.querySelector('dialog:modal')}catch{}
+  if(!top||!top.showPopover)return main;
+  const hide=()=>{try{if(top.matches(':popover-open'))top.hidePopover()}catch{}};
+  if(!modalOpen){[...top.children].forEach(x=>main.appendChild(x));hide();if(top.parentElement!==document.body)document.body.appendChild(top);return main}
+  /* 창 밖 요소는 창이 떠 있는 동안 눌리지 않으므로(inert) 지금 창 안으로 옮겨 띄움 */
+  const dl=[...document.querySelectorAll('dialog:modal')].pop();hide();if(top.parentElement!==dl)dl.appendChild(top);
+  [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
+function toast(msg,kind,act){const box=toastBox32();const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
   if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}}
-  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?5000:(kind==='w'?5000:2600))}
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>{d.remove();if(box.id==='toastTop'&&!box.children.length)try{box.hidePopover()}catch{}},act?5000:(kind==='w'?5000:2600))}
 function validate35(){
  const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');
  if(!field||!warning)return true;
