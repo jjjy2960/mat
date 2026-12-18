@@ -6,7 +6,7 @@
 
 ```
 저장소 jjjy2960/mat, 브랜치 claude/pensive-cerf-okjfaq 에서 이어서 작업해 줘.
-먼저 HANDOFF.md 와 output/shelf44-dev/README.md(특히 3장 교훈, 3-1-1 디자인 규칙, 3-1-2 작업 규칙)를 읽고,
+먼저 HANDOFF.md, RULES.md(규칙 모음), output/shelf44-dev/README.md를 읽고 RULES.md의 규칙을 모든 작업에 적용해.
 HANDOFF.md의 "지금 상태"와 "다음 할 일"부터 진행해. 보고는 한국어로, 개발자가 아닌 사람이 읽기 쉽게.
 ```
 
@@ -55,6 +55,8 @@ HANDOFF.md의 "지금 상태"와 "다음 할 일"부터 진행해. 보고는 한
    - [보내기] 실기기 확인 요청
 
 ## 참고 문서
+
+- `RULES.md` — 규칙 모음: 작업 방식, 교훈 1~88, 디자인 원칙·규칙, 버그 고치기·완성 규칙, 사용자가 보낸 규칙 원문
 
 - `output/shelf44-dev/README.md` — 구조, 변경 기록, 교훈 1~88, 디자인·작업 규칙, 회귀 시험 목록
 - `reports/` — 판별 보고서 (v31, v32 등)
