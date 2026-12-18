@@ -86,6 +86,8 @@ run t_merge33 node t_merge33.js "$F"   # v33 첫 합치기: 한쪽만 고친 칸
 run t_v34 node t_v34.js "$F"   # v34 칸 순서·Enter 표시·안내 줄 3철만(다시 열어도)
 run t_skin34 node t_skin34.js "$F"   # v34 색을 고른 적 없는 기기는 기기 설정 따름
 run t_pal34 node t_pal34.js "$F"   # v34 찾기(Ctrl+K)에 화면·작업 도구, 초성, 최근 5개
+run t_next34 node t_next34.js "$F"   # v34 [다음 서가]: 끝낸·다른 사람 배정 건너뜀, 내 배정 먼저
+run t_kc34 node t_kc34.js "$F"   # 목록 정리 표 키보드 이동(있던 기능 지키기)
 DEV="Galaxy Tab S7+" run t_v34_tp node t_v34.js "$F"   # 세로: 알림 하나·저장 단추 위, 서가 줄 하나
 DEV="Galaxy Tab S7+ landscape" run t_v34_tl node t_v34.js "$F"
 DEV="iPhone 13" run t_v34_ph node t_v34.js "$F"   # 휴대폰: 도구 묶음은 [도구] 안
