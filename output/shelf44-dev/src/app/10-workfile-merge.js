@@ -27,9 +27,15 @@ async function actions49(k,id=''){
 }
 async function exportJson49(){const who32=identity32,at32=rev32();
   const blob=new Blob([await workText()],{type:'application/json'});
-  const ok=await download(blob,`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`);if(ok===false)return;
+  const name=`목록작성_${fileSafe(M.name)}_${M.dev.code}_${fileSafe(M.dev.name)}_${stamp()}.json`;
+  const ok=await download(blob,name);if(ok===false)return;
   if(identity32!==who32||rev32()!==at32){toast('내보내는 동안 자료가 변경됐습니다. 다시 저장하세요.','w');return}M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;exported32(who32,rev32());renderBanner();renderStart();
-  if(!DESK)toast('작업 JSON 다운로드를 요청했습니다. 파일을 확인하세요.')}
+  if(DESK)return;
+  /* v32: 태블릿·휴대폰에서 받은 파일을 바로 메신저·메일·드라이브로 보냄 (브라우저가 파일 공유를 지원할 때만) */
+  const file=share32File(blob,name);
+  if(file)toast('작업 파일을 저장했습니다. 관리 PC로 바로 보낼 수 있습니다',null,{label:'보내기',fn:()=>navigator.share({files:[file],title:name}).catch(e=>{if(e&&e.name!=='AbortError')toast('보내지 못했습니다. 저장된 파일을 직접 보내 주세요','w')})});
+  else toast('작업 JSON 다운로드를 요청했습니다. 파일을 확인하세요.')}
+function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
 const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);
 let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */

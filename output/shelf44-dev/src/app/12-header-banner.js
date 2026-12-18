@@ -49,3 +49,10 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   b.innerHTML=offLauncherMsg()+storeBadMsg()+clockMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
   $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
 
+
+/* v32: 배터리가 15% 이하로 떨어지고 충전 중이 아니며 저장 안 한 변경이 있으면 한 번 저장을 권함 (Chrome·안드로이드 태블릿. 지원하지 않는 브라우저는 아무것도 안 함) */
+let battWarned32=false;
+function battCheck32(b){try{if(battWarned32||!M||READONLY||b.charging||b.level>0.15)return;const unsaved=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0));if(!unsaved)return;
+  if(uiBusy()){setTimeout(()=>battCheck32(b),3000);return}
+  battWarned32=true;toast('배터리 '+Math.round(b.level*100)+'% · 저장 안 한 변경 '+unsaved+'건. 작업 파일을 저장해 두세요','w',{label:'저장',fn:()=>saveWork()})}catch(e){quiet(e)}}
+try{navigator.getBattery?.().then(b=>{const f=()=>battCheck32(b);b.addEventListener('levelchange',f);b.addEventListener('chargingchange',()=>{if(b.charging)battWarned32=false});setInterval(f,60000)}).catch(()=>{})}catch(e){quiet(e)}
