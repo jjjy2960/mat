@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>서가 목록 작성 프로그램 기관 시연</title>
+<style>
+@page{size:338.67mm 190.5mm;margin:0}
+:root{--ink:#1B2421;--mut:#5A6763;--line:rgba(27,36,33,.14);--paper:#FBFAF6;--tint:#EFF5F3;--acc:#0F6B5F;--warn:#9A5B00}
+*{box-sizing:border-box}
+html,body{margin:0;background:#ccc}
+body{font-family:Pretendard,"Noto Sans KR",sans-serif;color:var(--ink);word-break:keep-all}
+.s{width:1280px;height:720px;background:var(--paper);margin:0 auto 24px;padding:56px 72px 48px;position:relative;overflow:hidden;page-break-after:always;font-size:21px;line-height:1.55}
+@media print{body{background:none}.s{margin:0}}
+.k{font-size:15px;letter-spacing:.08em;color:var(--acc);font-weight:700}
+h1{font-size:60px;line-height:1.12;letter-spacing:-.03em;margin:14px 0 22px;font-weight:800}
+h2{font-size:40px;line-height:1.2;letter-spacing:-.025em;margin:10px 0 26px;font-weight:800}
+h3{font-size:22px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 12px}
+.mut{color:var(--mut)}.sm{font-size:17px}.xs{font-size:14px}
+.pn{position:absolute;right:72px;bottom:28px;font-size:14px;color:var(--mut)}
+.src{position:absolute;left:72px;bottom:28px;font-size:13px;color:var(--mut);max-width:900px}
+.g2{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:start}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.shot{width:100%;border:1px solid var(--line);border-radius:8px;display:block;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.cap{font-size:14px;color:var(--mut);margin-top:8px}
+.col{border-top:3px solid var(--ink);padding-top:14px}
+.col.a{border-top-color:var(--acc)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--acc)}
+ol,ul{margin:0;padding-left:26px}li{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:700}
+.band{position:absolute;left:0;right:0;bottom:0;background:var(--tint);padding:22px 72px 26px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border:1.5px solid currentColor;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:2px}
+.t-m{color:var(--acc)}.t-e{color:var(--warn)}.t-q{color:#3B5BA9}
+.btn{font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:#fff;white-space:nowrap;font-size:.9em}
+.step{counter-increment:st}
+.steps{counter-reset:st}
+.step::before{content:counter(st);font-size:34px;font-weight:800;color:var(--acc);display:block;line-height:1;margin-bottom:6px}
+</style></head><body>
+
+<section class="s">
+ <div class="k">기관 시연 · 약 20분</div>
+ <h1>서고의 철을 하나씩<br>태블릿에 적고, 저녁에 합쳐<br>기관 양식 엑셀로.</h1>
+ <p class="sm mut" style="max-width:820px">서가 목록 작성 프로그램 · 수정본 @LABEL@ · 인터넷 없이 파일 하나로 동작</p>
+ <div class="band"><b>오늘 보여 드릴 것</b> &nbsp; ① 서가 번호 만들기 &nbsp; ② 철 입력 &nbsp; ③ 엑셀로 내보내기 &nbsp;— 네트워크를 끈 태블릿으로</div>
+</section>
+
+<section class="s">
+ <div class="k">한 장 요약</div>
+ <h2>무엇을, 누가, 어떻게</h2>
+ <div class="g3">
+  <div class="col a"><h3>무엇</h3><p class="sm">명단이 없는 서고는 처음부터 목록을 만들고, 명단이 있는 서고는 실물과 대조합니다. 결과는 기관 양식의 목록대장 엑셀입니다.</p></div>
+  <div class="col a"><h3>누가</h3><p class="sm">현장 조사자는 태블릿으로 입력만, 관리자는 PC에서 양식·합치기·검토·출력. 모드를 나눠 현장에서 실수로 지우거나 합치는 일을 막습니다.</p></div>
+  <div class="col a"><h3>어떻게</h3><p class="sm">설치 없이 HTML 파일 하나를 크롬·엣지로 엽니다. 자료는 그 기기 안에만 저장하고, 하루 끝에 작업 파일로 주고받아 합칩니다.</p></div>
+ </div>
+ <div class="band"><span class="tag t-m">실측</span>자동 시험 130개 통과(수정본 @LABEL@) &nbsp; <span class="tag t-m">실측</span>최근 전체 코드 리뷰에서 재현 확인한 105건 수정 &nbsp; <span class="tag t-e">예정</span>철 1건당 입력 시간은 파일럿에서 잽니다</div>
+ <div class="pn">2</div>
+</section>
+
+<section class="s">
+ <div class="k">1 · 문제</div>
+ <h2>서가 조사는 같은 일을 두 번 합니다</h2>
+ <div class="g2e">
+  <div>
+   <ul>
+    <li>서고에서 종이에 적고, 사무실에서 엑셀로 다시 옮겨 적습니다.</li>
+    <li>여러 사람이 나눠 하면 번호가 겹치고, 누가 어느 서가를 했는지 모아 보기 어렵습니다.</li>
+    <li>대장과 실물이 다른 자리에 있는 철은 따로 적어 두었다가 나중에 찾습니다.</li>
+    <li>서고는 와이파이가 약하거나 없습니다.</li>
+   </ul>
+  </div>
+  <div class="col"><h3>이 프로그램의 답</h3>
+   <ul class="sm">
+    <li>현장에서 바로 전산 입력 → 옮겨 적기 없음</li>
+    <li>기기마다 라벨 기호(A, B…) → 번호가 겹치지 않음</li>
+    <li>'위치다름'을 결과로 기록 → 따로 적을 필요 없음</li>
+    <li>인터넷 없이 동작 → 서고 안에서 그대로</li>
+   </ul></div>
+ </div>
+ <div class="src">수치는 이 기관에서 직접 잰 것만 씁니다. 지금은 기준값이 없어 '단축률'을 말하지 않습니다.</div>
+ <div class="pn">3</div>
+</section>
+
+<section class="s">
+ <div class="k">2 · 해외도 같은 문제</div>
+ <h2>현장 대조와 전산 반영이 따로 놉니다</h2>
+ <div class="g3">
+  <div class="col"><h3>미주리대 기록관 (미국)</h3><p class="sm">1년에 두 번, 인쇄한 서가 목록과 실물을 대조한 뒤 전자 목록을 고칩니다. 대조와 반영이 두 번의 일입니다.</p></div>
+  <div class="col"><h3>영국 국립기록관 (Kew)</h3><p class="sm">잘못 꽂힌 자료를 '다른 자리'라는 상태로 따로 표시하고, 매주 찾습니다. 이 프로그램의 '위치다름'과 같은 생각입니다.</p></div>
+  <div class="col"><h3>Yale (ArchivesSpace)</h3><p class="sm">서가 대조 중에 위치를 화면에서 바로 고칠 수 없다는 보고가 있습니다. 그래서 이 프로그램은 서가 화면에서 바로 고칩니다.</p></div>
+ </div>
+ <p class="sm mut" style="margin-top:34px">오프라인 태블릿으로 서가 전수조사를 한 기록관 사례는 이번 조사 범위에서 확인하지 못했습니다.</p>
+ <div class="src"><span class="tag t-q">공개 자료 요약</span>각 기관 블로그·안내 페이지. 원문 확인 전 수치는 인용하지 않음.</div>
+ <div class="pn">4</div>
+</section>
+
+<section class="s">
+ <div class="k">3 · 사용자</div>
+ <h2>처음 가는 기관의 조사자, 태블릿 한 대</h2>
+ <div class="g2">
+  <img class="shot" src="img/14_new_start.png" alt="새 조사 시작 화면">
+  <div>
+   <ul>
+    <li>갤럭시 탭 S7+ 가로를 기준으로 화면을 맞췄습니다. PC·휴대폰 화면도 따로 있습니다.</li>
+    <li>어두운 서고용 다크 화면, 흰 바탕 고대비, 글자 크기 3단계.</li>
+    <li>처음 쓰는 사람에게는 빈 목록 자리에 '서가 → 제목 → 저장' 세 단계를 차례로 보여 줍니다.</li>
+   </ul>
+   <p class="cap">시작 화면: 조사 종류(명단 없음 / 명단 엑셀 있음)를 고르고 이름·라벨 기호를 적습니다.</p>
+  </div>
+ </div>
+ <div class="pn">5</div>
+</section>
+
+<section class="s">
+ <div class="k">4 · 시연 ① 서가 번호 만들기</div>
+ <h2>서고 배치대로 서가 번호를 한 번에</h2>
+ <div class="g2">
+  <img class="shot" src="img/13_shelf.png" alt="서가·칸 탭">
+  <div>
+   <ol>
+    <li>[서가·칸]에서 열·단 범위를 적어 서가 번호(01-01…)를 한 번에 만듭니다.</li>
+    <li>서가마다 칸 수, 실물 철 수, 담당자를 정합니다.</li>
+    <li>[서가 도면]에서 배치도로 보고, 진행 상황을 색으로 봅니다.</li>
+   </ol>
+  </div>
+ </div>
+ <div class="pn">6</div>
+</section>
+
+<section class="s">
+ <div class="k">4 · 시연 ② 철 입력</div>
+ <h2>서가 → 제목·연도 → 저장하고 다음 철</h2>
+ <div class="g2">
+  <img class="shot" src="img/08_tablet_input.png" alt="입력 탭 (탭 S7+ 가로)">
+  <div>
+   <ul>
+    <li>부서·단위과제·보존기간은 다음 철에도 그대로 남습니다.</li>
+    <li><span class="btn">같은 제목 다음 해</span>, <span class="btn">같은 철 다음 권</span>으로 반복을 줄입니다.</li>
+    <li>연도를 모르면 <span class="btn">연도 모름</span>, 표지가 상했으면 <span class="btn">표지 훼손</span>.</li>
+    <li>저장 뒤 알림의 <span class="btn">되돌리기</span>로 바로 취소합니다.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="pn">7</div>
+</section>
+
+<section class="s">
+ <div class="k">4 · 시연 ③ 엑셀로 내보내기</div>
+ <h2>기관 양식 그대로 목록대장 엑셀</h2>
+ <div class="g2">
+  <img class="shot" src="img/05_out.png" alt="출력 탭">
+  <div>
+   <ul>
+    <li>열 순서·이름·고정값은 [양식·기준표]에서 기관에 맞춥니다.</li>
+    <li>목록대장, 이관목록, 분류별 목록, 보존상자표지, 보존기간 경과 명단.</li>
+    <li>납품 전 검사가 빈칸·번호 빠짐·미확정 철을 먼저 찾습니다.</li>
+   </ul>
+   <p class="cap">엑셀 파일은 엑셀과 LibreOffice에서 열리는지 시험으로 확인합니다.</p>
+  </div>
+ </div>
+ <div class="pn">8</div>
+</section>
+
+<section class="s">
+ <div class="k">더 보기 · 여러 기기와 대장 점검</div>
+ <h2>저녁에 합치고, 명단과 대조합니다</h2>
+ <div class="g2e">
+  <div><img class="shot" src="img/06_check.png" alt="대장 점검"><p class="cap">[대장 점검] 철마다 있음 · 없음 · 위치다름</p></div>
+  <div><img class="shot" src="img/01_hub.png" alt="작업 현황"><p class="cap">[작업 현황] 서가별 진행, 확인 필요, 남은 기간 어림</p></div>
+ </div>
+ <div class="pn">9</div>
+</section>
+
+<section class="s">
+ <div class="k">5 · 배운 점</div>
+ <h2>시험으로 찾고, 고치기 전에 재현합니다</h2>
+ <div class="g3">
+  <div class="col a"><div class="big">130</div><p class="sm">자동 시험. 판마다 전체를 다시 돌립니다(PC·휴대폰·태블릿 화면 포함). <span class="tag t-m">실측</span></p></div>
+  <div class="col a"><div class="big">105</div><p class="sm">최근 전체 코드 리뷰에서 다른 사람이 재현해 확인한 문제 수. 모두 고쳤고, 재현되지 않은 26건은 고치지 않았습니다. <span class="tag t-m">실측</span></p></div>
+  <div class="col a"><div class="big">3단계</div><p class="sm">위험한 단추는 확인 · 되돌리기 · 복구 지점 중 하나를 꼭 거칩니다. 태블릿에서 잘못 닿아도 자료가 사라지지 않게.</p></div>
+ </div>
+ <div class="pn">10</div>
+</section>
+
+<section class="s">
+ <div class="k">6 · 도입 절차</div>
+ <h2>2주, 서고 한 구역부터</h2>
+ <div class="g3 steps">
+  <div class="col step"><h3>1주 전</h3><p class="sm">기관 양식 엑셀을 받아 양식을 맞춤. 지금 방식으로 철 1건 입력 시간을 먼저 잼(기준값).</p></div>
+  <div class="col step"><h3>2주 파일럿</h3><p class="sm">한 구역, 태블릿 1~2대. 매일 끝에 작업 파일 저장·합치기.</p></div>
+  <div class="col step"><h3>판단</h3><p class="sm">미리 정한 기준으로 <b>계속 · 고쳐서 계속 · 중단</b>을 정함.</p></div>
+ </div>
+ <div class="band"><b>미리 정할 기준(예)</b> &nbsp; 철 1건당 입력 시간이 기준값보다 길지 않음 · 대장 불일치·누락을 빠짐없이 찾음 · 자료 손실 0건 · 조사자가 계속 쓰겠다고 답함</div>
+ <div class="pn">11</div>
+</section>
+
+<section class="s">
+ <div class="k">7 · 위험과 보안</div>
+ <h2>한 장으로 보는 위험</h2>
+ <table>
+  <tr><th style="width:30%">항목</th><th>지금 상태</th><th style="width:28%">기관 확인이 필요한 것</th></tr>
+  <tr><td>외부 전송</td><td>인터넷 없이 동작. 외부로 보내는 코드 없음(코드 확인 범위)</td><td>반입 전 정보보안 검토</td></tr>
+  <tr><td>개인정보</td><td>정보주체 개인정보를 모으는 칸은 없음. 철 제목에 이름이 들어갈 수 있음</td><td>기관 지침 적용</td></tr>
+  <tr><td>자료 손실</td><td>기기 안에만 저장. 복구 지점·작업 파일·백업 ZIP 제공</td><td>하루 끝 저장을 업무 절차로</td></tr>
+  <tr><td>기기 분실</td><td>기기 안 자료는 기기 잠금에 기댐</td><td>기기 관리 지침</td></tr>
+  <tr><td>망 분류</td><td>판단하지 않음</td><td>N²SF 등급 분류는 기관 담당자</td></tr>
+ </table>
+ <div class="pn">12</div>
+</section>
+
+<section class="s">
+ <div class="k">8 · 질문</div>
+ <h2>자주 받는 질문</h2>
+ <div class="g2e">
+  <div>
+   <h3>자료는 어디에 저장되나요?</h3><p class="sm">그 기기의 브라우저 저장소에만 저장됩니다. 주고받을 때는 작업 파일을 직접 옮깁니다.</p>
+   <h3>기기를 잃어버리면?</h3><p class="sm">마지막으로 합친 PC의 자료와 백업 ZIP에서 이어 갑니다. 그래서 하루 끝 저장이 중요합니다.</p>
+  </div>
+  <div>
+   <h3>다른 사람 자료와 합칠 수 있나요?</h3><p class="sm">네. 기기마다 라벨 기호가 달라 번호가 겹치지 않고, 같은 철을 둘이 다르게 고친 것은 [목록 정리]에서 고릅니다.</p>
+   <h3>우리 엑셀 양식에 맞출 수 있나요?</h3><p class="sm">열 순서·이름·고정값을 [양식·기준표]에서 바꿉니다. 기존 양식 파일을 불러와 맞출 수도 있습니다.</p>
+  </div>
+ </div>
+ <div class="src">자세한 사용법은 '사용 설명서'(A4 8쪽)를 함께 드립니다.</div>
+ <div class="pn">13</div>
+</section>
+</body></html>
