@@ -443,7 +443,7 @@ function renderList(){
   $('#page50').textContent=matches.length?(slice50+1)+'/'+pages:'0건';
   $('#prev50').disabled=!slice50;$('#next50').disabled=slice50+1===pages;
   const bx=M.cur.boxOn||L.some(x=>x.box!=null&&x.box!=='');
-  $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>`:(curShelf()?emptyArt('이 서가에 입력한 철이 아직 없습니다','제목을 입력한 뒤 ‘저장하고 다음 철’을 누르세요.'):emptyArt('먼저 서가 번호를 고르세요','위 서가 칸에 번호(예: 01-01)를 적거나 고른 뒤, 제목을 입력하고 ‘저장하고 다음 철’을 누르세요.'));/* v39: 서가 없이 안내대로 제목만 치면 '서가를 선택하세요' 오류가 났음(L-9) */
+  $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>`:(curShelf()?emptyArt('이 서가에 입력한 철이 아직 없습니다',steps40(2)):emptyArt('먼저 서가 번호를 고르세요',steps40(1)));/* v39: 서가 없이 안내대로 제목만 치면 '서가를 선택하세요' 오류가 났음(L-9) */
   $$('tbody tr',$('#listBody')).forEach(r=>{
    const cell=r.cells[0],b=document.createElement('button');b.className='row50';b.type='button';b.textContent=r.dataset.id;b.setAttribute('aria-label',r.dataset.id+' 수정');cell.replaceChildren(b);
    r.onclick=async()=>{if((draftTouched||F.mode==='edit'&&formSnap()!==F.snap)&&!await ask61('작성 중인 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return;if(draftTouched&&draftTimer13)rememberDraft();pane50('write');openEdit(r.dataset.id)}
@@ -512,3 +512,7 @@ document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||uiBusy()||document
   else if(e.altKey&&(e.code==='KeyN')){e.preventDefault();boxNew()}
   else if(e.key==='Escape'&&!SUG.open&&F.mode==='edit'){e.preventDefault();editEsc()}});
 
+
+/* v40 처음 쓰는 작업자: 빈 목록 안내를 한 문장 대신 순서 3단계로. 지금 할 단계를 굵게 */
+function steps40(cur){const S=['서가에 붙은 번호를 위 <b>서가</b> 칸에 적거나 고르기 <span class="nw40">(예: 01-01)</span>','철 하나를 꺼내 <b>제목</b>·생산연도 적기 (모르면 [연도 모름])','철에 붙인 라벨 번호가 화면 번호와 같은지 보고 <b>[저장하고 다음 철]</b>'];
+ return '<ol class="steps40">'+S.map((t,i)=>`<li${i+1===cur?' class="on" aria-current="step"':i+1<cur?' class="done"':''}><span>${t}</span></li>`).join('')+'</ol>'}

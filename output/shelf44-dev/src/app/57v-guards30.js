@@ -52,10 +52,11 @@ function shelfMoveUi30(shelf){const box=$('#modalBox'),tb=box&&box.querySelector
     $('#modalBox .acts button').click();await new Promise(r=>setTimeout(r,60));const ok=await shelfMove30(shelf,ids,to);if(!ok)e9Review(shelf)}}
 {const old=e9Review;e9Review=function(shelf){const s=shelf||(M&&curShelf());const p=old(shelf);if(M&&s)setTimeout(()=>{try{shelfMoveUi30(s)}catch(e){console.error(e)}},0);return p}}
 
-/* 3 하루 첫 실행: 입력자 확인 (현장 모드에서만, 하루 한 번) */
+/* 3 하루 첫 실행: 입력자 확인 (현장 모드에서만, 하루 한 번)
+   v40: 오류 색(빨강·✕)으로 떠서 처음 쓰는 사람이 무언가 잘못된 줄 앎 → 보통 안내 색 */
 function whoCheck30(){try{if(!M||READONLY||!layerSet45()||uiMode()!=='field')return;if($('#modal.on')||busyImport){setTimeout(whoCheck30,2000);return}
   const k='slr-who30',v=M.sid+'|'+new Date().toDateString();if(localStorage.getItem(k)===v)return;localStorage.setItem(k,v);
-  toast(`오늘 입력자: ${M.dev.name} (기호 ${M.dev.code}). 다른 사람이면 이름을 바꾸세요`,'w',{label:'이름 바꾸기',fn:()=>{setLayer45('admin');go('start');setTimeout(()=>{const e=$('#stWho');if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus();e.select()}},300)}})}catch{}}
+  toast(`오늘 입력자: ${M.dev.name} (기호 ${M.dev.code}). 다른 사람이면 이름을 바꾸세요`,'',{label:'이름 바꾸기',fn:()=>{setLayer45('admin');go('start');setTimeout(()=>{const e=$('#stWho');if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus();e.select()}},300)}})}catch{}}
 BOOT_HOOKS.push(()=>setTimeout(whoCheck30,1600));
 
 /* 4 저장 권유: 작업 파일로 안 남긴 바뀐 철이 50개씩 쌓일 때마다 한 번

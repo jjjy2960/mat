@@ -506,7 +506,7 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{background:var(
 .warnmsg::before{content:"! ";}
 :is(#toast,#toastTop) .ts{border-left:4px solid transparent}
 :is(#toast,#toastTop) .ts.w{background:#7d2604;border-left-color:#ffb38f}
-:is(#toast,#toastTop) .ts.w>span::before{content:"✕";display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#fff;color:#7d2604;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
+:is(#toast,#toastTop) .ts.w>span::before{content:"!";display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#fff;color:#7d2604;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
 
 /* 3. 표 — 줄 높이 3단계 · 번호 칸 고정 · 고른 줄 일괄 작업 줄 */
 table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowpad)}
@@ -1414,3 +1414,15 @@ html:root[data-skin=night] .mr.done{background:var(--okb);border-color:var(--ok)
 html:root[data-skin=night] .mr.w1{background:#3a2420}html:root[data-skin=night] .mr.w2{background:#4a2a20}html:root[data-skin=night] .mr.w3{background:#5a3020}
 /* v39 다크: 양식 미리보기 파란 줄(열마다 들어갈 값)이 진남색 바탕에 진한 글자(1.5:1) → 흰 종이처럼 옅은 파랑 바탕·진파랑 글자(7.6:1) */
 html:root[data-skin=night] .fmprev tr.src td{background:#dbe7ff!important;color:#123f9c!important;-webkit-text-fill-color:#123f9c}
+
+/* v40: 주의 알림(.ts.w) 표시를 ✕에서 !로. ✕는 '닫기·실패'로 읽혀 주의·안내까지 오류처럼 보였음 */
+/* v40 빈 목록 3단계 안내 */
+.empty .steps40{margin:8px auto 0;padding:0;list-style:none;counter-reset:s40;text-align:left;max-width:30em;display:grid;gap:6px}
+.empty .steps40 li{counter-increment:s40;display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;color:var(--mut);line-height:1.45}
+.empty .steps40 li::before{content:counter(s40);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}
+.empty .steps40 li.on{color:var(--ink)}
+.empty .steps40 li.on::before{background:var(--brand);border-color:var(--brand);color:#fff}
+.empty .steps40 li.done::before{content:"✓";color:var(--brand);border-color:var(--brand)}
+.empty .steps40 li b{display:inline;font-size:inherit;margin:0;color:inherit}
+.empty .steps40 li.on b{color:var(--ink)}
+.empty .steps40 .nw40{white-space:nowrap;font-size:inherit}
