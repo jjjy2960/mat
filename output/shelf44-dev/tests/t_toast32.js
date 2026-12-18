@@ -5,7 +5,7 @@ run(process.argv[2],0,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log((
  // 창을 띄운 채 알림을 낸다
  await pg.evaluate(()=>{window.__p32=modal('<h3>시험 창</h3><p>내용</p>',[{label:'닫기',v:1}]);setTimeout(()=>toast('창 위 알림 시험'),50)});
  await pg.waitForTimeout(400);
- const r=await pg.evaluate(()=>{const ts=[...document.querySelectorAll('.ts')].find(x=>x.textContent.includes('창 위 알림 시험'));if(!ts)return {found:false};ts.style.pointerEvents='auto';ts.parentElement.style.pointerEvents='auto';const b=ts.getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2;const top=document.elementFromPoint(x,y);ts.style.pointerEvents='';ts.parentElement.style.pointerEvents='';return {found:true,visible:b.width>0&&b.height>0,onTop:!!top&&ts.contains(top),top:top?.id||top?.className||top?.tagName}});
+ const r=await pg.evaluate(()=>{const ts=[...document.querySelectorAll('.ts')].find(x=>x.textContent.includes('창 위 알림 시험'));if(!ts)return {found:false};ts.style.setProperty('pointer-events','auto','important');ts.parentElement.style.pointerEvents='auto';const b=ts.getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2;const top=document.elementFromPoint(x,y);ts.style.pointerEvents='';ts.parentElement.style.pointerEvents='';return {found:true,visible:b.width>0&&b.height>0,onTop:!!top&&ts.contains(top),top:top?.id||top?.className||top?.tagName}});
  ok(r.found&&r.visible,'창이 떠 있어도 알림이 만들어짐');
  ok(r.onTop,'알림이 창 위에 보임 (맨 위 요소: '+r.top+')');await pg.screenshot({path:'out/toast32.png'});
  // 창을 닫은 뒤 알림 상자는 원래 자리, 맨 위 층 상자는 숨김

@@ -141,9 +141,9 @@ details.more summary{cursor:pointer;font-weight:700;font-size:var(--fs-2);color:
 .coltpl .cr .src{font-size:var(--fs-1);color:var(--mut)}
 /* 공통 띄움 */
 #toast{position:fixed;top:64px;right:16px;z-index:60;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
-#toast .ts{pointer-events:auto;background:#1e2328;color:#fff;border-radius:8px;padding:9px 14px;font-size:var(--fs-3);display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:92vw}
-#toast .ts.w{background:#8a2b06}
-#toast .ts button{background:#fff;color:#1e2328;border:0;border-radius:8px;padding:5px 10px;font-weight:700;min-height:36px}
+:is(#toast,#toastTop) .ts{pointer-events:auto;background:#1e2328;color:#fff;border-radius:8px;padding:9px 14px;font-size:var(--fs-3);display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:92vw}
+:is(#toast,#toastTop) .ts.w{background:#8a2b06}
+:is(#toast,#toastTop) .ts button{background:#fff;color:#1e2328;border:0;border-radius:8px;padding:5px 10px;font-weight:700;min-height:36px}
 #modal{position:fixed;inset:0;background:rgba(20,24,28,.45);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 #modal.on{display:flex}
 #modal .box{background:#fff;border-radius:12px;max-width:620px;width:100%;padding:18px 20px;max-height:90vh;overflow:auto}
@@ -232,7 +232,7 @@ table.rk td.rkctl b{min-width:3.2em;text-align:center;display:inline-block;font-
 /* ---- 2026-12-07-4 UI 가시성 ---- */
 /* 알림은 아래 오른쪽: 위쪽 서가 줄(상자 번호·오늘 철 수)과 탭을 가리지 않게 */
 #toast{top:auto;bottom:16px;right:16px;flex-direction:column}
-#toast .ts{max-width:min(520px,92vw)}
+:is(#toast,#toastTop) .ts{max-width:min(520px,92vw)}
 /* 같은 화면을 두 창에서 연 경우 */
 #dupTab,#blockScr{position:fixed;inset:0;z-index:100;background:rgba(20,30,35,.72);display:flex;align-items:center;justify-content:center;padding:20px}
 #dupTab .dupbox,#blockScr .dupbox{background:#fff;border-radius:12px;padding:24px 28px;max-width:560px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -242,7 +242,7 @@ table.rk td.rkctl b{min-width:3.2em;text-align:center;display:inline-block;font-
 table.t td.nw{white-space:nowrap}
 .filters button{gap:10px}
 /* 태블릿(손가락) : 작은 단추·칩도 44px 이상 */
-@media(pointer:coarse){.btn.s{min-height:44px}.chip.sm{min-height:44px}#toast .ts button{min-height:44px}.stepper .btn.s{min-width:48px}}
+@media(pointer:coarse){.btn.s{min-height:44px}.chip.sm{min-height:44px}:is(#toast,#toastTop) .ts button{min-height:44px}.stepper .btn.s{min-width:48px}}
 
 
 
@@ -335,8 +335,8 @@ html.tablet .cktab td.ckb .btn{min-height:48px;min-width:5em}
 
 /* 입력 흐름: 저장 단추는 늘 화면 안, 알림은 저장 단추를 가리지 않게 */
 #fSave.savebtn{position:sticky;bottom:10px;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-#toast .ts button{flex-shrink:0;white-space:nowrap}
-#toast .ts>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+:is(#toast,#toastTop) .ts button{flex-shrink:0;white-space:nowrap}
+:is(#toast,#toastTop) .ts>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 body[data-tab=input] #toast{bottom:84px}
 
 /* 임시번호 카드: 실제 임시라벨처럼 (끈 구멍 + 절취선) */
@@ -502,9 +502,9 @@ input:disabled,select:disabled,textarea:disabled,input[readonly]{background:var(
 .al.ok,.note.ok{background:var(--okb);border-left-color:var(--ok);color:var(--ink)}
 .al.ok::before,.note.ok::before{content:"✓";background:var(--ok)}
 .warnmsg::before{content:"! ";}
-#toast .ts{border-left:4px solid transparent}
-#toast .ts.w{background:#7d2604;border-left-color:#ffb38f}
-#toast .ts.w>span::before{content:"✕";display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#fff;color:#7d2604;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
+:is(#toast,#toastTop) .ts{border-left:4px solid transparent}
+:is(#toast,#toastTop) .ts.w{background:#7d2604;border-left-color:#ffb38f}
+:is(#toast,#toastTop) .ts.w>span::before{content:"✕";display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#fff;color:#7d2604;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
 
 /* 3. 표 — 줄 높이 3단계 · 번호 칸 고정 · 고른 줄 일괄 작업 줄 */
 table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowpad)}
@@ -964,7 +964,7 @@ html[data-skin=night] #hd #opOpen.btn{background:#99F6E4!important}
  @keyframes up16{from{opacity:0;transform:translateY(6px)}}
  @keyframes pop16{from{opacity:0;transform:scale(.97)}}
  .tab.on{animation:in16 .14s ease-out}
- #toast .ts{animation:up16 .18s cubic-bezier(.2,0,0,1)}
+ :is(#toast,#toastTop) .ts{animation:up16 .18s cubic-bezier(.2,0,0,1)}
  #modal[open] .box,#modal.on .box{animation:pop16 .18s cubic-bezier(.2,0,0,1)}
  dialog[open]:not(#modal):not(#studio38):not(#opWait){animation:pop16 .18s cubic-bezier(.2,0,0,1)}
  dialog[open]:not(#studio38)::backdrop{animation:in16 .18s ease-out}
@@ -1303,7 +1303,7 @@ html[data-skin=high] #board46 .c46:disabled{opacity:1;color:#333}
 @media (prefers-reduced-motion:no-preference){
  :root{--ease31:cubic-bezier(.16,1,.3,1)}
  .btn,#bar32 button,#layer45 button,.c46{transition:background-color .18s var(--ease31),border-color .18s var(--ease31),color .18s var(--ease31),box-shadow .18s var(--ease31)}
- #toast .ts{animation:up16 .22s var(--ease31)}
+ :is(#toast,#toastTop) .ts{animation:up16 .22s var(--ease31)}
  #modal[open] #modalBox{animation:in31 .22s var(--ease31)}
  @keyframes in31{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
