@@ -41,7 +41,7 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,modal,toast,dl,card})=>{
   await open();await pg.fill('#to58',T);await pg.check(`#list58 input[value="${Z}"]`);await pg.click('#modalBox .acts [data-i="1"]');await pg.waitForTimeout(500);
   const u=await pg.$('#toast button:has-text("되돌리기")');if(!u)bad('되돌리기 단추 없음');else{await u.click();await pg.waitForTimeout(500)}
   const c3=await depts(),a3=await alias();console.log('되돌린 뒤',Z,c3[Z],'규칙',JSON.stringify(a3[Z]||null));
-  if(c3[Z]!==cz)bad('되돌리기 뒤 철 수 '+c3[Z]+' (기대 '+cz+')');if(a3[Z])bad('되돌리기 뒤 규칙이 남음');if(a3[X]?.to!==T)bad('되돌리기가 앞선 통합까지 지움');
+  if(c3[Z]!==cz)bad('되돌리기 뒤 철 수 '+c3[Z]+' (기대 '+cz+')');if(a3[Z]&&a3[Z].to!==Z)bad('되돌리기 뒤 규칙이 남음');/* v38: 되돌리면 다른 기기에도 지워졌다고 알리는 '그대로 둠'(to=자기 이름) 표시가 남는 것이 맞음 */if(a3[X]?.to!==T)bad('되돌리기가 앞선 통합까지 지움');
   // 대장 철: 원본 유지, 정렬에서 새 부서로 묶음
   await tab('out');globalThis.DLN='dm';let f=await dl(async()=>{await card('outLedger');await pg.click('#outLedger');await pg.waitForTimeout(400);await modal('last')});
   require('fs').copyFileSync(f,f+'.xlsx');f=f+'.xlsx';
