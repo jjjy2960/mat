@@ -20,13 +20,18 @@ function nmResolve(f,v){let s=String(v??'').trim();if(!s||!M)return s;const A=nm
   for(let i=0;i<5;i++){const a=A[s];if(!a||!a.to||a.to===s)break;s=a.to}return s}
 function nmDict(f){/* 기준표 이름 */return f==='dept'?new Set(M.codes.depts||[]):new Set((M.codes.tasks||[]).map(t=>t.name).filter(Boolean))}
 function nmCounts(f){const m=new Map();for(const it of listItems()){const v=String(it[f]||'').trim();if(v)m.set(v,(m.get(v)||0)+1)}return m}
-let NMC=null,NMCv=-1,NMCa='';
+let NMC=null,NMCv=-1,NMCa='';const NMG32={};
 function nmGroups(f){
   const C=nmCounts(f),D=nmDict(f),A=nmA(f);
   const names=[...new Set([...C.keys(),...D])].slice(0,3000);
-  const par=names.map((_,i)=>i);const fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
+  /* v32: 비슷한 이름 묶기(이중 반복)는 이름 목록만으로 정해짐 → 목록이 같으면 다시 계산하지 않음.
+     전에는 철 하나를 저장할 때마다(ver 바뀜) 기준표 5천 건에서 약 1.8초가 걸렸음 */
+  const key=names.join('\u0001');let G;
+  if(NMG32[f]&&NMG32[f].key===key)G=new Map(NMG32[f].groups.map((g,i)=>[i,g.slice()]));
+  else{const par=names.map((_,i)=>i);const fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
   for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)if(nmSimilar(names[i],names[j]))par[fd(i)]=fd(j);
-  const G=new Map();names.forEach((n,i)=>{const r=fd(i);if(!G.has(r))G.set(r,[]);G.get(r).push(n)});
+  G=new Map();names.forEach((n,i)=>{const r=fd(i);if(!G.has(r))G.set(r,[]);G.get(r).push(n)});
+  NMG32[f]={key,groups:[...G.values()].map(g=>g.slice())}}
   const out=[];
   for(const g of G.values()){if(g.length<2)continue;
     const used=g.filter(n=>C.get(n));if(!used.length)continue;

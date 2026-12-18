@@ -31,5 +31,9 @@ run(process.argv[2],0,async()=>{let bad=0;const ok=(c,m)=>{console.log((c?'ok ':
   r=await load('prev_result.xlsx');
   ok(r.items&&r.items.length===5,'지난 결과 엑셀: 대장외 줄은 대장 철이 아님 → '+(r.items||[]).length);
   ok(/대장외 1줄/.test(r.toast),'알림에 대장외 줄 안내: '+r.toast.slice(0,120));
+  r=await load('two_row.xlsx');
+  ok(r.items&&r.items.length===5,'두 줄 머리글(위치 아래 서가번호·단): 5철 → '+(r.items||[]).length+' '+(r.err||''));
+  ok((r.items||[]).every(x=>x.s==='03-02'),'두 줄 머리글 서가번호 읽음 → '+[...new Set((r.items||[]).map(x=>x.s))].join(','));
+  ok((r.items||[]).every(x=>x.y1>=2011&&x.y2===x.y1+1),'두 줄 머리글 생산연도 시작·종료 → '+(r.items||[]).map(x=>x.y1+'-'+x.y2).join(','));
   console.log(bad?'실패 '+bad:'모두 통과');
 });
