@@ -16,9 +16,9 @@ function frame16(){const root=document.documentElement,hd=document.getElementByI
  const pop16=more16&&more16.querySelector('#more16p');
  if(pop16&&!pop16.querySelector('.diag16')){const b=document.createElement('button');b.type='button';b.className='btn diag16';b.textContent='기기 점검';b.title='이 기기의 저장소·브라우저 상태와 최근 오류 기록 보기';b.onclick=()=>typeof diagnostic13==='function'&&diagnostic13();pop16.appendChild(b)}
  const kb=document.getElementById('kbBtn');if(kb&&pop16){if(tab&&kb.parentElement!==pop16)pop16.appendChild(kb)}
- const ux=document.getElementById('uxPrefs'),sk=document.getElementById('skin28'),pop=more16.querySelector('#more16p');
- if(tab){if(more16.parentElement!==hd)hd.insertBefore(more16,document.getElementById('saveSt'));for(const b of [ux,sk])if(b&&b.parentElement!==pop)pop.appendChild(b)}
- else{for(const b of [ux,sk])if(b&&b.parentElement!==hd)hd.insertBefore(b,document.getElementById('saveSt'));if(more16.parentElement)more16.remove()}
+ const ux=document.getElementById('uxPrefs'),sk=document.getElementById('skin28'),fs=document.getElementById('fs36'),pop=more16.querySelector('#more16p');
+ if(tab){if(more16.parentElement!==hd)hd.insertBefore(more16,document.getElementById('saveSt'));for(const b of [ux,sk,fs])if(b&&b.parentElement!==pop)pop.appendChild(b)}
+ else{for(const b of [ux,sk,fs])if(b&&b.parentElement!==hd)hd.insertBefore(b,document.getElementById('saveSt'));if(more16.parentElement)more16.remove()}
  // 가로 입력: 집중 입력 단추 줄을 오른쪽 보조 칸 위로
  const bar=document.getElementById('uxBar'),side=document.getElementById('uxSide'),home=document.getElementById('t-input'),ib=home&&home.querySelector('.ibar');
  if(bar&&side&&home){const wide=tab&&root.classList.contains('rail15');

@@ -530,14 +530,14 @@ html.dens-l{--rowpad:11px}
 @media(max-width:760px){#tabs button .ti{display:none}}
 
 /* 5. 큰 글자·고대비 (이 PC만) */
-html.hc{--fs-1:15px;--fs-2:16px;--fs-3:17px;--fs-4:19px;--fs-5:25px;--ink:#000;--mut:#30363c;--line:#8a939b;--line2:#b9c0c6;--ctl:#4a535b;--bg:#fff;--warn:#9a2e05;--ok:#0e5a30;--blue:#123fa8;--cau:#5c3b00;--focus:#000}
-html.hc body{font-size:18px}
-html.hc input[type=text],html.hc input[type=number],html.hc input:not([type]),html.hc select,html.hc textarea{font-size:18px;border-width:2px;min-height:48px}
-html.hc .btn{min-height:48px;border-width:2px}
+html.hc{--ink:#000;--mut:#30363c;--line:#8a939b;--line2:#b9c0c6;--ctl:#4a535b;--bg:#fff;--warn:#9a2e05;--ok:#0e5a30;--blue:#123fa8;--cau:#5c3b00;--focus:#000}
+
+html.hc input[type=text],html.hc input[type=number],html.hc input:not([type]),html.hc select,html.hc textarea{border-width:2px}
+html.hc .btn{border-width:2px}
 html.hc :focus-visible{outline-width:4px}
 html.hc table.t th{color:#000}
 html.hc table.t td{border-bottom-color:var(--line)}
-html.hc #tabs button{font-size:17px}
+
 html.tablet{--rowpad:12px}
 html.tablet.dens-c{--rowpad:6px}
 html.tablet.dens-l{--rowpad:17px}
@@ -1342,3 +1342,42 @@ html[data-screen=phone] #startNew .grid2{grid-template-columns:1fr 1fr;column-ga
 html[data-screen=phone] #startNew .grid2>:nth-child(1),html[data-screen=phone] #startNew .grid2>:nth-child(4){grid-column:1/-1}
 html[data-screen=phone] #startNew .devs35:not(:has(input[value=n]:checked)) #nsDevsHint{display:none}
 html[data-screen=phone] #startNew .devs35{gap:4px 14px}
+
+/* v36 B2 글자 크기 (이 기기): 예전 '큰 글자·고대비'의 크기 부분을 그대로 옮김(크게), 아주 크게는 한 단계 더 */
+html.fsL{--fs-1:15px;--fs-2:16px;--fs-3:17px;--fs-4:19px;--fs-5:25px}
+html.fsL body{font-size:18px}
+html.fsL :is(input[type=text],input[type=number],input:not([type]),select,textarea){font-size:18px;min-height:48px}
+html.fsL .btn{min-height:48px}
+html.fsL #tabs button{font-size:17px}
+html.fsXL{--fs-1:17px;--fs-2:18px;--fs-3:19px;--fs-4:21px;--fs-5:28px}
+html.fsXL body{font-size:20px}
+html.fsXL :is(input[type=text],input[type=number],input:not([type]),select,textarea){font-size:20px;min-height:52px}
+html.fsXL .btn{min-height:52px}
+html.fsXL #tabs button{font-size:18px}
+
+/* v36 C1 남은 서가 수 */
+.left36{font-size:var(--fs-2);font-weight:700;color:var(--brand-d);white-space:nowrap;align-self:center;padding:0 4px}
+.left36:empty{display:none}
+
+/* v36 C3 표본 검수: 철 수·날짜 칸 옆 작은 단추 */
+.au36{flex-wrap:nowrap;gap:6px}.au36>input{flex:1;min-width:0}
+
+/* v36 B1: 글자를 키운 태블릿(130%면 862×469)이 휴대폰 틀이 되면 위 띠(맞춤·마감 점검 줄, 모드 줄, 앞 철 미리보기)가 첫 화면을 다 차지해 입력 칸이 안 보였음.
+   - 현장 모드 휴대폰 틀: 태블릿과 같이 맞춤·마감 점검 줄을 숨김(같은 기능은 [메뉴]에 있음)
+   - 높이가 낮을 때(560px 이하): 모드 줄은 한 줄 글자만 남기고(바꾸기는 [메뉴]), 앞 철 미리보기는 숨김 */
+html[data-screen=phone] body.field #bar32{display:none!important}
+@media (max-height:560px){
+ html[data-screen=phone] #layer45{padding:2px 10px!important;min-height:0!important;font-size:var(--fs-1,13px)}
+ html[data-screen=phone] #layer45 .d45,html[data-screen=phone] #layer45 button{display:none!important}
+ html[data-screen=phone] #t-input #lastI32{display:none!important}
+ html[data-screen=phone] #t-input #switch50 button{min-height:40px}
+}
+/* v36: 휴대폰 틀에서 [도구] 단추 글자가 세로로 갈라지던 것("도/구") */
+#inputTools13{white-space:nowrap;flex:0 0 auto}
+/* v36 B2 보정: 입력 칸 글자(19px)와 단추 글자(15px)는 더 구체적인 규칙이 정해 글자 크기 단계가 닿지 않았음 → 단계별로 함께 키움 */
+html.fsL #form :is(input,select,textarea){font-size:20px!important}
+html.fsXL #form :is(input,select,textarea){font-size:22px!important}
+html.fsL :is(.btn,#tabs button,#mobile44 button){font-size:16px!important}
+html.fsXL :is(.btn,#tabs button,#mobile44 button){font-size:17px!important}
+/* v36 B2·B3: 글자를 키우면 알림이 두 줄에서 잘림("…이름을…") → 큰 글자에서는 세 줄까지 */
+html:is(.fsL,.fsXL) :is(#toast,#toastTop) .ts>span{-webkit-line-clamp:3}

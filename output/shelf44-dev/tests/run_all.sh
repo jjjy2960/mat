@@ -129,5 +129,9 @@ run t_v35 node t_v35.js "$F"   # v35 조사 만들기·모드 뒤 안내·서가
 DEV="Galaxy Tab S7+" run t_v35_tp node t_v35.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v35_tl node t_v35.js "$F"
 DEV="iPhone 13" run t_v35_ph node t_v35.js "$F"
+run t_v36 node t_v36.js "$F"   # v36 글자 크기 3단계·알림 시간·쉬운 칸 이름·남은 서가·다른 기기 합친 때·표본 검수 그날 입력분
+DEV="Galaxy Tab S7+ landscape" run t_v36_tl node t_v36.js "$F"
+DEV="Galaxy Tab S7+ landscape 130%" run t_v36_l130 node t_v36.js "$F"
+DEV="Galaxy Tab S7+ portrait 150%" run t_v36_p150 node t_v36.js "$F"
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

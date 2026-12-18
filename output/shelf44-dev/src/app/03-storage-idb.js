@@ -108,7 +108,7 @@ function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
     /* v16: 큰 일괄 작업의 되돌리기 기록(M.batches)이 localStorage 한도(약 5MB)를 넘겨 비상 저장이 꺼지던 문제 →
        너무 크면 batches만 빼고 씀(되살릴 때는 기기 저장본의 batches를 씀) */
     if(meta&&txt.length>1.5e6&&meta.batches?.length)txt=JSON.stringify({sid:M.sid,t:now(),meta:{...meta,batches:undefined,noBatches16:1},items});
-    localStorage.setItem('slr-pend',txt);return true}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 JSON을 저장하세요')}}
+    localStorage.setItem('slr-pend',txt);return true}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 작업 파일을 저장하세요')}}
 function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v){try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}}}
 const itT=it=>Math.max(it.at||0,...Object.values(it.ft||{}).map(Number).filter(x=>x>0));
 function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('slr-pend')||'null');

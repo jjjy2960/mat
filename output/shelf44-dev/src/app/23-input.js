@@ -5,7 +5,9 @@ let freshId=null,freshT=0;       /* 방금 저장한 철: 목록에서 잠깐 �
 const fEl=k=>$('#f'+k);
 /* 양식 이름으로 입력 칸 이름 바꾸기 + 양식의 다른 칸 */
 const LB0={title:'기록물철 제목',y1:'생산연도 시작',y2:'종료',vol:'권호',dept:'생산부서',task:'단위과제',ret:'보존기간',form:'형태',note:'비고'};
-function paintFormLabels(){for(const [k,d] of Object.entries(LB0)){const e=$('#lb_'+k);if(!e)continue;const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));e.textContent=c?c.nice:d;e.classList.toggle('notpl',!c&&k!=='vol')}
+function paintFormLabels(){for(const [k,d] of Object.entries(LB0)){const e=$('#lb_'+k);if(!e)continue;const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));e.textContent=c?plain36(c.nice,d):d;e.classList.toggle('notpl',!c&&k!=='vol')}
+/* v36 B4: 양식 열 이름이 쉬운 말을 괄호에 넣었으면(단위과제카드명 (기록물철 제목)) 쉬운 말을 앞으로. 엑셀 열 이름은 그대로 */
+function plain36(nice,d){const n=String(nice||''),i=n.indexOf('('+d+')');if(i<=0)return n;const rest=(n.slice(0,i)+n.slice(i+d.length+2)).replace(/\s+/g,' ').trim();return rest?`${d} (${rest})`:d}
   const X=xCols();const el=$('#xFields');const sig=X.map(c=>c.key+'|'+c.nice+'|'+(c.opts||[]).join(',')).join(';');
   if(el.dataset.sig!==sig){el.dataset.sig=sig;
     el.innerHTML=X.length?`<div class="lbl" style="margin-top:4px"><span>양식의 다른 칸</span><span class="xs">앞 철 값을 이어받음</span></div><div class="fg2">${X.map(c=>`<div><div class="lbl"><span>${esc(c.nice)}</span></div><input data-x="${esc(c.key)}" autocomplete="off" placeholder="${esc(c.def||'')}" ${c.opts?`list="xo_${esc(c.key)}"`:''}>${c.opts?`<datalist id="xo_${esc(c.key)}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</div>`).join('')}</div>`:'';
@@ -368,7 +370,11 @@ let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21
    (저장 직후 새로 열면 localStorage 기록이 빠질 수 있어 자료 기준으로 함) */
 function exp34(){if(!M||document.body.classList.contains('experienced13'))return;let n=0;const me=M.dev?.name;
   for(const it of I.values())if(!it.del&&!isLed(it)&&it.by===me&&++n>=3){document.body.classList.add('experienced13');return}}
-function renderShelfDone(){exp34();  /* v34 라벨 확인 안내는 이 조사에서 처음 3철만(다시 열어도) */
+/* v36 C1: 서가 줄에 남은 서가 수(창고 실사 앱처럼 남은 일을 숫자로). 내 배정이 있으면 내 서가만 */
+function left36(){const e=$('#left36');if(!e)return;if(!M||isLedSurvey()){e.textContent='';return}const me=M.dev.name,S=shelfList();if(S.length<2){e.textContent='';return}
+ const mine=S.filter(x=>M.shelves[x.id]?.asg===me),pool=mine.length?mine:S,n=pool.filter(x=>!x.done).length;
+ e.textContent=n?(mine.length?`내 서가 ${n} 남음`:`남은 서가 ${n}`):(mine.length?'내 서가 다 끝냄':'서가 다 끝냄')}
+function renderShelfDone(){exp34();left36();  /* v34 라벨 확인 안내는 이 조사에서 처음 3철만(다시 열어도) */
  bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
 $('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 마감을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');
   /* v21 서가를 끝낼 때 실물 철 수를 한 번 셈 (NAA 통제 합계): 작업 현황의 '실물 철 수'와 같은 칸. 건너뛸 수 있음 */

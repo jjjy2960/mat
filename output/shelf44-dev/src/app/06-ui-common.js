@@ -11,7 +11,11 @@ function toast(msg,kind,act){const box=toastBox32();const d=document.createEleme
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
   if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}
     if(act.more){const b2=document.createElement('button');b2.textContent=act.more.label;b2.onclick=()=>{act.more.fn();d.remove()};d.appendChild(b2)}}  /* v35 알림 단추 둘(예: 되돌리기 + 실물 수 고치기) */
-  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);const max34=document.body.classList.contains('pane32')&&!document.body.classList.contains('one32')&&TAB==='input'?1:2;while(box.children.length>max34)box.firstChild.remove();  /* v34 휴대폰·태블릿 세로 입력: 알림은 한 번에 하나 */setTimeout(()=>{d.remove();if(box.id==='toastTop'&&!box.children.length)try{box.hidePopover()}catch{}},act?5000:(kind==='w'?5000:2600))}
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);const max34=document.body.classList.contains('pane32')&&!document.body.classList.contains('one32')&&TAB==='input'?1:2;while(box.children.length>max34)box.firstChild.remove();  /* v34 휴대폰·태블릿 세로 입력: 알림은 한 번에 하나 */{/* v36 B3: 글자 수만큼 머묾(한 글자 0.15초, 2.6~8초), 손가락·마우스를 대거나 단추에 초점이 있으면 멈춤 */
+   const base=act?5000:(kind==='w'?5000:2600),len=(msg||'').length+(act?act.label.length+(act.more?.label.length||0):0);let left=Math.min(8000,Math.max(base,1500+len*150)),t0=0,tm=0,held=false;
+   const kill=()=>{d.remove();if(box.id==='toastTop'&&!box.children.length)try{box.hidePopover()}catch{}};
+   const run=()=>{if(held)return;t0=Date.now();clearTimeout(tm);tm=setTimeout(kill,left)},hold=()=>{if(held)return;held=true;clearTimeout(tm);left=Math.max(1500,left-(Date.now()-t0))},free=()=>{if(!held)return;held=false;run()};
+   d.addEventListener('pointerenter',hold);d.addEventListener('pointerdown',hold);d.addEventListener('pointerleave',free);d.addEventListener('pointercancel',free);d.addEventListener('focusin',hold);d.addEventListener('focusout',free);run()}}
 function validate35(){
  const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');
  if(!field||!warning)return true;

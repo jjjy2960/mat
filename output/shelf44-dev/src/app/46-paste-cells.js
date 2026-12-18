@@ -13,7 +13,7 @@ function approvalBlock(g){
  return ''
 }
 function warnLost(msg){let b=$('#opWarn');if(!b){b=document.createElement('div');b.id='opWarn';b.setAttribute('role','alert');document.body.prepend(b)}
- b.innerHTML='<b>'+esc(msg)+'</b> <button class="btn">다시 저장</button> <button class="btn">긴급 JSON</button>';b.firstElementChild.nextElementSibling.onclick=async()=>{await flush();if(!saveErr)b.remove()};b.lastElementChild.onclick=saveWork}
+ b.innerHTML='<b>'+esc(msg)+'</b> <button class="btn">다시 저장</button> <button class="btn">긴급 저장 (작업 파일)</button>';b.firstElementChild.nextElementSibling.onclick=async()=>{await flush();if(!saveErr)b.remove()};b.lastElementChild.onclick=saveWork}
 let draftTimer13,draftTouched=false;
 const draftKey=()=>uxKey()+':drafts';
 function draftId(mode,id,shelf){return JSON.stringify([mode,id,shelf])}

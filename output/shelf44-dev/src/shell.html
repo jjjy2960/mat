@@ -1100,7 +1100,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
  <button type="button" class="btn s gsbtn" id="kbBtn" title="단축키 목록 (F1)" aria-keyshortcuts="F1">단축키 <kbd>F1</kbd></button>
- <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-label="화면 색상 전환"></button><div class="savest" id="saveSt">불러오는 중…</div>
+ <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-label="화면 색상 전환"></button><button class="btn s" id="fs36" title="글자 보통 → 크게 → 아주 크게 (이 기기)">가 글자 보통</button><div class="savest" id="saveSt">불러오는 중…</div>
 </header>
 <nav id="tabs" role="tablist" aria-label="조사 작업">
  <button data-t="start" role="tab">시작</button>
@@ -1115,9 +1115,9 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <button data-t="draw" role="tab">서가 도면</button>
  <button data-t="out" role="tab">출력</button>
 </nav>
-<div id="help321" hidden>휴대폰에서 화면을 다시 보려면 Chrome 메뉴 대신 아래 <b>↻ 갱신</b>을 누르세요. 작업 후에는 마감 점검에서 전체 JSON을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
+<div id="help321" hidden>휴대폰에서 화면을 다시 보려면 Chrome 메뉴 대신 아래 <b>↻ 갱신</b>을 누르세요. 작업 후에는 마감 점검에서 작업 파일(전체)을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
 <div id="layer45" hidden></div><button type="button" class="btn s" id="return50" hidden></button>
-<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 JSON</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
+<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
 
 <section class="tab" id="t-hub"></section>
 <section class="tab" id="t-draw"><div id="draw44"></div></section>
@@ -1272,7 +1272,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <div id="switch50" role="group" aria-label="입력 작업"><button data-pane50="write" aria-pressed="true">철 입력</button><button data-pane50="list">등록 목록</button><button data-pane50="tools">서가·설정</button></div>
 <div id="uxBar"><strong id="uxWhere"></strong><button class="btn" id="uxFocus">집중 입력</button><button class="btn" id="uxPast">이 철 이력</button><button class="btn" id="uxGoMap">배치도</button></div>
  <div class="ibar">
-  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button></div>
+  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><span id="left36" class="left36" aria-live="polite"></span></div>
   <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="numeric" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
   <div class="grp" id="shEnd34" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span><button class="btn s" id="shDone">이 서가 끝</button></div>
  </div>

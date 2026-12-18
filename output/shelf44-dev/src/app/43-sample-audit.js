@@ -14,6 +14,8 @@ function auPop(scope){return memoV('au|'+JSON.stringify(scope||null),()=>auPop0(
 function auPop0(scope){let P=isLedSurvey()?live().filter(x=>isLed(x)?!!x.chk:!x.ledOf):listItems();
   if(scope&&scope.rack){const r=String(scope.rack).trim();P=P.filter(x=>String(x.shelf||'').startsWith(r))}
   if(scope&&scope.who){const w=String(scope.who).trim();P=P.filter(x=>(isLed(x)?x.cBy:x.by)===w)}
+  /* v36 C3: 입력(점검)한 날로 거르기 — 국가기록원 목록 작성 지침의 일일 표본검사. 뽑힌 철 번호(ids)가 그대로 저장되므로 옛 판도 같은 표본을 봄 */
+  if(scope&&/^\d{4}-\d{2}-\d{2}$/.test(scope.day||'')){const d0=new Date(scope.day+'T00:00:00').getTime(),d1=d0+864e5;P=P.filter(x=>{const t=isLed(x)?x.cAt:x.at;return t>=d0&&t<d1})}
   return P.sort((a,b)=>ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0)||ncmp(a.id,b.id))}
 /* 무작위(rand) 또는 서가 순서로 고르게(sys: 계통 추출 — 첫 철만 무작위, 그다음 k철마다) */
 function auDraw(n,meth,scope,seed){const P=auPop(scope);n=Math.max(1,Math.min(P.length,Math.floor(n)||0));if(!P.length)return [];
@@ -40,7 +42,7 @@ function renderAudit(){const el=$('#auBody');if(!el||!M)return;const au=M.au;
   const L=au.ids.map(id=>I.get(id)).filter(x=>x&&!x.del);const gone=au.ids.length-L.length;
   const shown=L.filter(x=>AU.flt==='all'||(AU.flt==='left'&&!(R[x.id]&&R[x.id].r))||(AU.flt==='bad'&&R[x.id]&&R[x.id].r==='bad'));
   el.innerHTML=`<div class="kpis"><div class="kpi"><b>${s.n?s.pct+'%':'-'}</b><span>정확도 (${s.ok}/${s.n})</span></div><div class="kpi"><b>${s.n}/${s.total}</b><span>검수한 철</span></div><div class="kpi"><b>${s.n?`${s.lo}~${s.hi}%`:'-'}</b><span>95% 신뢰구간</span></div></div>
-   <p class="xs mut" style="margin:6px 0">${fmtT(au.t)} · ${esc(au.by)} · ${au.meth==='sys'?'서가 순서로 고르게':'무작위'} ${au.ids.length}철${au.scope&&au.scope.rack?` · 서가 ${esc(au.scope.rack)}…`:''}${au.scope&&au.scope.who?` · ${esc(au.scope.who)} 입력분`:''} · 씨앗 ${esc(au.seed)}${gone?` · 그 뒤 지운 철 ${gone}개는 뺌`:''}${Object.keys(s.byF).length?` · 틀린 칸: ${Object.entries(s.byF).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(FN[k]||k)} ${v}`).join(', ')}`:''}</p>
+   <p class="xs mut" style="margin:6px 0">${fmtT(au.t)} · ${esc(au.by)} · ${au.meth==='sys'?'서가 순서로 고르게':'무작위'} ${au.ids.length}철${au.scope&&au.scope.rack?` · 서가 ${esc(au.scope.rack)}…`:''}${au.scope&&au.scope.who?` · ${esc(au.scope.who)} 입력분`:''}${au.scope&&au.scope.day?` · ${esc(au.scope.day)} ${isLedSurvey()?'점검분':'입력분'}`:''} · 씨앗 ${esc(au.seed)}${gone?` · 그 뒤 지운 철 ${gone}개는 뺌`:''}${Object.keys(s.byF).length?` · 틀린 칸: ${Object.entries(s.byF).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(FN[k]||k)} ${v}`).join(', ')}`:''}</p>
    <div class="row" style="margin:4px 0 6px"><div class="seg" role="group" aria-label="보기">${[['all','전부'],['left','남은 것'],['bad','틀림']].map(([k,n])=>`<button type="button" class="btn s${AU.flt===k?' p':''}" data-auf="${k}">${n}</button>`).join('')}</div>
     <button class="btn s" id="auPrint">검수표 인쇄</button><button class="btn s" id="auXlsx">검수 결과 엑셀</button><button class="btn s w" id="auNew">새 표본</button></div>
    <div class="scroll" style="max-height:420px"><table class="t autab"><thead><tr><th>서가</th><th>번호</th><th>기록물철 (적힌 값)</th><th>대조</th></tr></thead><tbody>${shown.map(x=>{const r=R[x.id];const w=auRow(x);
@@ -53,15 +55,18 @@ function renderAudit(){const el=$('#auBody');if(!el||!M)return;const au=M.au;
   $('#auNew').onclick=async()=>{const v=await modal(`<h3>새 표본을 뽑을까요?</h3><p class="sm">지금 검수(${s.n}/${s.total}철 대조)는 엑셀로 저장해 두세요. 새로 뽑으면 지금 결과는 이 화면에서 사라집니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지금 결과 지우고 새로',v:1,cls:'w'}]);if(!v)return;M.au=null;markMeta();renderAudit()};
   $('#auXlsx').onclick=auXlsx;$('#auPrint').onclick=auPrint}
 function auForm(P){const n0=Math.min(P,Math.max(30,Math.ceil(P*0.05)));
-  return `<div class="grid2"><label class="fld"><span>뽑을 철 수</span><input id="auN" inputmode="numeric" value="${n0}"></label>
+  return `<div class="grid2"><div class="fld"><span id="auNL">뽑을 철 수</span><div class="row au36"><input id="auN" aria-labelledby="auNL" inputmode="numeric" value="${n0}"><button type="button" class="btn s" data-aupct="3" title="국가기록원 목록 작성 지침의 최종 표본 최소 비율">3%</button><button type="button" class="btn s" data-aupct="5">5%</button></div></div>
    <label class="fld"><span>뽑는 방법</span><select id="auM"><option value="sys">서가 순서로 고르게 (권장)</option><option value="rand">무작위</option></select></label>
    <label class="fld"><span>서가 (비우면 전부)</span><input id="auRack" placeholder="예: 01 또는 01-0"></label>
-   <label class="fld"><span>${isLedSurvey()?'점검자':'입력자'} (비우면 전부)</span><input id="auWho" list="auWhoL"><datalist id="auWhoL">${[...new Set(auPop(null).map(x=>isLed(x)?x.cBy:x.by).filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label></div>
+   <label class="fld"><span>${isLedSurvey()?'점검자':'입력자'} (비우면 전부)</span><input id="auWho" list="auWhoL"><datalist id="auWhoL">${[...new Set(auPop(null).map(x=>isLed(x)?x.cBy:x.by).filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('')}</datalist></label>
+   <div class="fld"><span id="auDayL">${isLedSurvey()?'점검한':'입력한'} 날 (비우면 전부)</span><div class="row au36"><input id="auDay" type="date" aria-labelledby="auDayL"><button type="button" class="btn s" id="auToday">오늘</button></div></div></div>
    <p class="xs mut" id="auPopMsg" style="margin:4px 0 8px"></p>
    <button class="btn p" id="auGo">표본 뽑기</button>
-   <p class="xs mut" style="margin-top:8px">보통 전체의 5%, 적어도 30철을 권합니다. 표본이 클수록 정확도의 신뢰구간이 좁아집니다. 뽑은 뒤에는 검수표를 인쇄해 서가에서 대조하거나, 화면에서 바로 [맞음]·[틀림]을 누릅니다.</p>`}
-function auScope(){return {rack:($('#auRack')&&$('#auRack').value.trim())||'',who:($('#auWho')&&$('#auWho').value.trim())||''}}
-function auWireForm(){const upd=()=>{const P=auPop(auScope()).length;$('#auPopMsg').textContent=`대상 ${P.toLocaleString()}철`};['auRack','auWho'].forEach(i=>$('#'+i).addEventListener('input',upd));upd();
+   <p class="xs mut" style="margin-top:8px">보통 전체의 5%, 적어도 30철을 권합니다. 날마다 그날 입력한 철을 조금씩 보려면 [오늘]을 누르고 뽑습니다(국가기록원 지침은 최종 표본 최소 3%). 표본이 클수록 정확도의 신뢰구간이 좁아집니다. 뽑은 뒤에는 검수표를 인쇄해 서가에서 대조하거나, 화면에서 바로 [맞음]·[틀림]을 누릅니다.</p>`}
+function auScope(){const day=($('#auDay')&&$('#auDay').value)||'';return Object.assign({rack:($('#auRack')&&$('#auRack').value.trim())||'',who:($('#auWho')&&$('#auWho').value.trim())||''},day?{day}:{})}
+function auWireForm(){const upd=()=>{const P=auPop(auScope()).length;$('#auPopMsg').textContent=`대상 ${P.toLocaleString()}철`};['auRack','auWho','auDay'].forEach(i=>$('#'+i).addEventListener('input',upd));upd();
+  $('#auToday').onclick=()=>{$('#auDay').value=ymdOf(now());upd()};
+  $$('[data-aupct]').forEach(b=>b.onclick=()=>{const P=auPop(auScope()).length;$('#auN').value=Math.min(P,Math.max(1,Math.ceil(P*(+b.dataset.aupct)/100)))});
   $('#auGo').onclick=()=>{const sc=auScope(),n=parseInt($('#auN').value,10);const P=auPop(sc);if(!P.length)return toast('대상 철이 없습니다','w');if(!(n>0))return toast('뽑을 철 수를 적으세요','w');
     const seed=(now()%2147483647)>>>0;const ids=auDraw(n,$('#auM').value,sc,seed);
     M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:$('#auM').value,scope:sc,ids,res:{}};markMeta();AU.flt='all';renderAudit();toast(`${ids.length}철을 뽑았습니다`)}}
@@ -75,7 +80,7 @@ async function auBad(id){const x=I.get(id);const r=(M.au.res||{})[id]||{};const 
 async function auXlsx(){const au=M.au,s=auStats(),FN=Object.fromEntries(auFields()),R=au.res||{};
   const L=au.ids.map(id=>I.get(id)).filter(x=>x&&!x.del);
   await xlsxSave(`표본검수_${fileSafe(M.name)}_${stamp()}.xlsx`,[
-   {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:50,wrap:1}],rows:[['조사',M.name],['검수 종류',isLedSurvey()?'대장 점검 결과 검수':'입력 목록 검수'],['뽑은 때',fmtT(au.t)],['뽑은 사람',au.by],['뽑는 방법',au.meth==='sys'?'서가 순서로 고르게 (계통 추출)':'무작위'],['대상 범위',[au.scope&&au.scope.rack?'서가 '+au.scope.rack+'…':'',au.scope&&au.scope.who?au.scope.who+' 입력분':''].filter(Boolean).join(', ')||'전부'],['씨앗 (같은 표본 다시 뽑기용)',au.seed],
+   {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:50,wrap:1}],rows:[['조사',M.name],['검수 종류',isLedSurvey()?'대장 점검 결과 검수':'입력 목록 검수'],['뽑은 때',fmtT(au.t)],['뽑은 사람',au.by],['뽑는 방법',au.meth==='sys'?'서가 순서로 고르게 (계통 추출)':'무작위'],['대상 범위',[au.scope&&au.scope.rack?'서가 '+au.scope.rack+'…':'',au.scope&&au.scope.who?au.scope.who+' 입력분':'',au.scope&&au.scope.day?au.scope.day+' '+(isLedSurvey()?'점검분':'입력분'):''].filter(Boolean).join(', ')||'전부'],['씨앗 (같은 표본 다시 뽑기용)',au.seed],
      ['표본 수',s.total],['검수한 철',s.n],['맞음',s.ok],['틀림',s.bad],['정확도 (%)',s.n?s.pct:''],['95% 신뢰구간 (%)',s.n?`${s.lo} ~ ${s.hi}`:''],...Object.entries(s.byF).sort((a,b)=>b[1]-a[1]).map(([k,v])=>['틀린 칸: '+(FN[k]||k),v])]},
    {name:'표본 검수',cols:[{name:'순번',w:6},{name:'서가',w:9},{name:'번호',w:12},{name:'기록물철 제목',w:42,wrap:1},{name:'적힌 값',w:34,wrap:1},{name:'대조',w:8},{name:'틀린 칸',w:20,wrap:1},{name:'메모',w:26,wrap:1},{name:'검수자',w:10},{name:'검수 시각',w:16}],
     rows:L.map((x,i)=>{const r=R[x.id]||{};const w=auRow(x);return [i+1,x.shelf||'',w.no,titleV(x),w.rec,r.r==='ok'?'맞음':r.r==='bad'?'틀림':'',(r.f||[]).map(k=>FN[k]||k).join(', '),r.m||'',r.by||'',r.t?fmtT(r.t):'']})}]);
