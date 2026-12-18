@@ -1,0 +1,47 @@
+/* ===================== 일일 작업 보고 ===================== */
+const ymdOf=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const hmOf=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+/* 서가 번호 묶음: 01-01, 01-02, 01-03, 02-01 → “01-01~01-03, 02-01” (같은 서가 줄에서 칸 번호가 이어진 것끼리) */
+function shelfRanges(ids){const P=k=>{const [rk,sep,cl]=parts49(k);return {rk,sep,n:cl?+cl:null}};
+  const xs=[...new Set(ids)].filter(Boolean).sort(ncmp);const out=[];let st=null,pv=null;
+  for(const k of xs){if(st!=null){const a=P(pv),b=P(k);if(a.n!=null&&b.n!=null&&a.rk===b.rk&&a.sep===b.sep&&b.n===a.n+1){pv=k;continue}out.push(st===pv?st:`${st}~${pv}`)}st=pv=k}
+  if(st!=null)out.push(st===pv?st:`${st}~${pv}`);return out.join(', ')}
+/* v21 작업량: 입력 시각 사이 간격 중 20분 이하만 '실제로 입력한 시간'으로 더함(점심·회의로 빈 시간은 뺌). 10분 미만이면 시간당은 비움 */
+function act21(ts){const a=ts.slice().sort((x,y)=>x-y);let ms=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];if(d<=12e5)ms+=d}const min=Math.round(ms/6e4);return {min,rate:min>=10?Math.round(a.length/(min/60)):null}}
+const actL21=g=>g.act?(g.act>=60?Math.floor(g.act/60)+'시간 '+(g.act%60)+'분':g.act+'분'):'';
+function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;const L=repItems23(),ck=checks();
+  const K=live().filter(x=>x.dev==='LEDGER'&&x.chk&&x.cAt>=d0&&x.cAt<d1);const kb=new Map();
+  for(const x of K){const k=x.cBy||'?';const g=kb.get(k)||{who:k,n:0,'있음':0,'없음':0,'위치다름':0,sh:[],a:1e15,b:0};g.n++;g[x.chk]=(g[x.chk]||0)+1;g.sh.push(x.shelf||'');g.a=Math.min(g.a,x.cAt);g.b=Math.max(g.b,x.cAt);kb.set(k,g)}
+  const D=L.filter(x=>x.dev!=='LEDGER'&&x.at>=d0&&x.at<d1);const by=new Map();
+  for(const x of D){const k=x.by||'?';const g=by.get(k)||{who:k,n:0,sh:[],a:1e15,b:0,ts:[]};g.n++;g.ts.push(x.at);g.sh.push(x.shelf);g.a=Math.min(g.a,x.at);g.b=Math.max(g.b,x.at);by.set(k,g)}
+  for(const g of by.values()){const r=act21(g.ts);g.act=r.min;g.rate=r.rate}
+  const S=shelfList();const doneDay=S.filter(s=>s.done&&s.done>=d0&&s.done<d1);const doneAll=S.filter(s=>s.done&&s.done<d1);
+  const fl=k=>D.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
+  return {day,D,K,kwho:[...kb.values()].sort((a,b)=>b.n-a.n),who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.dev==='LEDGER'?x.chk&&x.cAt<d1:x.at<d1).length,ok:L.filter(x=>x.ok).length,
+    boxes:new Set(L.map(x=>x.box).filter(x=>x!=null&&x!=='')).size,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of L)c.set(x.shelf,(c.get(x.shelf)||0)+1);const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})()],note:(M.rptNote||{})[day]||''}}
+function rpDay(){return $('#rpDate').value||ymdOf(now())}
+function rpRender(){if(!M)return;if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
+  const ks=r.K.length?` · 대장 점검 <b>${r.K.length.toLocaleString()}철</b>`:'';
+  $('#rpSum').innerHTML=r.D.length||r.K.length?`이날 입력 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명${ks} · 끝낸 서가 ${r.doneDay.length}개 · 누적 ${isLedSurvey()?'입력·점검':'입력'} ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력·점검한 철이 없습니다.</span>'}
+$('#rpDate').onchange=rpRender;
+$('#rpNote').oninput=()=>{M.rptNote=M.rptNote||{};const v=$('#rpNote').value;if(v)M.rptNote[rpDay()]=v;else delete M.rptNote[rpDay()];markMeta()};
+$('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.round(r.doneAll.length/r.S.length*100):0;
+  const td=v=>`<td>${v}</td>`;
+  doPrint(`<div class="pg"><div class="blist rpt"><h1>일일 작업 보고 · ${esc(r.day)}</h1><p style="font-size:3.4mm;margin:0 0 4mm">${esc(M.org||'')} · ${esc(M.name)}</p>
+   <h2>1. 이날 입력</h2><table><thead><tr><th>입력자</th><th>철 수</th><th>서가</th><th>시간</th><th>실제 입력 시간</th><th>시간당 철</th></tr></thead><tbody>${r.who.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}${td(actL21(g))}${td(g.rate??'')}</tr>`).join('')||'<tr><td colspan="6">입력 없음</td></tr>'}
+   <tr><th>합계</th><th>${r.D.length.toLocaleString()}</th><th colspan="2">끝낸 서가: ${esc(shelfRanges(r.doneDay.map(s=>s.id)))||'없음'}</th></tr></tbody></table>
+   ${r.K.length?`<h2>1-2. 이날 대장 점검</h2><table><thead><tr><th>점검자</th><th>철 수</th><th>있음</th><th>없음</th><th>위치다름</th><th>서가</th><th>시간</th></tr></thead><tbody>${r.kwho.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(g['있음'])}${td(g['없음'])}${td(g['위치다름'])}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`).join('')}<tr><th>합계</th><th>${r.K.length.toLocaleString()}</th><th colspan="5"></th></tr></tbody></table>`:''}
+   <h2>2. 확인이 필요한 철 (이날 입력분)</h2><table><tbody><tr>${r.iss.map(([n,v])=>`<th>${esc(n)}</th><td>${esc(String(v))}</td>`).join('')}</tr></tbody></table>
+   <h2>3. 누적</h2><table><tbody><tr><th>${isLedSurvey()?'입력·점검한 철':'입력한 철'}</th><td>${r.cum.toLocaleString()}</td><th>끝낸 서가</th><td>${r.doneAll.length} / ${r.S.length} (${pct}%)</td><th>확정(현재)</th><td>${r.ok.toLocaleString()}</td><th>상자(현재)</th><td>${r.boxes}</td></tr></tbody></table>
+   <h2>4. 특이사항</h2><div class="rptnote">${esc(r.note).replace(/\n/g,'<br>')||'&nbsp;'}</div>
+   <p class="ft">만든 때 ${esc(fmtT(now()))} · 서가 목록 작성 ${esc(VER)}</p></div></div>`)};
+$('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
+  await xlsxSave(`일일보고_${fileSafe(M.name)}_${r.day}.xlsx`,[
+   {name:'입력자별',title:`일일 작업 보고 ${r.day} · ${M.org||''} ${M.name}`,cols:[{name:'입력자',w:14},{name:'철 수',w:8},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8},{name:'실제 입력(분)',w:12},{name:'시간당 철',w:10}],
+    rows:r.who.map(g=>[g.who,g.n,shelfRanges(g.sh),hmOf(g.a),hmOf(g.b),g.act||'',g.rate??'']).concat([['합계',r.D.length,'끝낸 서가: '+(shelfRanges(r.doneDay.map(s=>s.id))||'없음'),'','','','']])},
+   {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:40,wrap:1}],rows:[...r.iss.map(([n,v])=>['이날 '+n,v]),[isLedSurvey()?'누적 입력·점검':'누적 입력',r.cum],['끝낸 서가',`${r.doneAll.length} / ${r.S.length}`],['확정(현재)',r.ok],['상자(현재)',r.boxes],['특이사항',r.note]]},
+   {name:'이날 입력한 철',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'보존기간',w:9},{name:'입력자',w:10},{name:'입력 시각',w:8}],
+    rows:r.D.slice().sort((a,b)=>a.at-b.at).map(x=>[x.id,x.shelf,titleV(x),x.y1??'',x.y2??'',x.dept||'',x.task||'',retL(x.ret),x.by||'',hmOf(x.at)])},
+   ...(r.K.length?[{name:'이날 대장 점검',cols:[{name:'점검자',w:12},{name:'철 수',w:8},{name:'있음',w:8},{name:'없음',w:8},{name:'위치다름',w:9},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8}],
+    rows:r.kwho.map(g=>[g.who,g.n,g['있음'],g['없음'],g['위치다름'],shelfRanges(g.sh),hmOf(g.a),hmOf(g.b)]).concat([['합계',r.K.length,'','','','','','']])}]:[])])};
+

@@ -1,0 +1,236 @@
+/* ===================== 기준표·서가 ===================== */
+function rowsFromText(t){return t.replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t').map(c=>c.trim()))}
+function takeCodes(rows){
+  if(!rows.length)return '내용이 없습니다';
+  const hd=rows[0].map(h=>String(h||'').replace(/\s/g,''));
+  const fi=re=>hd.findIndex(h=>re.test(h));
+  let iD=fi(/부서|처리과/);if(iD<0)iD=fi(/기관/);const iT=hd.findIndex(h=>/단위과제|단위업무|과제명/.test(h)&&!/카드명|제목/.test(h)),iC=fi(/과제코드|^코드$|분류번호|기능코드/),iR=fi(/^보존(기간|연한)$/)>=0?fi(/^보존(기간|연한)$/):fi(/보존기간|보존연한/);
+  let body=rows.slice(1);
+  if(iD<0&&iT<0){ /* 머리글 없음: 한 열이면 부서 목록 */
+    if(rows[0].length===1){iD=0;body=rows}else return '머리글에서 ‘부서’나 ‘단위과제’ 열을 찾지 못했습니다'}
+  const rep=$('#cdReplace').checked;
+  const depts=new Set(rep?[]:M.codes.depts), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,t]));
+  let nt=0,bad=0;
+  for(const r of body){const d=iD>=0?String(r[iD]||'').trim():'';const t=iT>=0?String(r[iT]||'').trim():'';
+    if(d)depts.add(d);
+    if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
+      tasks.set(d+'|'+t,{dept:d,name:t,code:iC>=0?String(r[iC]||'').trim():'',ret:ret||''});nt++}}
+  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};markMeta();
+  const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)))];if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)setTimeout(()=>toast(`이 파일에 서가번호 ${ss.length}개가 있습니다`,'',{label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}),50)}}
+  return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}).`}
+$('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};
+$('#cdFile').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xls,.xlsm,.csv,.ods');if(!f)return;
+  try{const wb=XLSX.read(await readBuf(f),{type:'array'});let best=null;
+    for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false});
+      /* 머리글 줄 찾기: 위에서 10줄 안 */
+      for(let i=0;i<Math.min(10,rows.length);i++){const h=rows[i].map(x=>String(x).replace(/\s/g,''));if(h.some(x=>/단위과제|부서|처리과/.test(x))){best=rows.slice(i).map(r=>r.map(c=>String(c??'')));break}}
+      if(best)break}
+    $('#cdMsg').textContent=best?takeCodes(best):'부서·단위과제 머리글을 찾지 못했습니다. 엑셀에서 열을 복사해 붙여 넣어 보세요.';renderCodes()}
+  catch(e){$('#cdMsg').textContent='파일을 열지 못했습니다 (보안 걸린 파일이면 엑셀에서 복사해 붙여 넣으세요): '+e.message}};
+/* 서가 칸: 필드마다 고친 시각(tf). 합칠 때 필드별로 더 새 값을 씀. tf 없는 예전 판 칸은 t를 모든 필드의 시각으로 봄 */
+const SHF=['parts49','exception','expected','sign','done','by','asg','del','order'];
+/* v22: 새로 만든(또는 지웠다 다시 만든) 서가는 모든 칸에 만든 시각을 찍음. 그래야 병합 때 다른 기기의 더 옛날 값(삭제·배정·실물 수)이 되살아나지 않음 */
+function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};for(const f of SHF)r.tf[f]=t;if(old)r.del=0;return r}
+function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;if(!r.tf){r.tf={};for(const k of SHF)r.tf[k]=r.t||0}r.tf[f]=t;r.t=Math.max(r.t||0,t)}
+function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c);let ch=false;
+  for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)||ts===tf(c,f)&&stable(s[f])>stable(c[f])){if(s[f]===undefined)delete n[f];else n[f]=s[f];n.tf=n.tf||{};n.tf[f]=ts;ch=true}}
+  if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
+/* v22 서가 번호로 쓸 수 있는지 (붙여넣기·상자 옮기기·자리 찾기 공통). 안 되면 이유 문장 */
+function shelfBad22(k){k=String(k||'').trim();if(!k)return '서가 번호를 적으세요';if(k.length>20)return '서가 번호는 20자 이하';if(BADK.has(k)||k==='(서가 없음)')return '쓸 수 없는 서가 번호입니다';if(/[<>&"'`~～,→\u0000-\u001f]/.test(k))return '서가 번호에 ~ , < > 따옴표는 쓸 수 없습니다 (범위가 아니라 서가 하나만)';if(!/[0-9A-Za-z]/.test(k))return '서가 번호에는 숫자나 영문이 있어야 합니다';return ''}
+function addShelves(list,parts=null){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);if(parts?.has(k))shSet(M.shelves[k],"parts49",parts.get(k),t);n++}markMeta();return n}
+$('#shPaste').onkeydown=e=>e.stopPropagation();
+$('#shPasteGo').onclick=()=>{const bad=[],ok=[];for(const r of $('#shPaste').value.split(/\r?\n/)){const k=r.trim();if(!k)continue;if(k.length>20||/[<>&"'`\u0000-\u001f]/.test(k)||!/[0-9A-Za-z]/.test(k))bad.push(k);else ok.push(k)}
+  const n=addShelves(ok);$('#shPaste').value=bad.join('\n');toast(`서가 ${n}개를 추가했습니다`+(bad.length?` · ${bad.length}줄은 서가 번호 모양이 아니라 빼고 칸에 남겼습니다 (20자 이하, 숫자나 영문 포함, < > & 따옴표 없이)`:''),bad.length?'w':'');renderCodes()};
+/* 서가 목록 + 다른 PC에서 합쳐 온 철에만 있는 서가 */
+const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const have=new Set(out.map(s=>s.id));for(const it of I.values()){if(!it.del&&it.shelf&&!have.has(it.shelf)){have.add(it.shelf);out.push({id:it.shelf,t:0,done:0,virt:1})}}return out.sort((a,b)=>ncmp(a.id,b.id))};
+/* ---- 서가·칸 만들기: 서가(한 면)마다 칸 수 ---- */
+function rkState(){if(!M.rk)M.rk={rows:[{a:'01',b:'10',face:1,n:6}],fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
+function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();const faces=String(f.faces||'A,B').split(/[,\s/]+/).filter(Boolean).slice(0,4);
+  for(const w of R.rows){const n=+w.n;if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};
+    const a=String(w.a||'').trim(),b=String(w.b||'').trim();let racks=[];
+    if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999)continue;for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1)))}
+    else if(a){/* v21 글자 범위: A~F, 앞 글자 같은 번호 A01~A20 (ArchivesSpace 위치 일괄 생성처럼) */
+      const L=/^[A-Za-z]$/,P=/^([A-Za-z가-힣]+)(\d+)$/;
+      if(L.test(a)&&L.test(b)&&a.toUpperCase()===a===(b.toUpperCase()===b)&&b>=a){for(let k=a.charCodeAt(0);k<=b.charCodeAt(0);k++)racks.push(String.fromCharCode(k))}
+      else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(y<+x||y-x>999)continue;for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
+      else if(!b||b===a)racks=[a];else continue}
+    const fl=+w.face===2?faces:[''];let c=0;
+    for(const r of racks)for(const fc of fl){for(let k=1;k<=n;k++){const cl=pad(k,Math.max(+f.pc||0,1)),sep=f.sep??'-',id=r+fc+sep+cl;out.push(id);parts.set(id,[r+fc,sep,cl]);c++}}
+    sum.push({racks:racks.length*fl.length,n,c,first:racks[0],last:racks[racks.length-1],two:fl.length>1})}
+  return {out,sum,parts}}
+function renderRk(){const R=rkState();
+  $('#rkRows').innerHTML=R.rows.map((w,i)=>`<div class="rkrow" data-i="${i}">
+   <span class="rkl">서가</span><input data-k="a" value="${esc(w.a)}" aria-label="처음 서가 번호" class="rkab"><span>~</span><input data-k="b" value="${esc(w.b)}" aria-label="끝 서가 번호" class="rkab">
+   <select data-k="face" aria-label="면"><option value="1" ${+w.face!==2?'selected':''}>한 면</option><option value="2" ${+w.face===2?'selected':''}>앞·뒤 두 면</option></select>
+   <span class="rkl">칸 수</span><span class="stepper"><button type="button" class="btn s" data-st="-1" aria-label="칸 하나 줄이기">−</button><input data-k="n" value="${esc(w.n)}" inputmode="numeric" class="rkn" aria-label="세로열의 칸 수"><button type="button" class="btn s" data-st="1" aria-label="칸 하나 늘리기">+</button></span>
+   <span class="rkq">${[4,5,6,7,8].map(q=>`<button type="button" class="chip sm" data-q="${q}" aria-pressed="${+w.n===q}">${q}</button>`).join('')}</span>
+   ${R.rows.length>1?`<button type="button" class="btn s" data-rm aria-label="이 줄 빼기">줄 빼기</button>`:''}</div>`).join('');
+  const f=R.fmt;$('#rkPa').value=f.pa;$('#rkSep').value=f.sep;$('#rkPc').value=f.pc;$('#rkFaces').value=f.faces;
+  rkPrev()}
+function rkPrev(){const {out,sum}=rkGen();const have=out.filter(x=>M.shelves[x]&&!M.shelves[x].del).length;
+  const f=rkState().fmt;$('#rkFmtNow').textContent=`(지금: ${pad(1,Math.max(+f.pa||0,1))}${f.sep??'-'}${pad(4,Math.max(+f.pc||0,1))})`;
+  $('#rkPrev').innerHTML=out.length?`<div class="sm">${sum.map(s=>`서가 ${esc(s.first)}${s.first!==s.last?` ~ ${esc(s.last)}`:''}${s.two?' (앞·뒤 두 면)':''}: <b>${s.racks}면 × ${s.n}칸 = ${s.c}칸</b>`).join('<br>')}</div>
+   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:'<span class="sm" style="color:var(--warn)">서가 번호와 칸 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12칸입니다.</span>'}
+$('#rkRows').addEventListener('input',e=>{const r=e.target.closest('.rkrow');if(!r)return;const w=rkState().rows[+r.dataset.i];const k=e.target.dataset.k;if(!k)return;w[k]=k==='n'?(+e.target.value||0):e.target.value;markMeta();rkPrev();if(k==='n')$$('[data-q]',r).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===+w.n))});
+$('#rkRows').addEventListener('change',e=>{if(e.target.dataset.k==='face'){const r=e.target.closest('.rkrow');rkState().rows[+r.dataset.i].face=+e.target.value;markMeta();rkPrev()}});
+$('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.rkrow');const R=rkState();const w=R.rows[+r.dataset.i];
+  if(b.dataset.st)w.n=Math.max(1,Math.min(60,(+w.n||0)+(+b.dataset.st)));
+  else if(b.dataset.q)w.n=+b.dataset.q;
+  else if(b.hasAttribute('data-rm'))R.rows.splice(+r.dataset.i,1);
+  markMeta();renderRk()});
+$('#rkAdd').onclick=()=>{const R=rkState();const l=R.rows[R.rows.length-1]||{b:'0',n:6};const nb=/^\d+$/.test(String(l.b))?pad(+l.b+1,String(l.b).length):'';R.rows.push({a:nb,b:nb,face:l.face||1,n:l.n||6});markMeta();renderRk();const ins=$$('#rkRows .rkrow:last-child input');if(ins[0])ins[0].focus()};
+['rkPa','rkSep','rkPc','rkFaces'].forEach(i=>$('#'+i).oninput=()=>{const f=rkState().fmt;f.pa=+$('#rkPa').value||0;f.sep=$('#rkSep').value;f.pc=+$('#rkPc').value||0;f.faces=$('#rkFaces').value;markMeta();rkPrev()});
+$('#rkGo').onclick=()=>{const {out,parts}=rkGen();if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','w');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
+// 원래 번호를 변경하지 않는다. 새 번호는 생성 당시의 경계를 함께 보관한다.
+function parts49(id){
+ const a=M?.shelves?.[id]?.parts49;
+ if(Array.isArray(a)&&a.length===3&&a.every(x=>typeof x==='string')&&a[0]&&/^\d+$/.test(a[2])&&a.join('')===id)return a;
+ const f=M?.rk?.fmt,sep=f?.sep;
+ if(typeof sep==='string'&&sep&&!/\d/.test(sep)){const i=id.lastIndexOf(sep),cl=id.slice(i+sep.length);if(i>0&&/^\d+$/.test(cl))return [id.slice(0,i),sep,cl]}
+ const m=/^(.+?)([-_./\s])(\d+)$/.exec(id);
+ if(m)return m.slice(1);
+ return [id,null,'']
+}
+function rackGroups(){const g=new Map();for(const s of shelfList()){const [rk,sep,cl]=parts49(s.id);let a=g.get(rk);if(!a)g.set(rk,a=[]);a.push({s,cl,sep})}
+  for(const a of g.values())a.sort((x,y)=>(+x.cl||0)-(+y.cl||0)||ncmp(x.s.id,y.s.id));return [...g.entries()].sort((a,b)=>ncmp(a[0],b[0]))}
+/* 대장 점검 조사의 칸: 대장 철 중 점검한 비율로 칠함 (끝 = 그 칸 대장 철을 모두 점검) */
+function ledCell(s,cl){const a=ledIndex().by.get(s.id)||[];const m=a.length,n=a.filter(x=>x.chk).length;const full=m&&n===m;const lv=n&&!full?Math.min(3,Math.ceil(n/m*3)):0;
+  return `<button type="button" class="cell${full?' done':''}${lv?' has lv'+lv:''}${!m?' noled':''}${CKS.shelf===s.id?' now':''}" data-ck="${esc(s.id)}" title="${esc(s.id)}${m?` · 점검 ${n}/${m}`:' · 대장 철 없음'}${s.asg?' · 배정 '+esc(s.asg):''}">${full?'<i class="ck" aria-hidden="true">✓</i>':''}${esc(cl||s.id)}<small>${m?(full?m:`${n}/${m}`):''}</small></button>`}
+function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it))cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);
+  const mx=Math.max(1,...cnt.values());const lv=n=>n?Math.min(4,Math.ceil(n/mx*4)):0;
+  const G=pick?layouts42():rackGroups();const LM=pick&&isLedSurvey()&&!!LG();if(!G.length)return '<p class="sm mut">아직 서가가 없습니다. [서가·칸] 탭에서 만들거나, 서가 칸에 새 번호를 치세요.</p>';
+  return `<table class="rk"><tbody>${G.map(([rk,a])=>`<tr><th>${pick?'':`<label class="target49"><input type="checkbox" class="rkchk47" value="${esc(rk)}" aria-label="${esc(rk)} 선택"></label>`}${esc(rk)}${(w=>w?`<span class="asg${w===M.dev.name?' me':''}">${esc(w)}</span>`:'')(rackWho(a))}</th><td><div class="cells">${a.map(({s,cl})=>{if(LM)return ledCell(s,cl);const n=cnt.get(s.id)||0;return `<button type="button" class="cell${s.done?' done':''}${n?' has lv'+lv(n):''}${M.cur.shelf===s.id?' now':''}" data-go="${esc(s.id)}" title="${esc(s.id)}${n?` · ${n}철`:''}${s.done?' · 끝':''}${s.asg?' · 배정 '+esc(s.asg):''}">${s.done?'<i class="ck" aria-hidden="true">✓</i>':''}${esc(cl||s.id)}<small>${n||''}</small></button>`}).join('')}</div></td>${pick?'':`<td class="rkctl"><span class="stepper"><button type="button" class="btn s" data-rk="${esc(rk)}" data-d="-1" aria-label="${esc(rk)} 끝 칸 빼기">−</button><b>${a.length}칸</b><button type="button" class="btn s" data-rk="${esc(rk)}" data-d="1" aria-label="${esc(rk)} 칸 더하기">+</button></span>${a.every(x=>!cnt.get(x.s.id))?`<button type="button" class="btn s" data-rkdel="${esc(rk)}">서가 빼기</button>`:''}</td>`}</tr>`).join('')}</tbody></table>`}
+/* ---- v44 접근성: 이름 없는 입력칸에 이름 붙이기, 서가 지도 찾기 ---- */
+{const nm=e=>!!(e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||(e.labels&&e.labels.length)||e.closest('label')||e.title);
+ const cut=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,60);
+ const fix={tdSort:'정렬 순서'};
+ const lab=e=>{
+  if(fix[e.id]){e.setAttribute('aria-label',fix[e.id]);return}
+  const cr=e.closest('.coltpl .cr');if(cr){const src=cut((cr.querySelector('.src')||{}).textContent);e.setAttribute('aria-label',(e.type==='checkbox'?'엑셀에 넣기: ':'엑셀 열 이름: ')+src);return}
+  {const pv=e.previousElementSibling;if(pv&&pv.tagName==='SELECT'&&nm(pv)){e.setAttribute('aria-label',cut((pv.getAttribute('aria-label')||'')+' 정렬 방향'));return}}
+  const fg=e.closest('div');const lb=fg&&fg.parentElement&&[...fg.parentElement.children].find(c=>c.classList&&c.classList.contains('lbl'))||e.parentElement&&e.parentElement.querySelector(':scope>.lbl');
+  if(lb){const sp=lb.querySelector('span[id]');if(sp){e.setAttribute('aria-labelledby',sp.id);return}const t=cut(lb.firstElementChild?lb.firstElementChild.textContent:lb.textContent);if(t){e.setAttribute('aria-label',t);return}}
+  const td=e.closest('td,th');if(td){const tr=td.parentElement,tb=td.closest('table');const ci=[...tr.children].indexOf(td);
+   const hd=tb&&tb.tHead&&tb.tHead.rows[0]&&tb.tHead.rows[0].children[ci];const h=cut(hd&&hd.textContent);
+   const row=cut([...tr.children].filter(c=>c!==td&&!c.querySelector('input,select,textarea')).slice(0,2).map(c=>c.textContent).join(' '));
+   if(e.type==='checkbox'){e.setAttribute('aria-label','선택'+(row?': '+row:''));return}
+   const t=cut((h||'')+(row?' · '+row:''));if(t){e.setAttribute('aria-label',t);return}}
+  const pv=e.previousElementSibling;const t=cut(pv&&!/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(pv.tagName)?pv.textContent:'');
+  if(t&&!/^\d+$/.test(t)){e.setAttribute('aria-label',t);return}
+  if(e.placeholder)e.setAttribute('aria-label',cut(e.placeholder))};
+ let mq='',mo=false;
+ const mapq=()=>{const m=document.getElementById('stMap');if(!m)return;const n=m.querySelectorAll('.cell').length;let bar=m.previousElementSibling;
+  if(n<=40){if(bar&&bar.classList.contains('mapq44'))bar.remove();return}
+  if(!bar||!bar.classList.contains('mapq44')){bar=document.createElement('div');bar.className='mapq44';
+   bar.innerHTML='<input type="search" placeholder="서가 찾기 (예: 03 또는 03-05)" aria-label="서가 지도에서 서가 찾기"><label class="sm"><input type="checkbox"> 안 끝난 칸만</label><span class="xs mut"></span>';
+   m.before(bar);const q=bar.querySelector('input[type=search]'),c=bar.querySelector('input[type=checkbox]');q.value=mq;c.checked=mo;
+   q.oninput=()=>{mq=q.value;flt()};c.onchange=()=>{mo=c.checked;flt()}}
+  flt()};
+ const flt=()=>{const m=document.getElementById('stMap');if(!m)return;const q=mq.trim().toLowerCase();let shown=0,all=0;
+  for(const tr of m.querySelectorAll('tr')){let any=false;const th=(tr.querySelector('th')||{}).textContent||'';
+   for(const c of tr.querySelectorAll('.cell')){all++;const id=(c.dataset.go||c.title||c.textContent||'').toLowerCase();
+    const ok=(!q||id.includes(q)||th.toLowerCase().startsWith(q))&&(!mo||!c.classList.contains('done'));c.style.display=ok?'':'none';if(ok){any=true;shown++}}
+   tr.style.display=any?'':'none'}
+  const sp=m.previousElementSibling&&m.previousElementSibling.querySelector('.xs');if(sp)sp.textContent=(q||mo)?`${shown} / ${all}칸`:''};
+ let tm=0;const run=()=>{tm=0;try{
+   for(const e of document.querySelectorAll('#main44 input:not([type=hidden]),#main44 select,#main44 textarea,.modal input:not([type=hidden]),.modal select,.modal textarea,dialog input,dialog select'))if(!nm(e))lab(e);
+   mapq()}catch(e){quiet(e)}};
+ new MutationObserver(()=>{if(!tm)tm=setTimeout(run,120)}).observe(document.body,{childList:true,subtree:true});run()}
+
+/* ---- 입력자 배정: 서가 줄(01, 02…)마다 입력자 이름. 칸마다 s.asg로 두어 작업 파일 합치기(t가 새 것)로 퍼짐 ---- */
+function rackWho(a){const w=new Set(a.map(x=>x.s.asg||''));return w.size===1?[...w][0]:(w.size>1?'여러 명':'')}
+function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new Set();
+  for(const part of String(q||'').split(/[,\s]+/).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
+    if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a<0||b<0)return null;for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
+    else{if(!ks.includes(part))return null;out.add(part)}}
+  return G.filter(g=>out.has(g[0]))}
+function assign(q,who){const G=rackSel(q);if(!G||!G.length)return toast('서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
+  for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]=shNew(s.id,t,Object.keys(M.shelves).length));shSet(r,'asg',who||undefined,t);n++}
+  markMeta();toast(who?`서가 ${G.map(g=>g[0]).join(', ')} (${n}칸)을 ${who}에게 배정했습니다`:`서가 ${G.map(g=>g[0]).join(', ')}의 배정을 지웠습니다`);renderCodes()}
+$('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입력자 이름을 적으세요','w');assign($('#asRk').value,w)};
+$('#asClr').onclick=()=>assign($('#asRk').value,'');
+function asWhoList(){$('#asWhoL').innerHTML=[...new Set(Object.values(M.devs||{}).map(d=>d.name).concat(M.dev.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
+function myRacks(){return rackGroups().filter(([,a])=>a.some(x=>x.s.asg===M.dev.name)).map(g=>g[0])}
+async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
+ if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');const groups=new Map(rackGroups()),occupied=new Set(live().flatMap(x=>[x.shelf,x.to,x.real,x.spot].filter(Boolean))),added=new Map(),removed=[],blocked=[],same=[],done=[];
+ for(const key of keys){
+  const rows=groups.get(key);if(!rows?.length)continue;
+  const n=typeof target==='function'?target(rows.length):target;
+  const last=rows.at(-1),fmt=rkState().fmt;
+  if(n===rows.length){same.push(key);continue}
+  if(n<0||n>60&&n>rows.length){blocked.push(key+' 범위 초과');continue}
+  if(n<rows.length){
+   const tail=rows.slice(n),hit=tail.find(x=>occupied.has(x.s.id)||x.s.virt||x.s.sign?.state==='승인'||x.s.done);
+   if(hit){blocked.push(hit.s.id+' 철 또는 완료 기록');continue}
+   if(!drop&&rows.some(x=>x.sep!==last.sep)){blocked.push(key+' 혼합 번호');continue}
+   removed.push(...tail.map(x=>x.s.id))
+  }else{
+   const sep=last.sep??fmt.sep??'-',w=last.cl.length||Math.max(+fmt.pc||0,1),pending=new Map();
+   if(rows.some(x=>x.sep!==last.sep)||(!last.cl&&(!sep||/^\d{3,}$/.test(key)||key.includes('/')))||!Number.isSafeInteger(+last.cl+n)){blocked.push(key+' 번호 형식 확인');continue}
+   for(let i=1;i<=n-rows.length;i++){
+    const cl=pad(+last.cl+i,w),id=key+sep+cl;
+    if(added.has(id)||occupied.has(id)||M.shelves[id]&&!M.shelves[id].del||BADK.has(id))break;
+    pending.set(id,[key,sep,cl])
+   }
+   if(pending.size!==n-rows.length){blocked.push(key+' 번호 중복');continue}
+   for(const [id,a] of pending)added.set(id,a)
+  }
+  done.push(key)
+ }
+ const summary='서가 '+done.length+'개 변경 · '+added.size+'칸 추가 · '+removed.length+'칸 삭제'+(same.length?' · 동일 '+same.length+'개':'');
+ const warning=blocked.length?'변경 제외 '+blocked.length+'개 · '+blocked.slice(0,5).join(', ')+(blocked.length>5?' 외 '+(blocked.length-5)+'개':''):'';
+ const status=t=>{let el=$('#result49');if(!el){el=document.createElement('p');el.id='result49';el.setAttribute('role','status');$('#bulk47').after(el)}el.textContent=t};
+ if(!done.length){status(warning||'이미 지정한 칸 수입니다.');return}
+ if((drop||removed.length||typeof target==='number')&&!await ask61([summary,removed.length?'삭제할 칸 '+removed.slice(0,8).join(', ')+(removed.length>8?' 외 '+(removed.length-8)+'칸':''):'',warning,'적용할까요?'].filter(Boolean).join('\n'),{ok:'적용',danger:removed.length>0}))return;
+ if(added.size)addShelves(added.keys(),added);
+ for(const id of removed)delShelf(id);
+ AccessQ.event('칸 변경 완료','',summary);renderCodes();status([summary,warning].filter(Boolean).join(' / '))
+}
+$('#legacy49').onclick=async()=>{
+ const p=modal('<h3>이전 붙임번호 구분</h3><p>서가와 칸이 숫자로 붙은 이전 자료에만 적용합니다. 번호 자체는 바뀌지 않습니다. 다른 번호가 섞였다면 취소하세요.</p><label>서가 자릿수 <input id="oldR49" type="number" min="1" max="10" value="2"></label> <label>칸 자릿수 <input id="oldC49" type="number" min="1" max="3" value="2"></label><p id="oldHint49" role="status"></p>',[{label:'취소',v:null},{label:'구분 적용',v:1}]);
+ const r=$('#oldR49'),c=$('#oldC49'),hint=$('#oldHint49'),btn=$('#modalBox [data-i="1"]'),sid=M.sid;
+ let a=[];
+ function preview(){
+  const h=+r.value,w=+c.value;
+  a=Number.isInteger(h)&&h>=1&&h<=10&&Number.isInteger(w)&&w>=1&&w<=3?Object.values(M.shelves).filter(x=>!x.del&&!x.parts49&&/^\d+$/.test(x.id)&&x.id.length===h+w&&+x.id.slice(h)>=1&&+x.id.slice(h)<=60).map(x=>[x,x.id.slice(0,h),x.id.slice(h)]):[];
+  hint.textContent=a.length+'개 대상 · '+a.slice(0,5).map(([x,k,v])=>x.id+' → '+k+' 서가 '+v+'칸').join(' / ');btn.disabled=!a.length
+ }
+ r.oninput=c.oninput=preview;preview();
+ if(!await p||!a.length||M?.sid!==sid||READONLY||LOCK_LOST||busyImport)return;
+ if(!await ask61(a.length+'개 번호를 미리보기대로 구분할까요?',{ok:'구분하기'}))return;
+ for(const [x,k,v] of a)shSet(x,'parts49',[k,'',v]);
+ markMeta();renderCodes();toast(a.length+'개 번호를 구분했습니다')
+};
+function rackStep(rk,d){resize49([rk],n=>n+d,d<0)}
+function bulk47(){const host=$('#shNow');if(!host)return;let bar=$('#bulk47');
+  if(!bar){bar=document.createElement('div');bar.id='bulk47';host.before(bar)}
+  const on=host.classList.contains('edit47'),any=!!host.querySelector('.rkchk47');bar.hidden=!any;
+  bar.innerHTML='<button type="button" class="btn s" id="edit47" aria-pressed="'+on+'">'+(on?'칸 수 고치기 끝':'칸 수 고치기')+'</button>'+(on?'<span class="b47"><button type="button" class="btn s" id="all47">모두 고르기</button><span>고른 서가 <b id="n47" aria-live="polite">0</b>개를</span><input type="number" id="to47" min="1" max="60" value="6" aria-label="바꿀 칸 수"><span>칸으로</span><button type="button" class="btn s p" id="go47">한꺼번에 바꾸기</button></span><p class="sm mut" style="margin:6px 0 0">서가 하나만 바꿀 때는 오른쪽 − / + 를 누르세요. 줄일 때는 끝 칸부터 빼고, 철 또는 완료 기록이 있는 칸을 삭제해야 하는 서가는 변경에서 제외합니다.</p>':'');
+  $('#edit47').onclick=()=>{host.classList.toggle('edit47');$$('.rkchk47',host).forEach(c=>c.checked=false);bulk47();$('#edit47').focus()};
+  if(!on)return;
+  const sel=()=>$$('.rkchk47:checked',host).map(x=>x.value),cnt=()=>{const n=sel().length;$('#n47').textContent=n;$('#go47').disabled=!n;$('#all47').textContent=n===$$('.rkchk47',host).length?'선택 해제':'모두 고르기'};
+  $$('.rkchk47',host).forEach(x=>x.onchange=cnt);cnt();
+  $('#all47').onclick=()=>{const c=$$('.rkchk47',host),all=c.every(x=>x.checked);c.forEach(x=>x.checked=!all);cnt()};
+  $('#go47').onclick=()=>{const rs=sel(),n=+$('#to47').value;if(!rs.length)return toast('바꿀 서가를 고르세요','w');if(!Number.isInteger(n)||n<1||n>60)return toast('칸 수는 1~60 사이로 적으세요','w');
+   resize49(rs,n)}}
+function delShelf(k){const s=M.shelves[k];if(!s)return;shSet(s,'del',1);if(M.cur.shelf===k)M.cur.shelf='';markMeta()}
+function wireRack(el,pick,after){
+ if(pick){const groups=layouts42();$$('table.rk .cells',el).forEach((host,j)=>grid42(host,groups[j]?.[1],$$('button',host)))}
+  $$('[data-go]',el).forEach(b=>b.onclick=()=>{if(after)after();setTimeout(async()=>{if(await setShelf(b.dataset.go)&&!after)go('input')},0)});
+  $$('[data-ck]',el).forEach(b=>b.onclick=()=>{CKS.view='chk';CKS.shelf=b.dataset.ck;if(after)after();go('check')});
+  $$('[data-rk]',el).forEach(b=>b.onclick=()=>rackStep(b.dataset.rk,+b.dataset.d));
+  $$('[data-rkdel]',el).forEach(b=>b.onclick=()=>resize49([b.dataset.rkdel],0,true))}
+function renderCodes(){if(!M)return;$('#result49')?.remove();
+  /* v27: 탭을 둘로 나눔. 보이는 탭 것만 그림(다른 탭에서 불리면 예전처럼 둘 다) */
+  const sh27=TAB!=='codes',cd27=TAB!=='shelf';
+  if(cd27)renderForm();if(sh27)renderRk();
+  if(sh27)$('#legacy49').hidden=!Object.values(M.shelves).some(x=>!x.del&&!x.parts49&&/^\d{3,}$/.test(x.id));
+  if(cd27){const n=['dept','task'].reduce((s,f)=>s+Object.keys(nmA(f)).length,0),g=nmAll().length;
+   $('#cdNm').innerHTML=`이름 사전 ${n}개${g?` · <b class="warnmsg">비슷한 이름 ${g}묶음</b>`:''} — 띄어쓰기·끝말이 달라 따로 세어지는 부서명·단위과제는 <button type="button" class="btn s" id="cdNmGo">[목록 정리] 이름 정리</button>에서 합칩니다.`;
+   $('#cdNmGo').onclick=()=>{TD.filter='names';go('tidy')}}
+  if(cd27){const c=M.codes;
+  $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th><th>코드</th><th>보존기간</th></tr></thead><tbody>${c.tasks.slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td><td>${esc(t.code)}</td><td>${esc(retL(t.ret))}</td></tr>`).join('')||c.depts.map(d=>`<tr><td>${esc(d)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';}
+  if(!sh27)return;
+  const S=shelfList();  /* v27: 쓰지 않던 철 수 세기(철마다 한 바퀴)와 겹친 줄 삭제 */
+  $('#shCount').textContent=`번호대 ${rackGroups().length}개 · 칸 ${S.length}개`;$('#shNow').innerHTML=rackGrid(false);wireRack($('#shNow'));bulk47();asWhoList()}
+

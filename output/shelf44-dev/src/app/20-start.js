@@ -1,0 +1,142 @@
+/* ===================== 시작 ===================== */
+/* [시작] 순서 안내: 데이터로 끝난 단계를 보이고 다음 단계로 보냄 */
+/* 대장 점검 조사: 대장 불러오기 → 서가별 점검 → (대장외 입력) → (이동) → 결과 엑셀. 괄호 단계는 있으면 하는 것 */
+const isLedSurvey=()=>!!M&&(M.kind==='ledger'||!!LG());
+function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledStats(X.L):null;const P=live().filter(x=>x.to);const mvd=P.filter(x=>x.mvd).length;
+  const S=[['대장 불러오기','check',!!G,G?a.n.toLocaleString()+'철':'',0],
+    ['서가별 점검','check',!!G&&a.done===a.n&&a.n>0,G?`${pctS(a.done,a.n)}% · ${a.done.toLocaleString()}/${a.n.toLocaleString()}`:'',0],
+    ['대장외 입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':'없으면 건너뜀',1],
+    ['이동','move',P.length>0&&mvd===P.length,P.length?`${mvd}/${P.length}철`:'옮길 때만',1],
+    ['결과 엑셀','check',!!M.ckOutT,M.ckOutT?fmtT(M.ckOutT).slice(5,10):'',0]];
+  let nx=S.findIndex(x=>!x[2]&&!x[4]);if(nx<0)nx=4;
+  return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+   <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>`}
+function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
+  const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','shelf',shelves.length>0,shelves.length?shelves.length+'개':''],
+    ['임시라벨 출력','labels',lab||L.length>0,''],['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
+    ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
+  let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
+  return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+   <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
+/* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
+const TODO_DAYS=2;
+function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
+  const mine=myRacks();
+  if(mine.length){const sh=rackGroups().filter(g=>mine.includes(g[0])).flatMap(g=>g[1].map(x=>x.s));let fin,nx;
+    if(led){const by=ledIndex().by;const st=s=>{const a=by.get(s.id)||[];return a.length>0&&a.every(x=>x.chk)};fin=sh.filter(st).length;nx=sh.find(s=>!st(s)&&(by.get(s.id)||[]).length)}
+    else{fin=sh.filter(s=>s.done).length;nx=sh.find(s=>!s.done)}
+    C.push({k:'rack',t:'내 서가',b:`${fin} / ${sh.length}칸 끝`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 끝냈습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
+      act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
+  for(const c of rvTodo())C.push(c);
+  {const ck=checks();let n=0,my=0;for(const [id,a] of ck.flags){const it=I.get(id);if(it&&!isLed(it)&&!it.del&&a.includes('need')){n++;if(it.dev===me)my++}}
+   if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:'다른 입력자의 철입니다',btn:'고치기',lv:'w',act:()=>{TD.filter='need';TD.page=0;go('tidy')}})}
+  {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 PC',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
+   if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
+     act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
+  if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
+  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
+  if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 저장 안 함',s:'퇴근 전에 USB나 공유 폴더에 저장하세요',btn:'지금 저장',lv:'w',act:saveWork});
+  return {C,inN,ckN}}
+function todoHtml(){const {C,inN,ckN}=todoCards();
+  if(!C.length&&!inN&&!ckN)return '<div id="stTodo" hidden></div>';  /* v26: 할 일도 오늘 실적도 없으면 빈 카드를 그리지 않음 */
+  const sum=[inN?`입력 ${inN}철`:'',ckN?`대장 점검 ${ckN}철`:''].filter(Boolean).join(' · ')||'아직 없음';
+  return `<div class="pan todo" id="stTodo"><h3 style="margin-top:0">오늘 할 일 <span class="sm mut">${fmtT(now()).slice(0,10)} · 오늘 이 기기 ${sum}</span></h3>
+   ${C.length?`<div class="todos">${C.map((c,i)=>`<div class="tdc ${c.lv||''}" data-k="${c.k}"><span class="tdt">${c.t}</span><b>${c.b}</b><span class="xs mut">${c.s}</span>${c.btn?`<button class="btn s${c.lv==='w'?' p':''}" data-td="${i}">${c.btn}</button>`:''}</div>`).join('')}</div>`
+   :`<p class="sm mut" style="margin:0">오늘 할 일이 없습니다. 아래 순서 안내의 다음 단계로 이어서 하세요.</p>`}
+  </div>`}
+function todoWire(){const {C}=todoCards();$$('#stTodo [data-td]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.td];if(c&&c.act)c.act()})}
+function renderStart(){
+  $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
+  if(!M){paintArch();$('.apphelp')?.classList.remove('hide');return}
+  const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
+  const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
+  const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
+  const cnt=k=>[...ck.flags.entries()].filter(([id,a])=>a.includes(k)&&!isLed(I.get(id))).length;
+  const okN=L.filter(x=>x.ok).length;
+  $('#startHome').innerHTML=`${todoHtml()}
+  <div class="pan">
+   <h2>${esc(M.name)}</h2>
+   <p class="mut sm">${esc(M.org||'')} · 만든 날 ${fmtT(M.created).slice(0,10)} · 이 기기 라벨 기호 <b>${esc(M.dev.code)}</b> (${esc(M.dev.name)})</p>
+   ${isLedSurvey()?(()=>{const G=LG();const a=G?ledStats(ledIndex().L):{n:0,done:0,ok:0,no:0,mv:0,qd:0,qx:0};return `<div class="kpis">
+    <div class="kpi"><b>${pctS(a.done,a.n)}%</b><span>점검 진행 (${a.done.toLocaleString()} / ${a.n.toLocaleString()}철)</span></div>
+    <div class="kpi"><b>${a.ok.toLocaleString()}</b><span>있음</span></div>
+    <div class="kpi"><b>${a.no.toLocaleString()}</b><span>없음</span></div>
+    <div class="kpi"><b>${a.mv.toLocaleString()}</b><span>위치다름</span></div>
+    <div class="kpi"><b>${L.length.toLocaleString()}</b><span>대장외 입력한 철</span></div>
+   </div>
+   <p class="sm mut" style="margin:6px 0 0">${G?`대장 점검 · ${esc(G.file)} · 진행 ${pctS(a.done,a.n)}%${a.qd?` · 여러 권 ${a.qd}철 (+${a.qx}권)`:''} · 오늘 이 기기 대장외 ${mineToday}철`:'대장 점검 조사입니다. 먼저 대장 엑셀을 불러오세요.'}</p>`})():`<div class="kpis">
+    <div class="kpi"><b>${L.length.toLocaleString()}</b><span>입력한 철 (전체)</span></div>
+    <div class="kpi"><b>${mineToday.toLocaleString()}</b><span>오늘 이 기기</span></div>
+    <div class="kpi"><b>${done} / ${shelves.length}</b><span>끝낸 서가</span></div>
+    <div class="kpi"><b>${cnt('need')}</b><span>보완 필요</span></div>
+    <div class="kpi"><b>${okN.toLocaleString()}</b><span>확정</span></div>
+   </div>`}
+   ${stepsHtml(L,shelves,okN)}
+  </div>
+  ${shelves.length&&isLedSurvey()&&LG()?(()=>{const by=ledIndex().by;const fin=[...by.values()].filter(a=>a.length&&a.every(x=>x.chk)).length;return `<div class="pan"><h3 style="margin-top:0">서가 점검 지도 <span class="sm mut">${fin} / ${by.size}칸 점검 끝</span></h3>
+   <p class="xs mut" style="margin:0 0 6px">숫자: 점검한 철 / 대장 철 · 색이 진할수록 많이 점검함 · 초록 ✓: 그 칸 대장 철을 모두 점검 · 흐린 칸: 대장 철 없음. 칸을 누르면 [대장 점검]의 그 서가로 갑니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
+   <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`})():''}
+  ${shelves.length&&!(isLedSurvey()&&LG())?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 끝</span></h3>
+   <p class="xs mut" style="margin:0 0 6px">색이 진할수록 철이 많음 · 초록 ✓: 끝낸 칸 · 파랑: 지금 칸 · 숫자: 철 수 · 이름: 배정된 입력자. 칸을 누르면 그 칸으로 입력합니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
+   <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`:''}
+  <div class="grid2">
+   <div class="pan">
+    <h3 style="margin-top:0">저장·합치기 <span class="sm mut">매일</span></h3>
+    <p class="sm">마지막 작업 파일 저장: <b>${M.lastExport?fmtT(M.lastExport):'아직 없음'}</b></p>
+    <div class="row"><button class="btn p" id="stSave">작업 파일 저장</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
+    <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
+    ${DESK?`<p class="sm">전용 프로그램 자동 백업: ${deskErr?'<b class="warnmsg">안 됨</b> '+esc(deskErr):deskLast?'마지막 '+fmtT(deskLast):'바뀌면 1분 안에 씀'} · 내보낸 파일은 [문서\\서가목록작성\\내보내기]에 바로 저장됩니다 <button class="btn s" id="stDeskB">백업 폴더 열기</button> <button class="btn s" id="stDeskE">내보내기 폴더 열기</button></p>`:''}
+    ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
+    ${fsSupported()||dirSupported()?`<details class="more" id="stSetup"><summary>처음 한 번 설정 — 자동 저장 파일 · 공유 폴더</summary>
+    ${fsSupported()?`<h4>자동 저장 파일</h4><div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button></div>
+    <p class="sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). 브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</p>`:''}
+    ${dirHtml()}</details>`:''}
+    <div class="row" id="stSnapD"><button type="button" class="btn" data-p54="safety">복구 지점 (되돌리기)</button><span class="sm mut">실수했을 때 하루 시작·일괄 작업·합치기 직전으로 되돌립니다</span></div>
+   </div>
+   <div class="pan">
+    <h3 style="margin-top:0">이 기기·조사</h3>
+    <p class="sm">입력자 <b>${esc(M.dev.name)}</b> · 라벨 기호 <b>${esc(M.dev.code)}</b> · 조사 <b>${esc(M.name)}</b>${M.org?` · ${esc(M.org)}`:''}</p>
+    <details class="more" id="stSetD"><summary>입력자·라벨 기호·조사 이름 바꾸기</summary>
+    <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stDev">입력자·라벨 기호 바꾸기</button></div>
+    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stRv" ${M.dev.rv?'checked':''} style="width:auto;min-height:0"> 이 기기에서 검토함 <span class="xs mut">(켜면 [시작]에 ‘검토 대기’가 보입니다. 권한이 아니라 표시입니다)</span></label>
+    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 큰 글자·고대비 (이 PC) <span class="xs mut">(서고 조명이 어둡거나 오래 볼 때)</span></label>
+    <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
+    <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
+    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
+    <p class="xs mut" style="margin-top:8px">수정본 @LABEL@ · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+   </div>
+  </div>`;
+  $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
+  $('#stSave').onclick=saveWork;paintArch();todoWire();
+  dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
+  $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
+  $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
+  if($('#stDeskB')){$('#stDeskB').onclick=()=>deskOpen('backup');$('#stDeskE').onclick=()=>deskOpen('export')}
+  if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
+  $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+    if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
+    if(code==='L'&&LG())return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
+    const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
+    if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');
+    const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
+    if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
+  $('#stHc').onchange=()=>hcSet($('#stHc').checked);
+  $('#stRv').onchange=()=>{M.dev.rv=$('#stRv').checked;markMeta();renderStart()};
+  $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
+  $('#stArchGo').onclick=archStash;
+  $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    if(v&&$('#wipeT').value.trim()==='지우기'){if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;resetUi22();await wipeAll();M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
+}
+$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+  if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
+  if(!name)return toast('조사 이름을 적으세요','w');if(!who)return toast('입력자 이름을 적으세요','w');if(!code)return toast('라벨 기호(영문)를 적으세요','w');
+  const kind=($('input[name=nsKind]:checked')||{}).value||'list';
+  M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';regDev();markMeta();flush();renderAll();
+  if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
+  else{go('input');toast('조사를 만들었습니다. 바로 철을 입력하면 됩니다. 기준표·서가 목록은 필요할 때 [양식·기준표]·[서가·칸] 탭에서 넣으세요.');setTimeout(askLayer45,400)}};
+{const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
+$('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
+

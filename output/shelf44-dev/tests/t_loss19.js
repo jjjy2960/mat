@@ -1,0 +1,45 @@
+// v19 입력 누락 시험: 저장 직후 바로 새로고침(120ms 저장 지연 안)에도 철이 남는지 — 한 철씩·여러 철 한 번에·고치기·지우기·적던 칸
+// + 목록대장 엑셀: 화면의 살아 있는 철이 빠짐없이·겹침 없이 들어갔는지(제목·연도 대조, 지운 철은 없어야)
+const run=require('./base.js'),{execFileSync}=require('child_process');
+run(process.argv[2],40,async({pg,tab,modal,dl,card,errs})=>{
+  const bad=m=>console.log('Error: '+m),wait=ms=>pg.waitForTimeout(ms);
+  const live=()=>pg.evaluate(()=>[...window.__slr.I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').map(x=>({id:x.id,title:x.title,y1:x.y1,y2:x.y2,shelf:x.shelf})));
+  const reload=async()=>{await pg.reload();await wait(1500)};
+  // A. 한 철씩 5개 빠르게 → 기다리지 않고 새로고침
+  await tab('input');await pg.fill('#inShelf','09-01');await pg.press('#inShelf','Enter');await wait(100);
+  const A=['누락A1','누락A2','누락A3','누락A4','누락A5'];
+  for(const t of A){await pg.fill('#fTitle',t);await pg.fill('#fY1','2019');await pg.press('#fTitle','Enter');await wait(30)}
+  if(!process.env.NOWAIT){const L=await live();const n=A.filter(t=>L.some(x=>x.title===t)).length;console.log('A 새로고침 전 저장된 수',n);if(n<A.length){console.log('modal?',!!await pg.$('#modal.on'),await pg.evaluate(()=>document.querySelector('#modalBox')?.innerText?.slice(0,150)))}}
+  await pg.reload();await wait(1500);
+  {const L=await live();const miss=A.filter(t=>!L.some(x=>x.title===t));console.log('A 한 철씩 직후 새로고침: 빠짐',miss.length);if(miss.length)bad('저장 직후 새로고침에 빠진 철 '+miss.join(','))}
+  // B. 고치기·지우기 직후 새로고침
+  const [e1,e2]=(await live()).filter(x=>x.title.startsWith('누락A'));
+  await pg.evaluate(([a,b])=>{const I=window.__slr.I;startGroup('고침');setF(I.get(a),'title','고친제목B');markItem(a);endGroup();startGroup('지움');setF(I.get(b),'del',true);markItem(b);endGroup()},[e1.id,e2.id]);
+  await pg.reload();await wait(1500);
+  {const L=await live();const t1=L.find(x=>x.id===e1.id)?.title,gone=!L.some(x=>x.id===e2.id);console.log('B 고침',t1,'지움',gone);if(t1!=='고친제목B')bad('고친 제목이 새로고침에 사라짐');if(!gone)bad('지운 철이 새로고침 뒤 되살아남')}
+  // C. 적다가 저장 안 하고 새로고침 → 적던 제목 되살림
+  await tab('input');await pg.fill('#fTitle','적던제목C');await wait(700);await pg.reload();await wait(1500);await tab('input');await wait(400);
+  {let v=await pg.inputValue('#fTitle').catch(()=>'');if(v!=='적던제목C'){const m=await pg.$('#modal.on');if(m){const tx=await pg.innerText('#modalBox');console.log('C 창:',tx.replace(/\s+/g,' ').slice(0,120));await modal('first');await wait(300);v=await pg.inputValue('#fTitle').catch(()=>'')}}
+   console.log('C 적던 칸',JSON.stringify(v));if(v!=='적던제목C')bad('저장 안 한 적던 제목을 되살리지 못함');await pg.fill('#fTitle','');}
+  // D. 여러 철 한 번에 등록 직후 새로고침
+  {const n0=(await live()).length;await tab('input');
+   await pg.fill('#inShelf','09-02');await pg.press('#inShelf','Enter');await wait(150);
+   if(await pg.evaluate(()=>{const b=document.querySelector('#inputTools13');return !!b&&b.offsetParent!==null&&b.getAttribute('aria-expanded')!=='true'}))await pg.click('#inputTools13');
+   await pg.fill('#fTitle','묶음D');await pg.fill('#fY1','2010');await pg.fill('#fRet','5년');await pg.dispatchEvent('#fRet','input');await wait(100);
+   await pg.evaluate(()=>document.querySelector('#batch9').click());await wait(300);
+   if(!await pg.$('#b9b')){console.log('토스트',await pg.evaluate(()=>document.querySelector('#toast')?.innerText));return bad('여러 철 창이 안 열림')}
+   await pg.fill('#b9b','2013');await pg.fill('#b9n','1');await wait(150);console.log('D 미리보기',(await pg.textContent('#b9p')).slice(0,60));
+   await pg.click('#modalBox .acts button:has-text("등록")');await wait(40);await pg.reload();await wait(1500);
+   const n1=(await live()).length;console.log('D 여러 철',n0,'→',n1);if(n1<n0+4)bad('여러 철 한 번에 등록 직후 새로고침에 빠짐 '+(n1-n0)+'/4')}
+  // E. 목록대장 엑셀 대조
+  const L=await live();await tab('out');
+  const p=await dl(async()=>{await card('outForm');await pg.click('#outForm');await wait(700);await modal('last');await modal('last')});
+  if(!p)return bad('목록대장 엑셀이 내려받아지지 않음');
+  const r=JSON.parse(execFileSync('python3',[__dirname+'/chk_loss19.py',p,JSON.stringify(L)]).toString());
+  console.log('E 목록대장',JSON.stringify(r));
+  if(r.missing.length)bad('목록대장에 빠진 철 '+r.missing.length+': '+r.missing.slice(0,5).join(','));
+  if(r.extra)bad('목록대장 줄 수가 살아 있는 철보다 많음 '+r.extra);
+  if(r.deleted)bad('지운 철이 목록대장에 나옴');
+  if(errs.length)bad('오류 '+errs.join(' | '));
+  console.log('끝');
+},process.env.DEV);

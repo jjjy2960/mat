@@ -1,0 +1,32 @@
+const UndoP=(()=>{
+ const valid=r=>{const it=I.get(r.id);return !!(r.rev&&it?.revision?.id===r.rev&&(!r.after||Object.entries(r.after).every(([k,v])=>JSON.stringify(it[k]??null)===JSON.stringify(v))))};
+ async function compare(op){
+  if(!M||!op)return;const sid=M.sid,rows=op.rows,excluded=new Set();let page=0,q='',list=rows;
+  const done=modal('<h3>일괄 작업 비교</h3><p>'+esc(op.name)+' · '+esc(fmtT(op.t))+' · '+rows.length+'철</p><p>이후 수정된 철은 보호됩니다. 검색은 목록만 좁히며 선택은 유지됩니다.</p><input type="search" id="findUndo54" placeholder="관리번호 또는 제목" aria-label="이력 검색"><div class="row"><button class="btn s" id="none54">전체 선택 해제</button><button class="btn s" id="match54">검색 결과 선택</button></div><div id="changes54"></div><div class="row"><button class="btn s" id="back54">이전</button><span id="pages54"></span><button class="btn s" id="nextUndo54">다음</button></div><p id="total54" role="status"></p>',[{label:'닫기',v:null},{label:'선택 복원',v:1,cls:'p'}]);
+  const box=$('#changes54'),ok=$('#modalBox .acts [data-i="1"]');
+  function update(){let n=0,skip=0;for(const r of rows)if(!valid(r))skip++;else if(!excluded.has(r))n++;
+   $('#total54').textContent='복원 선택 '+n+'철 · 변경 보호 '+skip+'철';ok.disabled=!n||LOCK_LOST||READONLY||busyImport}
+  function show(){
+   box.innerHTML=list.slice(page*10,page*10+10).map((r,i)=>{
+    const a=I.get(r.id),active=valid(r);
+    return '<label class="line54"><input data-row54="'+i+'" type="checkbox" '+(active?(excluded.has(r)?'':'checked'):'disabled')+'> <b>'+esc(r.id)+' · '+esc(a?.title||'')+'</b> '+(active?'':'변경 보호')+safeEntries(r.prev).map(([f,x])=>'<div>'+esc(FNAME[f]||f)+'　'+esc(fcV(f,x))+' → '+esc(fcV(f,r.after?r.after[f]:a?.[f]))+(r.after?'':' (현재값)')+(!active&&r.after?' · 현재 '+esc(fcV(f,a?.[f])):'')+'</div>').join('')+'</label>'
+   }).join('')||'<p>검색 결과가 없습니다.</p>';
+   $('#pages54').textContent=(page+1)+' / '+Math.max(1,Math.ceil(list.length/10));$('#back54').disabled=!page;$('#nextUndo54').disabled=(page+1)*10>=list.length;update()
+  }
+  box.onchange=e=>{const r=list[page*10+Number(e.target.dataset.row54)];if(e.target.checked)excluded.delete(r);else excluded.add(r);update()};
+  $('#back54').onclick=()=>{page--;show()};$('#nextUndo54').onclick=()=>{page++;show()};
+  $('#findUndo54').oninput=e=>{q=clean52(e.target.value);page=0;list=rows.filter(r=>clean52(r.id+' '+(I.get(r.id)?.title||'')).includes(q));show()};
+  $('#none54').onclick=()=>{rows.forEach(r=>excluded.add(r));show()};$('#match54').onclick=()=>{list.forEach(r=>excluded.delete(r));show()};show();
+  if(!await done||sid!==M?.sid||busyImport||READONLY||LOCK_LOST||batch)return;
+  const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!await ask61(chosen.length+'철을 이전 값으로 복원할까요?',{ok:'복원'}))return;
+  const restored=new Set();startGroup('복원 · '+op.name.slice(-34));
+  try{for(const r of chosen){
+    if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,clone(v));
+    markItem(a.id,true);restored.add(r)
+   }
+   op.rows=rows.filter(r=>!restored.has(r));if(!op.rows.length)M.batches=M.batches.filter(x=>x.id!==op.id);markMeta()
+  }finally{endGroup()}
+  await refreshOps()
+ }
+ return {compare}
+})();

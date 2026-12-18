@@ -1,0 +1,25 @@
+const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+'dl',{recursive:true});
+module.exports = async (pg, st) => {
+  const info=()=>pg.evaluate(()=>{const q=s=>document.querySelector(s);return {sel:q('#obj38').selectedOptions[0]?.textContent,n:q('#obj38').options.length,x:+q('#n380').value,y:+q('#n381').value,w:+q('#n382').value,h:+q('#n383').value,del:q('#del38').disabled,name:q('#text38').disabled}});
+  const c=v=>[v.x+v.w/2,v.y+v.h/2];
+  await pg.evaluate(()=>document.querySelector('#flat38').click());await pg.waitForTimeout(200);
+  await pg.selectOption('#obj38','0');await pg.waitForTimeout(100);
+  const a=await info();console.log('before',JSON.stringify(a),'center',c(a));
+  await pg.click('#rotq44');await pg.waitForTimeout(100);const b=await info();console.log('rotate btn',JSON.stringify(b),'center',c(b));
+  await pg.focus('#view38');await pg.keyboard.press('r');await pg.waitForTimeout(100);const b2=await info();console.log('R key',b2.w+'x'+b2.h,'center',c(b2));
+  await pg.click('#dup44');await pg.waitForTimeout(100);const d=await info();console.log('dup btn',JSON.stringify(d),'|',(await pg.textContent('#msg38')).slice(0,80));
+  await pg.focus('#view38');await pg.keyboard.press('d');await pg.waitForTimeout(100);console.log('D key',JSON.stringify(await info()));
+  await pg.fill('#text38','계획 랙 A');await pg.press('#text38','Tab');await pg.waitForTimeout(100);console.log('rename',(await info()).sel);
+  await pg.click('#drawSave38');await pg.waitForTimeout(100);console.log('save:',await pg.textContent('#msg38'));
+  await pg.evaluate(()=>{document.querySelector('#tabs button[data-t=start]').click();document.querySelector('#tabs button[data-t=draw]').click()});await pg.waitForTimeout(300);
+  console.log('reopen objects',await pg.evaluate(()=>[...document.querySelectorAll('#obj38 option')].map(o=>o.textContent).join(' / ')));
+  await pg.evaluate(()=>document.querySelector('#iso38').click());await pg.waitForTimeout(200);
+  const nObj=await pg.evaluate(()=>document.querySelectorAll('#view38 [data-obj]').length);console.log('3D objects drawn',nObj);
+  await pg.click('#dup44');await pg.waitForTimeout(100);console.log('dup in 3D',(await info()).n);
+  await pg.evaluate(()=>document.querySelector('#front39').click());await pg.waitForTimeout(150);console.log('정면도에서 회전/복제 비활성',await pg.evaluate(()=>[document.querySelector('#rotq44').disabled,document.querySelector('#dup44').disabled]));
+  await pg.evaluate(()=>document.querySelector('#flat38').click());await pg.waitForTimeout(150);
+  await pg.click('#del38');await pg.waitForTimeout(100);console.log('delete dup',(await info()).n);
+  await pg.selectOption('#obj38','0');await pg.waitForTimeout(80);console.log('원래 랙 삭제 막힘',(await info()).del);
+  await pg.click('#apply38');await pg.waitForTimeout(150);console.log('apply:',(await pg.textContent('#msg38')).slice(0,80));
+  await pg.locator('#view38').screenshot({path:OUT+'plan_dup.png'});
+};

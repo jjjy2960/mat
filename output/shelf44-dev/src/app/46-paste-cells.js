@@ -1,0 +1,434 @@
+/* Preserve multi-line input from spreadsheet cells as plain text. */
+document.addEventListener('paste',e=>{
+ const a=e.target;if(!(a instanceof HTMLTextAreaElement)||a.readOnly||a.disabled||e.defaultPrevented||!e.clipboardData)return;
+ const s=e.clipboardData.getData('text/plain');if(!/[\r\n]/.test(s))return;
+ e.preventDefault();a.setRangeText(s.replace(/\r\n?/g,'\n'),a.selectionStart,a.selectionEnd,'end');a.dispatchEvent(new Event('input',{bubbles:true}))
+});
+
+function versionItem(a){M.sequence=(M.sequence||0)+1;a.localSeq=M.sequence;a.revision={n:(a.revision?.n||0)+1,id:uid(),by:M.dev.id};a.recordId??=itemKey(a)}
+function invalidate(k){const s=k&&M?.shelves[k];if(!s?.sign||!['승인','요청'].includes(s.sign.state))return;
+ const t=Math.max(now(),(s.sign.t||0)+1);shSet(s,'sign',{state:'재검토',by:M.dev.name,t,note:'기록 변경'},t);shSet(s,'done',0,t)}
+function approvalBlock(g){
+ for(const a of g.items){if(a.hold)return '삭제 충돌';if(a.rv==='back')return '반려 미처리';if(!isLed(a)&&(!a.ok||okChanged(a)))return '미확정 철';if(!isLed(a)&&(!a.title||!a.y1&&!a.y2||!yOk(a.y1)||!yOk(a.y2)||yNum(a.y2)&&yNum(a.y1)>yNum(a.y2)))return '필수값 확인'}
+ return ''
+}
+function warnLost(msg){let b=$('#opWarn');if(!b){b=document.createElement('div');b.id='opWarn';b.setAttribute('role','alert');document.body.prepend(b)}
+ b.innerHTML='<b>'+esc(msg)+'</b> <button class="btn">다시 저장</button> <button class="btn">긴급 JSON</button>';b.firstElementChild.nextElementSibling.onclick=async()=>{await flush();if(!saveErr)b.remove()};b.lastElementChild.onclick=saveWork}
+let draftTimer13,draftTouched=false;
+const draftKey=()=>uxKey()+':drafts';
+function draftId(mode,id,shelf){return JSON.stringify([mode,id,shelf])}
+function drafts(){return uxRead(draftKey(),{})}
+function putDrafts(d){try{localStorage.setItem(draftKey(),JSON.stringify(d));return true}catch{log13('draft');warnLost('초안 저장 실패 · 공간을 확인하세요');return false}}
+function rememberDraft(){clearTimeout(draftTimer13);
+ if(!M||!draftTouched||ux.resume===false||READONLY||LOCK_LOST)return;
+ const mode=F.mode,id=mode==='edit'?F.id:fEl('Id').value,shelf=curShelf(),key=draftId(mode,id,shelf),d=drafts();
+ if(F.key13&&F.key13!==key&&F.storage13===draftKey()&&d[F.key13]?.shelf===shelf)delete d[F.key13];
+ F.key13=key;F.storage13=draftKey();draftTimer13=0;
+ const v={...formVals(),id:fEl('Id').value,y1:fEl('Y1').value,y2:fEl('Y2').value,ret:fEl('Ret').value};
+ d[key]={id,shelf,mode,t:now(),src:itT(I.get(id)||{}),v};return putDrafts(d)
+}
+function clearDraft(mode,id){clearTimeout(draftTimer13);
+ draftTouched=false;const d=drafts();if(F.storage13===draftKey()&&d[F.key13]?.shelf===curShelf())delete d[F.key13];F.key13=null;delete d[draftId(mode,id,curShelf())];putDrafts(d)
+}
+function recoverDraft(a){
+ if(!M||ux.resume===false)return;
+ a??=Object.values(drafts()).filter(d=>d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];if(!a)return;
+ const it=I.get(a.id);if(a.mode==='edit'&&(!it||it.del||itT(it)!==a.src)||a.mode==='new'&&it&&!it.del)return toast('원본이 바뀌어 초안 자동 복구를 보류했습니다. 작업 도구에서 비교하세요.','w');
+ if(draftTouched&&rememberDraft()!==true)return;if(TAB!=='input'){draftTouched=true;go('input')}if(a.shelf!==curShelf())commitShelf13(a.shelf);
+ if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
+}
+for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;scheduleDraft13()});
+$('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;scheduleDraft13()}});
+async function zoneOK(p,s,box,count=1){
+ const Z=M.zones||{},a=Z[M.dev.code],warn=[];
+ if(a&&!a.del&&(p.code!==M.dev.code||p.n<a.lo||p.n+count-1>a.hi||!a.s.includes(s)||box!=null&&(+box<a.bl||+box>a.bh||!Number.isFinite(+box))))warn.push('배정된 번호·서가·상자 범위를 벗어납니다');
+ for(const [c,b] of safeEntries(Z))if(!b.del&&c!==M.dev.code&&(b.s.includes(s)||c===p.code||box!=null&&+box>=b.bl&&+box<=b.bh))warn.push(c+' 구역과 겹칩니다');
+ return !warn.length||await ask61(warn.join('\n')+'\n예외로 등록할까요?',{ok:'예외로 등록'})
+}
+let batch=null;
+function capture(a){if(batch&&!batch.before.has(a.id))batch.before.set(a.id,clone(a))}
+function startGroup(name){batch={name,t:now(),before:new Map(),id:uid()}}
+function endGroup(){
+ const op=batch;batch=null;if(!op)return;
+ const rows=[];
+ for(const [id,a] of op.before){const b=I.get(id);if(!b)continue;const keys=FIELDS.filter(k=>!same(a[k],b[k])||a.ft[k]!==b.ft[k]);if(!keys.length)continue;
+ rows.push({id,rev:b.revision?.id,after:Object.fromEntries(keys.map(k=>[k,b[k]??null])),prev:Object.fromEntries(keys.map(k=>[k,a[k]??null]))})}
+ if(rows.length){(M.batches??=[]).unshift({name:op.name,id:op.id,t:op.t,rows,by:M.dev.name});M.batches=M.batches.slice(0,12);markMeta()}
+}
+for(const k of ['bkApply','bkDel','bkOk','bkUnok']){
+ const b=$('#'+k),old=b.onclick;b.onclick=async()=>{if(batch||!M)return;if(M&&!AccessQ.allow('일괄 처리'))return;
+ if(k!=='bkDel'&&!await ask61(b.textContent+' · 선택 '+TD.sel.size+'철'+(k==='bkApply'?' · '+$('#bkField').selectedOptions[0].textContent+' → '+($('#bkVal').value||'빈칸'):'')+'\n계속할까요?',{ok:'실행'}))return;
+ startGroup(k==='bkApply'?'일괄 수정':b.textContent);try{await old.call(b)}finally{endGroup()}}
+}
+const closeOps=()=>$('#modalBox .acts button')?.click();
+async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
+const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
+function operationHome(){
+ if(!M)return toast('조사를 먼저 시작하세요','w');
+ const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','작업 설정 (작업 이력·변경분 분할 저장·사용성 평가)'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['report','결과보고서 Excel'],['zip','검증 ZIP 백업'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+ tools28(options);
+ $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{const k=b.dataset.op;closeOps();setTimeout(()=>k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k),0)})
+}
+$('#opOpen').onclick=operationHome;
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.isComposing||ev.keyCode===229))ev.stopImmediatePropagation()},true);
+document.addEventListener('focusin',ev=>{if(document.documentElement.classList.contains('tablet')&&ev.target.matches('#form input'))setTimeout(()=>{if(document.activeElement===ev.target)ev.target.scrollIntoView({block:'nearest'})},300)});
+window.addEventListener('beforeunload',e=>{const safely32=mode!=='idb'||!(unsaved.size||metaUns)||journal();if(content321&&M&&!READONLY&&!LOCK_LOST&&(I.size||draftTouched)||saveErr||M&&!READONLY&&!LOCK_LOST&&(exitRisk32())||jobCancel===false&&$('#opWait')||!safely32){e.preventDefault();e.returnValue=''}});
+
+function opRun(k){if(!M||READONLY||LOCK_LOST||busyImport)return toast('작업 상태를 확인하세요','w');Promise.resolve().then(()=>({
+ exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),compare:()=>{if(uiMode()==='field'&&!setUiMode('admin'))return;TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>bundleExport(true),delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,excel:()=>excelParts(false),final:()=>diagnose(true)
+ })[k]()).catch(e=>{stopWait();toast(e.message,'w')})}
+function opRows(k,page=0,q=''){
+ const titles={drafts:'기기에 저장한 초안',trash:'휴지통과 삭제 충돌',again:'재조사 대상',undo:'최근 일괄 작업 12개'};
+ const A=k==='drafts'?Object.values(drafts()):k==='undo'?M.batches||[]:[...I.values()].filter(a=>k==='trash'?a.del||a.hold:!a.del&&(a.chk==='없음'||a.chk==='위치다름'||a.rv==='back'||a.reviewNote&&!a.reviewNote.done));
+ const all=A.filter(a=>[a.id,a.title,a.shelf,a.v?.title,a.name].join(' ').includes(q)),rows=all.slice(page*40,page*40+40);
+ const acts=[{label:'닫기',v:null}];if(page)acts.push({label:'이전',v:-1});if(all.length>(page+1)*40)acts.push({label:'다음',v:1});
+ const p=modal('<h3>'+titles[k]+' · '+all.length+'건</h3><div class="row"><input id="opQ" style="width:60%" placeholder="제목·서가·번호" value="'+esc(q)+'"><button class="btn" id="opFind">검색</button></div><div class="opRows">'+rows.map((a,i)=>{
+ const label=k==='undo'?a.name+' · '+a.rows.length+'철 · '+fmtT(a.t):a.id+' · '+(a.shelf||'')+' · '+(a.v?.title||a.title||'');
+ const note=k==='drafts'?fmtT(a.t)+' · '+(a.mode==='edit'?'수정':'신규')+' · 현재 원본 '+(I.get(a.id)?.title||'없음'):k==='trash'?a.hold?'삭제·수정 충돌':'삭제됨':k==='again'?(a.rv==='back'?'반려':a.chk||'재조사')+' '+(a.reviewNote?.text||''):'';
+ return '<article><b>'+esc(label)+'</b><p>'+esc(note)+'</p>'+linkBtn(i,k==='undo'?'비교·복원':k==='trash'?'유지·복원':k==='again'?'조사 메모':'불러오기')+(a.hold?linkBtn('d'+i,'삭제 승인'):k==='drafts'?linkBtn('d'+i,'초안 삭제'):k==='again'?linkBtn('d'+i,'기록물 열기'):'')+'</article>'
+ }).join('')+'</div>',acts);
+ $('#opFind').onclick=()=>{const v=$('#opQ').value;closeOps();opRows(k,0,v)};
+ $$('#modalBox [data-op]').forEach(b=>b.onclick=async()=>{const x=b.dataset.op,del=x.startsWith('d'),a=rows[parseInt(del?x.slice(1):x)];closeOps();
+ if(k==='undo')return UndoP.compare(a);
+ if(k==='drafts'){if(!del)return recoverDraft(a);if(await ask61('이 초안을 지울까요?',{ok:'지우기',danger:1})){const d=drafts();delete d[draftId(a.mode,a.id,a.shelf)];putDrafts(d);draftTouched=false}return}
+ if(k==='trash'){if(!await ask61(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?'),{ok:del?'삭제 승인':'복원',danger:del}))return;decide(a,del)}
+ else if(del){if(isLed(a)){ckOpen(a.shelf);CKS.q=a.title;renderCheck()}else{go('input');openEdit(a.id)}return}
+ else{const v=await modal('<h3>재조사 메모 · '+esc(a.id)+'</h3><label class="fld"><span>담당자·조사 결과·다음 위치</span><textarea id="rvNote16" rows="3">'+esc(a.reviewNote?.text||'')+'</textarea></label>',[{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);if(!v)return;const text=$('#rvNote16')?.value??'';setF(a,'reviewNote',{text,by:M.dev.name,t:now(),done:!!a.chk&&a.chk==='있음'&&a.rv!=='back'});markItem(a.id)}
+ await refreshOps()});
+ p.then(v=>{if(v)opRows(k,page+v,q)})
+}
+async function insertOne(){
+ const v=await modal('<h3>중간 삽입</h3><p>먼저 새 철을 일반 입력으로 저장하세요. 같은 서가의 실물 순서만 조정하며 라벨은 유지합니다.</p><label class="fld">옮길 철<input id="opMove"></label><label class="fld">기준 철<input id="opRef"></label><select id="opBefore"><option value="0">기준 철 앞</option><option value="1">기준 철 뒤</option></select>',[{label:'취소',v:null},{label:'삽입',v:1,cls:'p'}]);if(!v)return;
+ const a=I.get(parseId($('#opMove').value)?.id),b=I.get(parseId($('#opRef').value)?.id);
+ if(!a||!b||a===b||a.del||b.del||isLed(a)||isLed(b)||a.shelf!==b.shelf)return toast('같은 서가의 서로 다른 두 목록 번호를 확인하세요','w');
+ const l=listItems().filter(x=>x.shelf===a.shelf&&x!==a).sort((a,b)=>a.pos-b.pos||ncmp(a.id,b.id));l.splice(l.indexOf(b)+Number($('#opBefore').value),0,a);
+ startGroup('중간 삽입');const base=now()-l.length;for(const [j,x] of l.entries())if(setF(x,'pos',base+j))markItem(x.id);endGroup();await refreshOps()
+}
+async function zones(){
+ const z=M.zones||{},v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 관리번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',1],['Bh','끝 상자',100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
+ const val=k=>$('#op'+k).value.trim(),c=val('Code').toUpperCase(),s=[...new Set(val('Area').split(',').map(x=>x.trim()).filter(Boolean))],name=val('Name'),lo=+val('Lo'),hi=+val('Hi'),bl=+val('Bl'),bh=+val('Bh'),t=now();
+ if(!/^[A-Z]{1,2}$/.test(c)||v===1&&(!name||!s.length||s.some(k=>!M.shelves[k]?.id||M.shelves[k].del)||![lo,hi,bl,bh].every(n=>Number.isSafeInteger(n)&&n>0)||lo>hi||bl>bh||hi>9999999))return toast('기호·범위·등록된 서가를 확인하세요','w');
+ if(v===1&&safeEntries(z).some(([k,a])=>k!==c&&!a.del&&(a.s.some(k=>s.includes(k))||bl<=a.bh&&bh>=a.bl)))return toast('상자 또는 서가가 이미 배정되어 있습니다','w');
+ for(const id of z[c]?.s||[])if(M.shelves[id]?.asg===z[c].name)shSet(M.shelves[id],'asg','',t);
+ z[c]={t,s,name,lo,hi,bl,bh,del:v===2};if(v===1)for(const id of s)shSet(M.shelves[id],'asg',name,t);M.zones=z;markMeta();await refreshOps()
+}
+async function bundleExport(full){
+ if(!full&&!M.base)return toast('관리자가 만든 전체 기준본으로 먼저 시작하세요','w');
+ if(!await modal('<h3>'+(full?'새 전체 기준본':'누적 변경분')+'</h3><p>'+(full?'새 기준번호를 발급합니다. 이전 변경분을 먼저 회수하고 모든 기기에 이 파일을 배포하세요. 작업자는 새 조사로 불러오세요.':'기준본 이후 변경된 철과 공통 설정을 포함합니다. 받는 쪽은 동일 기준본이 필요합니다.')+'</p>',[{label:'취소',v:null},{label:'파일 생성',v:1,cls:'p'}]))return;
+ await flush();if(saveErr)throw Error(saveErr);
+ const n=M.sequence||0;
+ const w=workFile(full?undefined:DB?(await read29(DB.transaction('items').objectStore('items').index('seq29').getAll(IDBKeyRange.lowerBound(M.baselineSeq||0,true)))).flatMap(unpack30):undefined);
+ if(full)w.base=uid();
+ else{w.items=w.items.filter(a=>(a.localSeq||0)>(M.baselineSeq||0));w.delta={id:uid(),round:(M.round29||0)+1,n,device:M.dev.id,count:w.items.length};w.schema='slr-delta/1'}
+ waitUI('JSON 생성');try{
+ const blob=await workerTask([digest23,proof23,protected23].map(f=>f.toString()).join('\n')+'\nonmessage=async e=>{try{postMessage({out:new Blob([await protected23(e.data)],{type:"application/json"})})}catch(x){postMessage({err:x.message})}}',w);
+ if(await download(blob,(full?'전체기준_':'변경분_')+fileSafe(M.name)+'_'+M.dev.code+'_'+stamp()+'.json')===false)return;
+ if(full){M.base=w.base;M.round29=0;M.rounds29={};M.baselineSeq=n;M.lastExport=now();M.applied={};markMeta();await flush()}else{M.round29=w.delta.round;markMeta();await flush()}if(saveErr)throw Error(saveErr)
+ toast((full?'전체 기준':'누적 변경')+' '+w.items.length+'철 · 다운로드 파일을 확인하세요')
+ }finally{stopWait()}
+}
+function auditData(){
+ const a=hubData(),ck=checks(),units=[],all=live(),seen=new Map();
+ const add=(k,n,where,id='')=>units.push([k,n,where,id]);
+ for(const x of all){
+ if(x.ledOf)continue;
+ const f=ck.flags.get(x.id)||[];
+ if(!isLed(x))for(const [flag,label] of [['need','필수값'],['year','연도'],['volgap','권호'],['ret','보존기간'],['unok','미확정'],['okchg','확정 후 변경'],['rvback','반려']])if(f.includes(flag))add(label,x.id,x.shelf,x.title);
+ if(isLed(x)&&!x.chk)add('미점검',x.id,x.shelf,x.title);
+ if(x.hold)add('삭제 결정 필요',x.id,x.shelf,x.title);if(x.serial!=null&&x.serial!==''){if(seen.has(x.serial))add('일련번호 중복',x.id,x.shelf,x.title);seen.set(x.serial,x.id)}
+ }
+ const nums=[...seen.keys()].map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
+ for(let i=0;i<nums.length;i++){const prev=i?nums[i-1]:0;if(nums[i]>prev+1)add('일련번호 누락','','',String(prev+1)+'~'+(nums[i]-1))}
+ for(const x of [...M.conflicts,...(M.fconf||[])])add(x.f==='del'?'삭제 충돌':x.f?'칸 충돌':'번호 충돌',x.id,I.get(x.id)?.shelf,x.f||'');
+ for(const g of a.list)if(g.state!=='승인'||g.block)add('서가 미마감','',g.id,g.block||g.state);
+ const zones=safeEntries(M.zones).map(([k,v])=>v).filter(x=>!x.del);
+ zones.forEach((x,i)=>{if(zones.slice(i+1).some(y=>x.bl<=y.bh&&x.bh>=y.bl||x.s.some(k=>y.s.includes(k))))add('배정 중복','',x.name)});
+ if(saveErr||unsaved.size&&mode==='idb')add('미저장','','',saveErr);
+ if(!all.length)add('빈 조사','','');
+ if(M.policy27)for(const u of anomalies27(all27(),false))if(['필수값 누락','기준 이전'].includes(u[0]))add(...u);
+ return {a,units}
+}
+async function diagnose(final){
+ await flush();const {a,units}=auditData(),groups=new Map();for(const u of units)groups.set(u[0],(groups.get(u[0])||0)+1);
+ const acts=[{label:'닫기',v:null},{label:'검사표 저장',v:1}];if(final&&!units.length)acts.push({label:'납품용 Excel 생성',v:2,cls:'p'});
+ const v=await modal('<h3>'+(final?'납품 전 검사':'조사 상태 진단')+'</h3><p>승인 '+a.list.filter(g=>g.state==='승인').length+' / '+a.list.length+'칸 · 확인 사항 '+units.length+'건</p><div class="opRows">'+[...groups].map(([k,n])=>'<p><b>'+esc(k)+'</b> '+n+'건</p>').join('')+units.slice(0,30).map(issue28).join('')+'</div><p>최대 30건 표시 · 같은 철에 여러 사유가 있을 수 있습니다. '+(units.length?'수정 후 다시 검사하세요. 일반 출력은 계속 사용할 수 있습니다.':'검사 통과 · 기관별 지정 양식과 제출 범위는 별도 확인하세요.')+'</p>',acts);
+ if(v===1)await hlpXlsx('검사표',[{name:'검사',cols:['사유','번호','서가','상세'].map(name=>({name,w:25})),rows:units.length?units:[['통과','','','']]}]);
+ if(v===2)await excelParts(true)
+}
+async function handoff(){
+ const a=hubData(),last=live().filter(x=>x.dev===M.dev.id||x.cBy===M.dev.name).sort((x,y)=>itT(y)-itT(x))[0],msg=[M.name+' · '+fmtT(now()),'작업자 '+M.dev.name,'현재 서가 '+(curShelf()||'-')+' · 상자 '+(M.cur.box??'-'),'최근 변경 철 '+(last?.id||'-')+' · 다음 번호 '+M.cur.next,'오늘 등록·점검 '+(a.actual.get(M.dev.name)?.[2]||0)+'철','미발견 '+a.list.reduce((n,g)=>n+g.missing,0)+'철 · 미해결 충돌 '+(M.conflicts.length+(M.fconf||[]).length),'마지막 전체 내보내기 요청 '+(M.lastExport?fmtT(M.lastExport):'없음'),'남은 서가',...a.list.filter(g=>g.state!=='승인').map(g=>g.id+' · '+g.state+' · '+g.block),'다음 작업 및 특이사항',''].join('\n');
+ if(await modal('<h3>인수인계</h3><pre class="opRows" style="white-space:pre-wrap">'+esc(msg)+'</pre><input id="opNote" placeholder="다음 작업 및 특이사항">',[{label:'닫기',v:null},{label:'텍스트 저장',v:1,cls:'p'}]))download(new Blob(['\ufeff',msg,$('#opNote').value],{type:'text/plain;charset=utf-8'}),'인수인계_'+stamp()+'.txt')
+}
+async function excelParts(final){
+ const L=live().sort((x,y)=>ncmp(locOf(x),locOf(y))||x.pos-y.pos||ncmp(x.id,y.id));
+ if(!L.length)return toast('출력할 철이 없습니다','w');
+ if(!await modal('<h3>'+(final?'납품용 기본 목록':'분할 Excel')+'</h3><p>삭제 제외 '+L.length+'행 · 단일 파일을 여러 시트로 분할합니다. 기관 양식은 기존 출력 탭을 이용하세요.</p><label class="fld">시트당 행 수 (100~20000)<input type="number" id="opLimit" value="10000"></label>',[{label:'닫기',v:null},{label:'Excel 저장',v:1,cls:'p'}]))return;
+ const size=+$('#opLimit').value;if(!Number.isInteger(size)||size<100||size>20000)throw Error('행 수 범위 오류');
+ waitUI('분할 Excel 준비');try{
+ const cols=['관리번호','제목','서가','부서','단위과제','시작','종료','보존기간','권호','상자','등록번호','일련번호','점검','확정','비고','재조사 메모'],rows=[];
+ if(zipOk30()&&L.length>=5000){
+ const blob=await excel30([{name:'목록',split:true,length:L.length,cols:cols.map((name,i)=>({name,w:i===1?42:16})),make:(i,end)=>L.slice(i,end).map(x=>[x.id,x.title,locOf(x),x.dept,x.task,x.y1,x.y2,x.ret,x.vol,x.pack??x.box,x.regNo,x.serial,x.chk,x.ok?'확정':'',x.note,x.reviewNote?.text])}],size);
+ await download(blob,(final?'납품_':'분할_')+fileSafe(M.name)+'_'+stamp()+'.xlsx');return}
+ for(let j=0;j<L.length;j+=2500){waitUI('출력 자료 정리',j,L.length);await delayFrame();if(jobCancel)throw Error('취소');
+ for(const x of L.slice(j,j+2500))rows.push([x.id,x.title,locOf(x),x.dept,x.task,x.y1,x.y2,x.ret,x.vol,x.pack??x.box,x.regNo,x.serial,x.chk,x.ok?'확정':'',x.note,x.reviewNote?.text])}
+ const lib=[...document.scripts].find(s=>s.textContent.includes('SheetJS')&&s.textContent.length>500000&&s.textContent.includes('XLSX.version'))||[...document.scripts].find(s=>s.textContent.includes('SheetJS')&&s.textContent.length>500000);
+ waitUI('Excel 생성',L.length,L.length);const out=await workerTask(lib.textContent+'\n;onmessage=({data:d})=>{try{let b=XLSX.utils.book_new();for(let i=0;i<d.rows.length;i+=d.size){let sheet=XLSX.utils.aoa_to_sheet([d.cols,...d.rows.slice(i,i+d.size)]);sheet["!cols"]=d.cols.map((v,k)=>({wch:k===1?42:16}));XLSX.utils.book_append_sheet(b,sheet,"목록_"+(1+i/d.size))}const out=XLSX.write(b,{type:"array",bookType:"xlsx",compression:true});postMessage({out},[out])}catch(e){postMessage({err:e.message})}}',{size,rows,cols});
+ await download(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),(final?'납품_':'분할_')+fileSafe(M.name)+'_'+stamp()+'.xlsx')
+ }finally{stopWait()}
+}
+
+window.__slrDict=(v,f)=>match52(v,f,dict52()).key;window.__slr={dropDraw19(){if(M){delete M.draw44;markMeta()}},placeAll,placeLeft,placeGroups,placeCols,placeFor,placeTest,pairList,pairJoin,cmpCat,mapGet,mapStat,CKS,MAPS,bxList,bxMove,bxFit,nmAll,nmResolve,nmApply,nmSimilar,sqCur,foundRows,outScope,auDraw,auStats,auSet,auPop,get AU(){return M&&M.au},migrate,fmtOf,FMT,packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soCmp,mergeMeta,rpData,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},t16:{actions:actions49,snapPrune,journal,markMeta,rawDump16,kbHelp,get exporting(){return exporting49}},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,get I(){return I},flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+const col27={title:'제목',y1:'생산연도',dept:'생산부서',task:'단위과제',ret:'보존기간',form:'형태',x:'추가 항목'},fields27=['y1','dept','task','ret','form','x'],cancel27={label:'닫기',v:null},yes27=label=>({label,v:1,cls:'p'});
+const pref27=()=>M.cur.p27||{},rules27=()=>M.policy27||{},all27=()=>live().filter(x=>!x.ledOf),entries27=(keys,on)=>keys.map(k=>'<label><input type="checkbox" data-p27="'+k+'" '+(on.includes(k)?'checked':'')+'> '+col27[k]+'</label>').join(''),chosen27=()=>$$('#modalBox [data-p27]:checked').map(x=>x.dataset.p27);
+function carry27(v){
+ const a={id:M.cur.next,reg:'미등록'},keys=pref27().pins||fields27;
+ for(const k of keys)if(fields27.includes(k))a[k]=v[k];
+ if(keys.includes('y1'))a.y2=v.y2;setForm(a,'new');F.carried=Object.fromEntries(keys.map(k=>[k,!!a[k]]));F.carried.y2=!!a.y2;F.xc=keys.includes('x');setXVals(F.xv);paintCarried();e9Snap();bar27();preview50(formVals())
+}
+function place27(){const p=pref27();return [p.side,p.level].filter(Boolean).join(' ')}
+function bar27(){
+ if(!M)return;context50();
+ const p=pref27(),r=M.cur.stop27;
+ /* 12-15R23: [연속 입력 화면]은 [집중 입력]과 같은 화면이라 하나로 합침. 옛 설정이 켜져 있었으면 집중 입력을 켬 */
+ if(p.fast){delete M.cur.p27.fast;markMeta();if(!ux.focus){ux.focus=true;lsSet('slr-ux21',JSON.stringify(ux));uxDevice()}}
+ $('#route27').textContent=[curShelf()||'서가 선택',place27()].filter(Boolean).join(' · ');
+ $('#pin27').textContent='입력 설정 · 유지 '+(p.pins||fields27).length;
+ $('#last27').textContent=r?'직전 '+r.id+' · '+r.s:'이어서 입력';$('#last27').disabled=!r;
+ $('#dock27').hidden=!p.hand||TAB!=='input';$('#dock27').classList.toggle('left27',p.hand==='left');
+ $('#dockSave27').textContent=F.mode==='edit'?'수정 저장':'저장 · 다음'
+}
+async function pins27(){
+ const p=pref27();
+ if(!await modal('<h3>연속 입력 설정</h3><p>저장 후 다음 철에 유지할 값</p><div class="pick27">'+entries27(fields27,p.pins||fields27)+'</div><p class="sm mut">목록을 접고 입력 칸만 크게 보려면 입력 화면 위 [집중 입력]을 누르세요.</p><p>한 손 조작 <select id="hand27">'+[['','사용 안 함'],['left','왼손'],['right','오른손']].map(([k,n])=>'<option value="'+k+'" '+(p.hand===k?'selected':'')+'>'+n+'</option>').join('')+'</select></p><p class="sm">Alt+T 제목 · F4 위치 · F6 실물 대조 · Ctrl+Enter 저장</p>',[cancel27,yes27('설정 적용')]))return;
+ M.cur.p27={...p,pins:chosen27(),hand:$('#hand27').value};markMeta();bar27();focusNext()
+}
+async function route27(){
+ const p=pref27();
+ if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>칸 <input id="level27" type="number" min="1" placeholder="1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·칸은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
+ const s=$('#rack27').value.trim(),n=$('#level27').value;if(!s||!shelfList().some(x=>x.id===s)||n&&(!Number.isInteger(+n)||n<1))return toast('등록된 서가와 칸 번호를 확인하세요','w');
+ if(F.mode==='edit'||draftTouched&&s!==curShelf())return toast('현재 철을 먼저 저장하거나 입력을 정리하세요','w');
+ const side=$('#side27').value.trim();if(!await setShelf(s))return;M.cur.p27={...p,side,level:n?n+'칸':''};markMeta();bar27()
+}
+async function resume27(){const r=M.cur.stop27;if(!r||F.mode==='edit'||draftTouched||!M.shelves[r.s]||M.shelves[r.s].del)return toast('현재 입력이나 서가 상태를 확인하세요','w');if(!await setShelf(r.s))return;M.cur.p27={...pref27(),side:r.side,level:r.level};markMeta();bar27();focusNext()}
+function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','w');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'칸'};markMeta();bar27()}
+function sheet27(name,cols,rows){return {name,cols:cols.map(name=>({name,w:24})),rows:rows.length?rows:[['해당 없음']]}}
+function compare27(ids,a){
+ const order=new Map(a.map((x,i)=>[x.id,i])),seen=new Set(),t=[],at=[],prev=[],keep=new Set(),rows=[];
+ ids.forEach((id,i)=>{if(seen.has(id)){rows[i]=['중복 입력',id,i+1,''];return}seen.add(id);const j=order.get(id);if(j==null){rows[i]=['목록 외',id,i+1,''];return}
+ let l=0,h=t.length;while(l<h){let m=(l+h)>>1;if(t[m]<j)l=m+1;else h=m}prev[i]=at[l-1];t[l]=j;at[l]=i});
+ for(let i=at.at(-1);i!=null;i=prev[i])keep.add(i);
+ ids.forEach((id,i)=>{if(!rows[i])rows[i]=[keep.has(i)?'일치':'이동 후보',id,i+1,order.get(id)+1]});
+ a.forEach((x,i)=>{if(!seen.has(x.id))rows.push(['실물 미확인',x.id,'',i+1])});return rows
+}
+async function physical27(){
+ if(!curShelf())return toast('서가를 먼저 선택하세요');
+ if(!await modal('<h3>실물 순서 대조 · '+esc(curShelf())+'</h3><p>현재 서가의 전체 임시번호를 실물 순으로 붙여 넣으세요. 공백·줄바꿈·쉼표로 구분합니다.</p><textarea id="ids27" rows="5" style="width:100%" placeholder="A-0001 A-0003 A-0002"></textarea><p class="sm">면·칸 전체를 포함합니다. 순서가 바뀐 후보만 표시하며 원본을 수정하지 않습니다.</p>',[cancel27,yes27('대조 실행')]))return;
+ const ids=$('#ids27').value.trim().split(/[\s,]+/).filter(Boolean).map(x=>parseId(x)?.id||x);if(!ids.length)return toast('번호를 입력하세요');
+ const a=all27().filter(x=>locOf(x)===curShelf()).sort((a,b)=>a.pos-b.pos||ncmp(a.id,b.id)),rows=compare27(ids,a);
+ return table27('실물 순서 대조',['판정','관리번호','실물 순번','목록 순번'],rows,'전체 '+rows.length+'건 · 확인 '+rows.filter(r=>r[0]!=='일치').length+'건',true)
+}
+async function table27(title,cols,rows,note='',diff=false){
+ const b=diff?rows.filter(r=>r[0]!=='일치'):rows;
+ if(await modal('<h3>'+esc(title)+'</h3><p>'+esc(note)+'</p><div class="opRows">'+b.slice(0,80).map(r=>title==='품질 후보'?issue28(r):'<article><b>'+esc(r[0])+'</b> '+esc(r.slice(1).join(' · '))+'</article>').join('')+(b.length?'':'확인할 항목이 없습니다.')+'</div><p class="sm">화면은 최대 80건 · Excel은 전체 내역</p>',[cancel27,yes27('전체 Excel')]))await book27(title,[sheet27(title,cols,rows)])
+}
+function distance27(a,b){
+ if(a===b)return 0;if(Math.abs(a.length-b.length)>1)return 2;
+ if(a.length>b.length)return distance27(b,a);
+ let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++d>1)return 2;if(a.length===b.length)i++;j++}}return d+b.length-j
+}
+function anomalies27(a,similar=true){
+ const rows=[],seen=new Map(),reg=new Map(),r=rules27();
+ for(const x of a){
+ const add=(k,v)=>rows.push([k,x.id,x.shelf||'',v||'',x.title||'']);
+ for(const k of r.required||[])if(!String(x[k]??'').trim())add('필수값 누락',col27[k]);
+ if(x.y1>x.y2&&x.y2)add('연도 역전',x.y1+'~'+x.y2);
+ if(+x.y1>THIS_YEAR||+x.y2>THIS_YEAR)add('미래 연도',String(x.y2||x.y1));
+ if(r.min&&+x.y1>0&&+x.y1<r.min)add('기준 이전',String(x.y1));
+ if(x.regNo){if(reg.has(x.regNo))add('등록번호 중복',reg.get(x.regNo));else reg.set(x.regNo,x.id)}
+ if(!similar||!x.title)continue;
+ const s=x.title.normalize('NFC').replace(/\s/g,'').toLowerCase(),k=JSON.stringify([x.y1,x.dept,x.shelf]);if(s.length<3)continue;
+ const q=seen.get(k)||[];for(let i=q.length-1;i>=0;i--){const d=distance27(s,q[i][0]);if(d<=1){add(d?'오타 후보':'동일 제목',q[i][1]+' '+q[i][2]);break}}
+ q.push([s,x.id,x.title]);if(q.length>40)q.shift();seen.set(k,q)
+ }return rows
+}
+async function policy27(){
+ const p=rules27();if(!await modal('<h3>기관별 검사 기준</h3><p>'+esc(M.org||M.name)+' · 현재 조사에 적용</p><div class="pick27">'+entries27(['title','y1','dept','task','ret','form'],p.required||[])+'</div><label>생산연도 하한 <input id="min27" type="number" placeholder="제한 없음" value="'+esc(p.min||'')+'"></label><p class="sm">선택한 필수값 누락과 하한 미달은 납품 전 검사에 포함합니다. 기존 작업에는 병합으로 기준을 덮어쓰지 않습니다.</p>',[cancel27,yes27('기준 저장')]))return;
+ const min=+$('#min27').value;if(!Number.isInteger(min)||min<0||min>THIS_YEAR)return toast('연도를 확인하세요');M.policy27={required:chosen27(),min};markMeta();toast('검사 기준 저장')
+}
+async function projects27(){
+ if(!archOk())return toast('이 환경에서는 프로젝트 보관을 사용할 수 없습니다');
+ const a=(await archIndex()).filter(x=>x.sid!==M.sid);
+ const p=modal('<h3>프로젝트 전환</h3><p>현재 · '+esc(M.name)+' · '+I.size+'철</p><div class="opRows">'+a.map((x,i)=>'<article>'+esc(x.name)+' · '+(x.n+x.nl)+'철 '+linkBtn(i,'열기')+'</article>').join('')+'</div><p>전환 전 현재 조사를 이 기기에 보관합니다. 외부 ZIP도 저장하세요.</p>',[cancel27,yes27('보관 후 새 조사')]);
+ $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>archOpen(a[+b.dataset.op].sid),0)});if(await p)await archStash()
+}
+async function sample27(){
+ const n=auPop({}).length;if(!n)return toast('추출할 철이 없습니다');
+ if(M.au){card48='rep';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60);return}
+ if(!await modal('<h3>무작위 표본검수</h3><p>대상 '+n+'철 · 기본 5%, 최소 30철 이내에서 모집단 크기로 제한</p><input id="sn27" type="number" value="'+Math.min(n,Math.max(30,Math.ceil(.05*n)))+'">',[cancel27,yes27('표본 추출')]))return;
+ const k=+$('#sn27').value;if(!Number.isInteger(k)||k<1||k>n)return toast('표본 수를 확인하세요');
+ const seed=crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1;M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:'rand',scope:{},ids:auDraw(k,'rand',{},seed),res:{}};markMeta();AU.flt='all';card48='rep';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60)
+}
+function plan27(){
+ const a=hubData(),v=[['남은 철',Math.max(0,a.total-a.done)],['작업자 수',4],['1인당 하루 처리량',500],['효율 (%)',85],['목표 작업일',10]];
+ modal('<h3>인력 및 일정 계산</h3><p>실측 완료 '+a.done+'철 · 예상 수량 미입력 '+a.unknown+'칸. 남은 철과 가정값을 확인하세요.</p><div class="pick27">'+v.map(([k,n],i)=>'<label>'+k+'<input id="pl27'+i+'" type="number" value="'+n+'"></label>').join('')+'</div><p class="result27" id="ans27"></p>',[cancel27]);
+ const update=()=>{const [r,w,p,e,d]=v.map((_,i)=>+$('#pl27'+i).value);$('#ans27').textContent=r>=0&&[r,w,d].every(Number.isInteger)&&w>0&&p>0&&e>0&&e<=100&&d>0?'예상 '+Math.ceil(r*100/(w*p*e))+'작업일 · 목표 달성에 총 '+Math.ceil(r*100/(d*p*e))+'명 필요':'입력값을 확인하세요'};$$('#modalBox input').forEach(x=>x.oninput=update);update()
+}
+async function report27(){
+ await flush();if(saveErr)throw Error(saveErr);
+ const {a,units}=auditData(),b=all27(),q=anomalies27(b),s=auStats(),L=a.list,ok=L.filter(g=>g.state==='승인').length;if(I.size>=5000){CK=null;CKv=-1}
+ const ex=[...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back').map(x=>[x.id,x.title,x.shelf,x.rv==='back'?'반려':x.chk]),...M.conflicts.map(x=>[x.id,x.title,x.shelf,'번호 충돌']),...(M.fconf||[]).map(c=>[c.id,I.get(c.id)?.title,I.get(c.id)?.shelf,'칸 충돌 '+(FNAME[c.f]||c.f)])];
+ await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['확인 필요 철',ex.length],['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0]]),
+ sheet27('서가 현황',['서가','담당','실물 철','등록 철','차이','권 수','미점검','미발견','충돌 철','상태','사유','처리자','메모'],L.map(g=>[g.id||'미지정',g.s.asg||'',g.s.expected??'',g.n,g.s.expected==null?'':g.n-g.s.expected,g.q,g.left,g.missing,g.issues,g.state,g.block||'',g.s.sign?.by||'',g.s.sign?.note||''])),
+ sheet27('작업자 실적',['작업자','입력 철','대장 점검','오늘 합계'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),
+ sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
+}
+const qc27=['검사','번호','서가','내용','제목'];
+$('#pin27').onclick=pins27;$('#route27').onclick=route27;$('#last27').onclick=resume27;$('#cmp27').onclick=physical27;$('#dockSave27').onclick=()=>$('#fSave').click();$('#dockUp27').onclick=()=>step27(1);$('#dockDown27').onclick=()=>step27(-1);
+document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||e.isComposing||e.repeat||uiBusy()||document.body.classList.contains('pane32')&&$('#t-input').dataset.pane!=='write'||READONLY||LOCK_LOST)return;const fn=(e.altKey&&e.code==='KeyT'?focusNext:null)||({F4:route27,F6:physical27})[e.key]||(e.ctrlKey&&e.key==='Enter'?()=>$('#fSave').click():null);if(fn){e.preventDefault();e.stopImmediatePropagation();fn()}},true)
+async function book27(name,sheets){
+ if(sheets.reduce((n,s)=>n+s.rows.length,0)<5000)return hlpXlsx(name,sheets);
+ const lib=[...document.scripts].find(s=>s.textContent.includes('SheetJS')&&s.textContent.length>500000);
+ waitUI('대용량 보고서 작성 · 1만 행씩 분할');
+ try{
+ if(zipOk30()){const blob=await excel30(sheets);await download(blob,name+'_'+fileSafe(M.name)+'_'+stamp()+'.xlsx');return}
+ const out=await workerTask(lib.textContent+'\n;onmessage=({data})=>{try{const b=XLSX.utils.book_new();for(const s of data){for(let j=0;j<s.rows.length;j+=10000){const x=XLSX.utils.aoa_to_sheet([s.cols.map(c=>c.name),...s.rows.slice(j,j+10000)]);x["!cols"]=s.cols.map(c=>({wch:c.w}));XLSX.utils.book_append_sheet(b,x,s.name+(s.rows.length>10000?"_"+(1+j/10000):""))}}const out=XLSX.write(b,{type:"array",bookType:"xlsx",compression:true});postMessage({out},[out])}catch(e){postMessage({err:e.message})}}',sheets);
+ await download(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'_'+fileSafe(M.name)+'_'+stamp()+'.xlsx')
+ }finally{stopWait()}
+}
+
+const paths28={
+ chart:'M4 4v16h17 M8 16v-4 M13 16V6 M18 16V9',
+ box:'M3 5h18v15H3z M3 10h18 M9 14h6',
+ tool:'M3 5h18 M3 12h18 M3 19h18 M8 3v4 M16 10v4 M10 17v4',
+ sun:'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13z M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ file:'M5 3h10l4 4v14H5z M9 11h6 M9 15h6',
+ check:'M3 12l6 6L21 5',
+ next:'M4 12h16m-7-7 7 7-7 7'};
+const ico28=k=>'<svg class="ic28" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths28[k]+'"/></svg>';
+const skins28={day:'기본',night:'다크',high:'고대비'};
+function skin28(v){if(!Object.hasOwn(skins28,v))v='day';document.documentElement.dataset.skin=v;$('#skin28').innerHTML=ico28('sun')+skins28[v];lsSet('slr-skin28',v)}
+$('#skin28').onclick=()=>skin28(({day:'night',night:'high',high:'day'})[document.documentElement.dataset.skin]);skin28(lsGet('slr-skin28'));
+$('#opOpen').insertAdjacentHTML('afterbegin',ico28('tool'));
+let key28='',num28=0,barTimer28;
+function status28(){
+ const el=$('#status28');el.hidden=!M;draw32();markEnd32();if(!M)return;if(TAB==='input')preview32();if(progress32())return;
+ if(TAB==='move'&&panel33&&!panel33.classic){
+ const p=panel33;
+ el.innerHTML='<span>출발 '+esc(from33(p.from))+'</span><span class="run28">대기 '+(p.waitCount||0)+'철 · 완료 '+(p.doneCount||0)+'철</span><small id="device32"></small>';device32();return
+ }
+ const s=curShelf(),key=[M.sid,ver,I.size,s].join('|');
+ if(key!==key28){num28=0;for(const x of I.values())if(!x.del&&!x.ledOf&&locOf(x)===s&&(!isLed(x)||['있음','위치다름'].includes(x.chk)))num28++;key28=key}
+ const n=M.shelves[s]?.expected,has=n!=null&&n!=='',pct=n>0?Math.round(num28/n*100):null;
+ el.innerHTML='<span>'+ico28('pin')+esc(s?'서가 '+s+' '+place27():'서가 미선택')+'</span><span>'+esc(M.dev.name)+'</span><span class="run28">'+(s?num28.toLocaleString()+'철'+(has?' / '+esc(n)+'철':' · 실물 수 미입력'):'전체 '+listItems().length.toLocaleString()+'철')+'</span>'+(pct!=null?'<progress max="100" value="'+Math.min(pct,100)+'" aria-label="현재 서가 수량 대비 등록률"></progress><b>'+pct+'%</b>':'')+(s&&TAB==='input'&&!READONLY?'<button type="button" class="btn s done22'+(M.shelves[s]?.done?' p':'')+'" data-done22>'+(M.shelves[s]?.done?'끝냄 · 풀기':'서가 완료')+'</button>':'');
+}
+/* v22 세로 화면에서는 [서가 완료]가 '서가·설정' 쪽에 숨어 있어, 위치 줄에도 같은 단추를 둠 */
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-done22]'))$('#shDone')?.click()});
+function tools28(options){
+ const names=new Map(options),field=uiMode()==='field';
+ const groups=[
+ ['저장·백업','box','backupMenu zip trial points changes undo',''],
+ ['여러 기기 합치기','file','import joinfiles compare trash rounds','base delta excel stream resume'],
+ ['검사','chart','health final qa','performance']  /* v27: 파일로 나가는 것(내보내기 모음·표본 검수·결과보고서)은 [출력] 탭에만 */,
+ ['현장 작업 관리','check','zone handoff again insert drafts plan',''],
+ ['설정','tool','projects rules dmerge lock','']
+ ];
+ const hot=field?['zip','drafts','handoff','again']:['zip','import','health','zone'];
+ const aliases={joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',excel:'엑셀 내보내기 xlsx',exports:'엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+ const norm=v=>v.toLowerCase().replace(/[\s·]/g,'');
+ const order=field?[0,3,1,2,4]:[0,1,2,3,4];
+ modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+
+ '<div id="toolNav28">'+[-1,...order].map(i=>'<button class="btn s" data-group="'+i+'" aria-pressed="'+(i===-1)+'">'+(i===-1?'전체':groups[i][0])+'</button>').join('')+'</div>'+
+ '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다. 엑셀·보고서·표본 검수는 [출력] 탭에 있습니다.</p><p class="hint">변경분은 동일한 전체 기준본을 사용하는 기기에서 병합하세요.</p>',[{label:'닫기',v:null}]);
+ const search=$('#find28'),quick=$('#hot31'),list=$('.tools28'),buttons=new Map();
+ for(const [id,label] of options){const btn=document.createElement('button');btn.dataset.op=id;btn.innerHTML=esc(label)+ico28('next');buttons.set(id,btn)}
+ let group=-1;
+ function filter(){
+ const q=norm(search.value);let count=0;
+ quick.replaceChildren();quick.hidden=group!==-1||!!q;
+ if(!quick.hidden)for(const id of hot)quick.append(buttons.get(id));
+ $$('#toolNav28 button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.group===group)));
+ for(const sec of $$('.tools28 section')){
+ const i=+sec.dataset.block;
+ const adv=sec.querySelector('details');let na=0;
+ for(const [id,isAdv] of [...groups[i][2].split(' ').map(x=>[x,0]),...groups[i][3].split(' ').filter(Boolean).map(x=>[x,1])]){
+ const btn=buttons.get(id);if(!quick.hidden&&hot.includes(id))continue;
+ const match=(group===-1||group===i)&&norm(names.get(id)+' '+id+' '+(aliases[id]||'')).includes(q);
+ if(match){if(isAdv){adv.append(btn);na++}else sec.insertBefore(btn,adv);count++}else btn.remove()
+ }
+ if(adv){adv.hidden=!na;adv.open=!!(q&&na)}
+ sec.hidden=!sec.querySelector('button')
+ }
+ list.classList.toggle('single31',list.querySelectorAll('section:not([hidden])').length===1);
+ list.scrollTop=0;$('#empty28').hidden=!!count||!quick.hidden
+ }
+ search.oninput=()=>{group=-1;filter()};
+ search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();if(norm(search.value)&&list.querySelectorAll('button').length===1)list.querySelector('button').focus()}};
+ $$('#toolNav28 button').forEach(b=>b.onclick=()=>{group=+b.dataset.group;search.value='';filter()});
+ filter();
+}
+const statusSize31=new ResizeObserver(([e])=>document.documentElement.style.setProperty('--offset31',Math.ceil(e.target.getBoundingClientRect().height)+'px'));statusSize31.observe($('#status28'));
+async function jump28(i){
+ const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(!await ask61('입력 중인 내용이 있습니다. 다른 철을 열까요?',{ok:'다른 철 열기'}))return}
+ if(isLed(it)){CKS.cid=it.id;CKS.seq=true;CKS.shelf=it.shelf||'(서가 없음)';CKS.view='chk';CKS.q='';CKS.flt='all';go('check');sqGo(it);goCard32()}
+ else{go('input');openEdit(it.id);$('#fTitle').scrollIntoView({block:'center'});target32(i[0])}return}
+ if(i[2]){const g=hubData().list.find(x=>x.id===i[2]);if(g)return shelfPanel(g)}
+ if(i[0]==='배정 중복')return opRun('zone');if(it?.del)return opRun('trash');toast('개별 위치가 없는 검사 항목입니다.')
+}
+function issue28(r){const h=esc(r.filter(v=>v!==''&&v!=null).join(' · '));return I.has(r[1])||M.shelves[r[2]]||r[0]==='배정 중복'?'<button class="issue28" data-jump="'+esc(JSON.stringify(r.slice(0,3)))+'">'+h+ico28('next')+'</button>':'<p>'+h+'</p>'}
+$('#modalBox').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const row=JSON.parse(b.dataset.jump);closeOps();setTimeout(()=>jump28(row),0)});
+function note29(a,f){
+ if(!M.base||sim||f==='del'||f==='delDecision')return;
+ const g=bundles.find(x=>x.includes(f)),key=g?.[0]||f;
+ if(a.clock29?.base!==M.base)a.clock29={base:M.base,fields:{}};
+ const fields=a.clock29.fields,old=fields[key],by=M.dev.id;
+ const vv={...old?.v};vv[by]=(vv[by]||0)+1;
+ fields[key]={before:old?old.before:clone((g?grpValue(a,g):fieldVal(a,f))??null),v:vv,op:uid(),by:M.dev.name}
+}
+function clock29(a,b,f,x,y,g){
+ if(!MCTX?.causal||!M.base)return null;
+ const A=a.clock29?.base===M.base?a.clock29.fields[f]:null,B=b.clock29?.base===M.base?b.clock29.fields[f]:null;
+ if(!A&&!B)return null;
+ const base=(A||B).before;
+ if(A&&B&&!same(A.before,B.before)||!A&&!same(x??null,base)||!B&&!same(y??null,base))return null;
+ const v={...A?.v},w=B?.v||{};let left=false,right=false;
+ for(const k of new Set([...Object.keys(v),...Object.keys(w)])){if(BADK.has(k))throw Error('작업자 ID 오류');let l=v[k]||0,r=w[k]||0;if(!Number.isSafeInteger(l)||!Number.isSafeInteger(r)||l<0||r<0)throw Error('버전 오류');left||=l>r;right||=l<r;v[k]=Math.max(l,r)}
+ const diff=!same(x??null,y??null),parallel=left===right&&diff;
+ let win=right&&!left;
+ if(parallel){
+ const xa=same(x??null,base),yb=same(y??null,base);
+ win=xa!==yb?xa:String(B?.op)>String(A?.op);
+ if(!xa&&!yb){
+ const loser=win?A:B;
+ problem(a,f,clone((win?x:y)??null),clone((win?y:x)??null),0,g,base,loser)
+ }}
+ const next={...(win?B:A)||B,v};
+ if(a.clock29?.base!==M.base)a.clock29={base:M.base,fields:{}};
+ a.clock29.fields[f]=next;return {win,change:!same(A,next)}
+}
+function seq29(m,w,apply){
+ const d=w.delta;if(!d||!d.round)return '';
+ if(!Number.isSafeInteger(d.round)||d.round<1||d.round>1000000||d.device!==w.from?.id||!d.device||BADK.has(d.device))throw Error('변경분 회차 오류');
+ const k=JSON.stringify([w.base,d.device]),r=m.rounds29?.[k]||{by:w.from.name,seen:{}};
+ if(r.seen[d.round]&&r.seen[d.round]!==d.id)throw Error('동일 작업자·회차에 다른 파일이 있습니다. 원본을 확인하세요.');
+ const high=Math.max(r.high||0,d.round),gap=high-Object.keys(r.seen).length-1;
+ if(apply){r.code=w.from.code;r.high=high;r.seen[d.round]=d.id;(m.rounds29??={})[k]=r}
+ return (r.by||'작업자')+' · '+d.round+'회차'+(gap>0?' · 미수신 '+gap+'회 (누적 변경분)':'')+(d.round<high?' · 역순 수신':'')
+}
+function pre29(w,meta){
+ const rows=[],zs=safeEntries(meta.zones||{}).filter(([k,v])=>!v.del);
+ for(let i=0;i<zs.length;i++){const [k,a]=zs[i];
+ for(const [l,b] of zs.slice(i+1))if(a.s.some(q=>b.s.includes(q))||a.bl<=b.bh&&a.bh>=b.bl)rows.push(k+' / '+l+' 서가 또는 상자 중첩');
+ const mine=M.zones?.[k],other=w.zones?.[k];if(mine&&other&&!mine.del&&!other.del&&mine.name!==other.name)rows.push(k+' 담당자 불일치')}
+ const z=meta.zones?.[w.from?.code];
+ if(z&&!z.del&&w.delta){let n=0;for(const a of w.items){if(a.del)continue;const id=parseId(a.id);if(!z.s.includes(a.shelf)||id?.code===w.from.code&&(id.n<z.lo||id.n>z.hi)||a.box!=null&&a.box!==''&&(+a.box<z.bl||+a.box>z.bh))n++}if(n)rows.push('배정 범위 밖 '+n+'철')}
+ return rows
+}
+async function rounds29(){
+ const rows=Object.entries(M.rounds29||{}).filter(([k])=>JSON.parse(k)[0]===M.base).map(([k,v])=>{const a=[];for(let i=1;i<=v.high&&a.length<30;i++)if(!v.seen[i])a.push(i);return '<p>'+esc(v.by)+' · 최근 '+v.high+'회 · '+(a.length?'미수신 회차 '+a.join(', '):'누락 없음')+'</p>'});
+ const snaps=(await snapIndex()).filter(x=>x.sid===M.sid&&x.why.startsWith('병합 전'));
+ const unseen=safeEntries(M.zones||{}).filter(([k,z])=>!z.del&&k!==M.dev.code&&!Object.entries(M.rounds29||{}).some(([id,a])=>JSON.parse(id)[0]===M.base&&a.code===k)).map(([k,z])=>k+' · '+z.name);
+ if(unseen.length)rows.push('<p>현재 기준본에서 회차가 확인되지 않은 배정자 · '+esc(unseen.join(', '))+'</p>')
+ const p=modal('<h3>병합 이력 및 복구</h3><p>내 누적 변경분 발행 '+(M.round29||0)+'회</p>'+rows.join('')+'<p class="sm">수신한 회차 사이의 공백만 확인합니다. 누적본에 포함된 이전 변경도 있습니다.</p><h4>병합 직전으로 전체 복구</h4><p>해당 회차 이후 수정도 함께 되돌립니다. 현재 자료는 복구 직전에 보관합니다.</p><div class="opRows">'+snaps.map((s,i)=>'<article>'+esc(fmtT(s.t)+' · '+s.why)+' '+linkBtn(i,'복구')+'</article>').join('')+'</div>',[cancel27]);
+ $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>snapRestore(snaps[+b.dataset.op].k),0)});await p
+}

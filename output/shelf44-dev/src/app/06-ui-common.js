@@ -1,0 +1,63 @@
+/* ---------------- 공통 화면 도구 ---------------- */
+function toast(msg,kind,act){const box=$('#toast');const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
+  const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
+  if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}}
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),act?5000:(kind==='w'?5000:2600))}
+function validate35(){
+ const field=$('#result34'),kind=field?.value,a=$('#actual34'),m=$('#note34'),warning=$('#warn35');
+ if(!field||!warning)return true;
+ const dest=warning.dataset.dest;
+ let target,message;
+ if(kind==='다른 서가'&&(!a.value.trim()||a.value.trim()===dest||/[<>~～,→]/.test(a.value)||a.value.trim().length>80)){
+ target=a;message='배치 위치 '+dest+'와 다른 발견 서가 한 곳을 입력하세요.'
+ }else if(kind==='권수 불일치'&&!/[0-9０-９]/.test(m.value)){target=m;message='메모에 실제 확인한 권수를 숫자로 적어 주세요. 예시 2권'}
+ for(const el of [a,m])el.setAttribute('aria-invalid',String(el===target));
+ warning.textContent=message||'';
+ if(target){target.focus();return false}return true
+}
+/* 12-15R6 창이 떠 있는지 한 곳에서: 키보드 처리기들이 이것만 씀.
+   #modal, 맨 위 층 <dialog>(확인 창·도면 창 전체 화면·작업 중 창), 전체 찾기, 옆 서랍. 도면 탭 안에 붙은 도면(show)은 창이 아님 */
+function uiBusy(){if(document.querySelector('#modal.on,#gs.on,#drawer.on'))return true;try{return !!document.querySelector('dialog:modal')}catch{return !!document.querySelector('dialog[open]:not(.embed44)')}}
+function modal(html,buttons){const prior=document.activeElement;return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
+  b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
+  m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');if(m.showModal&&!m.open)try{m.showModal()}catch{}b.scrollTop=0;let dirty=false,asking=false;b.oninput=e=>{const t=e.target;if(t.matches?.('textarea,input:not([type=search]):not([type=checkbox]):not([type=radio]):not([data-nodirty])'))dirty=true};
+  /* 12-15R23: 적던 내용이 있으면 Esc·뒤로 가기로 바로 닫지 않고 한 번 묻습니다 */
+  const leave=async()=>{if(asking)return;if(dirty&&buttons.some(x=>x.v!=null&&x.v!==false)){asking=true;const ok=await ask61('적은 내용을 버리고 닫을까요?',{ok:'버리고 닫기',danger:true});asking=false;if(!ok)return}done(null)};
+  m.oncancel=e=>{e.preventDefault();leave()};
+ const local=!!b.querySelector('#audit37,#note34,#memo34,.events34,#ends34');
+ const done=v=>{if(v&&b.querySelector('#warn35')&&!validate35())return;
+ m.classList.remove('on');if(m.open)try{m.close()}catch{}if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
+  const kd=e=>{
+ if(!m.classList.contains('on')||e.target?.closest?.('dialog.ask61'))return;
+ if(e.key==='Escape'&&!e.isComposing){e.preventDefault();leave();return}
+ if(e.key==='Tab'){
+ const a=Array.from(b.querySelectorAll('button,input,textarea,select,summary,a[href],[tabindex]')).filter(x=>x.tabIndex>=0&&!x.disabled&&x.getClientRects().length);
+ const i=a.indexOf(document.activeElement);
+ if(a.length&&(i<0||(e.shiftKey?i===0:i===a.length-1))){e.preventDefault();a[e.shiftKey?a.length-1:0].focus()}
+ }
+};document.addEventListener('keydown',kd,true);
+  $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
+  /* Enter = 확인(실행하는 단추). 진한 단추가 ‘취소’면 그 옆의 실행 단추로. Esc = 취소 */
+  const ei=modalEnterIdx(buttons),eb=ei>=0?$(`.acts button[data-i="${ei}"]`,b):null;
+  {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
+  b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();eb.click()};
+  const head=local&&$('h3',b);if(head)head.tabIndex=-1;
+ const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{if(f&&m.classList.contains('on')&&b.contains(f)&&!b.contains(document.activeElement))f.focus({preventScroll:!!head})},30)})}
+/* 12-15R5 확인 창: 브라우저 confirm() 대신. 자기 <dialog>를 맨 위에 띄우므로 #modal이나 도면 창 위에서도 보임.
+   ask61(문구, {ok:'실행 단추 이름', no:'취소 이름', danger:참이면 빨간 단추·처음 초점은 취소, title}) → Promise<참/거짓>
+   문구는 글자로 넣음(HTML 아님). 첫 줄은 제목, 나머지 줄은 본문. */
+function ask61(text,o={}){return new Promise(res=>{
+ const prior=document.activeElement,lines=String(text).split('\n').map(x=>x.trim()).filter(Boolean),d=document.createElement('dialog');
+ const head=o.title||lines.shift()||'확인';d.className='ask61';d.setAttribute('aria-labelledby','h61');d.setAttribute('role','alertdialog');
+ d.innerHTML='<h3 id="h61">'+esc(head)+'</h3>'+lines.map(l=>'<p>'+esc(l)+'</p>').join('')+'<div class="acts"><button type="button" class="btn" data-v="0">'+esc(o.no||'취소')+' <kbd>Esc</kbd></button><button type="button" class="btn '+(o.danger?'w':'p')+'" data-v="1">'+esc(o.ok||'계속')+'</button></div>';
+ let v=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v==='1';d.close()});
+ d.addEventListener('keydown',e=>e.stopPropagation());
+ d.onclose=()=>{d.remove();try{if(prior?.isConnected)prior.focus({preventScroll:true})}catch{}res(v)};
+ document.body.append(d);d.showModal();d.querySelector(o.danger?'[data-v="0"]':'[data-v="1"]').focus()})}
+function modalEnterIdx(B){const safe=B.findIndex(x=>x.v===null);if(safe>=0&&B.some(x=>/(^| )w( |$)/.test(x.cls||'')))return safe;const pi=B.findIndex(x=>/(^| )p( |$)/.test(x.cls||''));const cancel=x=>x.v===null||x.v===false;
+  if(pi>=0&&!cancel(B[pi]))return pi;const a=B.findIndex(x=>!cancel(x));return a>=0?a:(pi>=0?pi:0)}
+function download(blob,name){if(typeof expLog19==='function')expLog19(name,blob&&blob.size);if(DESK)return deskSave(blob,name);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)}
+function pickFiles(accept,multiple){return new Promise(res=>{const f=$('#filePick');f.value='';f.accept=accept;f.multiple=!!multiple;f.onchange=()=>res([...f.files]);f.oncancel=()=>res([]);f.click()})}
+
+const readBuf=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsArrayBuffer(f)});
+

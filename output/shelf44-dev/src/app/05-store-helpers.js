@@ -1,0 +1,96 @@
+/* ===================== 작은 저장 도우미 ===================== */
+/* IndexedDB kv 저장소에 값 하나 읽기·쓰기 (태블릿 저장 확인 등) */
+function idbGet(k){return new Promise(res=>{if(!DB)return res(undefined);try{const rq=DB.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(undefined)}catch(e){res(undefined)}})}
+function idbPut(k,v){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
+function idbDel(k){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
+/* 작업 파일 내용 (JSON) */
+async function digest23(s){
+ if(!crypto.subtle)throw Error('이 환경에서 SHA-256을 사용할 수 없습니다. 최신 Chrome 또는 Edge로 여세요.');
+ const v=await crypto.subtle.digest('SHA-256',typeof s==='string'?new TextEncoder().encode(s):s);
+ return Array.from(new Uint8Array(v),x=>x.toString(16).padStart(2,'0')).join('')
+}
+async function proof23(w){
+ const m=new Map();
+ for(const a of w.items){const k=String(a.shelf??'');if(!m.has(k))m.set(k,[]);m.get(k).push(a)}
+ const shelves=[];
+ for(const [k,a] of m)shelves.push([k,a.length,await digest23(JSON.stringify(a))]);
+ return {algorithm:'SHA-256',count:w.items.length,hash:await digest23(JSON.stringify(w)),shelves}
+}
+async function check23(w){
+ if(!Object.hasOwn(w,'integrity23')){
+ if(w.app&&verCmp(w.app,'2026-12-14-23')>=0&&w.protected23)throw Error('검증값 누락');
+ return false}
+ const p=w.integrity23;delete w.integrity23;
+ try{
+ const q=await proof23(w);
+ if(!p||JSON.stringify(q)!==JSON.stringify(p)){
+ const old=new Map((p?.shelves||[]).map(r=>[r[0],r[2]])),bad=[];
+ for(const [k,,h] of q.shelves){if(old.get(k)!==h)bad.push(k||'미배정');old.delete(k)}
+ bad.push(...old.keys());throw Error('SHA-256 불일치 · '+(bad.length?'서가 '+bad.slice(0,8).join(', '):'파일 정보 변경')+' · 반영 차단')}
+ return true
+ }finally{w.integrity23=p}
+}
+async function protected23(w){
+ w.protected23=true;w.integrity23=await proof23(w);return JSON.stringify(w)
+}
+function validRows23(rows){
+ const seen=new Set();
+ for(const a of rows){if(a?.moves34!=null&&(!Array.isArray(a.moves34)||a.moves34.some(e=>!e||typeof e.id!=='string'||!Object.hasOwn(labels34,e.k)||!Number.isFinite(e.t)||e.replaces!=null&&!Array.isArray(e.replaces))||new Set(a.moves34.map(e=>e.id)).size!==a.moves34.length))throw Error('이동 기록 형식 오류');if(!a||typeof a.id!=='string'||!/^[A-Z]{1,2}-?[0-9]{1,7}$/i.test(a.id)||seen.has(a.id))throw Error('관리번호 누락·중복 또는 형식 오류');seen.add(a.id)}
+}
+async function archiveRead23(f){
+ const z=XLSX.CFB.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+ const part=k=>{const a=z.FileIndex.filter(x=>x.name===k);if(a.length!==1)throw Error('백업 구성 오류 · '+k);return new TextDecoder('utf-8',{fatal:true}).decode(a[0].content)};
+ const txt=part('work.json'),sum=part('manifest-sha256.txt').trim();
+ if(sum!==await digest23(txt)+'  work.json')throw Error('ZIP 파일 SHA-256 불일치');
+ const w=JSON.parse(txt);if(!w.integrity23||w.schema!=='slr-work/1')throw Error('검증 가능한 전체 백업이 아닙니다');return w
+}
+async function sandbox23(w){
+ if(!await check23(w))throw Error('검증값 없음');
+ validRows23(w.items);
+ const key='slr-check-'+uid();let db;
+ try{
+ db=await new Promise((resolve,reject)=>{const r=indexedDB.open(key,1);r.onupgradeneeded=()=>r.result.createObjectStore('copy');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+ const items=w.items,head={...w,items:null};
+ await new Promise((resolve,reject)=>{
+ const tx=db.transaction('copy','readwrite'),st=tx.objectStore('copy');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('시험 저장 실패'));
+ st.put(head,0);for(let i=0;i<items.length;i+=1000)st.put(items.slice(i,i+1000),1+i/1000)
+ });
+ const [h,...parts]=await new Promise((resolve,reject)=>{const r=db.transaction('copy').objectStore('copy').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+ const p=h.integrity23;delete h.integrity23;h.items=parts.flat();h.integrity23=p;
+ await check23(h);return p
+ }finally{db?.close();indexedDB.deleteDatabase(key)}
+}
+async function package23(test=false){const who32=identity32,at32=rev32();
+ let f;if(test){[f]=await pickFiles('.zip');if(!f)return}
+ waitUI('백업 검증 준비',0,4,false);
+ try{
+ if(!test){
+ await flush();if(saveErr)throw Error(saveErr);
+ const txt=await workText(),c=XLSX.CFB,z=c.utils.cfb_new();
+ waitUI('전체 작업 파일과 검증 목록 생성',1,4,false);
+ for(const [k,s] of [['work.json',txt],['manifest-sha256.txt',await digest23(txt)+'  work.json\n']])c.utils.cfb_add(z,k,new TextEncoder().encode(s));
+ f=new File([c.write(z,{type:'array',fileType:'zip',compression:false})],'서가백업_'+fileSafe(M.name)+'_'+stamp()+'.zip',{type:'application/zip'})
+ }
+ waitUI('ZIP 다시 읽기 · 손상 검사',2,4,false);
+ const w=await archiveRead23(f);waitUI('임시 저장소에 복원 후 원본 대조',3,4,false);
+ const p=await sandbox23(w);stopWait();
+ const ok=await modal('<h3>시험 복원 통과</h3><p>'+esc(w.name)+' · 삭제 포함 '+p.count.toLocaleString()+'철 · 서가 그룹 '+p.shelves.length+'개</p><p>전체 작업 데이터와 서가별 SHA-256 일치</p><p class="sm">현재 조사는 바뀌지 않았습니다. 다른 기기에서는 첫 화면의 작업 파일 불러오기에서 ZIP을 선택하세요. 현재 조사에 병합하려면 작업 파일 병합을 이용하세요. 로컬 초안과 기기 내 사본은 포함하지 않습니다.</p>',test?[{label:'닫기',v:null}]:[{label:'취소',v:null},{label:'ZIP 저장',cls:'p',v:1}]);
+ if(ok&&await download(f,f.name)!==false&&!test)exported32(who32,at32)
+ }catch(e){stopWait();await modal('<h3>백업 검증 실패</h3><p>'+esc(e.message)+'</p><p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
+}
+async function points23(){
+ /* 12-15R23: 복구 지점 창 하나. 작업 도구 [복구 지점]·바로가기 [저장·복구]·시작 화면이 모두 이 창을 엽니다(공간 진단도 여기로 합침) */
+ const m=M;if(!M)return;
+ const x=await navigator.storage?.estimate?.().catch(()=>null),mb=n=>(n/1048576).toFixed(1)+' MB';
+ const pst=await navigator.storage?.persisted?.().catch(()=>null);/* v19 저장 보호 상태: true면 공간이 부족해도 브라우저가 자동으로 지우지 않음 */
+ const html=await snapHtml(),cnt=mode==='idb'?(await snapIndex()).filter(s=>s.sid===M.sid).length:0;if(m!==M)return;
+ const st=saveErr?'저장 실패':unsaved.size||metaUns?'저장 중':'저장됨';
+ const wait=modal('<h3>복구 지점</h3><p>'+esc(M.name)+' · '+st+(unsaved.size?' · 미저장 '+unsaved.size+'철':'')+' · 복구 지점 '+cnt+'개</p><p class="sm">이 브라우저 안에 조사 전체를 하루 한 번, 그리고 일괄 작업·합치기 직전마다 남깁니다(최근 '+SNAP_MAX+'개 안팎). 실수했을 때 그 시점으로 되돌립니다. 브라우저 자료를 지우면 함께 사라지므로 작업 파일(JSON)도 따로 보관하세요.</p><div class="row"><button class="btn p" id="snapNow23">지금 복구 지점 만들기</button><button class="btn" data-p54="backup">작업 파일(JSON) 저장</button></div><div class="scroll">'+html+'</div><p class="sm mut">'+(mode==='idb'?'IndexedDB':'소형 저장소')+' · '+(x?.quota?'브라우저 사용 '+mb(x.usage)+' / 허용 '+mb(x.quota):'용량 정보 없음')+' · '+(pst===true?'<b>자동 삭제 보호 켜짐</b>':pst===false?'<b style="color:#B45309">자동 삭제 보호 꺼짐</b> <button class="btn sm" id="persist19">보호 요청</button>':'보호 상태 알 수 없음')+' · 마지막 작업 파일 저장 '+(M.lastExport?fmtT(M.lastExport):'없음')+'</p>',[{label:'닫기',v:null}]);
+ const close=()=>$('#modalBox .acts button')?.click();
+ $('#snapNow23').onclick=async()=>{if(m!==M)return;const ok=await snapTake('직접 만든 복구 지점',true);close();toast(ok?'복구 지점을 만들었습니다':'복구 지점 저장 실패 · 작업 파일을 저장하세요',ok?'':'w');if(ok)setTimeout(()=>points23(),300)};
+ const pb=$('#persist19');if(pb)pb.onclick=async()=>{const ok=await navigator.storage.persist().catch(()=>false);toast(ok?'자동 삭제 보호를 켰습니다':'브라우저가 보호 요청을 받지 않았습니다 · 작업 파일(JSON)을 자주 저장하세요',ok?'':'w');if(ok){close();setTimeout(()=>points23(),300)}};
+ for(const b of $$('#modalBox [data-snap]'))b.onclick=()=>{close();if(m===M)snapRestore(b.dataset.snap)};
+ await wait
+}
+function changes23(){return actions49('history')}
+async function workText(){return protected23(JSON.parse(JSON.stringify(workFile())))}

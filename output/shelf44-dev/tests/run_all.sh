@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Shelf44.html 회귀 시험 묶음. 사용법: bash run_all.sh [검사할 html 경로]
+# 필요: node, playwright(크로미움 포함). 결과 파일·다운로드는 tests/out/ 에 저장됩니다.
+cd "$(dirname "$0")"
+export LANG=C.UTF-8 LC_ALL=C.UTF-8   # 12-15R30: 한글 파일 이름이 "download"로 바뀌지 않게(시험 환경에 UTF-8 로캘이 없으면 크로미움이 이름을 버림)
+F="$(realpath "${1:-../../Shelf44.html}")"
+T="$PWD"; mkdir -p out/dl; rm -f out/dl/*
+R15="01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01,08-01,09-01,10-01,11-01,12-01"
+fail=0
+run(){ # 이름, 명령...
+  local name="$1"; shift
+  case "$name" in t_monkey*) if [ -n "$QUICK" ]; then echo "건너뜀  $name  (QUICK=1)"; return; fi;; esac  # 빠른 묶음: 단추 전부 누르기(약 4.5분)는 뺌
+  local t0=$SECONDS
+  local log="out/$name.log"
+  timeout 600 "$@" >"$log" 2>&1
+  if grep -q "^RETRY:" "$log"; then cp "$log" "$log.retry1"; timeout 600 "$@" >"$log" 2>&1; fi  # 브라우저 환경 문제로 표시한 시험만 한 번 더
+  if grep -qE "^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
+}
+# 도면(서가 도면 탭)
+run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
+run studio_angles      node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01" "$T/s3.js"
+run studio_drag        node studio_pc.js "$F" "$R15" "$T/s18.js"                    # 끌기·칸 조회
+run studio_room        node studio_pc.js "$F" "$R15" "$T/s17.js"                    # 공간 설정·이동 버튼
+run studio_kan_terms  node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s23.js"   # 칸 용어
+run studio_relabel     node studio_pc.js "$F" "01-01,01-02,01-03,02-01,03-01,06-01,11-01" "$T/s22.js"   # 정면도 칸 번호 바꾸기
+run studio_rotate_dup  node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01,04-01,05-01,06-01,07-01" "$T/s21.js"
+DEV="Galaxy Tab S4" run studio_touch  node studio_dev.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01,04-01" "$T/s19.js"
+DEV="Galaxy Tab S4" run studio_levelin node studio_dev.js "$F" "01-01,01-03,02-01" "$T/s12.js"
+DEV="iPhone 13"     run studio_phone   node studio_dev.js "$F" "01-01,01-03,02-01" "$T/s9.js"
+run draw_tab_devices   node smoke_draw.js "$F"
+# 9개 탭 기기별 점검
+for d in "" "iPad (gen 7)" "Galaxy Tab S4" "iPhone 13"; do n="smoke_${d:-PC}"; DEV="$d" run "${n// /_}" node smoke2.js "$F"; done
+# 탭별 기능
+for t in t_input t_tidy t_out t_hub t_rest t_check t_sort t_tidysort t_outsplit t_a11y t_map t_skip; do run "$t" node "$t.js" "$F"; done
+printf 'hello this is not json' > out/dl/bad_note.txt
+[ -f out/dl/zip_download ] && run t_zipnoext node t_zipnoext.js "$F" "$T/out/dl/zip_download" "$T/out/dl/bad_note.txt"
+DEV="iPhone 13" run t_sort_phone node t_sort_dev.js "$F"   # 대장 정렬 (휴대폰, 간편 작업 끈 상태)
+run t_quickwins node t_quickwins.js "$F"
+run t_layer node t_layer.js "$F"   # 두 층 구조
+run t_tools node t_tools.js "$F"   # 작업 도구 5묶음·고급·찾기
+run t_board node t_board.js "$F"   # 작업 현황 현황판
+DEV="iPhone 13" run t_board_phone node t_board.js "$F"
+run t_bulk node t_bulk.js "$F"   # 양식·서가 칸 수 한꺼번에
+run t_outcards node t_outcards.js "$F"   # 출력 카드
+DEV="iPhone 13" run t_outcards_phone node t_outcards.js "$F"
+run t_syn            node t_syn.js "$F"                     # 12-15R1 동의어 추천(실제형 제목·경고·승인)
+run t_dmerge         node t_dmerge.js "$F"                  # 12-15R2 부서 통합
+DEV="iPhone 13" run t_dmerge_phone node t_dmerge.js "$F"
+run t_lock           node t_lock.js "$F"                    # v23 모드 잠금(PIN) 제거 확인
+DEV="iPhone 13" run t_lock_phone node t_lock.js "$F"
+run t_save           node t_save.js "$F"                    # 12-15R4 저장 상태·이력 입구·상자
+DEV="iPhone 13" run t_save_phone node t_save.js "$F"
+run t_ask61          node t_ask61.js "$F"                   # 12-15R5 앱 안 확인 창
+DEV="iPhone 13" run t_ask61_phone node t_ask61.js "$F"
+run t_dialog         node t_dialog.js "$F"                  # 12-15R6 창 방식 통일(#modal=dialog)
+DEV="iPhone 13" run t_dialog_phone node t_dialog.js "$F"
+run t_csv            node t_csv.js "$F"                     # 12-15R6 CSV 내보내기
+DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
+run t_xlsx           node t_xlsx.js "$F"                    # v13 엑셀 엄격 검사(특이 글자, 종합보고서·관리자 보고서·목록대장)
+N=6000 run t_xlsx_big node t_xlsx.js "$F"                   # 대용량 작성기 경로
+run t_v16            node t_v16.js "$F"                     # v16 안정성(F1~F4)·정리·밤 화면
+run t_v18            node t_v18.js "$F"                     # v18 안정성(F7: IDB 없는 브라우저의 깨진 자료 보호)
+run t_v18b           node t_v18b.js "$F"                    # v18 복구 지점 창 하나
+run t_v19            node t_v19.js "$F"                     # v19 서고 도면을 작업 파일에
+run t_loss19          node t_loss19.js "$F"                  # v19 저장 직후 새로고침·목록대장 빠짐 없음
+run t_exp19           node t_exp19.js "$F"                   # v19 내보내기 모음
+run t_allx            node t_allx.js "$F"                    # v20 모든 엑셀·CSV 까다로운 자료·LibreOffice 열기
+run t_v20             node t_v20.js "$F"                     # v20 개인정보 경고·내보내기 전 확인
+run t_v21             node t_v21.js "$F"                     # v21 서가 글자 범위·서가 완료 때 실물 철 수·일일 보고 작업량
+run t_v22 node t_v22.js "$F"   # 12-15R27 v22 심층 리뷰 수정
+run t_v23 node t_v23.js "$F"   # 12-15R28 PIN 제거·대장 철 포함·첫 현장 시뮬레이션 수정
+run t_contrast node t_contrast.js "$F"   # 12-15R30 낮·다크·고대비 모든 탭 글자 대비(탭 S7+ 가로)
+run t_contrast_pc env DEV="Desktop Chrome" node t_contrast.js "$F"
+run t_due26 node t_due26.js "$F"   # 12-15R31 보존기간 경과 명단(카드·대상·미리보기·엑셀·CSV)
+run t_field30 node t_field30.js "$F"   # v30 참여 파일·서가 옮기기·입력자 확인·저장 권유
+DEV="Galaxy Tab S7+ landscape" run t_field30_tab node t_field30.js "$F"
+run t_guard29 node t_guard29.js "$F"   # v29 현장 변수 안전장치
+DEV="Galaxy Tab S7+ landscape" run t_guard29_tab node t_guard29.js "$F"
+run t_next28 node t_next28.js "$F"   # v28 다음 단추
+run t_tabs27 node t_tabs27.js "$F"   # v27 탭 나누기·겹치는 단추 삭제
+DEV="Galaxy Tab S7+ landscape" run t_tabs27_tab node t_tabs27.js "$F"
+DEV="iPhone 13" run t_tabs27_phone node t_tabs27.js "$F"
+run t_draw28 node t_draw28.js "$F"   # v28 서가 도면 보기/편집, 서가 이동 겹치는 단추
+DEV="Galaxy Tab S7+" run t_draw28_tabp node t_draw28.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_draw28_tab node t_draw28.js "$F"
+DEV="iPhone 13" run t_draw28_phone node t_draw28.js "$F"
+run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
+LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
+DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
+run t_roundtrip      node t_roundtrip.js "$F"               # 12-15R8 특수 글자 제목 입력→작업 파일→다른 기기→대장 xlsx 왕복
+run t_ux8            node t_ux8.js "$F"                     # 12-15R8 겹치는 단추 정리
+DEV="iPhone SE" run t_ux8_phone node t_ux8.js "$F"
+DEV="iPad (gen 7)" run t_ux8_tablet node t_ux8.js "$F"
+run t_entry8         node t_entry8.js "$F"                  # 12-15R9 두 자리 연도·이어받은 칸 전체 선택·다음 해/다음 권·최근 제목
+DEV="iPhone SE" run t_entry8_phone node t_entry8.js "$F"
+run t_klm8           node t_klm8.js "$F"                    # 12-15R9 30철 키보드 입력: 키 수, 저장값, 누를 때 칸 밀림
+DEV="iPhone 13" run t_klm8_phone node t_klm8.js "$F"
+run t_entry10        node t_entry10.js "$F"                 # 12-15R10 입력 간편화 10가지(기록·노란 표시·핀·표시·제안·묶음·한 줄·여러 철·검토 표)
+DEV="iPhone 13" run t_entry10_phone node t_entry10.js "$F"
+run t_tablet         node t_tablet.js "$F"                  # 12-15R11 태블릿 세로(전환·아래 고정 저장)·가로(두 칸·번호 줄 고정)·돌리기
+DEV="iPad (gen 7)" run t_tablet_ipad node t_tablet.js "$F"
+DEV="Galaxy Tab S7+" run t_tablet_s7 node t_tablet.js "$F"   # 12-15R12 갤럭시 탭 S7+ 기준
+DEV="Galaxy Tab S7+ landscape" run t_klm8_tablet node t_klm8.js "$F"
+run t_kb14 node t_kb14.js "$F"
+run t_frame15 node t_frame15.js "$F"   # v11 태블릿 가로 왼쪽 레일·띠 합치기
+run t_frame16       node t_frame16.js "$F"                 # 12-15R17 v12 태블릿 위 띠 정리(가로)
+DEV="Galaxy Tab S7+" run t_frame16_p node t_frame16.js "$F"   # 세로
+run reload_pc node reload.js "$F"
+echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
+exit $fail
