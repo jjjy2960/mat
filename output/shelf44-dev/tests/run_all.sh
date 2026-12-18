@@ -139,5 +139,6 @@ DEV="Galaxy Tab S7+ portrait 150%" run t_v36_p150 node t_v36.js "$F"
 run t_v37 node t_v37.js "$F"   # v37 전수 점검 버그 재현·디자인 개선·남은 기간 어림
 DEV="Galaxy Tab S7+ landscape" run t_v37_tl node t_v37.js "$F"
 run t_v38 node t_v38.js "$F"   # v38 심층 리뷰 수정 확인(바뀐 것 수·기기 점검·두 자리 연도 범위·통합 규칙 고리·지움 충돌·모두 지우기)
+run t_v39 node t_v39.js "$F"   # v39 심층 리뷰 수정 확인(창 Enter 확인·코드/양식 되돌리기·현장 가져오기 막음·변경분 ZIP·보관본 지우기·건너뛰기 확인·서가 번호)
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

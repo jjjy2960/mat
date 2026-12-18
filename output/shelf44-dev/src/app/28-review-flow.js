@@ -12,12 +12,13 @@ function rvTodo(){if(!M)return [];const L=listItems(),me=M.dev.id,C=[];
   if(M.dev.rv){const q=L.filter(x=>!x.ok&&x.rv!=='back').length;
     if(q)C.push({k:'rvq',t:'검토 대기',b:`${q.toLocaleString()}철`,s:'확정 또는 되돌림을 기다리는 철',btn:'검토하기',act:()=>{TD.filter='rvq';TD.page=0;RV.skip.clear();go('tidy')}})}
   return C}
-function rvOk(it){setOk(it,true,now());setF(it,'rv','',now());markItem(it.id)}
+/* v39: 제목·연도가 비었거나 이상한 철은 확정하지 않음 ([한꺼번에 확정]과 같게) */
+function rvOk(it){const f=checks().flags.get(it.id)||[];if(f.includes('need')||f.includes('year')){toast('제목·연도가 비었거나 이상한 철은 먼저 고치세요 (3 고치기)','w');return false}setOk(it,true,now());setF(it,'rv','',now());markItem(it.id);return true}
 async function rvBack(it){
   const v=await modal(`<h3>${esc(it.id)} 되돌리기</h3><p class="sm">${esc(it.title||'(제목 없음)')}</p>
    <div class="row" style="flex-wrap:wrap;gap:6px">${RV_WHY.map((w,i)=>`<label class="row sm"><input type="checkbox" name="rvW" value="${esc(w)}" style="width:auto;min-height:0"> ${esc(w)}</label>`).join('')}</div>
    <label class="fld" style="margin-top:8px"><span>설명 (입력자에게 보임)</span><input id="rvMm" placeholder="예: 제목의 ‘예산서’ 오타, 종료연도 2013"></label>`,
-   [{label:'취소',v:null},{label:'되돌리기',v:1,cls:'w'}]);
+   [{label:'취소',v:null},{label:'되돌리기',v:1,cls:'p'}]);  /* v39: Enter가 ‘취소’에 걸려 적은 사유가 사라지던 것. 사유가 있어야 실행되므로 Enter = 되돌리기 */
   if(!v)return false;
   const why=[...$$('#modalBox input[name=rvW]:checked').map(i=>i.value),($('#rvMm')&&$('#rvMm').value.trim())||''].filter(Boolean).join(' · ');
   if(!why){toast('되돌리는 사유를 하나 이상 고르거나 적으세요','w');return false}
@@ -45,7 +46,7 @@ function rvWire(){const Q=rvQueue();const it=Q[0];
   $$('#rvCard [data-rvall]').forEach(b=>b.onclick=()=>{const w=b.dataset.rvall,t=now();let n=0;for(const x of listItems())if(!x.ok&&x.by===w&&x.rv!=='back'&&x.rv!=='rev'){setF(x,'rv','rev',t);markItem(x.id);n++}toast(`${w}: ${n}철을 검토 중으로 넘겼습니다`);renderTidy()});
   if($('#rvUnskip'))$('#rvUnskip').onclick=()=>{RV.skip.clear();renderTidy()};
   if(!it)return;
-  $('#rvOk').onclick=()=>{rvOk(it);renderTidy()};
+  $('#rvOk').onclick=()=>{if(rvOk(it))renderTidy()};  /* v39 */
   $('#rvBack').onclick=async()=>{if(await rvBack(it))renderTidy()};
   $('#rvEdit').onclick=()=>openDrawer(it.id);
   $('#rvSkip').onclick=()=>{RV.skip.add(it.id);renderTidy()}}

@@ -1,8 +1,9 @@
 /* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
-function workFile(rows){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:M.sid,name:M.name,org:M.org,digits:M.digits,at:now(),
-  policy27:M.policy27,from:{id:M.dev.id,code:M.dev.code,name:M.dev.name},sync:M.sync||{},zones:M.zones||{},base:M.base||'',batches:M.batches||[],issues:M.issues||{},
-  codes:M.codes,shelves:M.shelves,labels:M.labels,boxes:M.boxes,devs:M.devs,tpl:M.tpl,tplT:M.tplT,sorts:M.sorts||{},forms:M.forms,formId:M.formId,formT:M.formT,
-  kind:M.kind||'',au:M.au||null,...(M.auGone?{auGone:M.auGone}:{}),alias:M.alias||{dept:{},task:{}},dupIgnore:M.dupIgnore,resolved:M.resolved,conflicts:M.conflicts,fconf:M.fconf||[],settled:M.settled||{},ledger:M.ledger||null,map:M.map||null,draw44:M.draw44||null,items:rows??[...I.values()]}}
+/* v39: m을 받게 함 — 저장소 원본(rawDump16)의 meta로도 같은 모양의 작업 파일을 만들기 위해. 평소 호출은 그대로 M */
+function workFile(rows,m=M){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:m.sid,name:m.name,org:m.org,digits:m.digits,at:now(),
+  policy27:m.policy27,from:{id:m.dev?.id,code:m.dev?.code,name:m.dev?.name},sync:m.sync||{},zones:m.zones||{},base:m.base||'',batches:m.batches||[],issues:m.issues||{},
+  codes:m.codes,shelves:m.shelves,labels:m.labels,boxes:m.boxes,devs:m.devs,tpl:m.tpl,tplT:m.tplT,sorts:m.sorts||{},forms:m.forms,formId:m.formId,formT:m.formT,
+  kind:m.kind||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,items:rows??[...I.values()]}}
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
@@ -12,7 +13,7 @@ async function actions49(k,id=''){
   const p=modal('<h3>이력</h3><label class="fld">관리번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">관리번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'병합 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
   const field=$('#audit23'),v=await p;if(v==='undo60')return opRows('undo');if(v)return actions49(v,field.value.trim());return
  }
- if(k==='item'){if(!id)return actions49('history');return showHistory(id)}
+ if(k==='item'){if(!id){toast('관리번호를 먼저 적으세요 (예: A-0001)','w');return actions49('history')}return showHistory(id)}  /* v39: 빈 칸으로 [철 이력]을 누르면 같은 창만 다시 떠 반응이 없어 보였음 */
  if(k==='moves'){go('move');$('[data-mode33="history"]')?.click();return}
  if(k==='rounds')return READONLY||LOCK_LOST?toast('읽기 전용입니다','w'):rounds29();
  if(k==='backupMenu'){
@@ -185,8 +186,8 @@ function workerTask(code,data){
 }
 async function parseFile(f){
  if(f._w)return f._w;if(/\.jsonl$/i.test(f.name))return stream29(f);
- if(/\.zip$/i.test(f.name))return archiveRead23(f);
- {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f);
+ if(/\.zip$/i.test(f.name))return archiveRead23(f,true);/* v39: 변경분 ZIP도 받음(J-2) */
+ {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f,true);
   const head=new TextDecoder().decode(h.subarray(h[0]===0xEF?3:0)).trimStart();if(f.size&&head&&!/^[{\[]/.test(head))throw Error('작업 파일(.json)이나 백업 ZIP이 아닙니다. 이 앱에서 저장한 파일을 고르세요')}
  waitUI('작업 파일 분석');
  if(f.size>8000000){const w=JSON.parse(await f.text());if(jobCancel)throw Error('취소');return w}return workerTask(`onmessage=async({data})=>{try{const w=JSON.parse(await data.text());if(Array.isArray(w.items)){for(const x of w.items)if(!x||typeof x.id!=='string')throw Error('관리번호 누락')}postMessage({out:w})}catch(e){postMessage({err:e.message})}}`,f)
@@ -373,11 +374,20 @@ async function importWork(files,note){if(M&&!AccessQ.allow('작업 병합'))retu
  }
  }
  }catch(e){stopWait();toast('병합 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
-async function receive(files,note){
+/* v39: [저장소 원본 꺼내기] 파일(rawDump16)을 작업 파일 모양으로 바꿔 받음. 전에는 '작업 파일이 아닙니다'로 막혀 꺼낸 자료를 되살릴 길이 없었음.
+   묶음(~)은 풀어서 철로 넣고, 풀지 못한 묶음은 빼고 알림 */
+function rawWork39(w,rep,name){
+ const m=w.kv?.meta;if(!m||typeof m!=='object'||!Array.isArray(w.items))throw Error('저장소 원본에 조사 정보가 없습니다. 개발자에게 보내 복구하세요');
+ const items=[];let bad=0;for(const v of w.items){try{items.push(...unpack30(v))}catch{bad++}}
+ const o=workFile(items,m);o.fmt=fmtOf(m);delete o.app;o.at=Date.parse(w.t)||now();
+ if(bad)rep.files.push(`⚠ ${name}: 저장소 원본 안의 저장 묶음 ${bad}개를 풀지 못해 빼고 읽었습니다`);
+ return o
+}
+async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각을 이어 넣으려고 사본으로(J-2) */
  const batch37=uid();let changed37=0,join23=null;
   const rep={files:[],add:0,chg:0,same:0,conf:0};
   for(const f of files){let w;
-    try{w=await parseFile(f);if(w?.items&&Array.isArray(w.items)){await check23(w);validRows23(w.items)}}catch(e){rep.files.push(f.name+' · '+e.message);continue}finally{stopWait()}
+    try{w=await parseFile(f);if(w?.deltaParts39){/* v39: 변경분 ZIP → 조각마다 따로 고른 파일처럼 이어서 합침(J-2) */files.splice(files.indexOf(f)+1,0,...w.deltaParts39.map(p=>({name:f.name+' › '+p.name,_w:p.w})));continue}if(w?.rawDump16)w=rawWork39(w,rep,f.name);if(w?.items&&Array.isArray(w.items)){await check23(w);validRows23(w.items)}}catch(e){rep.files.push(f.name+' · '+plainErr39(e));continue}finally{stopWait()}  /* v39: 원본 꺼내기 파일 받기(rawWork39), 검증 실패는 쉬운 문장으로(plainErr39) */
     if(w&&(w.fconf!=null&&!Array.isArray(w.fconf)||Array.isArray(w.items)&&w.items.some(a=>!a||typeof a.id!=='string'||a.log!=null&&(!Array.isArray(a.log)||a.log.some(h=>!h||typeof h.f!=='string'))))){rep.files.push(f.name+' · 파일 형식 오류');continue}
     if(!w||w.schema!=='slr-work/1'&&!(w.schema==='slr-delta/1'&&w.delta?.id&&w.delta.count===w.items?.length)){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
@@ -386,20 +396,20 @@ async function receive(files,note){
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
     if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
-    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'}))continue;
+    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'})){rep.files.push(f.name+' · 취소');continue}  /* v39: 취소한 파일도 결과에 남김(전에는 빈 결과 창 '반영 0철'이 떴음) */
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
-    if(!first&&w.sid!==M.sid&&!await modal(otherSurvey35(w),[{label:'취소',v:null},{label:'그래도 합치기',v:1}]))continue;
+    if(!first&&w.sid!==M.sid&&!await modal(otherSurvey35(w),[{label:'취소',v:null},{label:'그래도 합치기',v:1}])){rep.files.push(f.name+' · 취소');continue}
     if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
     try{
-     if(first){await adoptSurvey(w);if(!M)return}
+     if(first){await adoptSurvey(w);if(!M){rep.files.push(f.name+' · 취소');continue}}  /* v39: 참여 취소도 return 대신 취소로 남기고 끝의 알림을 보여 줌 */
      if(first&&M&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;clockCheck()}  /* v31: 기존 조사는 실제로 합친 뒤에만 올림(취소해도 시계 띠가 남던 문제). v29: 받은 파일이 이 기기 지금보다 뒤에 저장됐으면 시계 경고가 뜨게(빈 조사에 참여할 때도) */
      const seq=seq29(M,w,false);const stage=await prepareStage(w);
  const risks=pre29(w,stage.meta);stage.ctx.notice=[seq,...risks].filter(Boolean).join(' · ');
- if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;continue}
+ if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;rep.files.push(f.name+' · 취소');continue}
  seq29(stage.meta,w,true);
      if(!first&&!await previewStage(stage,f.name)){rep.files.push(f.name+' · 취소');continue}
-     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1}))continue;
+     if(!first&&!await snapTake('병합 전 · '+f.name+' · '+seq,true)&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1})){rep.files.push(f.name+' · 취소');continue}
      if(LOCK_LOST||READONLY)throw Error('쓰기 권한 없음');if(first&&stage.meta.base)stage.meta.baselineSeq=stage.meta.sequence;
      const {meta,rep:r,ctx}=stage,fid=w.from?.id;
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
@@ -415,7 +425,7 @@ async function receive(files,note){
   if(!rep.t44a&&!rep.t44c&&rep.files.length&&rep.files.every(x=>/ · 취소$/.test(x))){toast('합치기를 취소했습니다. 자료는 그대로입니다');return}  /* v31: 취소만 했으면 결과 창을 다시 띄우지 않음 */
   let n37=0;if(changed37)for(const x of I.values())if(marked37(x))n37++;
   const mv33=(rep.mv33||[]).filter(g=>g.to);  /* v33 옮긴 서가에 들어온 새 철 */
-  const result37=await modal('<h3>작업 파일 합치기 결과</h3><b>반영 '+((rep.t44a||0)+(rep.t44c||0)).toLocaleString()+'철 (신규 '+(rep.t44a||0).toLocaleString()+' · 수정 '+(rep.t44c||0).toLocaleString()+')</b>'+(n37?'<p class="sm">이 기기 자료와 달라진 철 '+n37.toLocaleString()+'철은 [변경 철 보기]로 확인할 수 있습니다.</p>':'')+'<p>'+esc(note||'')+'</p>'+rep.files.map(x=>'<p>'+esc(x)+'</p>').join('')+(rep.mv33||[]).map(g=>'<p class="warn">서가 '+esc(g.from)+'에 새 철 '+g.ids.length+'개가 들어왔습니다. 이 서가의 철은 '+(g.to?esc(g.to)+'로 옮겼습니다.':'지웠습니다. [목록 정리]에서 서가를 고쳐 주세요.')+'</p>').join('')+'<p>미해결 항목은 작업 도구와 목록 정리에서 검토하세요.</p>',[...(n37?[{label:'변경 철 보기',v:37}]:[]),...(mv33.length?[{label:mv33.length===1?'서가 '+mv33[0].to+'로 옮기기':'옮긴 서가로 맞추기',v:33}]:[]),{label:'확인',v:1,cls:'p'}]);
+  const result37=await modal('<h3>작업 파일 합치기 결과</h3><b>반영 '+((rep.t44a||0)+(rep.t44c||0)).toLocaleString()+'철 (신규 '+(rep.t44a||0).toLocaleString()+' · 수정 '+(rep.t44c||0).toLocaleString()+')</b>'+(n37?'<p class="sm">이 기기 자료와 달라진 철 '+n37.toLocaleString()+'철은 [변경 철 보기]로 확인할 수 있습니다.</p>':'')+'<p>'+esc(note||'')+'</p>'+rep.files.map(x=>'<p>'+esc(x)+'</p>').join('')+(rep.mv33||[]).map(g=>'<p class="warn">서가 '+esc(g.from)+'에 새 철 '+g.ids.length+'개가 들어왔습니다. 이 서가의 철은 '+(g.to?esc(g.to)+'로 옮겼습니다.':'지웠습니다. [목록 정리]에서 서가를 고쳐 주세요.')+'</p>').join('')+(M?.fconf?.length||M?.conflicts?.length?'<p>미해결 항목은 작업 도구와 목록 정리에서 검토하세요.</p>':''),/* v39: 미해결이 있을 때만 */[...(n37?[{label:'변경 철 보기',v:37}]:[]),...(mv33.length?[{label:mv33.length===1?'서가 '+mv33[0].to+'로 옮기기':'옮긴 서가로 맞추기',v:33}]:[]),{label:'확인',v:1,cls:'p'}]);
   if(result37===37)setTimeout(()=>finish32(1),0);
   if(result37===33)setTimeout(async()=>{for(const g of mv33){const ids=g.ids.filter(id=>{const x=I.get(id);return x&&!x.del&&x.shelf===g.from});if(ids.length)await shelfMove30(g.from,ids,g.to)}},0)
 }

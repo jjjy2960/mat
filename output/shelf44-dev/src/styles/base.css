@@ -163,7 +163,9 @@ dialog#modal::backdrop{background:transparent}
 .appsel>div.me{border:2px solid var(--brand);background:var(--brand-l)}
 @media(max-width:700px){.appsel{grid-template-columns:1fr}}
 /* 태블릿: 손가락 */
-@media(pointer:coarse){.btn{min-height:48px}.chip{min-height:48px;padding:8px 13px}input:not([type=checkbox],[type=radio]),select{min-height:48px!important}input:is([type=checkbox],[type=radio]){min-width:22px;min-height:22px!important}.filters button{min-height:48px}}
+@media(pointer:coarse){.btn{min-height:48px}.chip{min-height:48px;padding:8px 13px}input:not([type=checkbox],[type=radio]),select{min-height:48px!important}input:is([type=checkbox],[type=radio]){min-width:22px;min-height:22px!important}.filters button{min-height:48px}
+ /* v39: 접는 칸 제목이 36px라 손가락으로 누르기 어렵던 것 */
+ details.more summary,html #t-hub summary{min-height:44px;padding-block:11px}}
 /* 인쇄 */
 #print{display:none}
 @media print{
@@ -225,7 +227,7 @@ table.rk td.rkctl b{min-width:3.2em;text-align:center;display:inline-block;font-
 .cell.done{background:var(--okb);border-color:#8fcca7}
 .cell.now{background:var(--blue);border-color:var(--blue);color:#fff}
 .cell.now small{color:#dfe8ff}
-.notpl::after{content:' · 양식에 없음';font-weight:400;color:#9aa1a8}
+.notpl::after{content:' · 양식에 없음';font-weight:400;color:var(--mut)} /* v39: #9aa1a8은 흰 바탕 2.6:1 → --mut 6.3:1 */
 #moreSum{font-weight:400;color:var(--brand);margin-left:4px}
 #xFields input.carried{background:#eef1f3}
 
@@ -788,7 +790,8 @@ html[data-screen=tablet] #t-input #uxBar{justify-content:flex-end}
 /* 가로 태블릿 입력: [집중 입력·이 철 이력·배치도]를 현장 모드 띠 오른쪽 빈자리로 올려 한 줄 아낌 */
 @media(min-width:951px){html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45:not(#x){margin-right:clamp(24rem,34vw,25.5rem)}}
 html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar .btn{padding-inline:12px}
-html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar{position:relative;z-index:3;margin:-56px 0 10px auto;width:fit-content;min-height:48px;align-items:center;flex-wrap:nowrap}
+/* v39: hd16(머리줄로 모드 띠 옮김)에서는 끌어올릴 띠가 없어 #status28 밑에 숨던 것 → hd16 아닐 때만 */
+html[data-screen=tablet]:not(.hd16) body:not(.pane32)[data-tab=input] #t-input #uxBar{position:relative;z-index:3;margin:-56px 0 10px auto;width:fit-content;min-height:48px;align-items:center;flex-wrap:nowrap}
 
 /* 12-15R14 가상 키보드가 열린 동안(html.kb14): 위 메뉴줄·서가 줄은 붙여 두지 않음 → 번호·저장 줄과 입력칸이 보이게. 창은 키보드 위 높이에 맞추고 단추 줄을 아래에 붙임 */
 html.kb14:not([data-screen=pc]) :is(#mobile44,#status28){position:static!important}
@@ -1166,14 +1169,14 @@ html:root[data-skin=night] #studio38 button{background:var(--raise23)!important;
 html:root[data-skin=night] :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
 html:root[data-skin=night] .cell.has{filter:saturate(.75) brightness(.9)}
 
-html:root[data-skin=high]{color-scheme:light;--bg:#ffffff;--pan:#ffffff;--s28:#ffffff;--raise23:#ffffff;--ink:#000000;--fg:#000000;--mut:#1a1a1a;--line:#000000;--line2:#000000;--track:#000000;--brand:#003d36;--brand-d:#003d36;--brand-l:#003d36;--accent:#003d36;--focus:#0033cc;--sel15:#003d36;--lab:#ffffff;--labk:#000000;--warn:#9b0000;--warnb:#ffffff;--ok:#00562a;--okb:#ffffff;--ctl:#000000}
+html:root[data-skin=high]{color-scheme:light;--bg:#ffffff;--pan:#ffffff;--s28:#ffffff;--raise23:#ffffff;--ink:#000000;--fg:#000000;--mut:#1a1a1a;--line:#000000;--line2:#000000;--track:#000000;--brand:#003d36;--brand-d:#003d36;--brand-l:#dcefeb;--accent:#003d36;--focus:#0033cc;--sel15:#003d36;--lab:#ffffff;--labk:#000000;--warn:#9b0000;--warnb:#ffffff;--ok:#00562a;--okb:#ffffff;--ctl:#000000} /* v39: 옅은 바탕 자리(--brand-l)가 진청록이라 검정 글자가 사라지던 것 → 옅은 청록(검정 17.6:1) */
 html:root[data-skin=high] body{background:var(--bg);color:var(--ink)}
 html:root[data-skin=high] #main44,html:root[data-skin=high] .zone,html:root[data-skin=high] .form,html:root[data-skin=high] .card,html:root[data-skin=high] #hd{background:var(--pan)!important;color:var(--ink)}
 html:root[data-skin=high] #tabs,html:root[data-skin=high] #mobile44{background:#000000!important}
 html:root[data-skin=high] #tabs button,html:root[data-skin=high] #mobile44 button{color:#ffffff!important}
 html:root[data-skin=high] #tabs button.on,html:root[data-skin=high] #tabs button[aria-current],html:root[data-skin=high] #mobile44 button.on{background:#003d36!important;color:#ffffff!important;box-shadow:inset 3px 0 0 #003d36}
 html:root[data-skin=high] input,html:root[data-skin=high] select,html:root[data-skin=high] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid #000000!important}
-html:root[data-skin=high] input::placeholder,html:root[data-skin=high] textarea::placeholder{color:var(--mut)!important;opacity:1}
+html:root[data-skin=high] input::placeholder,html:root[data-skin=high] textarea::placeholder{color:#595959!important;opacity:1;font-weight:400;font-style:italic} /* v39: 예시 글이 친 값(검정 굵게)과 같아 보이던 것 → 회색 7:1·보통 굵기·기울임 */
 html:root[data-skin=high] .btn,html:root[data-skin=high] button.btn{background:var(--raise23);color:var(--ink);border:2px solid var(--line)}
 html:root[data-skin=high] .btn.p,html:root[data-skin=high] #opOpen.btn,html:root[data-skin=high] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
 html:root[data-skin=high] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid #000000!important}
@@ -1197,7 +1200,7 @@ html:root[data-skin=high] #hd :is(button,.btn,#chipDev):not(#opOpen):not(#_) :is
 html:root[data-skin=high] #hd #layer45:not(#_){background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
 /* v25 대비 자동 검사(cscan)에서 찾은 것 */
 /* 다크: 서가 진행 지도·서가 판의 칸(흰 칸·밝은 청록 단계·밝은 파랑 지금 칸) */
-html:root[data-skin=night] .cell:not(#_){background:var(--raise);border-color:var(--fline);color:var(--ink)}
+html:root[data-skin=night] .cell:not(#_){background:var(--raise23);border-color:var(--line);color:var(--ink)} /* v39: 정의 없는 --raise·--fline 때문에 칸이 투명·흰 테두리였던 것 */
 html:root[data-skin=night] .cell.has.lv1:not(#_){background:#1e3532}
 html:root[data-skin=night] .cell.has.lv2:not(#_){background:#22463f}
 html:root[data-skin=night] .cell.has.lv3:not(#_){background:#28594f}
@@ -1392,3 +1395,22 @@ html:is(.fsL,.fsXL) :is(#toast,#toastTop) .ts>span{-webkit-line-clamp:3}
 #find50::placeholder{font-size:15px}
 .stats .apv37 progress{display:block;width:100%;margin-top:8px;height:8px}
 .insights50 .eta37{align-self:center;font-size:14px;color:var(--mut,#475569);margin-left:4px}
+
+/* v39 고대비: 옅은 바탕이 된 자리에서 '고른 것'·묶음 머리줄은 굵은 검정 테두리로 구분 */
+html:root[data-skin=high] .kind:has(input:checked){border:3px solid #000}
+html:root[data-skin=high] table.t tr.grph td{color:#000;border-top:3px solid #000}
+/* v39 다크: 흰 바탕(#fff)이 남아 밝은 글자가 안 보이던 부품(입력 제안·조사 종류·전체 찾기·자세히·자리 후보·점검 숫자 칸·배치도 칸·할 일 카드) */
+html:root[data-skin=night] .sug,html:root[data-skin=night] .gsi,html:root[data-skin=night] .qbtn,html:root[data-skin=night] .mr,html:root[data-skin=night] .tdc{background:var(--pan);color:var(--ink);border-color:var(--line)}
+html:root[data-skin=night] .tdc.w{background:var(--warnb)}html:root[data-skin=night] .tdc.ok{background:var(--okb)}
+html:root[data-skin=night] .sug div{border-bottom-color:var(--line)}
+html:root[data-skin=night] :is(.gsi.on,.gsi:hover){background:var(--brand-l)}
+html:root[data-skin=night] .qbtn{color:var(--accent)}
+html:root[data-skin=night] .kind,html:root[data-skin=night] .cand,html:root[data-skin=night] .cmk button{background:var(--pan);border-color:#75848b}
+html:root[data-skin=night] .kind:has(input:checked),html:root[data-skin=night] .cand.g-a,html:root[data-skin=night] .cmk button[aria-pressed=true]{background:var(--brand-l);border-color:var(--brand-d)}
+html:root[data-skin=night] .cand:hover{background:var(--raise23)}
+html:root[data-skin=night] .mr.none{color:var(--mut)}
+html:root[data-skin=night] .mr.l1{background:#1e3532}html:root[data-skin=night] .mr.l2{background:#22463f}html:root[data-skin=night] .mr.l3{background:#28594f}
+html:root[data-skin=night] .mr.done{background:var(--okb);border-color:var(--ok)}html:root[data-skin=night] .mr.ov{border-color:var(--warn)}
+html:root[data-skin=night] .mr.w1{background:#3a2420}html:root[data-skin=night] .mr.w2{background:#4a2a20}html:root[data-skin=night] .mr.w3{background:#5a3020}
+/* v39 다크: 양식 미리보기 파란 줄(열마다 들어갈 값)이 진남색 바탕에 진한 글자(1.5:1) → 흰 종이처럼 옅은 파랑 바탕·진파랑 글자(7.6:1) */
+html:root[data-skin=night] .fmprev tr.src td{background:#dbe7ff!important;color:#123f9c!important;-webkit-text-fill-color:#123f9c}

@@ -61,10 +61,10 @@ function renderPlace(){const box=$('#ckBody');const U=placeAll(),L=placeLeft();
     <p class="sm" style="margin:8px 0 0">${col?`대장의 <b>${esc(cn)}</b> 값이 같은 철끼리 묶었습니다. ${gl?`<b>${gl}묶음</b>의 자리만 찾으면 됩니다. `:''}묶음을 찾으면 서가를 적으세요. `:'찾은 서가를 적으세요. '}그 서가를 점검할 때 철 목록이 나옵니다.</p>
     <div class="row" style="margin-top:10px">${C.length?`<label class="sm" for="plCol"><b>묶는 기준</b></label><select id="plCol" style="width:auto">${C.map(c=>`<option value="${c.c}" ${c.c===col?'selected':''}>${esc(c.n)} · ${c.d}묶음</option>`).join('')}<option value="0" ${col?'':'selected'}>묶지 않음</option></select>`:''}<button type="button" class="btn" id="plX">찾을 목록 엑셀</button></div></div>
    ${col?`<div class="pan"><h3 style="margin-top:0">묶음별</h3><datalist id="plS">${shelfList().map(s=>`<option value="${esc(s.id)}">`).join('')}</datalist>
-    <ul class="plg">${G.map((g,i)=>{const o=PLS.open.has(g.k);return `<li class="${g.left.length?'':'fin'}"><div class="plh"><button type="button" class="plt" data-po="${i}" aria-expanded="${o}"><b>${g.k===''?'값 없음':esc(g.k)}</b><span>${g.left.length===g.L.length?`${g.L.length}철`:`${g.left.length} / ${g.L.length}철 남음`}</span></button>
+    <ul class="plg">${G.map((g,i)=>{const o=PLS.open.has(g.k);return `<li class="${g.left.length?'':'fin'}"><div class="plh"><button type="button" class="plt" data-po="${i}" aria-expanded="${o}"><b>${g.k===''?'값 없음':esc(cn+' '+g.k)/* v39: 값만 '1'로 보여 무엇인지 몰랐음 → 기준 이름 붙임 */}</b><span>${g.left.length===g.L.length?`${g.L.length}철`:`${g.left.length} / ${g.L.length}철 남음`}</span></button>
       <div class="pld"><div class="sm">${esc([...new Set(g.L.map(x=>String(x.dept||'').trim()))].slice(0,2).join(', '))} · ${esc(spanS(g.L))}</div><div class="xs mut">${esc(top2(g.L))}</div></div>
       <div class="plw">${!g.left.length?'<span class="flag o">점검 끝</span>':g.spot&&g.spot!=='*'?`<span class="spot">서가 ${esc(g.spot)}</span><button type="button" class="btn s p" data-pgo="${esc(g.spot)}">점검하기</button><button type="button" class="btn s" data-pcl="${i}">지우기</button>`:
-       `<input class="plin" data-pi="${i}" list="plS" placeholder="찾은 서가" aria-label="${esc(g.k||'값 없음')} 묶음을 찾은 서가" autocomplete="off"><button type="button" class="btn s p" data-ps="${i}">적기</button>`}</div></div>
+       `<input class="plin" data-pi="${i}" list="plS" placeholder="찾은 서가" aria-label="${esc(g.k===''?'값 없음':cn+' '+g.k)} 묶음을 찾은 서가" autocomplete="off"><button type="button" class="btn s p" data-ps="${i}">적기</button>`}</div></div>
       ${g.left.length&&!g.spot&&(g.cand=g.cand.filter(c=>plOk(c.w))).length?`<div class="xs mut plc">비슷한 철이 모인 서가: ${g.cand.map(c=>`${esc(c.s)} (${plGrade(c.w)})`).join(', ')}</div>`:''}
       ${o?`<ul class="sm cklist">${g.L.map(x=>`<li>${esc(titleV(x))||'(제목 없음)'} <span class="xs mut">연번 ${esc(x.lsn??'')} · ${esc(brief(x))}${x.chk?` · ${esc(x.chk)} ${esc(x.real||'')}`:x.spot?` · 서가 ${esc(x.spot)}`:''}</span></li>`).join('')}</ul>`:''}</li>`}).join('')}</ul></div>`:''}
    <div class="pan"><h3 style="margin-top:0">한 철씩 찾아볼 후보 ${strong.length}철</h3>
@@ -83,7 +83,8 @@ function renderPlace(){const box=$('#ckBody');const U=placeAll(),L=placeLeft();
     done(i,s)};
   $$('[data-ps]',box).forEach(b=>b.onclick=()=>put(+b.dataset.ps));
   $$('[data-pi]',box).forEach(b=>b.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();put(+b.dataset.pi)}});
-  $$('[data-pcl]',box).forEach(b=>b.onclick=()=>{setSpot(G[+b.dataset.pcl].left,'');renderPlace()});
+  $$('[data-pcl]',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.pcl,X=G[i].left,old=X.map(x=>x.spot||'');setSpot(X,'');renderPlace();$(`#ckBody [data-po="${i}"]`)?.focus();/* v39: [지우기]가 알림·되돌리기 없이 지웠음 → [적기]와 같게 */
+    toast(`${X.length}철의 적은 위치를 지웠습니다`,'',{label:'되돌리기',fn:()=>{X.forEach((x,k)=>setSpot([x],old[k]));renderCheck()}})});
   $$('[data-pgo]',box).forEach(b=>b.onclick=()=>ckOpen(b.dataset.pgo));
   $$('[data-cd]',box).forEach(b=>b.onclick=()=>{hereIt(I.get(b.dataset.cd),b.dataset.s);renderPlace()})}
 /* 실물을 이 서가에서 봄: 대장에 서가가 없거나 다르면 위치다름 · 실제 서가 */

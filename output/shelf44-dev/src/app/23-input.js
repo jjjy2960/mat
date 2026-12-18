@@ -24,7 +24,7 @@ function paintChips(){
   chipRow($('#formChips'),formList(),()=>F.form,v=>{F.form=v||'일반문서'},false);
   chipRow($('#condChips'),CONDS,()=>F.cond,v=>{F.cond=v},true);
   $('#noteChips').innerHTML=NOTES.map(v=>`<button type="button" class="chip sm" data-v="${esc(v)}">${esc(v)}</button>`).join('');
-  $$('#noteChips button').forEach(b=>b.onclick=()=>{const n=fEl('Note');n.value=n.value?n.value+', '+b.dataset.v:b.dataset.v})}
+  $$('#noteChips button').forEach(b=>b.onclick=()=>{const n=fEl('Note');n.value=n.value?n.value+', '+b.dataset.v:b.dataset.v;n.dispatchEvent(new Event('input',{bubbles:true}))/* v39: 칩으로 넣은 비고도 초안 저장·검사가 돌게 */})}
 // 12-15L 기기별 입력 화면. 모든 화면에서 같은 입력값과 저장 경로를 사용한다.
 function pane50(mode){
  document.body.dataset.inputPane=mode;
@@ -226,7 +226,7 @@ const formSnap=()=>$$('#form input,#form select').map(x=>x.type==='checkbox'?x.c
 async function openEditAsk22(id){if(F.mode==='edit'&&F.id!==id&&formSnap()!==F.snap&&!await ask61('고치던 철의 바뀐 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return false;
   /* v38: '마지막 작업 위치로 복귀'를 꺼 두면 입력 중인 새 철이 말없이 사라지던 문제 */
   if(F.mode==='new'&&ux.resume===false&&(draftTouched||fEl('Title').value.trim())&&!await ask61('입력 중인 새 철을 버리고 다른 철을 열까요?',{ok:'버리고 열기'}))return false;openEdit(id);return true}
-function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){if(draftTouched&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');const back=M.cur.shelf;commitShelf13(it.shelf);const keep=F.back32;setForm(it,'edit');F.back32=keep||back}else setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();F.orig38={id:F.id,v:formVals()};fEl('Title').focus();fEl('Title').select()}
+function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){/* v39: 복귀를 꺼 두면 rememberDraft가 늘 실패해, [버리고 열기]를 골라도 다른 서가 철이 열리지 않았음 → 복귀가 꺼져 있으면 버리기로 이미 정한 것 */if(draftTouched&&ux.resume!==false&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');if(ux.resume===false)draftTouched=false;const back=M.cur.shelf;commitShelf13(it.shelf);const keep=F.back32;setForm(it,'edit');F.back32=keep||back}else setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();F.orig38={id:F.id,v:formVals()};fEl('Title').focus();fEl('Title').select()}
 async function editEsc(){if(F.snap!==undefined&&formSnap()===F.snap)return cancelEdit();
   const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(F.id||'')}에서 고친 칸이 있습니다.</p>`,[{label:'저장',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
   if(v==='s')saveForm();else if(v==='d')cancelEdit();else fEl('Title').focus()}
@@ -254,7 +254,9 @@ function nextVol(){if(F.mode==='edit')return toast('고치던 철을 저장하�
   else if(pv.k<pv.n)vol=`${pv.k+1}/${pv.n}`;
   else{const n=pv.n+1;for(const x of [base,...sib]){const q=parseVol(x.vol);if(q&&q.n===pv.n){undo.push([x.id,x.vol||'']);setF(x,'vol',`${q.k}/${n}`,t);markItem(x.id)}}vol=`${n}/${n}`}
   setForm({id:M.cur.next,title:base.title,y1:base.y1,y2:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x,vol},'new');F.xc=true;setXVals(F.xv);
-  F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='vol';F.volUndo=undo.length?undo:null;draftTouched=true;scheduleDraft13();renderList();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`앞 철을 ${I.get(base.id).vol}, 이번 철을 ${vol}로 합니다`,'',undo.length?{label:'되돌리기',fn:()=>{volUndo32();clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');paintCarried()}}:undefined)}
+  F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='vol';F.volUndo=undo.length?undo:null;draftTouched=true;scheduleDraft13();renderList();/* v39: 앞 권호가 '상'·'별책'처럼 숫자가 없으면 빈 권호로 '이번 철을 로 합니다'가 나왔음 → 직접 적게 안내 */
+  if(!vol){fEl('Vol').focus();return toast(`앞 철 권호(${bv})에서 다음 권을 정할 수 없습니다. 권호 칸에 직접 적으세요`,'w')}
+  fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`앞 철을 ${I.get(base.id).vol}, 이번 철을 ${vol}로 합니다`,'',undo.length?{label:'되돌리기',fn:()=>{volUndo32();clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');paintCarried()}}:undefined)}
 /* v32: [같은 철 다음 권]으로 바꾼 앞 철 권호를 원래대로 (새 권을 저장하지 않고 취소할 때) */
 function volUndo32(){const u=F.volUndo;if(!u)return;const t=now();for(const [id,v] of u){const x=I.get(id);if(x){setF(x,'vol',v,t);markItem(id)}}F.volUndo=null;renderList();toast('앞 철 권호를 원래대로 돌렸습니다')}
 async function clearForm(){
@@ -307,7 +309,7 @@ function shelfFmt35(to){if(!to||!M||M.rk||isLedSurvey()||Object.values(M.shelves
  const f=q0?{pa:q0[1].length,sep:q0[2],pc:q0[3].length}:M.rk?.fmt||{pa:2,sep:'-',pc:2},pad=(x,n)=>String(+x).padStart(Math.min(4,+n||1),'0'),sep=typeof f.sep==='string'&&!/\d/.test(f.sep)?f.sep:'-';
  const v=pad(m[1],f.pa)+sep+pad(m[2],f.pc);return v===to?'':v}
 /* v32: 목록 정리에서 서가를 고칠 때도 입력 탭과 같은 기준으로 맞춤 (1-1 → 01-01). 목록에 없는 번호면 알리고 그대로 씀 */
-function shelfFix32(v){v=String(v||'').trim();const fix=shelfNear29(v);if(fix&&fix!==v){toast(`${v} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`);return fix}if(v&&M&&!M.shelves[v]&&Object.keys(M.shelves).length)toast(`${v}는 서가 목록에 없는 번호입니다`,'w');return v}
+function shelfFix32(v){v=String(v||'').trim();/* v39: 목록 정리 서랍도 shelfNear29만 써서 '9-9'가 '09-09' 모양으로 맞춰지지 않았음(K-4) → setShelf·shelfMove30과 같게 shelfFmt35도 */const near=shelfNear29(v),fix=near||shelfFmt35(v);if(fix&&fix!==v){toast(`${v} → ${fix} · `+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'));return fix}if(v&&M&&!M.shelves[v]&&Object.keys(M.shelves).length)toast(`${v}는 서가 목록에 없는 번호입니다`,'w');return v}
 async function setShelf(raw,exact){
  let to=String(raw||'').trim();const from=curShelf(),field=$('#inShelf');
  {const near=exact?'':shelfNear29(to),fix=near||(exact?'':shelfFmt35(to));if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · `+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'),'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}
@@ -441,7 +443,7 @@ function renderList(){
   $('#page50').textContent=matches.length?(slice50+1)+'/'+pages:'0건';
   $('#prev50').disabled=!slice50;$('#next50').disabled=slice50+1===pages;
   const bx=M.cur.boxOn||L.some(x=>x.box!=null&&x.box!=='');
-  $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>`:emptyArt('이 서가에 입력한 철이 아직 없습니다','제목을 입력한 뒤 ‘저장하고 다음 철’을 누르세요.');
+  $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>`:(curShelf()?emptyArt('이 서가에 입력한 철이 아직 없습니다','제목을 입력한 뒤 ‘저장하고 다음 철’을 누르세요.'):emptyArt('먼저 서가 번호를 고르세요','위 서가 칸에 번호(예: 01-01)를 적거나 고른 뒤, 제목을 입력하고 ‘저장하고 다음 철’을 누르세요.'));/* v39: 서가 없이 안내대로 제목만 치면 '서가를 선택하세요' 오류가 났음(L-9) */
   $$('tbody tr',$('#listBody')).forEach(r=>{
    const cell=r.cells[0],b=document.createElement('button');b.className='row50';b.type='button';b.textContent=r.dataset.id;b.setAttribute('aria-label',r.dataset.id+' 수정');cell.replaceChildren(b);
    r.onclick=async()=>{if((draftTouched||F.mode==='edit'&&formSnap()!==F.snap)&&!await ask61('작성 중인 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return;if(draftTouched&&draftTimer13)rememberDraft();pane50('write');openEdit(r.dataset.id)}
@@ -494,7 +496,7 @@ fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$
 ['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{const v=fEl(k).value;if(parseY(v)==='미상')fEl(k).value='미상';else if(/^\d{2}$/.test(v.trim()))fEl(k).value=yy2(v)}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
 fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){fEl('Ret').value=retL(t.ret);paintChips()}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
-fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){openEdit(p.id);return}}fEl('Title').focus()}});
+fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){/* v39: 묻지 않고 열어 복귀가 꺼져 있으면 적던 새 철이 사라졌음 → 다른 입구와 같이 openEditAsk22 */openEditAsk22(p.id).then(ok=>{if(!ok){fEl('Id').focus();fEl('Id').select()}});return}}fEl('Title').focus()}});
 fEl('Id').addEventListener('blur',()=>{const p=parseId(fEl('Id').value);if(p)fEl('Id').value=p.id;checkForm()});
 $('#form').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&e.target.matches('input')&&e.target!==fEl('Id')){if(SUG.open&&SUG.idx>=0)return;e.preventDefault();saveForm()}

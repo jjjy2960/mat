@@ -29,7 +29,7 @@ async function deptMerge58(preset){
   list.innerHTML=names.filter(n=>!k||clean52(n).includes(k)||sel.has(n)).slice(0,200).map(n=>{const c=use.get(n),r=A[n]&&A[n].to!==n?A[n].to:'',me=n===t;
    return `<label class="row58${me?' me58':''}"><input type="checkbox" value="${esc(n)}" ${sel.has(n)&&!me?'checked':''} ${me?'disabled':''}><b>${esc(n)}</b><span class="xs mut">${[c.l?'목록 '+c.l+'철':'',c.g?'대장 '+c.g+'철':'',!c.l&&!c.g?'철 없음':'',!dict.size||dict.has(n)?'':'기준표에 없음',r?'지금 → '+r:'',me?'통합 후 부서':''].filter(Boolean).join(' · ')}</span></label>`}).join('')||'<p class="sm mut">찾는 부서가 없습니다.</p>';
   sum()};
- const sum=()=>{const t=to.value.trim();sel.delete(t);const from=[...sel];let l=0,g=0;for(const n of from){const c=use.get(n)||{l:0,g:0};l+=c.l;g+=c.g}
+ const sum=()=>{const t=to.value.trim();const from=[...sel].filter(n=>n!==t);  /* v39: 치는 도중 같은 이름이 되어도 고른 것을 풀지 않음 (예전엔 sel.delete로 말없이 빠짐) */let l=0,g=0;for(const n of from){const c=use.get(n)||{l:0,g:0};l+=c.l;g+=c.g}
   const msg=$('#sum58');ok.disabled=!t||!from.length;
   if(!t){msg.textContent='통합 후 부서명을 적으세요.';return}
   if(!from.length){msg.textContent='합칠 옛 부서를 하나 이상 고르세요.';return}
@@ -69,15 +69,15 @@ function refresh58(){try{if(TAB==='tidy')renderTidy();else if(TAB==='check')rend
 /* [목록 정리] > 이름 정리 */
 function renderNames(){const G=nmAll();
   $('#tdCount').textContent=`비슷한 이름 ${G.length}묶음`;$('#tdPager').innerHTML='';
-  const rules=['dept','task'].flatMap(f=>Object.entries(nmA(f)).map(([k,v])=>({f,k,...v}))).sort((a,b)=>b.t-a.t);
+  const rules=['dept','task'].flatMap(f=>Object.entries(nmA(f)).filter(([k,v])=>!(v.u&&v.to===k)).map(([k,v])=>({f,k,...v}))).sort((a,b)=>b.t-a.t);  /* v39: 되돌림 표시(u)는 사용자가 만든 규칙이 아니므로 숨김 */
   const card=(g,gi)=>`<div class="nmg pan" data-g="${gi}">
      <div class="row" style="justify-content:space-between"><b>${esc(NM_F[g.f])}</b><span class="xs mut">표준으로 쓸 이름 하나를 고르고, 합칠 이름에 표시하세요</span></div>
      <table class="t nmt"><thead><tr><th>표준</th><th>합치기</th><th>이름</th><th class="n">철 수</th><th></th></tr></thead><tbody>
      ${g.names.map((x,i)=>`<tr><td><input type="radio" name="nmTo${gi}" value="${i}" ${x.v===g.to?'checked':''} aria-label="${esc(x.v)}을 표준으로"></td>
-       <td><input type="checkbox" data-mi="${i}" ${x.v===g.to||x.keep?'':'checked'} ${x.v===g.to?'disabled':''} aria-label="${esc(x.v)} 합치기"></td>
+       <td><input type="checkbox" data-mi="${i}" ${x.v===g.to||x.keep||x.dict||x.mg?'':'checked'} ${x.v===g.to?'disabled':''} aria-label="${esc(x.v)} 합치기"></td>
        <td><b>${esc(x.v)}</b></td><td class="n">${x.n.toLocaleString()}</td>
-       <td class="xs mut">${x.dict?'기준표':''}${x.keep?' 다른 이름으로 둠':''}</td></tr>`).join('')}
-     </tbody></table>
+       <td class="xs mut">${x.dict?'기준표':''}${x.keep?' 다른 이름으로 둠':''}${x.rt?` ${x.mg?'부서 통합':'이름 사전'} → ${esc(x.rt)}`:''}</td></tr>`).join('')}
+     </tbody></table>${g.names.filter(x=>x.dict).length>1?'<p class="xs warn58" style="margin:4px 0">기준표에 따로 있는 이름이 둘 이상입니다. 정말 같은 부서·단위과제일 때만 [합치기]에 표시하세요.</p>':''}${g.names.some(x=>x.mg)?'<p class="xs mut" style="margin:4px 0">부서 통합 규칙이 있는 이름은 여기서 바꾸지 않습니다. [부서 통합]에서 바꾸세요.</p>':''}
      <div class="row"><button class="btn s p" data-a="merge">고른 표준 이름으로 합치기</button><button class="btn s" data-a="keep">모두 다른 이름 (그대로 두기)</button></div></div>`;
   $('#tdWrap').innerHTML=`<div style="padding:10px 12px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="sm mut">조직 개편으로 부서가 합쳐졌다면</span><button type="button" class="btn s p" id="dm58">부서 통합</button></div>
     ${G.length?G.map(card).join(''):`<p class="mut">비슷한 부서명·단위과제가 없습니다.</p>`}
@@ -93,8 +93,8 @@ function renderNames(){const G=nmAll();
       if(!from.length)return toast('합칠 이름에 표시하세요','w');
       const k=from.reduce((s,v)=>s+(g.names.find(x=>x.v===v).n||0),0);
       const ok=await modal(`<h3>‘${esc(to)}’(으)로 합치기</h3><p class="sm">${from.map(esc).join(', ')} → <b>${esc(to)}</b> · 목록 철 ${k.toLocaleString()}철을 바꿉니다.</p><p class="xs mut">바꾸기 전에 복구 지점을 남깁니다. 앞으로 [입력]에서 이 이름을 적으면 ‘${esc(to)}’로 바뀝니다.</p>`,[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);
-      if(!ok)return;const n=await nmApply(g.f,from,to,keep);toast(`${n.toLocaleString()}철을 ‘${to}’(으)로 바꿨습니다`);renderTidy()};
-    $('[data-a=keep]',el).onclick=async()=>{await nmApply(g.f,[],g.to,g.names.map(x=>x.v));toast('다른 이름으로 두었습니다. 이 묶음은 다시 올리지 않습니다');renderTidy()}});
+      if(!ok)return;const n=await nmApply(g.f,from,to,keep),sk=nmApply.skipped||[];toast(sk.includes(to)?`‘${to}’에는 부서 통합 규칙이 있어 합치지 않았습니다. [부서 통합]에서 바꾸세요`:`${n.toLocaleString()}철을 ‘${to}’(으)로 바꿨습니다`+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}은(는) 건너뜀 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()};  /* v39 */
+    $('[data-a=keep]',el).onclick=async()=>{await nmApply(g.f,[],g.to,g.names.map(x=>x.v));const sk=nmApply.skipped||[];toast('다른 이름으로 두었습니다. 이 묶음은 다시 올리지 않습니다'+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}은(는) 그대로 둠 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()}});  /* v39 */
   $('#dm58')&&($('#dm58').onclick=()=>deptMerge58());
   $$('#tdWrap [data-rf]').forEach(b=>b.onclick=()=>{nmDrop37(b.dataset.rf,b.dataset.rk);markMeta();NMC=null;toast('규칙을 지웠습니다');renderTidy()})}
 
@@ -108,7 +108,7 @@ function nmCheck(f,el){if(!M)return;const v=el.value.trim();const h=nmHintEl();h
   const r=nmResolve(f,v);
   if(r!==v){el.value=r;const mg=nmA(f)[v]?.m;h.dataset[f]=`<div>${mg?'부서 통합':'이름 사전'}에 따라 ${esc(NM_F[f])} ‘${esc(v)}’를 <b>‘${esc(r)}’</b>(으)로 바꿨습니다. <button type="button" class="btn s" data-nmf="${f}" data-nmto="${esc(v)}" data-keep58="1">이 철은 ‘${esc(v)}’ 그대로</button></div>`;paint();return}
   const D=nmDict(f),C=nmCounts(f);if(D.has(v)||(C.get(v)||0)>=1&&!(F.mode==='edit'&&(C.get(v)||0)===1)){paint();return}
-  const A=nmA(f);if(A[v]&&A[v].to===v){paint();return}
+  const A=nmA(f);if(nmKeep39(A,v)){paint();return}  /* v39: 되돌림 표시(u)는 ‘그대로 둠’이 아님 */
   const cand=[...new Set([...D,...C.keys()])].filter(x=>x!==v&&nmSimilar(x,v)).sort((a,b)=>(D.has(b)-D.has(a))||((C.get(b)||0)-(C.get(a)||0))).slice(0,3);
   if(cand.length)h.dataset[f]=`<div>${esc(NM_F[f])} ‘${esc(v)}’는 처음 쓰는 이름입니다. 혹시 ${cand.map(c=>`<button type="button" class="btn s" data-nmf="${f}" data-nmto="${esc(c)}">${esc(c)}</button>`).join(' ')} 인가요?</div>`;
   paint()}

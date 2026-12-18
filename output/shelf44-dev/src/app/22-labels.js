@@ -27,9 +27,22 @@ function lblGeom(){const p=$('#lbPreset').value;
 function lbCode22(){return ($('#lbCode').value||M.dev.code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)}
 function lblIds(){const code=lbCode22();if(!code)return [];
   const list=$('#lbList').value.trim();
-  if(list){return list.split(/[,\s]+/).map(parseId).filter(Boolean).map(p=>p.id)}
+  /* v39: 'A-0004~A-0006' 같은 범위와 오타를 말없이 버렸음 → 범위는 펼치고(같은 기호, 5000장까지) 못 읽은 것은 out.bad로 알림 */
+  if(list){const out=[],bad=[];
+    for(const t of list.replace(/\s*[~～]\s*/g,'~').split(/[,\s]+/).filter(Boolean)){const r=t.split('~');
+      if(r.length===2){const a=parseId(r[0]),b=parseId(r[1]);if(a&&b&&a.code===b.code&&b.n>=a.n&&b.n-a.n<=5000){for(let n=a.n;n<=b.n;n++)out.push(fmtId(a.code,n));continue}}
+      else if(r.length===1){const p=parseId(t);if(p){out.push(p.id);continue}}
+      bad.push(t)}
+    out.bad=bad;return out}
   const a=+$('#lbFrom').value,b=+$('#lbTo').value;if(!(a>=1&&b>=a)||b-a>5000)return [];
   const out=[];for(let n=a;n<=b;n++)out.push(fmtId(code,n));return out}
+/* v39: 라벨 번호를 못 만들 때 까닭을 알림(전에는 기호가 틀려도, 5000장을 넘어도 '번호 범위를 확인하세요'뿐). 문제가 없으면 '' */
+function lblWhy39(ids){const bad=ids.bad||[];
+  if(bad.length)return '못 읽은 번호: '+bad.slice(0,8).join(', ')+(bad.length>8?` 외 ${bad.length-8}개`:'')+' (예: A-0001 또는 A-0001~A-0010)';
+  if(ids.length)return '';
+  if(!lbCode22())return '라벨 기호는 영문 1~2자입니다 (예: A)';
+  if(!$('#lbList').value.trim()){const a=+$('#lbFrom').value,b=+$('#lbTo').value;if(a>=1&&b>=a&&b-a>5000)return '한 번에 5000장까지 찍을 수 있습니다. 끝 번호를 줄이세요'}
+  return '번호 범위를 확인하세요'}
 function lblPages(ids,frame){const g=lblGeom();if(!(g.cols>0&&g.rows>0&&g.w>0&&g.h>0))return '';
   const per=g.cols*g.rows, skip=Math.max(0,Math.min(per-1,(+$('#lbSkip').value||1)-1));
   const ox=+$('#lbOx').value||0, oy=+$('#lbOy').value||0, nm=$('#lbName').checked;
@@ -46,15 +59,16 @@ function renderLabels(){if(!M)return;
   /* v38: 다른 조사로 바꾸거나 기기 기호를 바꾸면 라벨 기호도 새로 (옛 조사 기호로 라벨을 찍던 문제) */
   {const el=$('#lbCode'),k=M.sid+'|'+M.dev.code;if(el.dataset.k!==k){el.value=M.dev.code;el.dataset.k=k;if($('#lbList'))$('#lbList').value=''}else if(!el.value)el.value=M.dev.code}
   const c=st.custom||{cols:3,rows:7,w:63.5,h:38.1,top:15.15,left:7.25,gx:2.5,gy:0};
-  if(!$('#lcCols').value){$('#lcCols').value=c.cols;$('#lcRows').value=c.rows;$('#lcW').value=c.w;$('#lcH').value=c.h;$('#lcTop').value=c.top;$('#lcLeft').value=c.left;$('#lcGx').value=c.gx;$('#lcGy').value=c.gy}
+  /* v39: 직접 입력 크기 칸도 조사마다 새로 채움(다른 조사의 크기가 남아 새 조사 설정에 저장되던 문제, v38 라벨 기호와 같은 모양) */
+  if(!$('#lcCols').value||$('#lcCols').dataset.k!==M.sid){$('#lcCols').dataset.k=M.sid;$('#lcCols').value=c.cols;$('#lcRows').value=c.rows;$('#lcW').value=c.w;$('#lcH').value=c.h;$('#lcTop').value=c.top;$('#lcLeft').value=c.left;$('#lcGx').value=c.gx;$('#lcGy').value=c.gy}
   {const lo=loffGet()||{ox:st.ox||0,oy:st.oy||0};if($('#lbOx').value==='0'&&$('#lbOy').value==='0'){$('#lbOx').value=lo.ox||0;$('#lbOy').value=lo.oy||0}}
   loffMsg();
   lblRange(true);lblPreview()}
 function lblRange(init){const code=lbCode22();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const done=(M.labels[code]&&M.labels[code].to)||0;
   if(init||!$('#lbFrom').value){$('#lbFrom').value=done+1;$('#lbTo').value=done+per*(+$('#lbSheets').value||1)-(+$('#lbSkip').value||1)+1}
-  const ids=lblIds();
-  $('#lbRangeMsg').innerHTML=ids.length?`<b>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}</b> · ${ids.length}장 라벨 · A4 ${Math.ceil((ids.length+(+$('#lbSkip').value||1)-1)/per)}장${done?` · 기호 ${esc(code)}는 ${esc(fmtId(code,done))}까지 찍었습니다`:''}`:'<span style="color:var(--warn)">번호 범위를 확인하세요</span>';
+  const ids=lblIds(),why=lblWhy39(ids);
+  $('#lbRangeMsg').innerHTML=(why?`<span style="color:var(--warn)">${esc(why)}</span>`+(ids.length?'<br>':''):'')+(ids.length?`<b>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}</b> · ${ids.length}장 라벨 · A4 ${Math.ceil((ids.length+(+$('#lbSkip').value||1)-1)/per)}장${done?` · 기호 ${esc(code)}는 ${esc(fmtId(code,done))}까지 찍었습니다`:''}`:'');
   const lg=Object.entries(M.labels).flatMap(([k,v])=>(v.log||[]).map(x=>({...x,code:k}))).sort((a,b)=>b.at-a.at).slice(0,12);
   $('#lbLog').innerHTML=lg.length?lg.map(x=>`<div>${fmtT(x.at)} · ${esc(x.from)} ~ ${esc(x.to)} (${x.n}장) ${x.re?'· 다시 찍기':''} · ${esc(x.by||'')}</div>`).join(''):'<span class="mut">아직 없습니다</span>'}
 function lblPreview(){const ids=lblIds();const g=lblGeom();const per=(g.cols*g.rows)||21;
@@ -77,8 +91,11 @@ function calPage(){const cross=(x,y,lab)=>`<div style="position:absolute;left:${
     3. 프로그램의 [잰 값으로 보정]에 두 값을 적으면 보정값을 계산합니다. 원래 위치는 왼쪽 ${CAL.x}mm, 위 ${CAL.y}mm입니다.<br>
     4. 위의 눈금이 20mm가 아니면 인쇄 창의 배율을 <b>100%(실제 크기)</b>로 바꾸세요. 보정으로는 배율을 고칠 수 없습니다.</div></div>`}
 function lblSaveSet(){loffSet(+$('#lbOx').value||0,+$('#lbOy').value||0);loffMsg();M.lbl={preset:$('#lbPreset').value,ox:+$('#lbOx').value||0,oy:+$('#lbOy').value||0,custom:{cols:+$('#lcCols').value,rows:+$('#lcRows').value,w:+$('#lcW').value,h:+$('#lcH').value,top:+$('#lcTop').value,left:+$('#lcLeft').value,gx:+$('#lcGx').value,gy:+$('#lcGy').value}};markMeta()}
-['lbCode','lbFrom','lbTo','lbList','lbSkip','lbOx','lbOy','lcCols','lcRows','lcW','lcH','lcTop','lcLeft','lcGx','lcGy'].forEach(i=>$('#'+i).addEventListener('input',()=>{lblRange(false);lblPreview()}));
+['lbCode','lbFrom','lbTo','lbList','lbOx','lbOy','lcCols','lcRows','lcW','lcH','lcTop','lcLeft','lcGx','lcGy'].forEach(i=>$('#'+i).addEventListener('input',()=>{lblRange(false);lblPreview()}));
 $('#lbSheets').oninput=()=>{lblRange(true);lblPreview()};
+/* v39: 건너뛸 칸을 바꾸면 끝 번호도 다시 셈(전에는 그대로라 1장 인쇄가 2장으로 넘쳤음). 적어 둔 처음 번호는 그대로 둠 */
+$('#lbSkip').addEventListener('input',()=>{const g=lblGeom(),per=(g.cols*g.rows)||21,f=+$('#lbFrom').value;
+  if(f>=1&&!$('#lbList').value.trim())$('#lbTo').value=f+per*(+$('#lbSheets').value||1)-(+$('#lbSkip').value||1);lblRange(false);lblPreview()});
 ['lbName','lbFrame'].forEach(i=>$('#'+i).onchange=lblPreview);
 $('#lbPreset').onchange=()=>{$('#lbCustom').classList.toggle('hide',$('#lbPreset').value!=='c');lblSaveSet();lblRange(true);lblPreview()};
 $('#lbCode').addEventListener('change',()=>lblRange(true));
@@ -94,16 +111,19 @@ $('#lbCalIn').onclick=async()=>{const v=await modal(`<h3>잰 값으로 위치 �
   const ox=Math.round((CAL.x-mx)*10)/10,oy=Math.round((CAL.y-my)*10)/10;$('#lbOx').value=ox;$('#lbOy').value=oy;lblSaveSet();lblPreview();
   toast(`위치 보정을 가로 ${ox>0?'+':''}${ox}mm, 세로 ${oy>0?'+':''}${oy}mm로 했습니다. [맞춤 시험]으로 확인하세요`)};
 ['lbOx','lbOy'].forEach(i=>$('#'+i).addEventListener('change',lblSaveSet));
-$('#lbTest').onclick=()=>{const g=lblGeom();const ids=lblIds().slice(0,g.cols*g.rows);if(!ids.length)return toast('번호 범위를 확인하세요','w');const h=lblPages(ids,true);if(!h)return toast('라벨지 규격(칸 수·크기)을 확인하세요','w');lblSaveSet();doPrint(h)};
-$('#lbPrint').onclick=async()=>{const ids=lblIds();if(!ids.length)return toast('번호 범위를 확인하세요','w');if(!lblPages(ids.slice(0,1),false))return toast('라벨지 규격(칸 수·크기)을 확인하세요. 비어 있으면 빈 종이가 나옵니다','w');
+$('#lbTest').onclick=()=>{const g=lblGeom();const all=lblIds(),why=lblWhy39(all);if(why)return toast(why,'w');const ids=all.slice(0,g.cols*g.rows);const h=lblPages(ids,true);if(!h)return toast('라벨지 규격(칸 수·크기)을 확인하세요','w');lblSaveSet();doPrint(h)};
+$('#lbPrint').onclick=async()=>{const ids=lblIds(),why=lblWhy39(ids);if(why)return toast(why,'w');if(!lblPages(ids.slice(0,1),false))return toast('라벨지 규격(칸 수·크기)을 확인하세요. 비어 있으면 빈 종이가 나옵니다','w');
   lblSaveSet();const re=!!$('#lbList').value.trim();const code=re?parseId(ids[0]).code:lbCode22();
   const lab=M.labels[code]||(M.labels[code]={to:0,log:[]});
   if(!re){const a=parseId(ids[0]).n;if(a<=lab.to){const v=await modal(`<h3>이미 찍은 번호가 들어 있습니다</h3><p>${esc(code)} 기호는 ${esc(fmtId(code,lab.to))}까지 찍었습니다. 같은 번호 라벨이 두 장 생기면 철 두 개에 같은 번호가 붙을 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'그래도 인쇄',v:1}]);if(!v)return}}
-  doPrint(lblPages(ids,$('#lbFrame').checked));
+  doPrint(lblPages(ids,$('#lbFrame').checked));const prevTo=lab.to;
   const last=parseId(ids[ids.length-1]).n;if(!re)lab.to=Math.max(lab.to,last);
   else{/* v37: 번호를 적어 찍어도 이어진 번호면 찍은 끝 번호로 기억 (여러 철 등록 라벨이 두 번 나가던 문제) */
     const ns=[...new Set(ids.map(parseId).filter(p=>p.code===code).map(p=>p.n))].sort((a,b)=>a-b);
-    if(ns.length>1&&ns.at(-1)-ns[0]===ns.length-1)lab.to=Math.max(lab.to,ns.at(-1));else for(const n of ns)if(n===lab.to+1)lab.to=n}
-  lab.log=[...(lab.log||[]),{at:now(),from:ids[0],to:ids[ids.length-1],n:ids.length,re,by:M.dev.name}].slice(-200);markMeta();
+    /* v39: 이어진 번호라도 찍은 끝 번호(lab.to) 바로 뒤에서 시작할 때만 올림(A-0050~51을 찍으면 22~49가 건너뛰어졌음) */
+    if(ns.length>1&&ns.at(-1)-ns[0]===ns.length-1&&ns[0]<=lab.to+1)lab.to=Math.max(lab.to,ns.at(-1));else for(const n of ns)if(n===lab.to+1)lab.to=n}
+  const rec={at:now(),from:ids[0],to:ids[ids.length-1],n:ids.length,re,by:M.dev.name};lab.log=[...(lab.log||[]),rec].slice(-200);markMeta();
+  /* v39: 인쇄 창을 취소해도 찍은 것으로 기록됐음(브라우저는 취소를 알려 주지 않음) → 기록을 되돌리는 단추 */
+  toast(`${ids[0]}${ids.length>1?' ~ '+ids[ids.length-1]:''} 인쇄로 기록했습니다`,'',{label:'인쇄 안 됨 · 되돌리기',fn:()=>{if(M?.labels?.[code]!==lab)return;lab.to=prevTo;lab.log=(lab.log||[]).filter(x=>x!==rec);markMeta();lblRange(!re);lblPreview();toast('인쇄 기록을 되돌렸습니다')}});
   setTimeout(()=>lblRange(!re),300)};
 

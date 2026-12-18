@@ -6,8 +6,10 @@
 //  - src/shell.html 의 `<!--#include 경로-->` 줄을 그 파일 내용으로 바꿉니다 (줄 단위, 한 글자도 고치지 않음).
 //  - vendor/ 밖 조각의 `@LABEL@`(화면에 보이는 수정본 이름), `@META@`(meta app-version)를 src/VERSION.json 값으로 바꿉니다.
 //  - 조각은 모두 한 번씩만 써야 하고, src/app/ 의 파일이 하나라도 빠지면 멈춥니다.
-//  - 앱 스크립트는 하나의 블록 `{ 'use strict'; ... }` 안에 순서대로 이어 붙습니다. 조각은 ES 모듈이 아니므로
+//  - 앱 스크립트는 하나의 블록 `{ ... }` 안에 순서대로 이어 붙습니다. 조각은 ES 모듈이 아니므로
 //    파일 이름 앞 번호 순서가 곧 실행 순서입니다. 순서를 바꾸지 마세요.
+//  - v39: 이 블록은 일부러 느슨한(sloppy) 모드로 돕니다. 블록 안 function 선언이 window 전역이 되고
+//    시험(page.evaluate)이 그것에 기댑니다. 'use strict'를 넣어 엄격 모드로 바꾸지 마세요.
 const fs = require('fs'), path = require('path');
 const SRC = path.join(__dirname, 'src');
 // 12-15R23: JS가 바로 쓰는 #id가 화면에 없으면 시작이 통째로 멈추므로, 만들기 전에 막습니다(tools/idcheck.js).

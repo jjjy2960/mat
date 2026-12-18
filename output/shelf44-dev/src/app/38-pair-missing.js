@@ -2,7 +2,8 @@
 const bigr=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const b=s.slice(i,i+2);m.set(b,(m.get(b)||0)+1)}return m};
 const dice=(a,b,la,lb)=>{let n=0;for(const [k,c] of a)if(b.has(k))n+=Math.min(c,b.get(k));return la+lb?2*n/(la+lb):0};
 /* 제목 속 번호(권·월·차수). 연도는 뺌: ‘지출증빙서 2-1’과 ‘2-2’는 다른 철 */
-const ttlNums=x=>(String(x.title||'').replace(/(1[5-9]|20)\d{2}/g,' ').match(/\d+/g)||[]).map(Number).join(',')+'|'+(x.vol||'');
+/* v39: 권호 칸(vol)과 제목 속 '(1/2)'를 다른 형식으로 비교해 같은 철도 '번호' 다름이 됐음 → 둘 다 titleV(제목+권호)로 */
+const ttlNums=x=>(String(titleV(x)||'').replace(/(1[5-9]|20)\d{2}/g,' ').match(/\d+/g)||[]).map(Number).join(',');
 function pairScore(a,b){const s=dice(a.g,b.g,a.l,b.l);const x=a.x,y=b.x;let w=s*.65;const d=[];
   const ya=x.y2||x.y1,yb=y.y2||y.y1;if(ya&&yb){if(+ya===+yb)w+=.2;else{w+=Math.abs(ya-yb)<=1?.08:-.15;d.push('연도')}}else w+=.06;
   if(x.dept&&y.dept){if(normT(x.dept)===normT(y.dept))w+=.1;else d.push('부서')}else w+=.03;
@@ -11,7 +12,7 @@ function pairScore(a,b){const s=dice(a.g,b.g,a.l,b.l);const x=a.x,y=b.x;let w=s*
 /* ‘다른 철’로 정한 것: 합쳐도 남음 (M.dupIgnore는 합칠 때 더해지기만 함) */
 const pairKey=(a,b)=>`pair:${a.id},${b.id}`;
 function pairList(){return hlp('pr',()=>{if(!LG())return [];const A=ledIndex().L.filter(x=>x.chk==='없음'),B=live().filter(x=>!isLed(x)&&!x.ledOf&&x.title);if(!A.length||!B.length)return [];
-  const mk=x=>{const t=normT(x.title);return {x,g:bigr(t),l:Math.max(0,t.length-1),num:ttlNums(x)}};const inv=new Map();const BB=B.map(mk);BB.forEach((b,i)=>{for(const k of b.g.keys()){let a=inv.get(k);if(!a)inv.set(k,a=[]);a.push(i)}});
+  const mk=x=>{const t=normT(titleV(x))/* v39: 화면에 보이는 제목(권호 포함)과 같은 기준 */;return {x,g:bigr(t),l:Math.max(0,t.length-1),num:ttlNums(x)}};const inv=new Map();const BB=B.map(mk);BB.forEach((b,i)=>{for(const k of b.g.keys()){let a=inv.get(k);if(!a)inv.set(k,a=[]);a.push(i)}});
   const out=[];for(const x of A){const a=mk(x);const hit=new Map();for(const k of a.g.keys())for(const i of inv.get(k)||[])hit.set(i,(hit.get(i)||0)+1);
     const R=[];for(const [i,n] of hit){if(n<a.g.size*.35)continue;const b=BB[i];if(M.dupIgnore[pairKey(x,b.x)])continue;const s=pairScore(a,b);if(s.w>=.55)R.push({a:x,b:b.x,...s})}
     out.push(...R.sort((p,q)=>q.w-p.w).slice(0,3))}
@@ -32,5 +33,6 @@ function renderPair(){const box=$('#ckBody');const P=pairList();const A=ledIndex
     `<div class="pan">${emptyArt(A&&B?'비슷한 짝이 없습니다':'아직 비교할 철이 없습니다',A&&B?'점검을 더 하면 다시 찾아봅니다.':'짝을 찾으려면 ‘없음’으로 누른 철과 대장외로 입력한 철이 모두 있어야 합니다.')}</div>`}`;
   ckNavWire(box);
   $$('[data-pj]',box).forEach(b=>b.onclick=()=>{const p=P[+b.dataset.pj];const u=pairJoin(p.a,p.b);renderPair();toast(`연번 ${p.a.lsn??''}: ${p.a.chk}${p.a.real?' '+p.a.real:''}. 대장외 ${p.b.id}는 목록에서 뺐습니다`,'',{label:'되돌리기',fn:u})});
-  $$('[data-pn]',box).forEach(b=>b.onclick=()=>{const p=P[+b.dataset.pn];M.dupIgnore[pairKey(p.a,p.b)]=now();markMeta();ver++;renderPair();toast('다른 철로 정했습니다')})}
+  $$('[data-pn]',box).forEach(b=>b.onclick=()=>{const p=P[+b.dataset.pn];const k=pairKey(p.a,p.b);M.dupIgnore[k]=now();markMeta();ver++;renderPair();
+    toast('다른 철로 정했습니다','',{label:'되돌리기',fn:()=>{delete M.dupIgnore[k];markMeta();ver++;renderCheck()}})/* v39: 잘못 눌러도 되돌릴 곳이 없었음 */})}
 

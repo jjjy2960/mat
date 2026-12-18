@@ -1,5 +1,5 @@
 {
-'use strict'; let warnT44='',warnT44t=0,EMBED44=false;
+/* v39: 블록 안 'use strict'는 지시어가 아니라 버려지는 문자열이었음(앱은 느슨한 모드로 돌고, 블록 안 function이 window에 걸리는 데 기댐). 오해를 막으려고 지움 */ let warnT44='',warnT44t=0,EMBED44=false;
 // 변경 상태를 DOM 접근과 분리해 현재 조사만 갱신한다.
 const StateP=(()=>{
  const actions=new Map(),views=new Map(),listeners=new Set();
@@ -30,13 +30,8 @@ const RecoveryP=(()=>{
   }
   StateP.notify()
  }
- async function backup(){
-  const who=identity32,at=rev32(),text=await workText();
-  const ok=await download(new Blob([text],{type:'application/json'}),'작업보관_'+fileSafe(M.name)+'_'+stamp()+'.json');
-  /* v16: 긴급 JSON도 완전한 작업 파일이므로 머리줄 저장 상태를 갱신(전에는 받아도 계속 '저장 안 함'으로 보였음). 내보내는 동안 바뀌었으면 갱신 안 함 */
-  if(ok!==false&&M&&identity32===who&&rev32()===at){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who,rev32());renderBanner()}
- }
- StateP.bind('backup',backup);
+ /* v39: [긴급 저장]·[작업 파일(JSON) 저장]·내보내기 [저장]도 [작업 파일]과 같은 길로. 전에는 저장 알림·겹침 막기·'내보내는 동안 바뀜' 경고가 없었음 */
+ StateP.bind('backup',()=>actions49('json'));
  StateP.bind('retry',async()=>{attempt=0;await flush();if(!saveErr&&!unsaved.size)toast('저장 확인 완료')});
  StateP.bind('safety',()=>points23());
  StateP.listen(s=>{

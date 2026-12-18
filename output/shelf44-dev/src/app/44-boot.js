@@ -149,10 +149,15 @@ function hub(){
  $$('.hRate').forEach((el,j)=>{const z=P[j],r=+el.value,left=Math.max(0,z.total-z.n),n=left?Math.ceil(left/r):0;
  if(unknown||left&&(!(r>=1)||!Number.isFinite(n))){ends[j].textContent='—';missing++;return}
  ends[j].textContent=n?workday(n):'완료';max=Math.max(max,n)});
- $('#hEta').textContent=!total||missing?'목표와 잔여 작업자의 처리량을 입력하세요.':max?'전체 예상 완료 '+workday(max)+' · '+max+' 작업일':'목표 수량 도달'}
+ /* v39: 실물 수가 빈 서가가 있어 계산이 안 될 때도 '처리량을 입력하세요'만 나와 무엇을 할지 몰랐음 */
+ if(unknown){$('#hEta').innerHTML='서가 '+unknown+'곳의 실물 철 수가 비어 있어 계산할 수 없습니다. 서가 카드를 눌러 실물 수를 적으세요. <button type="button" class="btn s" id="hUnk39">실물 수 미입력 서가 보기</button>';
+  $('#hUnk39').onclick=()=>{const c=$('#board46 [data-f46="unk"]');if(c&&!c.disabled&&c.getAttribute('aria-pressed')!=='true')c.click();else $('#hTilesH')?.scrollIntoView({block:'center'})};return}
+ $('#hEta').textContent=!total?'목표 수량이 없습니다.':missing?'예상 완료가 —인 줄에 하루 처리량(1 이상)을 적으세요.':max?'전체 예상 완료 '+workday(max)+' · '+max+' 작업일':'목표 수량 도달'}
  $$('.hRate').forEach((el,j)=>el.oninput=()=>{lsSet('rate:'+M.sid+':'+[...people.keys()][j],el.value);eta()});eta()
 }
 function workday(n){const d=new Date();if(n>1000000)return '범위 초과';while(d.getDay()%6===0&&n){d.setDate(d.getDate()+1);if(d.getDay()===1)n--}d.setDate(d.getDate()+7*Math.floor(n/5));n%=5;while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d.toLocaleDateString('ko-KR')}
+/* v39: 막힘 사유만 보이고 어디서 무엇을 할지 말하지 않았음 → 사유별 다음 할 일 */
+const NEXT39={'서가 미지정':'목록 정리에서 이 철들의 서가를 지정하세요.','실물 철 수 미입력':'위 칸에 센 실물 철 수를 적고 [수량 저장]을 누르세요.','수량차이':'등록 수와 실물 수를 맞추세요 (누락·중복 확인 후 [수량 저장]).','미해결 충돌':'목록 정리에서 같은 칸 충돌을 먼저 처리하세요.','삭제 충돌':'목록 정리에서 삭제 충돌을 먼저 처리하세요.','점검 미완료':'대장 점검에서 이 서가의 남은 철을 점검하세요.','미발견 기록물':'관리자가 [미발견 사유]를 적어야 합니다.','반려 미처리':'반려된 철을 고친 뒤 다시 확정하세요.','미확정 철':'목록 정리 탭에서 이 서가의 철을 골라 [확정]하세요.','필수값 확인':'제목·생산연도가 비었거나 틀린 철을 고치세요.'};
 async function shelfPanel(g){
  const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','w');
  const sg=s.sign,acts=[{label:'닫기',v:null},{label:'수량 저장',v:'count',cls:'p'},{label:'입력으로',v:'input'},{label:'서가 이동',v:'move'},{label:'3D 위치',v:'map54'}];
@@ -161,10 +166,13 @@ async function shelfPanel(g){
  if(sg&&sg.state!=='해제'&&(uiMode()!=='field'||g.state!=='승인'))acts.push({label:'마감 해제',v:'해제'});
  const dialog=modal(`<h3>${esc(id)} · ${esc(g.state)}</h3><p>배정 ${esc(s.asg||'없음')} · 등록 ${g.n}철 / ${g.q}권 · 미점검 ${g.left} · 미발견 ${g.missing} · 충돌 ${g.issues}</p>
  <label class="fld">실물 철 수<input type="number" id="expected" min="0" value="${esc(s.expected??'')}"></label><p id="hDiff"></p>
- <p>${esc(g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>
+ <p>${esc(g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>${g.block&&NEXT39[g.block]?'<p class="sm">'+esc(NEXT39[g.block])+' 이 일을 마치면 [마감 요청]이 나타납니다.</p>':''}
  ${sg?'<p>최근 처리 '+esc(sg.state)+' · '+esc(sg.by)+' · '+fmtT(sg.t)+' '+esc(sg.note)+'</p>':''}
  <label class="fld">처리 메모<input id="signMemo" placeholder="반려 사유 등"></label><details><summary>포함된 기록물 ${g.items.length}철</summary>${g.items.slice(0,100).map(it=>'<p>'+esc(it.id)+' '+esc(it.title)+'</p>').join('')}<small>최대 100건 표시</small></details>`,acts);
- const el=$('#expected');el.oninput=()=>{const diff=g.n-Number(el.value);$('#hDiff').textContent=el.value===''?'실물을 먼저 세어 주세요.':diff===0?'수량 일치':diff<0?'등록이 '+(-diff)+'철 적습니다. 누락을 확인하세요.':'등록이 '+diff+'철 많습니다. 중복을 확인하세요.'};el.oninput();const a=await dialog;
+ /* v39: 수를 고친 채 [마감 요청]·[승인]·[반려]를 누르면 창이 닫히며 적은 수·메모가 사라졌음 → 저장 전에는 그 단추를 끄고 알림 */
+ const signI39=acts.map((x,i)=>['요청','승인','반려','해제'].includes(x.v)?i:-1).filter(i=>i>=0);
+ const el=$('#expected');el.oninput=()=>{const diff=g.n-Number(el.value),ch=String(s.expected??'')!==el.value;for(const i of signI39){const b=$(`#modalBox [data-i="${i}"]`);if(b)b.disabled=ch}
+  $('#hDiff').textContent=(el.value===''?'실물을 먼저 세어 주세요.':diff===0?'수량 일치':diff<0?'등록이 '+(-diff)+'철 적습니다. 누락을 확인하세요.':'등록이 '+diff+'철 많습니다. 중복을 확인하세요.')+(ch&&signI39.length?' · 바꾼 수는 [수량 저장]을 먼저 누르세요.':'')};el.oninput();const a=await dialog;
  if(!a||READONLY||LOCK_LOST)return;
  if(a==='map54')return MapP.focus(id);
  if(a==='move'||a==='input'){

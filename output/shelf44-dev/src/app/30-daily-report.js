@@ -29,12 +29,12 @@ $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.rou
   const td=v=>`<td>${v}</td>`;
   doPrint(`<div class="pg"><div class="blist rpt"><h1>일일 작업 보고 · ${esc(r.day)}</h1><p style="font-size:3.4mm;margin:0 0 4mm">${esc(M.org||'')} · ${esc(M.name)}</p>
    <h2>1. 이날 입력</h2><table><thead><tr><th>입력자</th><th>철 수</th><th>서가</th><th>시간</th><th>실제 입력 시간</th><th>시간당 철</th></tr></thead><tbody>${r.who.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}${td(actL21(g))}${td(g.rate??'')}</tr>`).join('')||'<tr><td colspan="6">입력 없음</td></tr>'}
-   <tr><th>합계</th><th>${r.D.length.toLocaleString()}</th><th colspan="2">끝낸 서가: ${esc(shelfRanges(r.doneDay.map(s=>s.id)))||'없음'}</th></tr></tbody></table>
+   <tr><th>합계</th><th>${r.D.length.toLocaleString()}</th><th colspan="4">끝낸 서가: ${esc(shelfRanges(r.doneDay.map(s=>s.id)))||'없음'}</th></tr></tbody></table>
    ${r.K.length?`<h2>1-2. 이날 대장 점검</h2><table><thead><tr><th>점검자</th><th>철 수</th><th>있음</th><th>없음</th><th>위치다름</th><th>서가</th><th>시간</th></tr></thead><tbody>${r.kwho.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(g['있음'])}${td(g['없음'])}${td(g['위치다름'])}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`).join('')}<tr><th>합계</th><th>${r.K.length.toLocaleString()}</th><th colspan="5"></th></tr></tbody></table>`:''}
    <h2>2. 확인이 필요한 철 (이날 입력분)</h2><table><tbody><tr>${r.iss.map(([n,v])=>`<th>${esc(n)}</th><td>${esc(String(v))}</td>`).join('')}</tr></tbody></table>
    <h2>3. 누적</h2><table><tbody><tr><th>${isLedSurvey()?'입력·점검한 철':'입력한 철'}</th><td>${r.cum.toLocaleString()}</td><th>끝낸 서가</th><td>${r.doneAll.length} / ${r.S.length} (${pct}%)</td><th>확정(현재)</th><td>${r.ok.toLocaleString()}</td><th>상자(현재)</th><td>${r.boxes}</td></tr></tbody></table>
    <h2>4. 특이사항</h2><div class="rptnote">${esc(r.note).replace(/\n/g,'<br>')||'&nbsp;'}</div>
-   <p class="ft">만든 때 ${esc(fmtT(now()))} · 서가 목록 작성 ${esc(VER)}</p></div></div>`)};
+   <p class="ft">만든 때 ${esc(fmtT(now()))} · 서가 목록 작성 ${esc(VER)}</p></div></div>`);rpEmpty39(r)};  /* v39: 합계 줄 칸 수를 머리줄 6칸에 맞춤(colspan 4) · 빈 날 알림 */
 $('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
   await xlsxSave(`일일보고_${fileSafe(M.name)}_${r.day}.xlsx`,[
    {name:'입력자별',title:`일일 작업 보고 ${r.day} · ${M.org||''} ${M.name}`,cols:[{name:'입력자',w:14},{name:'철 수',w:8},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8},{name:'실제 입력(분)',w:12},{name:'시간당 철',w:10}],
@@ -43,5 +43,7 @@ $('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
    {name:'이날 입력한 철',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'보존기간',w:9},{name:'입력자',w:10},{name:'입력 시각',w:8}],
     rows:r.D.slice().sort((a,b)=>a.at-b.at).map(x=>[x.id,x.shelf,titleV(x),x.y1??'',x.y2??'',x.dept||'',x.task||'',retL(x.ret),x.by||'',hmOf(x.at)])},
    ...(r.K.length?[{name:'이날 대장 점검',cols:[{name:'점검자',w:12},{name:'철 수',w:8},{name:'있음',w:8},{name:'없음',w:8},{name:'위치다름',w:9},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8}],
-    rows:r.kwho.map(g=>[g.who,g.n,g['있음'],g['없음'],g['위치다름'],shelfRanges(g.sh),hmOf(g.a),hmOf(g.b)]).concat([['합계',r.K.length,'','','','','','']])}]:[])])};
+    rows:r.kwho.map(g=>[g.who,g.n,g['있음'],g['없음'],g['위치다름'],shelfRanges(g.sh),hmOf(g.a),hmOf(g.b)]).concat([['합계',r.K.length,'','','','','','']])}]:[])]);rpEmpty39(r)};
+/* v39: 입력·점검한 철이 없는 날의 보고서는 막지 않고(특이사항만 보고하는 날) 날짜 확인만 알림 */
+function rpEmpty39(r){if(!r.D.length&&!r.K.length)toast(`${r.day}에 입력·점검한 철이 없는 보고서입니다 (날짜를 확인하세요)`,'w')}
 

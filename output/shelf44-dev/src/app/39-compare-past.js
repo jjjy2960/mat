@@ -12,8 +12,10 @@ async function cmpLoad(){const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)ret
   const bad=(h,p)=>modal(`<h3>${h}</h3><p class="sm">${p}</p>`,[{label:'확인',v:1,cls:'p'}]);
   try{wb=await ledBook(f);sc=ledPick(wb)}catch(e){return bad('엑셀을 읽지 못했습니다',esc(e.message))}
   if(!sc||!sc.grps.length)return bad('점검결과 칸이 없는 엑셀입니다','이 프로그램에서 저장한 ‘전수조사결과’ 엑셀이나, 점검결과 칸이 있는 대장을 고르세요.');
-  const F=buildForm(sc,f.name),ws=sc.ws;const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};const cT=col('title'),cS=col('shelf'),cN=col('serial'),cY=col('y2')||col('y1')||col('yr'),cD=col('dept');
-  let R=[];for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const g=c=>c?ledS(rawV(row.getCell(c).value)):'';const t=g(cT);if(!t&&!g(cS))continue;R.push({t:normT(t),s:g(cS),n:g(cN),y:g(cY),d:normT(g(cD)),v:sc.grps.map(q=>[g(q.chk),g(q.real),g(q.cAt)])})}
+  const F=buildForm(sc,f.name),ws=sc.ws;const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};const cT=col('title'),cS=col('shelf'),cN=col('serial'),cD=col('dept');
+  /* v39: 연도를 종료연도 칸만 읽어 단년도 철(종료연도 빈 칸)은 ''가 되어 대장 쪽 키(y2||y1)와 안 맞았음 → 대장 불러오기(34-ledger-check.js)와 같은 규칙 */
+  const yKey=row=>{const {y1,y2}=ledYears39(col,c=>rawV(row.getCell(c).value));return String(y2||y1||'')};/* v39: 34-ledger-check.js의 ledYears39 하나를 같이 씀(G-1) */
+  let R=[];for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const g=c=>c?ledS(rawV(row.getCell(c).value)):'';const t=g(cT);if(!t&&!g(cS))continue;R.push({t:normT(t),s:g(cS),n:g(cN),y:yKey(row),d:normT(g(cD)),v:sc.grps.map(q=>[g(q.chk),g(q.real),g(q.cAt)])})}
   let gi=-1;sc.grps.forEach((q,i)=>{if(R.some(x=>RES.includes(x.v[i][0])))gi=i});if(gi<0)return bad('점검 결과가 하나도 없습니다','결과가 적힌 지난번 엑셀을 고르세요.');
   R=R.filter(x=>x.v[gi][0]!=='대장외'); /* v37: '대장외' 줄은 대장 철이 아님 (제목이 같으면 둘 다 못 맞추던 문제) */
   /* 같은 철 맞추기: ① 연번+제목 ② 서가+제목+연도 ③ 제목+연도+부서. 양쪽에 하나씩일 때만 */
@@ -35,7 +37,8 @@ async function renderCmp(){const box=$('#ckBody');const sid=M.sid;const C=await 
      <div class="row" style="margin-top:10px"><button type="button" class="btn" id="cmX">비교 결과 엑셀</button><button type="button" class="btn" id="cmL">다른 지난 결과 불러오기</button>${C.own?'':'<button type="button" class="btn" id="cmD">불러온 결과 지우기</button>'}</div></div>
    <div class="pan"><h3 style="margin-top:0">${inf[1]} ${R.length.toLocaleString()}철 <span class="sm mut">${inf[2]}</span></h3>
      ${R.length?`<table class="t cktab"><thead><tr><th>대장의 기록물철</th><th>지난번</th><th>이번</th><th></th></tr></thead><tbody>${R.slice(CMS.pg*PP,CMS.pg*PP+PP).map(x=>`<tr><td><b class="ckt">${esc(titleV(x))||'(제목 없음)'}</b><div class="xs mut">연번 ${esc(x.lsn??'')} · ${esc(brief(x))}</div></td><td class="cv"><span class="cvl">지난번 </span>${esc(was(x))}</td><td class="cv"><span class="cvl">이번 </span><b>${esc(loc(x))}</b></td><td class="cv"><button type="button" class="btn s" data-cs="${esc(x.shelf||'(서가 없음)')}">서가 열기</button></td></tr>`).join('')}</tbody></table>${mp?`<div class="pager"><button type="button" class="btn s" id="cmP" ${CMS.pg?'':'disabled'}>앞</button><span>${CMS.pg+1} / ${mp+1}</span><button type="button" class="btn s" id="cmN" ${CMS.pg<mp?'':'disabled'}>뒤</button></div>`:''}`:'<p class="sm mut">해당하는 철이 없습니다.</p>'}</div>`;
-  ckNavWire(box);$('#cmL').onclick=cmpLoad;if($('#cmD'))$('#cmD').onclick=async()=>{await idbDel('cmp:'+M.sid);CMP=null;renderCmp()};
+  ckNavWire(box);$('#cmL').onclick=cmpLoad;if($('#cmD'))$('#cmD').onclick=async()=>{const old=CMP,sid=M.sid;await idbDel('cmp:'+sid);CMP=null;renderCmp();/* v39: 확인·되돌리기 없이 지웠음 */
+    toast('불러온 지난 결과를 지웠습니다','',{label:'되돌리기',fn:async()=>{if(!M||M.sid!==sid)return;await idbPut('cmp:'+sid,old);CMP=old;renderCmp()}})};
   $$('[data-ck2]',box).forEach(b=>b.onclick=async()=>{CMS.flt=b.dataset.ck2;CMS.pg=0;await renderCmp();$(`#ckBody [data-ck2="${CMS.flt}"]`)?.focus()});
   if($('#cmP')){$('#cmP').onclick=()=>{CMS.pg--;renderCmp()};$('#cmN').onclick=()=>{CMS.pg++;renderCmp()}}
   $$('[data-cs]',box).forEach(b=>b.onclick=()=>ckOpen(b.dataset.cs));

@@ -37,27 +37,32 @@ function nmGroups(f){
     const used=g.filter(n=>C.get(n));if(!used.length)continue;
     /* 모두 ‘그대로 둠’이거나, 쓰인 이름이 하나뿐이고 그것이 기준표 이름이면 정리할 것이 없음 */
     /* ‘다른 이름으로 둠’이 아닌 쓰인 이름이 하나뿐이고, 그것이 기준표 이름이거나 묶음에 기준표 이름이 따로 없으면 정리할 것이 없음 */
-    const nk=used.filter(n=>!(A[n]&&A[n].to===n));
+    const nk=used.filter(n=>!nmKeep39(A,n));  /* v39: 되돌림·규칙 지우기 표시(u)는 ‘그대로 둠’으로 보지 않음 */
     if(!nk.length)continue;
     if(nk.length===1&&(D.has(nk[0])||!g.some(n=>D.has(n)&&n!==nk[0])))continue;
     const rank=n=>(D.has(n)?1e9:0)+(C.get(n)||0);
     g.sort((a,b)=>rank(b)-rank(a)||ncmp(a,b));
-    out.push({f,names:g.map(n=>({v:n,n:C.get(n)||0,dict:D.has(n),keep:!!(A[n]&&A[n].to===n)})),to:g[0]})}
+    out.push({f,names:g.map(n=>({v:n,n:C.get(n)||0,dict:D.has(n),keep:nmKeep39(A,n),rt:A[n]&&A[n].to&&A[n].to!==n?A[n].to:'',mg:!!(A[n]&&A[n].m&&A[n].to!==n)})),to:g[0]})}  /* v39: rt·mg = 이미 다른 이름으로 가는 규칙(부서 통합) */
   return out.sort((a,b)=>b.names.reduce((s,x)=>s+x.n,0)-a.names.reduce((s,x)=>s+x.n,0))}
+/* v39: ‘그대로 둠’ = 자기 이름 규칙이면서 되돌림 표시(u)가 아닌 것 */
+function nmKeep39(A,n){const a=A[n];return !!(a&&a.to===n&&!a.u)}
 function nmAll(){const ak=JSON.stringify(M.alias||{});if(NMC&&NMCv===ver&&NMCa===ak)return NMC;NMC=[...nmGroups('dept'),...nmGroups('task')];NMCv=ver;NMCa=ak;return NMC}
 /* 합치기: from 이름의 목록 철을 to로 바꾸고 사전에 적음. keep 이름은 ‘다른 이름’으로 적음 */
-async function nmApply(f,from,to,keep){if(!from.length&&!keep.length)return 0;
+async function nmApply(f,from,to,keep){nmApply.skipped=[];if(!from.length&&!keep.length)return 0;
+  /* v39: 부서 통합 규칙(m)이 있는 이름은 여기서 덮어쓰지 않음 (예전엔 확인 없이 통합 규칙을 지움). 고칠 때는 [부서 통합]에서 */
+  const A0=nmA(f),mg=v=>!!(A0[v]&&A0[v].m&&A0[v].to!==v),mgTo=mg(to);if(mgTo&&from.length){nmApply.skipped=[to];return 0}nmApply.skipped=[...from,...keep].filter(mg);from=from.filter(v=>!mg(v));keep=keep.filter(v=>!mg(v));if(!from.length&&!keep.length)return 0;
   await snapTake('이름 합치기 전',true);const t=now(),A=nmA(f);let n=0;
   const F=new Set(from);
   for(const it of listItems()){const v=String(it[f]||'').trim();if(F.has(v)&&v!==to){setF(it,f,to,t);markItem(it.id);n++}}
   for(const v of from)if(v!==to)A[v]={to,t};
   for(const v of keep)A[v]={to:v,t};
-  if(A[to]&&A[to].to!==to)A[to]={to,t};/* 표준 이름이 다른 이름을 가리키던 규칙은 풂 (돌고 도는 것 막기) */
+  if(A[to]&&A[to].to!==to&&!mgTo)A[to]={to,t};/* 표준 이름이 다른 이름을 가리키던 규칙은 풂 (돌고 도는 것 막기) */
   markMeta();NMC=null;return n}
 /* v37: 규칙을 그냥 지우면 옛 작업 파일을 합칠 때 되살아남 → '그대로 둠'(자기 이름)을 새 시각으로 적어 이기게 함 */
-function nmDrop37(f,k){const A=nmA(f),c=A[k];if(!c)return;if(c.to===k)delete A[k];else A[k]={to:k,t:Math.max(now(),(c.t||0)+1)}}
+/* v39: 이렇게 남긴 표시에는 u:1을 붙여 ‘그대로 둠(다른 이름)’과 구별함. 이름 정리 묶음·[입력] 비슷한 이름 안내에서 빠지지 않게 */
+function nmDrop37(f,k){const A=nmA(f),c=A[k];if(!c)return;if(c.to===k)delete A[k];else A[k]={to:k,t:Math.max(now(),(c.t||0)+1),u:1}}
 function nmMerge(w){if(!w||!w.alias||typeof w.alias!=='object')return;
-  for(const f of ['dept','task']){const A=nmA(f);for(const [k,v] of safeEntries(w.alias[f])){if(!v||typeof v.to!=='string')continue;const c=A[k];if(!c||(v.t||0)>(c.t||0))A[k]={to:v.to,t:v.t||0,...(v.m?{m:1,d:String(v.d||'').slice(0,10)}:{})}}
+  for(const f of ['dept','task']){const A=nmA(f);for(const [k,v] of safeEntries(w.alias[f])){if(!v||typeof v.to!=='string')continue;const c=A[k];if(!c||(v.t||0)>(c.t||0))A[k]={to:v.to,t:v.t||0,...(v.m?{m:1,d:String(v.d||'').slice(0,10)}:{}),...(v.u&&v.to===k?{u:1}:{})}}  /* v39: 되돌림 표시(u)도 옮겨 적음 */
     /* v38: 두 기기가 서로 반대 표준을 정하면 고리가 생김(총무과→총무팀→총무과) → 고리에서 가장 새 규칙만 남기고 나머지는 '그대로 둠' */
     for(const k0 of Object.keys(A)){const path=[];let k=k0;const seen=new Set();while(A[k]&&A[k].to&&A[k].to!==k&&!seen.has(k)){seen.add(k);path.push(k);k=A[k].to}
       if(seen.has(k)){const cyc=path.slice(path.indexOf(k));const keep=cyc.reduce((a,b)=>(A[b].t||0)>(A[a].t||0)?b:a);const mt=Math.max(...cyc.map(x=>A[x].t||0));for(const x of cyc)if(x!==keep)A[x]={to:x,t:mt+1}}}}}

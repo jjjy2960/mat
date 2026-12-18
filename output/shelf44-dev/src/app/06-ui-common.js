@@ -57,7 +57,9 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
   /* Enter = 확인(실행하는 단추). 진한 단추가 ‘취소’면 그 옆의 실행 단추로. Esc = 취소 */
   const ei=modalEnterIdx(buttons),eb=ei>=0?$(`.acts button[data-i="${ei}"]`,b):null;
   {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
-  b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();eb.click()};
+  b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();
+    /* v39: Enter 단추가 '취소'(위험한 'w' 단추가 있는 창)일 때 eb.click()은 done(null)을 바로 불러, 글 칸에 적은 내용이 확인 없이 사라졌음 → leave()로 보내 적은 것이 있으면 '버리고 닫을까요'를 묻게 함. 실행 단추가 Enter인 보통 확인 창은 그대로 */
+    const ev=buttons[ei]?.v;if(ev===null||ev===false)leave();else eb.click()};
   const head=local&&$('h3',b);if(head)head.tabIndex=-1;
  const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{const ae=document.activeElement;if(f&&m.classList.contains('on')&&b.contains(f)&&(!b.contains(ae)||(f===eb&&ae!==eb&&ae?.tagName==='BUTTON')))f.focus({preventScroll:!!head})},30)})}
 /* 12-15R5 확인 창: 브라우저 confirm() 대신. 자기 <dialog>를 맨 위에 띄우므로 #modal이나 도면 창 위에서도 보임.

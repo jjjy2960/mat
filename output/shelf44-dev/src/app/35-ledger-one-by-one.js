@@ -5,19 +5,21 @@ const sqPred=x=>CKS.flt==='all'||(CKS.flt==='left'&&!x.chk)||(CKS.flt==='bad'&&(
 const sqList=()=>ledIndex().by.get(CKS.shelf)||[];
 /* 지금 철: 정해 둔 철이 있으면 그것, 없으면 처음으로 보기에 맞는 철 */
 function sqCur(){const L=sqList();let it=CKS.cid?L.find(x=>x.id===CKS.cid):null;
-  if(!it){it=L.find(sqPred)||null;CKS.cid=it?it.id:''}return it}
+  if(!it){it=L.find(sqPred)||null;CKS.cid=it?it.id:'';CKS.cs=CKS.shelf}return it}  /* v39: cs = cid가 어느 서가 것인지 */
 function sqNext(from){const L=sqList();const i=L.findIndex(x=>x.id===from);
   for(let k=i+1;k<L.length;k++)if(sqPred(L[k]))return L[k];return null}
-function sqGo(it,push=true){const c=CKS.cid;if(push&&c&&(!it||c!==it.id))CKS.hist.push(c);CKS.cid=it?it.id:'#end';sqPaint();goCard32()}
+function sqGo(it,push=true){const c=CKS.cid;if(push&&c&&(!it||c!==it.id))CKS.hist.push(c);CKS.cid=it?it.id:'#end';CKS.cs=CKS.shelf;sqPaint();goCard32()}
 function compare44(list,pos){
  const rows=[];
  for(let i=pos;i<list.length&&rows.length<3;i++){
  const x=list[i];if(!sqPred(x))continue;
- rows.push('<div class="row44" role="row">'+[x.id,titleV(x)||'(제목 없음)',x.dept||'—',x.chk||'미점검'].map(v=>'<span role="cell">'+esc(v)+'</span>').join('')+'</div>')
+ rows.push('<div class="row44" role="row" title="'+esc(x.id)+'">'+[x.lsn??x.id,titleV(x)||'(제목 없음)',x.dept||'—',x.chk||'미점검'].map(v=>'<span role="cell">'+esc(v)+'</span>').join('')+'</div>')  /* v39: 내부 번호(L-행) 대신 대장·카드와 같은 연번 */
  }
- return rows.length?'<div id="compare44" role="table" aria-label="다음 점검 대상"><div class="row44" role="row"><span role="columnheader">다음 철 번호</span><span role="columnheader">기록물 제목</span><span role="columnheader">부서</span><span role="columnheader">점검 상태</span></div>'+rows.join('')+'</div>':''
+ return rows.length?'<div id="compare44" role="table" aria-label="다음 점검 대상"><div class="row44" role="row"><span role="columnheader">연번</span><span role="columnheader">기록물 제목</span><span role="columnheader">부서</span><span role="columnheader">점검 상태</span></div>'+rows.join('')+'</div>':''
 }
 function sqPaint(){const box=$('#ckSeq');if(!box)return;
+  /* v39: 서가 링크·격자·배치도·전체 찾기 등 어느 길로 서가를 바꿔도, 앞 서가의 ‘끝’(#end)·앞 철 기록을 새 서가로 끌고 오지 않음 */
+  if(CKS.cs!==CKS.shelf){if(!(CKS.cid&&CKS.cid!=='#end'&&sqList().some(x=>x.id===CKS.cid))){CKS.cid='';CKS.hist=[]}CKS.cs=CKS.shelf}
   const L=sqList();const st=ledStats(L);
   const it=CKS.cid==='#end'?null:sqCur();
   const pos=it?L.indexOf(it)+1:L.length;const left=L.filter(x=>!x.chk).length;
@@ -55,7 +57,8 @@ async function sqSet(res){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)r
  const ts=performance.now();if((phone32()||matchMedia('(pointer:coarse)').matches)&&seqAt32&&ts-seqAt32<260){toast('연속 터치 방지 · 현재 철을 확인하세요');return}seqAt32=ts;
  const it=sqCur();if(!it)return;
   const nx=sqNext(it.id);/* 결과를 바꾸기 전에 다음 철을 정함 (‘남은 것’ 보기에서 지금 철이 빠져도 순서가 그대로) */
-  if(res==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,res,v)}
+  /* v39: 이미 위치다름인 철에서 3을 눌러도 창을 열어 실제 서가를 고치거나 [위치다름 풀기]로 풂 (예전엔 말없이 결과·실제 서가·상자를 지움) */
+  if(res==='위치다름'){const was=it.chk==='위치다름';const v=await ckWhere(it);if(v==null)return;if(v==='clear'){setChk(it,'');ckHeadOnly();sqPaint();return}if(was&&v===it.real)return;setChk(it,res,v)}
   else if(it.chk===res){setChk(it,res);ckHeadOnly();sqPaint();return}/* 같은 결과를 다시 누르면 취소하고 그 철에 머묾 */
   else setChk(it,res);
   ckHeadOnly();if($('#ckPackN'))ckPackCount();sqGo(nx)}

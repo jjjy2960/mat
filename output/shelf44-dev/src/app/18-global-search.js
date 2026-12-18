@@ -15,10 +15,10 @@ function acts34(){const out=[];
   for(const [k,l] of (typeof TOOLS34!=='undefined'?TOOLS34:[]))out.push({k:'tool:'+k,label:l,kind:'작업 도구',al:(TOOL_AL34[k]||''),run:()=>runTool34(k)});
   return out}
 function actFind34(q){if(!gsN(q))return [];return acts34().filter(a=>match34(q,a.label+' '+(a.al||''))).slice(0,6)}
-function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null;
+function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null,nc=n.replace(/-/g,'');  /* v39: 'A0002'처럼 줄표 없이 친 번호도 찾게 */
   for(const it of I.values()){if(it.del)continue;let sc=0;
     const id=gsN(it.id),se=gsN(isLed(it)?it.lsn:it.serial),ti=gsN(titleV(it));
-    if(id===n||(isLed(it)&&se===n))sc=100;
+    if(id===n||id.replace(/-/g,'')===nc&&/\d/.test(nc)||(isLed(it)&&se===n))sc=100;
     else if(num!=null&&!isLed(it)&&it.n===num)sc=90;
     else if(num==null&&id.endsWith(n)&&/\d/.test(n)&&n.length>=2)sc=80;
     else if(ti.startsWith(n))sc=60;

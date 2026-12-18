@@ -175,7 +175,7 @@ async function editor52(L,refresh){
   try{if(file.size>300000)throw Error();const obj=JSON.parse(await file.text());
    if(obj.format!=='shelf-vocab-1'||typeof obj.rules!=='string')throw Error();
    a.value=obj.rules;validate()
-  }catch{msg.textContent='사전 JSON 파일을 확인하세요. 기존 편집 내용은 유지됩니다.';b.disabled=true}
+  }catch{validate();msg.textContent='사전 JSON 파일을 확인하세요. 편집창 내용은 그대로입니다'+(b.disabled?'.':'. [적용]으로 계속할 수 있습니다.')}  /* v39: 편집창 기준으로 단추 상태를 다시 정함 (예전엔 [적용]만 막힘) */
  };
  if(await done&&draft&&d.key===TermsP.key()){
   if(TermsP.scope()==='org'&&(!AccessQ.admin()||uiMode()!=='admin'||READONLY||LOCK_LOST))return toast('기관 사전은 관리 모드에서 변경하세요','w');
@@ -522,7 +522,7 @@ function renderSort44(){
    b.setAttribute('aria-pressed',String(keys.join(',')===b.dataset.preset51));
 
   }
-  $('#dm58c')&&($('#dm58c').onclick=()=>deptMerge58());$('#meaning52').onclick=()=>{if(!near.length)Object.assign(S44,{k1:'nearTitle',k2:'nearTask',k3:'shelf'});S44.level='meaning';re('meaning52')};
+  $('#dm58c')&&($('#dm58c').onclick=()=>deptMerge58());$('#meaning52').onclick=()=>{if(sem){S44.level=S44.lv39&&S44.lv39!=='meaning'?S44.lv39:'normal';S44.diff=false}else{S44.lv39=S44.level;if(!near.length)Object.assign(S44,{k1:'nearTitle',k2:'nearTask',k3:'shelf'});S44.level='meaning'}re('meaning52')};  /* v39: 다시 누르면 끔 (켜기 전 유사도 기준으로) */
   if(sem){
    $('#diff52').onchange=e=>{S44.diff=e.target.checked;re('diff52')};
    $('#org54').onclick=()=>TermsP.manage(()=>re('org54'));

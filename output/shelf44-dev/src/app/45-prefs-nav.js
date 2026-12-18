@@ -171,7 +171,11 @@ function uxMapDraw(){
  if(!edit)return;
  $('#uxMove').onclick=()=>move(sel,$('#uxX').valueAsNumber,$('#uxY').valueAsNumber);
  $('#uxTurn').onclick=async()=>{if(!sel.marker)return move(sel,sel.x,sel.y,sel.h?0:1);if(await ask61('표지를 삭제할까요?',{ok:'삭제',danger:1})){d.m=d.m.filter(m=>m.i!==sel.i);mapSave(d);uxMapDraw()}};
- $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();move({marker:true,i,label,k:'marker:'+i},$('#uxX').valueAsNumber,$('#uxY').valueAsNumber)}
+ $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();
+  /* v39: 좌표 칸이 고른 열 좌표로 미리 채워져 있어 그대로 누르면 늘 '겹칩니다'로 실패했음 → 겹치면 맨 아래 빈 줄에 놓고 알림 */
+  let x=$('#uxX').valueAsNumber,y=$('#uxY').valueAsNumber,moved39=false;
+  if(coords.some(z=>overlap({x,y,w:3,l:1},z))){x=0;y=coords.reduce((v,o)=>Math.max(v,o.y+o.l),0)+1;moved39=true;if(y>200)return toast('빈 자리가 없습니다. 가로·세로 칸에 빈 자리 좌표를 넣으세요','w')}
+  move({marker:true,i,label,k:'marker:'+i},x,y);if(moved39&&d.m.some(m=>m.i===i))toast(`그 자리에 서가가 있어 빈 자리(가로 ${x} · 세로 ${y})에 놓았습니다. 위치를 고치려면 좌표를 바꾸고 [위치 저장]을 누르세요`)}
 }
 /* v31 (W2): 입력·대장 점검 화면이 보이는 동안 태블릿 화면이 꺼지지 않게 (Screen Wake Lock, 지원하는 브라우저만. 못 쓰면 아무 일 없음) */
 let wake31=null;

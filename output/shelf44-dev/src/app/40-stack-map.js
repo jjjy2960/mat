@@ -770,7 +770,9 @@ function studio38(){
  function edit(fn){remember();fn();draw()}
  el('obj').onchange=e=>{sel=+e.target.value;draw()};
  el('title').onchange=e=>edit(()=>doc.title=e.target.value.trim()||'서고 배치도');
- el('text').onchange=e=>edit(()=>hit().t=e.target.value.trim()||hit().k);
+ el('text').onchange=e=>{const o=hit(),v=e.target.value.trim()||o?.k;/* v39: 복제 랙을 기존 랙 이름으로 바꿔도 받아 [초안 저장]이 막연히 실패했음 */
+  if(israck(o)&&doc.objects.some(z=>z!==o&&israck(z)&&z.t===v)){e.target.value=o.t;return msg(v+' 이름의 서가가 이미 있습니다. 다른 이름을 쓰세요.')}
+  edit(()=>hit().t=v)};
  keys.forEach((k,i)=>el('n38'+i).onchange=e=>edit(()=>hit()[k]=mint(e.target.value,i<2?0:1,100000)/500));
  el('add').onclick=()=>edit(()=>{
  const k=el('kind').value,[w,h]=({벽:[6,1],통로:[5,1],출입구:[3,1],기둥:[1,1],메모:[4,1],책상:[3,2],화살표:[2,1]})[k];
@@ -782,7 +784,7 @@ function studio38(){
  const dup44=()=>{const o=hit();if(!o||elevation)return;const used=new Set(doc.objects.map(v=>v.t));let n=1,t;do{t=String(o.t).slice(0,280)+' 복제'+(n>1?' '+n:'');n++}while(used.has(t));
   const a=footprint(o),c=clone(o);delete c.cols42;delete c.links40;c.t=t;if(israck(o))c.dup44=1;
   const right=o.x+a.w+(israck(o)?1.6:.4);if(right+a.w<=200){c.x=Math.round(right*10)/10;c.y=o.y}else{c.x=o.x;c.y=Math.min(200,Math.round((o.y+a.h+1.6)*10)/10)}
-  edit(()=>{sel=doc.objects.push(c)-1});msg(t+'를 만들었습니다'+(israck(o)?' · 복제한 서가 묶음은 서가 번호와 연결되지 않은 계획용 랙입니다(삭제 가능).':''))};
+  edit(()=>{sel=doc.objects.push(c)-1});msg(t+'를 만들었습니다'+(israck(o)?' · 복제한 서가 묶음은 서가 번호와 연결되지 않은 계획용 랙입니다(삭제 가능).':'')+(over?' 다른 요소와 겹쳐 [반영]이 꺼졌습니다. 옮기세요.':''))/* v39: draw()의 겹침 안내를 덮어써 [반영]이 왜 꺼졌는지 안 보였음 */};
  el('rot').onclick=rot44;el('rotq44').onclick=rot44;el('dup').onclick=dup44;el('dup44').onclick=dup44;
  el('undo').onclick=()=>{ctl42('panel').open=false;doc=history.pop();if(!history.length)notice43='';sel=Math.min(sel,doc.objects.length-1);dirty=true;draw()};
  const ctl42=k=>dlg.querySelector('#'+k+'42');
@@ -873,13 +875,15 @@ function studio38(){
   msg(wf?(loc?'도면을 저장했습니다. 작업 파일에도 함께 담깁니다.':'도면을 작업 파일에 담았습니다. 이 기기 사본은 저장 공간이 모자라 남기지 못했습니다.'):'이 기기에 도면 초안을 저장했습니다.')};
  el('apply').onclick=async()=>{
  if(M!==base||LOCK_LOST||busyImport||READONLY||over||lock33)return msg('작업 상태를 확인하세요.');
- const d=mapGet(doc.plan42?group39().map(o=>[o.t,[]]):rackGroups()),racks=doc.objects.filter(o=>o.k==='서가'),by=new Map(racks.map(o=>[o.t,o]));
+ /* v39: [복제]로 만든 계획용 랙(dup44)까지 세어 수가 안 맞아 반영이 막혔음 → 계획용 랙은 반영에서 뺌 */
+ const plan44=doc.objects.filter(o=>o.k==='서가'&&o.dup44).length;
+ const d=mapGet(doc.plan42?group39().filter(o=>!o.dup44).map(o=>[o.t,[]]):rackGroups()),racks=doc.objects.filter(o=>o.k==='서가'&&!o.dup44),by=new Map(racks.map(o=>[o.t,o]));
  if(d.ks.length!==racks.length||d.ks.some(k=>!by.has(k))||racks.some(o=>o.x>200||o.y>200))return msg('서가 이름·수 또는 좌표 범위가 맞지 않습니다. 현재 배치를 불러오세요.');
  const cells=new Set();
  for(const o of racks)for(let x=0;x<o.w;x++)for(let y=0;y<o.h;y++){const k=[Math.round(o.x)+x,Math.round(o.y)+y].join();if(cells.has(k))return msg('간편 배치도 격자로 환산하면 겹칩니다. 정밀 도면은 JSON으로 저장하세요.');cells.add(k)}
  if(doc.plan42&&(dirty||!uxRead(key,null)?.plan42))return msg('먼저 초안 저장 후 적용하세요.');if(!await ask61('기존 배치도에 서가 시작 좌표를 격자로 반올림해 적용할까요? 상세 규격과 시설물은 도면에만 유지됩니다.',{ok:'적용'}))return;
  for(const k of d.ks){const o=by.get(k);d.r[k]=[Math.round(o.x),Math.round(o.y),o.w===3?1:0]}
- mapSave(d);try{await flush();msg(saveErr||STORE_BAD||metaUns?'저장 상태를 확인하세요.':'기존 배치도에 서가 좌표 반영 완료')}catch{msg('좌표 저장 오류 · 작업 파일을 확인하세요.')}
+ mapSave(d);try{await flush();msg(saveErr||STORE_BAD||metaUns?'저장 상태를 확인하세요.':'기존 배치도에 서가 좌표 반영 완료'+(plan44?' · 계획용 랙 '+plan44+'개는 반영하지 않았습니다.':''))}catch{msg('좌표 저장 오류 · 작업 파일을 확인하세요.')}
  };
  const name=()=> '서고도면_'+(elevation?'정면':solo?'상세':iso?'3D':'평면')+'_'+stamp();
  el('json').onclick=()=>download(new Blob([JSON.stringify({schema:doc.plan42?'shelf-drawing/6':doc.rows41?'shelf-drawing/4':'shelf-drawing/3',survey40:M.sid,doc})],{type:'application/json'}),name()+'.json');
@@ -916,7 +920,7 @@ function mapGet(groups=rackGroups()){const ks=groups.map(g=>g[0]);const s=M.map&
 function mapSave(D){saveCoordinates({...D,r:{...M.map?.r,...D.r}});markMeta()}
 function mapStat(groups){return hlp('ms'+JSON.stringify(groups.map(([k,a])=>[k,a.map(v=>[v.s.id,v.grid42])])),()=>{const R=new Map();const at=new Map();for(const [k,a] of groups){const o={n:0,d:0,bad:0,old:0,spot:0,ext:0,cells:a};R.set(k,o);for(const c of a)at.set(c.s.id,o)}
   const X=ledIndex();for(const x of X.L){const o=at.get(x.shelf);if(o){o.n++;if(x.chk)o.d++;if(x.chk==='없음'||x.chk==='위치다름')o.bad++;const e=expiry(x);if(typeof e==='number'&&e<THIS_YEAR)o.old++}
-    if(!x.shelf&&!x.chk){const c=placeFor(x)[0];const q=at.get(x.spot||(c&&plGrade(c.w)==='강함'?c.s:''));if(q)q.spot++}}
+    if(!x.shelf&&!x.chk){const c=placeFor(x)[0];const q=at.get(x.spot||(c&&plGrade(c.w)==='강함'&&plOk(c.w)?c.s:''))/* v39: 서가 화면(herePan)과 같게 적중률(plOk)도 봄 */;if(q)q.spot++}}
   for(const [s,a] of X.ext){const o=at.get(s);if(o)o.ext+=a.length}return R})}
 function mapCell(k,o,mx){if(MAPS.md==='prog'){const p=o.n?o.d/o.n:0;return {lv:!o.n?'none':p>=1?'done':p?'l'+Math.min(3,Math.ceil(p*3)):'l0',t:!o.n?'-':p>=1?'✓':p?`${Math.max(1,Math.floor(p*100))}%`:'0%',a:`점검 ${o.d}/${o.n}철`}}
   const v=o[MAPS.md],lab=MMD.find(m=>m[0]===MAPS.md)[1];return {lv:v?'w'+Math.min(3,Math.ceil(v/mx*3)):'l0',t:v?String(v):'',a:`${lab} ${v}철`}}

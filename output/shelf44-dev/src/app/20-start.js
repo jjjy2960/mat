@@ -34,10 +34,11 @@ function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[
 const TODO_DAYS=2;
 function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
   const mine=myRacks();
-  if(mine.length){const sh=rackGroups().filter(g=>mine.includes(g[0])).flatMap(g=>g[1].map(x=>x.s));let fin,nx;
-    if(led){const by=ledIndex().by;const st=s=>{const a=by.get(s.id)||[];return a.length>0&&a.every(x=>x.chk)};fin=sh.filter(st).length;nx=sh.find(s=>!st(s)&&(by.get(s.id)||[]).length)}
+  if(mine.length){const sh=rackGroups().filter(g=>mine.includes(g[0])).flatMap(g=>g[1].map(x=>x.s));let fin,nx,tot=sh.length;
+    /* v39: 대장 조사는 대장 철이 있는 칸만 셈(분모에 빈 칸이 들어가 '3 / 10칸 끝'과 '모두 끝냈습니다'가 함께 나왔음, 점검 지도와 숫자도 달랐음) */
+    if(led){const by=ledIndex().by;const st=s=>{const a=by.get(s.id)||[];return a.length>0&&a.every(x=>x.chk)};const sh2=sh.filter(s=>(by.get(s.id)||[]).length);tot=sh2.length;fin=sh2.filter(st).length;nx=sh2.find(s=>!st(s))}
     else{fin=sh.filter(s=>s.done).length;nx=sh.find(s=>!s.done)}
-    C.push({k:'rack',t:'내 서가',b:`${fin} / ${sh.length}칸 끝`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 끝냈습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
+    C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 끝`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 끝냈습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
       act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
   for(const c of rvTodo())C.push(c);
   {const ck=checks();let n=0,my=0;for(const [id,a] of ck.flags){const it=I.get(id);if(it&&!isLed(it)&&!it.del&&a.includes('need')){n++;if(it.dev===me)my++}}
@@ -109,7 +110,7 @@ function renderStart(){
     <h3 style="margin-top:0">이 기기·조사</h3>
     <p class="sm">입력자 <b>${esc(M.dev.name)}</b> · 라벨 기호 <b>${esc(M.dev.code)}</b> · 조사 <b>${esc(M.name)}</b>${M.org?` · ${esc(M.org)}`:''}</p>
     <details class="more" id="stSetD"><summary>입력자·라벨 기호·조사 이름 바꾸기</summary>
-    <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" style="text-transform:uppercase"></label></div>
+    <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stDev">입력자·라벨 기호 바꾸기</button></div>
     <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stRv" ${M.dev.rv?'checked':''} style="width:auto;min-height:0"> 이 기기에서 검토함 <span class="xs mut">(켜면 [시작]에 ‘검토 대기’가 보입니다. 권한이 아니라 표시입니다)</span></label>
     <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 고대비 (이 기기) <span class="xs mut">(서고 조명이 어두울 때. 글자 크기는 머리줄 [설정 ▾]의 [가 글자 …])</span></label>
@@ -125,14 +126,16 @@ function renderStart(){
   $('#stSave').onclick=saveWork;paintArch();todoWire();
   dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
   $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
-  $('#stImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
+  $('#stImport').onclick=async()=>{/* v39: 현장 모드에서는 파일을 고른 뒤에야 막혔음(J-1) → 고르기 전에 [관리 모드로] 안내, 누르면 이어서 파일 고르기 */if(M&&!AccessQ.admin()){AccessQ.allow('작업 병합',()=>$('#stImport')?.click());return}const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
   if($('#stDeskB')){$('#stDeskB').onclick=()=>deskOpen('backup');$('#stDeskE').onclick=()=>deskOpen('export')}
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
-  $('#stDev').onclick=()=>{const who=$('#stWho').value.trim();const code=$('#stCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+  $('#stDev').onclick=async()=>{const who=$('#stWho').value.trim(),raw=$('#stCode').value.trim();const code=raw.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+    if(raw&&!code)return toast(CODE_MSG39,'w');  /* v39: 한글·숫자를 적으면 '적으세요'라고만 해 무엇이 틀렸는지 몰랐음 */
     if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
     if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
-    if(other)toast(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 라벨 번호가 겹치지 않게 하세요.`,'w');
+    /* v39: 겹침 경고가 바로 뒤 '바꿨습니다'에 덮여 사라졌음 → 바꾸기 전에 묻기 */
+    if(other&&!await ask61(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 같은 라벨 번호가 두 번 나올 수 있습니다. 그래도 바꿀까요?`,{ok:'그래도 바꾸기',danger:true}))return;
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
     if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
   $('#stHc').onchange=()=>hcSet($('#stHc').checked);
@@ -140,14 +143,21 @@ function renderStart(){
   $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
   $('#stArchGo').onclick=archStash;
   $('#stWipe').onclick=async()=>{const all37=live(),led37=all37.filter(isLed).length,own37=all37.length-led37; /* v37: 대장 조사에서 0건으로 나오던 문제 */
-    const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    const p39=modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    /* v39: '지우기'를 적지 않고 [지우기]를 누르거나 적은 뒤 Enter를 치면 알림 없이 창만 닫혔음(Enter는 취소로 감) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
+    {const t=$('#wipeT'),wb=$('#modalBox .acts button[data-i="1"]'),ok=()=>t.value.trim()==='지우기';if(t&&wb){wb.disabled=true;t.oninput=()=>{wb.disabled=!ok()};
+      t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'w')}}}
+    const v=await p39;
+    if(v&&$('#wipeT').value.trim()!=='지우기')toast("칸에 '지우기'를 적어야 지워집니다. 지우지 않았습니다",'w');
     if(v&&$('#wipeT').value.trim()==='지우기'){if(READONLY||LOCK_LOST)return toast('다른 창에서 이어서 쓰고 있어 지우지 않았습니다','w');if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;if(READONLY||LOCK_LOST)return toast('다른 창에서 이어서 쓰고 있어 지우지 않았습니다','w');resetUi22();if(await wipeAll()===false)return;M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
-$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+/* v39: 라벨 기호 칸에 한글·숫자만 적었을 때 알림 */
+const CODE_MSG39='라벨 기호는 영문 1~2자(예: A)입니다. 자판을 영문으로 바꿔 적으세요';
+$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),rawC=$('#nsCode').value.trim(),code=rawC.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];
   for(const [bad,sel] of miss){const el=$(sel);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
   const empty=miss.filter(m=>m[0]);
-  if(empty.length){$(empty[0][1]).focus();return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
+  if(empty.length){$(empty[0][1]).focus();if(rawC&&!code&&empty.length===1)return toast(CODE_MSG39+' (아래 A·B·C·D를 눌러도 됩니다)','w');return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';CLOCK_MAX=0;regDev();markMeta();flush();renderAll();

@@ -30,6 +30,12 @@ async function check23(w){
  return true
  }finally{w.integrity23=p}
 }
+/* v39: 검증 실패 문구('SHA-256 불일치'·'검증값 누락'·'백업 구성 오류')가 개발 용어뿐이라 무엇을 할지 몰랐음.
+   던지는 곳은 그대로 두고(시험이 원문을 봄) 보여 줄 때만 쉬운 문장을 앞에 붙이고 원문은 괄호에 남김. only면 쉬운 문장만(없으면 '') */
+function plainErr39(e,only){const m=String(e?.message||e||'');let t='';
+ if(/SHA-256 불일치|검증값 누락|검증값 없음/.test(m))t='파일이 저장된 뒤 바뀌었거나 옮기는 중 손상되었습니다. 보낸 기기에서 파일을 다시 저장해 받으세요';
+ else if(/백업 구성 오류/.test(m))t='백업 ZIP 안의 파일이 빠졌거나 손상되었습니다. 백업 ZIP을 다시 만들거나 다시 받으세요';
+ return only?t:t?t+' ('+m+')':m}
 async function protected23(w){
  w.protected23=true;w.integrity23=await proof23(w);return JSON.stringify(w)
 }
@@ -37,12 +43,28 @@ function validRows23(rows){
  const seen=new Set();
  for(const a of rows){if(a?.moves34!=null&&(!Array.isArray(a.moves34)||a.moves34.some(e=>!e||typeof e.id!=='string'||!Object.hasOwn(labels34,e.k)||!Number.isFinite(e.t)||e.replaces!=null&&!Array.isArray(e.replaces))||new Set(a.moves34.map(e=>e.id)).size!==a.moves34.length))throw Error('이동 기록 형식 오류');if(!a||typeof a.id!=='string'||!/^[A-Z]{1,2}-?[0-9]{1,7}$/i.test(a.id)||seen.has(a.id))throw Error('관리번호 누락·중복 또는 형식 오류');seen.add(a.id)}
 }
-async function archiveRead23(f){
+async function archiveRead23(f,delta){
  const z=XLSX.CFB.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
  const part=k=>{const a=z.FileIndex.filter(x=>x.name===k);if(a.length!==1)throw Error('백업 구성 오류 · '+k);return new TextDecoder('utf-8',{fatal:true}).decode(a[0].content)};
+ /* v39: [변경분 ZIP 저장](splitQ) 파일은 work.json 없이 delta-NNNNN-of-N.json 조각과 manifest만 있어 '백업 구성 오류 · work.json'으로 늘 실패했음(J-2)
+    → 합치기(delta 참)에서는 manifest·조각 수를 검사한 뒤 조각들을 돌려주고, 백업 검증 쪽에서는 할 일을 알려 줌 */
+ if(!z.FileIndex.some(x=>x.name==='work.json')&&z.FileIndex.some(x=>/^delta-\d+-of-\d+\.json$/.test(x.name))){
+  if(!delta)throw Error('변경분 ZIP입니다. 전체 백업이 아니므로 [다른 PC 작업 파일 불러와 합치기]로 합치세요');return {deltaParts39:await deltaZip39(z,part)}}
  const txt=part('work.json'),sum=part('manifest-sha256.txt').trim();
  if(sum!==await digest23(txt)+'  work.json')throw Error('ZIP 파일 SHA-256 불일치');
  const w=JSON.parse(txt);if(!w.integrity23||w.schema!=='slr-work/1')throw Error('검증 가능한 전체 백업이 아닙니다');return w
+}
+/* v39: 변경분 ZIP 조각 읽기(J-2). manifest-sha256.txt의 모든 줄과 조각 1..N이 다 있는지, SHA-256이 맞는지 본 뒤 [{name,w}] */
+async function deltaZip39(z,part){
+ const lines=part('manifest-sha256.txt').trim().split('\n').map(l=>l.trim()).filter(Boolean),want=new Map();
+ for(const l of lines){const m=/^([0-9a-f]{64}) {2}(delta-\d+-of-\d+\.json)$/.exec(l);if(!m)throw Error('백업 구성 오류 · manifest-sha256.txt');want.set(m[2],m[1])}
+ const n=+(/-of-(\d+)\.json$/.exec([...want.keys()][0]||'')||[])[1];
+ if(!n||want.size!==n)throw Error('변경분 ZIP의 조각 목록이 맞지 않습니다 · manifest-sha256.txt');
+ const out=[];
+ for(let i=1;i<=n;i++){const name='delta-'+String(i).padStart(5,'0')+'-of-'+n+'.json';if(!want.has(name))throw Error('변경분 ZIP에 조각이 빠졌습니다 · '+name);
+  const txt=part(name);if(want.get(name)!==await digest23(txt))throw Error('ZIP 파일 SHA-256 불일치 · '+name);
+  const w=JSON.parse(txt);if(w?.schema!=='slr-delta/1')throw Error('백업 구성 오류 · '+name);out.push({name,w})}
+ return out
 }
 async function sandbox23(w){
  if(!await check23(w))throw Error('검증값 없음');
@@ -77,7 +99,7 @@ async function package23(test=false){const who32=identity32,at32=rev32();
  const ok=await modal('<h3>시험 복원 통과</h3><p>'+esc(w.name)+' · 삭제 포함 '+p.count.toLocaleString()+'철 · 서가 그룹 '+p.shelves.length+'개</p><p>전체 작업 데이터와 서가별 SHA-256 일치</p><p class="sm">현재 조사는 바뀌지 않았습니다. 다른 기기에서는 첫 화면의 작업 파일 불러오기에서 ZIP을 선택하세요. 현재 조사에 병합하려면 작업 파일 병합을 이용하세요. 로컬 초안과 기기 내 사본은 포함하지 않습니다.</p>',test?[{label:'닫기',v:null}]:[{label:'취소',v:null},{label:'ZIP 저장',cls:'p',v:1}]);
  /* v38: 검증한 백업 ZIP도 작업 파일 저장으로 셈 (머리줄·배터리 경고가 계속 '저장 안 함'이던 문제) */
  if(ok&&await download(f,f.name)!==false&&!test){if(M&&identity32===who32&&rev32()===at32){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who32,rev32());renderBanner()}else exported32(who32,at32)}
- }catch(e){stopWait();await modal('<h3>백업 검증 실패</h3><p>'+esc(e.message)+'</p><p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
+ }catch(e){stopWait();const t39=plainErr39(e,true);/* v39: 쉬운 문장 먼저, 원문은 작게 */await modal('<h3>백업 검증 실패</h3><p>'+esc(t39||e.message)+'</p>'+(t39?'<p class="sm mut">'+esc(e.message)+'</p>':'')+'<p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
 }
 async function points23(){
  /* 12-15R23: 복구 지점 창 하나. 작업 도구 [복구 지점]·바로가기 [저장·복구]·시작 화면이 모두 이 창을 엽니다(공간 진단도 여기로 합침) */

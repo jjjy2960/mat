@@ -24,8 +24,8 @@ const TS={
  note:['비고 (+상태)',(it,c)=>[it.note,(it.cond||[]).join('·'),c.noId&&!isLed(it)?`임시번호 ${it.id}`:''].filter(Boolean).join(' / ')],
  cond:['상태',it=>(it.cond||[]).join(', ')],
  found:['점검결과 (있음)',it=>isLed(it)?(it.chk||''):'있음'],
- at:['입력 일시',it=>fmtT(it.at)],
- by:['입력자',it=>it.by||''],
+ at:['입력 일시',it=>fmtT(isLed(it)?it.cAt:it.at)],  /* v39: 대장 철은 불러온 시각·기기 대신 점검한 시각·사람 (TS.cAt·cBy와 같은 규칙) */
+ by:['입력자',it=>isLed(it)?it.cBy||'':it.by||''],
  flags:['자동검사 (검사 결과)',(it,c)=>(c.ck.flags.get(it.id)||[]).filter(f=>!['unok','nobox','rvq','rvback'].includes(f)).map(f=>FLAGS[f][0]).join(', ')],
  ok:['확정 여부',it=>it.ok?'확정':''],
  rv:['검토 상태',it=>isLed(it)?'':rvSt(it)],
@@ -130,9 +130,9 @@ function guessMap(cols){const used=new Set(),keys=new Set();
 async function formFromFile(f){
   if(!/\.xls[xm]$/i.test(f.name))throw new Error('양식은 .xlsx 파일만 읽습니다. 엑셀에서 ‘다른 이름으로 저장 > Excel 통합 문서(.xlsx)’로 바꿔 주세요.');
   if(typeof ExcelJS==='undefined')throw new Error('엑셀 도구를 불러오지 못했습니다');
-  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await readBuf(f));
+  const wb=new ExcelJS.Workbook();try{await wb.xlsx.load(await readBuf(f))}catch(e){quiet(e);throw new Error('엑셀 파일을 열지 못했습니다. 암호를 풀었는지, 엑셀에서 열리는지 확인하고 ‘다른 이름으로 저장 > Excel 통합 문서(.xlsx)’로 다시 저장해 고르세요.')}  /* v39: 영어 내부 오류 대신 할 일을 알려 줌 */
   let best=null;wb.eachSheet(ws=>{const s=scanSheet(ws);if(s&&(!best||s.score>best.score))best=s});
-  if(!best||best.score<2)throw new Error('머리글(제목·생산연도·보존기간 같은 열 이름)을 찾지 못했습니다.');
+  if(!best||best.score<2)throw new Error('머리글(제목·생산연도·보존기간 같은 열 이름)을 찾지 못했습니다. 시트의 첫 30줄 안에 ‘기록물철 제목’·‘생산연도’·‘보존기간’ 같은 열 이름 줄이 있어야 합니다. 시트 보호가 걸려 있으면 풀고 다시 저장해 고르세요.');  /* v39 */
   return buildForm(best,f.name)}
 
 /* ---- 양식대로 엑셀 쓰기 ---- */
@@ -198,7 +198,7 @@ function renderForm(){if(!M)return;const F=form();
   $('#fmSel').innerHTML=`<option value="base">${esc((M.forms&&M.forms.base||FORM0).name)}</option>`+own.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
   $('#fmSel').value=F.id||'base';
   const used=F.cols.filter(c=>c.src!=='blank').length;
-  $('#fmInfo').innerHTML=`<b>${esc(F.name)}</b> · 열 ${F.cols.length}개 (값이 들어가는 열 ${used}) · 머리글 ${F.he-F.hs+1}줄${F.from?` · 불러온 파일: ${esc(F.from)}`:''}${F.id!=='base'&&!(LG()&&LG().fid===F.id)?` <button class="btn s w" id="fmDel">이 양식 지우기</button>`:(M.forms&&M.forms.base?` <button class="btn s" id="fmReset">기본 양식 처음대로</button>`:'')}`;
+  $('#fmInfo').innerHTML=`<b>${esc(F.name)}</b> · 열 ${F.cols.length}개 (값이 들어가는 열 ${used}) · 머리글 ${F.he-F.hs+1}줄${F.from?` · 불러온 파일: ${esc(F.from)}`:''}${F.id!=='base'&&!(LG()&&LG().fid===F.id)?` <button class="btn s w" id="fmDel">이 양식 지우기</button>`:(F.id==='base'&&M.forms&&M.forms.base?` <button class="btn s" id="fmReset">기본 양식 처음대로</button>`:(LG()&&LG().fid===F.id?' <span class="xs mut">대장 양식은 [대장 점검]에서 다시 불러옵니다</span>':''))}`;  /* v39: 대장 양식 줄에서 ‘기본 양식 처음대로’가 기본 양식을 덮고 대장 양식을 끊던 것 */
   $('#fmPrev').innerHTML=formPreview(F);
   const opts=k=>TSORD.map(s=>`<option value="${s}" ${s===k?'selected':''}>${esc(TS[s][0])}</option>`).join('');
   $('#fmMap').innerHTML=`<table class="t fmmap"><thead><tr><th>열</th><th>양식의 열 이름</th><th>들어갈 값</th><th>값 (고정값·처음값)</th><th>값 바꾸기 (기관 코드)</th><th>입력 화면</th></tr></thead><tbody>${F.cols.map((c,i)=>`<tr><td class="n">${esc(c.letter)}</td><td>${esc(c.label||'(이름 없음)')}</td><td><select data-src="${i}">${opts(c.src)}</select></td><td>${c.src==='x'||c.src==='const'?`<input data-def="${i}" value="${esc(c.def||'')}" placeholder="${c.src==='const'?'모든 철에 넣을 값':'비우면 빈칸'}" ${c.opts?`list="fmo${i}"`:''}>${c.opts?`<datalist id="fmo${i}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`:''}</td><td>${c.src==="blank"?"":`<input data-vmap="${i}" value="${esc(c.vmap||'')}" placeholder="예: 영구=40, 준영구=25" style="min-width:12em">`}</td><td>${c.src==='x'?`<label class="row sm"><input type="checkbox" data-show="${i}" ${c.show!==false?'checked':''} style="width:auto;min-height:0"> 보이기</label>`:''}</td></tr>`).join('')}</tbody></table>
@@ -210,7 +210,10 @@ function renderForm(){if(!M)return;const F=form();
   $$('[data-vmap]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();const v=s.value.trim();G.cols[+s.dataset.vmap].vmap=v||undefined;formTouch(G);$('#fmPrev').innerHTML=formPreview(G);if(v)toast(`값 바꾸기 ${vmapParse(v).size}개를 넣었습니다`)});
   $$('[data-show]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.show].show=s.checked;formTouch(G)});
   if($('#fmDel'))$('#fmDel').onclick=async()=>{const v=await modal(`<h3>‘${esc(F.name)}’ 양식을 지웁니다</h3><p class="sm">입력한 철은 그대로입니다. 기본 양식으로 돌아갑니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;M.forms[F.id]={id:F.id,del:1,t:now(),name:F.name,cols:[]};M.formId='base';M.formT=now();markMeta();ver++;renderForm();paintFormLabels()};
-  if($('#fmReset'))$('#fmReset').onclick=()=>{const b=clone(FORM0);b.t=now();M.forms.base=b;M.formId='base';M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast('기본 양식을 처음대로 되돌렸습니다')}}
+  /* v39: 손본 것이 있으면 무엇이 사라지는지 세어 한 번 묻고, 지금 쓰는 양식(M.formId)은 건드리지 않음 */
+  if($('#fmReset'))$('#fmReset').onclick=async()=>{const cur=M.forms.base;if(cur&&(JSON.stringify(cur.cols)!==JSON.stringify(FORM0.cols)||cur.name!==FORM0.name)){const vm=cur.cols.filter(c=>c.vmap).length,cs=cur.cols.filter(c=>c.src==='const').length;
+    if(!await ask61(`기본 양식을 처음대로 되돌릴까요?\n고친 열 연결${vm?` · 값 바꾸기 ${vm}개`:''}${cs?` · 고정값 ${cs}개`:''} · 보이기 설정이 모두 사라집니다. 되돌릴 수 없습니다`,{ok:'처음대로',danger:true}))return}
+    const b=clone(FORM0);b.t=now();M.forms.base=b;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast('기본 양식을 처음대로 되돌렸습니다')}}
 function formPreview(F){
   const span=new Map(),hide=new Set();
   for(const [r1,c1,r2,c2] of F.merges){span.set(r1+':'+c1,[r2-r1+1,c2-c1+1]);for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(r!==r1||c!==c1)hide.add(r+':'+c)}

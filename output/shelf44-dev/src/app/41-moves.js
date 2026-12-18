@@ -572,7 +572,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
    <div class="grid2">
     <div class="pan"><h3 style="margin-top:0">계획 ① 서가 통째로</h3>
      <p class="xs mut" style="margin:0 0 6px">한 줄에 하나: <b>보낼 서가 &gt; 받을 서가</b>. 범위도 됩니다(칸 수가 같아야 함).</p>
-     <textarea id="mvPairs" rows="4" placeholder="01-04 > 05-01&#10;01-05~01-08 > 05-02~05-05"></textarea>
+     <textarea id="mvPairs" rows="4" placeholder="01-04 > 05-01&#10;01-05~01-08 > 05-02~05-05">${esc(MV.pairs||'')}</textarea>
      <div class="row" style="margin-top:6px"><button class="btn p" id="mvPairGo">계획에 넣기</button></div><div id="mvPairMsg" class="sm" style="margin-top:6px"></div></div>
     <div class="pan"><h3 style="margin-top:0">계획 ② 골라서 차례로 채우기</h3>
      <div class="grid2"><label class="fld"><span>옮길 철이 있는 서가 (비우면 전체)</span><input id="mvFrom" placeholder="예: 01-01~03-08 또는 01" value="${esc(MV.f||'')}"></label>
@@ -590,7 +590,9 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     <div class="row" style="margin-top:10px"><button class="btn" id="mvXlsx" ${P.length?'':'disabled'}>이동 목록 엑셀 (지시서)</button><button class="btn w" id="mvClear" ${P.some(x=>!x.mvd)?'':'disabled'}>아직 안 옮긴 계획 모두 지우기</button></div></div>`;
   /* 계획 ① */
   $('#mvPairs').onkeydown=e=>e.stopPropagation();
-  $('#mvPairGo').onclick=()=>{snapTake('이동 계획 전');const r=planPairs($('#mvPairs').value);$('#mvPairMsg').innerHTML=(r.rep.length?r.rep.map(esc).join('<br>'):'')+(r.bad.length?`<div class="warnbox">알아보지 못한 줄: ${r.bad.map(esc).join(' / ')}</div>`:'');if(r.n){toast(`${r.n}철을 계획에 넣었습니다`);const m=$('#mvPairMsg').innerHTML;renderMove();$('#mvPairMsg').innerHTML=m}};
+  /* v39: 다른 단추·거르기로 화면을 다시 그리면 아직 넣지 않은 계획 ①·② 글이 사라졌음 → MV에 둠 */
+  $('#mvPairs').oninput=e=>MV.pairs=e.target.value;$('#mvFrom').oninput=e=>MV.f=e.target.value.trim();$('#mvTo').oninput=e=>MV.t=e.target.value.trim();$('#mvCap').oninput=e=>MV.c=e.target.value.trim();
+  $('#mvPairGo').onclick=()=>{snapTake('이동 계획 전');const r=planPairs($('#mvPairs').value);$('#mvPairMsg').innerHTML=(r.rep.length?r.rep.map(esc).join('<br>'):'')+(r.bad.length?`<div class="warnbox">알아보지 못한 줄: ${r.bad.map(esc).join(' / ')}</div>`:'');if(r.n){toast(`${r.n}철을 계획에 넣었습니다`);MV.pairs='';const m=$('#mvPairMsg').innerHTML;renderMove();$('#mvPairMsg').innerHTML=m}};
   /* 계획 ② */
   const fillFv=()=>{const k=$('#mvFk').value;const s=$('#mvFv');if(!k){s.innerHTML='<option value="">—</option>';s.disabled=true;return}s.disabled=false;
     const c=new Map();for(const x of movable())if(!x.mvd){const v=skLabel(k,x);c.set(v,(c.get(v)||0)+1)}

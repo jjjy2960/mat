@@ -1092,7 +1092,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 </style></head>
 <body>
 <a class="skip44" href="#main44">본문으로 건너뛰기</a>
-<nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-label="화면 설정">모바일 ▾</button><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
+<nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
   <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 @LABEL@</span></small></div>
@@ -1100,7 +1100,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
  <button type="button" class="btn s gsbtn" id="kbBtn" title="단축키 목록 (F1)" aria-keyshortcuts="F1">단축키 <kbd>F1</kbd></button>
- <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-label="화면 색상 전환"></button><button class="btn s" id="fs36" title="글자 보통 → 크게 → 아주 크게 (이 기기)">가 글자 보통</button><div class="savest" id="saveSt">불러오는 중…</div>
+ <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><span id="skin28L" hidden>화면 색</span><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-labelledby="skin28L skin28"></button><button class="btn s" id="fs36" title="글자 보통 → 크게 → 아주 크게 (이 기기)">가 글자 보통</button><div class="savest" id="saveSt">불러오는 중…</div>
 </header>
 <nav id="tabs" role="tablist" aria-label="조사 작업">
  <button data-t="start" role="tab">시작</button>
@@ -1115,7 +1115,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <button data-t="draw" role="tab">서가 도면</button>
  <button data-t="out" role="tab">출력</button>
 </nav>
-<div id="help321" hidden>휴대폰에서 화면을 다시 보려면 Chrome 메뉴 대신 아래 <b>↻ 갱신</b>을 누르세요. 작업 후에는 마감 점검에서 작업 파일(전체)을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
+<div id="help321" hidden><!-- v39: 없는 단추(↻ 갱신)를 가리키던 것 --><!-- v39: 조사가 있을 때만 보이게 바뀜(47-ooxml-writer.js) -->휴대폰에서 화면을 다시 보려면 Chrome 새로고침 대신 바로 아래 줄의 <b>화면 갱신</b> 단추를 누르세요. 작업 후에는 마감 점검에서 작업 파일(전체)을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
 <div id="layer45" hidden></div><button type="button" class="btn s" id="return50" hidden></button>
 <div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
 
@@ -1128,14 +1128,14 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <h2>새 조사 시작</h2>
    <p class="join35 mut">이 기기에 저장하고 인터넷 없이 씁니다. 다른 기기에서 만든 조사에 참여하면 <button type="button" class="btn s" id="nsJoin35">받은 참여 파일로 시작</button></p>
    <fieldset class="kinds" aria-label="조사 종류">
-    <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
-    <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
+    <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기 (명단 없음)</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
+    <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검 (명단 엑셀 있음)</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
    </fieldset>
    <div class="grid2">
     <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
     <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
     <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" placeholder="예: 김등록"></label>
-    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자)</span><div class="row code35"><input id="nsCode" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocomplete="off" style="text-transform:uppercase;width:5em"><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
+    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자)</span><div class="row code35"><input id="nsCode" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase;width:5em"><!-- v39: #stCode처럼 영문 대문자 자판을 권함(B-2) --><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
    </div>
    <fieldset class="devs35" aria-label="이 조사에 쓰는 기기 수"><span class="sm"><b>기기</b></span>
     <label><input type="radio" name="nsDevs" value="1" checked> 한 대</label>
@@ -1173,7 +1173,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <h2>부서·단위과제 기준표</h2>
    <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
    <textarea id="cdPaste" placeholder="머리글 줄 포함해서 붙여넣기 (예: 부서명 ⇥ 단위과제명 ⇥ 보존기간)"></textarea>
-   <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기</label></div>
+   <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기 (한 번만)<!-- v39: 불러온 뒤 체크가 꺼짐(L-7) --></label></div>
    <div id="cdMsg" class="sm" style="margin-top:8px"></div>
    <h3>지금 기준표</h3>
    <div id="cdNow"></div>
@@ -1212,7 +1212,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   </div>
   <div>
    <h3 class="h27">지금 서가 <span id="shCount" class="mut sm"></span></h3>
-   <p class="xs mut" style="margin:0 0 6px">칸을 누르면 그 칸으로 입력을 시작합니다. −/+는 그 서가의 끝 칸을 빼고 더합니다 (철이 들어간 칸은 빠지지 않음).</p>
+   <p class="xs mut" style="margin:0 0 6px">칸을 누르면 그 칸으로 입력을 시작합니다. 칸 수를 바꾸려면 [칸 수 고치기]를 누르세요 (철이 들어간 칸은 빠지지 않음).</p>
    <div id="shNow" class="scroll" style="max-height:440px"></div>
   </div>
   </div>
@@ -1272,7 +1272,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <div id="switch50" role="group" aria-label="입력 작업"><button data-pane50="write" aria-pressed="true">철 입력</button><button data-pane50="list">등록 목록</button><button data-pane50="tools">서가·설정</button></div>
 <div id="uxBar"><strong id="uxWhere"></strong><button class="btn" id="uxFocus">집중 입력</button><button class="btn" id="uxPast">이 철 이력</button><button class="btn" id="uxGoMap">배치도</button></div>
  <div class="ibar">
-  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><span id="left36" class="left36" aria-live="polite"></span></div>
+  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off" placeholder="예: 01-01"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><span id="left36" class="left36" aria-live="polite"></span></div>
   <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="numeric" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
   <div class="grp" id="shEnd34" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span><button class="btn s" id="shDone">이 서가 끝</button></div>
  </div>
@@ -1286,8 +1286,8 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="fg">
     <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
-     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span></div><input id="fY1" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="15 또는 2015, 모르면 ?" autocomplete="off"></div>
-     <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="비우면 시작과 같음" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span><span class="xs" style="font-weight:400;white-space:nowrap">모르면 ?</span><!-- v39: 예시 글이 잘려 안 보이던 안내 --></div><input id="fY1" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="예: 2015" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="비우면 같음" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_vol">권호</span></div><input id="fVol" enterkeyhint="done" placeholder="예: 1/2" autocomplete="off"></div>
     </div>
     <div class="fg2">
@@ -1319,7 +1319,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     </div>
     <div class="keys">
      <kbd>Enter</kbd> 저장하고 다음 · <kbd>Tab</kbd> 다음 칸 · <kbd>Alt</kbd>+<kbd>↓</kbd> 연도+1 · <kbd>Alt</kbd>+<kbd>V</kbd> 다음 권 · <kbd>Alt</kbd>+<kbd>B</kbd> 상자 담기 켜기/끄기 · <kbd>Alt</kbd>+<kbd>N</kbd> 새 상자 · <kbd>Esc</kbd> 고치기 그만<br>
-     회색 바탕 칸은 앞 철 값을 이어받은 것입니다. 대개 제목만 바꾸고 Enter.
+     왼쪽에 청록 띠가 있는 칸은 앞 철 값을 이어받은 것입니다. 대개 제목만 바꾸고 Enter.
     </div>
    </div>
   </div>
@@ -1353,7 +1353,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="bulk hide" id="tdBulk">
     <b id="bkN"></b>
     <select id="bkField" aria-label="한꺼번에 바꿀 칸"></select>
-    <input id="bkVal" placeholder="바꿀 값">
+    <input id="bkVal" placeholder="바꿀 값" aria-label="바꿀 값">
     <button class="btn s p" id="bkApply">적용</button>
     <button class="btn s" id="bkOk">확정</button>
     <button class="btn s" id="bkUnok">확정 풀기</button>
@@ -1380,7 +1380,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <p class="sm mut">[양식·기준표]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
    <div class="row" style="margin-bottom:8px"><label class="row sm"><input type="radio" name="outScope" value="ok" checked style="width:auto;min-height:0"> <span id="osOk">확정된 철만</span></label><label class="row sm"><input type="radio" name="outScope" value="all" style="width:auto;min-height:0"> <span id="osAll">지운 것 빼고 전부</span></label><label class="row sm hide" id="osLedW"><input type="radio" name="outScope" value="led" style="width:auto;min-height:0"> <span id="osLed">대장 점검: 실제 있는 철 전부</span></label></div>
    <label class="fld"><span>줄 순서</span><select id="outSort" style="width:auto"><option value="auto">일련번호가 있으면 일련번호 순, 없으면 서가 순</option><option value="shelf">서가 → 서가 안 순서</option><option value="box">상자 → 서가</option><option value="serial">일련번호</option><option value="id">임시번호</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option><option value="dret">부서 → 보존기간 → 종료연도</option><option value="ret">보존기간 → 부서 → 종료연도</option><option value="y2">종료연도 → 부서 → 보존기간</option></select></label>
-   <label class="chk" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="outSplit45" style="width:auto;min-height:0"> <span>생산부서(실과)별로 시트 나누기 <span class="xs mut">· 맨 앞에 전체 시트, 시트마다 연번은 1부터</span></span></label>
+   <label class="chk" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="outSplit45" style="width:auto;min-height:0"> <span>생산부서(실과)별로 시트 나누기 <span class="xs mut">· 맨 앞에 전체 시트, 같은 철은 어느 시트에서나 같은 연번</span></span></label>
    <div class="row" style="margin-top:12px"><button class="btn p" id="outForm">목록대장 엑셀 저장</button> <button class="btn" id="outFormCsv" title="한 표로 저장합니다. 다른 프로그램(기관 시스템 등록, 통계)에 넣을 때 씁니다.">CSV로 저장</button></div>
    <p class="sm" id="outMsg" style="margin-top:8px"></p>
    <details class="more" style="margin-top:6px"><summary>이관목록 엑셀 (열을 직접 골라 따로 만들기)</summary>

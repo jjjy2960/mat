@@ -11,7 +11,9 @@ function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut
   $$('[data-nm]').forEach(x=>x.onchange=()=>{T[+x.dataset.nm].name=x.value.trim()||SRC[T[+x.dataset.nm].k][0];ch()});
   $$('[data-up]').forEach(x=>x.onclick=()=>{const i=+x.dataset.up;[T[i-1],T[i]]=[T[i],T[i-1]];ch();renderTpl()});
   $$('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[T[i+1],T[i]]=[T[i],T[i+1]];ch();renderTpl()})}
-$('#tplReset').onclick=()=>{M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl()};
+$('#tplReset').onclick=()=>{/* v39: 손으로 고친 열 이름·순서가 알림·되돌리기 없이 사라졌음(L-8) → 옛 설정을 남겨 되돌리기 알림 */const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);
+  M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl();
+  toast('이관목록 열을 기본으로 되돌렸습니다','',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.tpl=old;M.tplT=now();if(old===undefined)delete M.tpl;markMeta();renderTpl()}})};
 const outScope=()=>($$('[name=outScope]').find(x=>x.checked)||{}).value||'ok';
 let outScopeUser=false;
 function outScopeInfo(){if(!M)return;const L=listItems(),k=L.filter(x=>x.ok).length;
@@ -115,7 +117,10 @@ $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(ou
   /* v38: 대장 양식 칸은 원래 대장 값(lr)을 그대로 쓰므로, 위치다름 철의 서가·비고는 위에서 고친 값으로 덮어 씀 */
   const base38=ledCell61(false),cell=(c,it,ctx,st)=>it.chk==='위치다름'&&it.real&&(c.src==='shelf'||c.src==='note')?(it[c.src]||null):base38(c,it,ctx,st);
   await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R2,{ledger:true,cell});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
-function boxRange(){const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)set.add(String(i))}else if(p)set.add(/^\d+$/.test(p)?String(+p):p)}return set}
+/* v39: ‘20-10’처럼 거꾸로 적어도 받고, 2000개를 넘는 범위는 잘랐다고 알림 (예전엔 말없이 빈 범위·2000개) */
+function boxRange(){boxRange.cut=false;const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){let a=+m[1],z=+m[2];if(a>z)[a,z]=[z,a];if(z-a>=2000)boxRange.cut=true;for(let i=a;i<=z&&i-a<2000;i++)set.add(String(i))}else if(p)set.add(/^\d+$/.test(p)?String(+p):p)}return set}
+const cvNone39=rg=>(rg?`고른 범위(${$('#cvRange').value.trim()})에 상자가 없습니다.`:'상자 번호가 있는 철이 없습니다.')+(boxRange.cut?' 범위 하나는 2000상자까지만 봅니다.':'');
+const cvCut39=()=>boxRange.cut?' · 범위 하나는 2000상자까지만 찍습니다':'';
 function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6 참고 양식)'){return `<div class="cov${half?' half':''}"><table>
   <tr><th>기관명</th><td>${esc(M.org||'')}</td></tr>
   <tr><th>상자번호</th><td><span class="bn">${esc(b.no)}</span></td></tr>
@@ -131,10 +136,10 @@ function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번
   for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(x.task)}</td><td>${esc(x.dept)}</td></tr>`).join('')}</tbody></table></div></div>`)}
   return pages}
-$('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
-  $('#cvMsg').textContent=`상자 ${B.length}개 표지`;doPrint(coverPages(B,+$('#cvPer').value))};
-$('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent='상자 번호가 있는 철이 없습니다.';toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
-  const pages=listPages(B);$('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`;doPrint(pages.join(''))};
+$('#cvPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+  $('#cvMsg').textContent=`상자 ${B.length}개 표지`+cvCut39();  /* v39: #cvMsg 문구를 범위에 맞춤 */doPrint(coverPages(B,+$('#cvPer').value))};
+$('#blPrint').onclick=()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+  const pages=listPages(B);$('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`+cvCut39();doPrint(pages.join(''))};
 /* 대장 조사: 가장 중요한 결과물을 출력 맨 위에 */
 let card48='';
 function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.querySelector(':scope>.grid2');const listPan=$('#outForm')?.closest('.pan');if(!grid||!listPan)return;

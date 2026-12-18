@@ -163,14 +163,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 
 /* v16 F2: 저장소를 읽다 실패해 막힌 화면에서도 자료를 꺼낼 수 있게, 해석하지 않고 원본 그대로 JSON 파일로 내려받음
-   (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 새 판에서 [작업 파일 불러오기]로 살펴볼 수 있음 */
+   (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 새 판에서 [작업 파일 불러오기]로 살펴볼 수 있음
+   v39: 전에는 이 파일을 받아 주는 곳이 없었음 → receive가 rawWork39로 작업 파일 모양으로 바꿔 받음 */
 function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+e.message,'w');return res(false)}
   rq.onerror=()=>{toast('저장소를 열 수 없습니다','w');res(false)};
   rq.onsuccess=()=>{const d=rq.result,out={rawDump16:1,t:new Date().toISOString(),kv:{},items:[],bad:0};
     const names=[...d.objectStoreNames].filter(n=>n==='kv'||n==='items');if(!names.length){toast('저장된 자료가 없습니다','w');return res(false)}
     let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+e.message,'w');return res(false)}
     for(const n of names){const c=tx.objectStore(n).openCursor();c.onsuccess=()=>{const r=c.result;if(!r)return;try{const v=r.value;if(n==='items')out.items.push(v);else out.kv[String(r.key)]=v}catch(e){out.bad++}r.continue()}}
-    tx.oncomplete=()=>{let txt;try{txt=JSON.stringify(out)}catch(e){toast('원본을 글자로 바꾸지 못했습니다','w');return res(false)}
+    tx.oncomplete=()=>{try{d.close()}catch{}let txt;try{txt=JSON.stringify(out)}catch(e){toast('원본을 글자로 바꾸지 못했습니다','w');return res(false)}
+      /* v39: 건수를 저장 묶음(~, 최대 250철) 수가 아니라 실제 철 수로 셈. 파일에는 깨진 묶음도 보이도록 원본 그대로 둠 */
+      let nIt=0,nBad=0;for(const v of out.items){try{nIt+=unpack30(v).length}catch{nBad++}}
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='저장소원본_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
-      toast('저장소 원본을 내려받았습니다 · 철 '+out.items.length+'건'+(out.bad?' · 읽지 못한 칸 '+out.bad:''));res(true)};
-    tx.onerror=()=>{toast('저장소를 끝까지 읽지 못했습니다','w');res(false)}}})}
+      toast('저장소 원본을 내려받았습니다 · 철 '+nIt+'건'+(nBad?' · 풀지 못한 묶음 '+nBad:'')+(out.bad?' · 읽지 못한 칸 '+out.bad:''));res(true)};
+    tx.onerror=()=>{try{d.close()}catch{}toast('저장소를 끝까지 읽지 못했습니다','w');res(false)}}})}

@@ -41,7 +41,7 @@ async function dirMine(){if(READONLY||!M)return;
   catch(e){toast('폴더에 파일을 만들지 못했습니다: '+e.message)}
   renderStart();renderBanner()}
 function dirHtml(){if(!dirSupported())return '';
-  return `<h3>공유 폴더로 합치기</h3><p class="sm">${dirh?`폴더: <b>${esc(dirh.name)}</b>${M.dirT?` · 마지막 합치기 ${fmtT(M.dirT)}`:''}`:'정하지 않음'}</p>
+  return `<h3>공유 폴더로 합치기</h3><p class="sm">${dirh?`폴더: <b>${esc(dirh.name)}</b>${M.dirT?` · 마지막 확인 ${fmtT(M.dirT)}`/* v39: 폴더를 살핀 시각이라 '합치기'로 쓰면 취소·실패·새 파일 없음에도 합친 것처럼 보였음 */:''}`:'정하지 않음'}</p>
     <div class="row"><button class="btn p" id="stDir">${dirh?'폴더의 다른 PC 파일 모두 합치기':'공유 폴더 정하고 합치기'}</button><button class="btn" id="stDirMine">이 PC 자동 저장 파일을 이 폴더에</button>${dirh?'<button class="btn s" id="stDirCh">폴더 바꾸기</button>':''}</div>
     <p class="fold sm mut" style="margin-top:6px">PC마다 [이 PC 자동 저장 파일을 이 폴더에]를 한 번 누르면, 그 뒤로는 [모두 합치기] 한 번으로 다른 PC의 최신 내용을 가져옵니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">PC마다 가장 새 파일 하나만 합치고, 이미 합친 파일과 이 PC 파일은 건너뜁니다. 공유폴더(회사 NAS 등)나 USB 폴더 어디든 됩니다. 브라우저를 다시 열면 처음 한 번 폴더 사용을 [허용]해야 합니다.</span></p>`}
 function dirWire(){if(!dirSupported())return;

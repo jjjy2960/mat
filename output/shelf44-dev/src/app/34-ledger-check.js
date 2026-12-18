@@ -57,7 +57,9 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
   toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
   let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
-  if(all.length>1){const L=all.slice(0,6);const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p>`,[{label:'취소',v:null},...L.map((s,i)=>({label:`‘${s.ws.name}’ ${s.nrows.toLocaleString()}줄`,v:'s'+i,cls:i===0?'p':''}))]);if(!v)return;sc=L[+v.slice(1)]}
+  if(all.length>6){/* v39: 7장 이상이면 단추 대신 고르기 칸에 모든 시트 (예전엔 앞 6장만 보여 나머지는 고를 수 없었음) */
+   const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p><label class="fld"><span>시트</span><select id="ledSh">${all.map((s,i)=>`<option value="${i}">‘${esc(s.ws.name)}’ ${s.nrows.toLocaleString()}줄</option>`).join('')}</select></label>`,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return;sc=all[+($('#ledSh')?.value||0)]||all[0]}
+  else if(all.length>1){const L=all.slice(0,6);const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p>`,[{label:'취소',v:null},...L.map((s,i)=>({label:`‘${s.ws.name}’ ${s.nrows.toLocaleString()}줄`,v:'s'+i,cls:i===0?'p':''}))]);if(!v)return;sc=L[+v.slice(1)]}
   if(!sc||sc.score<2)return modal(`<h3>머리글을 찾지 못했습니다</h3><p class="sm">‘서가번호·부서명·생산연도·보존기간·제목’ 같은 열 이름이 있는 시트가 필요합니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
   const F=buildForm(sc,f.name);const ws=sc.ws;
   /* 기록 줄 */
@@ -76,8 +78,8 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   if(!data.length)return modal(`<h3>기록 줄이 없습니다</h3><p class="sm">머리글(${F.hs}~${F.he}행) 아래에 제목이나 서가번호가 있는 줄을 찾지 못했습니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
   /* 차수 고르기 */
   const G=sc.grps.map((g,i)=>({cols:g,i,n:data.filter(([,a])=>RES.includes(ledS(a[g.chk-1]))).length,last:data.reduce((m,[,a])=>Math.max(m,parseAt(a[(g.cAt||0)-1])||0),0)}));
-  const ord=['첫','두','세','네','다섯'];const nm=g=>`${ord[g.i]||g.i+1+'번째'} 번째 결과 칸 (${colL(g.cols.chk)}열~)`;
-  const filled=G.filter(g=>g.n),empty=G.find(g=>!g.n);const lastF=filled[filled.length-1];
+  const ord=['첫','두','세','네','다섯'];const nm=g=>`${ord[g.i]?ord[g.i]+' 번째':(g.i+1)+'번째'} 결과 칸 (${colL(g.cols.chk)}열~)`;  /* v39: ‘6번째 번째’ */
+  const filled=G.filter(g=>g.n);const lastF=filled[filled.length-1];const empty=G.find(g=>!g.n&&(!lastF||g.i>lastF.i))||G.find(g=>!g.n);  /* v39: 새로 점검은 지난 결과 칸 뒤의 빈 칸부터 */
   let use=-1,cont=false;
   const info=`<p class="sm"><b>${esc(f.name)}</b> · 시트 ‘${esc(sc.ws.name)}’ · 머리글 ${F.hs}~${F.he}행 · 기록 <b>${data.length.toLocaleString()}</b>줄</p>
    <p class="sm">자동 연결: ${F.cols.filter(c=>!['x','blank','const'].includes(c.src)&&!RESSRC.has(c.src)&&!['found','at','by','flags','note'].includes(c.src)).map(c=>`${c.letter} ${esc(c.nice)}`).join(', ')}</p>`;
@@ -114,10 +116,7 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
     const it=blankItem(fmtId('L',r));Object.assign(it,{dev:'LEDGER',by:'',at:1,pos:r,code:'L',n:r,lr:a,ft:{}});
     for(const k of mapK){const c=col(k);if(c&&a[c-1]!=null)it[k==='serial'?'lsn':k==='box'?'lbox':k]=k==='serial'||k==='box'?a[c-1]:ledS(a[c-1])}
     /* v32: '2019년'·날짜(2015-03-02)·'2012.3'도 네 자리 연도를 뽑음. '생산년도|종료년도'처럼 시작연도 칸 없이 한 칸 연도와 종료연도가 짝이면 한 칸 연도를 시작연도로 */
-    const c2=col('y2'),cy=col('yr'),c1=col('y1')||(c2&&cy?cy:0);
-    if(c1){const y=ledY32(a[c1-1]);it.y1=Number.isNaN(y)?null:y}if(c2){const y=ledY32(a[c2-1]);it.y2=Number.isNaN(y)?null:y}
-    if(cy&&!c1&&!c2){const ys=ledS(a[cy-1]).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){it.y1=+ys[0];it.y2=+ys[ys.length-1]}}
-    if(it.y1&&!it.y2)it.y2=it.y1;
+    const YY=ledYears39(col,c=>a[c-1]);it.y1=YY.y1;it.y2=YY.y2;const c1=YY.c1,c2=YY.c2,cy=YY.cy;/* v39: 규칙을 ledYears39 하나로(지난 결과 비교와 같게, G-1) */
     {const c=col('ret');if(c){const rv=normRet(a[c-1]);it.ret=rv||'';if(rv==null&&ledS(a[c-1]))badR++}}
     if((c1||c2||cy)&&!it.y1&&!it.y2&&ledS(a[(c1||c2||cy)-1]))badY++;
     if(!it.form)it.form='일반문서';
@@ -136,6 +135,12 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   markMeta();ver++;await flush();CKS.shelf='';renderAll();
   toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}${skipX?` · 지난번 대장외 ${skipX}줄은 대장 철로 넣지 않았습니다`:''}${badY||badR?` · 연도를 읽지 못한 철 ${badY}, 보존기간을 읽지 못한 철 ${badR} (대장 점검에서 고칠 수 있음)`:''}`,badY||badR?'w':'')}
 /* v32: 대장 연도 칸 값에서 연도 하나 (날짜·'2019년'·'2012.3' 포함). 비면 null, 미상이면 '미상', 못 읽으면 NaN */
+/* v39: 대장 연도 칸 읽기 규칙 하나(G-1). 대장 불러오기와 지난 결과 비교(39-compare-past.js)가 함께 씀. col(k)→열 번호, val(c)→칸 값
+   y1/y2/yr 칸, 종료연도만 있고 한 칸 연도(yr)가 있으면 그것이 시작연도, yr 하나뿐이면 첫 해·끝 해, 종료연도가 비면 시작연도 */
+function ledYears39(col,val){const c2=col('y2'),cy=col('yr'),c1=col('y1')||(c2&&cy?cy:0),yv=v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?null:y};
+ let y1=null,y2=null;if(c1)y1=yv(val(c1));if(c2)y2=yv(val(c2));
+ if(cy&&!c1&&!c2){const ys=ledS(val(cy)).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){y1=+ys[0];y2=+ys[ys.length-1]}}
+ if(y1&&!y2)y2=y1;return {y1,y2,c1,c2,cy}}
 function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear();if(typeof v==='number')return v>=1800&&v<=2200?Math.trunc(v):NaN;const s=String(v).trim();if(!s)return null;const p=parseY(s);if(p==='미상'||(typeof p==='number'&&!Number.isNaN(p)))return p;const m=s.match(/(?<!\d)(1[89]\d\d|2[01]\d\d)(?!\d)/);return m?+m[1]:NaN}
 
 /* ---- 현황 ---- */
@@ -171,7 +176,7 @@ const prevRes=it=>{const g=LG()&&LG().prev;if(!g||!it.lr)return '';const r=ledS(
 /* ---- 포장 박스 담기: [입력]의 상자 담기와 같은 ‘지금 박스’를 같이 씀. 대장 철은 pack, 대장외·권별 철은 box ---- */
 const packOf=it=>isLed(it)?it.pack:it.box;
 /* 휴대폰 점검이 쓰는 ‘박스 2 · 정지윤’ 형식도 알아봄 */
-function packParse(v){const s=ledS(v);if(!s)return {no:null,by:''};const m=/^(?:상자|박스|포장\s*(?:상자|박스)|box)?\s*(\d+)\s*(?:번)?\s*(?:[·\-/,]\s*(.+))?$/i.exec(s);
+function packParse(v){const s=ledS(v);if(!s)return {no:null,by:''};const m=/^(?:상자|박스|포장\s*(?:상자|박스)|box)?\s*(\d+)\s*(?:번)?\s*(?:(?:·|[\-/,](?=\s*\D))\s*(.+))?$/i.exec(s);  /* v39: ‘상자 2-1 · 김’의 2-1을 상자 2·담은 사람 ‘1 · 김’으로 읽던 것. -/,는 뒤가 숫자가 아닐 때만 나눔 */
   if(m)return {no:+m[1],by:(m[2]||'').trim()};const m2=/^(?:상자|박스)\s+(.+?)(?:\s*·\s*(.+))?$/.exec(s);return m2?{no:m2[1],by:(m2[2]||'').trim()}:{no:s,by:''}}
 const packTxt=it=>{const v=packOf(it);if(v==null||v==='')return '';const by=isLed(it)?it.pkBy:it.by;return `상자 ${v}${by?' · '+by:''}`};
 const hasPack=it=>{const v=packOf(it);return v!=null&&v!==''};
@@ -312,8 +317,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   $('#ckPrev').onclick=()=>{const i=S.indexOf(s);if(i>0)pick(S[i-1])};$('#ckNext').onclick=()=>{const i=S.indexOf(s);if(i<S.length-1)pick(S[i+1])};
   $$('[data-f]',box).forEach(b=>b.onclick=()=>{CKS.flt=b.dataset.f;CKS.cid='';CKS.hist=[];renderCheck()});
   $$('tr.ckr',box).forEach(tr=>{const it=I.get(tr.dataset.id);
-    $$('[data-r]',tr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;
-      if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(tr,it)});
+    $$('[data-r]',tr).forEach(b=>b.onclick=async()=>{if(await ckTap39(it,b.dataset.r))ckRefresh(tr,it)});  /* v39 */
     $('[data-q]',tr).onclick=async()=>{if(await ckQty(it))ckRefresh(tr,it)};
     {const pb=$('[data-pk]',tr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(tr,it);ckPackCount()}}
     $('[data-more]',tr).onclick=()=>ckMemo(it)});
@@ -332,7 +336,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
 
 /* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
 function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
-  $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{const r=b.dataset.r;if(r==='위치다름'&&it.chk!=='위치다름'){const v=await ckWhere(it);if(v==null)return;setChk(it,r,v)}else setChk(it,r);ckRefresh(nr,it)});
+  $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{if(await ckTap39(it,b.dataset.r))ckRefresh(nr,it)});  /* v39 */
   $('[data-q]',nr).onclick=async()=>{if(await ckQty(it))ckRefresh(nr,it)};
   {const pb=$('[data-pk]',nr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(nr,it)}}
   $('[data-more]',nr).onclick=()=>ckMemo(it);ckHeadOnly();ckPackCount()}
@@ -342,12 +346,20 @@ function ckHeadOnly(){progress32();const X=ledIndex();const s=CKS.shelf;const st
   const sm=$('#ckSum');if(sm)sm.innerHTML=`<b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}`;
   const o=$('#ckShelf option:checked');if(o){const e=(X.ext.get(s)||[]).length;o.textContent=`${s} · ${st.done}/${st.n}${st.n&&st.done===st.n?' ✓':''}${e?` · 대장외 ${e}`:''}`}
   const b=$('#ckAllOk');if(b){const n=(X.by.get(s)||[]).filter(x=>!x.chk).length;b.textContent=`남은 ${n}철 모두 있음`;b.disabled=!n}}
-async function ckWhere(it){const S=ledIndex().shelves;
+/* v39: 목록 보기 결과 단추. 같은 단추를 0.4초 안에 또 누르면(두 번 터치) 무시하고, 결과가 풀리면 [되돌리기]를 보임.
+   [위치다름…]은 이미 위치다름이어도 창을 열어 실제 서가를 고치게 함 (예전엔 다시 누르면 결과·실제 서가·상자가 말없이 지워짐) */
+async function ckTap39(it,r){if(!it)return false;if(it.chk===r&&it.cAt&&now()-it.cAt<400)return false;
+  const prev={chk:it.chk||'',real:it.real||'',pack:it.pack};
+  if(r==='위치다름'){const v=await ckWhere(it);if(v==null)return false;if(v==='clear')setChk(it,'');else{if(it.chk==='위치다름'&&v===it.real)return false;setChk(it,r,v)}}
+  else setChk(it,r);
+  if(prev.chk&&!it.chk)toast(`${it.lsn!=null?'연번 '+it.lsn:it.id} 결과(${prev.chk})를 지웠습니다`,'',{label:'되돌리기',fn:()=>{setChk(it,prev.chk,prev.real||undefined);if(prev.pack!=null&&prev.pack!==''&&String(it.pack)!==String(prev.pack))setPack(it,prev.pack);if(TAB==='check')renderCheck()}});
+  return true}
+async function ckWhere(it){const S=ledIndex().shelves;const mv39=it.chk==='위치다름';  /* v39: 이미 위치다름이면 그 서가를 채우고 [위치다름 풀기]를 둠 */
   const v=await modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
-   <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(CKS.shelf!==it.shelf&&CKS.shelf!=='(서가 없음)'?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.filter(x=>x!=='(서가 없음)').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-   <p class="xs mut">어디 있는지 모르면 [없음]을 누르고, 나중에 찾은 서가에서 ‘대장에서 찾기’로 고치세요.</p>`,[{label:'취소',v:null},{label:'위치다름으로',v:1,cls:'p'}]);
-  if(!v)return null;const w=$('#ckWh').value.trim();if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','w');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','w');return null}return w}
-async function ckMemo(it){
+   <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(mv39&&it.real?it.real:CKS.shelf!==it.shelf&&CKS.shelf!=='(서가 없음)'?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.filter(x=>x!=='(서가 없음)').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <p class="xs mut">어디 있는지 모르면 [없음]을 누르고, 나중에 찾은 서가에서 ‘대장에서 찾기’로 고치세요.</p>`,[{label:'취소',v:null},...(mv39?[{label:'위치다름 풀기',v:'clear'}]:[]),{label:mv39?'실제 서가 고치기':'위치다름으로',v:1,cls:'p'}]);
+  if(!v)return null;if(v==='clear')return 'clear';const w=$('#ckWh').value.trim();if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','w');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','w');return null}return w}
+async function ckMemo(it){const was39=new Set(String(it.note||'').split(/\s*,\s*/).filter(n=>NOTES.includes(n)));  /* v39: 창을 열 때 눌려 있던 비고 칩 */
   const v=await modal(`<h3>메모 · 실물과 다른 칸</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, 대장 서가 ${esc(it.shelf)})</span></p>
    <div class="chips" style="margin:6px 0">${[...CONDS,...NOTES.filter(n=>n!=='재확인 필요'),'재확인 필요'].map(c=>`<button type="button" class="chip sm" data-c="${esc(c)}" aria-pressed="${(it.cond||[]).includes(c)||String(it.note||'').split(/\s*,\s*/).includes(c)}">${esc(c)}</button>`).join('')}</div>
    <label class="fld"><span>비고</span><input id="mmNote" value="${esc(it.note||'')}"></label>
@@ -361,7 +373,7 @@ async function ckMemo(it){
   /* 버튼은 모달이 닫히기 전에 읽어야 하므로 아래 onclick에서 aria-pressed를 바꿔 둠 */
   const cond=on.filter(c=>CONDS.includes(c)),nts=on.filter(c=>!CONDS.includes(c));
   let note=String($('#mmNote').value||'').trim();for(const n of nts)if(!note.split(/\s*,\s*/).includes(n))note=note?note+', '+n:n;
-  for(const n of NOTES)if(!nts.includes(n))note=note.split(/\s*,\s*/).filter(x=>x!==n).join(', ');
+  for(const n of NOTES)if(was39.has(n)&&!nts.includes(n))note=note.split(/\s*,\s*/).filter(x=>x!==n).join(', ');  /* v39: 이번에 칩을 끈 것만 뺌 (비고 칸에 손으로 적은 ‘연도 추정’ 등이 말없이 지워지던 것) */
   setF(it,'cond',cond,t);setF(it,'note',note,t);
   /* v37: 입력 화면처럼 두 자리 연도(15→2015)를 바꾸고, 범위 밖·시작>종료는 저장하지 않음 */
   const y1=parseY(yy2($('#mmY1').value)),y2=parseY(yy2($('#mmY2').value)),r=normRet($('#mmR').value);
@@ -380,7 +392,9 @@ function ckFind(){const q=CKS.q;const box=$('#ckRes');if(!box)return;if(!q){box.
   if(/^\d+$/.test(q))R=X.L.filter(x=>String(x.lsn??'')===q||normT(x.title).includes(nq));else R=X.L.filter(x=>normT(x.title).includes(nq));
   const s=CKS.shelf;R.sort((a,b)=>(a.shelf===s?-1:0)-(b.shelf===s?-1:0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos);
   box.innerHTML=R.length?`<ul class="sm cklist">${R.slice(0,30).map(x=>`<li><b>${esc(titleV(x))}</b> <span class="xs mut">대장 ${esc(x.shelf)} · 연번 ${esc(x.lsn??'')} · ${esc(x.y2||x.y1||'')} · ${esc(x.dept)}${x.chk?` · 지금 ${esc(x.chk)}${x.real?' '+esc(x.real):''}`:''}</span> <button type="button" class="btn s p" data-here="${esc(x.id)}">${x.shelf===s?'여기 있음':`여기(${esc(s)}) 있음`}</button></li>`).join('')}</ul>${R.length>30?`<p class="xs mut">앞 30개만 보입니다 (${R.length}개). 더 길게 적어 보세요.</p>`:''}`:`<p class="sm">대장에서 찾지 못했습니다. <b>대장외</b>이면 오른쪽 [대장에 없는 철 입력]으로 입력하세요.</p>`;
-  $$('[data-here]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.here);if(s==='(서가 없음)'&&it.shelf!==s){toast('서가가 정해지지 않은 보기에서는 위치를 적을 수 없습니다. 서가를 고른 뒤 누르세요','w');return}if(it.shelf===s){if(it.chk!=='있음')setChk(it,'있음')}else if(!(it.chk==='위치다름'&&it.real===s))setChk(it,'위치다름',s);
+  $$('[data-here]',box).forEach(b=>b.onclick=async()=>{const it=I.get(b.dataset.here);if(s==='(서가 없음)'&&it.shelf!==s){toast('서가가 정해지지 않은 보기에서는 위치를 적을 수 없습니다. 서가를 고른 뒤 누르세요','w');return}
+    /* v39: 이미 ‘있음’이거나 다른 서가로 ‘위치다름’인 철을 여기로 바꿀 때는 한 번 물음 (‘없음’→여기는 고치는 길이라 묻지 않음) */
+    if(it.shelf!==s&&(it.chk==='있음'||it.chk==='위치다름'&&it.real&&it.real!==s)&&!await ask61(`이 철은 이미 ‘${it.chk}’(${it.chk==='위치다름'?it.real:it.shelf})로 점검했습니다\n여기(${s})로 바꿀까요? 같은 제목의 다른 철이면 [대장에 없는 철 입력]을 쓰세요`,{ok:'여기로 바꾸기'}))return;if(it.shelf===s){if(it.chk!=='있음')setChk(it,'있음')}else if(!(it.chk==='위치다름'&&it.real===s))setChk(it,'위치다름',s);
     toast(it.shelf===s?'있음으로 했습니다':`위치다름 · 실제 ${s} (대장 ${it.shelf})`);CKS.q='';renderCheck()})}
 
 /* ---- 결과 엑셀 ---- */
@@ -408,7 +422,10 @@ async function ledCsv(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)r
   try{const {heads,rows}=formCsvRows(F,R,{sheet:F.sheet,cell:ledCell61(moved)});
     await csvSave(`점검결과_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'점검 결과')}
   catch(err){toast('CSV 저장 중단 · '+err.message,'w')}finally{stopWait()}}
-async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
+/* v39: 점검 결과 엑셀도 CSV처럼 두 번 누름 막기·진행 창·오류 알림 (예전엔 두 번 누르면 파일 둘, 오류는 말없이) */
+async function ledXlsx(){if(ledXlsx.busy)return;ledXlsx.busy=1;ledXlsx.w=0;
+  try{await ledXlsx39()}catch(e){toast('엑셀 저장 중단 · '+e.message+' (작업 파일을 먼저 저장한 뒤 다시 누르세요)','w')}finally{ledXlsx.busy=0;if(ledXlsx.w)stopWait()}}
+async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
   if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const mvC=TAB==='out'?$('#outMoved'):$('#ckMoved');const moved=!!(mvC&&mvC.checked);
   const {L,E}=ledRowsAll();const R=[...L,...E];const ck=checks();
@@ -416,6 +433,7 @@ async function ledXlsx(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)
  const v=await modal('<h3>대용량 대장 출력</h3><p>점검표는 핵심 19개 열을 1만 행 단위로 나누어 저장합니다. 원본 양식과 부가 시트가 필요하면 메모리가 충분한 PC에서 원본 양식 출력을 선택하세요.</p>',[{label:'취소',v:null},{label:'원본 양식 출력',v:1},{label:'분할 점검표',v:2,cls:'p'}]);
  if(!v)return;if(v===2)return fastLedger32()
  }
+ waitUI('점검 결과 엑셀 작성',0,1,false);ledXlsx.w=1;await delayFrame();  /* v39 */
  const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
   formSheet(wb,F,R,{sheet:F.sheet,cell:ledCell61(moved)});
   /* 현황 시트 */

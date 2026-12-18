@@ -29,7 +29,8 @@ async function joinFiles30(){if(!M)return;
   await p}
 
 /* 2 서가 검토 창: 고른 철을 다른 서가로 */
-async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();const fix=shelfNear29(to);if(fix)to=fix;
+async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();/* v39: 입력 탭(setShelf)과 달리 번호 모양 맞춤이 없어 '9-9'가 '09-09' 대신 새 서가가 됐음 */
+  {const near=shelfNear29(to),fix=near||shelfFmt35(to);if(fix&&fix!==to){toast(to+' → '+fix+' · '+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'));to=fix}}
   if(!to){toast('옮길 서가 번호를 적으세요','w');return false}
   if(to===from){toast('지금 서가와 같은 번호입니다','w');return false}
   const L=ids.map(id=>I.get(id)).filter(x=>x&&!x.del&&x.shelf===from);if(!L.length){toast('옮길 철을 고르세요','w');return false}
@@ -57,7 +58,8 @@ function whoCheck30(){try{if(!M||READONLY||!layerSet45()||uiMode()!=='field')ret
   toast(`오늘 입력자: ${M.dev.name} (기호 ${M.dev.code}). 다른 사람이면 이름을 바꾸세요`,'w',{label:'이름 바꾸기',fn:()=>{setLayer45('admin');go('start');setTimeout(()=>{const e=$('#stWho');if(e){const d=e.closest('details');if(d)d.open=true;e.scrollIntoView({block:'center'});e.focus();e.select()}},300)}})}catch{}}
 BOOT_HOOKS.push(()=>setTimeout(whoCheck30,1600));
 
-/* 4 저장 권유: 작업 파일로 안 남긴 변경이 200건(약 50철)씩 쌓일 때마다 한 번 */
+/* 4 저장 권유: 작업 파일로 안 남긴 바뀐 철이 50개씩 쌓일 때마다 한 번
+   v39: v38부터 M.dirty가 '내보낸 뒤 바뀐 철 수'라 200으로 나누면 철 200개 뒤에야 알렸음 → 50 */
 let nudge30=0;
-{const old=sv60;sv60=function(e,dev){old(e,dev);try{if(!M||saveErr)return;const auto=fsh&&fshOk||DESK&&deskLast&&!deskErr;const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0)),step=Math.floor(un/200);
-  if(step<nudge30)nudge30=step;if(step>nudge30&&!auto){nudge30=step;setTimeout(()=>{if(M&&!$('#modal.on'))toast(`작업 파일로 저장하지 않은 변경이 ${un.toLocaleString()}건 쌓였습니다. 화면 위 저장 단추(Ctrl+S)로 파일을 남기세요`,'w')},1200)}}catch{}}}
+{const old=sv60;sv60=function(e,dev){old(e,dev);try{if(!M||saveErr)return;const auto=fsh&&fshOk||DESK&&deskLast&&!deskErr;const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0)),step=Math.floor(un/50);
+  if(step<nudge30)nudge30=step;if(step>nudge30&&!auto){nudge30=step;setTimeout(()=>{if(M&&!$('#modal.on'))toast(`작업 파일로 저장하지 않은 바뀐 철이 ${un.toLocaleString()}개 쌓였습니다. 화면 위 저장 단추(Ctrl+S)로 파일을 남기세요`,'w')},1200)}}catch{}}}

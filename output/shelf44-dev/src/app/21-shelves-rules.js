@@ -8,7 +8,7 @@ function takeCodes(rows){
   let body=rows.slice(1);
   if(iD<0&&iT<0){ /* 머리글 없음: 한 열이면 부서 목록 */
     if(rows[0].length===1){iD=0;body=rows}else return '머리글에서 ‘부서’나 ‘단위과제’ 열을 찾지 못했습니다'}
-  const rep=$('#cdReplace').checked;
+  const rep=$('#cdReplace').checked,old39=rep&&(M.codes.depts.length||M.codes.tasks.length)?clone(M.codes):null;/* v39: '기존 기준표 지우고 바꾸기'가 묻지도, 되돌리지도 못하고 체크도 남아 다음 붙여넣기에서 또 지웠음(L-7) → 옛 기준표를 남겨 되돌리기 알림, 체크는 한 번 쓰면 끔 */
   const depts=new Set(rep?[]:M.codes.depts), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,t]));
   let nt=0,bad=0;
   for(const r of body){const d=iD>=0?String(r[iD]||'').trim():'';const t=iT>=0?String(r[iT]||'').trim():'';
@@ -16,14 +16,18 @@ function takeCodes(rows){
     if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
       tasks.set(d+'|'+t,{dept:d,name:t,code:iC>=0?String(r[iC]||'').trim():'',ret:ret||''});nt++}}
   M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};CK=null;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시 */
-  const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)))];if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)setTimeout(()=>toast(`이 파일에 서가번호 ${ss.length}개가 있습니다`,'',{label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}),50)}}
+  let sug39=null;const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)&&!shelfBad22(x)))];/* v39: 서가 번호로 쓸 수 없는 값(~ , 따옴표 등)은 빼고 제안 */if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)sug39={msg:`이 파일에 서가번호 ${ss.length}개가 있습니다`,label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}}}
+  if(rep)$('#cdReplace').checked=false;
+  /* v39: 알림 단추는 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
+  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=old39;CK=null;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
+  else if(sug39)setTimeout(()=>toast(sug39.msg,'',{label:sug39.label,fn:sug39.fn}),50)
   return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}).`}
 $('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};
 $('#cdFile').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xls,.xlsm,.csv,.ods');if(!f)return;
   try{const wb=XLSX.read(await readBuf(f),{type:'array'});let best=null;
     for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false});
       /* 머리글 줄 찾기: 위에서 10줄 안 */
-      for(let i=0;i<Math.min(10,rows.length);i++){const h=rows[i].map(x=>String(x).replace(/\s/g,''));if(h.some(x=>/단위과제|부서|처리과/.test(x))){best=rows.slice(i).map(r=>r.map(c=>String(c??'')));break}}
+      for(let i=0;i<Math.min(10,rows.length);i++){const h=rows[i].map(x=>String(x).replace(/\s/g,''));if(h.some(x=>/단위과제|단위업무|과제명|부서|처리과|기관/.test(x)))/* v39: 붙여넣기(takeCodes)와 같은 머리글을 파일에서도 찾음 */{best=rows.slice(i).map(r=>r.map(c=>String(c??'')));break}}
       if(best)break}
     $('#cdMsg').textContent=best?takeCodes(best):'부서·단위과제 머리글을 찾지 못했습니다. 엑셀에서 열을 복사해 붙여 넣어 보세요.';renderCodes()}
   catch(e){$('#cdMsg').textContent='파일을 열지 못했습니다 (보안 걸린 파일이면 엑셀에서 복사해 붙여 넣으세요): '+e.message}};
@@ -46,18 +50,20 @@ const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const 
 /* ---- 서가·칸 만들기: 서가(한 면)마다 칸 수 ---- */
 function rkState(){if(!M.rk)M.rk={rows:[{a:'01',b:'10',face:1,n:6}],fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
 function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();const faces=String(f.faces||'A,B').split(/[,\s/]+/).filter(Boolean).slice(0,4);
-  for(const w of R.rows){const n=+w.n;if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};
+  /* v39: 범위가 틀린 줄(40~35, A1~B3)을 말없이 건너뛰던 것 → sum에 {bad,row}로 남겨 미리보기에 빨갛게, [만들기]는 거절 */
+  for(const [ri,w] of R.rows.entries()){const n=+w.n;if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};const skip=()=>sum.push({bad:1,row:ri+1});
     const a=String(w.a||'').trim(),b=String(w.b||'').trim();let racks=[];
-    if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999)continue;for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1)))}
+    if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999){skip();continue}for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1)))}
     else if(a){/* v21 글자 범위: A~F, 앞 글자 같은 번호 A01~A20 (ArchivesSpace 위치 일괄 생성처럼) */
       const L=/^[A-Za-z]$/,P=/^([A-Za-z가-힣]+)(\d+)$/;
       if(L.test(a)&&L.test(b)&&a.toUpperCase()===a===(b.toUpperCase()===b)&&b>=a){for(let k=a.charCodeAt(0);k<=b.charCodeAt(0);k++)racks.push(String.fromCharCode(k))}
-      else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(!Number.isSafeInteger(+x)||!Number.isSafeInteger(y)||y<+x||y-x>999)continue;for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
-      else if(!b||b===a)racks=[a];else continue}
+      else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(!Number.isSafeInteger(+x)||!Number.isSafeInteger(y)||y<+x||y-x>999){skip();continue}for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
+      else if(!b||b===a)racks=[a];else{skip();continue}}
     const fl=+w.face===2?faces:[''];let c=0;
     for(const r of racks)for(const fc of fl){for(let k=1;k<=n;k++){const cl=pad(k,Math.max(+f.pc||0,1)),sep=f.sep??'-',id=r+fc+sep+cl;out.push(id);parts.set(id,[r+fc,sep,cl]);c++}}
     sum.push({racks:racks.length*fl.length,n,c,first:racks[0],last:racks[racks.length-1],two:fl.length>1})}
-  return {out,sum,parts}}
+  /* v39: 사이 글자를 , ~ 등으로 두면 다른 곳(붙여넣기·상자 옮기기)에서 막히는 서가 번호가 생겼음 → 첫 문제 번호를 badId로 */
+  return {out,sum,parts,badId:out.find(k=>shelfBad22(k))||''}}
 function renderRk(){const R=rkState();
   $('#rkRows').innerHTML=R.rows.map((w,i)=>`<div class="rkrow" data-i="${i}">
    <span class="rkl">서가</span><input data-k="a" value="${esc(w.a)}" aria-label="처음 서가 번호" class="rkab"><span>~</span><input data-k="b" value="${esc(w.b)}" aria-label="끝 서가 번호" class="rkab">
@@ -67,10 +73,11 @@ function renderRk(){const R=rkState();
    ${R.rows.length>1?`<button type="button" class="btn s" data-rm aria-label="이 줄 빼기">줄 빼기</button>`:''}</div>`).join('');
   const f=R.fmt;$('#rkPa').value=f.pa;$('#rkSep').value=f.sep;$('#rkPc').value=f.pc;$('#rkFaces').value=f.faces;
   rkPrev()}
-function rkPrev(){const {out,sum}=rkGen();const have=out.filter(x=>M.shelves[x]&&!M.shelves[x].del).length;
+function rkWarn39(sum,badId){return [...sum.filter(s=>s.bad).map(s=>`줄 ${s.row}: 서가 번호 범위를 확인하세요 (끝이 처음보다 작거나, 앞 글자가 다르거나, 1000개가 넘음)`),...(badId?[`${badId}: ${shelfBad22(badId)}`]:[])]}
+function rkPrev(){const {out,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);  /* v39: 틀린 줄·쓸 수 없는 번호를 빨갛게 */const have=out.filter(x=>M.shelves[x]&&!M.shelves[x].del).length;
   const f=rkState().fmt;$('#rkFmtNow').textContent=`(지금: ${pad(1,Math.max(+f.pa||0,1))}${f.sep??'-'}${pad(4,Math.max(+f.pc||0,1))})`;
-  $('#rkPrev').innerHTML=out.length?`<div class="sm">${sum.map(s=>`서가 ${esc(s.first)}${s.first!==s.last?` ~ ${esc(s.last)}`:''}${s.two?' (앞·뒤 두 면)':''}: <b>${s.racks}면 × ${s.n}칸 = ${s.c}칸</b>`).join('<br>')}</div>
-   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:'<span class="sm" style="color:var(--warn)">서가 번호와 칸 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12칸입니다.</span>'}
+  $('#rkPrev').innerHTML=(warn.length?`<div class="sm" style="color:var(--warn)">${warn.map(esc).join('<br>')}</div>`:'')+(out.length?`<div class="sm">${sum.filter(s=>!s.bad).map(s=>`서가 ${esc(s.first)}${s.first!==s.last?` ~ ${esc(s.last)}`:''}${s.two?' (앞·뒤 두 면)':''}: <b>${s.racks}면 × ${s.n}칸 = ${s.c}칸</b>`).join('<br>')}</div>
+   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:'<span class="sm" style="color:var(--warn)">서가 번호와 칸 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12칸입니다.</span>')}
 $('#rkRows').addEventListener('input',e=>{const r=e.target.closest('.rkrow');if(!r)return;const w=rkState().rows[+r.dataset.i];const k=e.target.dataset.k;if(!k)return;w[k]=k==='n'?(+e.target.value||0):e.target.value;markMeta();rkPrev();if(k==='n')$$('[data-q]',r).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===+w.n))});
 $('#rkRows').addEventListener('change',e=>{if(e.target.dataset.k==='face'){const r=e.target.closest('.rkrow');rkState().rows[+r.dataset.i].face=+e.target.value;markMeta();rkPrev()}});
 $('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.rkrow');const R=rkState();const w=R.rows[+r.dataset.i];
@@ -80,7 +87,7 @@ $('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(
   markMeta();renderRk()});
 $('#rkAdd').onclick=()=>{const R=rkState();const l=R.rows[R.rows.length-1]||{b:'0',n:6};const nb=/^\d+$/.test(String(l.b))?pad(+l.b+1,String(l.b).length):'';R.rows.push({a:nb,b:nb,face:l.face||1,n:l.n||6});markMeta();renderRk();const ins=$$('#rkRows .rkrow:last-child input');if(ins[0])ins[0].focus()};
 ['rkPa','rkSep','rkPc','rkFaces'].forEach(i=>$('#'+i).oninput=()=>{const f=rkState().fmt;f.pa=+$('#rkPa').value||0;f.sep=$('#rkSep').value;f.pc=+$('#rkPc').value||0;f.faces=$('#rkFaces').value;markMeta();rkPrev()});
-$('#rkGo').onclick=()=>{const {out,parts}=rkGen();if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','w');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
+$('#rkGo').onclick=()=>{const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','w');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
 // 원래 번호를 변경하지 않는다. 새 번호는 생성 당시의 경계를 함께 보관한다.
 function parts49(id){
  const a=M?.shelves?.[id]?.parts49;
@@ -139,12 +146,13 @@ function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it)
 
 /* ---- 입력자 배정: 서가 줄(01, 02…)마다 입력자 이름. 칸마다 s.asg로 두어 작업 파일 합치기(t가 새 것)로 퍼짐 ---- */
 function rackWho(a){const w=new Set(a.map(x=>x.s.asg||''));return w.size===1?[...w][0]:(w.size>1?'여러 명':'')}
-function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new Set();
-  for(const part of String(q||'').split(/[,\s]+/).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
-    if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a<0||b<0)return null;for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
-    else{if(!ks.includes(part))return null;out.add(part)}}
+/* v39: '01 ~ 03'처럼 ~ 앞뒤에 띄어 쓰면 먼저 띄어쓰기로 잘라 ['01','~','03']이 되어 막혔음 → ~ 둘레 공백을 먼저 없앰. 못 찾은 부분은 rackSel.bad에 남겨 알림에 씀 */
+function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new Set();rackSel.bad='';
+  for(const part of String(q||'').replace(/\s*[~～]\s*/g,'~').split(/[,\s]+/).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
+    if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a<0||b<0){rackSel.bad=part;return null}for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
+    else{if(!ks.includes(part)){rackSel.bad=part;return null}out.add(part)}}
   return G.filter(g=>out.has(g[0]))}
-function assign(q,who){const G=rackSel(q);if(!G||!G.length)return toast('서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
+function assign(q,who){const G=rackSel(q);if(!G||!G.length)return toast((rackSel.bad?`'${rackSel.bad}' 서가가 없습니다. `:'')+'서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
   for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]=shNew(s.id,t,Object.keys(M.shelves).length));shSet(r,'asg',who||undefined,t);n++}
   markMeta();toast(who?`서가 ${G.map(g=>g[0]).join(', ')} (${n}칸)을 ${who}에게 배정했습니다`:`서가 ${G.map(g=>g[0]).join(', ')}의 배정을 지웠습니다`);renderCodes()}
 $('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입력자 이름을 적으세요','w');assign($('#asRk').value,w)};

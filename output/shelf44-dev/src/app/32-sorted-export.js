@@ -84,6 +84,7 @@ async function soExport(){if(!document.getElementById('soK0'))try{renderSort()}c
   const fl=s.flt&&s.flt.k?` · ${SK[s.flt.k][0]}=${s.flt.v||'(빈 값)'}`:'';
   const title=`${M.name} · ${name}${fl} · ${s.scope==='ok'?'확정된 철':'전체'} ${R.length}철 · ${new Date().toLocaleDateString('ko-KR')}`;
   const sheets=[];const groups=new Map();if(k1)for(const x of R){const v=skLabel(k1,x);if(!groups.has(v))groups.set(v,[]);groups.get(v).push(x)}
+  if(s.group==='sheet'&&k1&&groups.size>200){toast(`묶음이 ${groups.size}개라 시트로 나눌 수 없습니다. ‘머리줄’로 바꿔 저장하세요`,'w');return}  /* v39: [같은 설정으로 다시 저장]도 200시트 제한을 거침 */
   if(s.group==='sheet'&&k1){const used=new Set(['요약']);for(const [v,L] of groups)sheets.push({name:sheetName(v||`(${SK[k1][0]} 없음)`,used),title:`${title} — ${SK[k1][0]}: ${v||'(없음)'} ${L.length}철`,cols,rows:L.map(row)})}
   else if(s.group==='head'&&k1){const rows=[];for(const [v,L] of groups){rows.push({grp:`${SK[k1][0]}: ${v||'(없음)'} · ${L.length}철`});for(const x of L)rows.push(row(x))}sheets.push({name:'목록',title,cols,rows})}
   else sheets.push({name:'목록',title,cols,rows:R.map(row)});
