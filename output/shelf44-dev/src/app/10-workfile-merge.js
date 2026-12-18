@@ -290,6 +290,11 @@ function mergeItem(inc,rep){
   const [keep,other]=(inc.at<cur.at||(inc.at===cur.at&&inc.dev<cur.dev))?[clone(inc),cur]:[cur,clone(inc)];
   if(keep!==cur){I.set(keep.id,keep);markItem(keep.id)}
   const ok=itemKey(other);
+  /* v31: 밀려나는 철도 이미 해결한 겹침인지 확인(관리 PC에서 푼 겹침이 태블릿에 다시 뜨고 같은 철이 둘이 되던 문제) */
+  const ork=M.resolved[ok];
+  if(ork==='drop'){markMeta();return}
+  if(ork&&ork.startsWith('to:')){const nid=ork.slice(3),c2=I.get(nid);if(c2){if(mergeFields(c2,other)){markItem(nid);rep.chg++}else rep.same++}else{const n=clone(other);n.id=nid;I.set(nid,n);markItem(nid);rep.add++}markMeta();return}
+  if(ork==='keep'){I.set(other.id,clone(other));markItem(other.id);rep.chg++;markMeta();return}
   const ex=confIndex().get(ok);
   if(ex){mergeFields(ex,other);rep.prior50=(rep.prior50||0)+1}else{const copy=clone(other);M.conflicts.push(copy);confIndex().set(ok,copy);rep.conf++}
   markMeta()}
@@ -348,7 +353,7 @@ async function receive(files,note){
     if(!first){await flush();if(saveErr){rep.files.push('기존 자료 저장 실패 · '+saveErr);break}}
     try{
      if(first){await adoptSurvey(w);if(!M)return}
-     if(M&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;clockCheck()}  /* v29: 받은 파일이 이 기기 지금보다 뒤에 저장됐으면 시계 경고가 뜨게(빈 조사에 참여할 때도) */
+     if(first&&M&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;clockCheck()}  /* v31: 기존 조사는 실제로 합친 뒤에만 올림(취소해도 시계 띠가 남던 문제). v29: 받은 파일이 이 기기 지금보다 뒤에 저장됐으면 시계 경고가 뜨게(빈 조사에 참여할 때도) */
      const seq=seq29(M,w,false);const stage=await prepareStage(w);
  const risks=pre29(w,stage.meta);stage.ctx.notice=[seq,...risks].filter(Boolean).join(' · ');
  if(risks.length&&!await ask61('배정 확인 · '+risks.join(' / ')+' · 그래도 진행합니까?',{ok:'그래도 합치기'})){if(first)M=null;continue}
@@ -360,13 +365,14 @@ async function receive(files,note){
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
      if(w.delta)(meta.applied??={})[w.delta.id]=now();
      const applied37=!first&&stamp37(stage,batch37,String(w.from?.name||'작업자 미상'));
-     await commitStage(stage);if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('병합 완료','',r.add+' 신규 / '+r.chg+' 수정');
+     await commitStage(stage);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('병합 완료','',r.add+' 신규 / '+r.chg+' 수정');
      if(applied37)changed37=applied37.key===batch37?1:0;
      rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
     }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}
   }
   if(M)clockCheck();renderAll();
-  if(join23&&files.length===1){await modal('<h3>조사에 참여했습니다</h3><p><b>'+esc(join23.name||'')+'</b></p><p>서가 '+join23.sh.toLocaleString()+'개 · 기준표 단위과제 '+join23.cd.toLocaleString()+'건 · 입력된 철 '+join23.n.toLocaleString()+'철을 받았습니다.</p><p class="sm">이 기기에서 입력한 철은 작업 파일로 저장해 관리 PC에 합치면 모입니다.</p>',[{label:'시작하기',v:1,cls:'p'}]);return}
+  if(join23&&files.length===1){await modal('<h3>조사에 참여했습니다</h3><p><b>'+esc(join23.name||'')+'</b></p><p>서가 '+join23.sh.toLocaleString()+'개 · 기준표 단위과제 '+join23.cd.toLocaleString()+'건 · 입력된 철 '+join23.n.toLocaleString()+'철을 받았습니다.</p><p class="sm">이 기기에서 입력한 철은 작업 파일로 저장해 관리 PC에 합치면 모입니다.</p>',[{label:'시작하기',v:1,cls:'p'}]);scrollTo(0,0);setTimeout(askLayer45,400);return}  /* v31: 참여한 태블릿도 현장·관리 모드를 물음 */
+  if(!rep.t44a&&!rep.t44c&&rep.files.length&&rep.files.every(x=>/ · 취소$/.test(x))){toast('합치기를 취소했습니다. 자료는 그대로입니다');return}  /* v31: 취소만 했으면 결과 창을 다시 띄우지 않음 */
   let n37=0;if(changed37)for(const x of I.values())if(marked37(x))n37++;
   const result37=await modal('<h3>작업 파일 합치기 결과</h3><b>반영 '+((rep.t44a||0)+(rep.t44c||0)).toLocaleString()+'철 (신규 '+(rep.t44a||0).toLocaleString()+' · 수정 '+(rep.t44c||0).toLocaleString()+')</b>'+(n37?'<p class="sm">이 기기 자료와 달라진 철 '+n37.toLocaleString()+'철은 [변경 철 보기]로 확인할 수 있습니다.</p>':'')+'<p>'+esc(note||'')+'</p>'+rep.files.map(x=>'<p>'+esc(x)+'</p>').join('')+'<p>미해결 항목은 작업 도구와 목록 정리에서 검토하세요.</p>',[...(n37?[{label:'변경 철 보기',v:37}]:[]),{label:'확인',v:1,cls:'p'}]);
   if(result37===37)setTimeout(()=>finish32(1),0)

@@ -257,9 +257,9 @@ async function policy27(){
 }
 async function projects27(){
  if(!archOk())return toast('이 환경에서는 프로젝트 보관을 사용할 수 없습니다');
- const a=(await archIndex()).filter(x=>x.sid!==M.sid);
+ const a=(await archIndex()).filter(x=>(x.k||x.sid)!==M.sid);
  const p=modal('<h3>프로젝트 전환</h3><p>현재 · '+esc(M.name)+' · '+I.size+'철</p><div class="opRows">'+a.map((x,i)=>'<article>'+esc(x.name)+' · '+(x.n+x.nl)+'철 '+linkBtn(i,'열기')+'</article>').join('')+'</div><p>전환 전 현재 조사를 이 기기에 보관합니다. 외부 ZIP도 저장하세요.</p>',[cancel27,yes27('보관 후 새 조사')]);
- $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>archOpen(a[+b.dataset.op].sid),0)});if(await p)await archStash()
+ $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>archOpen(a[+b.dataset.op].k||a[+b.dataset.op].sid),0)});if(await p)await archStash()
 }
 async function sample27(){
  const n=auPop({}).length;if(!n)return toast('추출할 철이 없습니다');

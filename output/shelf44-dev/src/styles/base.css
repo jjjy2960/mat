@@ -794,7 +794,7 @@ html[data-screen=tablet] body:not(.pane32)[data-tab=input] #t-input #uxBar{posit
 html.kb14:not([data-screen=pc]) :is(#mobile44,#status28){position:static!important}
 html.kb14[data-screen=tablet] body:not(.pane32) #t-input .numrow{top:0!important}
 html.kb14 #t-input :is(input,select,textarea){scroll-margin-top:96px!important;scroll-margin-bottom:12px}
-html.kb14 #toast{display:none}
+/* v31: 키보드가 열리면 알림을 숨기던 것을 → 화면 위쪽에 작게 띄움(저장·오류 알림을 놓치지 않게) */
 #modal #modalBox{max-height:calc(100dvh - 16px)}
 #modalBox>.acts:last-child{position:sticky;bottom:-15px;background-color:var(--pan,#fff);margin-bottom:-15px;padding:10px 0 12px;z-index:2;box-shadow:0 -8px 10px -8px #0002}
 

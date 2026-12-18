@@ -49,7 +49,7 @@ const GUESS=[
  ['exp',l=>/만료/.test(l)],
  ['ret',l=>/^보존(기간|연한)$/.test(l)],
  ['task',l=>/단위과제|단위업무/.test(l)&&!/카드명|제목/.test(l)],
- ['title',l=>/제목|철명|카드명/.test(l)],
+ ['title',l=>/제목|철명|카드명|^건명$/.test(l)],
  ['form',l=>/^유형$|형태|기록물유형/.test(l)],
  ['vol',l=>/권호|권차/.test(l)],
  ['regNo',l=>/등록번호/.test(l)],
@@ -82,8 +82,9 @@ function scanSheet(ws){
   let hs=-1,he=-1;
   for(let r=1;r<=Math.min(ws.rowCount,30);r++){const row=ws.getRow(r);const hit=new Set();let num=0;
     /* 병합된 제목 줄(‘기록물 이관 목록’)이 칸마다 되풀이돼도 한 번만 셈: 서로 다른 열 이름이 2개 넘어야 머리글 */
-    for(let c=1;c<=nc;c++){const v=row.getCell(c).value;if(typeof v==='number')num++;else{const t=cellTxt(v);if(isHd(t))hit.add(nrm(t))}}
-    if(hit.size>=2&&num===0){if(hs<0)hs=r;he=r}else if(hs>0)break}
+    let fill=0;for(let c=1;c<=nc;c++){const v=row.getCell(c).value;if(typeof v==='number'||v instanceof Date)num++;else{const t=cellTxt(v).trim();if(t)fill++;if(/^\d{4}([.\-/년]\s?\d{0,2}.*)?$|^\d+$/.test(t))num++;else if(isHd(t))hit.add(nrm(t))}}
+    /* v31: 칸이 모두 글자인 대장에서 첫 기록 줄이 머리글로 읽히던 문제 — 숫자·연도 모양 글자도 숫자로 세고, 머리글 다음 줄은 머리글 이름이 절반 넘을 때만 이어 붙임 */
+    if(hit.size>=2&&num===0&&(hs<0||hit.size*2>=fill)){if(hs<0)hs=r;he=r}else if(hs>0)break}
   if(hs<0)return null;
   const H=[];let last=0;
   for(let r=hs;r<=he;r++){const row=ws.getRow(r);const a=[];for(let c=1;c<=nc;c++){const t=cellTxt(row.getCell(c).value).replace(/([가-힣])[ \t]*\r?\n[ \t]*([가-힣])/g,'$1$2').replace(/\s+/g,' ').trim();a.push(t);if(t)last=Math.max(last,c)}H.push(a)}

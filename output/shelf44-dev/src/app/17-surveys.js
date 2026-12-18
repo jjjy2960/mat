@@ -5,11 +5,12 @@ async function archIndex(){const x=await idbGet('archIdx');return Array.isArray(
 const archOk=()=>mode==='idb'&&!!DB&&!READONLY;
 async function archPut(){if(!M)return false;await flush();if(saveErr)return false;
   const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
-  if(!await idbPut('arch:'+M.sid,JSON.stringify({meta:M,items:[...I.values()]})))return false;
-  const idx=(await archIndex()).filter(x=>x.sid!==M.sid);
-  idx.unshift({sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now()});
+  /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
+  const idx=await archIndex(),k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
+  if(!await idbPut('arch:'+k,JSON.stringify({meta:M,items:[...I.values()]})))return false;
+  idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid)});
   return idbPut('archIdx',idx)}
-async function archDropKey(sid){const idx=(await archIndex()).filter(x=>x.sid!==sid);await idbPut('archIdx',idx);await idbDel('arch:'+sid)}
+async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.sid)!==k);await idbPut('archIdx',idx);await idbDel('arch:'+k)}
 /* v22: 조사를 바꾸거나 지울 때 화면에 남은 이전 조사의 상태(고치던 철, 고른 줄, 되돌리기)를 모두 비움 */
 function resetUi22(){draftTouched=false;lastNew=null;F.mode='new';F.id='';F.carried={};F.xv={};$$('#form input').forEach(el=>el.value='');UNDO=null;try{TD.sel.clear();TD.cur=null;TD.page=0}catch{}}
 async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */
@@ -20,20 +21,20 @@ async function archStash(){if(!archOk()||!M)return;
   if(!v)return;
   if(!await archPut())return toast('보관하지 못했습니다. 저장 공간을 확인하세요.','w');
   const nm=M.name;await archLeave();renderAll();go('start');toast(`‘${nm}’을 보관했습니다`)}
-async function archOpen(sid){if(!archOk())return;
-  const idx=await archIndex(),a=idx.find(x=>x.sid===sid);if(!a)return;
-  let d;try{d=JSON.parse(await idbGet('arch:'+sid))}catch(e){d=null}
+async function archOpen(k){if(!archOk())return;
+  const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
+  let d;try{d=JSON.parse(await idbGet('arch:'+k))}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
   if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 새 판(${d.meta.appVer})으로 보관한 조사입니다. 새 판으로 여세요.`,'w');
   if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
     if(!v)return;if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
     await archLeave()}
-  if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}await archDropKey(sid);
+  if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}await archDropKey(k);
   ver++;snapLastT=0;renderAll();go('start');snapDaily&&snapDaily();toast(`‘${a.name}’을 열었습니다`)}
-async function archDelete(sid){const idx=await archIndex(),a=idx.find(x=>x.sid===sid);if(!a)return;
+async function archDelete(k){const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
   const v=await modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · 철 ${a.n.toLocaleString()}건이 이 PC에서 사라집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
   if(!v||$('#archT').value.trim()!=='지우기')return;
-  await archDropKey(sid);paintArch();toast('지웠습니다')}
+  await archDropKey(k);paintArch();toast('지웠습니다')}
 /* 지운 조사: 복구 지점은 조사를 지워도 남으므로, 지금·보관 중이 아닌 조사의 가장 새 사본에서 되살림 */
 async function lostSnaps(idx){if(mode!=='idb'||!DB)return [];const S=await snapIndex(),seen=new Set(idx.map(x=>x.sid));if(M)seen.add(M.sid);
   const out=[];for(const s of S){if(!s.sid||seen.has(s.sid))continue;seen.add(s.sid);out.push(s)}return out}
@@ -47,6 +48,6 @@ async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)re
 async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean);if(!els.length)return;
   const idx=archOk()?await archIndex():[],lost=archOk()?await lostSnaps(idx):[];
   const lh=lost.length?`<p class="sm" style="margin:10px 0 4px"><b>지운 조사</b> <span class="mut">(복구 지점이 남아 있는 조사)</span></p><table class="t snaps"><tbody>${lost.map(s=>`<tr><td>${esc(s.name||'(이름 없음)')}<div class="xs mut">사본 ${esc(fmtT(s.t))} · ${esc(s.why)}</div></td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-alost="${esc(s.k)}">되살리기</button></td></tr>`).join('')}</tbody></table>`:'';
-  const html=(idx.length?`<table class="t snaps"><tbody>${idx.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="xs mut">${a.kind==='ledger'?'대장 점검':'목록 만들기'} · 보관 ${esc(fmtT(a.t))}</div></td><td class="n">${a.n.toLocaleString()}철${a.nl?`<div class="xs mut">대장 ${a.nl.toLocaleString()}</div>`:''}</td><td><div class="row"><button class="btn s p" data-aop="${esc(a.sid)}">열기</button><button class="btn s" data-adel="${esc(a.sid)}">지우기</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">보관한 조사가 없습니다.</p>')+lh;
+  const html=(idx.length?`<table class="t snaps"><tbody>${idx.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="xs mut">${a.kind==='ledger'?'대장 점검':'목록 만들기'} · 보관 ${esc(fmtT(a.t))}${a.twin?' · 같은 조사의 다른 사본':''}</div></td><td class="n">${a.n.toLocaleString()}철${a.nl?`<div class="xs mut">대장 ${a.nl.toLocaleString()}</div>`:''}</td><td><div class="row"><button class="btn s p" data-aop="${esc(a.k||a.sid)}">열기</button><button class="btn s" data-adel="${esc(a.k||a.sid)}">지우기</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">보관한 조사가 없습니다.</p>')+lh;
   for(const el of els){el.innerHTML=html;const pan=el.closest('[data-archpan]');if(pan)pan.classList.toggle('hide',!idx.length&&!lost.length&&el.id==='nsArch');
     $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}}

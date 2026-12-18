@@ -144,8 +144,8 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   const keepY2=yNum(v.y2)&&yNum(v.y1)&&yNum(v.y2)>yNum(v.y1);
   /* 12-15R23: [묶음 등록]을 합침 — 첫 권 번호(예: 3/5부터)와, 한 해만 고르면 입력 칸의 연도 범위(예: 2015~2019)를 그대로 씀 */
   const rows=(a,b,n,s0=1)=>{const out=[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
-    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const t=ty?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
-      out.push({title:t,y1:a===b&&keepY2&&yNum(v.y1)===y?v.y1:y,y2:a===b&&keepY2&&yNum(v.y1)===y?v.y2:y,vol:n>1?k+'/'+n:''})}
+    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=ty&&!keep?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
+      out.push({title:t,y1:keep?v.y1:y,y2:keep?v.y2:y,vol:n>1?k+'/'+n:''})}
     if(out.length>500)return null;return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))};
   const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${ty?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>
    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="fld">첫 해<input id="b9a" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">끝 해<input id="b9b" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">해마다 권 수<input id="b9n" inputmode="numeric" maxlength="2" value="1"></label><label class="fld">첫 권<input id="b9s" inputmode="numeric" maxlength="2" value="1"></label></div><p class="sm mut">같은 제목 여러 권은 첫 해=끝 해로 두고 권 수만 바꾸세요. 일부만 있으면 첫 권을 바꿉니다(예: 5권 중 3권부터).</p>

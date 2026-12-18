@@ -63,7 +63,13 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
     if(any)rows.push([r,a])}
   const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};
   const cT=col('title'),cS=col('shelf');
-  const data=rows.filter(([,a])=>(cT&&a[cT-1]!=null)||(cS&&a[cS-1]!=null));
+  /* v31: 합계·소계 줄, 병합된 구획 줄(같은 값이 모든 칸에 복사됨), 머리글 바로 아래 번호 줄(1,2,3…)은 철이 아님 */
+  const TOT=/^(합\s*계|소\s*계|총\s*계|누\s*계|계)$/;
+  const skip=(r,a)=>{const t=a.map(v=>v==null?'':String(v).trim()).filter(Boolean);
+    if(a.slice(0,4).concat([cT?a[cT-1]:null,cS?a[cS-1]:null]).some(v=>v!=null&&TOT.test(String(v).trim())))return true;
+    if(t.length>=3&&t.every(v=>v===t[0]))return true;
+    if(r<=F.he+2&&t.length>=3&&t.every((v,i)=>/^\d+$/.test(v)&&+v===+t[0]+i))return true;return false};
+  const data=rows.filter(([r,a])=>!skip(r,a)&&((cT&&a[cT-1]!=null)||(cS&&a[cS-1]!=null)));
   if(!data.length)return modal(`<h3>기록 줄이 없습니다</h3><p class="sm">머리글(${F.hs}~${F.he}행) 아래에 제목이나 서가번호가 있는 줄을 찾지 못했습니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
   /* 차수 고르기 */
   const G=sc.grps.map((g,i)=>({cols:g,i,n:data.filter(([,a])=>RES.includes(ledS(a[g.chk-1]))).length,last:data.reduce((m,[,a])=>Math.max(m,parseAt(a[(g.cAt||0)-1])||0),0)}));
