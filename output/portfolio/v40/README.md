@@ -1,7 +1,7 @@
 # 포트폴리오 v40 (2026-12-18)
 
 - `portfolio.html`: 웹 포트폴리오(사진을 안에 넣은 한 파일). `portfolio-src.html` + `img/`가 원본이고, `{{HERO}}`·`{{CHECK}}`·`{{DRAW}}` 자리에 사진을 base64로 넣어 만든다.
-- `서가전수조사 프로그램 포트폴리오 v40.pdf`: 같은 내용의 A4 6쪽(크로미움 인쇄, 배율 0.7).
+- `서가전수조사 프로그램 포트폴리오 v40.pdf`: A4 9쪽 인쇄 전용(`portfolio-print-src.html` 원본, `build_print.py`로 사진·요약을 넣고 `pdf.js`로 PDF). 디자인 검토(ui-review, 21st check) 후 쪽 균형·막대 대비·취소선 가독성 고침.
 - 구성: case-study 스킬의 기본 6단 구성 + 결정 기록(Decision Log), 그림은 diagram-design 원칙(테두리, 강조 1~2곳).
 - 참고 문헌: 논문 13편은 DOI·arXiv로 존재 확인, 해외 사례 5곳은 원문에서 인용 문장 확인(2026-12-18).
 - "직무명 빈칸"은 사용자 답을 받아 채운다.

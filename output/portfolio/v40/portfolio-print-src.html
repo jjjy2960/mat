@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>서가 전수조사 프로그램 포트폴리오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#163135;--mut:#4a5f62;--band:#093e3e;--bandmut:#b9d6d1;--tint:#eef6f4;--line:#cfdedd;--brand:#09675f;--hi:#f2c94c;--l-m:#09675f;--l-t:#2f55a4;--l-e:#8a5a00;--l-r:#6b4c86}
+*{box-sizing:border-box}
+html,body{margin:0;background:#8a9a9a}
+body{font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;color:var(--ink);font-size:9.6pt;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;background:#fff;margin:0 auto 6mm;position:relative;overflow:hidden;padding:16mm 16mm 18mm}
+@media print{html,body{background:none}.pg{margin:0;break-after:page}}
+.ft{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--mut);border-top:.6pt solid var(--line);padding-top:2mm}
+.sec{font-size:8.4pt;font-weight:700;color:var(--brand);margin-bottom:1.5mm}
+h1{font-size:29pt;line-height:1.12;letter-spacing:-.025em;margin:3mm 0 5mm;font-weight:800}
+h2{font-size:17pt;line-height:1.2;letter-spacing:-.02em;margin:0 0 4mm;font-weight:800}
+h3{font-size:11pt;line-height:1.35;margin:0 0 1.5mm;font-weight:750}
+p{margin:0 0 2.4mm}
+.mut{color:var(--mut)}.sm{font-size:8.3pt;line-height:1.55}
+img{display:block;max-width:100%;height:auto}
+.shot{border:.6pt solid var(--line);border-radius:2mm}
+.cap{font-size:7.8pt;color:var(--mut);margin-top:1.5mm}
+.lab{display:inline-block;font-size:7.4pt;font-weight:700;line-height:1.45;padding:0 1.4mm;border-radius:1mm;border:.8pt solid currentColor;white-space:nowrap;vertical-align:.3mm;margin-left:.8mm}
+.l-m{color:var(--l-m)}.l-t{color:var(--l-t)}.l-e{color:var(--l-e)}.l-r{color:var(--l-r)}.l-q{color:#555}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.tint{background:var(--tint);margin:0 -16mm;padding:6mm 16mm}
+/* cover */
+.cover{padding:0}
+.cv-top{background:var(--band);color:#f3fbf9;padding:16mm 16mm 10mm}
+.cv-top .mut{color:var(--bandmut)}
+.who{font-size:9pt;font-weight:700;color:var(--bandmut)}
+.blank{display:inline-block;border:1pt dashed var(--hi);color:var(--hi);border-radius:1.2mm;padding:0 2mm;margin-left:1mm}
+.lead{font-size:11pt;line-height:1.62;max-width:150mm}
+.cv-shot{margin-top:6mm}
+.cv-shot img{border-radius:2mm;border:.6pt solid rgba(255,255,255,.25)}
+.cv-shot .cap{color:var(--bandmut)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin:0 16mm;border-bottom:.6pt solid var(--line)}
+.facts div{padding:5mm 3mm 4mm 0}
+.facts b{display:block;font-size:20pt;line-height:1.1;letter-spacing:-.02em;font-weight:800;color:var(--brand)}
+.facts span{font-size:8.2pt;color:var(--mut)}
+.legend{margin:5mm 16mm 0;font-size:8.4pt;color:var(--mut)}
+.toc{margin:5mm 16mm 0;display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 6mm;font-size:8.6pt}
+.toc div{border-top:.6pt solid var(--line);padding-top:1.5mm}
+.toc b{color:var(--brand);margin-right:1.5mm;font-variant-numeric:tabular-nums}
+/* cases */
+.case{border-left:2pt solid var(--line);padding:.5mm 0 .5mm 4mm;margin-bottom:4mm}
+.case b{display:block;font-size:10pt}
+.src{font-size:7.8pt;color:var(--mut)}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;margin:4mm 0 2mm}
+.node{border:.8pt solid var(--line);border-radius:1.6mm;padding:3mm;background:#fff;position:relative}
+.node.f{border:1.6pt solid var(--brand)}
+.node h4{margin:0 0 1mm;font-size:9.4pt}
+.node p{font-size:8pt;margin:0;color:var(--mut);line-height:1.5}
+.node .n{font-size:7.6pt;font-weight:800;color:var(--brand)}
+.node:not(:last-child)::after{content:"";position:absolute;right:-3mm;top:50%;width:3mm;border-top:.8pt solid var(--mut)}
+.back{font-size:8.2pt;color:var(--mut);border-top:.8pt dashed var(--mut);padding-top:1.5mm;margin-top:1mm}
+/* decisions */
+.dec{display:grid;grid-template-columns:44mm 1fr 48mm;gap:5mm;padding:4mm 0;border-top:.6pt solid var(--line)}
+.dec:last-of-type{border-bottom:.6pt solid var(--line)}
+.dec .k{font-size:8pt;font-weight:800;color:var(--brand)}
+.dec h3{font-size:10.6pt}
+.dec ul{margin:0;padding-left:4mm}.dec li{margin-bottom:1mm}
+.dec .why{font-size:8.4pt;line-height:1.55;color:var(--ink);background:var(--tint);padding:2.5mm 3mm;border-radius:1.4mm}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:8.6pt}
+th,td{border-bottom:.6pt solid var(--line);padding:2mm 1.8mm;text-align:left;vertical-align:top}
+th{font-size:7.8pt;color:var(--mut);font-weight:700}
+.never td:first-child{text-decoration:line-through;text-decoration-color:#b3261e;text-decoration-thickness:1pt;color:var(--ink)}
+/* bars */
+.bar{display:grid;grid-template-columns:9mm 1fr 11mm;align-items:center;gap:2mm;margin:1.1mm 0;font-size:8.2pt}
+.bar i{display:block;height:3.2mm;border-radius:.6mm;background:#4f9a8e}
+.bar.f i{background:var(--brand)}
+.bar b{font-variant-numeric:tabular-nums;text-align:right}
+.kpis{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6mm;margin:2mm 0 6mm}
+.kpis div{border-top:1.4pt solid var(--ink);padding-top:2.5mm;font-size:8.6pt}
+.kpis .big{font-size:21pt;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--brand);font-variant-numeric:tabular-nums}
+ol.refs{padding-left:5mm;margin:0}ol.refs li{margin-bottom:2.2mm;font-size:8.3pt;line-height:1.5}
+.refs i{font-style:normal;color:var(--mut)}
+.refs a{color:var(--brand);text-decoration:none}
+.sum{border:.8pt solid var(--line);border-radius:1.6mm;padding:5mm 6mm;font-size:9.4pt;line-height:1.75;white-space:pre-line}
+code{font-size:8pt;background:var(--tint);padding:0 1mm;border-radius:.8mm}
+</style>
+</head>
+<body>
+
+<!-- 1 cover -->
+<section class="pg cover">
+ <div class="cv-top">
+  <div class="who">포트폴리오 · 지원 직무 <span class="blank">직무명 빈칸</span></div>
+  <h1>서가 전수조사를<br>태블릿 한 대로 끝내는 오프라인 앱</h1>
+  <p class="lead">기록관 서고에서 종이에 적고 사무실에서 엑셀로 다시 옮기던 일을, 인터넷 없이 도는 HTML 파일 하나로 합쳤습니다. 코드는 AI 코딩 도구가 짰고, 저는 무엇을 만들고 없앨지 정하고, 고친 것이 정말 고쳐졌는지 확인하는 기준을 세웠습니다.</p>
+  <figure class="cv-shot" style="margin:6mm 0 0">
+   <img src="{{HERO}}" alt="갤럭시 탭 S7+ 가로 크기의 철 입력 화면" width="1600" height="871">
+   <figcaption class="cap">현장 입력 화면 (v40, 갤럭시 탭 S7+ 가로 크기). 서가를 고른 뒤 철을 이어서 넣습니다. 이름·기관은 시험용 예시입니다.</figcaption>
+  </figure>
+ </div>
+ <div class="facts">
+  <div><b>131개</b><span>판마다 돌린 자동 회귀 시험 <span class="lab l-t">시험</span></span></div>
+  <div><b>105건</b><span>심층 리뷰에서 재현 확인 후 고친 수 <span class="lab l-t">시험</span></span></div>
+  <div><b>3.0초</b><span>5만 철 작업 파일 합치기 <span class="lab l-m">실측</span></span></div>
+  <div><b>0곳</b><span>앱 코드 안의 외부 접속 주소 <span class="lab l-t">시험</span></span></div>
+ </div>
+ <p class="legend">숫자 옆 표시는 근거입니다. <span class="lab l-m">실측</span> 시험 환경에서 잰 값 · <span class="lab l-t">시험</span> 자동 시험 결과 · <span class="lab l-e">추정</span> 모형으로 어림한 값 · <span class="lab l-r">문헌</span> 논문·공개 자료 · <span class="lab l-q">정성</span> 관찰. 현장 파일럿 전이라 "몇 % 단축" 같은 효과 수치는 쓰지 않았습니다.</p>
+ <div class="toc">
+  <div><b>2</b>문제와 해외 사례</div><div><b>3</b>설계 흐름</div><div><b>4</b>결정 기록</div><div><b>6</b>AI 코드 검증</div>
+  <div><b>7</b>결과</div><div><b>8</b>배운 점·제출용 요약</div><div><b>9</b>참고 문헌</div><div class="mut">기준 판 v40 · 2026-12-18</div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>1 / 9</span></div>
+</section>
+
+<!-- 2 problem -->
+<section class="pg">
+ <div class="sec">문제</div>
+ <h2>서가 조사는 같은 일을 두 번 하고, 다른 업무에 밀립니다</h2>
+ <p>서가 전수조사는 보통 서고에서 종이에 적고, 사무실에 돌아와 엑셀로 옮깁니다. 옮기는 사이 위치가 빠지고, 기존 대장과 실물을 맞춰 보는 일은 다시 손으로 합니다. 서고에는 와이파이가 없는 곳이 많고, 처음 가는 기관에서는 서가 번호 체계부터 만들어야 합니다.</p>
+ <p>엑셀에 바로 입력하는 방법도 쉽지 않습니다. 엑셀은 기본 설정에서 글자를 날짜나 숫자로 바꿔 버리는 일이 있어, 유전체 학술지의 엑셀 부록 가운데 약 5분의 1에서 유전자 이름이 날짜로 바뀐 오류가 나왔다는 연구가 있습니다 <span class="lab l-r">문헌</span> [8]. 관리번호 같은 번호 열에도 같은 위험이 있습니다.</p>
+ <div class="tint" style="margin-top:6mm">
+  <h3 style="margin-bottom:4mm">해외에서도 같은 문제를 겪습니다</h3>
+  <div class="two">
+   <div>
+    <div class="case"><b>영국 Dorset History Centre</b>휴관 2주 동안 상자 2,340개를 전수 감사했지만 전체는 약 55,000상자라 "여러 해"가 걸린다고 적었습니다. 2025년에는 상자 입고와 재포장에 밀려 180상자만 감사했습니다. <span class="lab l-r">문헌</span> <span class="src">[R1][R2] 원문 확인</span></div>
+    <div class="case"><b>미국 미주리대 기록관</b>1월과 7월, 1년에 두 번 인쇄한 서가 목록으로 실물을 대조하고, 끝나면 전자 목록을 다시 고칩니다. 현장 대조와 전산 반영이 따로 두 번입니다. <span class="lab l-r">문헌</span> <span class="src">[R3] 원문 확인(2020 개정)</span></div>
+   </div>
+   <div>
+    <div class="case"><b>미국 Rockefeller Archive Center</b>서가 번호까지 적은 엑셀 "마스터 서가 목록"을 기록관리 시스템으로 옮기는 데 2년짜리 사업을 꾸렸습니다. <span class="lab l-r">문헌</span> <span class="src">[R4] 원문 확인</span></div>
+    <div class="case"><b>상용 도구 Axiell Move</b>와이파이 없이 위치 변경을 기록했다가 연결되면 시각과 함께 반영합니다. 오프라인 현장 기록이 실제로 필요하다는 근거이자, 이 앱이 비교할 완성형입니다. <span class="lab l-r">문헌</span> <span class="src">[R5] 원문 확인</span></div>
+   </div>
+  </div>
+ </div>
+ <h3 style="margin-top:7mm">이 사례를 쓰는 방법</h3>
+ <ul class="sm" style="padding-left:5mm;margin:0">
+  <li>해외 사례는 문제의 크기를 보여 주는 데만 씁니다. 참여 인원이 공개되지 않아 이 앱과 속도를 비교하지 않았습니다.</li>
+  <li>오프라인 태블릿 앱으로 서가 전수조사를 한 기록관 사례는 이번 조사 범위에서 확인하지 못했습니다. "국내 최초"나 "선례 없음"이라고 쓰지 않았습니다.</li>
+ </ul>
+ <h3 style="margin-top:7mm">그래서 정한 목표</h3>
+ <div class="flow" style="grid-template-columns:repeat(3,1fr)">
+  <div class="node"><div class="n">목표 1</div><h4>한 번만 적기</h4><p>서고에서 넣은 값이 그대로 엑셀 대장이 됨</p></div>
+  <div class="node"><div class="n">목표 2</div><h4>인터넷 없이</h4><p>설치·계정 없이 태블릿에서 파일 하나로 열림</p></div>
+  <div class="node f"><div class="n">목표 3</div><h4>여럿이 나눠서</h4><p>기기마다 따로 넣고 관리 PC에서 합침</p></div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>2 / 9</span></div>
+</section>
+
+<!-- 3 design flow -->
+<section class="pg">
+ <div class="sec">설계 흐름</div>
+ <h2>기기마다 따로 적고, 관리 PC에서 칸 단위로 합칩니다</h2>
+ <p>작업자는 각자 태블릿에서 서가와 칸을 고른 뒤 철을 이어서 넣습니다. 하루가 끝나면 작업 파일을 관리 PC로 보내고, PC는 철의 칸(제목, 연도, 부서 등)마다 마지막으로 고친 시각을 비교해 합칩니다. 두 기기가 같은 철을 고쳐도 새 값이 이기고, 지움과 고침이 정말 맞설 때만 "보류"로 남겨 사람이 정합니다.</p>
+ <div class="flow">
+  <div class="node"><div class="n">1</div><h4>서가 번호 만들기</h4><p>서가·칸 번호를 한꺼번에 만들고 도면에서 확인</p></div>
+  <div class="node"><div class="n">2</div><h4>현장 입력</h4><p>태블릿 여러 대, 인터넷 없이. 앞 철 값 이어받기</p></div>
+  <div class="node f"><div class="n">3</div><h4>칸 단위 합치기</h4><p>칸마다 고친 시각 비교. 진짜 충돌만 보류</p></div>
+  <div class="node"><div class="n">4</div><h4>대장 점검</h4><p>있음·없음·위치다름·대장외로 대조</p></div>
+  <div class="node"><div class="n">5</div><h4>엑셀 내보내기</h4><p>목록대장·이관목록. 같은 철은 같은 번호</p></div>
+ </div>
+ <p class="sm mut">확인한 코드: 합치기 <code>src/app/10-workfile-merge.js</code>(칸별 시각), 엑셀 작성 <code>47-ooxml-writer.js</code>(글자 값은 글자 칸으로). v40 소스, 2026-12-18.</p>
+ <figure style="margin:5mm 0 0"><img class="shot" src="{{CHECK}}" alt="PC 대장 점검 화면" width="1400" height="875"><figcaption class="cap">4단계 · PC 대장 점검 (v40). 대장 600철과 실물을 철마다 있음·없음·위치다름으로 대조합니다. 자료는 시험용 예시입니다.</figcaption></figure>
+ <div class="two" style="margin-top:5mm;grid-template-columns:1.1fr .9fr;align-items:start">
+  <figure style="margin:0"><img class="shot" src="{{DRAW}}" alt="서가 정면도" width="900" height="498"><figcaption class="cap">1단계 · 서가 도면 (v40). 번호를 만든 뒤 실제 배치와 맞는지 눈으로 봅니다.</figcaption></figure>
+  <div class="sm">
+   <h3>합치기가 지키는 것</h3>
+   <p>같은 철을 두 기기가 고치면 칸마다 더 늦게 고친 값이 남습니다. 한 기기는 제목을, 다른 기기는 연도를 고쳤다면 둘 다 살아납니다.</p>
+   <p>한 기기가 지운 철을 다른 기기가 그보다 늦게 고쳤을 때만 "보류"가 되어 [목록 정리]에서 사람이 정합니다.</p>
+  </div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>3 / 9</span></div>
+</section>
+
+<!-- 4 decisions 1-3 -->
+<section class="pg">
+ <div class="sec">결정 기록 (1/2)</div>
+ <h2>고른 것, 버린 것, 그 근거</h2>
+ <p>이 프로젝트의 가치는 화면 하나보다 판단에 있어서, 주요 결정을 대안·버린 이유·대가 순서로 남겼습니다. 오른쪽 칸의 논문은 결정을 뒷받침하는 연구이며, 이 앱을 직접 평가한 연구는 아닙니다.</p>
+ <div class="dec">
+  <div><div class="k">결정 1</div><h3>설치 없는 단일 HTML, 오프라인 우선</h3></div>
+  <div><ul><li><b>대안:</b> 엑셀에 바로 입력 / 범용 재고 앱 / 기관 시스템에 직접 입력</li><li><b>버린 이유:</b> 태블릿에서 엑셀 칸 이동이 느림. 재고 앱에는 보존기간·단위과제 같은 기록관리 항목이 없음. 서고는 오프라인이고 시스템 반입 절차가 큼</li><li><b>대가:</b> 자료가 기기 안 브라우저 저장소에 있어, 복구 지점과 작업 파일 내보내기를 따로 만들어야 했음</li></ul></div>
+  <div class="why">자기 기기에서 인터넷 없이 돌고, 자료 주인이 파일을 쥐는 "로컬 우선" 소프트웨어의 이상과 같은 방향입니다. <span class="lab l-r">문헌</span> [1]</div>
+ </div>
+ <div class="dec">
+  <div><div class="k">결정 2</div><h3>철 단위가 아니라 칸 단위로 합치기</h3></div>
+  <div><ul><li><b>대안:</b> 나중 파일이 통째로 덮어쓰기 / 서버로 실시간 동기화</li><li><b>버린 이유:</b> 덮어쓰기는 다른 사람이 고친 칸을 지움. 서버는 서고에서 못 씀</li><li><b>대가:</b> 칸마다 시각을 저장해 작업 파일이 커짐. 철 하나를 10번 고치면 약 2.2KB 증가 <span class="lab l-m">실측</span></li></ul></div>
+  <div class="why">서버 없이 여러 복제본을 합치는 연구(CRDT)의 "마지막에 쓴 값이 이긴다" 규칙과 같은 계열입니다. CRDT를 그대로 구현한 것은 아니고, 맞서는 지움은 사람에게 넘깁니다. <span class="lab l-r">문헌</span> [2]</div>
+ </div>
+ <div class="dec">
+  <div><div class="k">결정 3</div><h3>CSV가 아니라 엑셀 파일로, 번호는 글자 칸으로</h3></div>
+  <div><ul><li><b>대안:</b> CSV만 내보내 엑셀에서 열기</li><li><b>버린 이유:</b> CSV는 엑셀이 열면서 번호를 숫자·날짜로 바꿀 수 있음. CSV는 보조로만 남김</li><li><b>대가:</b> 엑셀을 만드는 도구 두 개(ExcelJS, SheetJS)와 글꼴을 HTML 안에 넣어, 파일 약 3.7MB 가운데 약 2.4MB가 이것임 <span class="lab l-t">시험</span></li></ul></div>
+  <div class="why">엑셀의 자동 변환이 학술 자료를 망가뜨린 연구[8]와, 5년 뒤에도 고쳐지지 않았다는 후속 연구[9]. <span class="lab l-r">문헌</span></div>
+ </div>
+ <div class="dec">
+  <div><div class="k">결정 4</div><h3>키 수보다 "판단 횟수"를 줄이기</h3></div>
+  <div><ul><li><b>한 것:</b> 앞 철 값 이어받기, [같은 제목 다음 해]·[같은 철 다음 권] 단추, 이상값은 막지 않고 노란색으로만 짚기</li><li><b>결과:</b> 30철을 넣어 보니 철당 약 12.5키 <span class="lab l-m">실측</span>, 엑셀 직접 입력은 어림 25.3키 <span class="lab l-e">추정</span></li><li><b>다음:</b> 남은 키는 철당 약 3.5초뿐이라, "이 칸을 고쳐야 하나" 판단을 줄이는 쪽으로 방향을 바꿈 <span class="lab l-e">추정</span></li></ul></div>
+  <div class="why">동작마다 표준 시간을 더하는 키 입력 모형(KLM)에서 키 하나는 약 0.28초, "무엇을 할지 정하는" 판단은 1.35초입니다. <span class="lab l-r">문헌</span> [5]</div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>4 / 9</span></div>
+</section>
+
+<!-- 5 decisions 4-6 -->
+<section class="pg">
+ <div class="sec">결정 기록 (2/2)</div>
+ <div class="dec" style="border-top:0;padding-top:0">
+  <div><div class="k">결정 5</div><h3>흰 바탕 고대비, 엄지로 누르기 좋은 큰 단추</h3></div>
+  <div><ul><li><b>한 것:</b> 흰 바탕에 짙은 글자, 밝은 머리줄. 청회색 밤 화면과 고대비 화면은 따로 둠</li><li><b>버린 것:</b> 어두운 바탕 기본값</li></ul></div>
+  <div class="why">밝은 바탕의 짙은 글자가 젊은 층과 노년층 모두에게 읽기·교정에 유리했다는 실험[6], 한 손 엄지 터치는 대상이 클수록 정확해진다는 연구[7]. <span class="lab l-r">문헌</span></div>
+ </div>
+ <div class="dec">
+  <div><div class="k">결정 6</div><h3>바코드·사진 입력은 이번 범위에서 뺌</h3></div>
+  <div><ul><li><b>대안:</b> 카메라로 바코드·글자 읽기(OCR)</li><li><b>버린 이유:</b> 기기마다 동작이 달라 실기기 시험이 먼저 필요. 글자 인식을 넣으면 파일이 약 3.3MB에서 약 10.4MB로 커짐 <span class="lab l-e">추정</span></li><li><b>대가:</b> 손 입력에 기댐. 상용 도구(Axiell Move)는 스캔을 씀</li></ul></div>
+  <div class="why">기록 처리는 "필요한 만큼만 하고 먼저 쓸 수 있게" 하자는 기록학의 주장(MPLP)과 같은 방향으로, 현장에는 꼭 필요한 항목만 두었습니다. 이 연결은 저의 해석입니다. <span class="lab l-r">문헌</span> [4]</div>
+ </div>
+ <h3 style="margin-top:8mm">결정을 한눈에</h3>
+ <table>
+  <thead><tr><th style="width:8mm">#</th><th>고른 것</th><th>대신 치른 것</th><th style="width:22mm">근거</th></tr></thead>
+  <tbody>
+   <tr><td>1</td><td>단일 HTML, 오프라인</td><td>기기 저장 위험 → 복구 지점·작업 파일</td><td>[1]</td></tr>
+   <tr><td>2</td><td>칸 단위 합치기</td><td>작업 파일 크기</td><td>[2]</td></tr>
+   <tr><td>3</td><td>엑셀 파일, 번호는 글자</td><td>파일 안 엑셀 도구 약 2.4MB</td><td>[8][9]</td></tr>
+   <tr><td>4</td><td>판단 횟수 줄이기</td><td>이어받은 값이 틀릴 위험 → 노란 표시</td><td>[5]</td></tr>
+   <tr><td>5</td><td>흰 바탕 고대비</td><td>밤 화면을 따로 유지</td><td>[6][7]</td></tr>
+   <tr><td>6</td><td>바코드·사진 제외</td><td>손 입력</td><td>[4]</td></tr>
+  </tbody>
+ </table>
+ <figure style="margin:6mm 0 0;display:grid;grid-template-columns:1.35fr .65fr;gap:5mm;align-items:end"><img class="shot" src="{{HUB}}" alt="태블릿 작업 현황 화면. 등록한 철 120, 처리할 일 목록과 큰 단추" width="1400" height="762"><figcaption class="cap">결정 5가 반영된 화면 · 태블릿 작업 현황 (v40). 흰 바탕에 짙은 글자, 손가락으로 누르기 쉬운 큰 단추. 처리할 일이 0인 칸은 회색으로 낮춰 남은 일만 눈에 띄게 했습니다. 이름은 시험용 예시입니다.</figcaption></figure>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>5 / 9</span></div>
+</section>
+
+<!-- 6 AI verify -->
+<section class="pg">
+ <div class="sec">AI 코드 검증</div>
+ <h2>AI가 짠 코드를, 사람이 정한 기준으로 검증했습니다</h2>
+ <p>AI 코딩 도구는 빠르지만 그대로 믿기 어렵습니다. AI 도우미를 쓴 참가자가 덜 안전한 코드를 쓰면서도 더 안전하다고 믿었다는 실험[10], 숙련 개발자가 AI를 쓰면 20% 빨라졌다고 느꼈지만 실제로는 19% 더 걸렸다는 무작위 실험[11]이 있습니다. 정해진 과제를 55.8% 빨리 끝냈다는 실험도 있습니다[12] <span class="lab l-r">문헌</span>. 그래서 "AI가 고쳤다"는 말을 그대로 믿지 않고, 아래 순서를 작업 규칙으로 정했습니다.</p>
+ <div class="flow">
+  <div class="node"><div class="n">1</div><h4>재현</h4><p>고치기 전 판에서 먼저 버그를 다시 일으킴. 못 하면 "코드로만 찾음"</p></div>
+  <div class="node"><div class="n">2</div><h4>원인 가설</h4><p>판정 분기를 처음부터 끝까지 따라감</p></div>
+  <div class="node"><div class="n">3</div><h4>최소 수정</h4><p>필요한 곳만 고치고 전·후를 남김</p></div>
+  <div class="node f"><div class="n">4</div><h4>새 시험</h4><p>고치기 전 판에서 실패, 고친 판에서 통과해야 인정</p></div>
+  <div class="node"><div class="n">5</div><h4>전체 회귀 시험</h4><p>다른 작업과 섞지 않고 혼자 약 40~50분</p></div>
+ </div>
+ <p class="back">실패하면 앱이 틀렸는지 시험 기준이 낡았는지부터 가립니다. 예: v38 1차 129개 중 4개 실패 → 앱 버그 2개, 낡은 기준 2개로 나눠 고친 뒤 129개 모두 통과 <span class="lab l-t">시험</span></p>
+ <div class="two" style="margin-top:6mm">
+  <div>
+   <h3>판이 오를 때마다 시험이 늘었습니다</h3>
+   <p class="sm mut">전체 회귀 시험이 모두 통과한 판의 시험 수(판별 보고서 기준). 태블릿·PC·휴대폰, 낮·밤·고대비 화면을 포함합니다.</p>
+   <div id="bars"></div>
+  </div>
+  <div>
+   <h3>사람과 AI의 역할</h3>
+   <table>
+    <thead><tr><th>단계</th><th>사람 (저)</th><th>AI 도구</th></tr></thead>
+    <tbody>
+     <tr><td>아이디어</td><td>현장 흐름, 우선순위, 쓸 아이디어 고르기</td><td>해외 사례·논문 조사 초안</td></tr>
+     <tr><td>설계</td><td>탭 구성, 없앨 기능, 디자인 규칙</td><td>대안 비교, 화면 시안</td></tr>
+     <tr><td>구현</td><td>결과 확인, 판단 요청에 답</td><td>코드 작성 (ChatGPT, Claude Code)</td></tr>
+     <tr><td>검증</td><td>검증 규칙, 써 보고 피드백</td><td>재현 스크립트, 시험 실행</td></tr>
+     <tr><td>보고</td><td>최종 판단</td><td>전·후 표, 확인 못 한 것</td></tr>
+    </tbody>
+   </table>
+   <p class="sm mut" style="margin-top:2mm">저장소의 작업 규칙(RULES.md)과 판별 보고서에서 확인되는 분담입니다.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:6mm">이렇게 잡아낸 것</h3>
+ <div class="two">
+  <div class="case"><b>v33 · 첫 합치기의 거짓 충돌</b>두 기기를 처음 합칠 때 같은 철이 충돌로 잘못 잡히던 것을, 옛 판과 섞어 쓰는 시험까지 넣어 고쳤습니다. <span class="lab l-t">시험</span></div>
+  <div class="case"><b>v40 · 오류처럼 보이던 안내</b>처음 쓰는 사람의 눈으로 화면을 따라가다, 아침 "오늘 입력자" 안내가 빨간 바탕에 ✕라 오류처럼 보이는 것을 찾았습니다. 소스만 읽어서는 안 보였습니다. <span class="lab l-q">정성</span></div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>6 / 9</span></div>
+</section>
+
+<!-- 7 results -->
+<section class="pg">
+ <div class="sec">결과</div>
+ <h2>잰 것은 숫자로, 아직 못 잰 것은 빈칸으로</h2>
+ <div class="kpis">
+  <div><div class="big">3.0초</div>5만 철 작업 파일 합치기 <span class="lab l-m">실측</span></div>
+  <div><div class="big">2,352 → 436ms</div>출력 탭 3번 열기, 5만 철 <span class="lab l-m">실측</span></div>
+  <div><div class="big">약 3.7MB</div>HTML 파일 하나, 탭 11개 <span class="lab l-t">시험</span></div>
+ </div>
+ <table>
+  <thead><tr><th>항목</th><th>값</th><th>근거</th><th>조건</th></tr></thead>
+  <tbody>
+   <tr><td>5만 철 작업 파일 만들기</td><td>0.8초 / 27MB</td><td><span class="lab l-m">실측</span></td><td>수정본 12-15R7, 헤드리스 크로미움, 1회 측정</td></tr>
+   <tr><td>5만 철 목록대장 엑셀</td><td>5.0초 / 5.7MB</td><td><span class="lab l-m">실측</span></td><td>같은 조건, 확인 창 대기 약 1.2초 포함</td></tr>
+   <tr><td>전체 회귀 시험</td><td>131개 모두 통과</td><td><span class="lab l-t">시험</span></td><td>v40 (수정본 12-15R45)</td></tr>
+   <tr><td>심층 리뷰 반영</td><td>131건 중 재현된 105건 수정</td><td><span class="lab l-t">시험</span></td><td>v39. 새 시험이 v38에서 10개 실패, v39에서 13개 통과</td></tr>
+   <tr><td>외부로 나가는 접속</td><td>앱 코드 안 외부 주소 0곳</td><td><span class="lab l-t">시험</span></td><td>앱 코드 검색(엑셀 규격 주소, 파일 안 라이브러리 제외). 화면 사진 찍는 동안 외부 접속 0건</td></tr>
+   <tr><td>사용 설명서·시연 자료</td><td>A4 8쪽, 슬라이드 13장</td><td><span class="lab l-t">시험</span></td><td>v40 화면 사진, 단추 이름은 소스와 대조</td></tr>
+   <tr><td>현장 효과 (철 1건당 입력 시간 등)</td><td><b>측정 예정</b></td><td>—</td><td>파일럿에서 기존 방식의 기준값부터 잼</td></tr>
+  </tbody>
+ </table>
+ <p class="sm mut" style="margin-top:2mm">성능 값은 클라우드 시험 환경의 상대 비교용이고, 실제 태블릿 값은 아직 없습니다.</p>
+ <h3 style="margin-top:7mm">쓰지 않기로 한 표현</h3>
+ <table class="never">
+  <thead><tr><th style="width:42mm">피한 표현</th><th>대신 쓴 표현과 이유</th></tr></thead>
+  <tbody>
+   <tr><td>입력 시간 ○○% 단축</td><td>"측정 예정". 기존 방식의 기준값이 없습니다.</td></tr>
+   <tr><td>국내 최초, 유일한</td><td>"이번 조사 범위에서 같은 방식의 사례를 확인하지 못함".</td></tr>
+   <tr><td>자료 손실 없음</td><td>"복구 지점과 파일 내보내기 제공, 하루 끝 내보내기 권장". 기기 분실 위험이 남습니다.</td></tr>
+   <tr><td>보안성 검토 통과</td><td>"외부 전송 코드 없음(코드 확인 범위), 반입 전 기관 보안 검토 필요". 검토를 받은 적이 없습니다.</td></tr>
+  </tbody>
+ </table>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>7 / 9</span></div>
+</section>
+
+<!-- 8 lessons + summary -->
+<section class="pg">
+ <div class="sec">배운 점과 다음 단계</div>
+ <h2>"통과"도 의심하고, 사용자 화면으로 확인합니다</h2>
+ <div class="two">
+  <div>
+   <p><b>"통과"도 의심한다.</b> 시험이 모두 통과해도 판정 규칙이 놓친 것일 수 있어, 고치기 전 판에서 실패하는지를 함께 봤습니다.</p>
+   <p><b>값이 아니라 화면을 본다.</b> 값은 바뀌었는데 3D 서가 높이가 그대로여서 사용자에게는 안 고쳐진 것으로 보인 일이 있었습니다. 이후 "고쳤다"는 사용자 화면으로 확인한 뒤에만 씁니다.</p>
+   <p><b>몰래 고치지 않는다.</b> 번호로 단수를 짐작해 자동으로 바꾼 기능이 "갑자기 8단이 됐다"는 피드백을 받아, 짐작한 값은 안내만 하고 결정은 사람에게 넘기도록 바꿨습니다.</p>
+   <p class="sm mut">이렇게 틀렸던 일은 "교훈"으로 남겨 113개가 쌓였고, 새 작업은 이것을 먼저 읽습니다.</p>
+  </div>
+  <div>
+   <h3>다음 단계: 2주 파일럿 한 구역</h3>
+   <p>기존 방식으로 먼저 기준값을 잰 뒤 철 1건당 입력 시간, 서가 단위 완료율, 대장 불일치·누락 건수를 비교합니다. 계속·수정·중단 기준은 시작 전에 정합니다.</p>
+   <p>확장 후보는 상용 도구처럼 "평소 위치 / 현재 위치"를 나누고 이동 이력을 남기는 것입니다. 실제 탭 S7+에서 기기 글자 크기를 키웠을 때의 화면도 아직 확인하지 못했습니다.</p>
+  </div>
+ </div>
+ <div class="tint" style="margin-top:6mm;padding-bottom:8mm">
+  <div class="sec">공공기관 제출용 요약</div>
+  <p class="sm mut">경력기술서 칸(2,000자 이내)에 붙여 넣을 수 있는 분량(약 680자)입니다. 블라인드 채용 기준에 맞춰 학교·사진·나이·출신지는 넣지 않았습니다.</p>
+  <div class="sum" style="background:#fff">{{SUMMARY}}</div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>8 / 9</span></div>
+</section>
+
+<!-- 9 refs -->
+<section class="pg">
+ <div class="sec">참고 문헌</div>
+ <h2>논문과 기관 자료</h2>
+ <div class="two" style="grid-template-columns:1.15fr .85fr">
+  <div>
+   <h3>논문</h3>
+   <p class="sm mut">2026-12-18에 DOI 또는 arXiv 등록 정보로 실제 존재와 서지를 확인했습니다.</p>
+   <ol class="refs">
+    <li>Kleppmann, M., Wiggins, A., van Hardenberg, P., McGranaghan, M. (2019). Local-first software: you own your data, in spite of the cloud. <i>Onward! 2019, ACM.</i> <a href="https://doi.org/10.1145/3359591.3359737">doi:10.1145/3359591.3359737</a></li>
+    <li>Shapiro, M., Preguiça, N., Baquero, C., Zawirski, M. (2011). Conflict-free replicated data types. <i>SSS 2011, LNCS 6976.</i> <a href="https://doi.org/10.1007/978-3-642-24550-3_29">doi:10.1007/978-3-642-24550-3_29</a></li>
+    <li>Nielsen, J., Molich, R. (1990). Heuristic evaluation of user interfaces. <i>CHI '90, ACM.</i> <a href="https://doi.org/10.1145/97243.97281">doi:10.1145/97243.97281</a></li>
+    <li>Greene, M. A., Meissner, D. (2005). More product, less process: revamping traditional archival processing. <i>The American Archivist, 68(2).</i> <a href="https://doi.org/10.17723/aarc.68.2.c741823776k65863">doi:10.17723/aarc.68.2.c741823776k65863</a></li>
+    <li>Card, S. K., Moran, T. P., Newell, A. (1980). The keystroke-level model for user performance time with interactive systems. <i>Communications of the ACM, 23(7).</i> <a href="https://doi.org/10.1145/358886.358895">doi:10.1145/358886.358895</a></li>
+    <li>Piepenbrock, C., Mayr, S., Mund, I., Buchner, A. (2013). Positive display polarity is advantageous for both younger and older adults. <i>Ergonomics, 56(7).</i> <a href="https://doi.org/10.1080/00140139.2013.790485">doi:10.1080/00140139.2013.790485</a></li>
+    <li>Parhi, P., Karlson, A. K., Bederson, B. B. (2006). Target size study for one-handed thumb use on small touchscreen devices. <i>MobileHCI '06, ACM.</i> <a href="https://doi.org/10.1145/1152215.1152260">doi:10.1145/1152215.1152260</a></li>
+    <li>Ziemann, M., Eren, Y., El-Osta, A. (2016). Gene name errors are widespread in the scientific literature. <i>Genome Biology, 17.</i> <a href="https://doi.org/10.1186/s13059-016-1044-7">doi:10.1186/s13059-016-1044-7</a></li>
+    <li>Abeysooriya, M., Soria, M., Kasu, M. S., Ziemann, M. (2021). Gene name errors: lessons not learned. <i>PLOS Computational Biology, 17(7).</i> <a href="https://doi.org/10.1371/journal.pcbi.1008984">doi:10.1371/journal.pcbi.1008984</a></li>
+    <li>Perry, N., Srivastava, M., Kumar, D., Boneh, D. (2023). Do users write more insecure code with AI assistants? <i>CCS '23, ACM.</i> <a href="https://doi.org/10.1145/3576915.3623157">doi:10.1145/3576915.3623157</a></li>
+    <li>Becker, J., Rush, N., Barnes, E., Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. <i>arXiv (METR).</i> <a href="https://arxiv.org/abs/2507.09089">arXiv:2507.09089</a></li>
+    <li>Peng, S., Kalliamvakou, E., Cihon, P., Demirer, M. (2023). The impact of AI on developer productivity: evidence from GitHub Copilot. <i>arXiv.</i> <a href="https://arxiv.org/abs/2302.06590">arXiv:2302.06590</a></li>
+    <li>Rothermel, G., Harrold, M. J. (1997). A safe, efficient regression test selection technique. <i>ACM TOSEM, 6(2).</i> <a href="https://doi.org/10.1145/248233.248262">doi:10.1145/248233.248262</a></li>
+   </ol>
+  </div>
+  <div>
+   <h3>기관 사례·실무 자료</h3>
+   <p class="sm mut">원문 페이지에서 인용한 문장을 확인했습니다(2026-12-18).</p>
+   <ol class="refs" style="list-style:none;padding-left:0">
+    <li><b>[R1]</b> Dorset History Centre, "Collections Fortnight" 블로그(2,340상자, 약 55,000상자). <a href="https://news.dorsetcouncil.gov.uk/dorset-history-centre-blog/?p=4100">news.dorsetcouncil.gov.uk/dorset-history-centre-blog/?p=4100</a></li>
+    <li><b>[R2]</b> Dorset History Centre, "Collections Fortnight 2025 – what did we do?" (2025-12-12, 180상자). <a href="https://news.dorsetcouncil.gov.uk/dorset-history-centre-blog/2025/12/12/collections-fortnight-2025-what-did-we-do/">news.dorsetcouncil.gov.uk/…/collections-fortnight-2025-what-did-we-do</a></li>
+    <li><b>[R3]</b> University of Missouri Archives, Shelf Read 절차(2020-03-16 개정). <a href="https://muarchives.missouri.edu/man-p32.html">muarchives.missouri.edu/man-p32.html</a></li>
+    <li><b>[R4]</b> Rockefeller Archive Center, "The Master Shelf List: Where We Go From Here". <a href="https://blog.rockarch.org/the-master-shelf-list-where-we-go-from-here">blog.rockarch.org/the-master-shelf-list-where-we-go-from-here</a></li>
+    <li><b>[R5]</b> Axiell, Axiell Move 제품 소개(오프라인 기록 후 반영). <a href="https://www.axiell.com/solutions/product/axiell-move">axiell.com/solutions/product/axiell-move</a></li>
+   </ol>
+   <h3 style="margin-top:6mm">이 프로젝트의 원자료</h3>
+   <p class="sm">저장소의 판별 보고서(reports/), 성능 측정 보고서(수정본 12-15R7), 작업 규칙(RULES.md), 소스(output/shelf44-dev/src/). 저장소는 비공개라, 제출할 때 필요하면 보고서 일부를 PDF로 붙입니다.</p>
+  </div>
+ </div>
+ <div class="ft"><span>서가 전수조사 프로그램 포트폴리오</span><span>9 / 9</span></div>
+</section>
+
+<script>
+{const data=[["v22",84],["v31",99],["v32",107],["v33",108],["v34",118],["v35",122],["v36",126],["v37",128],["v38",129],["v39",130],["v40",131]];
+document.getElementById('bars').innerHTML=data.map(([v,n],i)=>'<div class="bar'+(i===data.length-1?' f':'')+'"><span>'+v+'</span><i style="width:'+(n/131*100).toFixed(1)+'%"></i><b>'+n+'개</b></div>').join('')}
+</script>
+</body>
+</html>
