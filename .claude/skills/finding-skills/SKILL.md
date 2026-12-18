@@ -11,8 +11,8 @@ description: Searches and recommends Claude Code skills and plugins from local d
 
 이 스킬은 다음 리소스를 참조합니다:
 
-- **외부 스킬 데이터베이스**: `references/external-skills-database.json` - 공식 및 커뮤니티 스킬 정보
-- **SkillsMP 검색 스크립트**: `scripts/search_skills.py` - 실시간 커뮤니티 스킬 검색
+- **외부 스킬 데이터베이스**: `.claude/skills/finding-skills/references/external-skills-database.json` - 공식 및 커뮤니티 스킬 정보
+- **SkillsMP 검색 스크립트**: `.claude/skills/finding-skills/scripts/search_skills.py` - 실시간 커뮤니티 스킬 검색
 
 ## Instructions
 
@@ -33,7 +33,7 @@ description: Searches and recommends Claude Code skills and plugins from local d
 
 1. **키워드 추출**: 사용자 요청에서 핵심 키워드 추출 (한글은 영어로 변환)
 
-2. **로컬 데이터베이스 조회**: `references/external-skills-database.json` 파일 읽기
+2. **로컬 데이터베이스 조회**: `.claude/skills/finding-skills/references/external-skills-database.json` 파일 읽기
    - 키워드를 사용해 `searchIndex` 섹션에서 관련 스킬 찾기
    - 카테고리별로 스킬 정보 탐색
    - 공식 스킬 및 플러그인 우선 매칭
@@ -44,7 +44,7 @@ description: Searches and recommends Claude Code skills and plugins from local d
 
 1. **Python 스크립트 실행**: Bash 도구를 사용하여 `search_skills.py` 스크립트 실행
    ```bash
-   python3 scripts/search_skills.py "[영어 검색어]" --limit 5
+   python3 .claude/skills/finding-skills/scripts/search_skills.py "[영어 검색어]" --limit 5
    ```
 
    **스크립트 옵션**:
@@ -56,13 +56,13 @@ description: Searches and recommends Claude Code skills and plugins from local d
    **예시**:
    ```bash
    # PDF 관련 스킬 검색
-   python3 scripts/search_skills.py "pdf" --limit 5
+   python3 .claude/skills/finding-skills/scripts/search_skills.py "pdf" --limit 5
 
    # Git 관련 스킬을 최신순으로 검색
-   python3 scripts/search_skills.py "git commit" --limit 5 --sort recent
+   python3 .claude/skills/finding-skills/scripts/search_skills.py "git commit" --limit 5 --sort recent
 
    # 이미지 처리 스킬 검색 (텍스트 형식)
-   python3 scripts/search_skills.py "image processing" --limit 5 --format text
+   python3 .claude/skills/finding-skills/scripts/search_skills.py "image processing" --limit 5 --format text
    ```
 
 2. **스크립트 응답 형식** (JSON):
@@ -329,7 +329,7 @@ Git 커밋 관련해서 두 가지 좋은 옵션이 있습니다:
 1. 로컬 데이터베이스에서 "obsidian" 키워드 검색 → 결과 없음
 2. Python 스크립트 실행:
    ```bash
-   python3 scripts/search_skills.py "obsidian" --limit 5
+   python3 .claude/skills/finding-skills/scripts/search_skills.py "obsidian" --limit 5
    ```
 3. 스크립트 응답에서 인기 스킬 추출
 
