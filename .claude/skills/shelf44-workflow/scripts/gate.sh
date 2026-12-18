@@ -4,7 +4,7 @@
 set -u
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 DEV="$ROOT/output/shelf44-dev"
-if pgrep -f run_all.sh >/dev/null 2>&1 && [ "${1:-}" != "--out" ]; then
+if pgrep -f '^bash run_all\.sh' >/dev/null 2>&1 && [ "${1:-}" != "--out" ]; then
   echo "중지: 전체 회귀 시험(run_all.sh)이 돌고 있습니다. 끝난 뒤 빌드하거나 --out <다른 경로>로 따로 빌드하세요."; exit 3
 fi
 cd "$DEV" || exit 2

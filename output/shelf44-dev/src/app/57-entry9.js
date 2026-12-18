@@ -173,7 +173,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   toast(`${ids.length}철 등록 · 실물과 번호를 맞춰 보세요`,'',{label:'묶음 취소',fn:undo});
   const r=await modal(`<h3>${ids.length}철을 등록했습니다</h3><p>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}. 철에 붙일 임시라벨을 지금 출력할까요?</p><p class="xs mut">잘못 만들었으면 [묶음 취소]로 한꺼번에 지울 수 있습니다.</p>`,[{label:'묶음 취소',v:'undo',cls:'danger25'},{label:'나중에',v:null},{label:'이 번호들 라벨 출력',v:1,cls:'p'}]);
   if(r==='undo')return undo();
-  if(r){$('#lbList').value=ids.join(', ');go('labels');$('#lbList').dispatchEvent(new Event('input',{bubbles:true}))}}
+  if(r){/* v38 수정: 라벨 탭이 조사·기기 기호가 바뀐 줄 알고 방금 넣은 번호 목록을 지우던 문제 → 기호 표시를 먼저 맞춰 둠 */const lc=$('#lbCode');if(lc){lc.value=M.dev.code;lc.dataset.k=M.sid+'|'+M.dev.code}$('#lbList').value=ids.join(', ');go('labels');$('#lbList').dispatchEvent(new Event('input',{bubbles:true}))}}
 
 /* ---- 10 서가 검토 표 ---- */
 async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)return toast('서가를 먼저 고르세요','w');
