@@ -63,11 +63,14 @@ for(const k of ['bkApply','bkDel','bkOk','bkUnok']){
 const closeOps=()=>$('#modalBox .acts button')?.click();
 async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
+/* v34 작업 도구 목록·별칭을 [찾기](Ctrl+K)에서도 같이 씀 */
+const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','작업 설정 (작업 이력·변경분 분할 저장·사용성 평가)'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['report','결과보고서 Excel'],['zip','백업 ZIP'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+const TOOL_AL34={joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',excel:'엑셀 내보내기 xlsx',exports:'엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+function runTool34(k){recent34('tool:'+k);k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k)}
 function operationHome(){
  if(!M)return toast('조사를 먼저 시작하세요','w');
- const options=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','작업 설정 (작업 이력·변경분 분할 저장·사용성 평가)'],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['report','결과보고서 Excel'],['zip','백업 ZIP'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
- tools28(options);
- $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{const k=b.dataset.op;closeOps();setTimeout(()=>k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k),0)})
+ tools28(TOOLS34);
+ $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{const k=b.dataset.op;closeOps();setTimeout(()=>runTool34(k),0)})
 }
 $('#opOpen').onclick=operationHome;
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.isComposing||ev.keyCode===229))ev.stopImmediatePropagation()},true);
@@ -307,8 +310,13 @@ const paths28={
  next:'M4 12h16m-7-7 7 7-7 7'};
 const ico28=k=>'<svg class="ic28" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths28[k]+'"/></svg>';
 const skins28={day:'기본',night:'다크',high:'고대비'};
-function skin28(v){if(!Object.hasOwn(skins28,v))v='day';document.documentElement.dataset.skin=v;$('#skin28').innerHTML=ico28('sun')+skins28[v];lsSet('slr-skin28',v)}
-$('#skin28').onclick=()=>skin28(({day:'night',night:'high',high:'day'})[document.documentElement.dataset.skin]);skin28(lsGet('slr-skin28'));
+function skin28(v,keep=true){if(!Object.hasOwn(skins28,v))v='day';document.documentElement.dataset.skin=v;$('#skin28').innerHTML=ico28('sun')+skins28[v]+(keep?'':'<span class="xs"> · 기기 설정</span>');if(keep)lsSet('slr-skin28',v)}
+/* v34 화면 색을 한 번도 고르지 않은 기기는 기기 설정(다크·대비 높임)을 따름. 고른 적이 있으면 그 값을 그대로 씀(업데이트로 바뀌지 않음).
+   윈도 고대비(forced-colors)는 브라우저가 색을 정하므로 기본을 두고 덧씌우지 않음. 단추로 한 번 고르면 그때부터 저장. */
+const skinMq34=['(forced-colors: active)','(prefers-contrast: more)','(prefers-color-scheme: dark)'].map(q=>matchMedia(q));
+const skinAuto34=()=>skinMq34[0].matches?'day':skinMq34[1].matches?'high':skinMq34[2].matches?'night':'day';
+$('#skin28').onclick=()=>skin28(({day:'night',night:'high',high:'day'})[document.documentElement.dataset.skin]);
+{const sv=lsGet('slr-skin28');if(sv)skin28(sv);else{skin28(skinAuto34(),false);for(const m of skinMq34)m.addEventListener('change',()=>{if(!lsGet('slr-skin28'))skin28(skinAuto34(),false)})}}
 $('#opOpen').insertAdjacentHTML('afterbegin',ico28('tool'));
 let key28='',num28=0,barTimer28;
 function status28(){
@@ -334,7 +342,7 @@ function tools28(options){
  ['설정','tool','projects rules dmerge lock','']
  ];
  const hot=field?['zip','drafts','handoff','again']:['zip','import','health','zone'];
- const aliases={joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',excel:'엑셀 내보내기 xlsx',exports:'엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+ const aliases=TOOL_AL34;
  const norm=v=>v.toLowerCase().replace(/[\s·]/g,'');
  const order=field?[0,3,1,2,4]:[0,1,2,3,4];
  modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+
@@ -353,7 +361,7 @@ function tools28(options){
  const adv=sec.querySelector('details');let na=0;
  for(const [id,isAdv] of [...groups[i][2].split(' ').map(x=>[x,0]),...groups[i][3].split(' ').filter(Boolean).map(x=>[x,1])]){
  const btn=buttons.get(id);if(!quick.hidden&&hot.includes(id))continue;
- const match=(group===-1||group===i)&&norm(names.get(id)+' '+id+' '+(aliases[id]||'')).includes(q);
+ const match=(group===-1||group===i)&&(!q||match34(q,names.get(id)+' '+(aliases[id]||''))||norm(id).includes(q));  /* v34 초성(ㅎㅊㄱ → 합치기)도 */
  if(match){if(isAdv){adv.append(btn);na++}else sec.insertBefore(btn,adv);count++}else btn.remove()
  }
  if(adv){adv.hidden=!na;adv.open=!!(q&&na)}

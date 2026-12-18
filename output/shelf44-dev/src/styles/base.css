@@ -1322,3 +1322,5 @@ html[data-screen=phone] #toastTop{inset:auto 12px calc(16px + env(safe-area-inse
 /* v32 목록 정리: 제목 칸이 다른 칸에 눌려 87px로 두 줄이 되던 것 → 제목 최소 폭, 가로 태블릿은 칸 좌우 여백을 줄여 자리 확보 */
 #tdWrap table.t tbody td:nth-child(4){min-width:8.5rem}
 html[data-layout13=wide] #tdWrap table.t :is(th,td){padding-left:5px;padding-right:5px}
+.gsh{margin:6px 2px 0;font-weight:600}
+.gsa .idt{color:var(--brand)}

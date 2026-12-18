@@ -2,7 +2,10 @@ const OUT=require('path').join(__dirname,'out')+'/';require('fs').mkdirSync(OUT+
 const { chromium, devices: dev0 } = require('playwright');
 /* 12-15R12 갤럭시 탭 S7+ (2800x1752, 배율 2.5 → 1120x700, 크롬 주소줄·상태줄을 뺀 보이는 크기) */
 const S7UA='Mozilla/5.0 (Linux; Android 13; SM-T976B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const devices={...dev0,'Galaxy Tab S7+':{userAgent:S7UA,viewport:{width:700,height:1030},screen:{width:700,height:1120},deviceScaleFactor:2.5,isMobile:true,hasTouch:true},'Galaxy Tab S7+ landscape':{userAgent:S7UA,viewport:{width:1120,height:610},screen:{width:1120,height:700},deviceScaleFactor:2.5,isMobile:true,hasTouch:true}}; const seed=require('./seed.js');
+const devices={...dev0,'Galaxy Tab S7+':{userAgent:S7UA,viewport:{width:700,height:1030},screen:{width:700,height:1120},deviceScaleFactor:2.5,isMobile:true,hasTouch:true},'Galaxy Tab S7+ landscape':{userAgent:S7UA,viewport:{width:1120,height:610},screen:{width:1120,height:700},deviceScaleFactor:2.5,isMobile:true,hasTouch:true},
+ /* v34 가로 분할 화면(반쪽·3분의 2): 창은 좁고 기기는 가로 */
+ 'Galaxy Tab S7+ split half':{userAgent:S7UA,viewport:{width:560,height:610},screen:{width:1120,height:700},deviceScaleFactor:2.5,isMobile:true,hasTouch:true},
+ 'Galaxy Tab S7+ split 2/3':{userAgent:S7UA,viewport:{width:750,height:610},screen:{width:1120,height:700},deviceScaleFactor:2.5,isMobile:true,hasTouch:true}}; const seed=require('./seed.js');
 module.exports = async (file, N, body, devName) => {
   const br=await chromium.launch();const ctx=await br.newContext({...(devName?devices[devName]:{viewport:{width:1440,height:900}}),acceptDownloads:true});
   await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} });

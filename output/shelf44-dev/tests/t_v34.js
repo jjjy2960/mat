@@ -36,7 +36,7 @@ run(process.argv[2],0,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log((
  const shown0=await pg.evaluate(()=>!document.body.classList.contains('experienced13'));
  for(const t of ['철2','철3']){await pg.fill('#fTitle',t);await pg.fill('#fY1','2011');await pg.press('#fTitle','Enter');await pg.waitForTimeout(250)}
  const hid=await pg.evaluate(()=>document.body.classList.contains('experienced13'));
- await pg.reload();await pg.waitForFunction(()=>document.querySelector('#inShelf')?.value==='01-01',null,{timeout:8000}).catch(()=>{});await pg.waitForTimeout(300);await tab('input');await pg.waitForTimeout(400);
+ await pg.reload();await pg.waitForFunction(()=>document.documentElement.dataset.boot34==='1',null,{timeout:10000}).catch(()=>{});await pg.waitForTimeout(300);await tab('input');await pg.waitForTimeout(400);
  const after=await pg.evaluate(()=>({exp:document.body.classList.contains('experienced13'),hint:!!document.getElementById('numHint')?.offsetParent}));
  ok(shown0,'처음에는 안내 줄이 보임');ok(hid,'3철 저장 뒤 안내 줄 숨김');
  ok(after.exp&&!after.hint,'새로 열어도 이 조사에서는 안내 줄이 다시 나오지 않음');

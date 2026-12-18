@@ -1,6 +1,20 @@
 /* ===================== 전체 검색 (Ctrl+K) ===================== */
 /* 제목·임시번호·연번·등록번호·부서·단위과제로 어느 화면에서든 철을 찾아 그 철로 바로 갑니다 */
 const gsN=s=>String(s??'').toLowerCase().replace(/\s+/g,'');
+/* v34 초성 찾기: 'ㅎㅊㄱ'으로 '합치기', 'ㅁㄹㅈㄹ'로 '목록 정리'. 글자를 하나라도 섞으면 보통 찾기 */
+const CHO34='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho34=s=>[...String(s??'')].map(c=>{const n=c.charCodeAt(0)-0xAC00;return n>=0&&n<11172?CHO34[Math.floor(n/588)]:c}).join('');
+const isCho34=q=>/^[ㄱ-ㅎ]{2,}$/.test(q);
+function match34(q,text){const n=gsN(q).replace(/·/g,''),t=gsN(text).replace(/·/g,'');if(!n)return false;return t.includes(n)||isCho34(n)&&cho34(t).includes(n)}
+/* v34 최근 쓴 기능 5개 (이 기기에만, 조사와 상관없이) */
+function recent34(k){try{const a=JSON.parse(localStorage.getItem('slr-recent34')||'[]').filter(x=>x!==k);a.unshift(k);localStorage.setItem('slr-recent34',JSON.stringify(a.slice(0,5)))}catch{}}
+function recentList34(){try{return JSON.parse(localStorage.getItem('slr-recent34')||'[]')}catch{return []}}
+/* [찾기]에 나오는 기능: 화면(탭)과 작업 도구 */
+function acts34(){const out=[];
+  for(const b of kbTabs())out.push({k:'tab:'+b.dataset.t,label:b.textContent.replace(/\s+/g,' ').trim()+' 화면',kind:'화면',run:()=>{go(b.dataset.t)}});
+  for(const [k,l] of (typeof TOOLS34!=='undefined'?TOOLS34:[]))out.push({k:'tool:'+k,label:l,kind:'작업 도구',al:(TOOL_AL34[k]||''),run:()=>runTool34(k)});
+  return out}
+function actFind34(q){if(!gsN(q))return [];return acts34().filter(a=>match34(q,a.label+' '+(a.al||''))).slice(0,6)}
 function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null;
   for(const it of I.values()){if(it.del)continue;let sc=0;
     const id=gsN(it.id),se=gsN(isLed(it)?it.lsn:it.serial),ti=gsN(titleV(it));
@@ -11,6 +25,7 @@ function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(
     else if(ti.includes(n))sc=50;
     else if(gsN(it.regNo)===n)sc=45;
     else if(gsN(it.dept).includes(n)||gsN(it.task).includes(n))sc=20;
+    else if(isCho34(n)&&n.length>=3&&cho34(ti).includes(n))sc=10;
     if(sc)out.push([sc,it])}
   out.sort((a,b)=>b[0]-a[0]||ncmp(a[1].shelf,b[1].shelf)||ncmp(a[1].id,b[1].id));
   return out}
@@ -21,18 +36,20 @@ function gsGo(it){
   setTimeout(()=>{const r=document.querySelector(`tr[data-id="${CSS.escape(it.id)}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh')}},60)}
 let gsOpen=false;
 async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
-  const p=modal(`<h3>찾기</h3><label class="fld"><span>제목 일부, 임시번호(A-0042 또는 42), 연번, 부서·단위과제</span><input id="gsQ" autocomplete="off" placeholder="예: 인사기록 / A-0042 / 7452"></label>
-    <div id="gsR" class="gsr" role="listbox" aria-label="찾은 철"></div><p class="xs mut" style="margin:6px 0 0">↑↓로 고르고 Enter, 닫기는 Esc · 어디서든 Ctrl+K</p>`,[{label:'닫기',v:null}]);
-  const q=$('#gsQ'),R=$('#gsR');let hits=[],sel=0;
-  const paint=()=>{const n=hits.length;
-    R.innerHTML=!q.value.trim()?'':n?`${hits.slice(0,30).map(([s,it],i)=>`<button type="button" class="gsi${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(isLed(it)?'연번 '+(it.lsn??''):it.id)}</span><span class="t">${esc(titleV(it))||'(제목 없음)'}</span><span class="xs mut">${esc(gsKind(it))} · 서가 ${esc(it.shelf||'-')}${it.y2||it.y1?' · '+esc(it.y2||it.y1):''}${isLed(it)&&it.chk?' · '+esc(it.chk):''}</span></button>`).join('')}${n>30?`<p class="xs mut">${n.toLocaleString()}건 중 30건만 보입니다. 더 자세히 적으세요.</p>`:''}`:'<p class="sm mut">찾은 철이 없습니다.</p>';
+  const p=modal(`<h3>찾기</h3><label class="fld"><span>철(제목·임시번호·연번·부서)과 화면·작업 도구를 한 번에 찾습니다. 초성도 됩니다</span><input id="gsQ" autocomplete="off" placeholder="예: 인사기록 / A-0042 / 합치기 / ㅎㅊㄱ"></label>
+    <div id="gsR" class="gsr" role="listbox" aria-label="찾은 철과 기능"></div><p class="xs mut" style="margin:6px 0 0">↑↓로 고르고 Enter, 닫기는 Esc · 어디서든 Ctrl+K</p>`,[{label:'닫기',v:null}]);
+  const q=$('#gsQ'),R=$('#gsR');let hits=[],sel=0,acts=[];
+  const paint=()=>{const n=hits.length,A=acts.length,v0=q.value.trim();
+    const aHtml=A?`<p class="xs mut gsh">${v0?'기능·화면':'최근 쓴 기능'}</p>`+acts.map((a,i)=>`<button type="button" class="gsi gsa${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(a.kind)}</span><span class="t">${esc(a.label)}</span></button>`).join('')+(v0&&n?'<p class="xs mut gsh">철</p>':''):'';
+    R.innerHTML=aHtml+(!v0?'':n?`${hits.slice(0,30).map(([s,it],i0)=>{const i=i0+A;return `<button type="button" class="gsi${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(isLed(it)?'연번 '+(it.lsn??''):it.id)}</span><span class="t">${esc(titleV(it))||'(제목 없음)'}</span><span class="xs mut">${esc(gsKind(it))} · 서가 ${esc(it.shelf||'-')}${it.y2||it.y1?' · '+esc(it.y2||it.y1):''}${isLed(it)&&it.chk?' · '+esc(it.chk):''}</span></button>`}).join('')}${n>30?`<p class="xs mut">${n.toLocaleString()}건 중 30건만 보입니다. 더 자세히 적으세요.</p>`:''}`:(A?'':'<p class="sm mut">찾은 철·기능이 없습니다.</p>'));
     $$('.gsi',R).forEach(b=>b.onclick=()=>pick(+b.dataset.i))};
-  const pick=i=>{const h=hits[i];if(!h)return;const b=$('#modalBox .acts button');if(b)b.click();gsGo(h[1])};
-  q.addEventListener('input',()=>{const v=q.value.trim();hits=gsFind(v);sel=0;paint()});
-  q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,Math.min(hits.length,30)-1);paint()}
+  const pick=i=>{const a=acts[i];const h=hits[i-acts.length];if(!a&&!h)return;const b=$('#modalBox .acts button');if(b)b.click();if(a){recent34(a.k);setTimeout(a.run,0)}else gsGo(h[1])};
+  const recentActs=()=>{const all=acts34(),m=new Map(all.map(a=>[a.k,a]));return recentList34().map(k=>m.get(k)).filter(Boolean)};
+  q.addEventListener('input',()=>{const v=q.value.trim();acts=v?actFind34(v):recentActs();hits=gsFind(v);sel=0;paint()});
+  q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,acts.length+Math.min(hits.length,30)-1);paint()}
     else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);paint()}
     else if(e.key==='Enter'){e.preventDefault();pick(sel)}});
-  setTimeout(()=>q.focus(),0);
+  acts=recentActs();paint();setTimeout(()=>q.focus(),0);
   await p;gsOpen=false}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();gsShow()}});
 {const b=document.getElementById('gsBtn');if(b)b.onclick=()=>gsShow()}
