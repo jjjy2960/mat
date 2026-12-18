@@ -253,6 +253,17 @@ async function prepareStage(w){
  });
  if(Object.values(meta.shelves).some(s=>s.sign))run(()=>{for(const g of hubData().list){const s=g.s;if(s.sign&&['승인','요청'].includes(s.sign.state)&&g.state==='재검토')invalidate(g.id)}});stopWait();const staged={meta,items,ids,ctx,rep,guard};MergeGuard53.validate(staged);return staged
 }
+/* v33 옮긴 서가: 이 PC에서 서가 X의 철을 모두 다른 서가로 옮겼거나 X를 지웠는데, 상대 기기가 X에 새 철을 넣어 온 경우를 찾는다.
+   같은 서가에 옛 번호로 새 철이 남으면 서가 목록·라벨이 어긋나므로 합치기 전후에 알려 주고 옮길 곳을 제안한다. */
+function moved33(stage){const {items,ids,ctx}=stage,since=ctx?.prev?.l||0,by=new Map();
+  for(const id of ids){if(I.has(id))continue;const b=items.get(id);if(!b||b.del||!b.shelf)continue;if(!by.has(b.shelf))by.set(b.shelf,[]);by.get(b.shelf).push(b)}
+  const out=[];if(!by.size)return out;
+  const left=new Map(),dest=new Map();
+  for(const x of I.values()){if(x.del)continue;if(by.has(x.shelf))left.set(x.shelf,(left.get(x.shelf)||0)+1);
+    for(const h of x.log||[])if(h.f==='shelf'&&h.t>since&&by.has(h.b)&&h.v!==h.b&&x.shelf===h.v){const d=dest.get(h.b)||new Map();d.set(h.v,(d.get(h.v)||0)+1);dest.set(h.b,d)}}
+  for(const [from,L] of by){const gone=!!M.shelves?.[from]?.del,d=dest.get(from);if(!gone&&(!d||left.get(from)))continue;
+    const to=d?[...d].sort((a,b)=>b[1]-a[1])[0][0]:'';out.push({from,to,gone,ids:L.map(x=>x.id),who:[...new Set(L.map(x=>x.by).filter(Boolean))].join(', ')})}
+  return out}
 async function previewStage(stage,name){
  const {rep,ctx,ids,items,meta}=stage;let rows=[],del=0;
  for(const id of ids){const a=I.get(id),b=items.get(id);if(!b)continue;if(b.del&&a&&!a.del)del++;if(rows.length<40)rows.push('<p>'+esc(id)+' · '+esc(a?FIELDS.filter(f=>!same(a[f],b[f])).map(f=>(FNAME[f]||f)+' '+fcV(f,a[f])+' → '+fcV(f,b[f])).join(' / ')||'이력':b.title)+'</p>')}
@@ -262,6 +273,7 @@ async function previewStage(stage,name){
   if(rep.conf)tips29.push('<b>임시번호가 겹칩니다.</b> 두 기기가 같은 기기 기호를 쓰고 있을 수 있습니다. 한쪽 기기에서 [설정]의 기기 기호를 바꾼 뒤 이어서 입력하세요. 겹친 철은 새 번호를 받습니다.');
   let old=0;const base=Math.min(...[...I.values()].filter(x=>x.dev!=='LEDGER').map(x=>x.at||Infinity),M.seenT||Infinity);for(const id of ids){const b=items.get(id);if(b&&!I.has(id)&&b.at&&isFinite(base)&&b.at<base-366*864e5)old++}
   if(old)tips29.push('<b>상대 기기 시계를 확인하세요.</b> 받을 철 '+old+'건의 저장 시각이 1년 넘게 이릅니다. 시계가 틀리면 나중에 고친 내용이 옛 내용에 밀릴 수 있습니다.')}
+ for(const g of moved33(stage).slice(0,6))tips29.push('<b>옮긴 서가에 새 철이 들어옵니다:</b> 이 기기에서 서가 '+esc(g.from)+(g.to?'의 철을 '+esc(g.to)+'로 옮겼는데':'를 지웠는데')+', '+esc(g.who||'상대 기기')+'가 '+esc(g.from)+'에 '+g.ids.length+'철을 넣었습니다. '+(g.to?'합친 뒤 [서가 '+esc(g.to)+'로 옮기기]를 누르면 맞출 수 있습니다.':'합친 뒤 [목록 정리]에서 서가를 고쳐 주세요.'));
  const result=modal('<h3>병합 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
 }
 async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로 철을 지우지 않음 */
@@ -376,7 +388,7 @@ async function receive(files,note){
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
      if(w.delta)(meta.applied??={})[w.delta.id]=now();
      const applied37=!first&&stamp37(stage,batch37,String(w.from?.name||'작업자 미상'));
-     await commitStage(stage);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('병합 완료','',r.add+' 신규 / '+r.chg+' 수정');
+     const mv33=first?[]:moved33(stage);await commitStage(stage);(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('병합 완료','',r.add+' 신규 / '+r.chg+' 수정');
      if(applied37)changed37=applied37.key===batch37?1:0;
      rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
     }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}
@@ -385,8 +397,10 @@ async function receive(files,note){
   if(join23&&files.length===1){await modal('<h3>조사에 참여했습니다</h3><p><b>'+esc(join23.name||'')+'</b></p><p>서가 '+join23.sh.toLocaleString()+'개 · 기준표 단위과제 '+join23.cd.toLocaleString()+'건 · 입력된 철 '+join23.n.toLocaleString()+'철을 받았습니다.</p><p class="sm">이 기기에서 입력한 철은 작업 파일로 저장해 관리 PC에 합치면 모입니다.</p>',[{label:'시작하기',v:1,cls:'p'}]);scrollTo(0,0);setTimeout(askLayer45,400);return}  /* v31: 참여한 태블릿도 현장·관리 모드를 물음 */
   if(!rep.t44a&&!rep.t44c&&rep.files.length&&rep.files.every(x=>/ · 취소$/.test(x))){toast('합치기를 취소했습니다. 자료는 그대로입니다');return}  /* v31: 취소만 했으면 결과 창을 다시 띄우지 않음 */
   let n37=0;if(changed37)for(const x of I.values())if(marked37(x))n37++;
-  const result37=await modal('<h3>작업 파일 합치기 결과</h3><b>반영 '+((rep.t44a||0)+(rep.t44c||0)).toLocaleString()+'철 (신규 '+(rep.t44a||0).toLocaleString()+' · 수정 '+(rep.t44c||0).toLocaleString()+')</b>'+(n37?'<p class="sm">이 기기 자료와 달라진 철 '+n37.toLocaleString()+'철은 [변경 철 보기]로 확인할 수 있습니다.</p>':'')+'<p>'+esc(note||'')+'</p>'+rep.files.map(x=>'<p>'+esc(x)+'</p>').join('')+'<p>미해결 항목은 작업 도구와 목록 정리에서 검토하세요.</p>',[...(n37?[{label:'변경 철 보기',v:37}]:[]),{label:'확인',v:1,cls:'p'}]);
-  if(result37===37)setTimeout(()=>finish32(1),0)
+  const mv33=(rep.mv33||[]).filter(g=>g.to);  /* v33 옮긴 서가에 들어온 새 철 */
+  const result37=await modal('<h3>작업 파일 합치기 결과</h3><b>반영 '+((rep.t44a||0)+(rep.t44c||0)).toLocaleString()+'철 (신규 '+(rep.t44a||0).toLocaleString()+' · 수정 '+(rep.t44c||0).toLocaleString()+')</b>'+(n37?'<p class="sm">이 기기 자료와 달라진 철 '+n37.toLocaleString()+'철은 [변경 철 보기]로 확인할 수 있습니다.</p>':'')+'<p>'+esc(note||'')+'</p>'+rep.files.map(x=>'<p>'+esc(x)+'</p>').join('')+(rep.mv33||[]).map(g=>'<p class="warn">서가 '+esc(g.from)+'에 새 철 '+g.ids.length+'개가 들어왔습니다. 이 서가의 철은 '+(g.to?esc(g.to)+'로 옮겼습니다.':'지웠습니다. [목록 정리]에서 서가를 고쳐 주세요.')+'</p>').join('')+'<p>미해결 항목은 작업 도구와 목록 정리에서 검토하세요.</p>',[...(n37?[{label:'변경 철 보기',v:37}]:[]),...(mv33.length?[{label:mv33.length===1?'서가 '+mv33[0].to+'로 옮기기':'옮긴 서가로 맞추기',v:33}]:[]),{label:'확인',v:1,cls:'p'}]);
+  if(result37===37)setTimeout(()=>finish32(1),0);
+  if(result37===33)setTimeout(async()=>{for(const g of mv33){const ids=g.ids.filter(id=>{const x=I.get(id);return x&&!x.del&&x.shelf===g.from});if(ids.length)await shelfMove30(g.from,ids,g.to)}},0)
 }
 async function adoptSurvey(w){
   const used=[...new Set(Object.values(w.devs||{}).map(d=>d.code))].sort();
