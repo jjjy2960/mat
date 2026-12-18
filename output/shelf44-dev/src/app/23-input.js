@@ -125,7 +125,9 @@ document.addEventListener('focusin',adjust50);document.addEventListener('focusou
 function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
 function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};F.volUndo=null;clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
   F.mode=mode;F.id=v.id||'';F.t0=null;F.cs=null;F.via='form';F.w9=0;F.y2user=mode==='edit'&&v.y2!=null&&v.y2!==''&&String(v.y2)!==String(v.y1??'');fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
-  fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';delete fEl('Task').dataset.keep58;nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
+  fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';delete fEl('Task').dataset.keep58;
+  /* v37: '이 철은 그대로'로 저장한 옛 이름이 다른 칸만 고쳐도 새 이름으로 바뀌던 문제 */
+  if(mode==='edit')for(const [e,f] of [['Dept','dept'],['Task','task']]){const s=String(v[f]||'').trim();if(s&&nmResolve(f,s)!==s)fEl(e).dataset.keep58=s}nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
   $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
   $('#fSave').textContent=mode==='edit'?'고친 내용 저장':'저장하고 다음 철';
@@ -200,7 +202,9 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     const it=I.get(F.id);if(!it)return;
     if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}는 다른 철이 씁니다`,'w');return}
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
-      const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id)}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id}
+      const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id)}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id;
+      /* v37: 다음 번호로 바꿔 쓰면 그 번호를 새 철에 또 내던 문제 */
+      if(M.cur.next===n.id){M.cur.next=nextFree(n.code,n.n+1);markMeta()}}
     const cur=I.get(F.id);let chg=false;for(const k of Object.keys(v))chg=setF(cur,k,v[k],t)||chg;if(chg)rvFixed(cur,t);markItem(cur.id);
     AccessQ.event('철 수정',cur.id);clearDraft('edit',cur.id);UNDO=null;preview32(cur.id);toast(`${cur.id} 고쳤습니다`);
     /* 12-15R10 고치려고 연 철의 값은 다음 새 철로 이어받지 않음: 바로 앞에 새로 저장한 철 값을 다시 이어받음 */
@@ -236,14 +240,14 @@ function yearPlus(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return
   F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='year';draftTouched=true;scheduleDraft13();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);checkForm()}
 function nextVol(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
   let pv=parseVol(base.vol);const t=now();const undo=[];
-  const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf);
+  const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf&&(x.dept||'')===(base.dept||'')&&(x.task||'')===(base.task||'')); /* v37: 부서·단위과제·전체 권수가 다른 철은 다른 묶음 */
   let vol;
   const bv=String(base.vol||'').trim();
   /* v37: "2"·"제2권"처럼 k/n이 아닌 권호는 앞 철을 고치지 않음 (숫자만이면 다음 수) */
   if(!pv&&bv){const m=bv.match(/^(\D*)(\d+)(\D*)$/);vol=m?m[1]+(+m[2]+1)+m[3]:''}
   else if(!pv){undo.push([base.id,base.vol||'']);setF(base,'vol','1/2',t);markItem(base.id);vol='2/2'}
   else if(pv.k<pv.n)vol=`${pv.k+1}/${pv.n}`;
-  else{const n=pv.n+1;for(const x of [base,...sib]){const q=parseVol(x.vol);if(q){undo.push([x.id,x.vol||'']);setF(x,'vol',`${q.k}/${n}`,t);markItem(x.id)}}vol=`${n}/${n}`}
+  else{const n=pv.n+1;for(const x of [base,...sib]){const q=parseVol(x.vol);if(q&&q.n===pv.n){undo.push([x.id,x.vol||'']);setF(x,'vol',`${q.k}/${n}`,t);markItem(x.id)}}vol=`${n}/${n}`}
   setForm({id:M.cur.next,title:base.title,y1:base.y1,y2:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x,vol},'new');F.xc=true;setXVals(F.xv);
   F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='vol';F.volUndo=undo.length?undo:null;draftTouched=true;scheduleDraft13();renderList();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`앞 철을 ${I.get(base.id).vol}, 이번 철을 ${vol}로 합니다`,'',undo.length?{label:'되돌리기',fn:()=>{volUndo32();clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');paintCarried()}}:undefined)}
 /* v32: [같은 철 다음 권]으로 바꾼 앞 철 권호를 원래대로 (새 권을 저장하지 않고 취소할 때) */

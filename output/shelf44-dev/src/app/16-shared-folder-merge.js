@@ -31,7 +31,11 @@ async function dirMerge(change){
 async function dirMine(){if(READONLY||!M)return;
   let h=await dirLoad();if(!h){h=await dirPick();if(!h)return}
   if(!await dirPerm(h,'readwrite')){toast('폴더에 쓸 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
-  try{const fh=await h.getFileHandle(`목록작성_자동저장_${fileSafe(M.name)}_${M.dev.code}.json`,{create:true});
+  /* v37: 기호가 같은 다른 기기(또는 이름이 같은 다른 조사)와 같은 파일에 번갈아 덮어쓰던 문제 → 이미 쓰던 내 파일이 아니면 조사·기기 번호를 붙인 파일 */
+  try{let nm=`목록작성_자동저장_${fileSafe(M.name)}_${M.dev.code}`,mine=false;
+    try{const w=JSON.parse(await (await (await h.getFileHandle(nm+'.json')).getFile()).text());mine=w?.sid===M.sid&&w?.from?.id===M.dev.id}catch(e){if(e.name!=='NotFoundError'&&!(e instanceof SyntaxError))throw e}
+    if(!mine)nm+='_'+fileSafe(M.sid.slice(-6)+'-'+M.dev.id.slice(-6));
+    const fh=await h.getFileHandle(nm+'.json',{create:true});
     fsh=fh;fshOk=true;kvPut('fsh',fh);await autoWrite(true);
     toast(`폴더 ‘${h.name}’에 이 PC의 자동 저장 파일을 만들었습니다. 바뀔 때마다 1분 안에 씁니다.`)}
   catch(e){toast('폴더에 파일을 만들지 못했습니다: '+e.message)}

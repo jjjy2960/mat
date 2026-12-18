@@ -141,6 +141,7 @@ function doFlush(){
     const store53=tx.objectStore('items');
     let changed;
     if(ids.length>=5000&&M.ledger?.n===I.size&&ids.length===I.size&&!routing30.size&&ids.every(id=>I.has(id))){
+     store53.clear(); /* v37: 낱개로 있던 철을 비우지 않고 묶음을 더 써서 건수 확인이 늘 실패하고 저장이 안 되던 문제 */
      const {jobs,route}=plan30(I);let blocks=0;
      for(const group of jobs){pack30(store53,group,route);if(group.length>1)blocks++}
      store53.count().onsuccess=e=>{if(e.target.result!==jobs.length)tx.abort()};
@@ -149,7 +150,7 @@ function doFlush(){
     tx.oncomplete=()=>{changed.finish();BatchQ.committed();for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';lsSet('slr-idb','1');showSave();res()};
     tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
   }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr='저장 오류: '+e.message;showSave();res()}})}
-function wipeAll(){unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}return new Promise(res=>{if(mode==='ls'){localStorage.removeItem('slr-doc');return res()}
+function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}return new Promise(res=>{if(mode==='ls'){localStorage.removeItem('slr-doc');return res()}
   const tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear();tx.oncomplete=()=>{reset30(new Map(),0);res()};tx.onerror=()=>res()})}
 function kvPut(k,v){if(!DB)return;try{const tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k)}catch(e){quiet(e)}}
 addEventListener('pagehide',()=>{journal();if(flushT)flush()});

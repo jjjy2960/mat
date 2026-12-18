@@ -6,24 +6,26 @@ SK.chk=['점검결과','t',x=>isLed(x)?(x.chk||'미점검'):'대장외'];
 const locOf=it=>isLed(it)?(it.mvd&&it.to?it.to:previous34(it)?.to||(it.chk==='위치다름'&&it.real?it.real:it.shelf)):it.shelf;
 const mvFromOf=it=>it.mvd?(it.mvFrom||''):locOf(it);
 /* 옮길 수 있는 철: 지운 것·대장 ‘없음’ 빼고 */
-const movable=()=>live().filter(x=>!(isLed(x)&&x.chk==='없음')&&!x.ledOf); /* v22: 권별 철은 대장 철을 따라 움직임 */
+const movable=()=>{const b=held37();return live().filter(x=>!(isLed(x)&&x.chk==='없음')&&!x.ledOf&&!b.has(x.id))};
+/* v37: 충돌·삭제 보류 철은 고급 이동에서도 옮기지 않음 (간단 이동과 같은 기준) */
+function held37(){const b=new Set([...M.conflicts,...(M.fconf||[])].map(a=>a.id));for(const x of I.values())if(!x.del&&(x.hold||b.has(x.id))){b.add(x.id);if(x.ledOf)b.add(x.ledOf)}return b} /* v22: 권별 철은 대장 철을 따라 움직임 */
 /* 서가 목록 글자: ‘05-01~05-12’(끝 숫자만 다르면 번호를 늘려 만듦), ‘01~03’(아는 서가 중 사이), 쉼표·줄바꿈으로 여러 개 */
 function shelfSpan(q,known){const K=known||[...new Set([...shelfList().map(s=>s.id),...live().map(x=>locOf(x)).filter(Boolean)])].sort(ncmp);const out=[];
   for(const part of String(q||'').split(/[,\n]+/).map(s=>s.trim()).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
     if(!m){out.push(part);continue}const a=m[1].trim(),b=m[2].trim();
     const ma=/^(.*?)(\d+)$/.exec(a),mb=/^(.*?)(\d+)$/.exec(b);
-    if(ma&&mb&&ma[1]===mb[1]){const x=+ma[2],y=+mb[2];if(y<x||y-x>2000)return null;for(let k=x;k<=y;k++)out.push(ma[1]+pad(k,ma[2].length));continue}
+    if(ma&&mb&&ma[1]===mb[1]){const x=+ma[2],y=+mb[2];if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>2000)return null;for(let k=x;k<=y;k++)out.push(ma[1]+pad(k,ma[2].length));continue}
     const inr=K.filter(s=>ncmp(s,a)>=0&&ncmp(s,b)<=0);if(!inr.length)return null;out.push(...inr)}
   return [...new Set(out)]}
 /* 서가 범위에 든 철인지: 범위 글자의 서가거나, ‘01’처럼 줄 번호만 적으면 그 줄의 칸 */
 function inSpan(sp,s){if(!sp)return true;if(sp.has(s))return true;for(const x of sp)if(s.startsWith(x+'-'))return true;return false}
 const MV={from:'',flt:'left'};
 function planPairs(txt){const lines=String(txt||'').split(/\n/).map(s=>s.trim()).filter(Boolean);let n=0;const bad=[],rep=[];const t=now();
-  const L=movable();
+  const L=movable(),sent=new Map(); /* v37: 같은 서가를 두 줄에 적으면 뒤 줄이 앞 계획을 덮고 두 번 세던 문제 */
   for(const ln of lines){const m=/^(.+?)\s*(?:>|→|->|=>)\s*(.+)$/.exec(ln);if(!m){bad.push(ln);continue}
     const A=shelfSpan(m[1]),B=shelfSpan(m[2]);if(!A||!B||!A.length||!B.length){bad.push(ln);continue}
     if(B.length!==1&&A.length!==B.length){bad.push(ln+' (보낼 칸 수와 받을 칸 수가 다름)');continue}
-    let k=0;A.forEach((a,i)=>{const to=B.length===1?B[0]:B[i];if(a===to)return;for(const it of L)if(!it.mvd&&locOf(it)===a){record34(it,'plan',a,to,'서가 일괄 계획','',t);markItem(it.id);k++}});
+    let k=0;A.forEach((a,i)=>{const to=B.length===1?B[0]:B[i];if(a===to)return;if(sent.has(a)){if(sent.get(a)!==to)bad.push(`${a} > ${to} (위 줄에서 이미 ${sent.get(a)}로 보냄)`);return}sent.set(a,to);for(const it of L)if(!it.mvd&&locOf(it)===a){record34(it,'plan',a,to,'서가 일괄 계획','',t);markItem(it.id);k++}});
     rep.push(`${m[1].trim()} → ${m[2].trim()}: ${k}철`);n+=k}
   return {n,bad,rep}}
 function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)return {err:'옮길 철의 서가 범위를 확인하세요 (예: 01-01~03-08)'};
@@ -602,18 +604,20 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     last={o,r};$('#mvFillGo').disabled=false;
     $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철${r.nv>r.n?` (${r.nv.toLocaleString()}권)`:''}</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}권까지${r.nv>r.n?', 여러 권인 철은 권 수만큼':''})${r.left?` · <b class="warn">${r.left}철(${r.leftV}권)은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 빈 칸 ${r.T.length-r.plan.length}`:''}</p>
      <div class="scroll" style="max-height:260px"><table class="t sm"><thead><tr><th>받을 서가</th><th>철</th><th>권</th><th>처음</th><th>끝</th></tr></thead><tbody>${r.plan.map(([s,a])=>`<tr><td class="nw"><b>${esc(s)}</b></td><td class="n">${a.length}</td><td class="n">${a.reduce((m,x)=>m+qtyOf(x),0)}</td><td>${esc(titleV(a[0]))}</td><td>${esc(titleV(a[a.length-1]))}</td></tr>`).join('')}</tbody></table></div>`};
-  $('#mvFillGo').onclick=()=>{if(!last)return;snapTake('이동 계획 전');const t=now();let n=0;for(const [s,a] of last.r.plan)for(const it of a){if(locOf(it)===s)continue;record34(it,'plan',locOf(it),s,'순차 배치 계획','',t);markItem(it.id);n++}
+  $('#mvFillGo').onclick=()=>{if(!last)return;if(!same(opt(),last.o)){last=null;$('#mvFillGo').disabled=true;return toast('조건이 바뀌었습니다. [미리 보기]를 다시 누르세요','w')} /* v37: 바꾸기 전 미리 보기가 들어가던 문제 */
+    snapTake('이동 계획 전');const t=now();let n=0;for(const [s,a] of last.r.plan)for(const it of a){if(locOf(it)===s)continue;record34(it,'plan',locOf(it),s,'순차 배치 계획','',t);markItem(it.id);n++}
     toast(`${n}철을 계획에 넣었습니다${last.r.left?` (자리가 모자란 ${last.r.left}철은 빠짐)`:''}`);last=null;renderMove()};
   /* 체크 */
   if(P.length){const pick=v=>{MV.from=v;renderMove()};$('#mvSel').onchange=()=>pick($('#mvSel').value);
     $('#mvP').onclick=()=>{const i=froms.indexOf(MV.from);if(i>0)pick(froms[i-1])};$('#mvN').onclick=()=>{const i=froms.indexOf(MV.from);if(i<froms.length-1)pick(froms[i+1])};
     $$('[data-mf]',box).forEach(b=>b.onclick=()=>{MV.flt=b.dataset.mf;renderMove()});
     $$('tr[data-id]',box).forEach(tr=>{const it=I.get(tr.dataset.id);$('[data-mv]',tr).onclick=()=>{setMoved(it,!it.mvd);renderMove()};$('[data-un]',tr).onclick=()=>{record34(it,'cancel',locOf(it),it.to,'고급 계획');markItem(it.id);renderMove()}});
-    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v)return;for(const it of L)setMoved(it,true);renderMove();toast(`${L.length}철을 옮김으로 했습니다`)}}
+    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v)return;let n=0;for(const it of L)if(setMoved(it,true)!==false)n++;renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
   $('#mvXlsx').onclick=moveXlsx;bxRender();
   $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
 /* v22: 고급 흐름도 간단 흐름(stage33)처럼 대장 철의 권별 철을 함께 옮김 */
-function setMoved(it,on){const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,'이동 지시서','',t);markItem(it.id);
+function setMoved(it,on){if(held37().has(it.id)){toast(`${it.id} 점검 결과 또는 충돌을 먼저 확인하세요`,'w');return false}
+ const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,'이동 지시서','',t);markItem(it.id);
  if(isLed(it))for(const v of volsOf(it)){const want=on?to:from;if(want&&v.shelf!==want){push34(v,on?'move':'undo',v.shelf,want,'권별 이동 · '+it.id,{},t);setF(v,'shelf',want,t);markItem(v.id)}}}
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||a.pos-b.pos);if(!P.length)return;
   const totals33=new Map();for(const x of P){const f=mvFromOf(x);let a=totals33.get(f);if(!a)totals33.set(f,a=[0,0]);a[0]++;if(x.mvd)a[1]++}

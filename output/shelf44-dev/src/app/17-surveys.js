@@ -2,11 +2,11 @@
 /* 지금 조사를 이 PC 안(kv ‘arch:조사번호’)에 통째로 보관하고, 새 조사를 시작하거나 보관한 조사를 다시 엽니다.
    보관한 조사는 합치기·자동 저장 대상이 아니며, 다시 열면 그대로 이어서 씁니다. */
 async function archIndex(){const x=await idbGet('archIdx');return Array.isArray(x)?x:[]}
-const archOk=()=>mode==='idb'&&!!DB&&!READONLY;
-async function archPut(){if(!M)return false;await flush();if(saveErr)return false;
+const archOk=()=>mode==='idb'&&!!DB&&!READONLY&&!LOCK_LOST; /* v37: 멈춘 창이 옛 자료로 보관·지우기를 하지 않게 */
+async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr||LOCK_LOST)return false;
   const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
   /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
-  const idx=await archIndex(),k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
+  const idx=await archIndex();if(!archOk())return false;const k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
   if(!await idbPut('arch:'+k,JSON.stringify({meta:M,items:[...I.values()]})))return false;
   idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid)});
   return idbPut('archIdx',idx)}
@@ -14,13 +14,13 @@ async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.si
 /* v22: 조사를 바꾸거나 지울 때 화면에 남은 이전 조사의 상태(고치던 철, 고른 줄, 되돌리기)를 모두 비움 */
 function resetUi22(){draftTouched=false;lastNew=null;F.mode='new';F.id='';F.carried={};F.xv={};$$('#form input').forEach(el=>el.value='');UNDO=null;try{TD.sel.clear();TD.cur=null;TD.page=0}catch{}}
 async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */
-  rememberDraft();resetUi22();await wipeAll();M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;fshOk=false;fshLast=0}
+  if(READONLY||LOCK_LOST)return false;rememberDraft();resetUi22();if(await wipeAll()===false)return false;M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;fshOk=false;fshLast=0}
 async function archStash(){if(!archOk()||!M)return;
   const v=await modal(`<h3>이 조사를 보관하고 다른 조사로</h3><p><b>${esc(M.name)}</b> (철 ${listItems().length.toLocaleString()}건)을 이 PC 안에 그대로 보관합니다. [시작]의 ‘이 PC에 보관한 조사’에서 언제든 다시 열 수 있습니다.</p>
     <p class="sm mut">보관하기 전에 작업 파일도 한 번 저장해 두면 더 안전합니다. 자동 저장 파일 연결은 풀립니다(다시 열면 다시 정하세요).</p>`,[{label:'취소',v:null,cls:'p'},{label:'보관하고 새 조사 화면으로',v:1}]);
   if(!v)return;
   if(!await archPut())return toast('보관하지 못했습니다. 저장 공간을 확인하세요.','w');
-  const nm=M.name;await archLeave();renderAll();go('start');toast(`‘${nm}’을 보관했습니다`)}
+  const nm=M.name;if(await archLeave()===false)return;renderAll();go('start');toast(`‘${nm}’을 보관했습니다`)}
 async function archOpen(k){if(!archOk())return;
   const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
   let d;try{d=JSON.parse(await idbGet('arch:'+k))}catch(e){d=null}
@@ -28,7 +28,7 @@ async function archOpen(k){if(!archOk())return;
   if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 새 판(${d.meta.appVer})으로 보관한 조사입니다. 새 판으로 여세요.`,'w');
   if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
     if(!v)return;if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
-    await archLeave()}
+    if(await archLeave()===false)return}
   if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}await archDropKey(k);
   ver++;snapLastT=0;renderAll();go('start');snapDaily&&snapDaily();toast(`‘${a.name}’을 열었습니다`)}
 async function archDelete(k){const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
@@ -43,7 +43,7 @@ async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)re
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 복구 지점(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
   if(!v)return;
-  if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');await archLeave()}
+  if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');if(await archLeave()===false)return}
   if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}ver++;snapLastT=0;renderAll();go('start');toast('되살렸습니다')}
 async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean);if(!els.length)return;
   const idx=archOk()?await archIndex():[],lost=archOk()?await lostSnaps(idx):[];

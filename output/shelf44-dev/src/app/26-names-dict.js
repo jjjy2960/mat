@@ -54,6 +54,8 @@ async function nmApply(f,from,to,keep){if(!from.length&&!keep.length)return 0;
   for(const v of keep)A[v]={to:v,t};
   if(A[to]&&A[to].to!==to)A[to]={to,t};/* 표준 이름이 다른 이름을 가리키던 규칙은 풂 (돌고 도는 것 막기) */
   markMeta();NMC=null;return n}
+/* v37: 규칙을 그냥 지우면 옛 작업 파일을 합칠 때 되살아남 → '그대로 둠'(자기 이름)을 새 시각으로 적어 이기게 함 */
+function nmDrop37(f,k){const A=nmA(f),c=A[k];if(!c)return;if(c.to===k)delete A[k];else A[k]={to:k,t:Math.max(now(),(c.t||0)+1)}}
 function nmMerge(w){if(!w||!w.alias||typeof w.alias!=='object')return;
   for(const f of ['dept','task']){const A=nmA(f);for(const [k,v] of safeEntries(w.alias[f])){if(!v||typeof v.to!=='string')continue;const c=A[k];if(!c||(v.t||0)>(c.t||0))A[k]={to:v.to,t:v.t||0,...(v.m?{m:1,d:String(v.d||'').slice(0,10)}:{})}}}}
 

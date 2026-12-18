@@ -81,7 +81,9 @@ $('#bkApply').onclick=()=>{snapTake('일괄 바꾸기 전');const f=$('#bkField'
   if(f==='shelf'&&!v)return toast('서가 번호를 적으세요','w');
   if(f==='shelf'){v=shelfFix32(v)}
   const t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){if(f==='shelf')followMv37(it,v,t);markItem(id);n++}}
-  if(f==='task'&&v){const tk=M.codes.tasks.find(x=>x.name===v);if(tk&&tk.ret){const ask=true;if(ask)for(const id of TD.sel){const it=I.get(id);if(it&&(!it.ret||it.ret==='모름')){setF(it,'ret',tk.ret,t);markItem(id)}}}}
+  if(f==='task'&&v){/* v37: 같은 이름의 단위과제가 여러 부서에 있으면 그 철 부서의 보존기간 (첫 부서 것을 모두에 넣던 문제) */
+    const tk=M.codes.tasks.filter(x=>x.name===v),one=new Set(tk.map(x=>x.ret)).size===1?tk[0]:null;
+    for(const id of TD.sel){const it=I.get(id);if(!it||it.ret&&it.ret!=='모름')continue;const k=tk.find(x=>x.dept&&x.dept===it.dept)||tk.find(x=>!x.dept)||one;if(k?.ret){setF(it,'ret',k.ret,t);markItem(id)}}}
   toast(`${n}철을 바꿨습니다`);renderTidy()};
 $('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
 $('#bkOk').onclick=()=>{snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
@@ -165,8 +167,8 @@ function renderConflicts(){
       /* 남은 철 자리를 겹친 철(작업 파일의 그 철)로 바꿈: 다른 PC에서 다시 합쳐도 같은 철로 이어짐. 확정·일련번호는 남은 철 것 */
       for(const f of FIELDS){if(['ok','okDev','serial'].includes(f)){n[f]=clone(k[f]??null);n.ft[f]=(k.ft&&k.ft[f])||0}else n.ft[f]=t}
       M.resolved[itemKey(k)]='drop';M.resolved[key]='keep';I.set(n.id,n);markItem(n.id)}
-    else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','w');if(I.get(p.id)&&!I.get(p.id).del)return toast(`${p.id}는 이미 있습니다`,'w');
-      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;{const ex=I.get(p.id);if(ex){n.dev=ex.dev;n.at=ex.at}}I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
+    else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','w');if(I.has(p.id))return toast(I.get(p.id).del?`${p.id}는 지운 철이 쓰던 번호입니다. 다른 번호를 적으세요`:`${p.id}는 이미 있습니다`,'w'); /* v37: 지운 철의 기록을 덮어쓰던 문제 */
+      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
     M.conflicts=M.conflicts.filter(x=>itemKey(x)!==key);markMeta();ver++;renderBanner();renderTidy()})}
 /* 일련번호 */
 $('#tdSerial').onclick=async()=>{snapTake('일련번호 매기기 전');const v=await modal(`<h3>일련번호 매기기</h3>
@@ -202,10 +204,12 @@ $('#tdBoxPlan').onclick=async()=>{snapTake('상자 자동 배정 전');const nb=
   <label class="row sm"><input type="checkbox" id="bpD" style="width:auto;min-height:0"> 생산부서</label>
   <label class="row sm"><input type="checkbox" id="bpO" style="width:auto;min-height:0"> 확정된 철만</label>
   <p class="sm mut" style="margin-top:8px">실제 두께는 철마다 달라 계획일 뿐입니다. 포장하면서 넘치면 상자 번호를 고치세요. 결과는 [목록 정리]와 [출력] 상자별 목록에 바로 나옵니다.</p>`,[{label:'취소',v:null},{label:'배정',v:1,cls:'p'}]);
-  if(!v)return;const cap=Math.max(1,+$('#bpC').value||12),st=+$('#bpS').value||maxBox()+1,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;M.boxCap=cap;markMeta();
+  if(!v)return;const cap=Math.max(1,+$('#bpC').value||12),st=+$('#bpS').value||maxBox()+1,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;if(!Number.isInteger(st)||st<1||st>9999999)return toast('첫 상자 번호를 1~9999999 숫자로 적으세요','w');M.boxCap=cap;markMeta();
   const T=listItems().filter(x=>(x.box==null||x.box==='')&&(!onlyOk||x.ok)).sort(clsSort);
-  let b=st-1,cnt=cap,key=null;const t=now();
-  for(const x of T){const k=[x.ret,x.y2||x.y1,byT?x.task:'',byD?x.dept:''].join('|');if(k!==key||cnt>=cap){b++;cnt=0;key=k;M.boxes[b]={no:b,t,by:M.dev.name,dev:M.dev.id,plan:1}}{const keepOk=x.ok&&!okChanged(x);setF(x,'box',b,t);if(keepOk)x.ft.ok=t;markItem(x.id)}  /* v32: 상자 자동 배정은 관리자가 일부러 하는 일이라 확정한 철을 '확정 뒤 바뀜'으로 만들지 않음 */
+  let b=st-1,cnt=cap,key=null,b0=null,bn=0;const t=now();
+  /* v37: 철이 담겼거나 놓인 서가를 적은 상자 번호는 건너뜀 (있던 상자에 섞이고 위치 기록이 지워지던 문제) */
+  const busy=new Set();for(const x of I.values())if(!x.del&&hasPack(x))busy.add(String(packOf(x)));for(const [k,v] of Object.entries(M.boxes))if(v&&(v.loc||!v.plan))busy.add(k);
+  for(const x of T){const k=[x.ret,x.y2||x.y1,byT?x.task:'',byD?x.dept:''].join('|');if(k!==key||cnt>=cap){do b++;while(busy.has(String(b)));b0??=b;bn++;cnt=0;key=k;M.boxes[b]={no:b,t,by:M.dev.name,dev:M.dev.id,plan:1}}{const keepOk=x.ok&&!okChanged(x);setF(x,'box',b,t);if(keepOk)x.ft.ok=t;markItem(x.id)}  /* v32: 상자 자동 배정은 관리자가 일부러 하는 일이라 확정한 철을 '확정 뒤 바뀜'으로 만들지 않음 */
 cnt++}
-  markMeta();{const nb=b-st+1,avg=T.length/Math.max(1,nb);toast(T.length?`${T.length}철을 상자 ${st}~${b}에 배정했습니다`+(T.length>=6&&avg<Math.min(3,cap/2)?` · 상자당 평균 ${avg.toFixed(1)}철로 적습니다. 기준(단위과제·부서)이 자주 바뀌어서입니다. 빈 상자가 많으면 [되돌리기] 후 기준을 줄여 다시 배정하세요`:''):'배정할 철이 없습니다',T.length>=6&&avg<Math.min(3,cap/2)?'w':'')}TD.sort='box';renderTidy()};
+  markMeta();{const nb=bn,avg=T.length/Math.max(1,nb);toast(T.length?`${T.length}철을 상자 ${b0}~${b}에 배정했습니다${b-b0+1>bn||b0!==st?' (쓰던 상자 번호는 건너뜀)':''}`+(T.length>=6&&avg<Math.min(3,cap/2)?` · 상자당 평균 ${avg.toFixed(1)}철로 적습니다. 기준(단위과제·부서)이 자주 바뀌어서입니다. 빈 상자가 많으면 [되돌리기] 후 기준을 줄여 다시 배정하세요`:''):'배정할 철이 없습니다',T.length>=6&&avg<Math.min(3,cap/2)?'w':'')}TD.sort='box';renderTidy()};
 

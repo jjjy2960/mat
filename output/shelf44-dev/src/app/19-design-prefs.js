@@ -33,7 +33,7 @@ function densMount(){const s=$('#tdSort');if(!s||$('#tdDens'))return;const w=doc
 /* 큰 글자·고대비 (이 PC) */
 function hcGet(){return lsGet('slr-hc')==='1'}
 function hcApply(){document.documentElement.classList.toggle('hc',hcGet())}
-function hcSet(on){lsSet('slr-hc',on?'1':'0');hcApply();uiPrefsSave()}
+function hcSet(on){if(lsGet('slr-fs36')==null&&hcGet())lsSet('slr-fs36','l');lsSet('slr-hc',on?'1':'0');hcApply();uiPrefsSave()}
 /* 이 PC 화면 설정은 브라우저 작은 저장소와 큰 저장소 두 곳에 둠 (작은 저장소 쓰기가 닫힐 때 빠지는 경우 대비) */
 /* v36 B2: 글자 크기(보통·크게·아주 크게)를 고대비와 나눔. 이 기기 설정. 예전 '큰 글자·고대비'를 켠 기기는 '크게'로 옮겨 화면이 그대로 */
 const FS36={m:'글자 보통',l:'글자 크게',xl:'글자 아주 크게'};
@@ -41,10 +41,10 @@ function fsGet(){const v=lsGet('slr-fs36');if(v&&Object.hasOwn(FS36,v))return v;
 function fsApply(){const v=fsGet(),r=document.documentElement;r.classList.toggle('fsL',v==='l');r.classList.toggle('fsXL',v==='xl');const b=document.getElementById('fs36');if(b){b.textContent='가 '+FS36[v];b.setAttribute('aria-label','글자 크기: '+FS36[v]+' (누르면 바뀜)')}}
 function fsSet(v){lsSet('slr-fs36',v);fsApply();uiPrefsSave();if(typeof uxDevice==='function')uxDevice()}
 function uiPrefsSave(){idbPut('uiprefs',{hc:hcGet(),dens:densGet(),fs:fsGet()})}
-async function uiPrefsLoad(){const v=await idbGet('uiprefs');if(!v)return;
+async function uiPrefsLoad(){const v=await idbGet('uiprefs')||{};
   if(lsGet('slr-hc')==null&&v.hc){lsSet('slr-hc','1');hcApply()}
   if(lsGet('slr-dens')==null&&v.dens&&v.dens!=='m'){lsSet('slr-dens',v.dens);densApply()}
-  if(lsGet('slr-fs36')==null&&v.fs&&v.fs!=='m'){lsSet('slr-fs36',v.fs);fsApply()}}
-if(lsGet('slr-fs36')==null&&hcGet())lsSet('slr-fs36','l');  /* 옮긴 뒤에는 고대비를 꺼도 글자는 그대로 */
+  /* v37: 글자 크기가 없는 옛 설정(고대비만)은 '크게', '보통'도 적어 둠 (켤 때마다 크기가 달라지던 문제) */
+  {const f=v.fs||(hcGet()?'l':'');if(lsGet('slr-fs36')==null&&f){lsSet('slr-fs36',f);fsApply()}}}
 hcApply();densApply();fsApply();tabIcons();densMount();
 {const b=document.getElementById('fs36');if(b)b.onclick=()=>fsSet(({m:'l',l:'xl',xl:'m'})[fsGet()])}

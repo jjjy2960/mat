@@ -159,12 +159,13 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   if(!await zoneOK(id0,s,M.cur.boxOn?M.cur.box:null,R.length))return;
   clearDraft('new',id0.id);const t=now(),group=rid();
   for(const r of R){const a=blankItem(r.id);Object.assign(a,clone(v),{title:r.title,y1:r.y1,y2:r.y2,vol:r.vol,shelf:s,batch:group,place27:place27()});if(M.cur.boxOn)a.box=M.cur.box;
-    const ex=I.get(r.id);if(ex&&ex.del){for(const f of FIELDS)setF(ex,f,clone(a[f]??null),t);ex.pos=t;ex.batch=group;ex.log=[]}else{for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(r.id,a)}markItem(r.id)}
+    const ex=I.get(r.id);if(ex&&ex.del){for(const f of FIELDS)setF(ex,f,clone(a[f]??null),t);ex.pos=t;ex.batch=group}else{for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(r.id,a)}markItem(r.id)}
   {const T0=Date.now();e9Put(o=>{o.log=(o.log||[]).concat(R.map(r=>({i:r.id,s,t:T0,d:null,c:0,ck:[],w:0,via:'batch'}))).slice(-3000)})}
+  const rv=new Map(R.map(r=>[r.id,I.get(r.id).revision?.id])); /* v37: 지운 철의 이력을 남기고, 묶음 취소는 이력 유무가 아니라 그 뒤 고쳤는지로 판단 */
   const last=parseId(R[R.length-1].id);M.cur.next=nextFree(M.dev.code,last.code===M.dev.code?last.n+1:1);markMeta();lastNew=R[R.length-1].id;
   carry27(Object.assign({},v,{y1:R[R.length-1].y1,y2:R[R.length-1].y2}));renderList();renderTodayCnt();await flush();if(saveErr)return toast(saveErr,'w');
   const ids=R.map(r=>r.id);
-  const undo=async()=>{if(!ids.every(k=>I.get(k)?.batch===group&&!I.get(k).del&&!(I.get(k).log||[]).length))return toast('고친 철이 있어 묶음 전체를 취소할 수 없습니다','w');
+  const undo=async()=>{if(!ids.every(k=>I.get(k)?.batch===group&&!I.get(k).del&&I.get(k).revision?.id===rv.get(k)))return toast('고친 철이 있어 묶음 전체를 취소할 수 없습니다','w');
     for(const k of ids){setF(I.get(k),'del',true);markItem(k)}M.cur.next=ids[0];markMeta();renderAll();await flush();toast(`${ids.length}철 묶음을 취소했습니다`)};
   toast(`${ids.length}철 등록 · 실물과 번호를 맞춰 보세요`,'',{label:'묶음 취소',fn:undo});
   const r=await modal(`<h3>${ids.length}철을 등록했습니다</h3><p>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}. 철에 붙일 임시라벨을 지금 출력할까요?</p><p class="xs mut">잘못 만들었으면 [묶음 취소]로 한꺼번에 지울 수 있습니다.</p>`,[{label:'묶음 취소',v:'undo',cls:'danger25'},{label:'나중에',v:null},{label:'이 번호들 라벨 출력',v:1,cls:'p'}]);

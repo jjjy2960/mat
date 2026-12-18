@@ -100,6 +100,9 @@ $('#lbPrint').onclick=async()=>{const ids=lblIds();if(!ids.length)return toast('
   if(!re){const a=parseId(ids[0]).n;if(a<=lab.to){const v=await modal(`<h3>이미 찍은 번호가 들어 있습니다</h3><p>${esc(code)} 기호는 ${esc(fmtId(code,lab.to))}까지 찍었습니다. 같은 번호 라벨이 두 장 생기면 철 두 개에 같은 번호가 붙을 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'그래도 인쇄',v:1}]);if(!v)return}}
   doPrint(lblPages(ids,$('#lbFrame').checked));
   const last=parseId(ids[ids.length-1]).n;if(!re)lab.to=Math.max(lab.to,last);
+  else{/* v37: 번호를 적어 찍어도 이어진 번호면 찍은 끝 번호로 기억 (여러 철 등록 라벨이 두 번 나가던 문제) */
+    const ns=[...new Set(ids.map(parseId).filter(p=>p.code===code).map(p=>p.n))].sort((a,b)=>a-b);
+    if(ns.length>1&&ns.at(-1)-ns[0]===ns.length-1)lab.to=Math.max(lab.to,ns.at(-1));else for(const n of ns)if(n===lab.to+1)lab.to=n}
   lab.log=[...(lab.log||[]),{at:now(),from:ids[0],to:ids[ids.length-1],n:ids.length,re,by:M.dev.name}].slice(-200);markMeta();
   setTimeout(()=>lblRange(!re),300)};
 

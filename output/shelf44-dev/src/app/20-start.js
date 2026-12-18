@@ -139,8 +139,9 @@ function renderStart(){
   $('#stRv').onchange=()=>{M.dev.rv=$('#stRv').checked;markMeta();renderStart()};
   $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
   $('#stArchGo').onclick=archStash;
-  $('#stWipe').onclick=async()=>{const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>입력한 철 ${L.length}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
-    if(v&&$('#wipeT').value.trim()==='지우기'){if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;resetUi22();await wipeAll();M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
+  $('#stWipe').onclick=async()=>{const all37=live(),led37=all37.filter(isLed).length,own37=all37.length-led37; /* v37: 대장 조사에서 0건으로 나오던 문제 */
+    const v=await modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    if(v&&$('#wipeT').value.trim()==='지우기'){if(READONLY||LOCK_LOST)return toast('다른 창에서 이어서 쓰고 있어 지우지 않았습니다','w');if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;if(READONLY||LOCK_LOST)return toast('다른 창에서 이어서 쓰고 있어 지우지 않았습니다','w');resetUi22();if(await wipeAll()===false)return;M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),code=$('#nsCode').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];

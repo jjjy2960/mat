@@ -242,11 +242,13 @@ async function prepareStage(w){
  run(()=>{for(const a of w.items.slice(j,j+chunk50)){
  if(!parseId(a.id)||seen.has(a.id))throw Error('유효하지 않거나 중복된 번호 '+a.id);seen.add(a.id);
  let dst=meta.resolved[itemKey(a)];
- for(const k of [a.id,dst?.startsWith('to:')?dst.slice(3):null])if(k&&i.has(k)&&i.get(k)===items.get(k))items.set(k,clone(i.get(k)));
+ const cu=i.get(a.id),od=cu&&meta.resolved[itemKey(cu)]; /* v37: 밀려나는 지금 철의 옮긴 곳도 베껴 둠 (취소해도 바뀌던 문제) */
+ for(const k of [a.id,dst?.startsWith('to:')?dst.slice(3):null,od?.startsWith('to:')?od.slice(3):null])if(k&&i.has(k)&&i.get(k)===items.get(k))items.set(k,clone(i.get(k)));
  delete a.m37;pool(a);mergeItem(a,rep)
  }})
  }
- run(()=>{const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a);if(!M.resolved[k]&&!index.has(k)&&(!I.has(a.id)||itemKey(I.get(a.id))!==k)){index.set(k,a);M.conflicts.push(a);rep.conf++}}
+ run(()=>{const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a),ex=index.get(k);if(ex&&!M.resolved[k]){if(mergeFields(ex,clone(a)))rep.prior50=(rep.prior50||0)+1;continue} /* v37: 이미 있는 번호 겹침의 새 내용을 버리던 문제 */
+ if(!M.resolved[k]&&!index.has(k)&&(!I.has(a.id)||itemKey(I.get(a.id))!==k)){index.set(k,a);M.conflicts.push(a);rep.conf++}}
  for(const c of M.fconf){const a=I.get(c.id);if(a)c.theirs=c.group?grpValue(a,c.group):fieldVal(a,c.f)??null}
  M.fconf.sort((a,b)=>ncmp(issueKey(a),issueKey(b)));M.conflicts.sort((a,b)=>ncmp(itemKey(a),itemKey(b)));
  for(const k of ids){const a=I.get(k);if(!a)continue;for(const loc of [i.get(k)?.shelf,a.shelf,a.real,a.to])if(loc&&m.shelves[loc]?.sign&&same(m.shelves[loc].sign,M.shelves[loc]?.sign))invalidate(loc);a.localSeq=++M.sequence}
@@ -300,7 +302,7 @@ function mergeItem(inc,rep){
   if(!inc||!inc.id||!parseId(inc.id))return;
   inc.ft=inc.ft||{};
   const rk=M.resolved[itemKey(inc)];
-  if(rk){if(rk==='drop')return;if(rk.startsWith('to:')){const nid=rk.slice(3);const cur=I.get(nid);if(cur){if(mergeFields(cur,inc)){markItem(nid);rep.chg++}}return}
+  if(rk){if(rk==='drop')return;if(rk.startsWith('to:')){const nid=rk.slice(3);const cur=I.get(nid);if(cur){if(mergeFields(cur,inc)){markItem(nid);rep.chg++}}else{/* v37: 옮긴 철이 아직 없으면 버리지 않고 그 번호로 넣음 */const p=parseId(nid);if(p){I.set(nid,Object.assign(clone(inc),{id:nid,code:p.code,n:p.n}));markItem(nid);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++}}return}
     /* ‘나중 것이 맞음’으로 정한 철: 번호 겹침으로 다시 올리지 않고 그 철로 합침. 아직 옛 철을 가진 PC는 맞는 철로 바꿈 */
     if(rk==='keep'){const cur=I.get(inc.id);
       if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++;return}

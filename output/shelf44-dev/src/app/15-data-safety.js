@@ -13,7 +13,7 @@ let snapIdx=null, snapLastT=0;
 async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];return snapIdx}
 /* v16: 12개를 넘기면 오래된 것부터 버리되, 다른 조사의 가장 새 사본 1개와 '조사 지우기 전' 사본(최근 5개)은 지킴.
    (병합 때 파일마다 사본을 만들어 지운 조사의 유일한 사본이 밀려나던 문제) 지킬 것이 많아도 SNAP_MAX+8개에서 멈춤 */
-function snapPrune(idx){const keep=new Set(),seen=new Set();let wiped=0;
+function snapPrune(idx){const keep=new Set(),seen=new Set();let wiped=0;if(idx[0])keep.add(idx[0]); /* v37: 보관할 것이 많으면 방금 만든 사본이 바로 버려지던 문제 */
   for(const x of idx){if(x.sid&&x.sid!==M?.sid&&!seen.has(x.sid)){seen.add(x.sid);keep.add(x)}if(/^조사 지우기 전/.test(x.why||'')&&wiped<5){wiped++;keep.add(x)}}
   const drop=[];for(let i=idx.length-1;idx.length>SNAP_MAX&&i>=0;i--)if(!keep.has(idx[i]))drop.push(...idx.splice(i,1));
   if(idx.length>SNAP_MAX+8)drop.push(...idx.splice(SNAP_MAX+8));return drop}

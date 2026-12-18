@@ -37,7 +37,7 @@ async function deptMerge58(preset){
   msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b>`+(l?` · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로 둠'}`:'')+(g?` · 대장 ${g.toLocaleString()}철은 원본을 두고 새 부서로 묶어 보임`:'')+(!l&&!g?' · 지금 철은 없고 앞으로 입력하는 철에 적용':'')+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+'은(는) 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')};
  list.onchange=e=>{const v=e.target.value;if(e.target.checked)sel.add(v);else sel.delete(v);sum()};
  q.oninput=paint;to.oninput=paint;$('#rw58').onchange=sum;
- $$('#modalBox [data-rm58]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm58;delete nmA('dept')[k];markMeta();NMC=null;b.closest('tr').remove();toast('‘'+k+'’ 통합 규칙을 지웠습니다');refresh58()});
+ $$('#modalBox [data-rm58]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm58;nmDrop37('dept',k);markMeta();NMC=null;b.closest('tr').remove();toast('‘'+k+'’ 통합 규칙을 지웠습니다');refresh58()});
  paint();setTimeout(()=>to.focus(),50);
  if(!await done)return;
  const target=to.value.trim(),from=[...sel].filter(n=>n!==target),day=$('#d58')?.value||'',rw=$('#rw58')?.checked;
@@ -58,7 +58,7 @@ async function deptMerge58(preset){
 }
 function undo58(op,before){
  if(!M||READONLY||LOCK_LOST||batch)return toast('작업 상태를 확인하세요','w');
- const A=nmA('dept');for(const [k,v] of Object.entries(before)){if(v)A[k]=v;else delete A[k]}
+ const A=nmA('dept');for(const [k,v] of Object.entries(before)){if(v)A[k]={...v,t:Math.max(now(),(A[k]?.t||0)+1)};else nmDrop37('dept',k)} /* v37: 되돌린 때를 적어 옛 파일에 밀리지 않게 */
  let n=0,skip=0;
  if(op){startGroup('부서 통합 되돌리기');try{for(const r of op.rows){const a=I.get(r.id);if(!a||a.revision?.id!==r.rev){skip++;continue}if(setF(a,'dept',r.prev.dept??'')){markItem(a.id,true);n++}}}finally{endGroup()}
   M.batches=(M.batches||[]).filter(x=>x!==op)}
@@ -96,7 +96,7 @@ function renderNames(){const G=nmAll();
       if(!ok)return;const n=await nmApply(g.f,from,to,keep);toast(`${n.toLocaleString()}철을 ‘${to}’(으)로 바꿨습니다`);renderTidy()};
     $('[data-a=keep]',el).onclick=async()=>{await nmApply(g.f,[],g.to,g.names.map(x=>x.v));toast('다른 이름으로 두었습니다. 이 묶음은 다시 올리지 않습니다');renderTidy()}});
   $('#dm58')&&($('#dm58').onclick=()=>deptMerge58());
-  $$('#tdWrap [data-rf]').forEach(b=>b.onclick=()=>{delete nmA(b.dataset.rf)[b.dataset.rk];markMeta();NMC=null;toast('규칙을 지웠습니다');renderTidy()})}
+  $$('#tdWrap [data-rf]').forEach(b=>b.onclick=()=>{nmDrop37(b.dataset.rf,b.dataset.rk);markMeta();NMC=null;toast('규칙을 지웠습니다');renderTidy()})}
 
 /* [입력]: 사전의 이름이면 표준 이름으로 바꾸고, 기준표·입력한 이름과 비슷하면 알려 줌 */
 function nmHintEl(){let h=$('#nmHint');if(!h){h=document.createElement('div');h.id='nmHint';h.className='nmhint xs';/* 12-15R8 보존기간 줄 아래에 둠: 부서 칸을 떠날 때 안내가 생겨도 바로 누를 보존기간 칸·칩이 밀려 내려가지 않게 */($('#moreBox')||fEl('Task').closest('.fg2')).before(h)}return h}

@@ -95,10 +95,12 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   for(const c of F.cols){if(resCols.has(c.c)||['found','at','by','flags'].includes(c.src)){c.src='x';c.key=c.key||('r'+c.letter)}}
   let gc;if(use<0)gc=ledAddCols(F);else{gc={};for(const [k,c] of Object.entries(G[use].cols))if(RESSRC.has(k)){gc[k]=c;const cc=F.cols.find(x=>x.c===c);cc.src=k;delete cc.key}
     /* 실물 권수 칸: 고른 결과 칸 묶음에 없으면 대장 어디든 ‘실물 권수’ 칸을 쓰고, 그것도 없으면 오른쪽 끝에 붙임 */
-    if(!gc.qty){const qc=F.cols.slice().reverse().find(x=>/실물권수/.test(nrm(x.leaf)));
+    /* v37: 다른 차수의 실물 권수·포장박스 칸은 빌려 쓰지 않음 (지난 결과를 덮어쓰던 문제) */
+    const old37=new Set(G.filter(g=>g.i!==use).flatMap(g=>Object.values(g.cols)));
+    if(!gc.qty){const qc=F.cols.slice().reverse().find(x=>/실물권수/.test(nrm(x.leaf))&&!old37.has(x.c));
       if(qc){gc.qty=qc.c;qc.src='qty';delete qc.key}else Object.assign(gc,ledAddCols(F,['실물 권수'],['qty'],[9]))}}
   /* 포장 박스 칸: 대장 어디든 ‘포장박스’ 칸이 있으면 쓰고, 없으면 오른쪽 끝에 붙임 */
-  if(!gc.pack){const pc=F.cols.slice().reverse().find(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box');
+  if(!gc.pack){const pc=F.cols.slice().reverse().find(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box'&&!G.some(g=>g.i!==use&&Object.values(g.cols).includes(x.c)));
     if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key}else Object.assign(gc,ledAddCols(F,['포장박스'],['pack'],[9]))}
   /* 비고: 결과 칸의 비고가 점검 비고. 대장 자체 비고 열이 따로 있으면 원래 값 그대로 */
   for(const c of F.cols)if(c.src==='note'&&c.c!==gc.cnote){c.src='x';c.key=c.key||('n'+c.letter)}
@@ -123,7 +125,7 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
         if(g.real&&a[g.real-1]!=null){it.real=ledS(a[g.real-1]);it.ft.real=t}
         if(g.cAt){it.cAt=parseAt(a[g.cAt-1])||t;it.ft.cAt=t}if(g.cBy&&a[g.cBy-1]!=null){it.cBy=ledS(a[g.cBy-1]);it.ft.cBy=t}}
       if(g.cnote&&a[g.cnote-1]!=null){it.note=ledS(a[g.cnote-1]);it.ft.note=t}
-      if(it.chk&&gc.qty&&gc.qty<=a.length){const q=parseInt(ledS(a[gc.qty-1]),10);if(q>1){it.qty=q;it.ft.qty=t}}
+      if(gc.qty&&gc.qty<=a.length)/* v37: 결과를 푼 철의 권수도 이어받음 */{const q=parseInt(ledS(a[gc.qty-1]),10);if(q>1){it.qty=q;it.ft.qty=t}}
       if(gc.pack&&gc.pack<=a.length&&ledS(a[gc.pack-1])){const pp=packParse(a[gc.pack-1]);if(pp.no!=null){it.pack=pp.no;it.ft.pack=t;if(pp.by){it.pkBy=pp.by;it.ft.pkBy=t}}}}
     const ex=I.get(it.id);if(ex&&!isLed(ex))continue;
     I.set(it.id,it);markItem(it.id,true);n++}
@@ -145,7 +147,8 @@ function ledIndex(){if(LIX&&LIXv===ver)return LIX;
       if(it.chk==='위치다름'&&it.real&&it.real!==it.shelf){if(!here.has(it.real))here.set(it.real,[]);here.get(it.real).push(it)}}
     else if(!it.ledOf){const s=it.shelf||'(서가 없음)';if(!ext.has(s))ext.set(s,[]);ext.get(s).push(it)}}
   for(const a of by.values())a.sort((x,y)=>x.pos-y.pos);
-  const NOSH='(서가 없음)';const shelves=[...new Set([...by.keys(),...ext.keys(),...here.keys()])].sort((a,b)=>(a===NOSH)-(b===NOSH)||ncmp(a,b));
+  const NOSH='(서가 없음)',spot=L.filter(x=>x.spot&&!x.chk).map(x=>x.spot); /* v37: 자리 찾기로 정한 새 서가도 점검 목록에 */
+  const shelves=[...new Set([...by.keys(),...ext.keys(),...here.keys(),...spot])].sort((a,b)=>(a===NOSH)-(b===NOSH)||ncmp(a,b));
   LIX={by,here,ext,L,shelves};LIXv=ver;return LIX}
 function ledStats(list){const s={n:0,done:0,ok:0,no:0,mv:0,qd:0,qx:0};for(const it of list){s.n++;if(qtyOf(it)>1){s.qd++;s.qx+=qtyOf(it)-1}if(it.chk){s.done++;if(it.chk==='있음')s.ok++;else if(it.chk==='없음')s.no++;else s.mv++}}return s}
 const pctS=(a,b)=>b?Math.round(a/b*1000)/10:0;
@@ -158,7 +161,10 @@ function autoChk(it,ck){const a=[];const e=expiry(it);
 function ledDiff(it){const F=M.forms&&M.forms[LG()?.fid];if(!F||!it.lr)return [];const out=[];
   const c=k=>{const x=F.cols.find(z=>z.src===k);return x?x.c:0};
   const cmp=(k,lab,cur,fmt)=>{const cc=c(k);if(!cc)return;const o=it.lr[cc-1];const ov=fmt?fmt(o):ledS(o);const nv=ledS(cur);if(ov!==nv)out.push([lab,ov,nv])};
-  cmp('title','제목',it.title);cmp('dept','부서',it.dept);cmp('y1','시작연도',it.y1??'',v=>{const y=parseY(v);return y==null||Number.isNaN(y)?'':String(y)});{const c2=c('y2'),c1=c('y1');if(c2){const raw=it.lr[c2-1],y=parseY(raw),y1=c1?parseY(it.lr[c1-1]):null;const ov=y==null||Number.isNaN(y)?(ledS(raw)===''&&y1!=null&&!Number.isNaN(y1)?String(y1):''):String(y);const nv=ledS(it.y2??'');if(ov!==nv)out.push(['종료연도',ledS(raw),nv])}}
+  cmp('title','제목',it.title);cmp('dept','부서',it.dept);cmp('y1','시작연도',it.y1??'',v=>{const y=parseY(v);return y==null||Number.isNaN(y)?'':String(y)});{const c2=c('y2'),c1=c('y1');if(c2){const raw=it.lr[c2-1],y=parseY(raw),y1=c1?parseY(it.lr[c1-1]):null;const ov=y==null||Number.isNaN(y)?(ledS(raw)===''&&y1!=null&&!Number.isNaN(y1)?String(y1):''):String(y);const nv=ledS(it.y2??'');if(ov!==nv)out.push(['종료연도',ledS(raw),nv])}
+    /* v37: 연도가 한 칸인 대장도 고친 연도를 보여 줌 (불러올 때와 같은 방법으로 읽음) */
+    const cy=c('yr');if(cy&&c2&&!c1)cmp('yr','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});
+    else if(cy&&!c1&&!c2){const s=(a,b)=>a==null||a===''?String(b??''):b==null||b===''||a===b?String(a):a+'~'+b,ys=ledS(it.lr[cy-1]).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g),ov=ys?s(+ys[0],+ys.at(-1)):'',nv=s(it.y1,it.y2);if(ov!==nv)out.push(['생산연도',ledS(it.lr[cy-1]),nv])}}
   {const cc=c('ret');if(cc){const o=it.lr[cc-1],r=normRet(o),ov=r?retL(r):'',nv=it.ret?retL(it.ret):'';if(ov!==nv)out.push(['보존기간',ledS(o),retL(it.ret)])}}return out}
 const prevRes=it=>{const g=LG()&&LG().prev;if(!g||!it.lr)return '';const r=ledS(it.lr[g.chk-1]);if(!r||!RES.includes(r))return '';const at=g.cAt?ledS(it.lr[g.cAt-1]).slice(5,10):'';const rl=g.real?ledS(it.lr[g.real-1]):'';return `${r}${rl?' '+rl:''}${at?' · '+at:''}`};
 
@@ -196,6 +202,7 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
   if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t)}}
   else if(it.pack!=null&&it.pack!==''){setF(it,'pack',null,t);setF(it,'pkBy','',t)}
+  if(it.ft.pack===t)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
   /* v22: 같은 단추를 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
   if(it.qty&&res==='없음'){setF(it,'qty',null,t);const g=volSync(it,1).gone;if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`)}
   else{const sh=res==='위치다름'?(it.real||it.shelf):it.shelf;for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
@@ -230,7 +237,7 @@ async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
     <label class="sm" style="display:block;margin:4px 0"><input type="radio" name="ckQm" value="each" ${V0.length?'checked':''}> 권마다 임시번호 붙이기 <span class="mut">(2권째부터 이 기기의 다음 번호 ${esc(M.cur.next||'')}…, 제목 복사)</span></label>
     ${V0.length?`<p class="xs mut" style="margin:4px 0 0">지금 붙인 번호: ${esc(V0.map(v=>`${v.id}(${v.vol}권째)`).join(', '))}</p>`:''}</fieldset>`,
    [{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);
-  if(!v)return false;const n=parseInt($('#ckQn').value,10);
+  if(!v)return false;const n=/^\d+$/.test($('#ckQn').value.trim())?+$('#ckQn').value:NaN; /* v37: 1.5를 1권으로 읽어 권별 철을 지우던 문제 */
   if(!(n>=1&&n<=999)){toast('권수는 1~999 숫자로 적으세요','w');return false}
   const each=n>1&&($('#modalBox input[name=ckQm]:checked')||{}).value==='each';
   setQty(it,n);const r=volSync(it,each?n:1);

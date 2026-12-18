@@ -58,7 +58,10 @@ function renderSort(){if(!M||!$('#soPan'))return;
   $('#soXlsx').disabled=!R.length||(SO.group==='sheet'&&gl.length>200);$('#soXlsx').title=!R.length?'조건에 맞는 철이 없습니다':SO.group==='sheet'&&gl.length>200?'시트가 200개를 넘습니다(묶음 방식을 바꾸세요)':'';
   const lg=(M.expLog||[]);
   $('#soLog').innerHTML=lg.length?`<table class="t sm"><thead><tr><th>때</th><th>정렬</th><th>철</th><th>파일</th><th></th></tr></thead><tbody>${lg.map((e,i)=>`<tr><td class="nw">${esc(fmtT(e.t))}</td><td>${esc(e.name)}</td><td class="n">${e.n}</td><td class="xs">${esc(e.file)}</td><td><button class="btn s" data-relog="${i}">같은 설정으로 다시 저장</button></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">아직 없습니다.</p>';
-  $$('[data-relog]').forEach(b=>b.onclick=()=>{const e=lg[+b.dataset.relog];if(!e||!e.set)return;Object.assign(SO,clone(e.set),{id:e.id&&soPreset(e.id)?e.id:''});renderSort();soExport()});
+  $$('[data-relog]').forEach(b=>b.onclick=()=>{const e=lg[+b.dataset.relog];if(!e||!e.set)return;
+    /* v37: 거른 값(부서 등)이 없어졌으면 첫 값으로 바꿔 다른 부서를 내보내던 문제 */
+    {const f=e.set.flt;if(f?.k&&SK[f.k]&&!(e.set.scope==='ok'?repItems23().filter(x=>x.ok):repItems23()).some(x=>skLabel(f.k,x)===f.v))return toast(`해당하는 철이 없습니다 (${SK[f.k][0]}: ${f.v||'빈 값'}). 내보내지 않았습니다`,'w')}
+    Object.assign(SO,clone(e.set),{id:e.id&&soPreset(e.id)?e.id:''});renderSort();soExport()});
   [0,1,2,3].forEach(i=>{$(`#soK${i}`).onchange=$(`#soD${i}`).onchange=()=>{soRead();renderSort()}});
   ['#soGroup','#soScope','#soFk','#soFv'].forEach(s=>$(s).onchange=()=>{soRead();renderSort()})}
 function soSetName(s){const parts=s.keys.map(({k,d})=>SK[k][0].replace(/\(.*\)/,'')+(d==='desc'?'↓':''));return parts.join('→')||'서가 순'}

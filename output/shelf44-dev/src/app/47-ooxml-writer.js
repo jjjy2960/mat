@@ -67,9 +67,9 @@ async function browse29(s=curShelf(),history=[''],lite=false){
  if(!DB)throw Error('IndexedDB가 필요합니다');if(!lite)await flush();if(saveErr)throw Error(saveErr);
  const list=Object.keys(M.shelves).filter(k=>!M.shelves[k].del).sort(ncmp);s=s||list[0]||'';
  const t=performance.now(),a=await page29(s,history.at(-1),101),b=a.slice(0,100);
- const v=await modal('<h3>서가별 직접 조회</h3><p>'+esc(M.name)+' · '+(lite?'경량 읽기 전용':'저장된 자료')+' · '+history.length+'쪽 · '+Math.round(performance.now()-t)+'ms</p><select id="rack29" style="width:100%">'+list.map(k=>'<option '+(k===s?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><div class="opRows">'+b.map(x=>'<article>'+esc([x.id,x.place27,x.title,x.del?'삭제됨':''].filter(Boolean).join(' · '))+'</article>').join('')+'</div>',[{label:lite?'전체 편집으로': '닫기',v:null},...(history.length>1?[{label:'이전',v:-1}]:[]),...(a.length>100?[{label:'다음',v:1}]:[]),yes27('서가 조회')]);
+ const v=await modal('<h3>서가별 직접 조회</h3><p>'+esc(M.name)+' · '+(lite?'경량 읽기 전용':'저장된 자료')+' · '+history.length+'쪽 · '+Math.round(performance.now()-t)+'ms</p><select id="rack29" style="width:100%">'+list.map(k=>'<option '+(k===s?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><div class="opRows">'+b.map(x=>'<article>'+esc([x.id,x.place27,x.title,x.del?'삭제됨':''].filter(Boolean).join(' · '))+'</article>').join('')+'</div>',[{label:lite?'전체 편집으로': '닫기',v:null},...(history.length>1?[{label:'이전',v:-1}]:[]),...(a.length>100?[{label:'다음',v:2}]:[]),yes27('서가 조회')]);
  if(!v){if(lite)reopen321();return}
- const next=$('#rack29').value;return browse29(next,next!==s?[ '']:v===1?[...history,b.at(-1).id]:v===-1?history.slice(0,-1):[''],lite)
+ const next=$('#rack29').value;return browse29(next,next!==s?[ '']:v===2?[...history,b.at(-1).id]/* v37: [서가 조회]가 다음 쪽으로 넘기거나 빈 서가에서 멈추던 문제 */:v===-1?history.slice(0,-1):[''],lite)
 }
 async function perf29(){
  if(!DB)return toast('IndexedDB가 필요합니다');await flush();if(saveErr)throw Error(saveErr);
@@ -418,8 +418,7 @@ function exitRisk32(){
  if(!M||READONLY||LOCK_LOST)return false;
  if(STORE_BAD||saveErr||mode!=='idb'&&pendItems.size)return true;
  if(draftTouched){
- rememberDraft();
- if(ux.resume===false)return true;
+ if(rememberDraft()!==true)return true; /* v37: 초안 저장이 실패하면 닫기 전에 물음 */
  const d=drafts()[draftId(F.mode,F.mode==='edit'?F.id:fEl('Id').value,curShelf())];
  if(!d||d.v?.title!==formVals().title)return true
  }

@@ -33,7 +33,7 @@ const SHF=['parts49','exception','expected','sign','done','by','asg','del','orde
 function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};for(const f of SHF)r.tf[f]=t;if(old)r.del=0;return r}
 function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;if(!r.tf){r.tf={};for(const k of SHF)r.tf[k]=r.t||0}r.tf[f]=t;r.t=Math.max(r.t||0,t)}
 function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c);let ch=false;
-  for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)||ts===tf(c,f)&&stable(s[f])>stable(c[f])){if(s[f]===undefined)delete n[f];else n[f]=s[f];n.tf=n.tf||{};n.tf[f]=ts;ch=true}}
+  for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)||ts===tf(c,f)&&stable(s[f])>stable(c[f])){if(s[f]===undefined)delete n[f];else n[f]=s[f];if(!n.tf){n.tf={};for(const k of SHF)n.tf[k]=c.t||0}/* v37: 나머지 칸 시각이 비어 다음 합치기 때 옛 값에 밀리던 문제 */n.tf[f]=ts;ch=true}}
   if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
 /* v22 서가 번호로 쓸 수 있는지 (붙여넣기·상자 옮기기·자리 찾기 공통). 안 되면 이유 문장 */
 function shelfBad22(k){k=String(k||'').trim();if(!k)return '서가 번호를 적으세요';if(k.length>20)return '서가 번호는 20자 이하';if(BADK.has(k)||k==='(서가 없음)')return '쓸 수 없는 서가 번호입니다';if(/[<>&"'`~～,→\u0000-\u001f]/.test(k))return '서가 번호에 ~ , < > 따옴표는 쓸 수 없습니다 (범위가 아니라 서가 하나만)';if(!/[0-9A-Za-z]/.test(k))return '서가 번호에는 숫자나 영문이 있어야 합니다';return ''}
@@ -52,7 +52,7 @@ function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();c
     else if(a){/* v21 글자 범위: A~F, 앞 글자 같은 번호 A01~A20 (ArchivesSpace 위치 일괄 생성처럼) */
       const L=/^[A-Za-z]$/,P=/^([A-Za-z가-힣]+)(\d+)$/;
       if(L.test(a)&&L.test(b)&&a.toUpperCase()===a===(b.toUpperCase()===b)&&b>=a){for(let k=a.charCodeAt(0);k<=b.charCodeAt(0);k++)racks.push(String.fromCharCode(k))}
-      else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(y<+x||y-x>999)continue;for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
+      else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(!Number.isSafeInteger(+x)||!Number.isSafeInteger(y)||y<+x||y-x>999)continue;for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
       else if(!b||b===a)racks=[a];else continue}
     const fl=+w.face===2?faces:[''];let c=0;
     for(const r of racks)for(const fc of fl){for(let k=1;k<=n;k++){const cl=pad(k,Math.max(+f.pc||0,1)),sep=f.sep??'-',id=r+fc+sep+cl;out.push(id);parts.set(id,[r+fc,sep,cl]);c++}}

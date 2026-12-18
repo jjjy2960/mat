@@ -146,7 +146,7 @@ function studio38(){
  if(old?.map44){o.map44=clone(old.map44);map44(o)}
  racks.push(o)
  }
- const orig=new Set(original.objects.map(o=>o.t)),rest=[...original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o)),...base.objects.filter(o=>israck(o)&&!taken.has(o.t)&&!orig.has(o.t)).map(clone)];
+ const orig=new Set(original.objects.map(o=>o.t)),rest=[...original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o)),...base.objects.filter(o=>israck(o)&&!taken.has(o.t)&&!orig.has(o.t)&&!o.cols42/* v37: 앞서 만든 묶음이 겹쳐 남아 저장이 안 되던 문제 */).map(clone)];
  next.objects=[...racks,...rest,...next.objects.filter(o=>!israck(o))];delete next.rows41;next.plan42=p;return next
  }
  function valid42(p){
@@ -395,7 +395,7 @@ function studio38(){
  $r('front').onclick=()=>{solo=false;iso=false;elevation=true;draw()};
  }
  const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
- const saved=pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good);const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
+ const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
  dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 @LABEL@</span><button id="exit38">닫기</button></header>
@@ -497,11 +497,11 @@ function studio38(){
  dlg.append(d);d.showModal();const node=k=>d.querySelector('#'+k+'40');
  if(o.cols42){const q=k=>d.querySelector('#'+k+'44'),hint=t=>{q('hint').textContent=t;q('hint').classList.add('warn43')};
   const put=v=>{v=String(v).trim();if(!okCode44(v))return hint('번호는 20자 이하로, 숫자나 영문을 넣고 < > & 따옴표는 빼 주세요.');
-   const cur=o.links40?.[key]||'';if(v===cur){close();return}
+   const cur=o.links40?.[key]||'';if(v===cur&&(v||o.map44&&in44(key,o) in o.map44)){close();return}/* v37: 미등록 예상 번호 칸도 '번호 없음'으로 */
    const other=v&&doc.objects.find(x=>x!==o&&Object.values(x.links40||{}).includes(v));if(other)return hint(v+' 번호는 '+other.t+'에 있습니다. 그 랙에서 먼저 바꾸세요.');
    const owner=v&&byCell.get(v);if(owner&&owner!==o.t)return hint(v+' 번호는 '+owner+'에 속한 서가입니다.');
    const was=v?Object.entries(o.links40||{}).find(([k2,x])=>x===v&&k2!==key):null;
-   close();edit(()=>{o.map44??={};o.map44[in44(key,o)]=v;if(was)o.map44[in44(was[0],o)]=cur;map44(o)});
+   close();edit(()=>{o.map44??={};if(v)for(const [k2,x] of Object.entries(o.map44))if(x===v)delete o.map44[k2];/* v37: 숨은 칸에 남은 같은 번호가 칸을 늘릴 때 겹치던 문제 */o.map44[in44(key,o)]=v;if(was)o.map44[in44(was[0],o)]=cur;map44(o)});
    msg(was?label40(...key.split('/').map(Number))+' 칸과 '+label40(...was[0].split('/').map(Number))+' 칸의 번호를 서로 바꿨습니다 ('+v+' ↔ '+(cur||'번호 없음')+'). 초안을 저장하세요.':'칸 번호를 '+(v||'번호 없음')+'(으)로 바꿨습니다. 초안을 저장하세요.')};
   q('set').onclick=()=>put(q('code').value);q('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();put(q('code').value)}};
   q('none').onclick=()=>put('');
@@ -868,7 +868,7 @@ function studio38(){
  view.onpointercancel=()=>{drag=null;draw()};
  el('drawSave').onclick=()=>{if(!good(doc))return msg('랙 구성과 도면을 확인하세요.');const wf=M===base&&!READONLY&&!LOCK_LOST;let loc=true;
   if(wf){M.draw44={d:clone(doc),t:Math.max(now(),(M.draw44?.t||0)+1),by:M.dev.id};markMeta()}
-  try{localStorage.setItem(key,JSON.stringify(doc));try{localStorage.setItem(key+':t',String(now()))}catch{}}catch{loc=false}
+  try{localStorage.setItem(key,JSON.stringify(doc));try{localStorage.setItem(key+':t',String(wf?M.draw44.t:Math.max(now(),(M.draw44?.t||0)+1)))/* v37: 이 기기 초안 시각이 작업 파일보다 늦게 */}catch{}}catch{loc=false}
   if(!wf&&!loc)return msg('저장 공간을 확인하거나 도면 JSON을 저장하세요.');dirty=false;notice43='';
   msg(wf?(loc?'도면을 저장했습니다. 작업 파일에도 함께 담깁니다.':'도면을 작업 파일에 담았습니다. 이 기기 사본은 저장 공간이 모자라 남기지 못했습니다.'):'이 기기에 도면 초안을 저장했습니다.')};
  el('apply').onclick=async()=>{
@@ -960,7 +960,7 @@ function renderMap(){const box=$('#ckBody');const groups=layouts42(),D=mapGet(gr
   $$('[data-mr]',box).forEach(b=>drag(b,b.dataset.mr));$$('[data-mm]',box).forEach(b=>drag(b,null,D.m.find(m=>m.i===b.dataset.mm)));
   $('#mpRot').onclick=()=>{if(D.r[sel]){D.r[sel][2]=D.r[sel][2]?0:1;mapSave(D);renderMap();$('#mpRot').focus()}};
   $('#mpDel').onclick=()=>{D.m=D.m.filter(m=>'m'+m.i!==sel);MAPS.sel='';mapSave(D);renderMap()};
-  const add=()=>{const t=$('#mpTx').value.trim();if(!t){$('#mpTx').focus();return toast('표시할 이름을 적으세요 (예: 출입문)','w')}const i='m'+now().toString(36)+Math.random().toString(36).slice(2,6);const y=Math.max(...D.ks.map(k=>{const r=rect(k);return r[1]+r[3]}),...D.m.map(m=>m.y+1),0)+1;D.m.push({i,x:0,y:Math.min(200,y),t});MAPS.sel='m'+i;mapSave(D);renderMap();foc('',{i});$(`#ckBody [data-mm="${CSS.escape(i)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});toast(`‘${t}’ 표시를 맨 아래에 넣었습니다. 끌어서 옮기세요`)};
+  const add=()=>{const t=$('#mpTx').value.trim();if(!t){$('#mpTx').focus();return toast('표시할 이름을 적으세요 (예: 출입문)','w')}if(D.m.length>=60)return toast('배치도 표시는 60개까지입니다. 안 쓰는 표시를 지운 뒤 넣으세요','w');/* v37: 61번째부터 말없이 사라지던 문제 */const i='m'+now().toString(36)+Math.random().toString(36).slice(2,6);const y=Math.max(...D.ks.map(k=>{const r=rect(k);return r[1]+r[3]}),...D.m.map(m=>m.y+1),0)+1;D.m.push({i,x:0,y:Math.min(200,y),t});MAPS.sel='m'+i;mapSave(D);renderMap();foc('',{i});$(`#ckBody [data-mm="${CSS.escape(i)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});toast(`‘${t}’ 표시를 맨 아래에 넣었습니다. 끌어서 옮기세요`)};
   $('#mpAdd').onclick=add;$('#mpTx').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
   $$('[data-ln]',box).forEach(b=>b.onclick=()=>{const m=/^\s*(?:서가\s*)?(\S+?)\s*[~\-–]\s*(\S+)\s*$/.exec($('#mpRg').value);const one=k=>D.ks.find(z=>z===k||z==='랙 '+num42(+k))||D.ks.find(z=>/^\d+$/.test(z)&&/^\d+$/.test(k)&&+z===+k);const a=m?D.ks.indexOf(one(m[1])):-1,z=m?D.ks.indexOf(one(m[2])):-1;
     if(a<0||z<a){$('#mpRg').focus();return toast('서가 번호를 확인하세요 (예: 01~08)','w')}

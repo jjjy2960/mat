@@ -105,10 +105,10 @@ function buildForm(sc,fname){
   const merges=[];for(const a of (ws.model.merges||[])){const d=decR(a);if(!d||d[0]>he||d[1]>last)continue;d[3]=Math.min(d[3],last);d[2]=Math.min(d[2],he);merges.push(d)}
   const widths=[];for(let c=1;c<=last;c++)widths.push(+(ws.getColumn(c).width||9).toFixed(2));
   /* 첫 기록 줄의 서식, 값 고르기 목록 */
-  let dstyle=null,dh=null,n=0;const sets=cols.map(()=>new Set()),over=cols.map(()=>false);
+  let dstyle=null,dh=null,n=0;const sets=cols.map(()=>new Set()),over=cols.map(()=>false),fill=cols.map(()=>0);
   const R=Math.min(ws.rowCount,he+30000);
   for(let r=he+1;r<=R;r++){const row=ws.getRow(r);let any=false;
-    for(let c=1;c<=last;c++){const t=cellTxt(row.getCell(c).value).trim();if(!t)continue;any=true;
+    for(let c=1;c<=last;c++){const t=cellTxt(row.getCell(c).value).trim();if(!t)continue;any=true;fill[c-1]++;
       if(!over[c-1]&&!/^[\d.,\s~-]+$/.test(t)){sets[c-1].add(t);if(sets[c-1].size>15)over[c-1]=true}}
     if(any){n++;if(!dstyle){dstyle=[];dh=row.height||null;for(let c=1;c<=last;c++)dstyle.push(clone(row.getCell(c).style||{}))}}}
   if(!dstyle){dstyle=top[top.length-1].cells.map(x=>{const s=clone(x.s);if(s.font)s.font.bold=false;delete s.fill;return s})}
@@ -118,13 +118,15 @@ function buildForm(sc,fname){
   guessMap(F.cols);
   F.cols.forEach((c,i)=>{if(!over[i]&&sets[i].size&&['x','form','const'].includes(c.src))c.opts=[...sets[i]].sort(ncmp);
     /* 모든 줄이 같은 값(예: 보존장소 ‘기록관’)이면 처음값으로 */
-    if(c.src==='x'&&c.opts&&c.opts.length===1&&sets[i].size===1)c.def=c.opts[0]});
+    if(c.src==='x'&&c.opts&&c.opts.length===1&&sets[i].size===1&&fill[i]===n/* v37: 빈 줄이 있으면 모든 철 값이 아님 */)c.def=c.opts[0]});
   return F}
+/* v37: 이름이 같은 열이 셋 이상이거나 손으로 바꿀 때 같은 칸을 함께 쓰던 문제 → 겹치지 않는 이름 */
+function colKey37(cols,c,k){const used=new Set(cols.filter(x=>x!==c&&x.src==='x').map(x=>x.key));let r=k,i=2;while(used.has(r))r=k+'·'+i++;return r}
 function guessMap(cols){const used=new Set(),keys=new Set();
   for(const c of cols){const l=nrm(c.leaf);c.src='x';delete c.def;
     if(!l||/실제서가번호/.test(l)){c.src='blank';continue}
     for(const [k,fn] of GUESS){if(used.has(k))continue;if(fn(l)){c.src=k;used.add(k);break}}
-    if(c.src==='x'){let k=l;if(keys.has(k))k=nrm(c.grp)+'·'+l;keys.add(k);c.key=k}}}
+    if(c.src==='x'){let k=l;if(keys.has(k))k=nrm(c.grp)+'·'+l;{const b=k;let i=2;while(keys.has(k))k=b+'·'+i++}keys.add(k);c.key=k}}}
 async function formFromFile(f){
   if(!/\.xls[xm]$/i.test(f.name))throw new Error('양식은 .xlsx 파일만 읽습니다. 엑셀에서 ‘다른 이름으로 저장 > Excel 통합 문서(.xlsx)’로 바꿔 주세요.');
   if(typeof ExcelJS==='undefined')throw new Error('엑셀 도구를 불러오지 못했습니다');
@@ -171,19 +173,21 @@ function formSheet(wb,F,R,opt={}){
     if(n1===n2&&r1===r2)continue;try{ws.mergeCells(r1,n1,r2,n2)}catch(e){quiet(e)}}
   const st=keep.map(c=>{const s=F.dstyle&&F.dstyle[c.c-1];return s&&Object.keys(s).length?s:DEFST});
   const ctx={ck,seq:0,noId:!hasId&&!opt.ledger};
-  let mx22=0;for(const it of R){const v=Number(isLed(it)?it.lsn:it.serial);if(Number.isFinite(v)&&v>mx22)mx22=v}
-  R.forEach((it,k)=>{ctx.seq=((isLed(it)?it.lsn:it.serial)??null)==null?++mx22:k+1;const row=ws.getRow(F.he+1+k);if(F.dh)row.height=F.dh;
+  const sm=opt.ser37||serials37(R);
+  R.forEach((it,k)=>{ctx.seq=sm.get(it.id)??k+1;const row=ws.getRow(F.he+1+k);if(F.dh)row.height=F.dh;
     keep.forEach((c,i)=>{const cell=row.getCell(i+1);cell.style=st[i];const v=opt.cell?opt.cell(c,it,ctx,st[i]):cellVal(c,it,ctx,st[i]);if(v!=null)cell.value=v})});
   return {ws,keep}}
 /* v45: 생산부서(실과)별 시트. 부서 순서는 가나다(빈 부서는 맨 뒤), 시트 안 줄 순서는 고른 ‘줄 순서’ 그대로 */
 function split45(R){const m=new Map();for(const x of R){const d=dNow58(x.dept);if(!m.has(d))m.set(d,[]);m.get(d).push(x)}
   return new Map([...m].sort((a,b)=>(!a[0])-(!b[0])||ncmp(a[0],b[0])))}
 const sheetName45=n=>String(n).replace(/[\\/?*[\]:]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'부서 없음';
+/* v37: 일련번호 없는 철에 붙이는 임시 순번. 전체·부서별 시트와 미리보기가 같은 값을 쓰게 한 번만 정함 */
+function serials37(R){const s=it=>(isLed(it)?it.lsn:it.serial)??null,m=new Map();let mx=0;for(const it of R){const v=Number(s(it));if(Number.isFinite(v)&&v>mx)mx=v}for(const it of R)if(s(it)==null)m.set(it.id,++mx);return m}
 async function formXlsx(name,R,opt){
   if(typeof ExcelJS==='undefined'){toast('엑셀 만들기 도구를 불러오지 못했습니다','w');return false}
   const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
-  if(opt&&opt.split45){const F=form();const G=split45(R);formSheet(wb,F,R,{...opt,sheet:'전체'});const used=new Set(['전체']);
-    for(const [d,a] of G){let nm=sheetName45(d||'부서 없음'),i=2;while(used.has(nm.toLowerCase()))nm=sheetName45((d||'부서 없음').slice(0,26)+' ('+(i++)+')');used.add(nm.toLowerCase());formSheet(wb,F,a,{...opt,sheet:nm})}
+  if(opt&&opt.split45){const ser37=serials37(R),F=form();const G=split45(R);formSheet(wb,F,R,{...opt,ser37,sheet:'전체'});const used=new Set(['전체']);
+    for(const [d,a] of G){let nm=sheetName45(d||'부서 없음'),i=2;while(used.has(nm.toLowerCase()))nm=sheetName45((d||'부서 없음').slice(0,26)+' ('+(i++)+')');used.add(nm.toLowerCase());formSheet(wb,F,a,{...opt,ser37,sheet:nm})}
     opt.sheets45=G.size+1}
   else formSheet(wb,form(),R,opt);
   const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
@@ -200,8 +204,8 @@ function renderForm(){if(!M)return;const F=form();
   $('#fmMap').innerHTML=`<table class="t fmmap"><thead><tr><th>열</th><th>양식의 열 이름</th><th>들어갈 값</th><th>값 (고정값·처음값)</th><th>값 바꾸기 (기관 코드)</th><th>입력 화면</th></tr></thead><tbody>${F.cols.map((c,i)=>`<tr><td class="n">${esc(c.letter)}</td><td>${esc(c.label||'(이름 없음)')}</td><td><select data-src="${i}">${opts(c.src)}</select></td><td>${c.src==='x'||c.src==='const'?`<input data-def="${i}" value="${esc(c.def||'')}" placeholder="${c.src==='const'?'모든 철에 넣을 값':'비우면 빈칸'}" ${c.opts?`list="fmo${i}"`:''}>${c.opts?`<datalist id="fmo${i}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`:''}</td><td>${c.src==="blank"?"":`<input data-vmap="${i}" value="${esc(c.vmap||'')}" placeholder="예: 영구=40, 준영구=25" style="min-width:12em">`}</td><td>${c.src==='x'?`<label class="row sm"><input type="checkbox" data-show="${i}" ${c.show!==false?'checked':''} style="width:auto;min-height:0"> 보이기</label>`:''}</td></tr>`).join('')}</tbody></table>
    <p class="xs mut" style="margin-top:6px">기관 기록관리시스템 등록 양식처럼 코드를 받는 칸은 ‘값 바꾸기’에 <b>원래 값=바꿀 값</b>을 적습니다 (예: 보존기간 칸 ‘영구=40, 준영구=25, 30=30’). 적지 않은 값은 그대로 나갑니다. ‘철마다 입력’ 칸은 입력 화면 [더 보기]에 그 이름으로 나오고, 앞 철 값을 이어받습니다. 같은 값(예: 보존장소)은 ‘모든 철 같은 값’이 편합니다.</p>`;
   $$('[data-src]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();const c=G.cols[+s.dataset.src];const v=s.value;
-    if(ONE.has(v)){const o=G.cols.find(x=>x!==c&&x.src===v);if(o){o.src='x';o.key=o.key||nrm(o.leaf)||o.letter;toast(`${o.letter}열의 ‘${TS[v][0]}’는 ‘철마다 입력’으로 바꿨습니다`)}}
-    c.src=v;if(v==='x'&&!c.key)c.key=nrm(c.leaf)||c.letter;formTouch(G);renderForm();paintFormLabels()});
+    if(ONE.has(v)){const o=G.cols.find(x=>x!==c&&x.src===v);if(o){o.src='x';o.key=colKey37(G.cols,o,o.key||nrm(o.leaf)||o.letter);toast(`${o.letter}열의 ‘${TS[v][0]}’는 ‘철마다 입력’으로 바꿨습니다`)}}
+    c.src=v;if(v==='x')c.key=colKey37(G.cols,c,c.key||nrm(c.leaf)||c.letter);formTouch(G);renderForm();paintFormLabels()});
   $$('[data-def]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.def].def=s.value.trim();formTouch(G);$('#fmPrev').innerHTML=formPreview(G)});
   $$('[data-vmap]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();const v=s.value.trim();G.cols[+s.dataset.vmap].vmap=v||undefined;formTouch(G);$('#fmPrev').innerHTML=formPreview(G);if(v)toast(`값 바꾸기 ${vmapParse(v).size}개를 넣었습니다`)});
   $$('[data-show]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.show].show=s.checked;formTouch(G)});
@@ -213,9 +217,9 @@ function formPreview(F){
   const css=s=>{const a=[];if(s&&s.fill&&s.fill.fgColor&&s.fill.fgColor.argb&&s.fill.pattern==='solid'){const h=String(s.fill.fgColor.argb).slice(-6);if(/^[0-9a-fA-F]{6}$/.test(h))a.push(`background:#${h}`)};if(s&&s.font&&s.font.bold)a.push('font-weight:700');if(s&&s.alignment&&/^(left|center|right|justify|centerContinuous|fill|distributed)$/.test(s.alignment.horizontal))a.push(`text-align:${s.alignment.horizontal==='centerContinuous'?'center':s.alignment.horizontal}`);return a.join(';')};
   const W=F.widths.map(w=>Math.max(28,Math.round(w*7.2)));
   const rows=F.top.map(tr=>`<tr>${tr.cells.map((x,i)=>{const k=tr.r+':'+(i+1);if(hide.has(k))return'';const sp=span.get(k);return `<td${sp?` rowspan="${sp[0]}" colspan="${sp[1]}"`:''} style="${css(x.s)}${tr.r<F.hs&&!sp?';white-space:nowrap;overflow:visible;text-align:left':''}">${esc(x.date?ymd():x.v==null?'':dateFill(String(x.v),tr))}</td>`}).join('')}</tr>`).join('');
-  const L=M?outRows().slice(0,3):[];const ck=checks();const ctx={ck,seq:0,noId:!F.cols.some(c=>c.src==='id')};
+  const A37=M?outRows():[],sm=serials37(A37),L=A37.slice(0,3);const ck=checks();const ctx={ck,seq:0,noId:!F.cols.some(c=>c.src==='id')};
   const src=`<tr class="src">${F.cols.map(c=>`<td title="${esc(TS[c.src][0])}">${c.src==='blank'?'':esc(c.src==='const'?(c.def||'(빈 값)'):TS[c.src][0].replace(/\s*\(.*\)$/,''))}</td>`).join('')}</tr>`;
-  const data=L.map((it,k)=>{ctx.seq=k+1;return `<tr>${F.cols.map((c,i)=>{const v=cellVal(c,it,ctx,F.dstyle&&F.dstyle[i]);return `<td>${esc(v??'')}</td>`}).join('')}</tr>`}).join('');
+  const data=L.map((it,k)=>{ctx.seq=sm.get(it.id)??k+1;return `<tr>${F.cols.map((c,i)=>{const v=cellVal(c,it,ctx,F.dstyle&&F.dstyle[i]);return `<td>${esc(v??'')}</td>`}).join('')}</tr>`}).join('');
   return `<table class="fmt"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tbody>${rows}${src}${data}</tbody></table><p class="xs mut" style="margin:6px 0 0">파란 줄: 열마다 들어갈 값${L.length?' · 그 아래: 지금 목록의 앞 '+L.length+'철 (엑셀과 같은 값)':''}</p>`}
 $('#fmSel').onchange=()=>{M.formId=$('#fmSel').value;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast(`‘${form().name}’ 양식을 씁니다`)};
 $('#fmLoad').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xlsm');if(!f)return;

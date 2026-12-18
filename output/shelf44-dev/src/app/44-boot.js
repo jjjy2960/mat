@@ -14,7 +14,8 @@ function dupTab(on,stolen){let o=$('#dupTab');if(!on){if(o)o.style.display='none
   const rl=$('#dupReload');if(rl){if(content321)rl.textContent='다시 열기 안내';rl.onclick=()=>reopen321()}
   o.style.display='flex'}
 let lockRes=null,lockGot=false;
-function lockHold(){lockGot=true;LOCK_LOST=false;dupTab(false);if(lockRes){lockRes(true);lockRes=null}return new Promise(()=>{})}
+/* v37: 잠금을 한 번 빼앗긴 창은 메모리 자료가 옛것이므로 저절로 되살리지 않음 ([다시 쓰기]로 새로 불러와야 함) */
+function lockHold(){if(LOCK_LOST)return;lockGot=true;LOCK_LOST=false;dupTab(false);if(lockRes){lockRes(true);lockRes=null}return new Promise(()=>{})}
 function lockLost(e){if(lockGot&&e&&e.name==='AbortError'){LOCK_LOST=true;dupTab(true,true)}}
 function tabLock(){return new Promise(res=>{if(!navigator.locks||!navigator.locks.request)return res(true);
   lockRes=res;
