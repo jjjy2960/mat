@@ -15,7 +15,14 @@ run(process.argv[2],20,async({pg,tab,modal,toast,errs})=>{
   await tab('input');
   const sh=await pg.evaluate(()=>{const M=__slr.M;const s=M.cur.shelf;const n=hubData().list.find(g=>g.id===s).n;if(M.shelves[s].done){M.shelves[s].done=0}return {s,n}});
   await pg.click('#shDone');await pg.waitForSelector('#cnt21');
-  await pg.fill('#cnt21',String(sh.n+2));await pg.click('#modalBox .acts button.p');await pg.waitForTimeout(400);
+  // v33 보지 않고 세기: 처음 창에 입력한 철 수가 없어야 함 → 다르면 [다시 세기] → 다시 적고 [이대로 끝내기]
+  {const t1=await pg.innerText('#modalBox');if(t1.includes('입력한 철 수(')||t1.includes(' '+sh.n+'철'))bad('처음 창에 입력한 철 수가 보임: '+t1.slice(0,120))}
+  await pg.fill('#cnt21',String(sh.n+2));await pg.click('#modalBox .acts button.p');await pg.waitForTimeout(300);
+  {const t2=await pg.innerText('#modalBox');if(!/수가 다릅니다/.test(t2))bad('차이 창 없음: '+t2.slice(0,120))}
+  await pg.click('#modalBox .acts button:has-text("다시 세기")');await pg.waitForSelector('#cnt21');await pg.waitForTimeout(150);
+  {const t3=await pg.innerText('#modalBox');if(!/다시 세어/.test(t3)||await pg.inputValue('#cnt21')!=='')bad('다시 세기 창이 비어 있지 않음')}
+  await pg.fill('#cnt21',String(sh.n+2));await pg.click('#modalBox .acts button.p');await pg.waitForTimeout(300);
+  await pg.click('#modalBox .acts button:has-text("이대로 끝내기")');await pg.waitForTimeout(400);
   const st=await pg.evaluate(s=>{const M=__slr.M;return ({e:M.shelves[s].expected,d:!!M.shelves[s].done,t:document.querySelector('#toast')?.textContent||''})},sh.s);
   console.log(JSON.stringify(st));
   if(st.e!==sh.n+2||!st.d)bad('실물 철 수 저장 안 됨');if(!/2철 덜 입력/.test(st.t))bad('차이 알림 없음: '+st.t);
@@ -23,6 +30,10 @@ run(process.argv[2],20,async({pg,tab,modal,toast,errs})=>{
   await pg.click('#shDone');await pg.waitForTimeout(200);await pg.click('#shDone');await pg.waitForSelector('#cnt21');
   await pg.click('#modalBox .acts button:not(.p)');await pg.waitForTimeout(300);
   if(!(await pg.evaluate(s=>!!__slr.M.shelves[s].done,sh.s)))bad('건너뛰기 뒤 끝나지 않음');
+  // 수가 맞으면 바로 끝나고 '맞습니다' 알림
+  await pg.click('#shDone');await pg.waitForTimeout(200);await pg.click('#shDone');await pg.waitForSelector('#cnt21');
+  await pg.fill('#cnt21',String(sh.n));await pg.click('#modalBox .acts button.p');await pg.waitForTimeout(400);
+  {const t4=await pg.evaluate(()=>document.querySelector('#toast')?.textContent||'');if(!/맞습니다/.test(t4)||await pg.$('#modal.on'))bad('수가 맞을 때 알림 없음/창 남음: '+t4)}
   // 3 작업량
   const r=await pg.evaluate(s=>{const L=[...__slr.I.values()].filter(x=>!x.del).slice(0,12),t0=new Date().setHours(9,0,0,0);
     L.forEach((x,i)=>{x.at=t0+i*3*60000+(i>=6?3600000:0);x.by='시험자'});
