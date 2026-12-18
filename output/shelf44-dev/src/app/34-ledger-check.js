@@ -37,9 +37,11 @@ async function ledBook(f){
   const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);return wb}
 /* v22: 결과 엑셀의 부가 시트(권수 차이·자동검사 등)는 대장으로 고르지 않음 */
 const LEDX22=/^(권수 차이|자동검사|실물과 다른 칸|불일치 목록|대장외 발견|서가별 현황|보존기간별 현황|권별 임시번호|결과)$/;
-function ledPick(wb){let best=null;
-  wb.eachSheet(ws=>{if(LEDX22.test(String(ws.name||'').trim()))return;const s=scanSheet(ws);if(!s)return;s.grps=ledGroups(s.cols);s.rank=s.score+(s.grps.length?5:0)+(s.cols.some(c=>/제목|카드명/.test(nrm(c.leaf)))?3:0);if(!best||s.rank>best.rank)best=s});
-  return best}
+function ledPick(wb){return ledPickAll(wb)[0]||null}
+/* v32: 머리글을 알아본 시트 전부 (점수 높은 순). 시트가 여러 장이면 불러오기 전에 고르게 함 */
+function ledPickAll(wb){const all=[];
+  wb.eachSheet(ws=>{if(LEDX22.test(String(ws.name||'').trim()))return;const s=scanSheet(ws);if(!s||s.score<2)return;s.grps=ledGroups(s.cols);s.rank=s.score+(s.grps.length?5:0)+(s.cols.some(c=>/제목|카드명|건명/.test(nrm(c.leaf)))?3:0);let n=0;for(let r=(s.he||0)+1;r<=ws.rowCount;r++){const row=ws.getRow(r);if(row.cellCount&&row.values.some(v=>v!=null&&String(v).trim()!==''))n++}s.nrows=n;all.push(s)});
+  return all.sort((a,b)=>b.rank-a.rank||b.nrows-a.nrows)}
 /* 결과 칸이 없는 대장: 오른쪽 끝에 ‘전수조사 결과’ 6칸을 붙임 */
 function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점검일시','점검자','자동검사','실물 권수'],srcs=['chk','real','cnote','cAt','cBy','cflags','qty'],w=[10,10,22,16,9,22,9]){
   const first=F.nc+1;const hs=F.hs,he=F.he;
@@ -54,7 +56,8 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   if(M.dev.code==='L')return modal(`<h3>라벨 기호 L은 쓸 수 없습니다</h3><p class="sm">대장 철 번호(L-행 번호)와 겹칩니다. [시작] &gt; 이 기기에서 라벨 기호를 바꾼 뒤 불러오세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
   toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
-  let wb,sc;try{wb=await ledBook(f);sc=ledPick(wb)}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
+  let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
+  if(all.length>1){const L=all.slice(0,6);const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p>`,[{label:'취소',v:null},...L.map((s,i)=>({label:`‘${s.ws.name}’ ${s.nrows.toLocaleString()}줄`,v:'s'+i,cls:i===0?'p':''}))]);if(!v)return;sc=L[+v.slice(1)]}
   if(!sc||sc.score<2)return modal(`<h3>머리글을 찾지 못했습니다</h3><p class="sm">‘서가번호·부서명·생산연도·보존기간·제목’ 같은 열 이름이 있는 시트가 필요합니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
   const F=buildForm(sc,f.name);const ws=sc.ws;
   /* 기록 줄 */
@@ -103,14 +106,18 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   const prevG=G.filter(g=>g.i!==use&&g.n).pop();
   F.name=(F.name||'대장')+' (대장 점검)';F.ledger=1;
   /* 철 만들기 */
-  const t=now();let n=0;const mapK=['serial','shelf','box','dept','task','title','form','regNo','reg','vol','opinion'];
-  for(const [r,a] of data){const it=blankItem(fmtId('L',r));Object.assign(it,{dev:'LEDGER',by:'',at:1,pos:r,code:'L',n:r,lr:a,ft:{}});
+  const t=now();let n=0,badY=0,badR=0;const mapK=['serial','shelf','box','dept','task','title','form','regNo','reg','vol','opinion'];
+  let skipX=0;
+  for(const [r,a] of data){if(G.some(g=>g.cols.chk&&ledS(a[g.cols.chk-1])==='대장외')){skipX++;continue}  /* v32: 지난 결과 엑셀의 '대장외' 줄은 대장 철이 아님 */
+    const it=blankItem(fmtId('L',r));Object.assign(it,{dev:'LEDGER',by:'',at:1,pos:r,code:'L',n:r,lr:a,ft:{}});
     for(const k of mapK){const c=col(k);if(c&&a[c-1]!=null)it[k==='serial'?'lsn':k==='box'?'lbox':k]=k==='serial'||k==='box'?a[c-1]:ledS(a[c-1])}
-    const c1=col('y1'),c2=col('y2'),cy=col('yr');
-    if(c1){const y=parseY(a[c1-1]);it.y1=Number.isNaN(y)?null:y}if(c2){const y=parseY(a[c2-1]);it.y2=Number.isNaN(y)?null:y}
+    /* v32: '2019년'·날짜(2015-03-02)·'2012.3'도 네 자리 연도를 뽑음. '생산년도|종료년도'처럼 시작연도 칸 없이 한 칸 연도와 종료연도가 짝이면 한 칸 연도를 시작연도로 */
+    const c2=col('y2'),cy=col('yr'),c1=col('y1')||(c2&&cy?cy:0);
+    if(c1){const y=ledY32(a[c1-1]);it.y1=Number.isNaN(y)?null:y}if(c2){const y=ledY32(a[c2-1]);it.y2=Number.isNaN(y)?null:y}
     if(cy&&!c1&&!c2){const ys=ledS(a[cy-1]).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){it.y1=+ys[0];it.y2=+ys[ys.length-1]}}
     if(it.y1&&!it.y2)it.y2=it.y1;
-    {const c=col('ret');if(c){const rv=normRet(a[c-1]);it.ret=rv||''}}
+    {const c=col('ret');if(c){const rv=normRet(a[c-1]);it.ret=rv||'';if(rv==null&&ledS(a[c-1]))badR++}}
+    if((c1||c2||cy)&&!it.y1&&!it.y2&&ledS(a[(c1||c2||cy)-1]))badY++;
     if(!it.form)it.form='일반문서';
     if(cont){const g=G[use].cols;const res=ledS(a[g.chk-1]);if(RES.includes(res)){it.chk=res;it.ft.chk=t;
         if(g.real&&a[g.real-1]!=null){it.real=ledS(a[g.real-1]);it.ft.real=t}
@@ -125,7 +132,9 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   /* 대장의 서가번호를 서가 목록에 넣음 */
   addShelves([...new Set(live().filter(isLed).map(x=>x.shelf).filter(Boolean))].sort(ncmp));
   markMeta();ver++;await flush();CKS.shelf='';renderAll();
-  toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}`)}
+  toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}${skipX?` · 지난번 대장외 ${skipX}줄은 대장 철로 넣지 않았습니다`:''}${badY||badR?` · 연도를 읽지 못한 철 ${badY}, 보존기간을 읽지 못한 철 ${badR} (대장 점검에서 고칠 수 있음)`:''}`,badY||badR?'w':'')}
+/* v32: 대장 연도 칸 값에서 연도 하나 (날짜·'2019년'·'2012.3' 포함). 비면 null, 미상이면 '미상', 못 읽으면 NaN */
+function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear();if(typeof v==='number')return v>=1800&&v<=2200?Math.trunc(v):NaN;const s=String(v).trim();if(!s)return null;const p=parseY(s);if(p==='미상'||(typeof p==='number'&&!Number.isNaN(p)))return p;const m=s.match(/(?<!\d)(1[89]\d\d|2[01]\d\d)(?!\d)/);return m?+m[1]:NaN}
 
 /* ---- 현황 ---- */
 let LIX=null,LIXv=-1;

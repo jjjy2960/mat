@@ -1307,3 +1307,6 @@ html[data-skin=high] #board46 .c46:disabled{opacity:1;color:#333}
  #modal[open] #modalBox{animation:in31 .22s var(--ease31)}
  @keyframes in31{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+/* v32 서가 검토 창: 고르기 칸 자리 전체를 누를 수 있게 (살짝 빗나가면 창이 닫히고 수정 화면으로 넘어가던 것) */
+td.mv30,th.mv30{min-width:48px;width:48px;text-align:center;padding:0!important;cursor:pointer}
+.mvc30,#mvAll30{width:24px;height:24px}

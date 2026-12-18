@@ -254,7 +254,8 @@ async function previewStage(stage,name){
   if(old)tips29.push('<b>상대 기기 시계를 확인하세요.</b> 받을 철 '+old+'건의 저장 시각이 1년 넘게 이릅니다. 시계가 틀리면 나중에 고친 내용이 옛 내용에 밀릴 수 있습니다.')}
  const result=modal('<h3>병합 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
 }
-async function commitStage(stage){
+async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로 철을 지우지 않음 */
+ 
  MergeGuard53.validate(stage);
  const {meta,items,ids}=stage;const keys=ids.size>=3000?{length:ids.size}:[...ids];cache29.clear();meta.appVer=VER;meta.dirty=(meta.dirty||0)+1;meta.commit=uid();
  waitUI('저장 준비',0,keys.length);await delayFrame();MergeGuard53.unchanged(stage.guard);if(LOCK_LOST||READONLY)throw Error('쓰기 권한이 변경되었습니다');if(jobCancel)throw Error('사용자 취소');

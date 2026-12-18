@@ -79,6 +79,7 @@ $('#bkApply').onclick=()=>{snapTake('일괄 바꾸기 전');const f=$('#bkField'
   if(f==='ret'){v=normRet(v);if(v===null)return toast('보존기간: 1·3·5·10·30·준영구·영구·모름','w')}
   if(f==='box')v=v===''?null:(/^\d+$/.test(v)?+v:v);
   if(f==='shelf'&&!v)return toast('서가 번호를 적으세요','w');
+  if(f==='shelf'){v=shelfFix32(v)}
   const t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){markItem(id);n++}}
   if(f==='task'&&v){const tk=M.codes.tasks.find(x=>x.name===v);if(tk&&tk.ret){const ask=true;if(ask)for(const id of TD.sel){const it=I.get(id);if(it&&(!it.ret||it.ret==='모름')){setF(it,'ret',tk.ret,t);markItem(id)}}}}
   toast(`${n}철을 바꿨습니다`);renderTidy()};
@@ -113,7 +114,7 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   const save=adv=>{const t=now();const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
     if((y1&&!yOk(parseY(y1)))||(y2&&!yOk(parseY(y2)))){toast('연도를 확인하세요 (모르면 미상)','w');return false}
     const b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();if(s&&!/^\d+$/.test(s)){toast('일련번호는 숫자만 적으세요','w');return false}
-    const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()||it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
+    const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
     {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
     let ch=false;for(const k of Object.keys(v))ch=setF(it,k,v[k],t)||ch;
     const ok=$('#dOk').checked;if(ok!==it.ok||(ok&&ch)){setOk(it,ok,t+1);ch=true}
@@ -202,6 +203,7 @@ $('#tdBoxPlan').onclick=async()=>{snapTake('상자 자동 배정 전');const nb=
   if(!v)return;const cap=Math.max(1,+$('#bpC').value||12),st=+$('#bpS').value||maxBox()+1,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;M.boxCap=cap;markMeta();
   const T=listItems().filter(x=>(x.box==null||x.box==='')&&(!onlyOk||x.ok)).sort(clsSort);
   let b=st-1,cnt=cap,key=null;const t=now();
-  for(const x of T){const k=[x.ret,x.y2||x.y1,byT?x.task:'',byD?x.dept:''].join('|');if(k!==key||cnt>=cap){b++;cnt=0;key=k;M.boxes[b]={no:b,t,by:M.dev.name,dev:M.dev.id,plan:1}}setF(x,'box',b,t);markItem(x.id);cnt++}
+  for(const x of T){const k=[x.ret,x.y2||x.y1,byT?x.task:'',byD?x.dept:''].join('|');if(k!==key||cnt>=cap){b++;cnt=0;key=k;M.boxes[b]={no:b,t,by:M.dev.name,dev:M.dev.id,plan:1}}{const keepOk=x.ok&&!okChanged(x);setF(x,'box',b,t);if(keepOk)x.ft.ok=t;markItem(x.id)}  /* v32: 상자 자동 배정은 관리자가 일부러 하는 일이라 확정한 철을 '확정 뒤 바뀜'으로 만들지 않음 */
+cnt++}
   markMeta();{const nb=b-st+1,avg=T.length/Math.max(1,nb);toast(T.length?`${T.length}철을 상자 ${st}~${b}에 배정했습니다`+(T.length>=6&&avg<Math.min(3,cap/2)?` · 상자당 평균 ${avg.toFixed(1)}철로 적습니다. 기준(단위과제·부서)이 자주 바뀌어서입니다. 빈 상자가 많으면 [되돌리기] 후 기준을 줄여 다시 배정하세요`:''):'배정할 철이 없습니다',T.length>=6&&avg<Math.min(3,cap/2)?'w':'')}TD.sort='box';renderTidy()};
 

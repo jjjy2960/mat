@@ -194,7 +194,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
       const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id)}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id}
     const cur=I.get(F.id);let chg=false;for(const k of Object.keys(v))chg=setF(cur,k,v[k],t)||chg;if(chg)rvFixed(cur,t);markItem(cur.id);
-    AccessQ.event('철 수정',cur.id);clearDraft('edit',cur.id);preview32(cur.id);toast(`${cur.id} 고쳤습니다`);
+    AccessQ.event('철 수정',cur.id);clearDraft('edit',cur.id);UNDO=null;preview32(cur.id);toast(`${cur.id} 고쳤습니다`);
     /* 12-15R10 고치려고 연 철의 값은 다음 새 철로 이어받지 않음: 바로 앞에 새로 저장한 철 값을 다시 이어받음 */
     {const x=I.get(lastNew);carry27(x&&!x.del?x:{})}
     renderList();back32();restoreNew22();focusNext()}
@@ -273,6 +273,8 @@ function shelfNear29(to){if(!to||!M||M.shelves[to])return '';const K=Object.keys
  const parts=v=>String(v).toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?String(+x):x).join('-'),flat=v=>String(v).toUpperCase().replace(/[^0-9A-Z가-힣]/g,'');
  const a=parts(to);let hit=K.filter(k=>parts(k)===a);if(hit.length!==1&&!/[^0-9A-Za-z가-힣]/.test(String(to).trim())){const f=flat(to);hit=K.filter(k=>flat(k)===f)}
  return hit.length===1?hit[0]:''}
+/* v32: 목록 정리에서 서가를 고칠 때도 입력 탭과 같은 기준으로 맞춤 (1-1 → 01-01). 목록에 없는 번호면 알리고 그대로 씀 */
+function shelfFix32(v){v=String(v||'').trim();const fix=shelfNear29(v);if(fix&&fix!==v){toast(`${v} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`);return fix}if(v&&M&&!M.shelves[v]&&Object.keys(M.shelves).length)toast(`${v}는 서가 목록에 없는 번호입니다`,'w');return v}
 async function setShelf(raw,exact){
  let to=String(raw||'').trim();const from=curShelf(),field=$('#inShelf');
  {const fix=exact?'':shelfNear29(to);if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`,'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}

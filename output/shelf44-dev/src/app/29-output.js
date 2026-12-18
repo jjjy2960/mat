@@ -110,7 +110,9 @@ $('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').
   catch(err){toast('CSV 저장 중단 · '+err.message,'w')}};
 $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','w');
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
-  await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R,{ledger:true});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
+  /* v32: 위치다름으로 찾은 철은 실제로 찾은 서가로 내보내고 비고에 대장 서가를 남김 (전에는 틀린 대장 서가 그대로 나가 다음 점검자가 옛 서가에서 다시 찾음) */
+  const R2=R.map(it=>it.chk==='위치다름'&&it.real?{...it,shelf:it.real,note:[it.note,'대장 서가 '+(it.shelf||'')].filter(Boolean).join(' / ')}:it);
+  await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R2,{ledger:true});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
 function boxRange(){const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)set.add(String(i))}else if(p)set.add(/^\d+$/.test(p)?String(+p):p)}return set}
 function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6 참고 양식)'){return `<div class="cov${half?' half':''}"><table>
   <tr><th>기관명</th><td>${esc(M.org||'')}</td></tr>

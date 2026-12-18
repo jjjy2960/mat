@@ -41,7 +41,7 @@ async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();const
 function shelfMoveUi30(shelf){const box=$('#modalBox'),tb=box&&box.querySelector('table.rv9');if(!tb||READONLY||$('#mvBar30'))return;
   const rows=$$('tr[data-rv9]',tb);if(!rows.length)return;
   tb.querySelector('thead tr').insertAdjacentHTML('afterbegin','<th class="mv30"><input type="checkbox" id="mvAll30" aria-label="모두 고르기"></th>');
-  rows.forEach(tr=>{const td=document.createElement('td');td.className='mv30';td.innerHTML='<input type="checkbox" class="mvc30" aria-label="'+esc(tr.dataset.rv9)+' 고르기">';td.onclick=e=>e.stopPropagation();tr.prepend(td)});
+  rows.forEach(tr=>{const td=document.createElement('td');td.className='mv30';td.innerHTML='<input type="checkbox" class="mvc30" aria-label="'+esc(tr.dataset.rv9)+' 고르기">';td.onclick=e=>{e.stopPropagation();if(e.target.tagName!=='INPUT'){const c=td.firstChild;c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}))}};tr.prepend(td)});
   const bar=document.createElement('div');bar.id='mvBar30';bar.className='row';bar.style.cssText='gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap';
   bar.innerHTML='<span class="sm"><b>서가를 잘못 골랐을 때:</b> 철을 고르고</span><input id="mvTo30" placeholder="옮길 서가 번호" aria-label="옮길 서가 번호" autocomplete="off" style="width:150px"><button type="button" class="btn" id="mvGo30" disabled>고른 철 옮기기</button>';
   tb.closest('.scroll').after(bar);

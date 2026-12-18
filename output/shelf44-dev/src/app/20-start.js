@@ -48,7 +48,7 @@ function todoWire(){const {C}=todoCards();$$('#stTodo [data-td]').forEach(b=>b.o
 function renderStart(){
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
   if(!M){paintArch();$('.apphelp')?.classList.remove('hide');return}
-  const L=live().filter(x=>!isLed(x)),ck=checks(),t0=dayStart();
+  const L=live().filter(x=>!isLed(x)&&!x.ledOf),ck=checks(),t0=dayStart();  /* v32: 권별 철(ledOf)은 대장외가 아님 — 대장 점검 띠와 같은 기준 */
   const shelves=shelfList(),done=shelves.filter(s=>s.done).length;
   const mineToday=L.filter(x=>x.dev===M.dev.id&&x.at>=t0).length;
   const cnt=k=>[...ck.flags.entries()].filter(([id,a])=>a.includes(k)&&!isLed(I.get(id))).length;
