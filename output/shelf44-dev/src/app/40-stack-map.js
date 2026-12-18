@@ -91,6 +91,9 @@ function studio38(){
  if(!M)return toast('조사를 먼저 시작하세요','w');
  {const old=$('#studio38');if(old){if(old.classList.contains('embed44')&&TAB!=='draw')go('draw');else old.scrollIntoView?.({block:'nearest'});return}} // v13: 이미 열린 도면이 있으면 조용히 끝내지 않고 그 도면으로 보냄
  const dlg=document.createElement('dialog'),key=uxKey()+':drawing43',base=M,history=[],types=['벽','출입구','통로','책상','기둥','메모','화살표'];
+ /* v32: 보기 상태면 랙을 옮기지 않음. 태블릿 가로는 [도면 설정]을 열었을 때만 옮김 */
+ let heal32=false;  /* v32: 새 번호 자동 연결만 있고 사람이 고친 것은 없음 */
+ const viewLock32=()=>dlg.classList.contains('view28')&&!(document.documentElement.dataset.layout13==='wide'&&dlg.classList.contains('config13'));
  const initial=()=>{
  const d=mapGet();
  return {title:String(M.name||'서고')+' 배치도',objects:[...d.ks.map(k=>{const [x,y,r]=d.r[k],[w,h]=mapWH(r);return {k:'서가',t:k,x,y,w,h}}),...d.m.map(m=>({k:'메모',t:m.t,x:m.x,y:m.y,w:4,h:1}))]}
@@ -210,7 +213,7 @@ function studio38(){
  if(sig(o.links40)!==old)added+=Math.max(0,Object.keys(o.links40).length-was);
  const x=out44(o);if(x)outs.push(o.t+' '+n+'칸 밖 '+x.list.length+'곳(예: '+x.id+')')
  }
- if(added){history.push(before);dirty=true}
+ if(added){history.push(before);dirty=true;heal32=true}
  return (added?'초안 이후 등록된 번호 '+added+'칸을 연결했습니다. ':'')+(outs.length?'칸 수는 그대로 두었습니다 · '+outs.slice(0,3).join(', ')+(outs.length>3?' 외 '+(outs.length-3)+'개 서가 묶음':'')+'은 도면에 안 보입니다. 필요하면 그 랙의 칸 수를 늘리세요.':'')
  }
  function sync43(){
@@ -425,7 +428,7 @@ function studio38(){
   if(code)[face40,bay40,level40]=code[0].split('/').map(Number);
   draw();const c=dlg.querySelector('.cell54');if(c)c.value=t.id
  };
- dlg.dirty44=()=>dirty;if(EMBED44){dlg.classList.add('embed44');$('#draw44').append(dlg);dlg.show()}else{document.body.append(dlg);dlg.showModal()}
+ dlg.dirty44=()=>dirty;dlg.healOnly44=()=>dirty&&heal32;if(EMBED44){dlg.classList.add('embed44');$('#draw44').append(dlg);dlg.show()}else{document.body.append(dlg);dlg.showModal()}
  if(doc.plan42)for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;
  const el=id=>dlg.querySelector('#'+id+(id.startsWith('n38')||id.endsWith('44')?'':'38')),msg=t=>el('msg').textContent=t,hit=()=>doc.objects[sel],keys=['x','y','w','h'];
  const xml=v=>esc(String(v).replace(/[\x00-\x1f\ufffe\uffff]/g,' '));
@@ -763,7 +766,7 @@ function studio38(){
  el('reset').textContent=doc.plan42?'서가 묶음 배치 초기화':'현재 배치 불러오기';
  room44();msg((notice43?notice43+' ':'')+(rout44.length?'서고 공간 밖 랙 '+rout44.length+'개('+rout44.slice(0,3).map(o=>o.t).join(', ')+'). ':'')+(over?'서가와 다른 요소가 겹칩니다. ':'')+(dirty?'편집 중 · 초안 저장 필요':saved&&!lost43?'저장된 초안 사용 중':'현재 배치 기반 · 도면 초안'))
  }
- function remember(){history.push(clone(doc));if(history.length>25)history.shift();dirty=true}
+ function remember(){history.push(clone(doc));if(history.length>25)history.shift();dirty=true;heal32=false}
  function edit(fn){remember();fn();draw()}
  el('obj').onchange=e=>{sel=+e.target.value;draw()};
  el('title').onchange=e=>edit(()=>doc.title=e.target.value.trim()||'서고 배치도');
@@ -829,7 +832,7 @@ function studio38(){
   if(!iso||!angle)return [du,dv];return angle===1?[dv,-du]:angle===2?[-du,-dv]:[-dv,du]};
  const toScreen44=(dx,dy)=>{let du=dx,dv=dy;if(iso&&angle)[du,dv]=angle===1?[-dy,dx]:angle===2?[-dx,-dy]:[dy,-dx];return iso?[(du-dv)*.866*scale,(du+dv)*.5*scale]:[du*scale,dv*scale]};
  view.onpointerdown=e=>{
- if(dlg.classList.contains('view28')&&document.documentElement.dataset.layout13!=='wide')return;  /* v28 보기에서는 랙을 끌어 옮기지 않음 */
+ if(viewLock32())return;  /* v28 보기에서는 랙을 끌어 옮기지 않음. v32 태블릿 가로는 [도면 설정]을 열었을 때만 */
  if(elevation||iso&&solo)return;const slot=e.target.closest('[data-slot40]');if(slot&&!iso)return;const g=e.target.closest('[data-obj]');if(!g||e.button||!e.isPrimary)return;
  const i=+g.dataset.obj,o=doc.objects[i];if(!o)return;
  drag={g,i,slot,touch:e.pointerType==='touch',id:e.pointerId,x:e.clientX,y:e.clientY,bx:o.x,by:o.y,k:k44(),dx:0,dy:0,moved:false}
@@ -843,12 +846,12 @@ function studio38(){
  view.onpointerup=e=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
  if(d.moved){supp44=true;setTimeout(()=>{supp44=false},400);sel=d.i;if(d.dx||d.dy)edit(()=>{const o=hit();o.x=Math.round((o.x+d.dx)*10)/10;o.y=Math.round((o.y+d.dy)*10)/10});else draw();return}
  if(d.slot){if(d.touch)d.slot.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}sel=d.i;draw()};
- view.addEventListener('touchstart',e=>{if(!elevation&&!(iso&&solo)&&e.touches.length===1&&e.target.closest&&e.target.closest('[data-obj]'))e.preventDefault()},{passive:false});
+ view.addEventListener('touchstart',e=>{if(!viewLock32()&&!elevation&&!(iso&&solo)&&e.touches.length===1&&e.target.closest&&e.target.closest('[data-obj]'))e.preventDefault()},{passive:false});
  view.addEventListener('click',e=>{if(supp44){supp44=false;e.stopImmediatePropagation();e.preventDefault()}},true);
  const nudge44=(ax,ay,mm)=>{const o=hit();if(!o||elevation)return;const st=(mm||+el('step44').value||500)/500;edit(()=>{o.x=Math.min(200,Math.max(0,Math.round((o.x+ax*st)*10)/10));o.y=Math.min(200,Math.max(0,Math.round((o.y+ay*st)*10)/10))})};
  el('nudge44').onclick=e=>{const b=e.target.closest('[data-n44]');if(!b)return;const [ax,ay]=b.dataset.n44.split(',').map(Number);nudge44(ax,ay)};
  view.tabIndex=0;view.setAttribute('aria-label','도면 보기 · 화살표 키로 선택한 대상을 옮깁니다');
- view.onkeydown=e=>{if(dlg.classList.contains('view28')&&document.documentElement.dataset.layout13!=='wide')return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!elevation){if(e.key==='r'||e.key==='R'){e.preventDefault();rot44();return}if(e.key==='d'||e.key==='D'){e.preventDefault();dup44();return}}const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m||elevation)return;e.preventDefault();nudge44(m[0],m[1],e.shiftKey?1000:0)};
+ view.onkeydown=e=>{if(viewLock32())return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!elevation){if(e.key==='r'||e.key==='R'){e.preventDefault();rot44();return}if(e.key==='d'||e.key==='D'){e.preventDefault();dup44();return}}const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m||elevation)return;e.preventDefault();nudge44(m[0],m[1],e.shiftKey?1000:0)};
  const room44=()=>{const r=doc.room44;el('rw44').value=r?r.w:'';el('rh44').value=r?r.h:'';
   const n=doc.objects.filter(israck).length,ext=ext44();
   el('roomnote44').textContent=r?'격자 한 칸 1m · 굵은 선이 서고 벽입니다.'+(rout44.length?' 공간 밖 랙 '+rout44.length+'개는 빨간색으로 표시됩니다.':' 모든 서가 묶음이 공간 안에 있습니다.'):'서고 크기를 넣으면 벽과 1m 격자가 그려지고, 공간 밖에 놓인 랙을 알려 줍니다. 랙 '+n+'개가 차지하는 범위: 가로 '+ext[0].toLocaleString()+' × 세로 '+ext[1].toLocaleString()+' mm'};
@@ -901,7 +904,7 @@ function studio38(){
  };
  async function close(){if(dirty&&!await ask61('저장하지 않은 도면 편집을 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;dlg.close();dlg.remove();if(TAB==='check'&&CKS.view==='map')renderMap()}
  dlg.oncancel=e=>{e.preventDefault();close()};el('exit').onclick=close;
- dlg.onkeydown=e=>e.stopPropagation();bind39();bind40();bind43();notice43=[lost43?'저장된 도면 초안을 읽지 못해 현재 배치로 새로 시작했습니다(이전 초안은 이 기기에 따로 보관).':'',heal43()].filter(Boolean).join(' ');if(doc.plan42){elevation=true;level40=doc.plan42.rev?1:spec(hit()).levels}else if(doc.rows41){elevation=true;level40=doc.rows41.rev?1:doc.rows41.levels}draw()
+ dlg.onkeydown=e=>{if(dlg.matches(':modal'))e.stopPropagation()};bind39();bind40();bind43();notice43=[lost43?'저장된 도면 초안을 읽지 못해 현재 배치로 새로 시작했습니다(이전 초안은 이 기기에 따로 보관).':'',heal43()].filter(Boolean).join(' ');if(doc.plan42){elevation=true;level40=doc.plan42.rev?1:spec(hit()).levels}else if(doc.rows41){elevation=true;level40=doc.rows41.rev?1:doc.rows41.levels}draw()
 }
 
 function mapAuto(ks){const r={},per=Math.max(6,Math.ceil(Math.sqrt(ks.length*3.2)));ks.forEach((k,i)=>{const c=i%per;r[k]=[c*2+Math.ceil(c/2),Math.floor(i/per)*4,0]});return r}

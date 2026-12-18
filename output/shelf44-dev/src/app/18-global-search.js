@@ -138,7 +138,7 @@ document.addEventListener('keydown',e=>{
   // [목록 정리] 고치기 칸: Alt+↑↓ 앞·다음 철
   if(TAB==='tidy'&&$('#drawer').classList.contains('on')&&e.altKey&&(k==='ArrowUp'||k==='ArrowDown')){const b=$(k==='ArrowUp'?'#dPrev':'#dNext');if(b&&!b.disabled){e.preventDefault();b.click()}return}
   // [목록 정리] 목록 키
-  if(TAB==='tidy'&&!$('#drawer').classList.contains('on')&&!isTyping(t)&&!ctrl&&!e.altKey&&$('#tdWrap tbody tr[data-id]')){
+  if(TAB==='tidy'&&!$('#drawer').classList.contains('on')&&!isTyping(t)&&!ctrl&&!e.altKey&&$('#tdWrap tbody tr[data-id]')&&!((k==='Enter'||k===' ')&&t.closest&&t.closest('button,a,summary,select,input,[role=tab]'))){  /* v32: 초점이 단추에 있으면 Enter·Space는 그 단추 */
     if(TD.filter==='rvq'&&/^[123]$|^ArrowRight$/.test(k))return;    // 검토 카드 키
     if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();kcMove(k==='ArrowDown'?1:-1)}
     else if(k==='Home'||k==='End'){e.preventDefault();kcMove(k==='Home'?'home':'end')}
