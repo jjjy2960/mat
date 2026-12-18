@@ -74,6 +74,7 @@ run t_contrast_pc env DEV="Desktop Chrome" node t_contrast.js "$F"
 run t_due26 node t_due26.js "$F"   # 12-15R31 보존기간 경과 명단(카드·대상·미리보기·엑셀·CSV)
 run t_field30 node t_field30.js "$F"   # v30 참여 파일·서가 옮기기·입력자 확인·저장 권유
 DEV="Galaxy Tab S7+ landscape" run t_field30_tab node t_field30.js "$F"
+run t_input32 node t_input32.js "$F"   # v32 서가 번호 맞춤·다음 권 취소·고친 뒤 원래 서가
 run t_guard29 node t_guard29.js "$F"   # v29 현장 변수 안전장치
 DEV="Galaxy Tab S7+ landscape" run t_guard29_tab node t_guard29.js "$F"
 run t_next28 node t_next28.js "$F"   # v28 다음 단추

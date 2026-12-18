@@ -121,7 +121,7 @@ window.visualViewport?.addEventListener('resize',adjust50);window.addEventListen
 window.visualViewport?.addEventListener('scroll',adjust50);
 document.addEventListener('focusin',adjust50);document.addEventListener('focusout',adjust50);
 function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
-function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
+function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};F.volUndo=null;clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
   F.mode=mode;F.id=v.id||'';F.t0=null;F.cs=null;F.via='form';F.w9=0;F.y2user=mode==='edit'&&v.y2!=null&&v.y2!==''&&String(v.y2)!==String(v.y1??'');fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
   fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';delete fEl('Task').dataset.keep58;nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
@@ -197,7 +197,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     AccessQ.event('철 수정',cur.id);clearDraft('edit',cur.id);preview32(cur.id);toast(`${cur.id} 고쳤습니다`);
     /* 12-15R10 고치려고 연 철의 값은 다음 새 철로 이어받지 않음: 바로 앞에 새로 저장한 철 값을 다시 이어받음 */
     {const x=I.get(lastNew);carry27(x&&!x.del?x:{})}
-    renderList();restoreNew22();focusNext()}
+    renderList();back32();restoreNew22();focusNext()}
 }
 function focusNext(){if(TAB!=='input'||$('#modal.on')||document.body.classList.contains('pane32')&&$('#t-input').dataset.pane==='list')return;
  const e=(F.mode==='new'&&e9Get().line&&$('#line9'))||fEl('Title');e.focus({preventScroll:true});const r=e.getBoundingClientRect(),v=window.visualViewport,top=v?.offsetTop||0;
@@ -207,11 +207,13 @@ function undoNew(id){const it=I.get(id);if(!it)return;if(READONLY||LOCK_LOST)ret
 const formSnap=()=>$$('#form input,#form select').map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');
 /* v22: 고치던 철의 바뀐 값을 묻지 않고 버리지 않게 하는 입구 */
 async function openEditAsk22(id){if(F.mode==='edit'&&F.id!==id&&formSnap()!==F.snap&&!await ask61('고치던 철의 바뀐 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return false;openEdit(id);return true}
-function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){if(draftTouched&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');commitShelf13(it.shelf)}setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();fEl('Title').focus();fEl('Title').select()}
+function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){if(draftTouched&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');const back=M.cur.shelf;commitShelf13(it.shelf);setForm(it,'edit');F.back32=back}else setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();fEl('Title').focus();fEl('Title').select()}
 async function editEsc(){if(F.snap!==undefined&&formSnap()===F.snap)return cancelEdit();
   const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(F.id||'')}에서 고친 칸이 있습니다.</p>`,[{label:'저장',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
   if(v==='s')saveForm();else if(v==='d')cancelEdit();else fEl('Title').focus()}
-function cancelEdit(){clearDraft('edit',F.id);const x=I.get(lastNew);carry27(x&&!x.del?x:{});renderList();restoreNew22();focusNext()}
+function cancelEdit(){const b=F.back32;clearDraft('edit',F.id);const x=I.get(lastNew);carry27(x&&!x.del?x:{});F.back32=b;renderList();back32();restoreNew22();focusNext()}
+/* v32: 다른 서가의 철을 고치러 갔다가 저장·취소하면 원래 입력하던 서가로 돌아감 (전에는 옛 서가에 남아 다음 새 철이 그 서가로 들어감) */
+function back32(){const b=F.back32;F.back32=null;if(b&&M.shelves[b]&&b!==curShelf()){commitShelf13(b);renderList();toast(`입력하던 서가 ${b}로 돌아왔습니다`)}}
 /* v22: 다른 철을 고치러 가기 전에 적던 새 철(초안)을 고치기가 끝나면 되돌려 놓음 */
 function restoreNew22(){try{const a=Object.values(drafts()).filter(d=>d.mode==='new'&&d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];const it=a&&I.get(a.id);if(a&&!(it&&!it.del))recoverDraft(a)}catch{}}
 const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
@@ -223,21 +225,23 @@ function yearPlus(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return
   setForm({id:M.cur.next,title:t,y1:yNum(base.y1)?base.y1+dy:base.y1,y2:yNum(base.y2)?base.y2+dy:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x},'new');F.xc=true;setXVals(F.xv);
   F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='year';draftTouched=true;scheduleDraft13();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);checkForm()}
 function nextVol(){const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','w');
-  let pv=parseVol(base.vol);const t=now();
+  let pv=parseVol(base.vol);const t=now();const undo=[];
   const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf);
   let vol;
-  if(!pv){setF(base,'vol','1/2',t);markItem(base.id);vol='2/2'}
+  if(!pv){undo.push([base.id,base.vol||'']);setF(base,'vol','1/2',t);markItem(base.id);vol='2/2'}
   else if(pv.k<pv.n)vol=`${pv.k+1}/${pv.n}`;
-  else{const n=pv.n+1;for(const x of [base,...sib]){const q=parseVol(x.vol);if(q){setF(x,'vol',`${q.k}/${n}`,t);markItem(x.id)}}vol=`${n}/${n}`}
+  else{const n=pv.n+1;for(const x of [base,...sib]){const q=parseVol(x.vol);if(q){undo.push([x.id,x.vol||'']);setF(x,'vol',`${q.k}/${n}`,t);markItem(x.id)}}vol=`${n}/${n}`}
   setForm({id:M.cur.next,title:base.title,y1:base.y1,y2:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x,vol},'new');F.xc=true;setXVals(F.xv);
-  F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='vol';draftTouched=true;scheduleDraft13();renderList();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`앞 철을 ${I.get(base.id).vol}, 이번 철을 ${vol}로 합니다`)}
+  F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='vol';F.volUndo=undo.length?undo:null;draftTouched=true;scheduleDraft13();renderList();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`앞 철을 ${I.get(base.id).vol}, 이번 철을 ${vol}로 합니다`,'',undo.length?{label:'되돌리기',fn:()=>{volUndo32();clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');paintCarried()}}:undefined)}
+/* v32: [같은 철 다음 권]으로 바꾼 앞 철 권호를 원래대로 (새 권을 저장하지 않고 취소할 때) */
+function volUndo32(){const u=F.volUndo;if(!u)return;const t=now();for(const [id,v] of u){const x=I.get(id);if(x){setF(x,'vol',v,t);markItem(id)}}F.volUndo=null;renderList();toast('앞 철 권호를 원래대로 돌렸습니다')}
 async function clearForm(){
  if(F.mode==='edit'||$('#modal').classList.contains('on'))return;
  if(draftTouched||$('#fTitle').value.trim()||Object.keys(F.carried||{}).length){
  const ok=await modal('<h3>현재 입력칸을 비울까요?</h3><p>현재 초안과 이어받은 값을 비웁니다. 저장된 철은 그대로 유지됩니다.</p>',[{label:'계속 입력',v:null,cls:'p'},{label:'입력칸 비우기',v:1,cls:'w'}]);
  if(!ok){fEl('Title').focus();return}
  }
- clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
+ volUndo32();clearDraft('new',fEl('Id').value);setForm({id:M.cur.next},'new');F.carried={};paintCarried();fEl('Title').focus()}
 /* 서가 */
 function commitShelf13(s){uxIndex=-1;s=String(s||'').trim();const prev=M.cur.shelf;if(prev!==s&&M.cur.p27){M.cur.p27.side='';M.cur.p27.level=''}M.cur.shelf=s;queueMicrotask(renderRecentT);if(prev&&prev!==s)queueMicrotask(()=>e9ShelfLeft(prev));
   {const r=M.shelves[s];if(s&&s!==prev&&r&&r.asg&&r.asg!==M.dev.name)toast(`서가 ${s}는 ${r.asg} 배정입니다. 맞게 왔는지 보세요 (입력은 됩니다)`,'w')}if(s&&(!M.shelves[s]||M.shelves[s].del)){M.shelves[s]=shNew(s,now(),Object.keys(M.shelves).length,M.shelves[s])}markMeta();$('#inShelf').value=s;if(s)clearOne50($('#inShelf'));renderList();renderShelfDone();status28();
@@ -264,13 +268,14 @@ function shelfChoice13(from,to){
  return new Promise(res=>{d.onclose=()=>{const v=d.returnValue;d.remove();res(v)};d.showModal()})
 }
 /* v29 서가 번호 오타 막이: 목록에 없는 번호가 0 빠짐·줄표 빠짐만 다르면(01-1, 1-1, 0101 → 01-01) 목록 번호로 맞춤. 후보가 하나일 때만 */
-function shelfNear29(to){if(!to||!M||M.shelves[to])return '';const K=Object.keys(M.shelves);if(!K.length)return '';
+/* v32: 줄표를 뺀 비교는 적은 번호에 줄표가 없을 때만(11-2가 1-12로 맞춰지던 것), 지운 서가는 후보에서 뺌 */
+function shelfNear29(to){if(!to||!M||M.shelves[to])return '';const K=Object.keys(M.shelves).filter(k=>!M.shelves[k].del);if(!K.length)return '';
  const parts=v=>String(v).toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?String(+x):x).join('-'),flat=v=>String(v).toUpperCase().replace(/[^0-9A-Z가-힣]/g,'');
- const a=parts(to);let hit=K.filter(k=>parts(k)===a);if(hit.length!==1){const f=flat(to);hit=K.filter(k=>flat(k)===f)}
+ const a=parts(to);let hit=K.filter(k=>parts(k)===a);if(hit.length!==1&&!/[^0-9A-Za-z가-힣]/.test(String(to).trim())){const f=flat(to);hit=K.filter(k=>flat(k)===f)}
  return hit.length===1?hit[0]:''}
-async function setShelf(raw){
+async function setShelf(raw,exact){
  let to=String(raw||'').trim();const from=curShelf(),field=$('#inShelf');
- {const fix=shelfNear29(to);if(fix&&fix!==to){toast(`${to} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`,'');to=fix}
+ {const fix=exact?'':shelfNear29(to);if(fix&&fix!==to){const typed=to;toast(`${typed} → ${fix} · 서가 목록에 있는 번호로 맞췄습니다`,'',{label:'적은 대로 쓰기',fn:()=>setShelf(typed,true)});to=fix}
   else if(to&&to!==from&&M&&!M.shelves[to]&&Object.keys(M.shelves).length)toast(`${to}는 서가 목록에 없는 번호입니다. 철을 저장하면 새 서가로 추가됩니다`,'w')}
  field.value=from;
  if(choosing13||saving13)return false;
