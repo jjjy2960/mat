@@ -41,8 +41,10 @@ function csvCell(v){if(v==null)return '""';if(v instanceof Date)v=isNaN(v)?'':`$
   /* v19 OWASP CSV 수식 막기 보강: 줄바꿈·앞 공백 뒤 수식 기호·전각(＝＋＠－)도 */
   if(typeof v!=='number'&&(/^[\t\r\n]/.test(s)||/^\s*[=+@＝＋＠]/.test(s)||/^\s*[-－](?!\d+(\.\d+)?$)./.test(s)))s="'"+s;
   /* v58: CSV를 엑셀·휴대폰 앱으로 열면 서가 번호 02-53이 Feb-53(날짜), 권호 1/2가 1월 2일, 007이 7로 바뀌었음 → 그렇게 읽힐 글자는 ="02-53" 꼴로 써서 글자 그대로 보이게 */
-  if(typeof v!=='number'&&csvAuto58(s))return '"=""'+s+'"""';
+  if(typeof v!=='number'&&csvKeep58()&&csvAuto58(s))return '"=""'+s+'"""';
   return '"'+s.replace(/"/g,'""')+'"'}
+/* 끄면 보통 CSV(기관 시스템에 올릴 때). 이 기기에 기억 */
+function csvKeep58(){try{return localStorage.getItem('slr_csvKeep58')!=='0'}catch{return true}}
 function csvAuto58(s){return /^\s*[+-]?(\d+(\s*[-\/.:]\s*\d+)+|0\d+|\d{12,}|\d+(\.\d+)?[eE][+-]?\d+|\d+(\.\d+)?%)\s*$/.test(s)||/^\s*\d{1,4}\s*(년|월|일)(\s*\d{1,2}\s*(월|일))*\s*$/.test(s)}
 const csvLine=r=>r.map(csvCell).join(',')+'\r\n';
 function csvBlob(heads,rows){const parts=['﻿',csvLine(heads)];for(let i=0;i<rows.length;i+=3000)parts.push(rows.slice(i,i+3000).map(csvLine).join(''));return new Blob(parts,{type:'text/csv;charset=utf-8'})}
@@ -84,7 +86,7 @@ function xlsxAddSheets(wb,sheets){
     hr.height=22;
     sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);
       if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=xlVal(row.grp);c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
-      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.border={top:thin,left:thin,bottom:thin,right:thin};if(sh.cols[i]?.wrap)cell.alignment={wrapText:true,vertical:'top'}})});
+      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.border={top:thin,left:thin,bottom:thin,right:thin};if(typeof v==='string')cell.numFmt='@';/* v58: 글자 칸은 텍스트 서식 → 엑셀에서 고쳐 써도 02-53이 날짜로 바뀌지 않음 */if(sh.cols[i]?.wrap)cell.alignment={wrapText:true,vertical:'top'}})});
     ws.pageSetup.printTitlesRow=`${r0}:${r0}`;
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
@@ -104,11 +106,12 @@ function boxSummary(R,key=x=>x.box,ser=x=>x.serial){const g=new Map();for(const 
     const yr0=ys.length?(Math.min(...ys)===Math.max(...ys)?String(Math.min(...ys)):`${Math.min(...ys)}~${Math.max(...ys)}`):'';
     return {no:/^\d+$/.test(no)?+no:no,n:a.length,items:a,y1:y1s.length?Math.min(...y1s):'',yr:unk?(yr0?yr0+', 미상':'미상'):yr0,ret:u(x=>retL(x.ret)).join(', '),task:u(x=>tNow58(x.task)).join(', '),dept:u(x=>dNow58(x.dept)).join(', '),ser:ss.length?`${Math.min(...ss)}~${Math.max(...ss)}`:'',ids:a.map(x=>x.id).sort(ncmp)}})}
 $('#outWork').onclick=async()=>{const R=[...I.values()].sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);const ck=checks();
-  const cols=[['임시번호','id',10],['서가','shelf',9],['서가 안 순서',null,8],['기록물철 제목','title',46],['권호','vol',7],['생산연도(시작)','y1',9],['생산연도(종료)','y2',9],['생산부서','dept',14],['단위과제','task',20],['보존기간',null,9],['보존기간 만료연도',null,10],['등록여부','reg',9],['등록번호','regNo',14],['형태','form',10],['상태',null,14],['비고','note',30],['상자번호','box',9],['일련번호','serial',8],['처리과 의견','opinion',16],['확정',null,6],['검사',null,24],['입력자','by',10],['입력 시각',null,16],['지움',null,6],...xCols(true).map(c=>[c.nice,'x:'+c.key,14])];
+  const cols=[['임시번호','id',10],['서가','shelf',9],['서가 안 순서',null,8],['기록물철 제목','title',46],['권호','vol',7],['생산연도(시작)','y1',9],['생산연도(종료)','y2',9],['생산부서',null,14],['통일 전 부서명',null,14],['단위과제','task',20],['보존기간',null,9],['보존기간 만료연도',null,10],['등록여부','reg',9],['등록번호','regNo',14],['형태','form',10],['상태',null,14],['비고','note',30],['상자번호','box',9],['일련번호','serial',8],['처리과 의견','opinion',16],['확정',null,6],['검사',null,24],['입력자','by',10],['입력 시각',null,16],['지움',null,6],...xCols(true).map(c=>[c.nice,'x:'+c.key,14])];
   const posIdx=new Map();const byS=new Map();for(const it of R){if(it.del)continue;const k=it.shelf;byS.set(k,(byS.get(k)||0)+1);posIdx.set(it.id,byS.get(k))}
   await xlsxSave(`작업목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'작업목록',cols:cols.map(c=>({name:c[0],w:c[2],wrap:c[1]==='title'||c[1]==='note'})),rows:R.map(it=>cols.map(([n,k])=>{if(k&&k.startsWith('x:'))return (it.x||{})[k.slice(2)]??'';if(k)return it[k]??'';
-    if(n==='서가 안 순서')return posIdx.get(it.id)||'';if(n==='보존기간')return retL(it.ret);if(n==='보존기간 만료연도')return expiry(it);if(n==='상태')return (it.cond||[]).join(', ');if(n==='확정')return it.ok?'확정':'';if(n==='검사')return (ck.flags.get(it.id)||[]).filter(f=>!['unok','rvq','nobox'].includes(f)).map(f=>FLAGS[f][0]).join(', ');if(n==='입력 시각')return fmtT(it.at);if(n==='지움')return it.del?'지움':'';return ''}))}]);
+    if(n==='생산부서')return dNow58(it.dept);if(n==='통일 전 부서명'){const d=String(it.dept||'').trim();return d!==dNow58(d)?d:''}/* v58: 통일된 이름과 입력한 이름을 함께 */if(n==='서가 안 순서')return posIdx.get(it.id)||'';if(n==='보존기간')return retL(it.ret);if(n==='보존기간 만료연도')return expiry(it);if(n==='상태')return (it.cond||[]).join(', ');if(n==='확정')return it.ok?'확정':'';if(n==='검사')return (ck.flags.get(it.id)||[]).filter(f=>!['unok','rvq','nobox'].includes(f)).map(f=>FLAGS[f][0]).join(', ');if(n==='입력 시각')return fmtT(it.at);if(n==='지움')return it.del?'지움':'';return ''}))}]);
   toast('전체 작업목록을 저장했습니다')};
+{const k=$('#csvKeep58');if(k){k.checked=csvKeep58();k.onchange=e=>{try{localStorage.setItem('slr_csvKeep58',e.target.checked?'1':'0')}catch{}}}}/* v58 */
 $('#outSplit45').onchange=e=>{M.outSplit45=e.target.checked?1:0;markMeta()};
 $('#outForm').onclick=async()=>{const R=outRows();if(R.length){M.outT=now();markMeta()}if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
   const F=form(),t0=performance.now();$('#outMsg').textContent=`${R.length.toLocaleString()}철을 양식에 쓰는 중…`;await new Promise(r=>setTimeout(r,30));

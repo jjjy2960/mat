@@ -16,6 +16,7 @@ bad=0;guard=0
 for i,(a,b) in enumerate(zip(data,xs)):
   b=[n(v) for v in b][:len(a)]
   a2=[s[1:] if s[:1]=="'" and s[1:2] in '=+@-\t\r' else s for s in a]
+  a2=[s[2:-1] if s[:2]=='="' and s[-1:]=='"' else s for s in a2]  # v58: 엑셀에서 날짜로 바뀌지 않게 ="02-53" 꼴로 쓴 칸
   guard+=sum(1 for s in a if s[:1]=="'")
   if a2!=b:
     bad+=1
