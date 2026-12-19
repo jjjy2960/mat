@@ -16,7 +16,8 @@ run(F,30,async({pg,tab})=>{
  ok(idx.length===1&&idx[0].s===n1,'보관할 때 요약 숫자(s52)를 같이 적음 → '+JSON.stringify(idx)+' / 입력 '+n1);
  await pg.fill('#nsName','둘째 조사');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','이');await pg.fill('#nsCode','B');await pg.click('#nsGo');await w(800);
  for(let i=0;i<3;i++){if(!await lastBtn('닫기|확인|나중'))break;await w(300)}
- await seed(pg,10);await w(600);
+ await tab('input');await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await w(100);await pg.fill('#fTitle','둘째 철1');await pg.fill('#fY1','2011');await pg.press('#fTitle','Enter');await w(300);
+ {const p=seed(pg,10);for(let i=0;i<30;i++){await w(250);await lastBtn('합치|반영|계속|확인|닫기');if(i>6&&!(await S(()=>!!([...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('#modal.on')))))break}await p;}await w(600);
  const n2=await S(()=>[...__slr.I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length);
  await tab('start');await w(900);
  const v=await S(()=>{const b=document.querySelector('#sum52');if(!b)return null;const rows=[...b.querySelectorAll('tbody tr')].map(r=>[...r.cells].map(c=>c.textContent.trim()));
@@ -25,7 +26,7 @@ run(F,30,async({pg,tab})=>{
  ok(v&&!v.hide,'보관한 조사가 있으면 [시작] 탭에 여러 조사 합계가 보임');
  ok(v&&v.rows.length===3,'줄 수: 지금 조사 + 보관한 조사 + 합계 → '+(v&&v.rows.length));
  const ci=v?v.head.indexOf('입력한 철'):-1;
- ok(v&&/지금 조사/.test(v.rows[0][0])&&v.rows[0][ci]===String(n2),'첫 줄은 지금 조사(입력한 철 '+n2+') → '+(v&&v.rows[0].slice(0,3).join('/')));
+ ok(v&&/지금$/.test(v.rows[0][0])&&v.rows[0][ci]===String(n2),'첫 줄은 지금 조사(입력한 철 '+n2+') → '+(v&&v.rows[0].slice(0,3).join('/')));
  ok(v&&v.rows[1][ci]===String(n1),'둘째 줄은 보관한 조사(입력한 철 '+n1+')');
  ok(v&&v.rows[2][0]==='합계'&&v.rows[2][ci]===String(n1+n2)&&v.k0===(n1+n2).toLocaleString(),'합계 줄과 위 숫자 칸 = '+(n1+n2)+' → '+(v&&v.rows[2][ci])+' / '+(v&&v.k0));
  // 3) 엑셀

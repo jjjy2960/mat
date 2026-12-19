@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-19-105">
-<title>서가 목록 작성 (수정본 12-15R56)</title>
+<meta name="app-version" content="2026-12-19-106">
+<title>서가 목록 작성 (수정본 12-15R57)</title>
 <style>
 
 
@@ -1605,6 +1605,21 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 .preset51>label{flex-basis:100%;font-weight:700;font-size:.85rem}
 .preset51 select{width:auto;min-width:16em;max-width:100%}
 .preset51 small{flex:1 1 260px}
+
+/* v52: 여러 조사 합계 */
+.sum52{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.25))}
+.sum52 h3{margin:0 0 8px}
+.sum52k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}
+.sum52k>div{padding:8px 10px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:8px}
+.sum52k b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.sum52k span{font-size:.85rem;opacity:.8}
+.sum52t td,.sum52t th{white-space:nowrap;padding:6px 10px}
+.sum52t td.n{font-variant-numeric:tabular-nums;text-align:right}
+.sum52t td:first-child{white-space:normal;min-width:10em;max-width:18em}
+.tag52{display:inline-block;font-size:.75rem;font-weight:700;padding:0 6px;border-radius:999px;border:1px solid currentColor;vertical-align:1px;margin-left:4px}
+.sum52t tr.cur52 td{font-weight:600}
+.sum52t tr.tot52 td{border-top:2px solid currentColor}
+
 /* v51 고침: 휴대폰 새 조사 화면에서 기관 종류 칸(제목 줄+설명 2줄)이 [이 조사 만들기]를 화면 밖으로 밀었음(t_quickwins).
    휴대폰에서는 제목을 상자 옆 한 줄로 두고, 기본(기록관)일 때는 설명을 숨김. 다른 종류를 고르면 설명이 보임 */
 html[data-screen=phone] .preset51{margin:6px 0 2px;flex-wrap:wrap}
@@ -2699,7 +2714,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R56</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R57</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -4542,7 +4557,7 @@ async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr|
   /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
   const idx=await archIndex();if(!archOk())return false;const k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
   if(!await idbPut('arch:'+k,new Blob([JSON.stringify({meta:M,items:[...I.values()]})],{type:'application/json'})))return false; /* v41: Blob 저장 */
-  idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid)});
+  idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid),s52:sumStats52(M,[...I.values()])/* v52: 여러 조사 합계용 요약 */});
   return idbPut('archIdx',idx)}
 async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.sid)!==k);await idbPut('archIdx',idx);await idbDel('arch:'+k)}
 /* v22: 조사를 바꾸거나 지울 때 화면에 남은 이전 조사의 상태(고치던 철, 고른 줄, 되돌리기)를 모두 비움 */
@@ -4589,7 +4604,38 @@ async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean)
   const lh=lost.length?`<p class="sm" style="margin:10px 0 4px"><b>지운 조사</b> <span class="mut">(복구 지점이 남아 있는 조사)</span></p><table class="t snaps"><tbody>${lost.map(s=>`<tr><td>${esc(s.name||'(이름 없음)')}<div class="xs mut">사본 ${esc(fmtT(s.t))} · ${esc(s.why)}</div></td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-alost="${esc(s.k)}">되살리기</button></td></tr>`).join('')}</tbody></table>`:'';
   const html=(idx.length?`<table class="t snaps"><tbody>${idx.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="xs mut">${a.kind==='ledger'?'대장 점검':'목록 만들기'} · 보관 ${esc(fmtT(a.t))}${a.twin?' · 같은 조사의 다른 사본':''}</div></td><td class="n">${a.n.toLocaleString()}철${a.nl?`<div class="xs mut">대장 ${a.nl.toLocaleString()}</div>`:''}</td><td><div class="row"><button class="btn s p" data-aop="${esc(a.k||a.sid)}">열기</button><button class="btn s" data-adel="${esc(a.k||a.sid)}">지우기</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">보관한 조사가 없습니다.</p>')+lh;
   for(const el of els){el.innerHTML=html;const pan=el.closest('[data-archpan]');if(pan)pan.classList.toggle('hide',!idx.length&&!lost.length&&el.id==='nsArch');
-    $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}}
+    $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}
+  paintSum52()}
+/* ===================== v52: 여러 조사 합계 (기관 단위 대시보드) =====================
+   한 번에 한 조사만 열리므로, 지금 조사와 이 PC에 보관한 조사들의 숫자를 한 표로 모아 봅니다.
+   - 보관할 때(archPut) 요약 숫자(s52)를 목록에 같이 적어 두고, 옛 보관본은 [보관본 다시 세기]로 한 번 읽어 채움
+   - 자료는 바꾸지 않음(읽기만). 엑셀로 낼 수 있음 */
+function sumStats52(meta,items){const Y=new Date().getFullYear();const s={n:0,nl:0,chk:0,have:0,miss:0,move:0,ok:0,due:0,shelves:0};const sh=new Set();
+  for(const x of items){if(!x||x.del)continue;const led=x.dev==='LEDGER';if(led){s.nl++;if(x.chk){s.chk++;if(x.chk==='없음')s.miss++;else if(x.chk==='위치다름')s.move++;else s.have++}}else{s.n++;if(x.ok)s.ok++}
+    if(x.shelf)sh.add(x.shelf);if(led&&x.chk==='없음')continue;const e=expiry(x);if(typeof e==='number'&&e<Y)s.due++}
+  s.shelves=sh.size;s.preset=meta&&meta.preset||'';s.kind=meta&&meta.kind||'';return s}
+const SUM52_COLS=[['name','조사',30],['kind','종류',12],['n','입력한 철',10],['ok','확정',8],['nl','대장 철',10],['chk','대장 점검',10],['have','있음',8],['move','위치다름',9],['miss','없음',8],['due','보존기간 경과',12],['shelves','서가',8],['t','마지막',16]];
+async function sumRows52(){const rows=[];if(M){const s=sumStats52(M,[...I.values()]);rows.push({cur:1,name:M.name,t:now(),...s})}
+  if(archOk())for(const a of await archIndex())rows.push({k:a.k||a.sid,name:a.name,t:a.t,...(a.s52||{n:a.n,nl:a.nl,kind:a.kind,old:1})});return rows}
+function sumKind52(r){return (r.kind==='ledger'?'대장 점검':'목록 만들기')+(r.preset&&r.preset!=='archive'&&PRESET51[r.preset]?' · '+PRESET51[r.preset].name.replace(/ \(.*\)/,''):'')}
+function sumCell52(r,k){if(k==='name')return r.name+(r.cur?' (지금 조사)':'');if(k==='kind')return sumKind52(r);if(k==='t')return fmtT(r.t);const v=r[k];return v==null?'':v}
+async function paintSum52(){const box=$('#sum52');if(!box)return;const R=await sumRows52();if(R.length<2){box.classList.add('hide');box.innerHTML='';return}box.classList.remove('hide');
+  const tot={};for(const [k] of SUM52_COLS)if(!['name','kind','t'].includes(k))tot[k]=R.reduce((a,r)=>a+(+r[k]||0),0);const old=R.filter(r=>r.old).length;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+  box.innerHTML=`<h3>여러 조사 합계 <span class="sm mut">지금 조사와 이 PC에 보관한 조사 ${R.length}개</span></h3>
+   <div class="sum52k"><div><b>${tot.n.toLocaleString()}</b><span>입력한 철</span></div><div><b>${tot.nl.toLocaleString()}</b><span>대장 철${tot.nl?' · 점검 '+pct(tot.chk,tot.nl):''}</span></div><div><b>${tot.miss.toLocaleString()}</b><span>대장에 있는데 없음</span></div><div><b>${tot.due.toLocaleString()}</b><span>보존기간 경과</span></div></div>
+   <div class="scroll"><table class="t sum52t"><thead><tr>${SUM52_COLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr class="${r.cur?'cur52':''}">${SUM52_COLS.map(([k])=>`<td class="${['name','kind','t'].includes(k)?'':'n'}">${k==='name'?esc(r.name)+(r.cur?' <span class="tag52">지금</span>':''):r.old&&!['name','kind','t','n','nl'].includes(k)?'<span class="mut">?</span>':esc(String(typeof sumCell52(r,k)==='number'?sumCell52(r,k).toLocaleString():sumCell52(r,k)))}</td>`).join('')}</tr>`).join('')}
+    <tr class="tot52"><td><b>합계</b></td><td></td>${SUM52_COLS.slice(2,-1).map(([k])=>`<td class="n"><b>${tot[k].toLocaleString()}</b></td>`).join('')}<td></td></tr></tbody></table></div>
+   ${old?`<p class="sm mut">‘?’는 v52 전에 보관한 조사라 자세한 숫자가 없습니다. [보관본 다시 세기]를 누르면 한 번 읽어 채웁니다(자료는 바뀌지 않음).</p>`:''}
+   <div class="row"><button type="button" class="btn s" id="sumX52">합계 엑셀</button>${old?'<button type="button" class="btn s" id="sumRe52">보관본 다시 세기</button>':''}</div>`;
+  $('#sumX52').onclick=()=>sumXlsx52(R,tot);if($('#sumRe52'))$('#sumRe52').onclick=sumRecount52}
+async function sumRecount52(){if(!archOk())return;const idx=await archIndex();let n=0;
+  for(const a of idx){if(a.s52)continue;let d;try{d=JSON.parse(await idbGetText('arch:'+(a.k||a.sid)))}catch(e){d=null}if(!d||!Array.isArray(d.items))continue;a.s52=sumStats52(d.meta,d.items);n++}
+  if(n){await idbPut('archIdx',idx)}toast(n?`보관한 조사 ${n}개를 다시 셌습니다`:'다시 셀 보관본이 없습니다');paintSum52()}
+function sumXlsx52(R,tot){const cols=SUM52_COLS.map(([,name,w])=>({name,w}));
+  const rows=R.map(r=>SUM52_COLS.map(([k])=>r.old&&!['name','kind','t','n','nl'].includes(k)?'':sumCell52(r,k)));
+  rows.push(['합계','',...SUM52_COLS.slice(2,-1).map(([k])=>tot[k]),'']);
+  return hlpXlsx('여러조사합계',[{name:'합계',title:`여러 조사 합계 (${ymd()}) · ${R.length}개 조사`,cols,rows}])}
 /* ===================== 전체 검색 (Ctrl+K) ===================== */
 /* 제목·임시번호·연번·등록번호·부서·단위과제로 어느 화면에서든 철을 찾아 그 철로 바로 갑니다 */
 const gsN=s=>String(s??'').toLowerCase().replace(/\s+/g,'');
@@ -4929,10 +4975,10 @@ function renderStart(){
     <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 고대비 (이 기기) <span class="xs mut">(서고 조명이 어두울 때. 글자 크기는 머리줄 [설정 ▾]의 [가 글자 …])</span></label>
     <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
-    <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
+    <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">수정본 12-15R56 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">수정본 12-15R57 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -8859,7 +8905,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R56</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R57</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>

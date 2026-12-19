@@ -1605,7 +1605,10 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 .sum52k>div{padding:8px 10px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:8px}
 .sum52k b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
 .sum52k span{font-size:.85rem;opacity:.8}
-.sum52t td.n,.sum52t th{white-space:nowrap}
+.sum52t td,.sum52t th{white-space:nowrap;padding:6px 10px}
+.sum52t td.n{font-variant-numeric:tabular-nums;text-align:right}
+.sum52t td:first-child{white-space:normal;min-width:10em;max-width:18em}
+.tag52{display:inline-block;font-size:.75rem;font-weight:700;padding:0 6px;border-radius:999px;border:1px solid currentColor;vertical-align:1px;margin-left:4px}
 .sum52t tr.cur52 td{font-weight:600}
 .sum52t tr.tot52 td{border-top:2px solid currentColor}
 
