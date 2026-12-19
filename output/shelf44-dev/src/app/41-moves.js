@@ -626,7 +626,7 @@ function setMoved(it,on){if(held37().has(it.id)){toast(`${it.id} 점검 결과 �
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||a.pos-b.pos);if(!P.length)return;
   const totals33=new Map();for(const x of P){const f=mvFromOf(x);let a=totals33.get(f);if(!a)totals33.set(f,a=[0,0]);a[0]++;if(x.mvd)a[1]++}
  const rows=[];let g=null;for(const x of P){const f=mvFromOf(x);if(f!==g){g=f;const a=totals33.get(f);rows.push({grp:`보낼 서가 ${f} · ${a[0]}철 (옮김 ${a[1]})`})}
-    rows.push([f,x.to,isLed(x)?x.lsn??'':'',isLed(x)?'':x.id,titleV(x),qtyOf(x),x.dept,x.y2||x.y1||'',retL(x.ret),x.mvd?'옮김':'',x.mvd?fmtT(x.mvd):'',x.mvBy||''])}
+    rows.push([f,x.to,isLed(x)?x.lsn??'':'',isLed(x)?'':x.id,titleV(x),qtyOf(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),x.mvd?'옮김':'',x.mvd?fmtT(x.mvd):'',x.mvBy||''])}
   const byTo=new Map();for(const x of P){if(!byTo.has(x.to))byTo.set(x.to,[]);byTo.get(x.to).push(x)}
   await xlsxSave(`이동목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
    {name:'이동 목록',title:`${M.name} · 이동 목록 ${P.length}철 (옮김 ${P.filter(x=>x.mvd).length}) · ${ymd()}`,cols:[{name:'보낼 서가',w:10},{name:'받을 서가',w:10},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'권수',w:6},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'옮김',w:7},{name:'옮긴 때',w:16},{name:'옮긴 사람',w:9}],rows},

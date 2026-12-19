@@ -24,8 +24,8 @@ function zip30(){
  function add(row,n){let line='<row r="'+n+'">';for(let i=0;i<row.length;i++){
  const v=row[i];if(v==null||v==='')continue;
  const start='<c r="'+letters[i]+n+'"';
- if(typeof v==='number'){if(Number.isFinite(v))line+=start+'><v>'+v+'</v></c>'}
- else{let t=typeof v==='boolean'?(v?'예':'아니오'):v instanceof Date?(isNaN(v)?'':v.toISOString()):typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);if(t.length>32767)t=t.slice(0,32760)+'…(잘림)';if(!t)continue;line+=start+' t="inlineStr"><is><t xml:space="preserve">'+esc(t)+'</t></is></c>'}
+ if(typeof v==='number'){if(Number.isFinite(v))line+=start+(n===1?' s="1"':'')+'><v>'+v+'</v></c>'}
+ else{let t=typeof v==='boolean'?(v?'예':'아니오'):v instanceof Date?(isNaN(v)?'':v.toISOString()):typeof v==='object'?(Array.isArray(v)?v.join(', '):JSON.stringify(v)):String(v);if(t.length>32767)t=t.slice(0,32760)+'…(잘림)';if(!t)continue;line+=start+(n===1?' s="1"':' s="2"')+' t="inlineStr"><is><t xml:space="preserve">'+esc(t)+'</t></is></c>'}
  }out.push(line+'</row>')}
  add(cols.map(x=>x.name),1);for(let i=0;i<rows.length;i++)add(rows[i],i+2);
  out.push('</sheetData><autoFilter ref="'+ref+'"/></worksheet>');await put('xl/worksheets/sheet'+names.length+'.xml',out.join(''))
@@ -36,7 +36,7 @@ function zip30(){
  await put('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+rels+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
  await put('xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
  await put('xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+rels+'">'+names.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdS" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>');
- await put('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+ns+'"><fonts count="1"><font><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+ await put('xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3EFEC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF7A9A95"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
  // 꾸러미 정보 파일을 맨 앞에 둠(일부 뷰어는 [Content_Types].xml이 첫 항목이어야 함)
  const rank=p=>p==='[Content_Types].xml'?0:p==='_rels/.rels'?1:p==='xl/workbook.xml'?2:p==='xl/_rels/workbook.xml.rels'?3:p==='xl/styles.xml'?4:5;entries.sort((a,b)=>rank(a.path)-rank(b.path));let at=0;
  for(const e of entries){center.push(bytes([0x02014b50],20),e.props,bytes(0,0,0,[0],[at]),e.file);body.push(e.local,e.props,e.file,e.part);at+=e.local.length+e.props.length+e.file.length+e.part.size}
@@ -51,7 +51,7 @@ async function excel30(sheets,size=10000){
  const send=data=>new Promise((ok,no)=>{killJob=()=>no(Error('취소'));wk.onmessage=e=>e.data?.err?no(Error(e.data.err)):ok(e.data);wk.onerror=e=>no(Error(e.message));wk.postMessage(data)});
  for(const s of sheets){const len=s.length??s.rows.length;
  for(let j=0;j<len;j+=size){if(jobCancel)throw Error('취소');waitUI('Excel 작성 · 시트별 압축',n,total);
- await send({name:s.name+(s.split||len>size?'_'+(j/size+1):''),cols:s.cols,rows:s.make?s.make(j,j+size):s.rows.slice(j,j+size)});n++}}
+ await send({name:s.name+(len>size?'_'+(j/size+1):'')/* v58: 나눌 필요가 없을 만큼 짧아도 시트 이름이 '목록_1'이 되던 것 */,cols:s.cols,rows:s.make?s.make(j,j+size):s.rows.slice(j,j+size)});n++}}
  return await send(null)
  }finally{wk?.terminate();killJob=null;URL.revokeObjectURL(url)}
 }
@@ -409,7 +409,7 @@ async function fastLedger32(){
  const blob=await excel30([{name:'대장점검',length:n,split:true,cols:header.map((name,i)=>({name,w:i===3?48:20})),make:(i,end)=>{
  const rows=[];for(let j=i;j<Math.min(n,end);j++){
  const x=j<L.length?L[j]:E[j-L.length];
- rows.push([x.id,x.lsn,x.shelf,x.title,x.dept,x.y1,x.y2,retL(x.ret),x.lbox,TS.chk[1](x),TS.real[1](x),TS.cnote[1](x),TS.cAt[1](x),TS.cBy[1](x),TS.qty[1](x),packTxt(x),locOf(x),x.vol,x.regNo])
+ rows.push([x.id,x.lsn,x.shelf,x.title,dNow58(x.dept),x.y1,x.y2,retL(x.ret),x.lbox,TS.chk[1](x),TS.real[1](x),TS.cnote[1](x),TS.cAt[1](x),TS.cBy[1](x),TS.qty[1](x),packTxt(x),locOf(x),x.vol,x.regNo])
  }return rows
  }}]);await download(blob,'대장점검표_'+fileSafe(M.name)+'_'+stamp()+'.xlsx')
  }catch(e){toast('대장 출력 중단 · '+e.message,'w')}finally{stopWait()}

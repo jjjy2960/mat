@@ -417,6 +417,7 @@ function ledRowsAll(){const X=ledIndex();const L=[...X.L].sort((a,b)=>a.pos-b.po
 /* 점검 결과 대장 칸 값: 대장 철은 원본 값 그대로(결과 칸만 새로), 옮긴 철은 고르면 옮긴 서가로. 엑셀·CSV가 같이 씀 */
 const ledCell61=moved=>(c,it,ctx,st)=>{
     if(moved&&c.src==='shelf'&&(it.mvd||previous34(it)))return locOf(it);
+    if(isLed(it)&&(c.src==='dept'||c.src==='task')){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:(c.src==='dept'?dNow58(v):tNow58(v))}/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
     if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:v}
     return cellVal(c,it,ctx,st)};
 /* 12-15R6 점검 결과 CSV: 엑셀의 첫 시트(대장 + 대장외 철)와 같은 줄·같은 값 */
@@ -456,17 +457,17 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
    {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()})`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
    {name:'서가별 현황',title:`${M.name} · 서가별 현황 (${ymd()})`,cols:[{name:'서가번호',w:11},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'대장외 발견',w:11},{name:'진행률(%)',w:10}],rows:shRows},
    {name:'불일치 목록',title:`없음·위치다름 ${bad.length}철`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'결과',w:10},{name:'실제 위치',w:10},{name:'비고',w:26,wrap:1},{name:'점검자',w:9},{name:'점검일시',w:16}],
-    rows:bad.map(x=>[x.shelf,x.lsn??'',x.pos,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),x.chk,x.real||'',TS.cnote[1](x),x.cBy||'',fmtT(x.cAt)])},
+    rows:bad.map(x=>[x.shelf,x.lsn??'',x.pos,titleV(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),x.chk,x.real||'',TS.cnote[1](x),x.cBy||'',fmtT(x.cAt)])},
    {name:'대장외 발견',title:`대장에 없는 철 ${E.length}철 (임시라벨 번호로 실물과 맞춤)`,cols:[{name:'발견 서가',w:10},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도 시작',w:9},{name:'종료',w:9},{name:'보존기간',w:9},{name:'단위과제',w:18},{name:'비고',w:24,wrap:1},{name:'입력자',w:9},{name:'입력 일시',w:16}],
-    rows:E.map(x=>[x.shelf,x.id,titleV(x),x.dept,x.y1??'',x.y2??'',retL(x.ret),x.task,[x.note,(x.cond||[]).join('·')].filter(Boolean).join(' / '),x.by,fmtT(x.at)])},
+    rows:E.map(x=>[x.shelf,x.id,titleV(x),dNow58(x.dept),x.y1??'',x.y2??'',retL(x.ret),x.task,[x.note,(x.cond||[]).join('·')].filter(Boolean).join(' / '),x.by,fmtT(x.at)])},
    {name:'실물과 다른 칸',title:`실물이 대장과 다른 철 ${diff.length}철 (대장 시트에는 원래 값 그대로)`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'칸',w:10},{name:'대장 값',w:40,wrap:1},{name:'실물 값',w:40,wrap:1},{name:'점검자',w:9}],
     rows:diff.flatMap(([x,d])=>d.map(z=>[x.shelf,x.lsn??'',x.pos,z[0],z[1],z[2],x.cBy||'']))},
    {name:'권수 차이',title:`실물이 여러 권인 철 ${qd.length}철 · 대장보다 ${qx}권 많음 (대장 한 줄 = 1권)`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'대장 권수',w:9},{name:'실물 권수',w:9},{name:'차이(권)',w:9},{name:'점검결과',w:10},{name:'점검자',w:9},{name:'권별 임시번호',w:22,wrap:1},{name:'비고',w:26,wrap:1}],
-    rows:qd.map(x=>[x.shelf,x.lsn??'',x.pos,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),1,qtyOf(x),qtyOf(x)-1,x.chk==='위치다름'?`위치다름 ${x.real||''}`:x.chk||'',x.cBy||'',volsOf(x).map(v=>`${v.id}(${v.vol}권째)`).join(', '),x.note||''])},
+    rows:qd.map(x=>[x.shelf,x.lsn??'',x.pos,titleV(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),1,qtyOf(x),qtyOf(x)-1,x.chk==='위치다름'?`위치다름 ${x.real||''}`:x.chk||'',x.cBy||'',volsOf(x).map(v=>`${v.id}(${v.vol}권째)`).join(', '),x.note||''])},
    ...(PK.length?[{name:'상자',title:`상자 ${pkN}개 · ${PK.length}철 (상자 번호 순)`,cols:[{name:'상자',w:8},{name:'구분',w:8},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'서가번호',w:10},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'점검결과',w:10}],
     rows:PK.map(x=>[packOf(x),isLed(x)?'대장':x.ledOf?'권별':'대장외',isLed(x)?x.lsn??'':x.id,titleV(x),isLed(x)&&x.chk==='위치다름'?x.real||x.shelf:x.shelf,x.y2||x.y1||'',retL(x.ret),isLed(x)?x.chk||'':''])}]:[]),
    {name:'자동검사',title:`자동검사 ${auto.length}철 · 보존기간 경과 / 영구기록물관리기관 이관 대상(30년 이상, 종료연도+10년 지남) / 중복 의심`,cols:[{name:'자동검사',w:30,wrap:1},{name:'서가번호',w:10},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도(종료)',w:10},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'점검결과',w:10}],
-    rows:auto.map(([x,a])=>[a.join(', '),x.shelf,isLed(x)?x.lsn??'':x.id,titleV(x),x.dept,x.y2||x.y1||'',retL(x.ret),expiry(x),TS.chk[1](x)])}];
+    rows:auto.map(([x,a])=>[a.join(', '),x.shelf,isLed(x)?x.lsn??'':x.id,titleV(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),expiry(x),TS.chk[1](x)])}];
   xlsxAddSheets(wb,sheets);
   const name=`전수조사결과_${fileSafe(M.name)}_${stamp()}.xlsx`;
   const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);

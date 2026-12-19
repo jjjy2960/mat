@@ -206,10 +206,10 @@ async function excelParts(final){
  waitUI('분할 Excel 준비');try{
  const cols=['관리번호','제목','서가','부서','단위과제','시작','종료','보존기간','권호','상자','등록번호','일련번호','점검','확정','비고','재조사 메모'],rows=[];
  if(zipOk30()&&L.length>=5000){
- const blob=await excel30([{name:'목록',split:true,length:L.length,cols:cols.map((name,i)=>({name,w:i===1?42:16})),make:(i,end)=>L.slice(i,end).map(x=>[x.id,x.title,locOf(x),x.dept,x.task,x.y1,x.y2,x.ret,x.vol,x.pack??x.box,x.regNo,x.serial,x.chk,x.ok?'확정':'',x.note,x.reviewNote?.text])}],size);
+ const blob=await excel30([{name:'목록',split:true,length:L.length,cols:cols.map((name,i)=>({name,w:i===1?42:16})),make:(i,end)=>L.slice(i,end).map(x=>[x.id,x.title,locOf(x),dNow58(x.dept),tNow58(x.task),x.y1,x.y2,retL(x.ret),x.vol,x.pack??x.box,x.regNo,x.serial,x.chk,x.ok?'확정':'',x.note,x.reviewNote?.text])}],size);
  await download(blob,(final?'납품_':'분할_')+fileSafe(M.name)+'_'+stamp()+'.xlsx');return}
  for(let j=0;j<L.length;j+=2500){waitUI('출력 자료 정리',j,L.length);await delayFrame();if(jobCancel)throw Error('취소');
- for(const x of L.slice(j,j+2500))rows.push([x.id,x.title,locOf(x),x.dept,x.task,x.y1,x.y2,x.ret,x.vol,x.pack??x.box,x.regNo,x.serial,x.chk,x.ok?'확정':'',x.note,x.reviewNote?.text])}
+ for(const x of L.slice(j,j+2500))rows.push([x.id,x.title,locOf(x),dNow58(x.dept),tNow58(x.task),x.y1,x.y2,retL(x.ret),x.vol,x.pack??x.box,x.regNo,x.serial,x.chk,x.ok?'확정':'',x.note,x.reviewNote?.text])}
  const lib=[...document.scripts].find(s=>s.textContent.includes('SheetJS')&&s.textContent.length>500000&&s.textContent.includes('XLSX.version'))||[...document.scripts].find(s=>s.textContent.includes('SheetJS')&&s.textContent.length>500000);
  waitUI('Excel 생성',L.length,L.length);const out=await workerTask(lib.textContent+'\n;onmessage=({data:d})=>{try{let b=XLSX.utils.book_new();for(let i=0;i<d.rows.length;i+=d.size){let sheet=XLSX.utils.aoa_to_sheet([d.cols,...d.rows.slice(i,i+d.size)]);sheet["!cols"]=d.cols.map((v,k)=>({wch:k===1?42:16}));XLSX.utils.book_append_sheet(b,sheet,"목록_"+(1+i/d.size))}const out=XLSX.write(b,{type:"array",bookType:"xlsx",compression:true});postMessage({out},[out])}catch(e){postMessage({err:e.message})}}',{size,rows,cols});
  await download(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),(final?'납품_':'분할_')+fileSafe(M.name)+'_'+stamp()+'.xlsx')
