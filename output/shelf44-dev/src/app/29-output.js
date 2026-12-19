@@ -10,7 +10,8 @@ function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut
   $$('[data-on]').forEach(x=>x.onchange=()=>{T[+x.dataset.on].on=x.checked;ch();renderTpl()});
   $$('[data-nm]').forEach(x=>x.onchange=()=>{T[+x.dataset.nm].name=x.value.trim()||SRC[T[+x.dataset.nm].k][0];ch()});
   $$('[data-up]').forEach(x=>x.onclick=()=>{const i=+x.dataset.up;[T[i-1],T[i]]=[T[i],T[i-1]];ch();renderTpl()});
-  $$('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[T[i+1],T[i]]=[T[i],T[i+1]];ch();renderTpl()})}
+  $$('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[T[i+1],T[i]]=[T[i],T[i+1]];ch();renderTpl()});
+  if(typeof renderTplLib50==='function')renderTplLib50()}
 $('#tplReset').onclick=()=>{/* v39: 손으로 고친 열 이름·순서가 알림·되돌리기 없이 사라졌음(L-8) → 옛 설정을 남겨 되돌리기 알림 */const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);
   M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl();
   toast('이관목록 열을 기본으로 되돌렸습니다','',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.tpl=old;M.tplT=now();if(old===undefined)delete M.tpl;markMeta();renderTpl()}})};

@@ -129,7 +129,7 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
     const ex=I.get(it.id);if(ex&&!isLed(ex))continue;
     I.set(it.id,it);markItem(it.id,true);n++}
   M.forms=M.forms||{};M.forms[F.id]=F;M.formId=F.id;M.formT=t;
-  M.ledger={fid:F.id,file:f.name,sheet:sc.ws.name,n,use,cont,gc,prev:prevG?prevG.cols:null,t,at:t,by:M.dev.name};
+  M.ledger={fid:F.id,file:f.name,sheet:sc.ws.name,n,use,cont,gc,prev:prevG?prevG.cols:null,hist:G.filter(g=>g.i!==use&&g.n).map(g=>g.cols)/* v50: 해마다 재조사 — 지난 차수 결과 칸 모두(오래된 것부터) */,t,at:t,by:M.dev.name};
   /* 대장의 서가번호를 서가 목록에 넣음 */
   addShelves([...new Set(live().filter(isLed).map(x=>x.shelf).filter(Boolean))].sort(ncmp));
   markMeta();ver++;await flush();CKS.shelf='';renderAll();

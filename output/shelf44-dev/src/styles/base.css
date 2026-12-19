@@ -1583,3 +1583,11 @@ html:not([data-skin=night]) #tdBulk input::placeholder{color:#5b6664}
 #evBox49 [data-evf49][aria-pressed=true]{background:#0b5f57;color:#fff;border-color:#0b5f57}
 html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:#99f6e4;color:#06201d;border-color:#99f6e4}
 html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;color:#fff;border:2px solid #000}
+
+/* v50: 양식 저장 줄·연속 없음 기준 고르기 — 고르기 상자가 줄 전체로 늘어나 단추가 아래로 밀리던 것 */
+#tplLib50{padding:0 0 10px;margin:4px 0 10px;border-bottom:1px solid var(--line,rgba(127,127,127,.25))}
+#tplLib50 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#tplLib50 select{width:auto;flex:1 1 280px;max-width:560px}
+#tplLib50 input{flex:1 1 220px;max-width:300px}
+#cmN50{width:auto;min-width:9em;max-width:12em}
+#ckBody p.row:has(#cmN50){display:flex;flex-wrap:wrap;align-items:center}

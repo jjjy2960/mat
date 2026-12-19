@@ -1384,7 +1384,8 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="row" style="margin-top:12px"><button class="btn p" id="outForm">목록대장 엑셀 저장</button> <button class="btn" id="outFormCsv" title="한 표로 저장합니다. 다른 프로그램(기관 시스템 등록, 통계)에 넣을 때 씁니다.">CSV로 저장</button></div>
    <p class="sm" id="outMsg" style="margin-top:8px"></p>
    <details class="more" style="margin-top:6px"><summary>이관목록 엑셀 (열을 직접 골라 따로 만들기)</summary>
-    <p class="sm mut">교육지원청 이관 사례의 이관목록 열이 기본입니다. 이름·순서를 바꾸면 이 PC에 저장되어 다음에도 씁니다.</p>
+    <p class="sm mut">교육지원청 이관 사례의 이관목록 열이 기본입니다. 이름·순서를 바꾸면 이 조사에 저장됩니다. 기록관리시스템 등록용처럼 자주 쓰는 열 구성은 [지금 열 구성 저장]으로 이름을 붙여 두고, 다른 조사에는 양식 파일로 옮깁니다.</p>
+    <div id="tplLib50" class="tpllib50"></div>
     <div class="coltpl" id="colTpl"></div>
     <div class="row" style="margin-top:10px"><button class="btn s" id="tplReset">기본 열로 되돌리기</button><button class="btn" id="outTransfer">이관목록 엑셀 저장</button></div>
    </details>
@@ -1501,6 +1502,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <!--#include app/27-dept-merge.js-->
 <!--#include app/28-review-flow.js-->
 <!--#include app/29-output.js-->
+<!--#include app/29b-tpl-lib50.js-->
 <!--#include app/30-daily-report.js-->
 <!--#include app/31-retention-due.js-->
 <!--#include app/31b-appraisal49.js-->
