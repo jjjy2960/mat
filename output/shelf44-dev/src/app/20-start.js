@@ -160,9 +160,10 @@ $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').val
   if(empty.length){$(empty[0][1]).focus();if(rawC&&!code&&empty.length===1)return toast(CODE_MSG39+' (아래 A·B·C·D를 눌러도 됩니다)','w');return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
-  M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';CLOCK_MAX=0;regDev();markMeta();flush();renderAll();
+  M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';presetApply51(($('#nsPreset51')||{}).value||'archive');/* v51: 기관 종류 기본값 */CLOCK_MAX=0;regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
   else{go('input');setTimeout(async()=>{await askLayer45(true);if(multi)joinFiles30()},400)}};
+{const ps=$('#nsPreset51');if(ps&&!ps.options.length){ps.innerHTML=Object.entries(PRESET51).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');const ph=()=>{$('#nsPresetHint51').textContent=(PRESET51[ps.value]||PRESET51.archive).desc};ps.onchange=ph;ph()}}/* v51 */
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 /* v35 A1: 기호 고르기 칩, 빈 칸 표시 지우기, 기기 대수 안내, 위쪽 참여 파일 입구 */
 $$('#startNew [data-c35]').forEach(b=>b.onclick=()=>{const i=$('#nsCode');i.value=b.dataset.c35;i.removeAttribute('aria-invalid');$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});

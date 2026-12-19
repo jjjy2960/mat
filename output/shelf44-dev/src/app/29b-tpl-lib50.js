@@ -9,16 +9,16 @@ function tplSum50(cols){const on=cols.filter(c=>c.on);return `${on.length}열 ·
 function renderTplLib50(force){const box=$('#tplLib50');if(!box||!M)return;const L=tplLib();
   const sig=M.sid+'|'+L.map(([id,p])=>id+':'+p.t).join(',');if(!force&&box.dataset.sig===sig&&$('#tlSel50'))return;box.dataset.sig=sig;/* 열을 고칠 때마다 다시 그리면 적던 양식 이름이 지워짐 */
   box.innerHTML=`<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><label for="tlSel50" class="sm">저장한 양식</label>
-    <select id="tlSel50"><option value="">${L.length?'— 고르세요 —':'(아직 없음)'}</option>${L.map(([id,p])=>`<option value="${esc(id)}">${esc(p.name)} (${esc(tplSum50(p.cols))})</option>`).join('')}</select>
-    <button type="button" class="btn s" id="tlUse50" disabled>이 양식 쓰기</button><button type="button" class="btn s" id="tlDel50" disabled>지우기</button></div>
+    <select id="tlSel50"><option value="">— 고르세요 —</option>${L.length?`<optgroup label="저장한 양식">${L.map(([id,p])=>`<option value="${esc(id)}">${esc(p.name)} (${esc(tplSum50(p.cols))})</option>`).join('')}</optgroup>`:''}<optgroup label="기관 종류 기본 열 (v51)">${Object.entries(PRESET51).map(([k,p])=>`<option value="P:${k}">${esc(p.name)}</option>`).join('')}</optgroup></select>
+    <button type="button" class="btn s" id="tlUse50" disabled>이 양식 쓰기</button><button type="button" class="btn s" id="tlDel50" disabled>지우기</button><span class="xs mut">기관 종류: ${esc(preset51().name)}</span></div>
    <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="tlName50" placeholder="양식 이름 (예: 기록관리시스템 등록용)" style="max-width:280px" aria-label="양식 이름">
     <button type="button" class="btn s" id="tlSave50">지금 열 구성 저장</button><button type="button" class="btn s" id="tlOut50">양식 파일로 내보내기</button><button type="button" class="btn s" id="tlIn50">양식 파일 불러오기</button></div>`;
-  const sel=$('#tlSel50');sel.onchange=()=>{$('#tlUse50').disabled=$('#tlDel50').disabled=!sel.value};
+  const sel=$('#tlSel50');sel.onchange=()=>{$('#tlUse50').disabled=!sel.value;$('#tlDel50').disabled=!sel.value||sel.value.startsWith('P:')};
   $('#tlUse50').onclick=()=>tplUse50(sel.value);$('#tlDel50').onclick=()=>tplDel50(sel.value);$('#tlSave50').onclick=tplSave50;$('#tlOut50').onclick=tplOut50;$('#tlIn50').onclick=tplIn50}
 function tplSave50(){const name=$('#tlName50').value.trim();if(!name){toast('양식 이름을 적어 주세요','w');$('#tlName50').focus();return}
   M.tpls=M.tpls||{};const id=(tplLib().find(([,p])=>p.name===name)||[])[0]||('T'+rid());const had=!!(M.tpls[id]&&!M.tpls[id].del);
   M.tpls[id]={name,cols:tplClean50(tpl()),t:now()};markMeta();renderTplLib50();toast(`양식 ‘${name}’을 ${had?'새 열 구성으로 바꿔':''} 저장했습니다`)}
-function tplUse50(id){const p=(M.tpls||{})[id];if(!p||p.del)return;const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);
+function tplUse50(id){const p=id&&id.startsWith('P:')&&PRESET51[id.slice(2)]?{name:'기본: '+PRESET51[id.slice(2)].name,cols:presetCols51(id.slice(2))}:(M.tpls||{})[id];if(!p||p.del)return;const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);
   M.tpl=tplClean50(p.cols);tpl();M.tplT=now();markMeta();renderTpl();/* tpl()이 빠진 열을 넣기 해제로 뒤에 붙임 */
   toast(`이관목록 열을 양식 ‘${p.name}’으로 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.tpl=old;if(old===undefined)delete M.tpl;M.tplT=now();markMeta();renderTpl()}})}
 async function tplDel50(id){const p=(M.tpls||{})[id];if(!p||p.del)return;if(!await ask61(`저장한 양식 ‘${p.name}’을 지울까요? (지금 쓰는 열 구성은 그대로입니다)`,{ok:'지우기',danger:1}))return;

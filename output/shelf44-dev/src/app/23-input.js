@@ -132,7 +132,7 @@ function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};F.
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
   $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
   $('#fSave').textContent=mode==='edit'?'고친 내용 저장':'저장하고 다음 철';
-  $('#moreBox').open=!!(v.regNo||v.note||(v.cond&&v.cond.length)||(v.reg&&v.reg!=='미등록')||(v.form&&v.form!=='일반문서'));
+  $('#moreBox').open=!!((M&&M.preset&&M.preset!=='archive')/* v51: 도서관·박물관은 등록번호(소장품번호)가 주 칸이라 펼쳐 둠 */||v.regNo||v.note||(v.cond&&v.cond.length)||(v.reg&&v.reg!=='미등록')||(v.form&&v.form!=='일반문서'));
   paintChips();paintCarried();moreSum();checkForm();renderRecentT();e9After()}
 function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:fEl('Vol').value.trim().replace(/\s/g,''),

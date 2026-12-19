@@ -1131,6 +1131,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기 (명단 없음)</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
     <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검 (명단 엑셀 있음)</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
    </fieldset>
+   <div class="fld preset51"><label for="nsPreset51">기관 종류</label><select id="nsPreset51"></select><small class="sm mut" id="nsPresetHint51"></small></div>
    <div class="grid2">
     <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
     <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
@@ -1473,6 +1474,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <script>
 <!--#include app/00-core-state-bus.js-->
 <!--#include app/00b-config.js-->
+<!--#include app/00c-preset51.js-->
 <!--#include app/01-app-header.js-->
 <!--#include app/02-state.js-->
 <!--#include app/03-storage-idb.js-->

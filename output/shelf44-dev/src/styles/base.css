@@ -1591,3 +1591,8 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 #tplLib50 input{flex:1 1 220px;max-width:300px}
 #cmN50{width:auto;min-width:9em;max-width:12em}
 #ckBody p.row:has(#cmN50){display:flex;flex-wrap:wrap;align-items:center}
+
+/* v51: 새 조사 — 기관 종류 */
+.preset51{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 4px}
+.preset51 select{width:auto;min-width:16em;max-width:100%}
+.preset51 small{flex-basis:100%}

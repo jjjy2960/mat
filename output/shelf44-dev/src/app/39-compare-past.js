@@ -4,7 +4,7 @@
 let CMP=null;const CMS={flt:'lost',pg:0};
 const CMK=[['lost','새로 없어짐','지난번에는 있었는데 이번에 없음'],['still','계속 없음','지난번에도 이번에도 없음'],['back','다시 찾음','지난번에 없었는데 이번에 찾음'],['moved','자리 바뀜','찾은 서가가 지난번과 다름'],['same','그대로','같은 서가에서 찾음'],['todo','아직 안 봄','지난번에 봤는데 이번에 아직 안 누름'],['fresh','처음 봄','지난번 결과가 없는 철'],['streak','연속 없음','이번까지 정한 횟수 이상 계속 없음 (해마다 재조사)']];
 /* v50: 해마다 재조사 — 지난 결과 엑셀의 모든 차수(결과 칸 묶음)를 읽어, 이번 ‘없음’까지 몇 번 연속 없었는지 셈 */
-CMS.n=2;
+CMS.n=0;CMS.nSid='';/* v51: 처음 열 때 기관 종류의 기본 기준(도서관 3) */
 function cmpHist(x,C){const h=C.mh&&C.mh[x.id];if(h)return h;const p=C.m[x.id];return p?[p[0]]:[]}
 function cmpStreak(x,C){if(x.chk!=='없음')return 0;const h=cmpHist(x,C);let n=1;for(let i=h.length-1;i>=0&&h[i]==='없음';i--)n++;return n}
 async function cmpOpen(){if(CMP&&CMP.sid===M.sid&&!CMP.own)return CMP;const v=await idbGet('cmp:'+M.sid);CMP=v&&v.m?v:null;if(!CMP){const g=LG()&&LG().prev;if(g){const m={};const at=(x,c)=>c?ledS(x.lr&&x.lr[c-1]):'';
@@ -34,6 +34,7 @@ async function cmpLoad(){const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)ret
   toast(`지난 결과 ${Object.keys(m).length.toLocaleString()}철을 불러왔습니다${saved?'':' (이 PC에 저장하지 못해 창을 닫으면 사라집니다)'}`,saved?'':'w')}
 async function renderCmp(){const box=$('#ckBody');const sid=M.sid;const C=await cmpOpen();if(TAB!=='check'||CKS.view!=='cmp'||!M||M.sid!==sid)return;
   if(!C||!Object.keys(C.m).length){box.innerHTML=ckNav()+`<div class="pan">${emptyArt('비교할 지난 점검 결과가 없습니다','지난번에 저장한 ‘전수조사결과’ 엑셀을 불러오세요.')}<div class="row" style="justify-content:center"><button type="button" class="btn p" id="cmL">지난 결과 엑셀 불러오기</button></div><p class="xs mut" style="text-align:center;margin:10px 0 0">지금 점검 결과는 바뀌지 않습니다.</p></div>`;ckNavWire(box);$('#cmL').onclick=cmpLoad;return}
+  if(!CMS.n||CMS.nSid!==M.sid){CMS.n=preset51().streak||2;CMS.nSid=M.sid}
   const g={};for(const [k] of CMK)g[k]=[];for(const x of ledIndex().L){g[cmpCat(x,C.m)].push(x);if(cmpStreak(x,C)>=CMS.n)g.streak.push(x)}const R=g[CMS.flt].sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);const PP=100,mp=Math.max(0,Math.ceil(R.length/PP)-1);CMS.pg=Math.min(CMS.pg,mp);
   const loc=x=>x.chk?x.chk==='없음'?'없음':x.chk==='위치다름'?x.real||'?':x.shelf||'?':'아직 안 봄';const was=x=>{const p=C.m[x.id];return !p?'-':p[0]==='없음'?'없음':p[1]||'서가 모름'};const wasH=x=>{const h=cmpHist(x,C);return h.length?h.join(' → ')+` (연속 ${cmpStreak(x,C)}회)`:'-'};
   const inf=CMK.find(z=>z[0]===CMS.flt);
