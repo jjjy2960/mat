@@ -9,7 +9,7 @@ function code42(id){
 }
 const num42=n=>String(n).padStart(2,'0');
 function plan42(ids,bays=5,faces=2,rev=false,manual=''){
- const keys=new Set(),plain=new Set(),top=new Map(),slots50=new Set(),over53=new Set();let levels=5;
+ const keys=new Set(),plain=new Set(),top=new Map(),slots50=new Set(),over53=new Set();let levels=0;
  for(const id of ids){const c=code42(id);if(c){const sig=c[0]+':'+Number(c[1]);if(slots50.has(sig))plain.add(c[0]);slots50.add(sig);keys.add(c[0]);top.set(c[0],Math.max(top.get(c[0])||0,+c[1]))}else{const p=parts49(id);if(/^\d{2,3}$/.test(p[0])&&/^\d{1,3}$/.test(p[2])&&+p[2]>12){over53.add(p[0]);continue}plain.add(p[0])}}/* v53 D2: 13칸 이상인 열은 칸 하나 때문에 열 전체가 도면에서 빠졌음 → 12칸까지 그리고 나머지 칸만 뺌 */
  plan42.over53=[...over53];
  for(const k of plain)keys.delete(k);
@@ -49,7 +49,8 @@ function plan42(ids,bays=5,faces=2,rev=false,manual=''){
  add(arr.slice(0,bays),arr.slice(bays))
  }
  }
- for(const g of groups){g.need=Math.max(0,...g.cols.flat().map(k=>top.get(k)||0));g.levels=Math.max(5,g.need);levels=Math.max(levels,g.levels)}
+ for(const g of groups){g.need=Math.max(0,...g.cols.flat().map(k=>top.get(k)||0));g.levels=g.need||5;levels=Math.max(levels,g.levels)}/* v54: 새 도면을 최소 5단으로 그려 '전체 50칸'처럼 실제(30칸)보다 많게 나옴 → 등록된 칸 수만큼(칸이 하나도 없는 서가만 5단) */
+ levels=levels||5;
  return {groups,rev,bays,faces,levels,manual}
 }
 /* v20 서고 도면 고르기: 작업 파일 도면(M.draw44)이 기본. 이 기기 초안이 더 늦게 저장됐거나(읽기 전용·다른 창 잠금 때) 작업 파일 도면이 깨졌으면 이 기기 것 */
@@ -274,7 +275,7 @@ function studio38(){
  for(const g of p.groups){
  const required=Math.max(1,...g.cols.flat().map(k=>max43.get(k)||0));
  if(forced&&forced<required){const k=g.cols.flat().find(k=>max43.get(k)===required);throw Error(g.t+'의 '+k+'-'+num42(required)+' 위치를 유지하려면 최소 '+required+'칸이 필요합니다.')}
- g.levels=forced||Math.max(required,prev.get(JSON.stringify(g.cols))||5)
+ g.levels=forced||Math.max(required,prev.get(JSON.stringify(g.cols))||(g.cols.flat().some(k=>max43.get(k))?required:5))/* v54: 처음 만들 때도 등록 칸 수 기준 */
  }
  p.levels=Math.max(...p.groups.map(g=>g.levels));
  q('hint').textContent=p.groups.length+'개 서가 묶음 · 최대 '+p.levels+'칸\n'+p.groups.map(g=>g.t+' ('+g.levels+'칸)　A  '+g.cols[0].join('  ')+(g.cols[1].length?'　/　B  '+g.cols[1].join('  '):'')).join('\n');

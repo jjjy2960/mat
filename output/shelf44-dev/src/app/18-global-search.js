@@ -15,6 +15,17 @@ function acts34(){const out=[];
   for(const [k,l] of (typeof TOOLS34!=='undefined'?TOOLS34:[]))out.push({k:'tool:'+k,label:l,kind:'작업 도구',al:(TOOL_AL34[k]||''),run:()=>runTool34(k)});
   return out}
 function actFind34(q){if(!gsN(q))return [];return acts34().filter(a=>match34(q,a.label+' '+(a.al||''))).slice(0,6)}
+/* v54 서가 번호 찾기: '09-09'(또는 '9-9', '0909')를 치면 그 서가로 바로 감. 같은 번호가 맨 위, 앞이 같은 번호는 최대 5개 */
+function shelfFind54(q){const n=gsN(q);if(!M||!n||!/\d/.test(n))return [];
+  const cnt=new Map();for(const it of I.values()){if(it.del||!it.shelf)continue;cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1)}
+  const names=new Set([...Object.keys(M.shelves).filter(k=>!M.shelves[k].del),...cnt.keys()]);
+  const pad=v=>v.split(/[-·.\s]+/).map(x=>/^\d+$/.test(x)?String(+x):x).join('-'),np=pad(String(q).trim().toLowerCase()),nd=n.replace(/\D/g,'');
+  const exact=[],pre=[];
+  for(const k of names){const g=gsN(k);if(g===n||pad(k.toLowerCase())===np||k.replace(/\D/g,'')===nd&&nd.length>=3&&/[-·.\s]/.test(k))exact.push(k);else if(g.startsWith(n))pre.push(k)}
+  const L=[...exact.sort(ncmp),...pre.sort(ncmp).slice(0,5)];
+  return L.map(k=>{const c=cnt.get(k)||0,done=!!M.shelves[k]?.done;return {k:'shelf:'+k,label:k,kind:'서가',sub:c+'철'+(done?' · 마감':''),run:()=>shelfGo54(k)}})}
+function shelfGo54(k){if(isLedSurvey()){CKS.view='chk';go('check');CKS.shelf=k;CKS.flt='all';CKS.q='';renderCheck();return}
+  go('input');setShelf(k,true).then(ok=>{if(ok)focusNext()})}
 function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null,nc=n.replace(/-/g,'');  /* v39: 'A0002'처럼 줄표 없이 친 번호도 찾게 */
   for(const it of I.values()){if(it.del)continue;let sc=0;
     const id=gsN(it.id),se=gsN(isLed(it)?it.lsn:it.serial),ti=gsN(titleV(it));
@@ -36,17 +47,17 @@ function gsGo(it){
   setTimeout(()=>{const r=document.querySelector(`tr[data-id="${CSS.escape(it.id)}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.remove('fresh');void r.offsetWidth;r.classList.add('fresh')}},60)}
 let gsOpen=false;
 async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
-  const p=modal(`<h3>찾기</h3><label class="fld"><span>철(제목·임시번호·연번·부서)과 화면·작업 도구를 한 번에 찾습니다. 초성도 됩니다</span><input id="gsQ" autocomplete="off" placeholder="예: 인사기록 / A-0042 / 합치기 / ㅎㅊㄱ"></label>
+  const p=modal(`<h3>찾기</h3><label class="fld"><span>철(제목·임시번호·연번·부서), 서가 번호, 화면·작업 도구를 한 번에 찾습니다. 초성도 됩니다</span><input id="gsQ" autocomplete="off" placeholder="예: 인사기록 / A-0042 / 09-09 / 합치기"></label>
     <div id="gsR" class="gsr" role="listbox" aria-label="찾은 철과 기능"></div><p class="xs mut" style="margin:6px 0 0">↑↓로 고르고 Enter, 닫기는 Esc · 어디서든 Ctrl+K</p>`,[{label:'닫기',v:null}]);
   const q=$('#gsQ'),R=$('#gsR');let hits=[],sel=0,acts=[];
   const paint=()=>{const n=hits.length,A=acts.length,v0=q.value.trim();
-    const aHtml=A?`<p class="xs mut gsh">${v0?'기능·화면':'최근 쓴 기능'}</p>`+acts.map((a,i)=>`<button type="button" class="gsi gsa${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(a.kind)}</span><span class="t">${esc(a.label)}</span></button>`).join('')+(v0&&n?'<p class="xs mut gsh">철</p>':''):'';
+    const aHtml=A?`<p class="xs mut gsh">${v0?'서가·기능·화면':'최근 쓴 기능'}</p>`+acts.map((a,i)=>`<button type="button" class="gsi gsa${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(a.kind)}</span><span class="t">${esc(a.label)}</span>${a.sub?`<span class="xs mut">${esc(a.sub)}</span>`:''}</button>`).join('')+(v0&&n?'<p class="xs mut gsh">철</p>':''):'';
     R.innerHTML=aHtml+(!v0?'':n?`${hits.slice(0,30).map(([s,it],i0)=>{const i=i0+A;return `<button type="button" class="gsi${i===sel?' on':''}" data-i="${i}" role="option" aria-selected="${i===sel}"><span class="idt">${esc(isLed(it)?'연번 '+(it.lsn??''):it.id)}</span><span class="t">${esc(titleV(it))||'(제목 없음)'}</span><span class="xs mut">${esc(gsKind(it))} · 서가 ${esc(it.shelf||'-')}${it.y2||it.y1?' · '+esc(it.y2||it.y1):''}${isLed(it)&&it.chk?' · '+esc(it.chk):''}</span></button>`}).join('')}${n>30?`<p class="xs mut">${n.toLocaleString()}건 중 30건만 보입니다. 더 자세히 적으세요.</p>`:''}`:(A?'':'<p class="sm mut">찾은 철·기능이 없습니다.</p>'));
     $$('.gsi',R).forEach(b=>b.onclick=()=>pick(+b.dataset.i))};
-  const pick=i=>{const a=acts[i];const h=hits[i-acts.length];if(!a&&!h)return;const b=$('#modalBox .acts button');if(b)b.click();if(a){recent34(a.k);setTimeout(a.run,0)}else gsGo(h[1])};
+  const pick=i=>{const a=acts[i];const h=hits[i-acts.length];if(!a&&!h)return;const b=$('#modalBox .acts button');if(b)b.click();if(a){if(!a.k.startsWith('shelf:'))recent34(a.k);setTimeout(a.run,0)}else gsGo(h[1])};
   const recentActs=()=>{const all=acts34(),m=new Map(all.map(a=>[a.k,a]));return recentList34().map(k=>m.get(k)).filter(Boolean)};
   /* v41: 글자마다 모든 철을 훑던 것을 잠깐(철 많을 때 140ms) 모아서 찾음. 한글 조합 중에는 찾지 않음(5만 철에서 글자 하나 0.16~0.34초) */
-  let gsT41=0;const run41=()=>{gsT41=0;const v=q.value.trim();acts=v?actFind34(v):recentActs();hits=gsFind(v);sel=0;paint()};
+  let gsT41=0;const run41=()=>{gsT41=0;const v=q.value.trim();acts=v?[...shelfFind54(v),...actFind34(v)]:recentActs();hits=gsFind(v);sel=0;paint()};
   q.addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(gsT41);if(I.size<3000)run41();else gsT41=setTimeout(run41,140)});
   q.addEventListener('compositionend',()=>{clearTimeout(gsT41);gsT41=setTimeout(run41,I.size<3000?0:140)});
   q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,acts.length+Math.min(hits.length,30)-1);paint()}
