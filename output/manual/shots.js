@@ -67,7 +67,7 @@ const closeDlg=async pg=>{for(let i=0;i<5;i++){const has=await pg.evaluate(()=>{
   // v52 추가: 평가심의 · 양식 저장 · 여러 조사 합계 (PC 600철 조사)
   await tab(pg,'out');await pg.waitForTimeout(400);await pg.evaluate(()=>document.querySelector('[data-k48="due"]')?.click());await shotEl(pg,'17_appraisal','#exPan',900);
   await pg.evaluate(()=>document.querySelector('[data-k48="tf"]')?.click());await pg.waitForTimeout(400);
-  await pg.evaluate(()=>{const n=document.querySelector('#tlName50');if(n){n.value='기록관리시스템 이관';n.dispatchEvent(new Event('input'))}document.querySelector('#tlSave50')?.click()});await closeDlg(pg);await shotEl(pg,'18_tpl','#tplLib50',700);
+  await pg.fill('#tlName50','기록관리시스템 등록용').catch(()=>{});await pg.click('#tlSave50').catch(()=>{});await pg.waitForTimeout(400);await pg.evaluate(()=>{const s=document.querySelector('#tlSel50');const o=[...s.options].find(o=>/기록관리/.test(o.textContent));if(o){s.value=o.value;s.dispatchEvent(new Event('change'))}});await shotEl(pg,'18_tpl','#tplLib50',700);
   await tab(pg,'start');await pg.waitForTimeout(400);await pg.evaluate(()=>document.querySelector('#stArchGo').click());await pg.waitForTimeout(400);
   await pg.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('#modal.on');const b=[...d.querySelectorAll('button')].find(b=>/보관하고/.test(b.textContent));b&&b.click()});await pg.waitForTimeout(1800);
   await pg.fill('#nsName','2025년 행정박물 정리');await pg.fill('#nsOrg','○○기관 기록관');await pg.fill('#nsWho','이기록');await pg.fill('#nsCode','B');await pg.click('#nsGo');await pg.waitForTimeout(800);await closeDlg(pg);
@@ -81,5 +81,5 @@ const closeDlg=async pg=>{for(let i=0;i<5;i++){const has=await pg.evaluate(()=>{
    if(fc){await fc.setFiles(FX);for(let i=0;i<10;i++){await sp.waitForTimeout(400);await closeDlg(sp)}
     await sp.evaluate(()=>{const X=[...__slr.I.values()].filter(x=>x.dev==='LEDGER'&&!x.del).sort((a,b)=>(+a.lsn)-(+b.lsn));X.forEach((x,i)=>setChk(x,[0,1,2,5].includes(i)?'없음':'있음'))});await sp.waitForTimeout(300);
     await sp.evaluate(()=>document.querySelector('#ckBody [data-cv="cmp"]')?.click());await sp.waitForTimeout(700);await sp.evaluate(()=>document.querySelector('#ckBody [data-ck2="streak"]')?.click());
-    await shot(sp,'16_streak',{wait:900})}else console.log('대장 선택창 없음');}
+    await shotEl(sp,'16_streak','#ckBody',900)}else console.log('대장 선택창 없음');}
   await br.close()})();
