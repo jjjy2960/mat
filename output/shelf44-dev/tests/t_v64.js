@@ -27,7 +27,7 @@ run(process.argv[2],14,async({pg,tab,toast,modal,dl})=>{
   await pg.selectOption('#rpF','dept');await pg.fill('#rpA','총무');await pg.fill('#rpB','총무행정');await w(250);
   const pv=await S(()=>document.querySelector('#rpPrev')?.innerText||'');
   ok(new RegExp(before+'철').test(pv),'미리 보기에 바뀔 철 수('+before+') → '+pv.slice(0,60));
-  await click('^바꾸기');await w(400);await click('바꾸기');await w(700);
+  await click('^바꾸기');await w(400);if(await dlg())await click('바꾸기');await w(700);
   const after=await S(()=>[...__slr.I.values()].filter(x=>!x.del&&x.dept==='총무행정과').length);
   ok(before>0&&after===before,'생산부서 총무과 → 총무행정과 '+after+'/'+before);
   const tt=await toast();ok(/되돌리기/.test(tt),'바꾼 뒤 알림에 [되돌리기] → '+tt.slice(0,60));
@@ -50,7 +50,7 @@ run(process.argv[2],14,async({pg,tab,toast,modal,dl})=>{
   ok(await S(()=>!!__slr.M.tplX?.cnt?.on),'고른 칸이 저장됨(M.tplX)');
   if(await pg.$('#outSplit45:checked'))await pg.uncheck('#outSplit45');
   await S(()=>{const r=document.querySelector('input[name="outScope"][value="all"]');if(r){r.checked=true;r.dispatchEvent(new Event('change'))}});
-  globalThis.DLN='v64t';const f=await dl(async()=>{await pg.click('#outTransfer');await w(700);await modal('last');await modal('last')});
+  globalThis.DLN='v64t';const f=await dl(async()=>{await S(()=>document.getElementById('outTransfer').click());await w(700);await modal('last');await modal('last')});
   const fs=require('fs'),P=require('path').join(__dirname,'out','v64chk.py');
   fs.writeFileSync(P,"import zipfile,sys\nz=zipfile.ZipFile(sys.argv[1]);t=''.join(z.read(n).decode('utf8') for n in z.namelist() if n.startswith('xl/worksheets/') or n=='xl/sharedStrings.xml');print(('건수' in t),('>12<' in t))");
   const r=f?String(__ENV.pyRun([P,f]).stdout).trim():'파일 없음';ok(r==='True True','이관목록 엑셀에 건수 열과 값 12 → '+r);
