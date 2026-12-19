@@ -22,6 +22,7 @@ description: 서가전수조사 프로그램(Shelf44, 서가 목록 작성 앱, 
   - `const`/`let`과 `async function`은 전역이 아닙니다. 시험에서는 화면 단추를 눌러 부릅니다(예: `.diag13`, `#batch9`).
   - 새 조각 파일은 번호를 골라 `src/shell.html`의 `<!--#include-->`에 넣습니다.
 - 스타일: `src/styles/base.css`, 그리고 `src/shell.html` 안 `<style>`. shell 쪽이 뒤에 와서 이깁니다.
+- 자주 바꾸는 숫자(백업 간격, 알림 기준, 검수 기본값 등)는 `src/app/00b-config.js`의 `CFG`에 둡니다. 새 조절값도 여기에 넣습니다(교훈 126).
 - 판 표시: `src/VERSION.json`의 label(예: 12-15R43)을 판마다 올립니다. 저장 자료 형식이 바뀔 때만 `01-app-header.js`의 `VER`를 올립니다.
 - 외부 라이브러리·서버·웹 글꼴은 넣지 않습니다. PIN 없음, 바코드·사진 입력 제외, 탭 11개는 이미 정한 사항입니다.
 

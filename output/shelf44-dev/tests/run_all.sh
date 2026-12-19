@@ -147,5 +147,6 @@ run t_v43 node t_v43.js "$F"   # v43 검수 화면(합격 판정 ISO 2859-1, 입
 run t_v43d node t_v43d.js "$F"   # v43 3D 도면(태블릿 옆 패널: 서가 목록·찾기·마감 색·칸 강조)
 run t_v44 node t_v44.js "$F"   # v44: 공유 폴더 30분 백업 3칸·태블릿 보내기 알림·휴대폰 옛 찾기 숨김
 run t_v45 node t_v45.js "$F"   # v45: 공유 폴더 백업 요일 칸(_매일_월~일) 최근 7일
+run t_v46 node t_v46.js "$F"   # v46: 설정 한곳(CFG) 값을 바꾸면 백업·알림·검수 기본값이 따라 바뀜
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

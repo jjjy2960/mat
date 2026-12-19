@@ -19,7 +19,7 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
   }else{
     // 휴대폰은 머리줄이 숨으므로 노란 띠 저장 안내(30건 넘을 때)를 그대로 씀
     /* v44: 조건을 휴대폰 전용에서 터치 기기(휴대폰·태블릿, screen!=='pc')로 넓힘 */
-    {const src=require('fs').readFileSync(process.argv[2],'utf8');if(!(src.includes("dataset.screen==='phone'&&unsaved>30")||src.includes("touch44=document.documentElement.dataset.screen!=='pc'")&&src.includes("touch44&&unsaved>30")))bad('휴대폰 저장 안내 조건 빠짐');}
+    {const src=require('fs').readFileSync(process.argv[2],'utf8');if(!(src.includes("dataset.screen==='phone'&&unsaved>30")||src.includes("touch44=document.documentElement.dataset.screen!=='pc'")&&(src.includes("touch44&&unsaved>30")||src.includes("touch44&&unsaved>CFG.reminder.unsaved"))))bad('휴대폰 저장 안내 조건 빠짐');}
   }
   // 이력: 한 창으로
   if(!phone){

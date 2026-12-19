@@ -21,7 +21,7 @@ async function autoWrite(force){
 /* v44: 자동 저장 파일은 1분마다 같은 파일을 덮어써서, 잘못된 내용(다른 조사를 열어 덮음, 실수로 지운 뒤 저장 등)이 들어가면 옛 상태가 남지 않았음.
    공유 폴더에 둔 자동 저장 파일이면 30분마다 그 폴더의 [백업] 하위 폴더에 사본을 3칸(_백업1~3) 돌려 가며 남김 → 30~90분 전 상태로 되돌릴 수 있음.
    하위 폴더라 [모두 합치기](맨 위 폴더의 .json만 읽음)에는 섞이지 않음. 공유 폴더 밖의 파일(저장 창으로 고른 파일)은 폴더 권한이 없어 사본을 만들 수 없음 */
-const BAK44_MS=30*60000;
+const BAK44_MS=CFG.backup.everyMin*60000;/* v46: 설정 한곳(00b-config.js)으로 */
 let bak44Last=0, bak44Err='', bakDir44=false;
 async function bak44(txt){
   try{const h=await dirLoad();if(!h||!fsh){bakDir44=false;return}
@@ -29,16 +29,16 @@ async function bak44(txt){
     const b=(await idbGet('bak44'))||{};if(b.file!==fsh.name)Object.assign(b,{file:fsh.name,slot:0,t:0});
     bak44Last=b.t||0;
     /* v45: 30분 백업 3칸은 90분 전까지만 남아, 어제·그저께 상태로는 못 돌아갔음 → 하루 한 번 요일 칸(_매일_월~일)에도 써서 최근 7일을 남김(같은 요일 칸을 다음 주에 덮으므로 지울 것 없음) */
-    const day=ymd(),need30=now()-(b.t||0)>=BAK44_MS,needDay=b.d!==day;
+    const day=ymd(),need30=now()-(b.t||0)>=BAK44_MS,needDay=CFG.backup.weekdays&&b.d!==day;
     if(!need30&&!needDay)return;
     if((await h.queryPermission({mode:'readwrite'}))!=='granted')return;
     const d=await h.getDirectoryHandle('백업',{create:true}),base=fsh.name.replace(/\.json$/i,'');
     const put=async n=>{const w=await (await d.getFileHandle(n,{create:true})).createWritable();await w.write(txt);await w.close()};
-    if(need30){const slot=(b.slot||0)%3+1;await put(base+'_백업'+slot+'.json');b.slot=slot;b.t=bak44Last=now()}
+    if(need30){const slot=(b.slot||0)%CFG.backup.slots+1;await put(base+'_백업'+slot+'.json');b.slot=slot;b.t=bak44Last=now()}
     if(needDay){await put(base+'_매일_'+'일월화수목금토'[new Date().getDay()]+'.json');b.d=day}
     await idbPut('bak44',b);bak44Err=''}
   catch(e){bak44Err=e.message}}
-function bak44Html(){return bakDir44?` · 백업(30분 3칸 · 요일별 7일) ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
+function bak44Html(){return bakDir44?` · 백업(${CFG.backup.everyMin}분 ${CFG.backup.slots}칸${CFG.backup.weekdays?' · 요일별 7일':''}) ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
 setInterval(()=>autoWrite(),60000);
 
 /* ---- 전용 프로그램판(Tauri) 연결: 같은 HTML이 전용 프로그램 안에서 열렸을 때만 동작 ----

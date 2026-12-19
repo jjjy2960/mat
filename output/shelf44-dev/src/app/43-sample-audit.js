@@ -71,7 +71,7 @@ function renderAuFwd(){const el=$('#auMain');if(!el||!M)return;const au=M.au;
   $('#auNew').onclick=async()=>{const v=await modal(`<h3>새 표본을 뽑을까요?</h3><p class="sm">지금 검수(${s.n}/${s.total}철 대조)는 엑셀로 저장해 두세요. 새로 뽑으면 지금 결과는 이 화면에서 사라집니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지금 결과 지우고 새로',v:1,cls:'w'}]);if(!v)return;if(M.au)M.auGone={id:M.au.id,t:now()};M.au=null;markMeta();renderAudit()};
   $('#auXlsx').onclick=auXlsx;$('#auPrint').onclick=auPrint}
 function auForm(P){const n0=Math.min(P,Math.max(30,Math.ceil(P*0.05)));
-  return `<div class="grid2"><label class="fld"><span>합격 판정 (허용 오류)</span><select id="auAql"><option value="">판정 안 함 (정확도만)</option>${AQL43.map(a=>`<option value="${a}"${a===2.5?' selected':''}>${a}% · ${a<=1?'엄격':a<=1.5?'보통':a<=2.5?'권장':'느슨'}</option>`).join('')}</select></label>
+  return `<div class="grid2"><label class="fld"><span>합격 판정 (허용 오류)</span><select id="auAql"><option value="">판정 안 함 (정확도만)</option>${AQL43.map(a=>`<option value="${a}"${a===CFG.audit.aql?' selected':''}>${a}% · ${a<=1?'엄격':a<=1.5?'보통':a<=2.5?'권장':'느슨'}</option>`).join('')}</select></label>
     ${isLedSurvey()?'':`<label class="fld"><span>대조 방식</span><select id="auMode"><option value="eye">눈으로 대조 (맞음·틀림)</option><option value="blind">다시 입력 (연도·보존기간·권호를 가리고 실물 보고 입력)</option></select></label>`}</div>
    <label class="sm row" style="margin:2px 0"><input type="checkbox" id="auMin3" style="width:auto;min-height:0"> 기관 최소 비율 3%보다 적으면 3%로 늘림</label>
    <div id="auPlan" class="plan43" aria-live="polite"></div>
