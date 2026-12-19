@@ -18,8 +18,8 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   let main,warn=false;
   // 좁은 화면(태블릿 세로)에서는 .svp60·.svq60을 숨겨 '저장 안 함 · 6건'처럼 짧게 보임
   const P='<span class="svp60">작업 파일 </span>',Q=w=>'<span class="svq60">'+w+'</span>';
-  if(!t){main=P+'저장 안 함'+(unsaved?' · '+Q('바뀐 것 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&!auto}
-  else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 저장'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&hrs>2&&!auto}
+  if(!t){main=P+'저장 안 함'+(unsaved?' · '+Q('바뀐 것 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>CFG.reminder.unsaved&&!auto/* v47: 설정 한곳(CFG)과 어긋나지 않게 — v46에서 위 띠만 CFG를 쓰고 머리줄 경고는 30·2가 그대로였음 */}
+  else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 저장'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>CFG.reminder.unsaved&&hrs>CFG.reminder.hours&&!auto}
   const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · USB나 공유 폴더에 남기는 파일입니다">'+icon13('backup')+'<span class="svt60">'+main+'</span></button><small class="dev60">'+esc(dev)+'</small>';
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
