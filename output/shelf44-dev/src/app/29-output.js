@@ -11,7 +11,13 @@ function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut
   $$('[data-nm]').forEach(x=>x.onchange=()=>{T[+x.dataset.nm].name=x.value.trim()||SRC[T[+x.dataset.nm].k][0];ch()});
   $$('[data-up]').forEach(x=>x.onclick=()=>{const i=+x.dataset.up;[T[i-1],T[i]]=[T[i],T[i-1]];ch();renderTpl()});
   $$('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[T[i+1],T[i]]=[T[i],T[i+1]];ch();renderTpl()});
-  if(typeof renderTplLib50==='function')renderTplLib50()}
+  renderX66();if(typeof renderTplLib50==='function')renderTplLib50()}
+/* v66: [양식]의 '철마다 입력' 칸(예: 건수·쪽수)은 목록대장에는 나가지만 이관목록에는 넣을 길이 없었음 → 여기서 골라 이관목록 끝에 붙임.
+   고른 것은 M.tplX에 따로 둠(옛 판의 이관목록 열 목록 M.tpl에 모르는 열이 섞이면 옛 판이 멈추므로) */
+function xOn66(){return xCols(true).filter(c=>M.tplX&&M.tplX[c.key]&&M.tplX[c.key].on)}
+function renderX66(){const e=$('#colX66');if(!e)return;const X=xCols(true);
+ e.innerHTML=X.length?'<p class="xs"><b>양식의 다른 칸</b> · 고르면 이관목록 맨 뒤 열로 붙습니다</p><div class="row" style="gap:12px;flex-wrap:wrap">'+X.map(c=>`<label><input type="checkbox" data-x66="${esc(c.key)}" ${M.tplX?.[c.key]?.on?'checked':''} style="width:auto;min-height:0"> ${esc(c.nice||c.key)}</label>`).join('')+'</div>':'<p class="xs mut">[양식]에 철마다 적는 칸(예: 건수·쪽수)을 두면 여기서 이관목록에도 넣을 수 있습니다.</p>';
+ $$('[data-x66]',e).forEach(x=>x.onchange=()=>{M.tplX??={};M.tplX[x.dataset.x66]={on:x.checked,t:now()};markMeta()})}
 $('#tplReset').onclick=()=>{/* v39: 손으로 고친 열 이름·순서가 알림·되돌리기 없이 사라졌음(L-8) → 옛 설정을 남겨 되돌리기 알림 */const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);
   M.tpl=clone(TPL0);M.tplT=now();markMeta();renderTpl();
   toast('이관목록 열을 기본으로 되돌렸습니다','',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.tpl=old;M.tplT=now();if(old===undefined)delete M.tpl;markMeta();renderTpl()}})};
@@ -91,11 +97,11 @@ function xlsxAddSheets(wb,sheets){
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
 $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
-  const T=tpl().filter(c=>c.on);if(!T.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
+  const T=tpl().filter(c=>c.on),X66=xOn66();if(!T.length&&!X66.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
   const noSerial=R.filter(x=>x.serial==null).length,noBox=R.filter(x=>x.box==null||x.box==='').length;
   const nums=new Set(['serial','y1','y2','exp']);
   await xlsxSave(`이관목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
-   {name:'이관목록',cols:T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),rows:R.map(it=>T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}))},
+   {name:'이관목록',cols:[...T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),...X66.map(c=>({name:c.nice||c.key,w:10}))],rows:R.map(it=>[...T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}),...X66.map(c=>{const v=(it.x&&it.x[c.key])??(c.def||'');return /^\d{1,9}$/.test(String(v))?+v:v})])},
    {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
   $('#outMsg').innerHTML=`${R.length}철을 저장했습니다.${noSerial?` <span style="color:var(--warn)">일련번호 없는 철 ${noSerial}개</span>`:''}${noBox?` <span style="color:var(--warn)">상자 없는 철 ${noBox}개</span>`:''}`};
 /* key: 상자 번호를 읽는 함수 (포장 박스는 packOf), ser: 일련번호 (대장 철은 연번 lsn) */

@@ -72,12 +72,12 @@ const closeOps=()=>$('#modalBox .acts button')?.click();
 async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 /* v34 작업 도구 목록·별칭을 [찾기](Ctrl+K)에서도 같이 씀 */
-const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록·평가 (작업 이력·변경분 분할 저장·사용성 평가)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['handoff','인수인계'],['final','납품 전 검사'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록·평가 (작업 이력·변경분 분할 저장·사용성 평가)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단 · 납품 전 검사'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['collect','작업 파일 회수 현황'],['handoff','인수인계'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
 /* v44: 작업 도구에서 다른 입구와 겹치는 것을 정리.
    ZIP 시험 복원 → [저장·백업 안내 및 실행] 창에 같은 버튼이 있어 목록에서 뺌(기능 그대로).
    분할 Excel(일반) → [내보내기 모음]의 전체 작업목록이 1만 줄마다 시트를 나눠 같은 일을 해서 삭제(납품용 분할은 납품 전 검사에 그대로).
    결과보고서 → 이미 [출력] 탭에만 보였고 찾기 목록에서도 뺌(내보내기 모음 별칭으로 찾힘). 무작위 표본검수 → 이름을 v43 [검수] 카드에 맞춤 */
-const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 엑셀 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
 /* v62: 현장 모드에서도 관리용 도구(기준본 저장·병합·구역 배정 등)가 모두 보이고 눌렸음 → 현장용만 보이고, 나머지는 관리 모드 확인 */
 const FIELD34=new Set(['backupMenu','zip','drafts','handoff','again','health','exports','qa','plan','changes','points']);
 function toolList34(){return uiMode()==='field'?TOOLS34.filter(([k])=>FIELD34.has(k)):TOOLS34}
@@ -95,7 +95,7 @@ window.addEventListener('beforeunload',e=>{const safely32=mode!=='idb'||!(unsave
 function opRun(k){/* v39: 막힌 까닭을 한 줄로 뭉뚱그렸음 → 원인별 안내 */
  if(M&&uiMode()==='field'&&!FIELD34.has(k)&&!AccessQ.allow((TOOLS34.find(t=>t[0]===k)||[k,'작업 도구'])[1],()=>opRun(k)))return;/* v62 */
  if(!M||READONLY||LOCK_LOST||busyImport)return toast(!M?'조사를 먼저 시작하거나 불러오세요':busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 누르세요':LOCK_LOST?'다른 창에서 이 조사를 쓰고 있어 이 창은 멈췄습니다':'보기 전용으로 열려 있어 바꿀 수 없습니다','w');Promise.resolve().then(()=>(m=>m[k]?m[k]():toast('이 판에는 없는 도구입니다. [작업 도구]에서 다시 고르세요','w'))({/* v62: 없는 이름(옛 즐겨찾기 excel 등)이면 TypeError만 떴음 */
- exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),compare:()=>{/* v62: 현장 모드에서 말없이 관리 모드로 바꿨음 → 위 관리 모드 확인으로 */TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>{snapTake('전체 기준본 저장 전');return bundleExport(true)}/* v62: 기준본을 새로 잡기 전 복구 지점이 없었음 */,delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,final:()=>diagnose(true)
+ exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),collect:()=>collect65(),compare:()=>{/* v62: 현장 모드에서 말없이 관리 모드로 바꿨음 → 위 관리 모드 확인으로 */TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>{snapTake('전체 기준본 저장 전');return bundleExport(true)}/* v62: 기준본을 새로 잡기 전 복구 지점이 없었음 */,delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,final:()=>diagnose(true)
  })).catch(e=>{stopWait();toast(e.message,'w')})}
 function opRows(k,page=0,q=''){
  const titles={drafts:'기기에 저장한 초안',trash:'휴지통과 삭제 충돌',again:'재조사 대상',undo:'최근 일괄 작업 12개'};
@@ -189,11 +189,13 @@ async function diagnose(final){
  if(okL.length)acts.push({label:`문제 없는 철 ${okL.length.toLocaleString()}철 모두 확정`,v:3});
  if(sgL.length)acts.push({label:`서가 ${sgL.length.toLocaleString()}곳 모두 승인`,v:4});
  if(final&&!blockN)acts.push({label:'납품용 엑셀 만들기',v:2,cls:'p'});
+ if(!final&&admin)acts.push({label:'납품 전 검사로',v:5});/* v64: [상태 진단]과 [납품 전 검사]가 같은 검사라 목록에서 하나로 합침 → 진단 창에서 바로 넘어감 */
  const sec=(h,L,extra='')=>L.length||extra?'<p class="sec48"><b>'+h+'</b> '+[grp(L),extra].filter(Boolean).join(' · ')+'</p>':'';
  const warnExtra=dupN?'중복 후보 <b>'+dupN+'</b>묶음 <span class="mut">([목록 정리]의 중복 후보에서 확인)</span>':'';
  const v=await modal('<h3>'+(final?'납품 전 검사':'조사 상태 진단')+'</h3><p>승인 '+a.list.filter(g=>g.state==='승인').length+' / '+a.list.length+'칸 · 막는 사유 '+blockN+'건 · 알리는 사유 '+(sp.warn.length+dupN)+'건</p>'
   +sec('막는 사유 · 절차 미완료:',sp.proc)+sec('막는 사유 · 내용 문제:',sp.body)+sec('알리는 사유(확인만 하면 납품 가능):',sp.warn,warnExtra)
   +'<div class="opRows">'+[...sp.proc,...sp.body,...sp.warn].slice(0,30).map(issue28).join('')+'</div><p>최대 30건 표시 · 같은 철에 여러 사유가 있을 수 있습니다. '+(blockN?'막는 사유를 처리한 뒤 다시 검사하세요. 일반 출력은 계속 사용할 수 있습니다.':'검사 통과'+(sp.warn.length+dupN?'(알리는 사유는 확인만 하세요)':'')+' · 기관별 지정 양식과 제출 범위는 별도 확인하세요.')+'</p>',acts);
+ if(v===5)return diagnose(true);
  if(v===1)await hlpXlsx('검사표',[{name:'검사',cols:['사유','번호','서가','상세'].map(name=>({name,w:25})),rows:units.length?units:[['통과','','','']]}]);
  if(v===2)await excelParts(true);
  if(v===3){if(!await ask61(`미확정 철 ${okL.length.toLocaleString()}철을 모두 확정합니다.\n보완 필요·연도 이상인 철은 빼고 확정합니다. [작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'확정'}))continue;
@@ -384,8 +386,8 @@ function tools28(options){
  const names=new Map(options),field=uiMode()==='field';
  const groups=[
  ['저장·백업','box','backupMenu zip points changes',''],
- ['여러 기기 합치기','file','import joinfiles compare trash','base delta stream resume'],
- ['검사','chart','health final qa','performance']  /* v27: 파일로 나가는 것(내보내기 모음·표본 검수·결과보고서)은 [출력] 탭에만 */,
+ ['여러 기기 합치기','file','import joinfiles collect compare trash','base delta stream resume'],
+ ['검사','chart','health qa','performance']  /* v27: 파일로 나가는 것(내보내기 모음·표본 검수·결과보고서)은 [출력] 탭에만 */,
  ['현장 작업 관리','check','zone handoff again insert drafts plan',''],
  ['설정','tool','rules dmerge lock','']
  ];
@@ -480,6 +482,20 @@ function pre29(w,meta){
  if(z&&!z.del&&w.delta){let n=0;for(const a of w.items){if(a.del)continue;const id=parseId(a.id);if(!z.s.includes(a.shelf)||id?.code===w.from.code&&(id.n<z.lo||id.n>z.hi)||a.box!=null&&a.box!==''&&(+a.box<z.bl||+a.box>z.bh))n++}if(n)rows.push('배정 범위 밖 '+n+'철')}
  return rows
 }
+/* v65: 여러 기기로 나눠 일할 때, 어느 기기 작업 파일을 언제까지 받았는지 볼 곳이 없었음(합치기 기록은 회차 공백만 보여 줌).
+   기기 목록(M.devs)과 합칠 때 남는 받은 기록(M.sync: 파일 저장 시각 r, 받은 시각 l)을 맞대어 보여 줌 */
+function collectRows65(){const n=new Map(),last=new Map();for(const x of I.values()){if(x.del||x.dev==='LEDGER'||!x.dev)continue;n.set(x.dev,(n.get(x.dev)||0)+1);const a=x.at||0;if(a>(last.get(x.dev)||0))last.set(x.dev,a)}
+ const day=864e5,t=now();return safeEntries(M.devs||{}).map(([id,d])=>{const s=(M.sync||{})[id],me=id===M.dev.id;
+  const st=me?'이 기기':!s?'아직 안 받음':t-(s.l||0)>day?'하루 넘게 안 받음':'받음';
+  return {id,code:d.code||'',name:d.name||'',me,r:s?.r||0,l:s?.l||0,n:n.get(id)||0,lastAt:last.get(id)||0,st}}).sort((a,b)=>(b.me-a.me)||String(a.code).localeCompare(String(b.code)))}
+async function collect65(){const R=collectRows65(),bad=R.filter(r=>!r.me&&r.st!=='받음');
+ const v=await modal('<h3>작업 파일 회수 현황</h3><p>'+(R.length<2?'아직 이 조사에 다른 기기가 없습니다. 기기별 참여 파일을 나눠 준 뒤 그 기기의 작업 파일을 받아 합치면 여기에 나옵니다.':'기기 '+R.length+'대 · 확인할 기기 <b>'+bad.length+'</b>대')+'</p>'
+  +'<div class="tablewrap"><table><thead><tr><th>기호</th><th>작업자</th><th>상태</th><th>마지막으로 받은 때</th><th>받은 파일 저장 시각</th><th>이 기기에 있는 그 기기 철</th></tr></thead><tbody>'
+  +R.map(r=>'<tr'+(r.st!=='받음'&&!r.me?' class="warn"':'')+'><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.st)+'</td><td>'+(r.me?'-':r.l?esc(fmtT(r.l)):'-')+'</td><td>'+(r.me?'-':r.r?esc(fmtT(r.r)):'-')+'</td><td>'+r.n.toLocaleString()+'철</td></tr>').join('')+'</tbody></table></div>'
+  +'<p class="sm">변경분 파일로만 받은 기기는 [병합 회차] 기록에 따로 남아 여기서는 "아직 안 받음"으로 보일 수 있습니다. 받은 파일 저장 시각이 오래됐으면 그 기기에서 작업 파일을 새로 저장해 받으세요.</p>',
+  [{label:'닫기',v:null},...(R.length>1?[{label:'엑셀로 저장',v:1}]:[]),{label:'작업 파일 합치기',v:2,cls:'p'}]);
+ if(v===1)await hlpXlsx('회수현황',[{name:'회수 현황',cols:['기호','작업자','상태','마지막으로 받은 때','받은 파일 저장 시각','그 기기 철 수'].map(name=>({name,w:18})),rows:R.map(r=>[r.code,r.name,r.st,r.me?'':r.l?fmtT(r.l):'',r.me?'':r.r?fmtT(r.r):'',r.n])}]);
+ if(v===2)opRun('import')}
 async function rounds29(){
  const rows=Object.entries(M.rounds29||{}).filter(([k])=>JSON.parse(k)[0]===M.base).map(([k,v])=>{const a=[];for(let i=1;i<=v.high&&a.length<30;i++)if(!v.seen[i])a.push(i);return '<p>'+esc(v.by)+' · 최근 '+v.high+'회 · '+(a.length?'미수신 회차 '+a.join(', '):'누락 없음')+'</p>'});
  const snaps=(await snapIndex()).filter(x=>x.sid===M.sid&&x.why.startsWith('병합 전'));
