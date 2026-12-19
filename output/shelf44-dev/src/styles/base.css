@@ -1574,3 +1574,7 @@ html[data-screen=phone] .view28 .mapQ #findQ,html[data-screen=phone] .view28 .ma
 /* v48: 납품 전 검사 — 사유 묶음을 한 줄씩(제목·건수가 세로로 길게 늘어져 철 목록이 화면 밖으로 밀리던 문제) */
 .sec48{margin:4px 0;line-height:1.5}
 .sec48 b:first-child{margin-right:4px}
+
+/* v48: 목록 정리 일괄 작업 줄(#tdBulk)은 글자색이 흰색이라, 흰 바탕인 칸 고르기·값 입력란이 color:inherit로 흰 글자가 되어 안 보였음(낮·고대비). 밤은 따로 규칙이 있어 그대로 둠 */
+html:not([data-skin=night]) #tdBulk select,html:not([data-skin=night]) #tdBulk input:not([type=checkbox]):not([type=radio]){color:#14201e}
+html:not([data-skin=night]) #tdBulk input::placeholder{color:#5b6664}

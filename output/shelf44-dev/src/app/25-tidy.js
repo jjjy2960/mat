@@ -93,6 +93,24 @@ $('#bkApply').onclick=()=>{snapTake('일괄 바꾸기 전');const f=$('#bkField'
   toast(`${n}철을 바꿨습니다`);renderTidy()};
 $('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
 $('#bkOk').onclick=()=>{snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
+/* v48: 제목 찾아 바꾸기 — 같은 제목을 여러 모양으로 적은 것(예: '예산 서류'·'예산서류')을 고치려면 한 철씩 열거나 엑셀로 나가야 했음.
+   고른 철 또는 조사 전체(대장 철 제외)에서 글자를 바꾸고, 미리 몇 철이 바뀌는지 보여 준 뒤 확인 한 번. [일괄 실행 취소]로 되돌림. 결과가 빈 제목이 되는 철은 건너뜀 */
+function rep48(L,a,b){const out=[];if(!a)return out;for(const x of L){const t=String(x.title||'');if(!t.includes(a))continue;const nt=t.split(a).join(b).replace(/\s+/g,' ').trim();if(nt&&nt!==t)out.push([x,nt])}return out}
+$('#bkRep').onclick=async()=>{if(READONLY)return;
+ const own=x=>x&&!x.del&&!x.ledOf&&!isLed(x),sel=[...TD.sel].map(id=>I.get(id)).filter(own);
+ const p=modal(`<h3>제목 찾아 바꾸기</h3><label class="fld">찾을 말<input id="rpA" autocomplete="off"></label><label class="fld">바꿀 말 <span class="xs mut">(비우면 찾은 말을 지움)</span><input id="rpB" autocomplete="off"></label>
+  <div class="row sm" style="gap:14px"><label><input type="radio" name="rpS" value="sel" ${sel.length?'checked':''} ${sel.length?'':'disabled'} style="width:auto;min-height:0"> 고른 철 ${sel.length.toLocaleString()}철</label><label><input type="radio" name="rpS" value="all" ${sel.length?'':'checked'} style="width:auto;min-height:0"> 조사 전체 (대장 철 제외)</label></div>
+  <p class="sm" id="rpPrev" aria-live="polite">찾을 말을 적으면 바뀔 철 수와 예시가 나옵니다.</p>`,[{label:'취소',v:null},{label:'바꾸기',v:1,cls:'p'}]);
+ const scope=()=>document.querySelector('input[name=rpS]:checked')?.value==='all'?listItems().filter(own):sel;
+ const prev=()=>{const a=$('#rpA').value,b=$('#rpB').value,R=rep48(scope(),a,b);$('#rpPrev').innerHTML=!a?'찾을 말을 적으면 바뀔 철 수와 예시가 나옵니다.':R.length?`<b>${R.length.toLocaleString()}철</b>이 바뀝니다.<br>`+R.slice(0,5).map(([x,nt])=>`${esc(x.id)} · ${esc(x.title)} → <b>${esc(nt)}</b>`).join('<br>')+(R.length>5?'<br>…':''):'바뀔 철이 없습니다.'};
+ $('#rpA').oninput=prev;$('#rpB').oninput=prev;$$('input[name=rpS]').forEach(r=>r.onchange=prev);setTimeout(()=>$('#rpA')?.focus(),50);
+ if(!await p)return;
+ const a=$('#rpA')?.value??'',b=$('#rpB')?.value??'';const R=rep48(scope(),a,b);
+ if(!R.length)return toast(a?'바뀔 철이 없습니다':'찾을 말을 적으세요','w');
+ if(!await ask61(`제목 ${R.length.toLocaleString()}철의 ‘${a}’를 ‘${b}’(으)로 바꿉니다.\n[작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'바꾸기'}))return;
+ await snapTake('제목 찾아 바꾸기 전',true);const t=now();startGroup('제목 찾아 바꾸기 · '+a+' → '+b);
+ try{for(const [x,nt] of R){const it=I.get(x.id);if(!it||it.del)continue;setF(it,'title',nt,t);markItem(it.id)}}finally{endGroup()}
+ renderTidy();toast(R.length.toLocaleString()+'철의 제목을 바꿨습니다')};
 $('#bkUnok').onclick=()=>{const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'ok',false,t);markItem(id)}}renderTidy()};
 $('#bkDel').onclick=async()=>{const v=await modal(`<h3>${TD.sel.size}철을 지웁니다</h3><p class="sm">‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'del',true,t);markItem(id)}}TD.sel.clear();renderTidy()};
 /* 줄 고치기 서랍 */

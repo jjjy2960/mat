@@ -58,5 +58,33 @@ const F=process.argv[2];
    ok(/고른 3철 옮기기/.test(await pg.evaluate(()=>document.querySelector('#mvGo30').textContent)),'옮기기 단추에 고른 수가 안 바뀜');
   }
  });
+
+ // 6) 목록 정리: 제목 찾아 바꾸기(고른 철 / 조사 전체), 미리보기 수, 일괄 실행 취소 기록
+ await base(F,30,async({pg,tab,S})=>{
+  const w=(ms=400)=>pg.waitForTimeout(ms);
+  await tab('tidy');await w(600);
+  const n0=await S(()=>[...__slr.I.values()].filter(x=>!x.del&&/기록물철/.test(x.title)).length);
+  // 고른 철 2개만
+  await S(()=>{const cs=[...document.querySelectorAll('#tdWrap [data-c]')].filter(c=>/기록물철/.test(c.closest('tr').textContent)).slice(0,2);cs.forEach(c=>{c.checked=true;c.dispatchEvent(new Event('change'))})});await w();
+  const has=await S(()=>!!document.querySelector('#bkRep')&&document.querySelector('#bkRep').offsetParent!==null);
+  ok(has,'목록 정리 고른 철 줄에 제목 찾아 바꾸기 단추가 없음');
+  if(has){
+   await S(()=>document.querySelector('#bkRep').click());await w();
+   await pg.fill('#rpA','기록물철');await pg.fill('#rpB','기록물 철');await w(200);
+   const pv=await S(()=>document.querySelector('#rpPrev').innerText);console.log('  미리보기(고른 철)',pv.split('\n')[0]);
+   ok(/^2철이 바뀝니다/.test(pv),'고른 철 2개인데 미리보기가 다름: '+pv.slice(0,40));
+   await S(()=>document.querySelector('input[name=rpS][value=all]').click());await w(200);
+   const pv2=await S(()=>document.querySelector('#rpPrev').innerText);console.log('  미리보기(전체)',pv2.split('\n')[0]);
+   ok(new RegExp('^'+n0+'철이 바뀝니다').test(pv2),'조사 전체 미리보기가 '+n0+'철이 아님: '+pv2.slice(0,40));
+   const press=re=>S(r=>{const d=[...document.querySelectorAll('dialog[open]')].pop();const b=d&&[...d.querySelectorAll('button')].find(b=>new RegExp(r).test(b.textContent.trim()));if(b){b.click();return true}return false},re);
+   await press('^바꾸기');await w(500);await press('^바꾸기');await w(900);
+   const r=await S(()=>({left:[...__slr.I.values()].filter(x=>!x.del&&/기록물철/.test(x.title)).length,nu:[...__slr.I.values()].filter(x=>!x.del&&/기록물 철/.test(x.title)).length,b:(__slr.M.batches||[])[0]?.name}));
+   console.log('  결과',JSON.stringify(r));
+   ok(r.left===0&&r.nu===n0,'제목이 다 바뀌지 않음: '+JSON.stringify(r));
+   ok(/^제목 찾아 바꾸기/.test(r.b||''),'일괄 실행 취소 기록에 없음');
+   const cc=await S(()=>{const s=document.querySelector('#bkField'),cs=getComputedStyle(s);return cs.color===cs.backgroundColor});
+   ok(!cc,'일괄 작업 줄 칸 고르기 글자색과 바탕색이 같아 안 보임');
+  }
+ });
  console.log(bad.length?'결과: 실패 '+bad.length:'t_v48 모두 통과');
 })();
