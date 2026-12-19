@@ -9,8 +9,9 @@ function code42(id){
 }
 const num42=n=>String(n).padStart(2,'0');
 function plan42(ids,bays=5,faces=2,rev=false,manual=''){
- const keys=new Set(),plain=new Set(),top=new Map(),slots50=new Set();let levels=5;
- for(const id of ids){const c=code42(id);if(c){const sig=c[0]+':'+Number(c[1]);if(slots50.has(sig))plain.add(c[0]);slots50.add(sig);keys.add(c[0]);top.set(c[0],Math.max(top.get(c[0])||0,+c[1]))}else plain.add(parts49(id)[0])}
+ const keys=new Set(),plain=new Set(),top=new Map(),slots50=new Set(),over53=new Set();let levels=5;
+ for(const id of ids){const c=code42(id);if(c){const sig=c[0]+':'+Number(c[1]);if(slots50.has(sig))plain.add(c[0]);slots50.add(sig);keys.add(c[0]);top.set(c[0],Math.max(top.get(c[0])||0,+c[1]))}else{const p=parts49(id);if(/^\d{2,3}$/.test(p[0])&&/^\d{1,3}$/.test(p[2])&&+p[2]>12){over53.add(p[0]);continue}plain.add(p[0])}}/* v53 D2: 13칸 이상인 열은 칸 하나 때문에 열 전체가 도면에서 빠졌음 → 12칸까지 그리고 나머지 칸만 뺌 */
+ plan42.over53=[...over53];
  for(const k of plain)keys.delete(k);
  if(!keys.size)return null;if(!Number.isInteger(bays)||bays<1||bays>16||![1,2].includes(faces))throw Error('서가 묶음 규격을 확인하세요.');
  const used=new Set(),groups=[];

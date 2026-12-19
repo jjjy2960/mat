@@ -67,6 +67,7 @@ function hubData(){
  for(const g of a===b?[a]:[a,b]){g.items.push(it);if(hits.has(it.id))g.issues++;g.at=Math.max(g.at,it.at||0,...Object.values(it.ft||{}))}
  if(!led||it.chk){const user=(led?it.cBy:it.by)||'미상',z=actual.get(user)||[0,0,0];z[led?1:0]++;if((led?it.cAt:it.at)>=dayStart())z[2]++;actual.set(user,z)}
  if(ledger&&!led)continue;
+ if(!ledger&&!a.id&&!b.id)continue;/* v53 B1: 서가 없는 철은 등록률 분자에서도 뺌(분모인 실물 수는 실제 서가만 셈) */
  const w=a.s.asg||'미배정';if(!people.has(w))people.set(w,{w,n:0,total:0});
  const z=people.get(w);if(led){total++;z.total++}
  if(!led||it.chk){done++;z.n++}
@@ -74,7 +75,7 @@ function hubData(){
  const list=[...map.values()].sort((a,b)=>ncmp(a.id,b.id));
  for(const g of list){
  const {s,n}=g,ex=s.expected,sg=s.sign;
- if(!ledger){if(ex==null)unknown++;else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
+ if(!ledger){if(ex==null){if(g.id)unknown++}/* v53 B1: 서가 없는 철 묶음('')도 '실물 수 안 적음'으로 세어 등록률·완료 예상이 영영 막혔고 칩 숫자와 달랐음. 그 묶음은 '서가 미지정' 카드로 따로 보임 */else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
  g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 안 적음':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
  g.sig=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')]);
  g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig||g.block?'재검토':sg.state):g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
@@ -103,7 +104,7 @@ function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!
  const per=n/days.size,need=Math.ceil(left/per);return '남은 서가 '+left+'곳 · 최근 작업일 하루 '+(Math.round(per*10)/10)+'곳 마감 → 약 '+need+' 작업일'}
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
- const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 안 적음')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
+ const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':(unknown?'서가 '+unknown.toLocaleString()+'곳 실물 수 안 적음':'—'))+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
  hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 새로 고침')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v],i)=>i===3?'<div class="apv37">'+k+'<b>'+v+'</b><progress aria-label="승인한 서가 비율" max="'+(list.length||1)+'" value="'+approved+'"></progress></div>':'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
@@ -185,7 +186,7 @@ async function shelfPanel(g){
  }
  const v=$('#expected').value,t=now(),r=M.shelves[id]??=shNew(id,t,Object.keys(M.shelves).length);
  if(a==='reason'){const memo=$('#signMemo').value.trim();if(!memo)return toast('처리 메모에 사유를 입력하세요','w');shSet(r,'exception',{memo,by:M.dev.name,t},t)}
- else if(a==='count'){if(v===''||!Number.isSafeInteger(+v)||+v<0)return toast('0 이상의 실물 철 수를 입력하세요','w');if(r.expected!==+v)invalidate(id);shSet(r,'expected',+v,t)}
+ else if(a==='count'){if(!/^\d+$/.test(String(v).trim())||!Number.isSafeInteger(+v))return toast('0 이상의 실물 철 수를 숫자로만 입력하세요 (예: 24)','w');/* v53 C3: 1e3이 1000으로 저장되었음 → 숫자만 받음 */if(r.expected!==+v)invalidate(id);shSet(r,'expected',+v,t)}
  else{if(String(s.expected??'')!==v)return toast('수량을 먼저 저장하세요','w');shSet(r,'sign',{state:a,by:M.dev.name,t,note:$('#signMemo').value,sig:g.sig},t);
  shSet(r,'done',a==='승인'?t:0,t);shSet(r,'by',M.dev.name,t)}
  markMeta();await flush();hub();toast(saveErr||'서가에 반영했습니다',saveErr?'w':'')

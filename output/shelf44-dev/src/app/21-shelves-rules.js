@@ -1,5 +1,14 @@
 /* ===================== 기준표·서가 ===================== */
-function rowsFromText(t){return t.replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t').map(c=>c.trim()))}
+/* v53 B2: 엑셀에서 복사하면 줄바꿈이 든 칸을 "..."로 감싸 줌. 줄로 먼저 자르면 머리글이 두 줄로 쪼개져 보존기간 열을 잃었음 → 따옴표를 아는 TSV 읽기(칸 안 줄바꿈은 빈칸) */
+function rowsFromText(t){t=String(t||'').replace(/\r\n?/g,'\n');const rows=[];let row=[],c='',q=false,start=true;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch==='\n'||ch==='\t'?' ':ch;continue}
+    if(ch==='"'&&start){q=true;start=false;continue}
+    if(ch==='\t'){row.push(c);c='';start=true;continue}
+    if(ch==='\n'){row.push(c);rows.push(row);row=[];c='';start=true;continue}
+    c+=ch;start=false}
+  row.push(c);rows.push(row);
+  return rows.map(r=>r.map(x=>x.replace(/\s+/g,' ').trim())).filter(r=>r.some(x=>x))}
 function takeCodes(rows){
   if(!rows.length)return '내용이 없습니다';
   const hd=rows[0].map(h=>String(h||'').replace(/\s/g,''));
@@ -148,7 +157,9 @@ function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it)
 function rackWho(a){const w=new Set(a.map(x=>x.s.asg||''));return w.size===1?[...w][0]:(w.size>1?'여러 명':'')}
 /* v39: '01 ~ 03'처럼 ~ 앞뒤에 띄어 쓰면 먼저 띄어쓰기로 잘라 ['01','~','03']이 되어 막혔음 → ~ 둘레 공백을 먼저 없앰. 못 찾은 부분은 rackSel.bad에 남겨 알림에 씀 */
 function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new Set();rackSel.bad='';
-  for(const part of String(q||'').replace(/\s*[~～]\s*/g,'~').split(/[,\s]+/).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
+  /* v53 B3: 빈칸으로 먼저 잘라 '별관 1층' 같은 번호대를 찾지 못했음 → 쉼표로 나누고, 통째로 이름이 아니면 그때 빈칸으로 나눔 */
+  const parts=[];for(const seg of String(q||'').replace(/\s*[~～]\s*/g,'~').split(/[,，]/).map(x=>x.trim()).filter(Boolean)){const whole=seg.split('~').every(x=>ks.includes(x.trim()));if(whole||ks.includes(seg))parts.push(seg);else parts.push(...seg.split(/\s+/).filter(Boolean))}
+  for(const part of parts){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
     if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a<0||b<0){rackSel.bad=part;return null}for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
     else{if(!ks.includes(part)){rackSel.bad=part;return null}out.add(part)}}
   return G.filter(g=>out.has(g[0]))}

@@ -137,10 +137,10 @@ function renderStart(){
     /* v39: 겹침 경고가 바로 뒤 '바꿨습니다'에 덮여 사라졌음 → 바꾸기 전에 묻기 */
     if(other&&!await ask61(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 같은 라벨 번호가 두 번 나올 수 있습니다. 그래도 바꿀까요?`,{ok:'그래도 바꾸기',danger:true}))return;
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
-    if(codeChanged){M.cur.next=nextFree(code,1)}markMeta();renderHead();renderStart();toast('바꿨습니다')};
+    if(codeChanged){let mx=0;for(const k of I.keys()){const p=parseId(k);if(p&&p.code===code)mx=Math.max(mx,p.n)}M.cur.next=nextFree(code,mx+1)}/* v53 B5: 1부터 찾으면 지운 철 번호를 다시 써서 새 철이 지운 철 기록을 덮었음 */markMeta();renderHead();renderStart();toast('바꿨습니다')};
   $('#stHc').onchange=()=>hcSet($('#stHc').checked);
   $('#stRv').onchange=()=>{M.dev.rv=$('#stRv').checked;markMeta();renderStart()};
-  $('#stSv').onclick=()=>{M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
+  $('#stSv').onclick=()=>{if(!$('#stName').value.trim()){$('#stName').value=M.name;$('#stName').focus();return toast('조사 이름은 비울 수 없습니다','w')}/* v53 C1: 빈칸이면 이름은 그대로인데 '저장했습니다'가 나왔음 */M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
   $('#stArchGo').onclick=archStash;
   $('#stWipe').onclick=async()=>{const all37=live(),led37=all37.filter(isLed).length,own37=all37.length-led37; /* v37: 대장 조사에서 0건으로 나오던 문제 */
     const p39=modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
@@ -161,14 +161,14 @@ $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').val
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';presetApply51(($('#nsPreset51')||{}).value||'archive');/* v51: 기관 종류 기본값 */CLOCK_MAX=0;regDev();markMeta();flush();renderAll();
-  if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
+  if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)'+(multi?'. 다른 기기에 줄 참여 파일은 대장을 불러온 뒤 [작업 도구] → 기기별 참여 파일 만들기에서 만드세요 (대장이 함께 들어갑니다)':''))}/* v53 B4: 대장 점검+여러 대는 약속한 참여 파일 창이 없었음. 참여 파일에 대장이 들어가야 하므로 대장 불러온 뒤 만들도록 안내 */
   else{go('input');setTimeout(async()=>{await askLayer45(true);if(multi)joinFiles30()},400)}};
 {const ps=$('#nsPreset51');if(ps&&!ps.options.length){ps.innerHTML=Object.entries(PRESET51).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');const ph=()=>{$('#nsPresetHint51').textContent=(PRESET51[ps.value]||PRESET51.archive).desc;ps.closest('.preset51')?.classList.toggle('arch51',ps.value==='archive')};ps.onchange=ph;ph()}}/* v51 */
-{const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
+{const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':'';const d=$('input[name=nsDevs]:checked');if(d&&d.onchange)d.onchange()};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 /* v35 A1: 기호 고르기 칩, 빈 칸 표시 지우기, 기기 대수 안내, 위쪽 참여 파일 입구 */
 $$('#startNew [data-c35]').forEach(b=>b.onclick=()=>{const i=$('#nsCode');i.value=b.dataset.c35;i.removeAttribute('aria-invalid');$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
 $$('#nsName,#nsWho,#nsCode').forEach(i=>i.addEventListener('input',()=>{if(i.value.trim())i.removeAttribute('aria-invalid');if(i.id==='nsCode')$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c35===i.value.trim().toUpperCase()?'true':'false'))}));
-$$('input[name=nsDevs]').forEach(r=>r.onchange=()=>{$('#nsDevsHint').textContent=$('input[name=nsDevs][value=n]').checked?'만든 뒤 다른 기기에 줄 참여 파일(이름·기호가 들어간 파일)을 바로 만듭니다':'라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요'});
+$$('input[name=nsDevs]').forEach(r=>r.onchange=()=>{$('#nsDevsHint').textContent=$('input[name=nsDevs][value=n]').checked?(($('input[name=nsKind]:checked')||{}).value==='ledger'?'대장을 불러온 뒤 [작업 도구]에서 다른 기기에 줄 참여 파일(대장 포함)을 만듭니다':'만든 뒤 다른 기기에 줄 참여 파일(이름·기호가 들어간 파일)을 바로 만듭니다'):'라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요'});
 $('#nsJoin35').onclick=()=>$('#nsImport').click();
 $('#nsImport').onclick=async()=>{const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
 
