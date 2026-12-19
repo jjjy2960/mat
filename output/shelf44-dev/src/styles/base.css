@@ -1593,6 +1593,7 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 #ckBody p.row:has(#cmN50){display:flex;flex-wrap:wrap;align-items:center}
 
 /* v51: 새 조사 — 기관 종류 */
-.preset51{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 4px}
+.preset51{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;gap:4px 10px;margin:12px 0 6px}
+.preset51>label{flex-basis:100%;font-weight:700;font-size:.85rem}
 .preset51 select{width:auto;min-width:16em;max-width:100%}
-.preset51 small{flex-basis:100%}
+.preset51 small{flex:1 1 260px}

@@ -46,7 +46,7 @@ async function survey(br,preset){
  await L.ctx.close();
  // ── 기록관(기본): 예전과 같음
  const A=await survey(br,null);
- const a=await A.S(()=>({p:__slr.M.preset,on:tpl().filter(c=>c.on).map(c=>c.k),tpl0:TPL0.filter(c=>c.on).map(c=>c.k)}));
+ const a=await A.S(()=>({p:__slr.M.preset,on:tpl().filter(c=>c.on).map(c=>c.k),tpl0:presetCols51('archive').filter(c=>c.on).map(c=>c.k)}));
  ok(a.p==='archive'&&a.on.join()===a.tpl0.join(),'기록관(기본)은 이관목록 기본 열 그대로 → '+a.on.slice(0,4).join(','));
  await A.S(()=>document.querySelector('#tabs button[data-t=input]')?.click());await A.w(500);
  ok(await A.S(()=>document.querySelector('#moreBox')?.open===false),'기록관 입력 화면 [더 보기]는 예전처럼 접혀 있음');
