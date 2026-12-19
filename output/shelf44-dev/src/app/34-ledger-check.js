@@ -182,6 +182,10 @@ function packParse(v){const s=ledS(v);if(!s)return {no:null,by:''};const m=/^(?:
   if(m)return {no:+m[1],by:(m[2]||'').trim()};const m2=/^(?:상자|박스)\s+(.+?)(?:\s*·\s*(.+))?$/.exec(s);return m2?{no:m2[1],by:(m2[2]||'').trim()}:{no:s,by:''}}
 const packTxt=it=>{const v=packOf(it);if(v==null||v==='')return '';const by=isLed(it)?it.pkBy:it.by;return `상자 ${v}${by?' · '+by:''}`};
 const hasPack=it=>{const v=packOf(it);return v!=null&&v!==''};
+/* v60: 포장 상자 하나에 대장 보존상자 번호·보존기간·단위과제가 다른 철이 섞였는지 (보존상자는 단위과제별로 편성: 시행규칙 제9조④) */
+function pkMix60(it){const g=packIn(it.pack).filter(x=>x.id!==it.id&&isLed(x));if(!g.length)return '';const m=[];const lb=String(it.lbox??'').trim();
+  if(lb&&g.some(x=>{const o=String(x.lbox??'').trim();return o&&o!==lb}))m.push('대장 보존상자 번호');if(it.ret&&g.some(x=>x.ret&&x.ret!==it.ret))m.push('보존기간');const tk=tNow58(it.task);if(tk&&g.some(x=>tNow58(x.task)&&tNow58(x.task)!==tk))m.push('단위과제');
+  return m.length?`포장 상자 ${it.pack}에 ${m.join('·')}이(가) 다른 철이 섞였습니다. 보존상자로 다시 편성할 때 나눠야 합니다`:''}
 function packIn(no){const by=hlp('byBox50',()=>{const g=new Map();for(const x of I.values())if(!x.del&&hasPack(x)){const k=String(packOf(x));if(!g.has(k))g.set(k,[]);g.get(k).push(x)}return g});return (by.get(String(no))||[]).slice()}
 function setPack(it,v){const t=now();setF(it,isLed(it)?'pack':'box',v,t);if(isLed(it))setF(it,'pkBy',v==null?'':M.dev.name,t);markItem(it.id);for(const x of volsOf(it)){setF(x,'box',v,t);markItem(x.id)}}
 function packBar(){const on=M.cur.boxOn,b=M.cur.box;const n=on&&b!=null?packIn(b).length:0;
@@ -193,12 +197,12 @@ function packBoxes(rg){return boxSummary(live().filter(hasPack),packOf,packSer).
 async function packPrint(){
   const all=packBoxes(null);if(!all.length)return toast('상자에 담은 철이 없습니다','w');
   const v=await modal(`<h3>포장 상자 표지·목록 인쇄</h3><p class="sm">상자 ${all.length}개 · ${all.reduce((a,b)=>a+b.n,0)}철. 대장 철은 연번, 대장외·권별 철은 임시번호로 나옵니다.</p>
-   <div class="grid2"><label class="fld"><span>상자 범위</span><input id="pkRg" placeholder="비우면 전부 · 예: 1-5, 8"></label><label class="fld"><span>표지 한 장에</span><select id="pkPer"><option value="1">1개</option><option value="2">2개 (반쪽)</option></select></label></div>`,
+   <div class="grid2"><label class="fld"><span>상자 범위</span><input id="pkRg" placeholder="비우면 전부 · 예: 1-5, 8"></label><label class="fld"><span>표지 한 장에</span><select id="pkPer"><option value="1">1개</option><option value="2">2개 (반쪽)</option><option value="6">9×7.5cm 6개</option></select></label></div>`,
    [{label:'닫기',v:null},{label:'상자별 목록',v:'bl'},{label:'상자 표지',v:'cv',cls:'p'}]);
   if(!v)return;const s=($('#pkRg')&&$('#pkRg').value.trim())||'';let rg=null;
   if(s){rg=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)rg.add(String(i))}else if(p)rg.add(p)}}
   const B=packBoxes(rg);if(!B.length)return toast('그 범위에 상자가 없습니다','w');
-  if(v==='cv')doPrint(coverPages(B,+(($('#pkPer')&&$('#pkPer').value)||1),'상자 표지 (대장 점검)'));
+  if(v==='cv')doPrint(coverPages(B,+(($('#pkPer')&&$('#pkPer').value)||1),'포장 상자 표지 (대장 점검)'));
   else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'상자'}).join(''));
   toast(`상자 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
@@ -207,7 +211,7 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
   if(res&&it.chk===res&&(res!=='위치다름'||real===undefined||(real||'')===(it.real||'')))res='';
   setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
-  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t)}}
+  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
   else if(it.pack!=null&&it.pack!==''){setF(it,'pack',null,t);setF(it,'pkBy','',t)}
   if(it.ft.pack===t)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
   /* v22: 같은 버튼을 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
@@ -232,7 +236,7 @@ function volSync(it,n){const t=now(),V=volsOf(it),made=[],gone=[];
 /* 실물 권수 정하기: 여러 권이면 결과가 비어 있거나 없음이어도 ‘있음’으로 */
 function setQty(it,q){const t=now();q=Math.max(1,parseInt(q,10)||1);
   setF(it,'qty',q>1?q:null,t);
-  if(q>1&&(!it.chk||it.chk==='없음')){setF(it,'chk','있음',t);setF(it,'real','',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t);if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t)}}
+  if(q>1&&(!it.chk||it.chk==='없음')){setF(it,'chk','있음',t);setF(it,'real','',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t);if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
   markItem(it.id)}
 async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
   const v=await modal(`<h3>실물 권수</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, 대장에는 1권)</span></p>
@@ -254,7 +258,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#modalBox [data-
 function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const pv=prevRes(it);const df=ledDiff(it);
   return `<tr data-id="${esc(it.id)}" class="ckr ${RESCLS[r]||''}">
    <td class="n">${esc(it.lsn??'')}</td>
-   <td><b class="ckt">${badge37(it)}${esc(titleV(it))||'(제목 없음)'}</b><div class="xs mut">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}${it.lbox!=null&&it.lbox!==''?' · 상자 '+esc(it.lbox):''}</div>
+   <td><b class="ckt">${badge37(it)}${esc(titleV(it))||'(제목 없음)'}</b><div class="xs mut">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}${it.lbox!=null&&it.lbox!==''?' · 대장 보존상자 '+esc(it.lbox):''}</div>
     <div>${r==='위치다름'?`<span class="flag">실제 ${esc(it.real||'?')}</span>`:''}${hasPack(it)?`<span class="flag pk">상자 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권 (대장 1)${(V=>V.length?` · 권별 ${esc(V.map(v=>v.id).join(', '))}`:'')(volsOf(it))}</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${it.note||(it.cond||[]).length?`<span class="flag i">${esc([it.note,...(it.cond||[])].filter(Boolean).join(' · '))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}${pv?`<span class="xs mut"> 지난 점검: ${esc(pv)}</span>`:''}</div></td>
    <td class="ckb">${RES.map(x=>`<button type="button" class="btn s ck-${RESCLS[x]}" data-r="${x}" aria-pressed="${r===x}">${x==='위치다름'?'위치다름…':x}</button>`).join('')}${M.cur.boxOn&&M.cur.box!=null&&(it.chk==='있음'||it.chk==='위치다름')?`<button type="button" class="btn s ck-pk" data-pk aria-pressed="${String(it.pack)===String(M.cur.box)}" title="지금 상자에 담기/빼기">${String(it.pack)===String(M.cur.box)?`상자 ${esc(M.cur.box)} ✓`:hasPack(it)?`상자 ${esc(it.pack)}→${esc(M.cur.box)}`:`상자 ${esc(M.cur.box)}에`}</button>`:''}<button type="button" class="btn s ck-m" data-mo aria-expanded="false" aria-label="${esc(titleV(it))} 권수·메모 ${qtyOf(it)>1||it.note||(it.cond||[]).length||df.length?'(적은 것 있음)':''}">더 보기${qtyOf(it)>1||it.note||(it.cond||[]).length||df.length?' •':''}</button><div class="ckx" hidden><button type="button" class="btn s ck-q" data-q aria-pressed="${qtyOf(it)>1}" title="실물이 여러 권일 때">${qtyOf(it)>1?qtyOf(it)+'권':'권수'}</button><button type="button" class="btn s" data-more title="비고·실물과 다른 칸">메모</button></div></td></tr>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ckBody [data-mo]');if(!b)return;const x=b.nextElementSibling;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));if(!x.hidden)x.firstElementChild.focus({preventScroll:true})});
