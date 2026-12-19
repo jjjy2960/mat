@@ -60,13 +60,15 @@ async function xlsxSave(name,sheets){
 // v13 엑셀 칸 값 다듬기: 엑셀이 "복구" 창을 띄우는 값(제어 문자, 32,767자 초과, NaN, 객체)을 미리 고친다
 function xlVal(v){if(v==null||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;if(typeof v==='boolean')return v?'예':'아니오';
   if(v instanceof Date)return isNaN(v)?null:v;if(typeof v==='object'){if('formula' in v||'richText' in v||'hyperlink' in v)return v;try{v=Array.isArray(v)?v.join(', '):JSON.stringify(v)}catch{v=String(v)}}
-  let t=String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'');if(t.toWellFormed)t=t.toWellFormed();return t.length>32767?t.slice(0,32760)+'…(잘림)':t}
+  let t=String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'');if(t.toWellFormed)t=t.toWellFormed();if(t.length>32767){xlCut42++;return t.slice(0,32760)+'…(잘림)'}return t}
+let xlCut42=0;/* v42 G-17: 엑셀 한 칸 한도(32,767자)로 잘린 칸 수. 저장 뒤 한 번 알림(CSV에는 다 들어가 두 납품본이 다를 수 있음) */
 function xlName(s,used){let n=String(s??'').replace(/[\x00-\x1f]/g,'').replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim().slice(0,31)||'시트';let m=n,i=2;while(used.has(m.toLowerCase()))m=n.slice(0,28)+'_'+i++;used.add(m.toLowerCase());return m}
 // v13 모든 ExcelJS 저장이 거치는 문: 쓰기 직전에 칸 값을 한 번 더 다듬는다(양식·대장 등 xlsxAddSheets를 안 거치는 저장 포함)
 function xlBuf(wb){for(const ws of wb.worksheets)ws.eachRow({includeEmpty:false},row=>row.eachCell({includeEmpty:false},c=>{const v=c.value;
   /* v41: '_x000D_' 같은 글자는 엑셀이 제어 문자로 읽음 → 모든 저장이 지나는 여기서 한 번만 바꿈(xlVal은 두 번 불리므로 거기 두면 두 번 바뀜) */
   if(typeof v==='string'){let t=xlVal(v);if(typeof t==='string')t=t.replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_');if(t!==v)c.value=t}else if(typeof v==='number'&&!Number.isFinite(v))c.value=null
   else if(v&&typeof v==='object'&&!(v instanceof Date)&&!('formula' in v||'richText' in v||'hyperlink' in v||'sharedFormula' in v||'error' in v)){const t=xlVal(v);c.value=typeof t==='string'?t.replace(/_x([0-9a-f]{4})_/ig,'_x005F_x$1_'):t}}));
+  if(xlCut42){const n=xlCut42;xlCut42=0;setTimeout(()=>toast(`긴 글이 엑셀 한 칸 한도(32,767자)를 넘어 ${n}칸이 잘렸습니다. CSV에는 다 들어갑니다`,'w'),0)}
   return wb.xlsx.writeBuffer()}
 function xlsxAddSheets(wb,sheets){
   const used29=new Set(wb.worksheets.map(w=>w.name.toLowerCase()));

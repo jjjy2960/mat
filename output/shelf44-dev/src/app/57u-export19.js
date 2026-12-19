@@ -22,7 +22,7 @@ function expList19(){
     {k:'led2',name:'2차 대조용 대장',d:'다음 점검 때 대장으로 다시 불러오는 파일',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outLedger')},
     {k:'ledsort',name:'대장 정렬',d:'[대장 점검 > 대장 정렬] 화면에서 묶음·순서를 고른 뒤 저장',c:'',off:!led&&'대장을 먼저 불러오세요',open:()=>{CKS.view='sort';go('check')}}]],
    ['보고',[
-    {k:'report',name:'결과보고서 (7시트)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all),off:!all&&'철이 없습니다',xl:()=>opRun('report')},
+    {k:'report',name:'결과보고서 (7종 · 1만 줄이 넘는 표는 시트가 나뉨)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all),off:!all&&'철이 없습니다',xl:()=>opRun('report')},
     {k:'daily',name:'일일보고',d:'[출력 > 일일보고]에서 고른 날짜 ('+rpDay()+')',c:'',xl:click('rpXlsx')},
     (()=>{let n=null;try{n=exRows().R.length}catch{}return {k:'retain',name:'보존기간 경과 명단 (평가·폐기 검토)',d:'[출력]에서 고른 기준 연도',c:n==null?'':n+'건',off:n===0?'기준 연도에 경과한 철이 없습니다':'',xl:click('exXlsx')}})(),
     {k:'audit',name:'표본 검수 결과',d:'무작위 표본 대조 결과',c:M.au?n((M.au.ids||[]).length):'',off:!M.au&&'표본 검수를 먼저 하세요 ([작업 도구 > 무작위 표본검수])',xl:()=>auXlsx()}]],

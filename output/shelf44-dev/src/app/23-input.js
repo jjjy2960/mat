@@ -170,6 +170,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
    if(!tt){const k=fEl('Id').value;if(warnT44!==k||Date.now()-warnT44t>15000){warnT44=k;warnT44t=Date.now();return fieldErr(fEl('Title'),'제목이 비었습니다. 이대로 저장하려면 한 번 더 저장하세요 (못 읽으면 ? 하나). 빈 제목 철은 [목록 정리]의 보완 필요에 잡힙니다')}}
    warnT44=''}
   if(M.shelves[curShelf()]?.sign?.state==='승인'&&!await ask61('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?',{ok:'저장하고 재검토로'}))return;
+  if(F.mode==='new'&&!await drift42(v))return;/* v42: 서가 밀림 감지 질문 */
   if(reserved13().has(idp.id)&&F.mode==='new')return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');if(!await zoneOK(idp,curShelf(),M.cur.boxOn?M.cur.box:null))return;const t=now();
   if(F.mode==='new'){
     F.w9=checkForm().length;
@@ -180,7 +181,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
       const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t;it.by=M.dev.name}
     setF(it,'shelf',curShelf(),t);setF(it,'place27',place27(),t);M.cur.stop27={id:it.id,s:curShelf(),side:pref27().side,level:pref27().level};for(const k of Object.keys(v))setF(it,k,v[k],t);
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
-    lastNewT41=Date.now();markItem(it.id);if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
+    lastNewT41=Date.now();markItem(it.id);if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;onSaved42(it);e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
     if(it.dept&&!M.codes.depts.includes(it.dept)){}
     /* 다음 번호 */
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */

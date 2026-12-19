@@ -95,6 +95,9 @@ $('#return50').onclick=()=>{
 };
 /* v37 남은 기간 어림: 최근 14일 동안 서가를 마감한 날(작업일)만 세어 하루 평균 마감 서가 수로 나눔. 작업하지 않은 날은 빼므로 '작업일' 기준 */
 function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!g.s.done).length;if(!real.length)return '';if(!left)return '모든 서가 마감';
+ /* v42 G-5: 아직 손대지 않은 빈 서가가 하나도 없으면 서가를 미리 만들지 않은 것 → 남은 서가 수가 '지금 열린 서가'뿐이라 기간이 틀림. 모른다고 밝히고 하루 평균 철 수만 */
+ if(real.length>1&&!real.some(g=>!g.s.done&&!g.n)){const from=now()-14*864e5,dd=new Set();let k=0;for(const it of I.values()){if(it.del||it.dev==='LEDGER'||!(it.at>=from))continue;k++;dd.add(new Date(it.at).toDateString())}
+  return '남은 서가를 알 수 없음(서가 위치를 미리 만들지 않음)'+(k?' · 최근 작업일 하루 평균 '+Math.round(k/dd.size).toLocaleString()+'철':'')+' · [서가·칸]에서 서가 위치를 일괄로 만들면 남은 기간을 어림합니다'}
  const from=now()-14*864e5,days=new Set();let n=0;for(const g of real){const d=+g.s.done||0;if(d>=from){n++;days.add(new Date(d).toDateString())}}
  if(!n)return '남은 서가 '+left+'곳 · 서가를 마감하면 남은 기간을 어림합니다';
  const per=n/days.size,need=Math.ceil(left/per);return '남은 서가 '+left+'곳 · 최근 작업일 하루 '+(Math.round(per*10)/10)+'곳 마감 → 약 '+need+' 작업일'}

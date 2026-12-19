@@ -1430,3 +1430,26 @@ html:root[data-skin=night] .fmprev tr.src td{background:#dbe7ff!important;color:
 /* v41: 저장 단추 아래로 옮긴 경고 줄은 비었을 때 자리를 차지하지 않음 */
 #fWarn:empty{min-height:0;margin:0}
 #fWarn:not(:empty){margin:6px 0 2px}
+
+/* v42 재개 카드: 쉬었다 돌아오면 마지막 철을 한 번 크게(입력 칸 위). 왼쪽 굵은 띠로 '안내'임을 보이고 경고색은 쓰지 않음 */
+#resume42{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px;padding:12px 14px;background:var(--pan);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px;color:var(--ink);font-size:var(--fs-2,15px);line-height:1.55}
+#resume42>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#resume42 .btn{min-height:44px;flex:none}
+/* v42 외장 키보드를 찾으면 터치 기기에서도 단축키 안내를 보임 */
+@media(pointer:coarse){html.hwkb42 body:not(.phone32) #t-input:not(.focusWork) :is(.keys,.kh){display:revert!important}}
+
+/* v42 3D 도면 검토
+   1) PC·휴대폰 보기: 도면(svg)이 상자 너비에만 맞춰 커져 3D·정면도의 아래쪽(랙 아래·표제란)이 잘려 보였음(PC 1440 화면에서 상자 320px, 도면 826px).
+      태블릿처럼 상자 높이를 정하고 '맞춤(100%)'이면 도면 전체가 상자 안에 들어오게(viewBox는 비율을 지킨 채 가운데). 확대하면 지금처럼 스크롤 */
+html:not([data-layout13=wide]) #studio38.embed44.view28 #view38{height:calc(100dvh - 395px);flex:none}
+html[data-screen=phone] #studio38.embed44.view28 #view38{height:min(62dvh,calc((100vw - 40px)*.72));min-height:240px}/* 도면 용지 비율(1440×1000)에 맞춰 회색 빈 곳을 줄임 */
+html:not([data-layout13=wide]) #studio38.embed44.view28 #view38>svg{height:var(--z13,100%);max-width:none}
+/* 2) 휴대폰 도면 머리줄: 한 줄 가로 스크롤 + 오른쪽에 붙은 [편집]이 '한 서가 묶음 보기'·'시점 회전'을 덮어 안 보였음 → 두 줄로 감싸 모든 단추가 보이게 */
+html[data-screen=phone] #studio38.embed44>header{flex-wrap:wrap!important;overflow-x:visible}
+html[data-screen=phone] #studio38.embed44>header>#edit28{position:static;box-shadow:none;margin-left:auto}
+/* v42 칸 조회 창: [이 칸 입력]을 머리줄 밝은 단추로, 접은 '칸 번호 바꾸기'는 눌러 펼침 */
+#lookup40 #go40{margin-left:auto;background:#fff!important;color:#0c494d!important;border:0;min-height:44px;font-weight:800}
+#lookup40 details.relabel44>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+/* v42 쉬었다 돌아오면 '직전 저장' 줄을 강조(다음 저장 때 원래대로) */
+#lastI32.resume42{flex-wrap:wrap;white-space:normal;border-left:5px solid var(--brand)!important;background:var(--brand-l,#e3f3f0)!important}
+#lastI32.resume42::after{content:attr(data-r42);display:block;flex-basis:100%;font-size:var(--fs-1,13px);color:var(--brand);font-weight:700}

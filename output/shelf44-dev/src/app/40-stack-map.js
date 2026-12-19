@@ -491,9 +491,19 @@ function studio38(){
  if(!id)d.querySelector('.inside40').textContent='이 칸에 등록된 서가번호가 없습니다. 번호 추가 후 서가 묶음 구성을 다시 적용하세요.'
  }
  if(o.cols42){const cur=o.links40?.[key]||'',[ff,bb,ll]=key.split('/').map(Number),def=number50(o.cols42[ff-1][bb-1],doc.plan42.rev?ll:spec(o).levels-ll+1),mine=[...byCell].filter(([c,k])=>k===o.t).map(([c])=>c).sort(ncmp);
-  const box44=document.createElement('div');box44.className='relabel44';
-  box44.innerHTML='<b>칸 번호 바꾸기</b><small>지금: '+xml(cur||'번호 없음')+' · 기본: '+xml(def)+(o.map44&&in44(key,o) in o.map44?' · 직접 지정함':'')+'</small><div class="row40"><input id="code44" list="codes44" maxlength="20" autocomplete="off" aria-label="이 칸에 표시할 번호" placeholder="예: 01-03" value="'+xml(cur||def)+'"><datalist id="codes44">'+mine.map(c=>'<option value="'+xml(c)+'">').join('')+'</datalist><button id="set44" class="solid38">바꾸기</button></div><div class="row40"><button id="def44">기본 번호로</button><button id="none44">번호 없음</button></div><small id="hint44">같은 랙 안의 다른 칸에 있는 번호를 넣으면 두 칸의 번호를 서로 바꿉니다. 서류의 실제 위치는 바뀌지 않고, 도면 칸과 번호의 연결만 바뀝니다.</small>';
+  /* v42: 칸을 누르면 맨 위에 '칸 번호 바꾸기'(도면 고치기)가 크게 나와 보기 중에도 번호를 잘못 바꿀 수 있었음 → 접어 두고, 편집 중일 때만 펼침 */
+  const box44=document.createElement('details');box44.className='relabel44';box44.open=!dlg.classList.contains('view28');
+  box44.innerHTML='<summary><b>칸 번호 바꾸기</b></summary><small>지금: '+xml(cur||'번호 없음')+' · 기본: '+xml(def)+(o.map44&&in44(key,o) in o.map44?' · 직접 지정함':'')+'</small><div class="row40"><input id="code44" list="codes44" maxlength="20" autocomplete="off" aria-label="이 칸에 표시할 번호" placeholder="예: 01-03" value="'+xml(cur||def)+'"><datalist id="codes44">'+mine.map(c=>'<option value="'+xml(c)+'">').join('')+'</datalist><button id="set44" class="solid38">바꾸기</button></div><div class="row40"><button id="def44">기본 번호로</button><button id="none44">번호 없음</button></div><small id="hint44">같은 랙 안의 다른 칸에 있는 번호를 넣으면 두 칸의 번호를 서로 바꿉니다. 서류의 실제 위치는 바뀌지 않고, 도면 칸과 번호의 연결만 바뀝니다.</small>';
   d.querySelector('.inside40').prepend(box44)}
+ /* v42: 고른 칸으로 바로 입력(대장 점검이면 점검)하는 단추. 전에는 이 창에 없고 '작업 현황' 줄의 [이 칸 입력]은 랙 첫 칸으로 가서, 3D에서 고른 칸과 다른 서가로 갔음 */
+ const to40=id||(o.cols42?(o.links40?.[key]||d.querySelector('#code44')?.value||'').trim():'');/* 아직 철이 없는 칸도 도면에 적힌 번호로 입력 시작(대장 없는 서고) */
+ if(!id&&to40){const tn=[...d.querySelector('.inside40').childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent='서가 '+to40+'에 아직 입력한 철이 없습니다. [이 칸 입력]을 누르면 이 서가로 입력을 시작합니다.'}
+ if(to40){const g40=document.createElement('button');g40.id='go40';g40.className='solid38';g40.textContent=LG()?'이 칸 점검':'이 칸 입력';
+  g40.onclick=async()=>{if(dlg.dirty44?.()&&!dlg.healOnly44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');
+   d.querySelector('#close40').click();if(!dlg.classList.contains('embed44')){dlg.close();dlg.remove()}
+   if(LG()){CKS.shelf=to40;CKS.view='chk';CKS.flt='all';go('check')}else{if(await setShelf(to40)===false)return;go('input')}};
+  d.querySelector('#close40').before(g40)}
+ {const c54=dlg.querySelector('.cell54');if(to40&&c54&&[...c54.options].some(x=>x.value===to40))c54.value=to40}/* v42: 아래 '작업 현황' 줄의 칸도 고른 칸으로 맞춤 */
  dlg.append(d);d.showModal();const node=k=>d.querySelector('#'+k+'40');
  if(o.cols42){const q=k=>d.querySelector('#'+k+'44'),hint=t=>{q('hint').textContent=t;q('hint').classList.add('warn43')};
   const put=v=>{v=String(v).trim();if(!okCode44(v))return hint('번호는 20자 이하로, 숫자나 영문을 넣고 < > & 따옴표는 빼 주세요.');

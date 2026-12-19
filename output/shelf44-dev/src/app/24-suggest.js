@@ -20,13 +20,22 @@ function sugAttach(inp,src,onPick,opt){
     else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();sugClose()}})}
 function sugClose(){SUG.open=false;SUG.idx=-1;if(SUG.el)SUG.el.style.display='none'}
 const matchList=(arr,q,lim=8)=>{q=q.toLowerCase().replace(/\s/g,'');if(!q)return arr.slice(0,lim);const a=[],b=[];for(const x of arr){const v=x.k??String(x.v).toLowerCase().replace(/\s/g,'');/* v41: 제목 목록은 다듬은 글자(k)를 미리 들고 있음 */if(v.startsWith(q))a.push(x);else if(v.includes(q))b.push(x);if(a.length>=lim)break}return [...a,...b].slice(0,lim)};
-function deptSrc(q){const set=new Set(M.codes.depts);for(const it of I.values())if(it.dept)set.add(it.dept);return matchList([...set].sort(ncmp).map(v=>({v})),q)}
+let DSC=[],DSCv=-1;
+function deptSrc(q){if(DSCv!==ver){/* v42 G-9: 많이 쓴 순. 기준표에 없는 이름이 1철뿐이면 '1철뿐(오타?)'를 붙여 오타가 퍼지지 않게 */const c=new Map(),std=new Set(M.codes.depts);for(const d of std)c.set(d,0);for(const it of I.values())if(!it.del&&it.dept)c.set(it.dept,(c.get(it.dept)||0)+1);
+  DSC=[...c].sort((a,b)=>b[1]-a[1]||ncmp(a[0],b[0])).map(([v,n])=>({v,s:n===1&&!std.has(v)&&c.size>3?'1철뿐 · 오타?':n?n.toLocaleString()+'철':'기준표'}));DSCv=ver}
+  return matchList(DSC,q)}
 function taskSrc(q){const d=fEl('Dept').value.trim();const arr=[];const seen=new Set();
   for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
   for(const it of I.values())if(it.task&&!seen.has(it.task)&&(!d||it.dept===d)){seen.add(it.task);arr.push({v:it.task,s:'입력한 값'})}
   return matchList(arr,q)}
 let TSC=[],TSCv=-1;
-function titleSrc(q){if(q.length<2)return [];if(TSCv!==ver){/* v41: 철 전체를 정렬하던 것을 제목마다 가장 최근 철 하나만 모아 정렬(5만 철에서 저장 직후 첫 글자가 0.15~0.25초 멈추던 문제) */const m=new Map();for(const it of I.values()){if(it.del||!it.title)continue;const o=m.get(it.title);if(!o||it.at>o.at)m.set(it.title,it)}TSC=[...m.values()].sort((a,b)=>b.at-a.at).map(it=>({v:it.title,s:it.y2||'',k:it.title.toLowerCase().replace(/\s/g,'')}));TSCv=ver}return matchList(TSC,q,6)}
+function titleSrc(q){q=String(q??'').trim();if(q.length<2)return [];if(TSCv!==ver){/* v41: 제목마다 하나만 모음. v42: 쓴 횟수(n)·부서|단위과제별 횟수(dt)·초성(c)도 함께 */const m=new Map();for(const it of I.values()){if(it.del||!it.title)continue;let o=m.get(it.title);if(!o){o={v:it.title,it,n:0,dt:new Map(),k:it.title.toLowerCase().replace(/\s/g,'')};o.c=cho34(o.k);m.set(it.title,o)}o.n++;if(it.at>o.it.at)o.it=it;const dk=(it.dept||'')+'|'+(it.task||'');o.dt.set(dk,(o.dt.get(dk)||0)+1)}TSC=[...m.values()];TSCv=ver}
+  /* v42: 순서 = 같은 부서·단위과제에서 쓴 횟수 > 이 서가에서 최근 > 최근 > 전체 횟수. 초성(ㅈㅊㄱㅇ)으로도 찾음. 옆에 쓴 횟수 */
+  const n=q.toLowerCase().replace(/\s/g,''),ch=isCho34(n);const dk=fEl('Dept').value.trim()+'|'+fEl('Task').value.trim(),dOnly=fEl('Dept').value.trim()+'|',sh=curShelf();
+  const hit=[];for(const x of TSC){const pre=x.k.startsWith(n)||ch&&x.c.startsWith(n);if(pre||x.k.includes(n)||ch&&x.c.includes(n))hit.push([x,pre?1:0])}
+  const dc=x=>{let c=x.dt.get(dk)||0;if(!c&&dOnly!=='|')for(const [k,v] of x.dt)if(k.startsWith(dOnly))c+=v/1000;return c};
+  hit.sort((A,B)=>B[1]-A[1]||dc(B[0])-dc(A[0])||(B[0].it.shelf===sh)-(A[0].it.shelf===sh)||(B[0].it.at||0)-(A[0].it.at||0)||B[0].n-A[0].n);
+  return hit.slice(0,6).map(([x])=>({v:x.v,s:[x.it.y2||'',x.n>1?x.n+'번 씀':''].filter(Boolean).join(' · ')}))}
 function shelfSrc(q){return matchList(shelfList().map(s=>({v:s.id,s:s.done?'끝':''})),q,10)}
 sugAttach(fEl('Dept'),deptSrc);
 sugAttach(fEl('Task'),taskSrc,x=>{},{enterFirst:1});
