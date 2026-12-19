@@ -57,7 +57,7 @@ $('#shPasteGo').onclick=()=>{const bad=[],ok=[];for(const r of $('#shPaste').val
 /* 서가 목록 + 다른 PC에서 합쳐 온 철에만 있는 서가 */
 const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const have=new Set(out.map(s=>s.id));for(const it of I.values()){if(!it.del&&it.shelf&&!have.has(it.shelf)){have.add(it.shelf);out.push({id:it.shelf,t:0,done:0,virt:1})}}return out.sort((a,b)=>ncmp(a.id,b.id))};
 /* ---- 서가·칸 만들기: 서가(한 면)마다 칸 수 ---- */
-function rkState(){if(!M.rk)M.rk={rows:[{a:'01',b:'10',face:1,n:6}],fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
+function rkState(){if(!M.rk)M.rk={rows:[{a:'A',b:'J',face:1,n:6}]/* v59: 처음 값을 알파벳 서가로(A-01은 엑셀·휴대폰에서 날짜로 바뀌지 않음). 현장 번호가 숫자면 01~10으로 고쳐 씀 */,fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
 function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();const faces=String(f.faces||'A,B').split(/[,\s/]+/).filter(Boolean).slice(0,4);
   /* v39: 범위가 틀린 줄(40~35, A1~B3)을 말없이 건너뛰던 것 → sum에 {bad,row}로 남겨 미리보기에 빨갛게, [만들기]는 거절 */
   for(const [ri,w] of R.rows.entries()){const n=+w.n;if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};const skip=()=>sum.push({bad:1,row:ri+1});

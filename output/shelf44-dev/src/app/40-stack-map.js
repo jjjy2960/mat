@@ -5,9 +5,13 @@ const MMD=[['prog','점검 진행'],['bad','없음·위치다름'],['old','보�
 const mint=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
 function code42(id){
  const [k,sep,cl]=parts49(id);
- return /^\d{2,3}$/.test(k)&&+k>0&&/^\d{1,2}$/.test(cl)&&+cl>0&&+cl<=12?[k,cl]:null
+ return (/^\d{2,3}$/.test(k)&&+k>0||/^[A-Z]$/.test(k))&&/^\d{1,2}$/.test(cl)&&+cl>0&&+cl<=12?[k,cl]:null
 }
 const num42=n=>String(n).padStart(2,'0');
+/* v59: 알파벳 서가(A-01, B-03)도 도면을 자동으로 그림. 숫자 서가가 먼저, 그다음 A~Z */
+const kL59=k=>/^[A-Z]$/.test(k);
+const kCmp59=(a,b)=>(kL59(a)-kL59(b))||(kL59(a)?a.localeCompare(b):+a-+b||a.localeCompare(b));
+const kAt59=(s,j)=>kL59(s)?(s.charCodeAt(0)+j<=90?String.fromCharCode(s.charCodeAt(0)+j):''):(+s+j<=999?String(+s+j).padStart(s.length,'0'):'');
 function plan42(ids,bays=5,faces=2,rev=false,manual=''){
  const keys=new Set(),plain=new Set(),top=new Map(),slots50=new Set(),over53=new Set();let levels=0;
  for(const id of ids){const c=code42(id);if(c){const sig=c[0]+':'+Number(c[1]);if(slots50.has(sig))plain.add(c[0]);slots50.add(sig);keys.add(c[0]);top.set(c[0],Math.max(top.get(c[0])||0,+c[1]))}else{const p=parts49(id);if(/^\d{2,3}$/.test(p[0])&&/^\d{1,3}$/.test(p[2])&&+p[2]>12){over53.add(p[0]);continue}plain.add(p[0])}}/* v53 D2: 13칸 이상인 열은 칸 하나 때문에 열 전체가 도면에서 빠졌음 → 12칸까지 그리고 나머지 칸만 뺌 */
@@ -30,6 +34,7 @@ function plan42(ids,bays=5,faces=2,rev=false,manual=''){
  for(const line of manual.trim().split(/\n+/)){
  const sides=line.trim().split('/');if(sides.length>2)throw Error('한 서가 묶음에는 A면과 B면만 지정하세요.');
  add(...sides.map(str=>str.trim().split(/[,， ]+/).flatMap(v=>{
+ const L=/^([A-Za-z])(?:[-~]([A-Za-z]))?$/.exec(v);if(L){const a=L[1].toUpperCase().charCodeAt(0),b=(L[2]||L[1]).toUpperCase().charCodeAt(0);if(Math.abs(b-a)>=16)throw Error('번호 범위를 확인하세요. 예) A-D / E-H');return Array.from({length:Math.abs(b-a)+1},(_,i)=>String.fromCharCode(a+i*Math.sign(b-a)))}
  const m=/^(\d{1,3})(?:[-~](\d{1,3}))?$/.exec(v);
  if(!m||!+m[1]||m[2]&&(!+m[2]||Math.abs(+m[2]-m[1])>=16))throw Error('번호 범위를 확인하세요. 예) 01-04 / 05-08');
  const a=+m[1],b=+(m[2]||a);
@@ -38,11 +43,11 @@ function plan42(ids,bays=5,faces=2,rev=false,manual=''){
  }
  const missing=[...keys].filter(k=>!used.has(k));if(missing.length)throw Error('빠진 번호대가 있습니다. '+missing.slice(0,8).join(', '))
  }else{
- const sorted=[...keys].sort((a,b)=>+a-+b||a.localeCompare(b)),size=bays*faces;
+ const sorted=[...keys].sort(kCmp59),size=bays*faces;
  for(let i=0;i<sorted.length;){
  const start=sorted[i],arr=[];if(used.has(start)){i++;continue}
- for(let j=0;j<size&&+start+j<=999;j++){
- const k=String(+start+j).padStart(start.length,'0');
+ for(let j=0;j<size&&kAt59(start,j);j++){
+ const k=kAt59(start,j);
  if(used.has(k)||plain.has(k))break;
  arr.push(k);if(sorted[i]===k)i++
  }
@@ -165,7 +170,7 @@ function studio38(){
  for(const [i,o] of r.entries()){
  const c=o.cols42,s=o.spec;
  if(!israck(o)||!s||!Array.isArray(c)||c.length!==2||!c.every(a=>Array.isArray(a)&&a.length<=16)||!c[0].length||s.levels!==(v.groups[i]?.levels??v.levels)||s.bays!==Math.max(...c.map(a=>a.length))||s.faces!==(c[1].length?2:1)||v.groups[i]?.t!==o.t||JSON.stringify(c)!==JSON.stringify(v.groups[i].cols))return false;
- for(const k of c.flat()){if(typeof k!=='string'||!/^\d{2,3}$/.test(k)||!+k||seen.has(k))return false;seen.add(k)}
+ for(const k of c.flat()){if(typeof k!=='string'||!(/^\d{2,3}$/.test(k)&&+k||kL59(k))||seen.has(k))return false;seen.add(k)}
  for(const [key,id] of Object.entries(o.links40||{})){
  const [f,b,l]=key.split('/').map(Number);
  if(!c[f-1]?.[b-1]||!(l>=1&&l<=s.levels)||typeof id!=='string'||!id)return false
