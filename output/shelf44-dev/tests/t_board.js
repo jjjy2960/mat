@@ -13,9 +13,9 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,modal,dl,card})=>{
   const a=await info();console.log('목록 조사 현황',JSON.stringify(a));
   if(a.dash)bad('예전 서가 승인 현황(중복 목록)이 남음');if(a.chips.length<5)bad('처리할 일 숫자 부족');if(a.people)bad('배정자별 진척이 처음부터 펼쳐짐');
   if(a.help>200)bad('도움말 글이 밖에 '+a.help+'자');
-  const unk=+(a.chips.find(x=>x.startsWith('실물 수 미입력'))||'=0').split('=')[1].replace(/\D/g,'');
-  await pg.click('.c46[data-f46=unk]');await pg.waitForTimeout(400);const b=await info();console.log('실물 수 미입력 누름',JSON.stringify({tiles:b.tiles,page:b.page,head:b.head,all:b.all}));
-  if(!b.head.includes('실물 수 미입력만')||!b.all)bad('거르기 표시 안 됨');if(!b.page.includes(unk+'칸'))bad('거른 서가 수가 숫자와 다름 '+b.page+' vs '+unk);
+  const unk=+(a.chips.find(x=>x.startsWith('실물 수 안 적음'))||'=0').split('=')[1].replace(/\D/g,'');
+  await pg.click('.c46[data-f46=unk]');await pg.waitForTimeout(400);const b=await info();console.log('실물 수 안 적음 누름',JSON.stringify({tiles:b.tiles,page:b.page,head:b.head,all:b.all}));
+  if(!b.head.includes('실물 수 안 적음만')||!b.all)bad('거르기 표시 안 됨');if(!b.page.includes(unk+'칸'))bad('거른 서가 수가 숫자와 다름 '+b.page+' vs '+unk);
   await pg.click('#hAll46');await pg.waitForTimeout(300);const c=await info();if(c.all||c.head.includes('만'))bad('전체 보기로 안 돌아감');
   // 대장 불러온 뒤 대장 숫자
   await tab('out');await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));

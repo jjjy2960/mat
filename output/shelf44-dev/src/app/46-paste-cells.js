@@ -165,7 +165,7 @@ const WARN48=new Set(['권호']),PROC48=new Set(['미확정','미점검','서가
 function split48(units){const warn=[],proc=[],body=[];for(const u of units)(WARN48.has(u[0])?warn:PROC48.has(u[0])?proc:body).push(u);return {warn,proc,body}}
 /* 확정해도 되는 철: 자기 철(대장 철 아님)이고 미확정이며 보완 필요·연도 이상이 없는 철 ([목록 정리]의 '한꺼번에 확정'과 같은 기준) */
 function okCand48(){const ck=checks();return live().filter(x=>!x.del&&!x.ledOf&&!isLed(x)&&!x.ok&&!(ck.flags.get(x.id)||[]).some(f=>f==='need'||f==='year'))}
-/* 승인해도 되는 서가: 막힘(실물 수 미입력·수량차이·충돌·점검 미완료·미발견·미확정 철 등)이 없고 아직 승인·반려가 아닌 서가 */
+/* 승인해도 되는 서가: 막힘(실물 수 안 적음·수량차이·충돌·점검 미완료·미발견·미확정 철 등)이 없고 아직 승인·반려가 아닌 서가 */
 function signCand48(a){return a.list.filter(g=>g.id&&!g.block&&!['승인','반려'].includes(g.state))}
 async function diagnose(final){
  for(;;){
@@ -176,7 +176,7 @@ async function diagnose(final){
  const acts=[{label:'닫기',v:null},{label:'검사표 저장',v:1}];
  if(okL.length)acts.push({label:`문제 없는 철 ${okL.length.toLocaleString()}철 모두 확정`,v:3});
  if(sgL.length)acts.push({label:`서가 ${sgL.length.toLocaleString()}곳 모두 승인`,v:4});
- if(final&&!blockN)acts.push({label:'납품용 Excel 생성',v:2,cls:'p'});
+ if(final&&!blockN)acts.push({label:'납품용 엑셀 만들기',v:2,cls:'p'});
  const sec=(h,L,extra='')=>L.length||extra?'<p class="sec48"><b>'+h+'</b> '+[grp(L),extra].filter(Boolean).join(' · ')+'</p>':'';
  const warnExtra=dupN?'중복 후보 <b>'+dupN+'</b>묶음 <span class="mut">([목록 정리]의 중복 후보에서 확인)</span>':'';
  const v=await modal('<h3>'+(final?'납품 전 검사':'조사 상태 진단')+'</h3><p>승인 '+a.list.filter(g=>g.state==='승인').length+' / '+a.list.length+'칸 · 막는 사유 '+blockN+'건 · 알리는 사유 '+(sp.warn.length+dupN)+'건</p>'
@@ -364,7 +364,7 @@ function status28(){
  const s=curShelf(),key=[M.sid,ver,I.size,s].join('|');
  if(key!==key28){num28=0;for(const x of I.values())if(!x.del&&!x.ledOf&&locOf(x)===s&&(!isLed(x)||['있음','위치다름'].includes(x.chk)))num28++;key28=key}
  const n=M.shelves[s]?.expected,has=n!=null&&n!=='',pct=n>0?Math.round(num28/n*100):null;
- el.innerHTML='<span>'+ico28('pin')+esc(s?'서가 '+s+' '+place27():'서가 미선택')+'</span><span>'+esc(M.dev.name)+'</span><span class="run28">'+(s?num28.toLocaleString()+'철'+(has?' / '+esc(n)+'철':' · 실물 수 미입력'):'전체 '+listItems().length.toLocaleString()+'철')+'</span>'+(pct!=null?'<progress max="100" value="'+Math.min(pct,100)+'" aria-label="현재 서가 수량 대비 등록률"></progress><b>'+pct+'%</b>':'')+(s&&TAB==='input'&&!READONLY?'<button type="button" class="btn s done22'+(M.shelves[s]?.done?' p':'')+'" data-done22>'+(M.shelves[s]?.done?'끝냄 · 풀기':'서가 완료')+'</button>':'');
+ el.innerHTML='<span>'+ico28('pin')+esc(s?'서가 '+s+' '+place27():'서가 미선택')+'</span><span>'+esc(M.dev.name)+'</span><span class="run28">'+(s?num28.toLocaleString()+'철'+(has?' / '+esc(n)+'철':' · 실물 수 안 적음'):'전체 '+listItems().length.toLocaleString()+'철')+'</span>'+(pct!=null?'<progress max="100" value="'+Math.min(pct,100)+'" aria-label="현재 서가 수량 대비 등록률"></progress><b>'+pct+'%</b>':'')+(s&&TAB==='input'&&!READONLY?'<button type="button" class="btn s done22'+(M.shelves[s]?.done?' p':'')+'" data-done22>'+(M.shelves[s]?.done?'끝냄 · 풀기':'서가 완료')+'</button>':'');
 }
 /* v22 세로 화면에서는 [서가 완료]가 '서가·설정' 쪽에 숨어 있어, 위치 줄에도 같은 단추를 둠 */
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-done22]'))$('#shDone')?.click()});

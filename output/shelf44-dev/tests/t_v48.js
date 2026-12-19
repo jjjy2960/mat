@@ -1,4 +1,4 @@
-// v48: 관리자 납품 전 정리 — 납품 전 검사에서 막는 사유/알리는 사유 나눔, 문제 없는 철 모두 확정, 수량 맞는 서가 모두 승인, 알리는 사유(권호 빈틈)만 남으면 납품용 Excel 단추
+// v48: 관리자 납품 전 정리 — 납품 전 검사에서 막는 사유/알리는 사유 나눔, 문제 없는 철 모두 확정, 수량 맞는 서가 모두 승인, 알리는 사유(권호 빈틈)만 남으면 납품용 엑셀 단추
 require('./env.js');const base=require('./base.js');
 const bad=[];const ok=(c,m)=>{if(!c){bad.push(m);console.log('Error: '+m)}};
 const F=process.argv[2];
@@ -13,7 +13,7 @@ const F=process.argv[2];
   let d=await final();console.log('  처음 단추',JSON.stringify(d?.b));
   ok(d&&/막는 사유/.test(d.t),'납품 전 검사에 막는 사유 묶음이 없음');
   ok(d&&d.b.some(b=>/문제 없는 철 \d+철 모두 확정/.test(b)),'문제 없는 철 모두 확정 단추 없음');
-  ok(d&&!d.b.some(b=>/납품용 Excel/.test(b)),'막는 사유가 있는데 납품용 Excel 단추가 보임');
+  ok(d&&!d.b.some(b=>/납품용 엑셀/.test(b)),'막는 사유가 있는데 납품용 엑셀 단추가 보임');
   // 2) 모두 확정 → 확인 → 미확정은 0(보완 필요·연도 이상 철 제외)
   if(await press('모두 확정')){await W(400);await press('^확정');await W(900)}
   const unok=await S(()=>{const ck=checks();return [...__slr.I.values()].filter(x=>!x.del&&!x.ok&&!(ck.flags.get(x.id)||[]).some(f=>f==='need'||f==='year')).length});
@@ -27,7 +27,7 @@ const F=process.argv[2];
   if(await press('모두 승인')){await W(400);await press('^승인');await W(900)}
   const notOk=await S(()=>hubData().list.filter(g=>g.state!=='승인').length);
   ok(notOk===0,'모두 승인 뒤에도 승인 안 된 서가 '+notOk+'곳');
-  // 4) 보존기간을 채우고 권호 빈틈(1/3, 3/3)만 남기면: 알리는 사유뿐이라 납품용 Excel 단추가 보여야 함
+  // 4) 보존기간을 채우고 권호 빈틈(1/3, 3/3)만 남기면: 알리는 사유뿐이라 납품용 엑셀 단추가 보여야 함
   await S(()=>{const L=[...__slr.I.values()].filter(x=>!x.del);const t=Date.now();for(const x of L){if(!x.ret||x.ret==='모름')setF(x,'ret','10년',t);setOk(x,true,t+1);markItem(x.id)}
     const [a,b]=L;for(const [x,v] of [[a,'1/3'],[b,'3/3']]){setF(x,'title','권호시험48',t+2);setF(x,'y1',2001,t+2);setF(x,'y2',2001,t+2);setF(x,'dept','총무과',t+2);setF(x,'vol',v,t+2);setOk(x,true,t+3);markItem(x.id)}});
   await S(()=>{const t=Date.now()+10;for(const g of hubData().list){const M=__slr.M,r=M.shelves[g.id]??=shNew(g.id,t,Object.keys(M.shelves).length);shSet(r,'expected',g.n,t)}for(const g of hubData().list){const r=__slr.M.shelves[g.id];if(!r)continue;shSet(r,'sign',{state:'승인',by:'시험',t,sig:g.sig},t);shSet(r,'done',t,t)}markMeta()});
@@ -36,7 +36,7 @@ const F=process.argv[2];
   const left=await S(()=>{const g={};for(const u of auditData().units)g[u[0]]=(g[u[0]]||0)+1;return g});console.log('  남은 사유',JSON.stringify(left));
   ok(Object.keys(left).length===1&&left['권호'],'시험 준비 실패: 권호 말고 남은 사유 '+JSON.stringify(left));
   ok(d&&/알리는 사유/.test(d.t),'권호 빈틈이 알리는 사유로 보이지 않음');
-  ok(d&&d.b.some(b=>/납품용 Excel/.test(b)),'알리는 사유만 남았는데 납품용 Excel 단추가 없음');
+  ok(d&&d.b.some(b=>/납품용 엑셀/.test(b)),'알리는 사유만 남았는데 납품용 엑셀 단추가 없음');
   await closeAll();
  });
 
@@ -103,6 +103,13 @@ const F=process.argv[2];
   await S(()=>document.querySelector('#dupW48')?.click());await w(500);
   const v2=await S(tu=>({hasT:tu.every(id=>!!document.querySelector(`#tdWrap tr[data-id="${id}"]`)),lab:/약한 후보 · 시작연도 2010·2011/.test(document.querySelector('#tdWrap').innerText)}),r.tu);
   console.log('  펼침',JSON.stringify(v2));ok(v2.hasT&&v2.lab,'펼친 뒤 약한 후보 묶음이 안 보임');
+ });
+ // 8) 화면 낱말: 같은 뜻 다른 말(갱신·배정자·Excel), 어려운 행정 말(미입력·조회·초기화·이격) 정리
+ await base(F,10,async({pg,tab,S})=>{const hit=new Set();
+  for(const t of ['start','hub','move','draw','out']){await tab(t);await pg.waitForTimeout(600);
+   const txt=await S(()=>[...document.querySelectorAll('button,label,th,h2,h3,h4,option,[placeholder],[title]')].filter(e=>e.offsetParent!==null||e.tagName==='OPTION').map(e=>(e.innerText||'')+' '+(e.placeholder||'')+' '+(e.title||'')).join('\n'));
+   for(const w of ['갱신','미입력','Excel','조회','초기화','이격','배정자','MF 사례'])if(txt.includes(w))hit.add(t+':'+w)}
+  console.log('  남은 낱말',JSON.stringify([...hit]));ok(!hit.size,'바꾸기로 한 낱말이 화면에 남음: '+[...hit].join(', '));
  });
  console.log(bad.length?'결과: 실패 '+bad.length:'t_v48 모두 통과');
 })();

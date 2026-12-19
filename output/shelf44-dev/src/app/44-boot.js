@@ -75,7 +75,7 @@ function hubData(){
  for(const g of list){
  const {s,n}=g,ex=s.expected,sg=s.sign;
  if(!ledger){if(ex==null)unknown++;else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
- g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 미입력':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
+ g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 안 적음':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
  g.sig=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')]);
  g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig||g.block?'재검토':sg.state):g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
  }
@@ -103,27 +103,27 @@ function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!
  const per=n/days.size,need=Math.ceil(left/per);return '남은 서가 '+left+'곳 · 최근 작업일 하루 '+(Math.round(per*10)/10)+'곳 마감 → 약 '+need+' 작업일'}
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
- const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 미입력')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
- hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 갱신')}${hb('allHistory49','이력')}</div>
+ const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':'서가 '+(unknown||list.length).toLocaleString()+'곳 실물 수 안 적음')+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
+ hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 새로 고침')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v],i)=>i===3?'<div class="apv37">'+k+'<b>'+v+'</b><progress aria-label="승인한 서가 비율" max="'+(list.length||1)+'" value="'+approved+'"></progress></div>':'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button><span class="eta37" id="eta37">${esc(eta37(list))}</span></div>
  <div id="board46"></div>
  <div class="row"><input id="hId" autocomplete="off" placeholder="관리번호 예 A-0001" aria-label="이력 조회 관리번호">${hb('hLog','철 이력')}</div></div>
  <div class="zone"><details id="uxMap"><summary>서고 배치도 · 위치와 마감 현황</summary><div id="uxMapInner"></div></details></div><div class="zone"><div class="row"><h3 id="hTilesH" style="margin:0">서가별 수량과 마감</h3><button class="btn s" id="hAll46" hidden>전체 서가 보기</button></div>
- <div class="row"><input id="hFind" placeholder="서가 또는 배정자 검색" aria-label="서가 또는 배정자 검색"><select id="hState" aria-label="마감 상태"><option value="">전체 상태</option>${[...new Set(list.map(g=>g.state))].map(st=>'<option>'+esc(st)+'</option>').join('')}</select><label><input id="hGroup" type="checkbox" style="vertical-align:middle;min-height:20px;width:auto"> 열별 보기</label>${hb('hPrev','이전')}<span id="hPage" aria-live="polite"></span>${hb('hNext','다음')}</div>
+ <div class="row"><input id="hFind" placeholder="서가 또는 담당자 찾기" aria-label="서가 또는 담당자 찾기"><select id="hState" aria-label="마감 상태"><option value="">전체 상태</option>${[...new Set(list.map(g=>g.state))].map(st=>'<option>'+esc(st)+'</option>').join('')}</select><label><input id="hGroup" type="checkbox" style="vertical-align:middle;min-height:20px;width:auto"> 열별 보기</label>${hb('hPrev','이전')}<span id="hPage" aria-live="polite"></span>${hb('hNext','다음')}</div>
  <div id="hTiles" class="tiles"></div></div>
  <div class="zone"><details id="actual50"><summary>입력자별 실적 · ${actual.size}명</summary><div class="scroll"><table class="t"><thead><tr><th>입력자</th><th>등록</th><th>대장 점검</th><th>오늘 합계</th></tr></thead><tbody>${[...actual].map(([w,z])=>'<tr><td>'+esc(w)+'</td><td>'+z.join('</td><td>')+'</td></tr>').join('')}</tbody></table></div></details></div>
- <div class="zone"><details id="hPeople46"><summary>배정자별 진척과 완료 예상일 · ${people.size}명</summary>
+ <div class="zone"><details id="hPeople46"><summary>담당자별 진척과 완료 예상일 · ${people.size}명</summary>
  <div class="scroll"><table class="t"><thead><tr><th>배정자</th><th>처리 / 목표</th><th>진행률</th><th>철 / 일</th><th>예상 완료</th></tr></thead><tbody>${[...people.values()].map((z,j)=>`<tr><td>${esc(z.w)}</td><td>${z.n} / ${z.total}</td><td>${unknown||!z.total?'—':(100*z.n/z.total).toFixed(1)+'%'}</td><td><input type="number" style="width:92px" min="1" class="hRate" aria-label="${esc(z.w)} 하루 처리량" value="${esc(lsGet('rate:'+M.sid+':'+z.w)||'')}"></td><td class="hEnd"></td></tr>`).join('')}</tbody></table></div><b id="hEta"></b></details></div>
- <div class="zone"><details><summary>도움말 · 현황 보는 법</summary><p>완료는 현장 작업을 끝낸 상태이고 승인은 관리자가 확인한 상태입니다. 도면의 서가 묶음은 여러 번호대를 포함할 수 있습니다.</p><p>${unknown?'실물 수 미입력 '+unknown+'칸 · 모든 수량을 입력하면 전체 등록률과 완료일을 계산합니다.':ledger?'미발견도 점검 실적에 포함합니다. 실물 수는 발견한 철과 대장 외 철을 현재 위치에서 셉니다.':'등록률과 승인률은 다릅니다. 수량이 일치해도 실물을 대조하세요.'}</p><p>처리할 일의 숫자를 누르면 그 서가만 아래 목록에 남습니다. 서가를 눌러 실물 수를 입력하고 승인을 요청하세요. 카드에는 등록 철 / 실물 철과 권 수가 표시됩니다.</p><p>배정자별 진척은 배정 서가의 실적입니다. 실제 입력자는 각 기록물의 이력에서 확인하세요. 최근 하루 평균 처리량을 직접 입력하면 완료 예상일을 계산합니다. 주말을 제외하며 공휴일과 검수 시간은 별도입니다.</p><p>기존 ‘이 서가 끝’은 현장 표시입니다. 수량과 충돌을 확인한 후 요청하고, 관리 모드에서 승인하거나 반려합니다. 변경 시 재검토로 돌아갑니다. 관리 모드는 사용자 인증을 제공하지 않습니다.</p><p>이력은 수정판에서 기록한 변경부터 확인할 수 있습니다. 다른 기기에서도 수정판을 사용하세요. 조사 전체를 복구하려면 시작 탭의 사본을 이용하세요.</p></details></div>`;
+ <div class="zone"><details><summary>도움말 · 현황 보는 법</summary><p>완료는 현장 작업을 끝낸 상태이고 승인은 관리자가 확인한 상태입니다. 도면의 서가 묶음은 여러 번호대를 포함할 수 있습니다.</p><p>${unknown?'실물 수 안 적음 '+unknown+'칸 · 모든 수량을 입력하면 전체 등록률과 완료일을 계산합니다.':ledger?'미발견도 점검 실적에 포함합니다. 실물 수는 발견한 철과 대장 외 철을 현재 위치에서 셉니다.':'등록률과 승인률은 다릅니다. 수량이 일치해도 실물을 대조하세요.'}</p><p>처리할 일의 숫자를 누르면 그 서가만 아래 목록에 남습니다. 서가를 눌러 실물 수를 입력하고 승인을 요청하세요. 카드에는 등록 철 / 실물 철과 권 수가 표시됩니다.</p><p>배정자별 진척은 배정 서가의 실적입니다. 실제 입력자는 각 기록물의 이력에서 확인하세요. 최근 하루 평균 처리량을 직접 입력하면 완료 예상일을 계산합니다. 주말을 제외하며 공휴일과 검수 시간은 별도입니다.</p><p>기존 ‘이 서가 끝’은 현장 표시입니다. 수량과 충돌을 확인한 후 요청하고, 관리 모드에서 승인하거나 반려합니다. 변경 시 재검토로 돌아갑니다. 관리 모드는 사용자 인증을 제공하지 않습니다.</p><p>이력은 수정판에서 기록한 변경부터 확인할 수 있습니다. 다른 기기에서도 수정판을 사용하세요. 조사 전체를 복구하려면 시작 탭의 사본을 이용하세요.</p></details></div>`;
  const store50=uxKey()+':board50',state50=ux.resume===false?{}:uxRead(store50,{})||{};
  const PS46=()=>mode44()==='phone'?24:mode44()==='tablet'?48:80;
  let page=Math.max(0,Math.floor((Number(state50.offset)||0)/PS46())),f46=['idle','req','bad','unk'].includes(state50.f)?state50.f:'';
  $('#hFind').value=String(state50.q||'');$('#hState').value=state50.state||'';if($('#hState').selectedIndex<0)$('#hState').selectedIndex=0;$('#hGroup').checked=!!state50.group;
  for(const [a,d] of [['today50','actual50'],['people50','hPeople46']])$('#'+a).onclick=()=>{const box=$('#'+d);box.open=true;box.querySelector('summary').focus();box.scrollIntoView({block:'center'})};
  const P46={bad:g=>['재검토','수량차이'].includes(g.state)||!!g.issues||!!g.missing&&!g.s.exception,req:g=>g.state==='요청',unk:g=>g.s.expected==null&&!!g.id,idle:g=>['미작업','배정'].includes(g.state)};
- const N46={bad:'확인 필요 서가',req:'관리자 승인 대기',unk:'실물 수 미입력',idle:'아직 안 한 서가'};
+ const N46={bad:'확인 필요 서가',req:'관리자 승인 대기',unk:'실물 수 안 적음',idle:'아직 안 한 서가'};
  function board46(){
   const live=[...I.values()].filter(a=>!a.del),led=live.filter(isLed);
   const rows=Object.keys(P46).map(k=>[k,N46[k],list.filter(P46[k]).length]);
@@ -153,14 +153,14 @@ function hub(){
  if(unknown||left&&(!(r>=1)||!Number.isFinite(n))){ends[j].textContent='—';missing++;return}
  ends[j].textContent=n?workday(n):'완료';max=Math.max(max,n)});
  /* v39: 실물 수가 빈 서가가 있어 계산이 안 될 때도 '처리량을 입력하세요'만 나와 무엇을 할지 몰랐음 */
- if(unknown){$('#hEta').innerHTML='서가 '+unknown+'곳의 실물 철 수가 비어 있어 계산할 수 없습니다. 서가 카드를 눌러 실물 수를 적으세요. <button type="button" class="btn s" id="hUnk39">실물 수 미입력 서가 보기</button>';
+ if(unknown){$('#hEta').innerHTML='서가 '+unknown+'곳의 실물 철 수가 비어 있어 계산할 수 없습니다. 서가 카드를 눌러 실물 수를 적으세요. <button type="button" class="btn s" id="hUnk39">실물 수 안 적음 서가 보기</button>';
   $('#hUnk39').onclick=()=>{const c=$('#board46 [data-f46="unk"]');if(c&&!c.disabled&&c.getAttribute('aria-pressed')!=='true')c.click();else $('#hTilesH')?.scrollIntoView({block:'center'})};return}
  $('#hEta').textContent=!total?'목표 수량이 없습니다.':missing?'예상 완료가 —인 줄에 하루 처리량(1 이상)을 적으세요.':max?'전체 예상 완료 '+workday(max)+' · '+max+' 작업일':'목표 수량 도달'}
  $$('.hRate').forEach((el,j)=>el.oninput=()=>{lsSet('rate:'+M.sid+':'+[...people.keys()][j],el.value);eta()});eta()
 }
 function workday(n){const d=new Date();if(n>1000000)return '범위 초과';while(d.getDay()%6===0&&n){d.setDate(d.getDate()+1);if(d.getDay()===1)n--}d.setDate(d.getDate()+7*Math.floor(n/5));n%=5;while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d.toLocaleDateString('ko-KR')}
 /* v39: 막힘 사유만 보이고 어디서 무엇을 할지 말하지 않았음 → 사유별 다음 할 일 */
-const NEXT39={'서가 미지정':'목록 정리에서 이 철들의 서가를 지정하세요.','실물 철 수 미입력':'위 칸에 센 실물 철 수를 적고 [수량 저장]을 누르세요.','수량차이':'등록 수와 실물 수를 맞추세요 (누락·중복 확인 후 [수량 저장]).','미해결 충돌':'목록 정리에서 같은 칸 충돌을 먼저 처리하세요.','삭제 충돌':'목록 정리에서 삭제 충돌을 먼저 처리하세요.','점검 미완료':'대장 점검에서 이 서가의 남은 철을 점검하세요.','미발견 기록물':'관리자가 [미발견 사유]를 적어야 합니다.','반려 미처리':'반려된 철을 고친 뒤 다시 확정하세요.','미확정 철':'목록 정리 탭에서 이 서가의 철을 골라 [확정]하세요.','필수값 확인':'제목·생산연도가 비었거나 틀린 철을 고치세요.'};
+const NEXT39={'서가 미지정':'목록 정리에서 이 철들의 서가를 지정하세요.','실물 철 수 안 적음':'위 칸에 센 실물 철 수를 적고 [수량 저장]을 누르세요.','수량차이':'등록 수와 실물 수를 맞추세요 (누락·중복 확인 후 [수량 저장]).','미해결 충돌':'목록 정리에서 같은 칸 충돌을 먼저 처리하세요.','삭제 충돌':'목록 정리에서 삭제 충돌을 먼저 처리하세요.','점검 미완료':'대장 점검에서 이 서가의 남은 철을 점검하세요.','미발견 기록물':'관리자가 [미발견 사유]를 적어야 합니다.','반려 미처리':'반려된 철을 고친 뒤 다시 확정하세요.','미확정 철':'목록 정리 탭에서 이 서가의 철을 골라 [확정]하세요.','필수값 확인':'제목·생산연도가 비었거나 틀린 철을 고치세요.'};
 async function shelfPanel(g){
  const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','w');
  const sg=s.sign,acts=[{label:'닫기',v:null},{label:'수량 저장',v:'count',cls:'p'},{label:'입력으로',v:'input'},{label:'서가 이동',v:'move'},{label:'3D 위치',v:'map54'}];

@@ -436,11 +436,11 @@ function renderMove(){
  <input id="to33" list="places33" placeholder="서가 선택 또는 새 번호 입력" value="${esc(p.to)}" autocomplete="off">
  <datalist id="places33">${names.filter(s=>s&&s!==p.from).map(s=>'<option value="'+esc(s)+'"></option>').join('')}</datalist>
  <div class="suggest33">${aux?"":[...new Set([...p.recent,...names.filter(s=>!place(s).q).slice(0,5),...names.slice(0,5)])].filter(s=>s&&s!==p.from&&names.includes(s)).slice(0,4).map(s=>'<button data-target33="'+esc(s)+'">'+esc(s)+'</button>').join('')}</div>
- <label class="hint33" for="cap33">도착 칸 총 수용량 · 권 단위 (선택)</label><input id="cap33" type="number" min="1" step="1" inputmode="numeric" placeholder="미입력 시 수용량 검사 생략" value="${esc(p.cap)}">`:'<b class="label33">'+(waiting?'배치할 위치':'이동 기록')+'</b>'}
+ <label class="hint33" for="cap33">도착 칸에 들어가는 권 수 (안 적어도 됨)</label><input id="cap33" type="number" min="1" step="1" inputmode="numeric" placeholder="안 적으면 수용량 검사 안 함" value="${esc(p.cap)}">`:'<b class="label33">'+(waiting?'배치할 위치':'이동 기록')+'</b>'}
  <div id="review33"></div>
  <div class="actions33"><button id="apply33" class="btn p"></button>${waiting?'<button id="cancel33" class="btn">선택 계획 취소</button>':''}</div>
  <p class="hint33">계획 저장 후에도 현재 위치는 유지됩니다. 배치 완료 시 실제 위치가 바뀌며 대장의 원래 서가번호는 보존됩니다.</p>
- <button id="sheet33" class="btn" ${d.pending+d.finished?'':'disabled'}>이동 지시서 Excel</button>
+ <button id="sheet33" class="btn" ${d.pending+d.finished?'':'disabled'}>이동 지시서 엑셀</button>
  </aside></div>`;
  async function change(fn){if(lock33)return;if(p.ids.size&&!await ask61('선택한 '+p.ids.size+'철을 해제하고 전환할까요?',{ok:'해제하고 전환'})){renderMove();return}clean33(p);fn();renderMove();
  if((p.view==='review'||p.view==='history')&&!p.classic&&innerWidth<=900){
