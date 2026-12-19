@@ -74,11 +74,11 @@ const put=async(pg,sh,t)=>{await tab(pg,'input');await pg.fill('#inShelf',sh);aw
    ok(st.includes('박 자료 아직 안 합침'),'시작 화면 준비 줄에 다른 기기 자료를 아직 안 합친 것: '+st.replace(/\s+/g,' ').slice(0,120));
    if(!DEV){
     // ── C3 표본 검수: 그날 입력분·3%
-    await tab(pg,'out');await pg.waitForTimeout(300);await pg.evaluate(()=>document.querySelector('[data-k48=rep]')?.click());await pg.waitForTimeout(300);
+    await tab(pg,'out');await pg.waitForTimeout(300);await pg.evaluate(()=>document.querySelector('[data-k48=au]')?.click());await pg.waitForTimeout(300);
     ok(!!await pg.$('#auDay')&&!!await pg.$('#auToday')&&!!await pg.$('[data-aupct="3"]'),'표본 검수에 날짜·[오늘]·[3%]');
     await pg.evaluate(()=>{const x=[...__slr.I.values()].find(x=>x.title==='가 철');x.at=Date.now()-3*864e5});
     await pg.evaluate(()=>document.getElementById('auToday').click());await pg.waitForTimeout(150);
-    const pm=await pg.evaluate(()=>document.getElementById('auPopMsg').textContent);ok(pm==='대상 2철','[오늘]을 누르면 오늘 입력한 철만 대상 (3철 중 사흘 전 1철 뺌): '+pm);
+    const pm=await pg.evaluate(()=>document.getElementById('auPopMsg').textContent);ok(/^대상(\(로트\))? 2철$/.test(pm),/* v43: 문구가 '대상(로트) 2철'로 바뀜 */'[오늘]을 누르면 오늘 입력한 철만 대상 (3철 중 사흘 전 1철 뺌): '+pm);
     await pg.evaluate(()=>document.querySelector('[data-aupct="3"]').click());ok(await pg.inputValue('#auN')==='1','[3%]는 대상 2철의 3%를 올림해 1철');
     await pg.evaluate(()=>document.getElementById('auGo').click());await pg.waitForTimeout(250);
     const au=await pg.evaluate(()=>({day:__slr.M.au?.scope?.day,n:__slr.M.au?.ids?.length,txt:document.getElementById('auBody').innerText}));

@@ -31,6 +31,6 @@ run(process.argv[2],20,async({pg,tab,errs})=>{let bad=0;const ok=(c,m)=>{console
  await pg.fill('#find28','결과보고서');await w(200);ok(await pg.evaluate(()=>{const e=document.querySelector('#empty28');return !e.hidden&&/출력/.test(e.textContent)}),'검색하면 [출력] 탭 안내');
  await pg.keyboard.press('Escape');await w(200);
  // 출력 탭에는 그대로 있음
- await tab('out');await w();await pg.evaluate(()=>document.querySelector('[data-k48=rep]').click());await w();ok(await vis('#rep48')&&await vis('#auPan'),'출력: 결과보고서·표본 검수 있음');
+ await tab('out');await w();await pg.evaluate(()=>document.querySelector('[data-k48=rep]').click());await w();ok(await vis('#rep48'),'출력: 결과보고서 있음');await pg.evaluate(()=>document.querySelector('[data-k48=au]').click());await w();ok(await vis('#auPan'),'출력: 검수 카드에 표본 검수 있음');
  console.log('errs',JSON.stringify(errs));if(errs.length)bad++;console.log(bad?'실패 '+bad:'통과');if(bad)throw new Error('tabs27 '+bad);
 },process.env.DEV);

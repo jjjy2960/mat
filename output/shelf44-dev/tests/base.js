@@ -20,7 +20,7 @@ module.exports = async (file, N, body, devName) => {
   const toast=()=>pg.evaluate(()=>document.querySelector('#toast')?.innerText?.replace(/\s+/g,' ')||'');
   const dl=async(fn)=>{const [d]=await Promise.all([pg.waitForEvent('download',{timeout:8000}).catch(()=>null),fn()]);if(!d)return null;const p=OUT+'dl/'+(globalThis.DLN||'')+'_'+d.suggestedFilename();await d.saveAs(p);return p};
   // 12-15j 출력 카드: 단추가 든 카드를 먼저 연다 (카드가 없는 옛 판에서는 아무 일도 안 함)
-  const card=async id=>{await pg.waitForTimeout(80);await pg.evaluate(id=>{const el=document.getElementById(id);if(!el||!document.querySelector('#cards48'))return;const map={tfPan48:'tf',rep48:'rep',rpPan:'rep',auPan:'rep',soPan:'more',outMore:'more',exPan:'due',outLed:'chk'};let p=el;while(p&&p.id!=='t-out'){if(map[p.id]){document.querySelector('[data-k48='+map[p.id]+']')?.click();return}p=p.parentElement}if(p)document.querySelector('[data-k48=list]')?.click()},id);await pg.waitForTimeout(80)};
+  const card=async id=>{await pg.waitForTimeout(80);await pg.evaluate(id=>{const el=document.getElementById(id);if(!el||!document.querySelector('#cards48'))return;const map={tfPan48:'tf',rep48:'rep',rpPan:'rep',auPan:'au',soPan:'more',outMore:'more',exPan:'due',outLed:'chk'};let p=el;while(p&&p.id!=='t-out'){if(map[p.id]){document.querySelector('[data-k48='+map[p.id]+']')?.click();return}p=p.parentElement}if(p)document.querySelector('[data-k48=list]')?.click()},id);await pg.waitForTimeout(80)};
   try{await body({pg,tab,modal,toast,dl,dialogs,errs,card,S:pg.evaluate.bind(pg)})}catch(e){console.log('SCRIPT ERROR',e.message.split('\n')[0])}
   console.log('errs',JSON.stringify(errs.slice(0,6)));await br.close();
 };

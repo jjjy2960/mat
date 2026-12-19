@@ -1553,3 +1553,16 @@ html:root[data-skin=high] .chip54.on54{background:#ffe066}
  html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .chip54{min-height:40px}
  html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .chip54 b{font-size:14px}
 }
+/* v43: 도면 편집 화면(PC 위쪽 배치)에서는 상자가 4줄로 쌓여 도면을 약 120px 밀었음 → 서가 칩 대신 서가 선택 상자, 찾기·칸 선택을 한 줄에 (옆 패널 배치는 아래 규칙이 그대로 이김) */
+@media (min-width:901px){
+ #studio38 .map54{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px}
+ #studio38 .map54>.nav54{display:none}
+ #studio38 .map54>.find54,#studio38 .map54>.sel54{flex:1 1 320px;flex-wrap:nowrap}
+ #studio38 .map54>.legend54{flex:1 1 100%;font-size:12px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54>.nav54{display:flex}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54>.find54,html[data-layout13=wide] #studio38.embed44:not(.config13) .map54>.sel54{flex:0 0 auto;flex-wrap:wrap}
+}
+@media (min-width:901px){
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>.map54{flex-wrap:nowrap;align-items:stretch}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54>.legend54{flex:0 0 auto}
+}

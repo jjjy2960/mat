@@ -31,8 +31,8 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,modal,dl,card,toast,errs})=
   await grab('결과보고서',()=>pg.evaluate(()=>opRun('report')),6);
   await grab('이동목록',hub('move'));
   // 표본 검수: 뽑고 결과 몇 개 넣고 내보내기
-  await tab('out');await card('auGo');if(await pg.$('#auGo')){await pg.evaluate(()=>document.querySelector('#auGo').click());await wait(400);if(await pg.$('#modal.on'))await modal('last');
-    await pg.evaluate(()=>{const S=window.__slr;const ids=S.AU?.ids||[];ids.slice(0,4).forEach((id,i)=>S.auSet(id,i%2?'ok':'bad'))});await wait(200);
+  await tab('out');await pg.evaluate(()=>document.querySelector('[data-k48=au]')?.click());await wait(300);/* v43: 표본 검수는 '검수' 카드(누르기 전엔 #auGo가 그려지지 않음) */if(await pg.$('#auGo')){await pg.evaluate(()=>document.querySelector('#auGo').click());await wait(400);if(await pg.$('#modal.on'))await modal('last');
+    await pg.evaluate(()=>{const S=window.__slr;const ids=S.M.au?.ids||[];ids.slice(0,4).forEach((id,i)=>S.auSet(id,i%2?'ok':'bad'))});await wait(200);
     await grab('표본검수',hub('audit'))}else bad('표본 뽑기 단추 없음');
   // 이동 화면: 지시서, 이동 이력 검색 결과
   await tab('move');await wait(500);
