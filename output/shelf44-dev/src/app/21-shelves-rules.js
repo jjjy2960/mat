@@ -43,25 +43,31 @@ $('#cdFile').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xls,.xlsm,.csv,
 /* 서가 칸: 필드마다 고친 시각(tf). 합칠 때 필드별로 더 새 값을 씀. tf 없는 예전 판 칸은 t를 모든 필드의 시각으로 봄 */
 const SHF=['parts49','exception','expected','sign','done','by','asg','del','order'];
 /* v22: 새로 만든(또는 지웠다 다시 만든) 서가는 모든 칸에 만든 시각을 찍음. 그래야 병합 때 다른 기기의 더 옛날 값(삭제·배정·실물 수)이 되살아나지 않음 */
-function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};for(const f of SHF)r.tf[f]=t;if(old)r.del=0;return r}
+/* v65: 이 기기에 처음 생기는 서가(old 없음)까지 모든 칸에 지금 시각을 찍어, 합칠 때 다른 기기가 먼저 적은 서가 완료·실물 수·승인·배정이 빈 값에 덮여 지워졌음
+   (v41에서 [입력]으로 처음 연 서가만 고쳤고 [서가·칸 만들기]·붙여넣기·배정 등은 그대로였음) → 처음 생기는 서가는 지움 여부·순서만 지금 시각, 나머지는 0.
+   지웠다 다시 만드는 서가(old 있음)는 그대로 모든 칸에 지금 시각(옛 값이 되살아나지 않게) */
+function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};for(const f of SHF)r.tf[f]=old||f==='del'||f==='order'?t:0;if(old)r.del=0;return r}
 function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;if(!r.tf){r.tf={};for(const k of SHF)r.tf[k]=r.t||0}r.tf[f]=t;r.t=Math.max(r.t||0,t)}
 function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c);let ch=false;
   for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)||ts===tf(c,f)&&stable(s[f])>stable(c[f])){if(s[f]===undefined)delete n[f];else n[f]=s[f];if(!n.tf){n.tf={};for(const k of SHF)n.tf[k]=c.t||0}/* v37: 나머지 칸 시각이 비어 다음 합치기 때 옛 값에 밀리던 문제 */n.tf[f]=ts;ch=true}}
   if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
 /* v22 서가 번호로 쓸 수 있는지 (붙여넣기·상자 옮기기·자리 찾기 공통). 안 되면 이유 문장 */
 function shelfBad22(k){k=String(k||'').trim();if(!k)return '서가 번호를 적으세요';if(k.length>20)return '서가 번호는 20자 이하';if(BADK.has(k)||k==='(서가 없음)')return '쓸 수 없는 서가 번호입니다';if(/[<>&"'`~～,→\u0000-\u001f]/.test(k))return '서가 번호에 ~ , < > 따옴표는 쓸 수 없습니다 (범위가 아니라 서가 하나만)';if(!/[0-9A-Za-z]/.test(k))return '서가 번호에는 숫자나 영문이 있어야 합니다';return ''}
+function ro65(){if(READONLY||LOCK_LOST||busyImport){toast('지금은 서가를 바꿀 수 없습니다 (읽기 전용이거나 작업 파일을 합치는 중)','w');return true}return false}
 function addShelves(list,parts=null){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);if(parts?.has(k))shSet(M.shelves[k],"parts49",parts.get(k),t);n++}markMeta();return n}
 $('#shPaste').onkeydown=e=>e.stopPropagation();
-$('#shPasteGo').onclick=()=>{const bad=[],ok=[];for(const r of $('#shPaste').value.split(/\r?\n/)){const k=r.trim();if(!k)continue;if(shelfBad22(k))bad.push(k);else ok.push(k)}
-  const n=addShelves(ok);$('#shPaste').value=bad.join('\n');toast(`서가 ${n}개를 추가했습니다`+(bad.length?` · ${bad.length}줄은 서가 번호 모양이 아니라 빼고 칸에 남겼습니다 (한 줄에 서가 하나, 20자 이하, ~ 쉼표 따옴표 없이. 범위는 위의 [서가·칸 만들기]를 쓰세요)`:''),bad.length?'w':'');renderCodes()};
+$('#shPasteGo').onclick=()=>{if(ro65())return;const bad=[],ok=[];let tab65=0;
+  /* v65: CR만 있는 줄바꿈(옛 맥·일부 프로그램)이 한 줄로 읽히고, 전각 하이픈(－ ‐ –)·폭 없는 공백이 섞인 번호가 다른 서가로 들어가고, 엑셀 두 열을 복사하면 탭 때문에 모두 거절되던 문제 → 정리해서 읽고, 탭이면 첫 칸만 씀 */
+  for(let r of $('#shPaste').value.split(/\r\n|\r|\n/)){r=r.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-');if(r.includes('\t')){r=r.split('\t').find(x=>x.trim())||'';tab65++}const k=r.trim();if(!k)continue;if(shelfBad22(k))bad.push(k);else ok.push(k)}
+  const n=addShelves(ok);$('#shPaste').value=bad.join('\n');toast(`서가 ${n}개를 추가했습니다`+(tab65?` · 엑셀 여러 열 ${tab65}줄은 첫 칸만 썼습니다`:'')+(bad.length?` · ${bad.length}줄은 서가 번호 모양이 아니라 빼고 칸에 남겼습니다 (한 줄에 서가 하나, 20자 이하, ~ 쉼표 따옴표 없이. 범위는 위의 [서가·칸 만들기]를 쓰세요)`:''),bad.length?'w':'');renderCodes()};
 /* 서가 목록 + 다른 PC에서 합쳐 온 철에만 있는 서가 */
 const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const have=new Set(out.map(s=>s.id));for(const it of I.values()){if(!it.del&&it.shelf&&!have.has(it.shelf)){have.add(it.shelf);out.push({id:it.shelf,t:0,done:0,virt:1})}}return out.sort((a,b)=>ncmp(a.id,b.id))};
 /* ---- 서가·칸 만들기: 서가(한 면)마다 칸 수 ---- */
 function rkState(){if(!M.rk)M.rk={rows:[{a:'A',b:'J',face:1,n:6}]/* v59: 처음 값을 알파벳 서가로(A-01은 엑셀·휴대폰에서 날짜로 바뀌지 않음). 현장 번호가 숫자면 01~10으로 고쳐 씀 */,fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
 function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();const faces=String(f.faces||'A,B').split(/[,\s/]+/).filter(Boolean).slice(0,4);
   /* v39: 범위가 틀린 줄(40~35, A1~B3)을 말없이 건너뛰던 것 → sum에 {bad,row}로 남겨 미리보기에 빨갛게, [만들기]는 거절 */
-  for(const [ri,w] of R.rows.entries()){const n=+w.n;if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};const skip=()=>sum.push({bad:1,row:ri+1});
-    const a=String(w.a||'').trim(),b=String(w.b||'').trim();let racks=[];
+  for(const [ri,w] of R.rows.entries()){const n=+String(w.n??'').normalize('NFKC').trim();if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};const skip=()=>sum.push({bad:1,row:ri+1});
+    const a=String(w.a||'').normalize('NFKC').trim(),b=String(w.b||'').normalize('NFKC').trim();let racks=[];  /* v65: 전각 숫자(０１)를 0칸·서가 하나로 읽던 문제 */
     if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999){skip();continue}for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1)))}
     else if(a){/* v21 글자 범위: A~F, 앞 글자 같은 번호 A01~A20 (ArchivesSpace 위치 일괄 생성처럼) */
       const L=/^[A-Za-z]$/,P=/^([A-Za-z가-힣]+)(\d+)$/;
@@ -96,7 +102,7 @@ $('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(
   markMeta();renderRk()});
 $('#rkAdd').onclick=()=>{const R=rkState();const l=R.rows[R.rows.length-1]||{b:'0',n:6};const nb=/^\d+$/.test(String(l.b))?pad(+l.b+1,String(l.b).length):'';R.rows.push({a:nb,b:nb,face:l.face||1,n:l.n||6});markMeta();renderRk();const ins=$$('#rkRows .rkrow:last-child input');if(ins[0])ins[0].focus()};
 ['rkPa','rkSep','rkPc','rkFaces'].forEach(i=>$('#'+i).oninput=()=>{const f=rkState().fmt;f.pa=+$('#rkPa').value||0;f.sep=$('#rkSep').value;f.pc=+$('#rkPc').value||0;f.faces=$('#rkFaces').value;markMeta();rkPrev()});
-$('#rkGo').onclick=()=>{const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','w');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
+$('#rkGo').onclick=()=>{if(ro65())return;const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','w');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
 // 원래 번호를 변경하지 않는다. 새 번호는 생성 당시의 경계를 함께 보관한다.
 function parts49(id){
  const a=M?.shelves?.[id]?.parts49;
@@ -157,13 +163,17 @@ function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it)
 function rackWho(a){const w=new Set(a.map(x=>x.s.asg||''));return w.size===1?[...w][0]:(w.size>1?'여러 명':'')}
 /* v39: '01 ~ 03'처럼 ~ 앞뒤에 띄어 쓰면 먼저 띄어쓰기로 잘라 ['01','~','03']이 되어 막혔음 → ~ 둘레 공백을 먼저 없앰. 못 찾은 부분은 rackSel.bad에 남겨 알림에 씀 */
 function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new Set();rackSel.bad='';
+  /* v65: 앞·뒤 두 면 서가는 번호대 이름이 01A·01B(알파벳은 AA·AB)라, 칸 안 예시대로 01~03을 적으면 '서가가 없습니다'였음 → 면 글자를 뗀 이름으로도 찾음 */
+  const fc65=String(rkState().fmt.faces||'A,B').split(/[,\s/]+/).filter(Boolean);const base65=k=>{for(const f of fc65)if(k.length>f.length&&k.endsWith(f)&&ks.includes(k))return k.slice(0,-f.length);return k};
+  const B65=[...new Set(ks.map(base65))];const byB=b=>ks.filter(k=>k===b||base65(k)===b);
   /* v53 B3: 빈칸으로 먼저 잘라 '별관 1층' 같은 번호대를 찾지 못했음 → 쉼표로 나누고, 통째로 이름이 아니면 그때 빈칸으로 나눔 */
   const parts=[];for(const seg of String(q||'').replace(/\s*[~～]\s*/g,'~').split(/[,，]/).map(x=>x.trim()).filter(Boolean)){const whole=seg.split('~').every(x=>ks.includes(x.trim()));if(whole||ks.includes(seg))parts.push(seg);else parts.push(...seg.split(/\s+/).filter(Boolean))}
   for(const part of parts){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
-    if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a<0||b<0){rackSel.bad=part;return null}for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
-    else{if(!ks.includes(part)){rackSel.bad=part;return null}out.add(part)}}
+    if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a>=0&&b>=0){for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
+      else{const x=B65.indexOf(m[1].trim()),y=B65.indexOf(m[2].trim());if(x<0||y<0){rackSel.bad=part;return null}for(let i=Math.min(x,y);i<=Math.max(x,y);i++)byB(B65[i]).forEach(k=>out.add(k))}}
+    else{if(ks.includes(part))out.add(part);else{const hit=byB(part);if(!hit.length){rackSel.bad=part;return null}hit.forEach(k=>out.add(k))}}}
   return G.filter(g=>out.has(g[0]))}
-function assign(q,who){const G=rackSel(q);if(!G||!G.length)return toast((rackSel.bad?`'${rackSel.bad}' 서가가 없습니다. `:'')+'서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
+function assign(q,who){if(ro65())return;const G=rackSel(q);if(!G||!G.length)return toast((rackSel.bad?`'${rackSel.bad}' 서가가 없습니다. `:'')+'서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
   for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]=shNew(s.id,t,Object.keys(M.shelves).length));shSet(r,'asg',who||undefined,t);n++}
   markMeta();toast(who?`서가 ${G.map(g=>g[0]).join(', ')} (${n}칸)을 ${who}에게 배정했습니다`:`서가 ${G.map(g=>g[0]).join(', ')}의 배정을 지웠습니다`);renderCodes()}
 $('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입력자 이름을 적으세요','w');assign($('#asRk').value,w)};
@@ -205,7 +215,7 @@ async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 �
  for(const id of removed)delShelf(id);
  AccessQ.event('칸 변경 완료','',summary);renderCodes();status([summary,warning].filter(Boolean).join(' / '))
 }
-$('#legacy49').onclick=async()=>{
+$('#legacy49').onclick=async()=>{if(ro65())return;
  const p=modal('<h3>이전 붙임번호 구분</h3><p>서가와 칸이 숫자로 붙은 이전 자료에만 적용합니다. 번호 자체는 바뀌지 않습니다. 다른 번호가 섞였다면 취소하세요.</p><label>서가 자릿수 <input id="oldR49" type="number" min="1" max="10" value="2"></label> <label>칸 자릿수 <input id="oldC49" type="number" min="1" max="3" value="2"></label><p id="oldHint49" role="status"></p>',[{label:'취소',v:null},{label:'구분 적용',v:1}]);
  const r=$('#oldR49'),c=$('#oldC49'),hint=$('#oldHint49'),btn=$('#modalBox [data-i="1"]'),sid=M.sid;
  let a=[];
