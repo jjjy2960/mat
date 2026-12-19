@@ -632,6 +632,7 @@ function studio38(){
  if(elevation&&israck(hit())){
  const o=hit(),s=spec(o),sc=Math.min(1020/s.length,536/s.height),ww=s.length*sc,hh=s.height*sc,X=(1440-ww)/2,Y=785-hh,bw=ww/s.bays,base=s.base*sc,step=(hh-base)/s.levels;
  const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const hi54=[]; /* v43: 찾은 칸 테두리는 이웃 칸에 가려지지 않게 맨 나중에 그림 */
  out.pop();out.push(text(720,172,o.t+'   /   '+brief39(s),28),text(720,207,(face40===1?'A면':'B면')+(o.cols42?'   ·   '+(doc.plan42.rev?'아래':'위')+'부터 01칸   ·   회색은 미등록':doc.rows41?'   ·   진한 번호는 연결됨 / 회색은 미등록   ·   mm':'   ·   칸 번호는 아래부터 표시   ·   mm'),18,'#466779'),box(X,Y,ww,hh,'#294558'));
  for(let b=0;b<s.bays;b++){
  out.push(text(X+(b+.5)*bw,Y-14,o.cols42?(o.cols42[face40-1][b]?o.cols42[face40-1][b]+'열':'—'):(b+1)+'련',Math.min(21,bw*.29)));
@@ -644,6 +645,8 @@ function studio38(){
  if(tag){
  const live=code&&byCell.get(code)===o.t;
  if(live)out.push(box(x+4,y+step*.16,bw-8,step*.78,MapP.cell(code)));
+ if(live&&MapP.n(code)&&bw>=60&&step>=34)out.push(text(x+bw-7,y+step*.34,MapP.n(code)+'철',Math.min(14,step*.26),'#14394b','end',600)); /* v43: 칸마다 철 수 */
+ if(code&&code===MapP.hi())hi54.push('<rect class="hi54" x="'+(x+2)+'" y="'+(y+2)+'" width="'+(bw-4)+'" height="'+(step-4)+'" fill="none" stroke="#c2410c" stroke-width="5" rx="5"/>');
  out.push(text(x+bw*.5,y+step*.68,tag,Math.min(step*.43,bw*.85/tag.length*1.42,34),live?'#075953':'#617584'))
  }
  if(edit&&(!o.cols42||col42))out.push(pick40(sel,face40,b+1,s.levels-l,x,y,bw,step));
@@ -651,6 +654,7 @@ function studio38(){
  }
  out.push(box(X+b*bw,Y,4,hh-base,'#849cab'))
  }
+ out.push(...hi54);
  out.push(box(X,Y,ww,5,'#047667'),box(X,Y+hh-base,ww,base,'#264657'),text(X+ww+22,Y+hh/2,'높이 '+s.height,19,'#235164','start'),text(720,831,'←　전체 길이 '+s.length+'　→',22),text(720,878,'깊이 '+s.depth+' mm　 /　첫 선반 '+s.base+' mm　 /　전체 '+s.bays*s.levels*s.faces+'칸',20))
  }else{
  for(const o of a)if(israck(o)&&o.spec.drive)for(const t of [.12,.88]){
@@ -754,7 +758,7 @@ function studio38(){
  if(israck(hit())){const s=spec(hit());face40=Math.min(face40,s.faces);bay40=Math.min(bay40,s.bays);level40=Math.min(level40,s.levels)}
   controls40();if(!israck(hit())){elevation=false;solo=false}if(!iso)solo=false;
  dlg.classList.toggle('flat38',!iso);
- el('view').innerHTML=art(true);dlg.version54=ver;MapP.paint(dlg,doc,byCell,sel,i=>{sel=i;face40=bay40=level40=1;draw()});
+ el('view').innerHTML=art(true);dlg.version54=ver;MapP.paint(dlg,doc,byCell,sel,(i,front)=>{sel=i;face40=bay40=level40=1;if(front&&israck(doc.objects[i])){if(doc.plan42&&!doc.plan42.rev)level40=spec(hit()).levels;solo=iso=false;elevation=true}draw()}); /* v43: 서가 칩·찾기로 고르면 정면도로 바로 보여 줌 */
  el('view').setAttribute('aria-label',(elevation?'정면도':iso?'3D 도면':'평면도')+' · '+cells41.length+'칸');
  el('view').setAttribute('role','region');
  el('view').firstChild.style.width=zoom*100+'%';el('view').style.setProperty('--z13',zoom*100+'%');

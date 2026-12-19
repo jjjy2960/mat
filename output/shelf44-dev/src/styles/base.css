@@ -1498,3 +1498,58 @@ html[data-skin=night] .verdict43.v-fail{background:#3a1614;border-color:#d0605a}
 }
 @media(max-width:600px){#auMain table.autab td{background:transparent!important}#auMain table.autab tr.auok{background:#eef7f1}#auMain table.autab tr.aubad{background:#fdf0ec}
  html[data-skin=night] #auMain table.autab tr.auok{background:#13291e}html[data-skin=night] #auMain table.autab tr.aubad{background:#33181a}}
+
+/* v43: 3D 도면 서가 이동 칩·찾기·상태 범례 (태블릿 보기 모드에서도 보임) */
+#studio38 .map54{display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.nav54{display:flex;align-items:stretch;gap:6px;min-width:0}
+.nav54>.btn{min-width:44px;min-height:52px;font-size:24px;padding:0 6px}
+.chips54{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;flex:1;min-width:0;padding-bottom:4px;scrollbar-width:thin}
+.chip54{flex:0 0 auto;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:92px;min-height:52px;padding:6px 10px 8px;border-radius:10px;border:1px solid rgba(20,57,75,.16);background:#fff;color:#14394b;position:relative;cursor:pointer;text-align:left;font:inherit;overflow:hidden}
+.chip54 b{font-size:15px;line-height:1.2;white-space:nowrap}
+.chip54 b em{font-style:normal;display:inline-block;min-width:16px;margin-right:4px;border-radius:4px;text-align:center;font-size:12px;line-height:16px}
+.chip54 span{font-size:12px;color:#4c6574;white-space:nowrap}
+.chip54 i{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:#0f766e}
+.chip54.st-bad{border-color:#e98b78}.chip54.st-bad b em{background:#ffaea0;color:#7a1d0c}
+.chip54.st-left{border-color:#e6c35c}.chip54.st-left b em{background:#ffe29c;color:#6b4a00}
+.chip54.st-done{background:#e3f4f1}.chip54.st-done b em{background:#0f766e;color:#fff}
+.chip54.on54{border:2px solid #0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.18);background:#d7efeb}
+.chip54:focus-visible{outline:3px solid #c2410c;outline-offset:1px}
+.find54 .loc54{flex:2 1 220px;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #b9cfd6;font:inherit;font-size:15px;background:#fff;color:#14394b}
+.locmsg54{font-size:13px;color:#285160;flex:1 1 140px}
+.legend54{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;line-height:1.6;margin:0!important;color:#285160}
+.legend54 span{display:inline-flex;align-items:center;gap:5px}
+.legend54 i{display:inline-flex!important;align-items:center;justify-content:center;width:16px!important;height:16px!important;margin:0!important;border-radius:4px;font-style:normal;font-size:11px;font-weight:700;color:#14394b;border:1px solid rgba(20,57,75,.2)}
+html[data-layout13=wide] #studio38.embed44 .map54{margin:0 0 6px}
+html:root[data-skin=night] .chip54{background:#17262c;color:#dcebe8;border-color:#35505a}
+html:root[data-skin=night] .chip54 span,html:root[data-skin=night] .locmsg54,html:root[data-skin=night] .legend54{color:#a9c3c9}
+html:root[data-skin=night] .chip54.st-done{background:#163a37}
+html:root[data-skin=night] .chip54.on54{background:#1d4844;border-color:#5fd0c0}
+html:root[data-skin=night] .chip54 i{background:#5fd0c0}
+html:root[data-skin=night] .find54 .loc54{background:#0f1c21;color:#e6f2f0;border-color:#35505a}
+html:root[data-skin=high] .chip54{border:2px solid #000;color:#000;background:#fff}
+html:root[data-skin=high] .chip54.on54{background:#ffe066}
+@media (max-width:600px){.chip54{min-width:80px}.find54 .loc54{flex-basis:100%}}
+@media print{.map54{display:none!important}}
+/* v43: 넓은 화면(태블릿 가로·PC)은 세로 높이가 모자라(탭 S7+ 가로 610px) 위 상자 대신 도면 오른쪽 옆 패널로: 서가 목록(세로)·찾기·칸·범례 */
+@media (min-width:901px){
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,27%);grid-template-rows:minmax(0,1fr);gap:8px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>#view38{grid-column:1;grid-row:1;height:100%;min-height:0}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>.map54{grid-column:2;grid-row:1;margin:0;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .nav54{order:3;flex:1 1 auto;min-height:120px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .nav54>.btn{display:none}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .chips54{flex-direction:column;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;padding:0 2px 0 0}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .chip54{flex-direction:row;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:4px 10px 6px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .find54{order:1;flex-wrap:wrap}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .sel54{order:2;flex-wrap:wrap}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .legend54{order:4;font-size:12px;gap:2px 8px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .rack54{display:none}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .loc54{flex:1 1 140px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .locmsg54{flex:1 1 100%;font-size:12px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .cell54{flex:1 1 120px}
+}
+@media (min-width:901px){
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .cell54{flex:1 1 100%}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .go54{flex:1 1 100%;min-height:44px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .chip54{min-height:40px}
+ html[data-layout13=wide] #studio38.embed44:not(.config13) .map54 .chip54 b{font-size:14px}
+}
