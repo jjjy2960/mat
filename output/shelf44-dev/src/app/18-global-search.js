@@ -12,7 +12,7 @@ function recentList34(){try{return JSON.parse(localStorage.getItem('slr-recent34
 /* [찾기]에 나오는 기능: 화면(탭)과 작업 도구 */
 function acts34(){const out=[];
   for(const b of kbTabs())out.push({k:'tab:'+b.dataset.t,label:b.textContent.replace(/\s+/g,' ').trim()+' 화면',kind:'화면',run:()=>{go(b.dataset.t)}});
-  for(const [k,l] of (typeof TOOLS34!=='undefined'?TOOLS34:[]))out.push({k:'tool:'+k,label:l,kind:'작업 도구',al:(TOOL_AL34[k]||''),run:()=>runTool34(k)});
+  for(const [k,l] of (typeof toolList34==='function'?toolList34():[]))/* v62: 현장 모드에서도 관리용 도구가 찾기에 나왔음 */out.push({k:'tool:'+k,label:l,kind:'작업 도구',al:(TOOL_AL34[k]||''),run:()=>runTool34(k)});
   return out}
 function actFind34(q){if(!gsN(q))return [];return acts34().filter(a=>match34(q,a.label+' '+(a.al||''))).slice(0,6)}
 /* v54 서가 번호 찾기: '09-09'(또는 '9-9', '0909')를 치면 그 서가로 바로 감. 같은 번호가 맨 위, 앞이 같은 번호는 최대 5개 */

@@ -33,5 +33,22 @@ run(process.argv[2],8,async({pg,tab,toast})=>{
  if(!has)ok(false,'보관한 조사 [지우기] 단추 없음');
  else{await pg.fill('#archT','지우기');await w(100);await S(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('#modal.on');const b=[...d.querySelectorAll('button')].find(b=>/^지우기$/.test(b.textContent.trim()));b.click()});await w(1200);
   const tt=await toast();ok(/복구 지점에 사본/.test(tt),'보관한 조사를 지우면 복구 지점에 사본을 남김 → '+tt.slice(0,80))}
+ // 6) 작업 도구: 현장 모드에서는 현장용만, 없는 도구 이름, 구역 해제 확인
+ await S(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());setLayer45('field')});await w(300);
+ const f6=await S(()=>({acts:acts34().filter(a=>a.kind==='작업 도구').map(a=>a.label)}));
+ ok(f6.acts.length&&!f6.acts.some(l=>/기준본|작업 파일 병합|구역·번호/.test(l))&&f6.acts.some(l=>/인수인계/.test(l)),'현장 모드 [찾기]에 관리용 도구가 안 나옴 → '+f6.acts.join('|').slice(0,160));
+ await S(()=>document.querySelector('#opOpen').click());await w(400);
+ const f6b=await S(()=>[...document.querySelectorAll('#modalBox [data-op], dialog[open] [data-op]')].map(b=>b.dataset.op));
+ ok(f6b.includes('handoff')&&f6b.includes('again')&&!f6b.includes('base')&&!f6b.includes('import'),'현장 모드 작업 도구 창에 현장용만 → '+f6b.join(','));
+ await lastBtn('닫기');await w(300);
+ await S(()=>opRun('base'));await w(400);
+ ok(/관리 모드/.test(await toast()),'현장 모드에서 [전체 기준본 저장]은 관리 모드 확인 → '+(await toast()).slice(0,60));
+ await S(()=>setLayer45('admin'));await w(300);
+ await S(()=>opRun('excel'));await w(400);
+ ok(/없는 도구/.test(await toast()),'없는 도구 이름이면 안내(오류 아님) → '+(await toast()).slice(0,60));
+ await S(()=>opRun('zone'));await w(500);
+ await pg.fill('#opCode','ZZ');await lastBtn('배정 해제');await w(500);
+ const z6=await S(()=>!!(__slr.M.zones||{}).ZZ);
+ ok(!z6&&/배정된 구역이 없습니다/.test(await toast()),'배정 없는 기호 해제는 빈 항목을 만들지 않음 → zones.ZZ='+z6+' '+(await toast()).slice(0,50));
  if(bad.length)throw Error(bad.length+'건 실패');
 });

@@ -113,7 +113,7 @@ async function stream29(f){
 async function clear29(c){if(c){for(let i=1;i<=c.n;i++)await idbDel('stream29:'+c.key+':'+i);await idbDel('pending29')}}
 
 const compact32=matchMedia('(max-width:620px), (max-height:500px) and (max-width:960px) and (pointer:coarse)');
-const choices32={move:'서가 이동',find:'철 찾기',check:'대장 점검',input:'입력',hub:'작업 현황',map:'배치도',save:'작업 파일 (전체)',zip:'백업 ZIP',drafts:'초안',delta:'변경분',import:'파일 병합',compare:'충돌 검토',excel:'분할 Excel',health:'상태 진단',report:'결과보고서',undo:'일괄 취소',trash:'휴지통',handoff:'인수인계'};
+const choices32={move:'서가 이동',find:'철 찾기',check:'대장 점검',input:'입력',hub:'작업 현황',map:'배치도',save:'작업 파일 (전체)',zip:'백업 ZIP',drafts:'초안',delta:'변경분',import:'파일 병합',compare:'충돌 검토',health:'상태 진단',report:'결과보고서',undo:'일괄 취소',trash:'휴지통',handoff:'인수인계'};
 let identity32='',prefs32={},counts32={},recent32='',lastCheck32='',auto32='',barKey32='',seqAt32=0;
 const phone32=()=>mode44()==='phone';
 function sync32(){
