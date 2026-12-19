@@ -16,16 +16,16 @@ function expList19(){
     {k:'form',name:'목록대장',d:'고른 양식 그대로 (기관 제출용). 범위: '+scopeT,c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outForm'),csv:click('outFormCsv')},
     {k:'transfer',name:'이관목록',d:'이관할 철 목록',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outTransfer')},
     {k:'work',name:'전체 작업목록',d:'지운 철·검사 표시까지 모든 칸 (작업 확인용)',c:n(all),off:!all&&'철이 없습니다',xl:click('outWork')},
-    {k:'sorted',name:'분류 목록',d:'[출력 > 정렬]에서 고른 기준으로 묶어 정렬',c:'',xl:click('soXlsx')}]],
+    {k:'sorted',name:'분류 목록',d:'[출력 > 그 밖의 출력 > 분류 목록]에서 고른 기준으로 묶어 정렬',c:'',xl:click('soXlsx')}]],
    ['대장 점검',[
     {k:'led',name:'점검 결과',d:'대장 + 대장 밖 철, 현황·불일치 시트',c:led?n(led.n):'',off:!led&&'대장을 먼저 불러오세요 ([대장 점검])',xl:()=>ledXlsx(),csv:()=>ledCsv()},
     {k:'led2',name:'2차 대조용 대장',d:'다음 점검 때 대장으로 다시 불러오는 파일',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outLedger')},
     {k:'ledsort',name:'대장 정렬',d:'[대장 점검 > 대장 정렬] 화면에서 묶음·순서를 고른 뒤 저장',c:'',off:!led&&'대장을 먼저 불러오세요',open:()=>{CKS.view='sort';go('check')}}]],
    ['보고',[
     {k:'report',name:'결과보고서 (7종 · 1만 줄이 넘는 표는 시트가 나뉨)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all),off:!all&&'철이 없습니다',xl:()=>opRun('report')},
-    {k:'daily',name:'일일보고',d:'[출력 > 일일보고]에서 고른 날짜 ('+rpDay()+')',c:'',xl:click('rpXlsx')},
+    {k:'daily',name:'일일보고',d:'[출력 > 보고서]에서 고른 날짜 ('+rpDay()+')',c:'',xl:click('rpXlsx')},
     (()=>{let n=null;try{n=exRows().R.length}catch{}return {k:'retain',name:'보존기간 경과 명단 (평가·폐기 검토)',d:'[출력]에서 고른 기준 연도',c:n==null?'':n+'건',off:n===0?'기준 연도에 경과한 철이 없습니다':'',xl:click('exXlsx')}})(),
-    {k:'audit',name:'표본 검수 결과',d:'무작위 표본 대조 결과',c:M.au?n((M.au.ids||[]).length):'',off:!M.au&&'표본 검수를 먼저 하세요 ([작업 도구 > 무작위 표본검수])',xl:()=>auXlsx()}]],
+    {k:'audit',name:'표본 검수 결과',d:'무작위 표본 대조 결과',c:M.au?n((M.au.ids||[]).length):'',off:!M.au&&'표본 검수를 먼저 하세요 ([출력 > 검수])',xl:()=>auXlsx()}]],
    ['이동',[
     {k:'move',name:'이동 목록 (지시서)',d:'옮길 자리를 정한 철',c:n(mv),off:!mv&&'옮길 자리를 정한 철이 없습니다',xl:()=>moveXlsx()}]],
    ['작업 파일',[

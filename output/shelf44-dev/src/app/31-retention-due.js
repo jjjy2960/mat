@@ -2,7 +2,10 @@
    v26: 대상(대장 철/새로 입력한 철) 고르기, 3년 안 도래 포함, 화면 미리보기·부서별·보존기간별 요약, CSV, 엑셀에 요약·계산 못 한 철 시트 */
 function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value,src=($('#exSrc')&&isLedSurvey())?$('#exSrc').value:'all';const o=memoV7obj('ex|'+Y+'|'+w+'|'+src,()=>exRows0(Y,w,src));return {Y:o.Y,R:o.R.slice(),skip:o.skip,U:o.U.slice()}}
 function exRows0(Y,w,src='all'){let L=repItems23();if(src==='led')L=L.filter(isLed);else if(src==='new')L=L.filter(x=>!isLed(x));let skip=0;const R=[],U=[];const lim=w==='soon3'?Y+3:w==='pastNow'?Y:Y-1;
-  for(const x of L){const e=expiry(x);if(typeof e!=='number'){if(x.ret!=='영구'&&x.ret!=='준영구'){skip++;U.push(x)}continue}
+  for(const x of L){const e=expiry(x);
+    /* v53: [재책정 보존기간을 철에 반영]을 하면 보존기간이 늘어 그 철이 경과 명단·단계 칩·심의 안건 엑셀에서 사라졌음(심의 결과는 남아 있는데 볼 곳이 없음) → 재책정을 반영한 철은 '재책정 반영'으로 명단에 남김 */
+    if(x.evC==='재책정'&&x.evRet&&x.evRet===x.ret&&!(typeof e==='number'&&e<=lim)){R.push({x,e:typeof e==='number'?e:retL(x.ret),st:'재책정 반영'+(typeof e==='number'?` (${e}년 말까지)`:''),over:0});continue}
+    if(typeof e!=='number'){if(x.ret!=='영구'&&x.ret!=='준영구'){skip++;U.push(x)}continue}
     if(e<=lim)R.push({x,e,st:e<Y?'경과':e===Y?`${Y}년 말 끝남`:`${e}년 말 끝남 (${e-Y}년 뒤)`,over:Y-e})}
   R.sort((a,b)=>SORT_DT.dept(a.x,b.x));return {Y,R,skip,U}}
 const exSrc26=x=>isLed(x)?'대장':(isLedSurvey()?'새로 입력(대장외)':'입력');

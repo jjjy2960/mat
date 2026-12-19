@@ -24,12 +24,14 @@ function planPairs(txt){const lines=String(txt||'').split(/\n/).map(s=>s.trim())
   const L=movable(),sent=new Map(); /* v37: 같은 서가를 두 줄에 적으면 뒤 줄이 앞 계획을 덮고 두 번 세던 문제 */
   for(const ln of lines){const m=/^(.+?)\s*(?:>|→|->|=>)\s*(.+)$/.exec(ln);if(!m){bad.push(ln);continue}
     const A=shelfSpan(m[1]),B=shelfSpan(m[2]);if(!A||!B||!A.length||!B.length){bad.push(ln);continue}
+    {const bb53=B.map(shelfBad22).find(Boolean);if(bb53){bad.push(ln+' ('+bb53+')');continue}}  /* v53: 고급 계획의 받을 서가는 번호 규칙을 안 봐서 '<img …>'·'__proto__' 같은 값도 서가로 들어갔음 → [입력]·간편 이동과 같은 규칙 */
     if(B.length!==1&&A.length!==B.length){bad.push(ln+' (보낼 칸 수와 받을 칸 수가 다름)');continue}
     let k=0;A.forEach((a,i)=>{const to=B.length===1?B[0]:B[i];if(a===to)return;if(sent.has(a)){if(sent.get(a)!==to)bad.push(`${a} > ${to} (위 줄에서 이미 ${sent.get(a)}로 보냄)`);return}sent.set(a,to);for(const it of L)if(!it.mvd&&locOf(it)===a){record34(it,'plan',a,to,'서가 일괄 계획','',t);markItem(it.id);k++}});
     rep.push(`${m[1].trim()} → ${m[2].trim()}: ${k}철`);n+=k}
   return {n,bad,rep}}
 function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)return {err:'옮길 철의 서가 범위를 확인하세요 (예: 01-01~03-08)'};
   const T=shelfSpan(o.to);if(!T||!T.length)return {err:'받을 서가를 적으세요 (예: 05-01~05-12)'};
+  {const bb53=T.map(shelfBad22).find(Boolean);if(bb53)return {err:'받을 서가: '+bb53}}  /* v53 */
   const cap=Math.max(1,parseInt(o.cap,10)||0);if(!(parseInt(o.cap,10)>0))return {err:'한 칸에 넣을 권 수를 숫자로 적으세요'};
   const sps=sp?new Set(sp):null;
   let R=movable().filter(x=>!x.mvd&&inSpan(sps,locOf(x)));

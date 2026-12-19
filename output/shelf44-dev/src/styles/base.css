@@ -680,7 +680,7 @@ body.field #opOpen{display:none!important}
 #board46{margin:10px 0 12px}
 #board46 .h46{margin:4px 0 8px;font-size:16px}
 .chips46{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.c46{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);color:inherit;cursor:pointer;text-align:left}
+.c46{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--pan,#fff);color:inherit;cursor:pointer;text-align:left}
 .c46 b{font-size:22px;line-height:1.1}
 .c46 span{font-size:13px;color:var(--mut,#556)}
 .c46[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
@@ -698,7 +698,7 @@ body.field #opOpen{display:none!important}
 
 /* 12-15j 출력 카드 */
 #cards48{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
-.k48{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);color:inherit;cursor:pointer;text-align:left}
+.k48{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--pan,#fff);color:inherit;cursor:pointer;text-align:left}
 .k48 b{font-size:16px}.k48 small{font-size:12.5px;color:var(--mut,#556)}
 .k48[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--brand-l,#eef6f4)}
 #t-out .off48{display:none!important}
@@ -721,7 +721,7 @@ body.field #opOpen{display:none!important}
 .sv60.warn{background:#fff3cd;color:#6b4400;border-color:#f0c36d}
 .dev60{font-size:12px;opacity:.75}
 /* 12-15R5 확인 창(ask61) */
-dialog.ask61{max-width:min(460px,92vw);border:0;border-radius:16px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);color:inherit;background:var(--card,#fff)}
+dialog.ask61{max-width:min(460px,92vw);border:0;border-radius:16px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);color:inherit;background:var(--pan,#fff)}
 dialog.ask61::backdrop{background:rgba(10,30,30,.45)}
 dialog.ask61 h3{margin:0 0 8px;font-size:1.08rem;line-height:1.45;overflow-wrap:anywhere}
 dialog.ask61 p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere;color:var(--mut,#44515a)}
@@ -779,7 +779,9 @@ body.pane32 #t-input[data-pane=write] #form :is(input,select,textarea){scroll-ma
 
 /* 12-15R13 갤럭시 탭 S7+ 기준 태블릿 다듬기: 겹치는 줄 빼기, 위쪽 띠 줄이기, 터치 대상 44px */
 html[data-screen=tablet] body.field #bar32{display:none!important}
-html[data-screen=tablet] #hd #gsBtn{display:none}
+/* v53: 태블릿 관리 모드에는 [찾기] 버튼이 어디에도 없어 Ctrl+K로만 열 수 있었음 → 현장 모드(왼쪽 [찾기]가 있음)에서만 숨김 */
+html[data-screen=tablet] body.field #hd #gsBtn{display:none}
+html[data-screen=tablet] #hd #gsBtn kbd{display:none}
 html[data-screen=tablet] #hd #saveSt :is(button,.btn){min-height:44px}
 html[data-screen=tablet] .dens button{min-height:44px;min-width:48px}
 html[data-screen=tablet] #hd #saveSt{display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
@@ -1456,7 +1458,7 @@ html[data-screen=phone] #studio38.embed44>header>#edit28{position:static;box-sha
 
 /* v43 검수 화면: 위쪽 두 갈래(목록→실물 / 실물→목록), 합격 판정 띠, 다시 입력 칸, 실물 표본 고르기 */
 .seg43{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.seg43 button{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;text-align:left;min-height:56px;padding:10px 14px;border:1px solid var(--line,#d5dedb);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
+.seg43 button{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;text-align:left;min-height:56px;padding:10px 14px;border:1px solid var(--line,#d5dedb);border-radius:12px;background:var(--pan,#fff);color:inherit;font:inherit;cursor:pointer}
 .seg43 button b{font-size:var(--fs-3,17px)}
 .seg43 button small{flex-basis:100%;color:var(--mut,#5b6b67);font-size:var(--fs-1,13px)}
 .seg43 button[aria-pressed=true]{border:2px solid var(--brand);background:var(--brand-l,#e3f3f0);padding:9px 13px}
@@ -1478,7 +1480,7 @@ html[data-skin=night] .verdict43.v-fail{background:#3a1614;border-color:#d0605a}
 .rs43 .k43{font-size:20px;font-variant-numeric:tabular-nums}
 .rs43 tr.auempty{opacity:.7}
 .pk43{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.pick43{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line,#d5dedb);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
+.pick43{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line,#d5dedb);border-radius:10px;background:var(--pan,#fff);color:inherit;font:inherit;cursor:pointer}
 .pick43:hover,.pick43:focus-visible{border-color:var(--brand);background:var(--brand-l,#e3f3f0)}
 .pick43 small{color:var(--mut,#5b6b67)}
 #pk43{width:100%;min-height:44px}

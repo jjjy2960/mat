@@ -72,10 +72,12 @@ async function evImport49(L){const fs=await pickFiles('.xlsx,.xls',false);if(!fs
   for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
     const hi=A.findIndex(r=>r.some(c=>String(c).trim()==='임시번호'));if(hi<0)continue;const H=A[hi].map(c=>String(c).trim()),ci=H.indexOf('임시번호');
     for(const r of A.slice(hi+1)){const id=String(r[ci]||'').trim();if(!id)continue;const x=by.get(id);if(!x){miss++;continue}
+      const rc53=[];let rb53=0;  /* v53: 의견 값이 허용 값이 아니라 안 넣은 줄인데 사유만 들어가고, 알림의 철 수에도 세었음 → 그 줄의 사유는 넣지 않음 */
       for(const [h,k] of Object.entries(HD)){const j=H.indexOf(h);if(j<0)continue;let v=String(r[j]??'').trim();if(!v)continue;
-        if(k==='evRet'){const m=normRet(v);if(!m||m==='모름'){bad++;continue}v=m}
-        else if(EV49[k]&&!EV49[k].includes(v)){bad++;continue}
-        if(x[k]!==v)ch.push([x,k,v])}}}
+        if(k==='evRet'){const m=normRet(v);if(!m||m==='모름'){bad++;rb53++;continue}v=m}
+        else if(EV49[k]&&!EV49[k].includes(v)){bad++;rb53++;continue}
+        if(x[k]!==v)rc53.push([x,k,v])}
+      for(const c of rc53)if(!(rb53&&c[1]==='evNote'))ch.push(c)}}
   if(!ch.length)return toast(`넣을 의견이 없습니다${bad?` · 허용 값이 아닌 칸 ${bad}개`:''}${miss?` · 명단에 없는 임시번호 ${miss}개`:''}`,'w');
   const n=new Set(ch.map(c=>c[0].id)).size;
   if(!await ask61(`${n}철에 의견 ${ch.length}칸을 넣습니다${bad?`\n허용 값이 아닌 칸 ${bad}개는 넣지 않습니다(${EV49.evD.join('·')} / ${EV49.evC.join('·')})`:''}${miss?`\n명단에 없는 임시번호 ${miss}개는 건너뜁니다`:''}`,{ok:'넣기'}))return;

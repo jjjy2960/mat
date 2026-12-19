@@ -14,7 +14,7 @@ const ReportsP=(()=>{
    print.disabled=true;frame.onload=()=>{try{for(const font of document.fonts)if(font.family.includes("Pretendard"))frame.contentDocument.fonts.add(font)}catch{}print.disabled=false};
    frame.srcdoc='<!doctype html><html lang="ko"><meta charset="utf-8"><style>@page{size:A4 '+paper.value+';margin:13mm}body{font:14px/1.6 "Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;color:#17334a;margin:0}h1{font-size:23px;border-top:4px solid #00675f;padding-top:14px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #b3c8cd;padding:7px;overflow-wrap:anywhere;text-align:left}th{background:#e0f2ef}thead{display:table-header-group}tr{break-inside:avoid} @media screen{body{margin:16px;min-width:'+(z===0?240:z===3?340:paper.value==='portrait'?570:790)+'px}}@media print{body{font-size:10pt}}</style><h1>'+esc(kind.selectedOptions[0].textContent)+'</h1><p>'+esc(org)+' · '+esc(name)+' · '+esc(stamp54)+'</p><table><thead>'+cells(cols,'th')+'</thead><tbody>'+rows.map(r=>cells(r,'td')).join('')+'</tbody></table><p>전체 '+rows.length.toLocaleString()+'행</p>'
   }
-  paper.onchange=kind.onchange=draw;print.onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print()};
+  paper.onchange=kind.onchange=draw;print.onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print();print.focus()};  /* v53: 인쇄 뒤 초점이 미리보기 안에 남아 Esc로 창이 닫히지 않았음 */
   if($('#excel54'))$('#excel54').onclick=()=>{d.close();opRun('report')};draw()
  }
  StateP.bind('preview',open);return {open}
