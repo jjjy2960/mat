@@ -392,7 +392,7 @@ function tools28(options){
  const hot=field?['zip','drafts','handoff','again']:['zip','import','health','zone'];
  const aliases=TOOL_AL34;
  const norm=v=>v.toLowerCase().replace(/[\s·]/g,'');
- const order=field?[0,3,1,2,4]:[0,1,2,3,4];
+ const order=(field?[0,3,1,2,4]:[0,1,2,3,4]).filter(i=>(groups[i][2]+' '+groups[i][3]).split(' ').some(id=>names.has(id)));/* v62: 현장 모드에서 도구가 하나도 없는 칸(여러 기기 합치기·설정)의 이름 단추가 남았음 */
  modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+
  '<div id="toolNav28">'+[-1,...order].map(i=>'<button class="btn s" data-group="'+i+'" aria-pressed="'+(i===-1)+'">'+(i===-1?'전체':groups[i][0])+'</button>').join('')+'</div>'+
  '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다. 엑셀·보고서·표본 검수는 [출력] 탭에 있습니다.</p><p class="hint">변경분은 동일한 전체 기준본을 사용하는 기기에서 병합하세요.</p>',[{label:'닫기',v:null}]);
