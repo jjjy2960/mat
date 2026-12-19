@@ -1578,3 +1578,8 @@ html[data-screen=phone] .view28 .mapQ #findQ,html[data-screen=phone] .view28 .ma
 /* v48: 목록 정리 일괄 작업 줄(#tdBulk)은 글자색이 흰색이라, 흰 바탕인 칸 고르기·값 입력란이 color:inherit로 흰 글자가 되어 안 보였음(낮·고대비). 밤은 따로 규칙이 있어 그대로 둠 */
 html:not([data-skin=night]) #tdBulk select,html:not([data-skin=night]) #tdBulk input:not([type=checkbox]):not([type=radio]){color:#14201e}
 html:not([data-skin=night]) #tdBulk input::placeholder{color:#5b6664}
+
+/* v49 평가심의 단계 거르기: 고른 단추가 다른 단추와 똑같아 보였음 */
+#evBox49 [data-evf49][aria-pressed=true]{background:#0b5f57;color:#fff;border-color:#0b5f57}
+html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:#99f6e4;color:#06201d;border-color:#99f6e4}
+html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;color:#fff;border:2px solid #000}
