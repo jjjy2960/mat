@@ -160,8 +160,8 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   let rep=$('#rep48');
   if(!rep&&$('#rpPan')){rep=document.createElement('div');rep.className='pan';rep.id='rep48';rep.innerHTML='<h2>결과보고서</h2><p class="sm mut">조사 전체를 한 창에서 봅니다. 화면에서 고른 표는 인쇄·PDF로, 전체(7시트)는 [Excel 저장]으로 만듭니다.</p><button type="button" class="btn p" data-p54="preview">결과보고서 열기</button>';$('#rpPan').before(rep)}
   const ex26=$('#exPan');if(ex26&&!ex26.dataset.m26){ex26.dataset.m26='1';listPan.after(ex26)}
-  const P={list:[listPan],tf:[tf],chk:[$('#outLed')],due:[ex26],rep:[rep,$('#rpPan'),$('#auPan')],more:[$('#soPan'),$('#outMore')]};
-  const C=[['list','목록대장','양식대로 엑셀'],['tf','이관목록','열을 골라 따로'],...(led?[['chk','점검 결과','대장 전수조사 결과']]:[]),['rep','보고서','일일 보고 · 표본 검수 · 결과보고서'],['due','보존기간 경과','평가·폐기 검토 명단'],['more','그 밖의 출력','분류별 목록 · 상자 표지']];
+  const P={list:[listPan],tf:[tf],chk:[$('#outLed')],due:[ex26],rep:[rep,$('#rpPan')],au:[$('#auPan')],more:[$('#soPan'),$('#outMore')]};
+  const C=[['list','목록대장','양식대로 엑셀'],['tf','이관목록','열을 골라 따로'],...(led?[['chk','점검 결과','대장 전수조사 결과']]:[]),['rep','보고서','일일 보고 · 결과보고서'],['au','검수','표본 판정 · 실물에서 뽑기 · 다시 입력'],['due','보존기간 경과','평가·폐기 검토 명단'],['more','그 밖의 출력','분류별 목록 · 상자 표지']];
   if(!C.some(c=>c[0]===card48))card48=led?'chk':'list';
   let nav=$('#cards48');if(!nav){nav=document.createElement('div');nav.id='cards48';nav.setAttribute('role','group');nav.setAttribute('aria-label','출력 종류');host.prepend(nav)}
   nav.innerHTML=C.map(([k,t,d])=>'<button type="button" class="k48" data-k48="'+k+'" aria-pressed="'+(k===card48)+'"><b>'+t+'</b><small>'+d+'</small></button>').join('');
@@ -169,7 +169,7 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   host.classList.add('c48');
   for(const [k,els] of Object.entries(P))for(const el of els)if(el)el.classList.toggle('off48',k!==card48);
   if(card48==='more'&&$('#outMore'))$('#outMore').open=true;
-  if(card48==='rep')renderAudit();if(card48==='due')exRender();if(card48==='more')renderSort();
+  if(card48==='au')renderAudit();/* v43: 검수를 보고서에서 따로 뺌 */if(card48==='due')exRender();if(card48==='more')renderSort();
   for(const col of grid.children)col.classList.toggle('off48',![...col.children].some(x=>!x.classList.contains('off48')&&!x.classList.contains('hide')))}
 function renderOutLed(){const b=$('#outLed'),G=LG();b.classList.toggle('hide',!G);if(!G){b.innerHTML='';return}
   const X=ledIndex(),a=ledStats(X.L);const ext=live().filter(x=>!isLed(x)&&!x.ledOf).length;const left=a.n-a.done;const mv=live().some(x=>x.mvd||previous34(x));

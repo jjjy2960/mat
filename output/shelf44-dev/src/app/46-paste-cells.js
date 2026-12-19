@@ -269,10 +269,10 @@ async function projects27(){
 }
 async function sample27(){
  const n=auPop({}).length;if(!n)return toast('추출할 철이 없습니다');
- if(M.au){card48='rep';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60);return}
+ if(M.au){card48='au';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60);return}
  if(!await modal('<h3>무작위 표본검수</h3><p>대상 '+n+'철 · 기본 5%, 최소 30철 이내에서 모집단 크기로 제한</p><input id="sn27" type="number" value="'+Math.min(n,Math.max(30,Math.ceil(.05*n)))+'">',[cancel27,yes27('표본 추출')]))return;
  const k=+$('#sn27').value;if(!Number.isInteger(k)||k<1||k>n)return toast('표본 수를 확인하세요');
- const seed=crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1;M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:'rand',scope:{},ids:auDraw(k,'rand',{},seed),res:{}};markMeta();AU.flt='all';card48='rep';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60)
+ const seed=crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1;M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:'rand',scope:{},ids:auDraw(k,'rand',{},seed),res:{}};markMeta();AU.flt='all';AU.side='fwd';card48='au';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60)
 }
 function plan27(){
  const a=hubData(),v=[['남은 철',Math.max(0,a.total-a.done)],['작업자 수',4],['1인당 하루 처리량',500],['효율 (%)',85],['목표 작업일',10]];
