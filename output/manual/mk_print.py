@@ -99,6 +99,9 @@ td,.tip,.warn,.tip *,.warn *{font-size:10.2pt}
 th{font-size:9pt}
 td .who,.tip .new,.warn .new{font-size:inherit}
 '''
+# 2쪽·5쪽 화면 다시 찍음(사용자 요청, v52 판): 편집본만 새 사진을 씀. 원본 사진 파일은 그대로 둠
+rep('src="img/14_new_start.png"','src="img/14_new_start_r2.png"')
+rep('src="img/01_hub.png"','src="img/01_hub_r2.png"')
 rep('</style></head>',CSS+'</style></head>')
 open(D+'manual_print.html','w',encoding='utf-8').write(s)
 print('ok')
