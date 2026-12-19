@@ -185,7 +185,7 @@ const hasPack=it=>{const v=packOf(it);return v!=null&&v!==''};
 /* v60: 포장 상자 하나에 대장 보존상자 번호·보존기간·단위과제가 다른 철이 섞였는지 (보존상자는 단위과제별로 편성: 시행규칙 제9조④) */
 function pkMix60(it){const g=packIn(it.pack).filter(x=>x.id!==it.id&&isLed(x));if(!g.length)return '';const m=[];const lb=String(it.lbox??'').trim();
   if(lb&&g.some(x=>{const o=String(x.lbox??'').trim();return o&&o!==lb}))m.push('대장 보존상자 번호');if(it.ret&&g.some(x=>x.ret&&x.ret!==it.ret))m.push('보존기간');const tk=tNow58(it.task);if(tk&&g.some(x=>tNow58(x.task)&&tNow58(x.task)!==tk))m.push('단위과제');
-  return m.length?`포장 상자 ${it.pack}에 ${m.join('·')}이(가) 다른 철이 섞였습니다. 보존상자로 다시 편성할 때 나눠야 합니다`:''}
+  return m.length?`포장 상자 ${it.pack}에 ${m.join('·')}${/[가-힣]/.test(m[m.length-1].slice(-1))&&(m[m.length-1].slice(-1).charCodeAt(0)-0xAC00)%28?'이':'가'} 다른 철이 섞였습니다. 보존상자로 다시 편성할 때 나눠야 합니다`:''}
 function packIn(no){const by=hlp('byBox50',()=>{const g=new Map();for(const x of I.values())if(!x.del&&hasPack(x)){const k=String(packOf(x));if(!g.has(k))g.set(k,[]);g.get(k).push(x)}return g});return (by.get(String(no))||[]).slice()}
 function setPack(it,v){const t=now();setF(it,isLed(it)?'pack':'box',v,t);if(isLed(it))setF(it,'pkBy',v==null?'':M.dev.name,t);markItem(it.id);for(const x of volsOf(it)){setF(x,'box',v,t);markItem(x.id)}}
 function packBar(){const on=M.cur.boxOn,b=M.cur.box;const n=on&&b!=null?packIn(b).length:0;

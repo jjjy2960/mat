@@ -10,11 +10,12 @@ run(process.argv[2],10,async({pg,S,tab,modal,dl,card})=>{
   const p=coverPages([b,b,b,b,b,b,b],6,'보존상자표지');o.lab=(p.match(/class="lab60"/g)||[]).length;o.pg=(p.match(/class="pg"/g)||[]).length;
   o.opt=!!document.querySelector('#cvPer option[value="6"]');
   if(typeof pkMix60!=='function'){o.mix='없음';return o}
-  const keep=window.packIn;
-  const A={id:'a',dev:'LEDGER',pack:'3',lbox:'12',ret:'10년',task:'민원 처리'};
-  window.packIn=()=>[A,{id:'b',dev:'LEDGER',pack:'3',lbox:'13',ret:'5년',task:'민원 처리'}];o.mix=pkMix60(A);
-  window.packIn=()=>[A,{id:'c',dev:'LEDGER',pack:'3',lbox:'12',ret:'10년',task:'민원 처리'}];o.same=pkMix60(A);
-  window.packIn=keep;return o});
+  /* 실제 철 목록(I)에 대장 철을 넣어 봄 (앱 함수는 안에서 서로 불러 window를 바꿔도 소용없음) */
+  const I=__slr.I,mk=o=>{const x=Object.assign({shelf:'99-01',pos:1,ft:{},t:1,cond:[]},o);I.set(x.id,x);markItem(x.id);return x};
+  const A=mk({id:'T60A',dev:'LEDGER',pack:'v60',lbox:'12',ret:'10년',task:'민원 처리'});
+  mk({id:'T60B',dev:'LEDGER',pack:'v60',lbox:'13',ret:'5년',task:'민원 처리'});o.mix=pkMix60(A);
+  I.get('T60B').lbox='12';I.get('T60B').ret='10년';markItem('T60B');o.same=pkMix60(A);
+  for(const k of ['T60A','T60B']){I.delete(k);markItem(k)}return o});
  console.log(JSON.stringify(r));
  ok(r.th&&r.th.join()==='상자번호,생산연도,생산기관,업무명','표지 첫 네 줄이 별표 6 항목 순서 → '+JSON.stringify(r.th));
  ok(r.sup,'보존기간·처리과는 "보조 정보"로 따로');
