@@ -138,6 +138,8 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:fEl('Vol').value.trim().replace(/\s/g,''),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
+/* v56(A6): [같은 철 다음 권]이 바꾼 앞 철 권호를 새 철 번호별로 기억 → 그 새 철을 [되돌리기]하면 앞 철 권호도 원래대로 */
+const volBy56=new Map();
 $('#form').addEventListener('compositionstart',()=>composing50=true);
 $('#form').addEventListener('compositionend',()=>{composing50=false;checkForm()});
 function checkForm(){if(composing50)return [];const w=[];const v=formVals();preview50(v);const idp=parseId(fEl('Id').value);
@@ -162,7 +164,9 @@ async function saveForm(){if(saving13||choosing13)return; saving13=true;try{retu
 async function write13(){if(M&&!AccessQ.allow('입력'))return;
   /* v22: 단위과제 칸에서 바로 Enter로 저장해도 기준표의 보존기간을 채움(Tab으로 넘길 때와 같게) */
   if(M&&!fEl('Ret').value.trim()&&fEl('Task').value.trim()){const n=fEl('Task').value.trim(),d=fEl('Dept').value.trim(),t=M.codes.tasks.find(x=>x.name===n&&(!d||x.dept===d))||M.codes.tasks.find(x=>x.name===n);if(t?.ret){fEl('Ret').value=retL(t.ret);paintChips()}}
-  if(composing50||busyImport||READONLY||LOCK_LOST||!M)return;clearErr();const v=formVals();const idp=parseId(fEl('Id').value);
+  /* v56(B1): 마지막 글자를 조합하는 중 [저장]을 누르면 아무 반응이 없었음 → 칸을 놓아 조합을 끝낸 뒤 이어서 저장 */
+  if(composing50){const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,80));composing50=false}
+  if(busyImport||READONLY||LOCK_LOST||!M)return;clearErr();const v=formVals();const idp=parseId(fEl('Id').value);
   if(showErrors50(v,idp))return;
   {const tt=v.title;
    /* v41: 저장 직후 2.5초 안에 빈 폼으로 또 [저장]을 누르면 빈 철을 묻지 않고 방금 저장했다고 알림(단위과제 Enter 뒤 [저장] 두 번으로 제목 없는 철이 생기던 문제) */
@@ -170,6 +174,8 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
    if(!tt){const k=fEl('Id').value;if(warnT44!==k||Date.now()-warnT44t>15000){warnT44=k;warnT44t=Date.now();return fieldErr(fEl('Title'),'제목이 비었습니다. 이대로 저장하려면 한 번 더 저장하세요 (못 읽으면 ? 하나). 빈 제목 철은 [목록 정리]의 보완 필요에 잡힙니다')}}
    warnT44=''}
   if(M.shelves[curShelf()]?.sign?.state==='승인'&&!await ask61('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?',{ok:'저장하고 재검토로'}))return;
+  /* v56(B3): 상자 담기가 켜져 있는데 상자 번호를 지우면 말없이 상자 없는 철로 저장되던 것 → 알리고 멈춤 */
+  if(F.mode==='new'&&M.cur.boxOn&&M.cur.box==null)return fieldErr($('#boxNo'),'상자 담기가 켜져 있는데 상자 번호가 비었습니다. 번호를 적거나 상자 담기를 끄세요');
   if(F.mode==='new'&&!await drift42(v))return;/* v42: 서가 밀림 감지 질문 */
   if(reserved13().has(idp.id)&&F.mode==='new')return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');if(!await zoneOK(idp,curShelf(),M.cur.boxOn?M.cur.box:null))return;const t=now();
   if(F.mode==='new'){
@@ -181,7 +187,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
       const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t;it.by=M.dev.name}
     setF(it,'shelf',curShelf(),t);setF(it,'place27',place27(),t);M.cur.stop27={id:it.id,s:curShelf(),side:pref27().side,level:pref27().level};for(const k of Object.keys(v))setF(it,k,v[k],t);
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
-    lastNewT41=Date.now();markItem(it.id);if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;onSaved42(it);e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
+    lastNewT41=Date.now();markItem(it.id);if(F.volUndo)volBy56.set(it.id,F.volUndo);if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;onSaved42(it);e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
     if(it.dept&&!M.codes.depts.includes(it.dept)){}
     /* 다음 번호 */
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */
@@ -206,10 +212,11 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
   }else{
     const it=I.get(F.id);if(!it)return;const idp0=F.id;
     if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}는 다른 철이 씁니다`,'w');return}
+      /* v56(B4): 다른 서가 초안이 쓰는 번호로 바꿀 수 있었음 */if(reserved13().has(idp.id))return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
       const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id)}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id;
       /* v37: 다음 번호로 바꿔 쓰면 그 번호를 새 철에 또 내던 문제 */
-      if(M.cur.next===n.id){M.cur.next=nextFree(n.code,n.n+1);markMeta()}}
+      if(M.cur.next===n.id){M.cur.next=nextFree(n.code,n.n+1,reserved13());markMeta()}}
     const cur=I.get(F.id);let chg=false;
     /* v38: 고치려고 연 뒤 손대지 않은 칸은 쓰지 않음 — 그사이 합친 다른 기기 값을 옛 화면 값으로 덮던 문제 */
     const o38=F.orig38&&(F.orig38.id===F.id||F.orig38.id===idp0)?F.orig38.v:null;
@@ -225,6 +232,7 @@ function focusNext(){if(TAB!=='input'||$('#modal.on')||document.body.classList.c
  if(r.top<top+85||r.bottom>top+(v?.height||innerHeight)-105)e.scrollIntoView({block:'center',behavior:'instant'})}
 function undoNew(id){const it=I.get(id);if(!it)return;if(READONLY||LOCK_LOST)return toast('지금은 고칠 수 없는 상태입니다','w');if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 되돌리세요','w');if(fEl('Title').value.trim())return toast('제목 칸에 입력 중인 내용이 있어 되돌리지 않았습니다. 칸을 비우고 다시 누르세요','w');
   if(it.shelf&&it.shelf!==curShelf()){commitShelf13(it.shelf);$('#inShelf').value=it.shelf}setF(it,'del',true);markItem(id);M.cur.next=id;markMeta();
+  {const vu=volBy56.get(id);if(vu){const t=now();for(const [k,v] of vu){const x=I.get(k);if(x){setF(x,'vol',v,t);markItem(k)}}volBy56.delete(id)}}
   setForm({...it,id},'new');F.carried={};paintCarried();renderList();renderTodayCnt();fEl('Title').focus();toast(`${id} 입력을 되돌렸습니다. 다시 입력하세요`)}
 const formSnap=()=>$$('#form input,#form select').map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');
 /* v22: 고치던 철의 바뀐 값을 묻지 않고 버리지 않게 하는 입구 */
@@ -432,7 +440,7 @@ function renderBox(){context50();const on=M.cur.boxOn;const b=M.cur.box;
   $('#boxSt').textContent=b!=null?`번 상자 · ${n}철 담음`:'← 상자 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
   const t=$('#boxToggle');t.setAttribute('aria-pressed',on);t.classList.toggle('on',on);t.querySelector('b').textContent=on?'켬':'끔';
   ['#boxSt','#boxNew','#boxNo'].forEach(q=>$(q).hidden=!on);$('#boxNo').value=b??'';}
-function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null)M.cur.box=maxBox()+1;markMeta();renderBox();renderList();checkForm()}
+function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=maxBox()+1;/* v56(B3): [새 상자]와 달리 상자 기록에 안 남던 것 */M.boxes[M.cur.box]??={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderBox();renderList();checkForm()}
 function boxNew(){M.cur.box=maxBox()+1;M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
 $('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
 $('#boxNo').onchange=()=>{const v=$('#boxNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderBox();checkForm()};
@@ -480,7 +488,7 @@ function renderInput(){if(!M)return;bar27();pane50('write');renderRecentT();
   if(!M.cur.next||!parseId(M.cur.next))M.cur.next=nextFree(M.dev.code,1);
   else{const p=parseId(M.cur.next);const nf=nextFree(p.code,p.n);if(nf!==M.cur.next){M.cur.next=nf;markMeta();if(F.mode!=='edit')fEl('Id').value=nf}}
   if(F.mode!=='edit'&&!fEl('Id').value){setForm({id:M.cur.next},'new')}
-  else if(F.mode!=='edit'&&fEl('Id').value!==M.cur.next&&!fEl('Title').value){fEl('Id').value=M.cur.next}
+  else if(F.mode!=='edit'&&fEl('Id').value!==M.cur.next&&!fEl('Title').value&&!fEl('Id').dataset.touched50){/* v56(A9): 손으로 친 번호는 그대로 */fEl('Id').value=M.cur.next}
   paintChips();renderBox();renderList();renderShelfDone();renderTodayCnt();checkForm();
   {const a0=document.activeElement;setTimeout(()=>{const a=document.activeElement;if(a!==a0&&a&&a!==document.body)return;if(TAB!=='input'||$('#modal.on'))return;if(!M.cur.shelf)$('#inShelf').focus({preventScroll:true});else focusNext()},30)}}
 /* 입력 칸 동작 */
