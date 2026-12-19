@@ -39,7 +39,7 @@ async function bak44(txt){
     await idbPut('bak44',b);bak44Err=''}
   catch(e){bak44Err=e.message}}
 function bak44Html(){return bakDir44?` · 백업(${CFG.backup.everyMin}분 ${CFG.backup.slots}칸${CFG.backup.weekdays?' · 요일별 7일':''}) ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
-setInterval(()=>autoWrite(),60000);
+setInterval(()=>autoWrite(),CFG.autosave.everySec*1000); /* v47: CFG */
 
 /* ---- 전용 프로그램판(Tauri) 연결: 같은 HTML이 전용 프로그램 안에서 열렸을 때만 동작 ----
    자동 백업: 바뀔 때마다(1분 안) 문서\서가목록작성\자동백업 에 작업 파일 전체를 쓰고, 날짜별 사본 14개를 남김

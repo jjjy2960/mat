@@ -8,9 +8,12 @@ function blockScreen(html,acts){let o=$('#blockScr');if(!o){o=document.createEle
   $$('button[data-i]',o).forEach(b=>b.onclick=()=>acts[+b.dataset.i].fn());o.style.display='flex'}
 
 /* ---- 자동 사본: 이 기기 안(IndexedDB kv)에 조사 전체를 통째로 남김. 하루 한 번 + 일괄 작업 직전(5분에 한 번까지). 최근 12개 ---- */
-const SNAP_MAX=12;
+/* v47: 복구 지점은 매번 조사 전체 사본이라 5만 철이면 12개가 1GB 가까이 되어 태블릿 저장 공간을 먹고, 공간이 모자라면 오히려 브라우저가 자료를 지울 위험이 커짐.
+   사본 하나의 크기를 보고 CFG.snap.budgetMB 안에 들도록 개수를 줄임(최소 CFG.snap.min개). 작은 조사는 지금처럼 12개 */
+let SNAP_MAX=CFG.snap.max;
+function snapFit(bytes){if(!(bytes>0))return;SNAP_MAX=Math.max(CFG.snap.min,Math.min(CFG.snap.max,Math.floor(CFG.snap.budgetMB*1048576/bytes)))}
 let snapIdx=null, snapLastT=0;
-async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];return snapIdx}
+async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];const z=snapIdx.find(x=>x.sid===M?.sid&&x.sz);if(z)snapFit(z.sz);return snapIdx}
 /* v16: 12개를 넘기면 오래된 것부터 버리되, 다른 조사의 가장 새 사본 1개와 '조사 지우기 전' 사본(최근 5개)은 지킴.
    (병합 때 파일마다 사본을 만들어 지운 조사의 유일한 사본이 밀려나던 문제) 지킬 것이 많아도 SNAP_MAX+8개에서 멈춤 */
 function snapPrune(idx){const keep=new Set(),seen=new Set();let wiped=0;if(idx[0])keep.add(idx[0]); /* v37: 보관할 것이 많으면 방금 만든 사본이 바로 버려지던 문제 */
@@ -21,12 +24,13 @@ function snapOk(){return mode==='idb'&&!!DB&&!!M&&!READONLY&&!LOCK_LOST}
 /* 상태는 바로(동기) 떠 두고 쓰기만 나중에: 부른 직후 바뀌는 내용이 사본에 섞이지 않게 */
 function snapTake(why,force){
   if(!snapOk())return Promise.resolve(false);
-  const t=now();if(!force&&t-snapLastT<5*60000)return Promise.resolve(false);snapLastT=t;
+  const t=now();if(!force&&t-snapLastT<CFG.snap.gapMin*60000)return Promise.resolve(false);snapLastT=t;
   let n=0;for(const x of I.values())if(!x.del)n++;
   const data=JSON.stringify({meta:M,items:[...I.values()]});
   return (async()=>{const idx=await snapIndex();const k='snap:'+t+':'+uid();const sha=crypto.subtle?await digest23(data):null;
-    if(!await idbPut(k,new Blob([data],{type:'application/json'})))return false; /* v41: 문자열 대신 Blob(4.25만 철 넘으면 저장 실패) */
-    idx.unshift({k,t,why,n,sha,ver:VER,sid:M.sid,name:M.name});
+    const blob=new Blob([data],{type:'application/json'});snapFit(blob.size);
+    if(!await idbPut(k,blob))return false; /* v41: 문자열 대신 Blob(4.25만 철 넘으면 저장 실패) */
+    idx.unshift({k,t,why,n,sha,ver:VER,sid:M.sid,name:M.name,sz:blob.size});
     const drop=snapPrune(idx);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
     if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}
     return true})()}

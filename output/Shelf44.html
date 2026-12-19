@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-19-100">
-<title>서가 목록 작성 (수정본 12-15R51)</title>
+<meta name="app-version" content="2026-12-19-101">
+<title>서가 목록 작성 (수정본 12-15R52)</title>
 <style>
 
 
@@ -2666,7 +2666,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R51</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R52</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3163,7 +3163,13 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matche
 const CFG={
  backup:{everyMin:30,slots:3,weekdays:true},  /* 공유 폴더 자동 저장 파일의 백업: 몇 분마다, 몇 칸 돌려쓰기, 요일 칸(최근 7일) 쓰기 */
  reminder:{unsaved:30,hours:2},               /* 휴대폰·태블릿 위 띠 '작업 파일 저장·보내기': 바뀐 것이 이만큼 넘고, 마지막으로 보낸 지 이 시간이 지나면 */
- audit:{aql:2.5}                              /* 검수 합격 판정의 기본 허용 오류(AQL). 기관 기준이 엄격하면 1.0 */
+ audit:{aql:2.5},                             /* 검수 합격 판정의 기본 허용 오류(AQL). 기관 기준이 엄격하면 1.0 */
+ snap:{max:12,min:4,budgetMB:300,gapMin:5},   /* v47: 복구 지점(브라우저 안 조사 전체 사본) 최대·최소 개수, 모두 합친 크기 한도(MB, 조사가 크면 개수를 줄임), 일괄 작업 직전 사본 사이 최소 간격(분) */
+ autosave:{everySec:60},                      /* v47: 자동 저장 파일(PC)에 쓰는 간격(초) */
+ rest:{afterMin:55,resetMin:10,resumeMin:15}, /* v47: 쉬지 않고 입력 몇 분이면 쉬기 권유, 몇 분 쉬면 다시 셈, 몇 분 쉬고 오면 '이어서 입력' 카드 */
+ big:{warn:15000,strong:20000},               /* v47: 큰 조사 경고(철 수): 한 번 알림, 강하게 한 번 더(조사를 나누라는 권고) */
+ lateDays:2,                                  /* v47: 시작 화면 '며칠째 안 합친 기기' 기준(일) */
+ storageWarn:0.9                              /* v47: 이 기기 저장 공간을 이 비율 넘게 쓰면 경고 */
 };
 /* ===================== 서가 목록 작성 (PC·태블릿·휴대폰) =====================
    대장 없는 서고에서 임시라벨을 붙인 철마다 목록을 만드는 화면.
@@ -3436,7 +3442,7 @@ async function bak44(txt){
     await idbPut('bak44',b);bak44Err=''}
   catch(e){bak44Err=e.message}}
 function bak44Html(){return bakDir44?` · 백업(${CFG.backup.everyMin}분 ${CFG.backup.slots}칸${CFG.backup.weekdays?' · 요일별 7일':''}) ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
-setInterval(()=>autoWrite(),60000);
+setInterval(()=>autoWrite(),CFG.autosave.everySec*1000); /* v47: CFG */
 
 /* ---- 전용 프로그램판(Tauri) 연결: 같은 HTML이 전용 프로그램 안에서 열렸을 때만 동작 ----
    자동 백업: 바뀔 때마다(1분 안) 문서\서가목록작성\자동백업 에 작업 파일 전체를 쓰고, 날짜별 사본 14개를 남김
@@ -3570,7 +3576,7 @@ async function points23(){
  const pst=await navigator.storage?.persisted?.().catch(()=>null);/* v19 저장 보호 상태: true면 공간이 부족해도 브라우저가 자동으로 지우지 않음 */
  const html=await snapHtml(),cnt=mode==='idb'?(await snapIndex()).filter(s=>s.sid===M.sid).length:0;if(m!==M)return;
  const st=saveErr?'저장 실패':unsaved.size||metaUns?'저장 중':'저장됨';
- const wait=modal('<h3>복구 지점</h3><p>'+esc(M.name)+' · '+st+(unsaved.size?' · 미저장 '+unsaved.size+'철':'')+' · 복구 지점 '+cnt+'개</p><p class="sm">이 브라우저 안에 조사 전체를 하루 한 번, 그리고 일괄 작업·합치기 직전마다 남깁니다(최근 '+SNAP_MAX+'개 안팎). 실수했을 때 그 시점으로 되돌립니다. 브라우저 자료를 지우면 함께 사라지므로 작업 파일(JSON)도 따로 보관하세요.</p><div class="row"><button class="btn p" id="snapNow23">지금 복구 지점 만들기</button><button class="btn" data-p54="backup">작업 파일(JSON) 저장</button></div><div class="scroll">'+html+'</div><p class="sm mut">'+(mode==='idb'?'IndexedDB':'소형 저장소')+' · '+(x?.quota?'브라우저 사용 '+mb(x.usage)+' / 허용 '+mb(x.quota):'용량 정보 없음')+' · '+(pst===true?'<b>자동 삭제 보호 켜짐</b>':pst===false?'<b style="color:#B45309">자동 삭제 보호 꺼짐</b> <button class="btn sm" id="persist19">보호 요청</button>':'보호 상태 알 수 없음')+' · 마지막 작업 파일 저장 '+(M.lastExport?fmtT(M.lastExport):'없음')+'</p>',[{label:'닫기',v:null}]);
+ const wait=modal('<h3>복구 지점</h3><p>'+esc(M.name)+' · '+st+(unsaved.size?' · 미저장 '+unsaved.size+'철':'')+' · 복구 지점 '+cnt+'개</p><p class="sm">이 브라우저 안에 조사 전체를 하루 한 번, 그리고 일괄 작업·합치기 직전마다 남깁니다(최근 '+SNAP_MAX+'개 안팎'+(SNAP_MAX<CFG.snap.max?', 조사가 커서 저장 공간을 아끼려고 줄임':'')+'). 실수했을 때 그 시점으로 되돌립니다. 브라우저 자료를 지우면 함께 사라지므로 작업 파일(JSON)도 따로 보관하세요.</p><div class="row"><button class="btn p" id="snapNow23">지금 복구 지점 만들기</button><button class="btn" data-p54="backup">작업 파일(JSON) 저장</button></div><div class="scroll">'+html+'</div><p class="sm mut">'+(mode==='idb'?'IndexedDB':'소형 저장소')+' · '+(x?.quota?'브라우저 사용 '+mb(x.usage)+' / 허용 '+mb(x.quota):'용량 정보 없음')+' · '+(pst===true?'<b>자동 삭제 보호 켜짐</b>':pst===false?'<b style="color:#B45309">자동 삭제 보호 꺼짐</b> <button class="btn sm" id="persist19">보호 요청</button>':'보호 상태 알 수 없음')+' · 마지막 작업 파일 저장 '+(M.lastExport?fmtT(M.lastExport):'없음')+'</p>',[{label:'닫기',v:null}]);
  const close=()=>$('#modalBox .acts button')?.click();
  $('#snapNow23').onclick=async()=>{if(m!==M)return;const ok=await snapTake('직접 만든 복구 지점',true);close();toast(ok?'복구 지점을 만들었습니다':'복구 지점 저장 실패 · 작업 파일을 저장하세요',ok?'':'w');if(ok)setTimeout(()=>points23(),300)};
  const pb=$('#persist19');if(pb)pb.onclick=async()=>{const ok=await navigator.storage.persist().catch(()=>false);toast(ok?'자동 삭제 보호를 켰습니다':'브라우저가 보호 요청을 받지 않았습니다 · 작업 파일(JSON)을 자주 저장하세요',ok?'':'w');if(ok){close();setTimeout(()=>points23(),300)}};
@@ -3896,6 +3902,7 @@ function workerTask(code,data){
  wk.onerror=e=>done(rej,Error(e.message));wk.postMessage(data)}catch(e){done(rej,e)}})
 }
 async function parseFile(f){
+ if(f._fh)return parseFile(await f._fh.getFile());/* v47: 공유 폴더 파일은 합칠 차례에 읽음 */
  if(f._w)return f._w;if(/\.jsonl$/i.test(f.name))return stream29(f);
  if(/\.zip$/i.test(f.name))return archiveRead23(f,true);/* v39: 변경분 ZIP도 받음(J-2) */
  {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f,true);
@@ -4204,7 +4211,7 @@ const flagHtml=(id,skip=[])=>{const f=(checks().flags.get(id)||[]).filter(x=>x!=
 
 /* ---------------- 머리·배너 ---------------- */
 /* v41: 조사가 1.5만·2만 철을 넘으면 한 번씩 알림(5만 철 시뮬레이션: 2만 넘으면 저장·탭 이동이 느려지고 사본이 커짐. 앱 어디에도 나누기 권고가 없었음). 기기마다 조사별로 한 번 */
-function big41(){if(!M||I.size<15000)return;const k='slr-big41:'+M.sid,had=+lsGet(k)||0;if(had>=2)return;let n=0;for(const x of I.values())if(!x.del)n++;const lvl=n>=20000?2:n>=15000?1:0;if(lvl<=had)return;lsSet(k,String(lvl));
+function big41(){if(!M||I.size<CFG.big.warn)return;const k='slr-big41:'+M.sid,had=+lsGet(k)||0;if(had>=2)return;let n=0;for(const x of I.values())if(!x.del)n++;const lvl=n>=CFG.big.strong?2:n>=CFG.big.warn?1:0;if(lvl<=had)return;lsSet(k,String(lvl));
  toast(`이 조사가 ${n.toLocaleString()}철이 되었습니다. 태블릿에서는 한 조사에 2만 철 이하를 권합니다. 남은 서고는 구역별로 새 조사를 만들어 나누세요`,'w')}
 function showSave(){device32();markEnd32();queueMicrotask(big41);if(M&&TAB==='input')preview32();if(M&&TAB==='check')preview32(null,true);const e=$('#saveSt');if(!e)return;
   if(saveErr){StateP.notify();e.textContent=saveErr;e.className='savest bad';return}
@@ -4222,8 +4229,8 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   let main,warn=false;
   // 좁은 화면(태블릿 세로)에서는 .svp60·.svq60을 숨겨 '저장 안 함 · 6건'처럼 짧게 보임
   const P='<span class="svp60">작업 파일 </span>',Q=w=>'<span class="svq60">'+w+'</span>';
-  if(!t){main=P+'저장 안 함'+(unsaved?' · '+Q('바뀐 것 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&!auto}
-  else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 저장'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>30&&hrs>2&&!auto}
+  if(!t){main=P+'저장 안 함'+(unsaved?' · '+Q('바뀐 것 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>CFG.reminder.unsaved&&!auto/* v47: 설정 한곳(CFG)과 어긋나지 않게 — v46에서 위 띠만 CFG를 쓰고 머리줄 경고는 30·2가 그대로였음 */}
+  else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 저장'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');warn=unsaved>CFG.reminder.unsaved&&hrs>CFG.reminder.hours&&!auto}
   const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · USB나 공유 폴더에 남기는 파일입니다">'+icon13('backup')+'<span class="svt60">'+main+'</span></button><small class="dev60">'+esc(dev)+'</small>';
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
@@ -4336,9 +4343,12 @@ function blockScreen(html,acts){let o=$('#blockScr');if(!o){o=document.createEle
   $$('button[data-i]',o).forEach(b=>b.onclick=()=>acts[+b.dataset.i].fn());o.style.display='flex'}
 
 /* ---- 자동 사본: 이 기기 안(IndexedDB kv)에 조사 전체를 통째로 남김. 하루 한 번 + 일괄 작업 직전(5분에 한 번까지). 최근 12개 ---- */
-const SNAP_MAX=12;
+/* v47: 복구 지점은 매번 조사 전체 사본이라 5만 철이면 12개가 1GB 가까이 되어 태블릿 저장 공간을 먹고, 공간이 모자라면 오히려 브라우저가 자료를 지울 위험이 커짐.
+   사본 하나의 크기를 보고 CFG.snap.budgetMB 안에 들도록 개수를 줄임(최소 CFG.snap.min개). 작은 조사는 지금처럼 12개 */
+let SNAP_MAX=CFG.snap.max;
+function snapFit(bytes){if(!(bytes>0))return;SNAP_MAX=Math.max(CFG.snap.min,Math.min(CFG.snap.max,Math.floor(CFG.snap.budgetMB*1048576/bytes)))}
 let snapIdx=null, snapLastT=0;
-async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];return snapIdx}
+async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];const z=snapIdx.find(x=>x.sid===M?.sid&&x.sz);if(z)snapFit(z.sz);return snapIdx}
 /* v16: 12개를 넘기면 오래된 것부터 버리되, 다른 조사의 가장 새 사본 1개와 '조사 지우기 전' 사본(최근 5개)은 지킴.
    (병합 때 파일마다 사본을 만들어 지운 조사의 유일한 사본이 밀려나던 문제) 지킬 것이 많아도 SNAP_MAX+8개에서 멈춤 */
 function snapPrune(idx){const keep=new Set(),seen=new Set();let wiped=0;if(idx[0])keep.add(idx[0]); /* v37: 보관할 것이 많으면 방금 만든 사본이 바로 버려지던 문제 */
@@ -4349,12 +4359,13 @@ function snapOk(){return mode==='idb'&&!!DB&&!!M&&!READONLY&&!LOCK_LOST}
 /* 상태는 바로(동기) 떠 두고 쓰기만 나중에: 부른 직후 바뀌는 내용이 사본에 섞이지 않게 */
 function snapTake(why,force){
   if(!snapOk())return Promise.resolve(false);
-  const t=now();if(!force&&t-snapLastT<5*60000)return Promise.resolve(false);snapLastT=t;
+  const t=now();if(!force&&t-snapLastT<CFG.snap.gapMin*60000)return Promise.resolve(false);snapLastT=t;
   let n=0;for(const x of I.values())if(!x.del)n++;
   const data=JSON.stringify({meta:M,items:[...I.values()]});
   return (async()=>{const idx=await snapIndex();const k='snap:'+t+':'+uid();const sha=crypto.subtle?await digest23(data):null;
-    if(!await idbPut(k,new Blob([data],{type:'application/json'})))return false; /* v41: 문자열 대신 Blob(4.25만 철 넘으면 저장 실패) */
-    idx.unshift({k,t,why,n,sha,ver:VER,sid:M.sid,name:M.name});
+    const blob=new Blob([data],{type:'application/json'});snapFit(blob.size);
+    if(!await idbPut(k,blob))return false; /* v41: 문자열 대신 Blob(4.25만 철 넘으면 저장 실패) */
+    idx.unshift({k,t,why,n,sha,ver:VER,sid:M.sid,name:M.name,sz:blob.size});
     const drop=snapPrune(idx);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
     if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}
     return true})()}
@@ -4404,9 +4415,12 @@ const dirSupported=()=>typeof window.showDirectoryPicker==='function';
 async function dirLoad(){if(!dirh)dirh=(await idbGet('dirh'))||null;return dirh}
 async function dirPerm(h,mode){try{if((await h.queryPermission({mode}))==='granted')return true;return (await h.requestPermission({mode}))==='granted'}catch(e){return false}}
 async function dirPick(){try{const h=await window.showDirectoryPicker({id:'slr-share',mode:'readwrite'});dirh=h;await idbPut('dirh',h);return h}catch(e){return null}}
+/* v47: 전에는 폴더의 모든 파일을 읽어 통째로 들고 있다가 합쳐서, 5만 철 파일 10개면 메모리가 1GB를 넘을 수 있었음.
+   이제 고르는 데 필요한 머리 정보(형식·조사·기기·저장 시각)만 남기고, 실제 합칠 파일은 합칠 차례에 하나씩 다시 읽음(parseFile의 _fh) */
 async function dirScan(h){const out=[];
   for await(const [n,fh] of h.entries()){if(fh.kind!=='file'||!/\.json$/i.test(n))continue;
-    try{const f=await fh.getFile();out.push({n,w:JSON.parse(await f.text())})}catch(e){out.push({n,bad:1})}}
+    try{const w=JSON.parse(await (await fh.getFile()).text());
+      out.push({n,fh,schema:w?.schema,sid:w?.sid,fid:typeof w?.from?.id==='string'?w.from.id:'',at:w?.at||0})}catch(e){out.push({n,bad:1})}}
   return out}
 async function dirMerge(change){
   if(READONLY||!M)return;
@@ -4417,14 +4431,14 @@ async function dirMerge(change){
   if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
   let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
   const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
-  for(const x of L){if(x.bad||!x.w||x.w.schema!=='slr-work/1'){bad++;continue}
-    const w=x.w,fid=w.from&&typeof w.from.id==='string'?w.from.id:'';
-    if(w.sid!==M.sid){other++;continue}
+  for(const x of L){if(x.bad||x.schema!=='slr-work/1'){bad++;continue}
+    const fid=x.fid;
+    if(x.sid!==M.sid){other++;continue}
     if(fid&&fid===M.dev.id){own++;continue}
     const k=fid||x.n,c=best.get(k);
-    if(!c||(w.at||0)>(c.w.at||0)){if(c)old++;best.set(k,x)}else old++}
+    if(!c||x.at>c.at){if(c)old++;best.set(k,x)}else old++}
   const go=[];
-  for(const x of best.values()){const s=M.sync&&x.w.from&&M.sync[x.w.from.id];if(s&&(x.w.at||0)<=(s.r||0)){done++;continue}go.push({name:x.n,_w:x.w})}
+  for(const x of best.values()){const s=M.sync&&x.fid&&M.sync[x.fid];if(s&&x.at<=(s.r||0)){done++;continue}go.push({name:x.n,_fh:x.fh})}
   const note=`폴더 ‘${h.name}’: 작업 파일 ${L.length}개 · 합칠 것 ${go.length} · 이미 합친 것 ${done} · 이 PC 것 ${own}${old?` · 같은 PC의 옛 파일 ${old}`:''}${other?` · 다른 조사 ${other}`:''}${bad?` · 읽을 수 없음 ${bad}`:''}`;
   M.dirT=now();markMeta();
   if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();await offer44();return}
@@ -4760,7 +4774,7 @@ function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[
   const syn=others.length?'<li>'+others.map(([k,d])=>{const s=M.sync?.[k];return esc(d.name||d.code||'다른 기기')+' 자료 '+(s?.l?'합친 때 '+fmtT(s.l).slice(5,16):'<span style="color:var(--warn)">아직 안 합침</span>')}).join(' · ')+' <span class="xs">(나가기 전에 관리 PC의 최신 작업 파일을 합치세요)</span></li>':'';
   return `<ul class="prep35 sm"><li>${lab}</li><li>${dev}</li>${syn}</ul>`}
 /* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
-const TODO_DAYS=2;
+const TODO_DAYS=CFG.lateDays; /* v47: CFG */
 function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
   const mine=myRacks();
   if(mine.length){const sh=rackGroups().filter(g=>mine.includes(g[0])).flatMap(g=>g[1].map(x=>x.s));let fin,nx,tot=sh.length;
@@ -4848,7 +4862,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">수정본 12-15R51 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">수정본 12-15R52 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -8618,7 +8632,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R51</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R52</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="선택 랙 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -12359,18 +12373,18 @@ function onSaved42(it){if(!M||!it)return;const t=Date.now();
   try{localStorage.setItem(last42Key(),JSON.stringify({id:it.id,s:it.shelf||'',title:it.title||'',y:it.y1||'',t}))}catch{}
   $('#resume42')?.remove();$('#lastI32')?.classList.remove('resume42');
   /* 쉬기 알림: 앞 저장과 10분 넘게 떨어지면 새로 셈 */
-  if(!F42.last||t-F42.last>600000){F42.streak=t;F42.remind=0}F42.last=t;
-  if(!F42.remind&&t-F42.streak>=55*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
+  if(!F42.last||t-F42.last>CFG.rest.resetMin*60000){F42.streak=t;F42.remind=0}F42.last=t;
+  if(!F42.remind&&t-F42.streak>=CFG.rest.afterMin*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
     toast(`${Math.round((t-F42.streak)/60000)}분째 쉬지 않고 입력 중입니다. 5분 쉬면 눈 피로와 실수가 줄어듭니다`,'w',{label:'오늘은 그만 알림',fn:()=>{try{localStorage.setItem('slr-break42-off',day42())}catch{}}})}
   /* G-14: 네 자리 번호가 거의 찼을 때 */
   const p=parseId(it.id);if(p&&(p.n===9000||p.n===9900)&&!F42.warn9.has(p.code+p.n)){F42.warn9.add(p.code+p.n);
     toast(`${p.code} 기호 번호가 ${p.n.toLocaleString()}번입니다. 9,999 다음은 다섯 자리가 되어 라벨·정렬이 섞이니, 관리자에게 기호를 하나 더 받으세요`,'w')}
   sto42()}
 async function sto42(){const d=day42();if(F42.stoDay===d||!navigator.storage?.estimate)return;F42.stoDay=d;
-  try{const e=await navigator.storage.estimate();if(e.quota&&e.usage/e.quota>=0.9)toast(`이 기기 저장 공간을 ${Math.round(e.usage/e.quota*100)}% 썼습니다. 작업 파일을 보내고 오래된 복구 지점을 지우세요`,'w')}catch{}}
+  try{const e=await navigator.storage.estimate();if(e.quota&&e.usage/e.quota>=CFG.storageWarn)toast(`이 기기 저장 공간을 ${Math.round(e.usage/e.quota*100)}% 썼습니다. 작업 파일을 보내고 오래된 복구 지점을 지우세요`,'w')}catch{}}
 /* 재개 카드: 입력 화면에 들어올 때 마지막 저장이 15분 넘게 지났거나, 앱을 연 뒤 처음이면 */
 function resume42(){if(!M||TAB!=='input'||F.mode!=='new')return;const L=last42();if(!L||!L.id||F42.shown===L.t+'')return;
-  const gap=Date.now()-L.t;if(F42.last&&gap<15*60000)return;F42.shown=L.t+'';
+  const gap=Date.now()-L.t;if(F42.last&&gap<CFG.rest.resumeMin*60000)return;F42.shown=L.t+'';
   const ago=gap<3600000?Math.max(1,Math.round(gap/60000))+'분 전':gap<86400000?Math.round(gap/3600000)+'시간 전':Math.round(gap/86400000)+'일 전';
   /* 태블릿처럼 '직전 저장' 줄이 보이는 화면: 같은 내용을 카드로 또 넣으면 겹치고, 제목 칸으로 화면이 내려가 카드가 위로 잘렸음 → 그 줄을 강조하고 지난 시간만 덧붙임 */
   const li=$('#lastI32');if(li&&!li.hidden&&li.offsetParent&&li.textContent.includes(L.id)){li.classList.add('resume42');li.dataset.r42=ago+' · 이어서 다음(오른쪽) 철';return}/* 이 줄은 저장 때마다 내용이 다시 그려져 안에 넣은 글이 지워짐 → 속성+::after로 표시 */

@@ -185,6 +185,7 @@ function workerTask(code,data){
  wk.onerror=e=>done(rej,Error(e.message));wk.postMessage(data)}catch(e){done(rej,e)}})
 }
 async function parseFile(f){
+ if(f._fh)return parseFile(await f._fh.getFile());/* v47: 공유 폴더 파일은 합칠 차례에 읽음 */
  if(f._w)return f._w;if(/\.jsonl$/i.test(f.name))return stream29(f);
  if(/\.zip$/i.test(f.name))return archiveRead23(f,true);/* v39: 변경분 ZIP도 받음(J-2) */
  {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f,true);

@@ -31,7 +31,7 @@ function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[
   const syn=others.length?'<li>'+others.map(([k,d])=>{const s=M.sync?.[k];return esc(d.name||d.code||'다른 기기')+' 자료 '+(s?.l?'합친 때 '+fmtT(s.l).slice(5,16):'<span style="color:var(--warn)">아직 안 합침</span>')}).join(' · ')+' <span class="xs">(나가기 전에 관리 PC의 최신 작업 파일을 합치세요)</span></li>':'';
   return `<ul class="prep35 sm"><li>${lab}</li><li>${dev}</li>${syn}</ul>`}
 /* 오늘 할 일: 지금 해야 할 일만 카드로. 할 일이 없는 카드는 숨김 */
-const TODO_DAYS=2;
+const TODO_DAYS=CFG.lateDays; /* v47: CFG */
 function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!LG();
   const mine=myRacks();
   if(mine.length){const sh=rackGroups().filter(g=>mine.includes(g[0])).flatMap(g=>g[1].map(x=>x.s));let fin,nx,tot=sh.length;

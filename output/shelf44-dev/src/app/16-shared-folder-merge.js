@@ -5,9 +5,12 @@ const dirSupported=()=>typeof window.showDirectoryPicker==='function';
 async function dirLoad(){if(!dirh)dirh=(await idbGet('dirh'))||null;return dirh}
 async function dirPerm(h,mode){try{if((await h.queryPermission({mode}))==='granted')return true;return (await h.requestPermission({mode}))==='granted'}catch(e){return false}}
 async function dirPick(){try{const h=await window.showDirectoryPicker({id:'slr-share',mode:'readwrite'});dirh=h;await idbPut('dirh',h);return h}catch(e){return null}}
+/* v47: 전에는 폴더의 모든 파일을 읽어 통째로 들고 있다가 합쳐서, 5만 철 파일 10개면 메모리가 1GB를 넘을 수 있었음.
+   이제 고르는 데 필요한 머리 정보(형식·조사·기기·저장 시각)만 남기고, 실제 합칠 파일은 합칠 차례에 하나씩 다시 읽음(parseFile의 _fh) */
 async function dirScan(h){const out=[];
   for await(const [n,fh] of h.entries()){if(fh.kind!=='file'||!/\.json$/i.test(n))continue;
-    try{const f=await fh.getFile();out.push({n,w:JSON.parse(await f.text())})}catch(e){out.push({n,bad:1})}}
+    try{const w=JSON.parse(await (await fh.getFile()).text());
+      out.push({n,fh,schema:w?.schema,sid:w?.sid,fid:typeof w?.from?.id==='string'?w.from.id:'',at:w?.at||0})}catch(e){out.push({n,bad:1})}}
   return out}
 async function dirMerge(change){
   if(READONLY||!M)return;
@@ -18,14 +21,14 @@ async function dirMerge(change){
   if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
   let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
   const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
-  for(const x of L){if(x.bad||!x.w||x.w.schema!=='slr-work/1'){bad++;continue}
-    const w=x.w,fid=w.from&&typeof w.from.id==='string'?w.from.id:'';
-    if(w.sid!==M.sid){other++;continue}
+  for(const x of L){if(x.bad||x.schema!=='slr-work/1'){bad++;continue}
+    const fid=x.fid;
+    if(x.sid!==M.sid){other++;continue}
     if(fid&&fid===M.dev.id){own++;continue}
     const k=fid||x.n,c=best.get(k);
-    if(!c||(w.at||0)>(c.w.at||0)){if(c)old++;best.set(k,x)}else old++}
+    if(!c||x.at>c.at){if(c)old++;best.set(k,x)}else old++}
   const go=[];
-  for(const x of best.values()){const s=M.sync&&x.w.from&&M.sync[x.w.from.id];if(s&&(x.w.at||0)<=(s.r||0)){done++;continue}go.push({name:x.n,_w:x.w})}
+  for(const x of best.values()){const s=M.sync&&x.fid&&M.sync[x.fid];if(s&&x.at<=(s.r||0)){done++;continue}go.push({name:x.n,_fh:x.fh})}
   const note=`폴더 ‘${h.name}’: 작업 파일 ${L.length}개 · 합칠 것 ${go.length} · 이미 합친 것 ${done} · 이 PC 것 ${own}${old?` · 같은 PC의 옛 파일 ${old}`:''}${other?` · 다른 조사 ${other}`:''}${bad?` · 읽을 수 없음 ${bad}`:''}`;
   M.dirT=now();markMeta();
   if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();await offer44();return}

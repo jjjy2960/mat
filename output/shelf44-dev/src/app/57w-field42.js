@@ -13,18 +13,18 @@ function onSaved42(it){if(!M||!it)return;const t=Date.now();
   try{localStorage.setItem(last42Key(),JSON.stringify({id:it.id,s:it.shelf||'',title:it.title||'',y:it.y1||'',t}))}catch{}
   $('#resume42')?.remove();$('#lastI32')?.classList.remove('resume42');
   /* 쉬기 알림: 앞 저장과 10분 넘게 떨어지면 새로 셈 */
-  if(!F42.last||t-F42.last>600000){F42.streak=t;F42.remind=0}F42.last=t;
-  if(!F42.remind&&t-F42.streak>=55*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
+  if(!F42.last||t-F42.last>CFG.rest.resetMin*60000){F42.streak=t;F42.remind=0}F42.last=t;
+  if(!F42.remind&&t-F42.streak>=CFG.rest.afterMin*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
     toast(`${Math.round((t-F42.streak)/60000)}분째 쉬지 않고 입력 중입니다. 5분 쉬면 눈 피로와 실수가 줄어듭니다`,'w',{label:'오늘은 그만 알림',fn:()=>{try{localStorage.setItem('slr-break42-off',day42())}catch{}}})}
   /* G-14: 네 자리 번호가 거의 찼을 때 */
   const p=parseId(it.id);if(p&&(p.n===9000||p.n===9900)&&!F42.warn9.has(p.code+p.n)){F42.warn9.add(p.code+p.n);
     toast(`${p.code} 기호 번호가 ${p.n.toLocaleString()}번입니다. 9,999 다음은 다섯 자리가 되어 라벨·정렬이 섞이니, 관리자에게 기호를 하나 더 받으세요`,'w')}
   sto42()}
 async function sto42(){const d=day42();if(F42.stoDay===d||!navigator.storage?.estimate)return;F42.stoDay=d;
-  try{const e=await navigator.storage.estimate();if(e.quota&&e.usage/e.quota>=0.9)toast(`이 기기 저장 공간을 ${Math.round(e.usage/e.quota*100)}% 썼습니다. 작업 파일을 보내고 오래된 복구 지점을 지우세요`,'w')}catch{}}
+  try{const e=await navigator.storage.estimate();if(e.quota&&e.usage/e.quota>=CFG.storageWarn)toast(`이 기기 저장 공간을 ${Math.round(e.usage/e.quota*100)}% 썼습니다. 작업 파일을 보내고 오래된 복구 지점을 지우세요`,'w')}catch{}}
 /* 재개 카드: 입력 화면에 들어올 때 마지막 저장이 15분 넘게 지났거나, 앱을 연 뒤 처음이면 */
 function resume42(){if(!M||TAB!=='input'||F.mode!=='new')return;const L=last42();if(!L||!L.id||F42.shown===L.t+'')return;
-  const gap=Date.now()-L.t;if(F42.last&&gap<15*60000)return;F42.shown=L.t+'';
+  const gap=Date.now()-L.t;if(F42.last&&gap<CFG.rest.resumeMin*60000)return;F42.shown=L.t+'';
   const ago=gap<3600000?Math.max(1,Math.round(gap/60000))+'분 전':gap<86400000?Math.round(gap/3600000)+'시간 전':Math.round(gap/86400000)+'일 전';
   /* 태블릿처럼 '직전 저장' 줄이 보이는 화면: 같은 내용을 카드로 또 넣으면 겹치고, 제목 칸으로 화면이 내려가 카드가 위로 잘렸음 → 그 줄을 강조하고 지난 시간만 덧붙임 */
   const li=$('#lastI32');if(li&&!li.hidden&&li.offsetParent&&li.textContent.includes(L.id)){li.classList.add('resume42');li.dataset.r42=ago+' · 이어서 다음(오른쪽) 철';return}/* 이 줄은 저장 때마다 내용이 다시 그려져 안에 넣은 글이 지워짐 → 속성+::after로 표시 */

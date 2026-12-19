@@ -19,7 +19,9 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
   }else{
     // 휴대폰은 머리줄이 숨으므로 노란 띠 저장 안내(30건 넘을 때)를 그대로 씀
     /* v44: 조건을 휴대폰 전용에서 터치 기기(휴대폰·태블릿, screen!=='pc')로 넓힘 */
-    {const src=require('fs').readFileSync(process.argv[2],'utf8');if(!(src.includes("dataset.screen==='phone'&&unsaved>30")||src.includes("touch44=document.documentElement.dataset.screen!=='pc'")&&(src.includes("touch44&&unsaved>30")||src.includes("touch44&&unsaved>CFG.reminder.unsaved"))))bad('휴대폰 저장 안내 조건 빠짐');}
+    /* v47: 전에는 코드 글자를 찾아 확인해서 이름만 바꿔도 실패했음 → 실제 동작(위 띠에 저장·보내기 단추가 뜨는지)으로 확인 */
+    {const t=await S(()=>{const M=__slr.M;M.dirty=(M.dirtyAtExport||0)+40;M.lastExport=0;renderBanner();return [...document.querySelectorAll('[data-a=save]')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())});
+     if(!t.includes('작업 파일 저장·보내기'))bad('휴대폰 위 띠에 작업 파일 저장·보내기 안내 없음: '+JSON.stringify(t));}
   }
   // 이력: 한 창으로
   if(!phone){
