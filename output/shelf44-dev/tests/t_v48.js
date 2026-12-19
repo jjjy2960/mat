@@ -86,5 +86,23 @@ const F=process.argv[2];
    ok(!cc,'일괄 작업 줄 칸 고르기 글자색과 바탕색이 같아 안 보임');
   }
  });
+ // 7) 중복 후보 기준(G-7): 시작연도가 다른 묶음은 약한 후보로 접고, 같은 서가·연이은 자리 묶음이 먼저
+ await base(F,30,async({pg,tab,S})=>{
+  const w=(ms=400)=>pg.waitForTimeout(ms);
+  const r=await S(()=>{const L=[...__slr.I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').sort((a,b)=>a.shelf<b.shelf?-1:a.shelf>b.shelf?1:a.pos-b.pos);
+   const [P,Q,R,S2,T,U]=L;const t=Date.now();setF(Q,'shelf',P.shelf,t);setF(Q,'pos',P.pos+1,t);/* 시험 자료는 철마다 서가가 달라 둘을 한 서가 연이은 자리로 */
+   const put=(x,ti,y1,y2)=>{setF(x,'vol','',t);setF(x,'title',ti,t);setF(x,'dept','총무과',t);setF(x,'y1',y1,t);setF(x,'y2',y2,t);markItem(x.id)};
+   put(R,'중복48 을','2010','2012');put(S2,'중복48 을','2010','2012');put(P,'중복48 갑','2010','2012');put(Q,'중복48 갑','2010','2012');put(T,'중복48 병','2010','2012');put(U,'중복48 병','2011','2012');
+   invalidate&&invalidate();const ck=checks();return {g:ck.dupGroups.map(g=>g.items[0].title),wk:ck.dupWeak.map(g=>g.items[0].title),tu:[T.id,U.id]}});
+  console.log('  묶음',JSON.stringify(r));
+  ok(r.g[0]==='중복48 갑'&&r.g.includes('중복48 을'),'같은 서가 연이은 묶음이 맨 위가 아님: '+JSON.stringify(r.g));
+  ok(!r.g.includes('중복48 병')&&r.wk.includes('중복48 병'),'시작연도가 다른 묶음이 약한 후보로 안 감');
+  await tab('tidy');await w(600);await S(()=>document.querySelector('#tdFilters [data-f=dup]')?.click());await w(600);
+  const v1=await S(tu=>({btn:document.querySelector('#dupW48')?.textContent||'',hasT:tu.some(id=>!!document.querySelector(`#tdWrap tr[data-id="${id}"]`))}),r.tu);
+  console.log('  접힘',JSON.stringify(v1));ok(/약한 후보 \d+묶음 보기/.test(v1.btn)&&!v1.hasT,'약한 후보가 처음부터 보이거나 펼치기 단추가 없음');
+  await S(()=>document.querySelector('#dupW48')?.click());await w(500);
+  const v2=await S(tu=>({hasT:tu.every(id=>!!document.querySelector(`#tdWrap tr[data-id="${id}"]`)),lab:/약한 후보 · 시작연도 2010·2011/.test(document.querySelector('#tdWrap').innerText)}),r.tu);
+  console.log('  펼침',JSON.stringify(v2));ok(v2.hasT&&v2.lab,'펼친 뒤 약한 후보 묶음이 안 보임');
+ });
  console.log(bad.length?'결과: 실패 '+bad.length:'t_v48 모두 통과');
 })();

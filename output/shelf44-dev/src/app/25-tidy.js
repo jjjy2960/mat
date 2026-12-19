@@ -2,19 +2,20 @@
 const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
 const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['pii','개인정보 모양'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
 /* v19: 같은 자료·같은 조건이면 정렬 결과를 기억(5만 철에서 탭 열 때마다 다시 정렬하던 65ms) */
-function tdRows(){return memoV('td19:'+TD.filter+'\u0001'+TD.q+'\u0001'+TD.sort,tdRows0)}
+function tdRows(){return memoV('td19:'+TD.filter+'\u0001'+TD.q+'\u0001'+TD.sort+(TD.dupW?'\u0001w':''),tdRows0)}/* v48: 약한 후보 펼침도 기억 열쇠에 */
 function tdRows0(){const ck=checks();let L;
   if(TD.filter==='del')L=[...I.values()].filter(x=>x.del&&x.dev!=='LEDGER');
   else if(TD.filter==='conf'||TD.filter==='fconf')L=[];
   else if(TD.filter==='all')L=listItems();
   else if(TD.filter==='ok')L=listItems().filter(x=>x.ok);
+  else if(TD.filter==='dup')L=listItems().filter(x=>{const f=ck.flags.get(x.id)||[];return f.includes('dup')||TD.dupW&&f.includes('dupw')});/* v48 G-7: 약한 후보는 펼쳤을 때만 */
   else L=listItems().filter(x=>(ck.flags.get(x.id)||[]).includes(TD.filter));
   const q=TD.q.trim().toLowerCase();
   if(q)L=L.filter(x=>(x.id+' '+x.title+' '+x.dept+' '+x.task+' '+x.shelf).toLowerCase().includes(q));
   const s=TD.sort;
   if(s.startsWith('p:')){const p=soPreset(s.slice(2));if(p&&TD.filter!=='dup'){L.sort(soCmp(p.keys));return L}}
   const so={shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,id:(a,b)=>ncmp(a.id,b.id),serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,title:(a,b)=>ncmp(a.title,b.title),...SORT_DT}[s]||((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);
-  if(TD.filter==='dup'){const order=new Map();ck.dupGroups.forEach((g,i)=>g.items.forEach(x=>order.set(x.id,i)));L.sort((a,b)=>(order.get(a.id)-order.get(b.id))||so(a,b))}
+  if(TD.filter==='dup'){const order=new Map();ck.dupAll.forEach((g,i)=>g.items.forEach(x=>order.set(x.id,i)));L.sort((a,b)=>(order.get(a.id)-order.get(b.id))||so(a,b))}
   else L.sort(so);
   return L}
 function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
@@ -48,11 +49,12 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
   $('#tdCount').textContent=`${R.length.toLocaleString()}철`;
   const tp=TD.sort.startsWith('p:')&&TD.filter!=='dup'?soPreset(TD.sort.slice(2)):null;
   const gk=TD.filter==='dup'?null:TDG45[TD.sort]||(tp&&tp.keys[0]&&SK[tp.keys[0].k]?[tp.keys[0].k]:null);const gv=x=>gk.map(k=>skLabel(k,x)||`(${k==='dept'?'부서':SK[k][0]} 없음)`).join(' · ');const gCnt=new Map();if(gk)for(const x of R){const k=gv(x);gCnt.set(k,(gCnt.get(k)||0)+1)}let prevK=null;
-  let prevG=null;const gOf=new Map();if(TD.filter==='dup')ck.dupGroups.forEach((g,i)=>g.items.forEach(x=>gOf.set(x.id,i)));
+  let prevG=null;const gOf=new Map();if(TD.filter==='dup')ck.dupAll.forEach((g,i)=>g.items.forEach(x=>gOf.set(x.id,i)));
   $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th><input type="checkbox" id="tdAll" style="width:auto;min-height:0" aria-label="이 쪽 전부 선택"></th><th>번호</th><th>서가</th><th>기록물철 제목</th><th>시작</th><th>종료</th><th>생산부서</th><th>단위과제</th><th>보존</th><th>상자</th><th>일련</th><th>확정</th><th>검사</th></tr></thead><tbody>${P.map(x=>{let gcls='',gh='';if(TD.filter==='dup'){const g=gOf.get(x.id);if(g!==prevG){gcls=' dupgrp';prevG=g}}
     if(gk){const k=gv(x);if(k!==prevK){prevK=k;gh=`<tr class="grph"><td colspan="13">${esc(k)} <span class="mut">· ${gCnt.get(k).toLocaleString()}철</span></td></tr>`}}
-    return gh+`<tr data-id="${esc(x.id)}" class="${TD.sel.has(x.id)?'sel':''}${x.del?' del':''}${TD.cur===x.id?' cur':''}${gcls}"><td class="ck32"><input type="checkbox" data-c="${esc(x.id)}" aria-label="${esc(x.id)} 고르기" ${TD.sel.has(x.id)?'checked':''} style="width:auto;min-height:0"></td><td class="nw"><span class="idt">${esc(x.id)}</span></td><td class="nw">${esc(x.shelf)}</td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'}${x.note?`<div class="xs mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(x.y1??'')}</td><td class="n">${esc(x.y2??'')}</td><td>${esc(x.dept)}</td><td>${esc(x.task)}</td><td>${esc(retL(x.ret))}</td><td class="n">${esc(x.box??'')}</td><td class="n">${esc(x.serial??'')}</td><td>${x.ok?'<span class="flag o">확정</span>':''}</td><td>${flagHtml(x.id,['unok','rvq','nobox'])}</td></tr>`}).join('')}</tbody></table>${TD.filter==='dup'&&ck.dupGroups.length?'':''}`;
+    return gh+`<tr data-id="${esc(x.id)}" class="${TD.sel.has(x.id)?'sel':''}${x.del?' del':''}${TD.cur===x.id?' cur':''}${gcls}"><td class="ck32"><input type="checkbox" data-c="${esc(x.id)}" aria-label="${esc(x.id)} 고르기" ${TD.sel.has(x.id)?'checked':''} style="width:auto;min-height:0"></td><td class="nw"><span class="idt">${esc(x.id)}</span></td><td class="nw">${esc(x.shelf)}</td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'}${x.note?`<div class="xs mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(x.y1??'')}</td><td class="n">${esc(x.y2??'')}</td><td>${esc(x.dept)}</td><td>${esc(x.task)}</td><td>${esc(retL(x.ret))}</td><td class="n">${esc(x.box??'')}</td><td class="n">${esc(x.serial??'')}</td><td>${x.ok?'<span class="flag o">확정</span>':''}</td><td>${flagHtml(x.id,['unok','rvq','nobox'])}</td></tr>`}).join('')}</tbody></table>`;
   tidy13();if(!P.length)$('#tdWrap').innerHTML+=emptyArt('해당하는 철이 없습니다','찾는 말이나 왼쪽 거르기를 바꿔 보세요.');
+  if(TD.filter==='dup'&&ck.dupWeak.length){$('#tdWrap').insertAdjacentHTML('beforeend',`<div class="row sm" style="margin:10px 0"><button class="btn s" id="dupW48" aria-expanded="${!!TD.dupW}">${TD.dupW?'약한 후보 접기':'약한 후보 '+ck.dupWeak.length.toLocaleString()+'묶음 보기'}</button><span class="xs mut">제목·종료연도·부서는 같지만 시작연도가 달라 해마다 이어 만든 철일 가능성이 큰 묶음</span></div>`);$('#dupW48').onclick=()=>{TD.dupW=!TD.dupW;TD.page=0;renderTidy()}}
   $('#tdPager').innerHTML=pages>1?`<button class="btn s" id="pgP" ${TD.page?'':'disabled'}>앞</button><span>${TD.page+1} / ${pages} 쪽</span><button class="btn s" id="pgN" ${TD.page<pages-1?'':'disabled'}>다음</button>`:'';
   if($('#pgP')){$('#pgP').onclick=()=>{TD.page--;renderTidy()};$('#pgN').onclick=()=>{TD.page++;renderTidy()}}
   $$('#tdWrap tbody tr[data-id]').forEach(r=>r.onclick=async e=>{if(e.target.closest('button,input[type=checkbox]'))return;const ck=e.target.closest('td.ck32');if(ck){const c=ck.querySelector('input');c.checked=!c.checked;c.dispatchEvent(new Event('change'));return}if(!await drawerLeave22())return;TD.kc=r.dataset.id;openDrawer(r.dataset.id)});kcPaint();
@@ -63,9 +65,9 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
 /* v39: 남길 철 = 확정된 철 → 채운 칸(보존기간·부서·단위과제)이 많은 철 → 먼저 입력한 철 (예전엔 먼저 입력한 철만 봄) */
 function dupKeep39(own){const fill=y=>(y.ret&&y.ret!=='모름'?1:0)+(y.dept?1:0)+(y.task?1:0);return own.slice().sort((a,b)=>(!!b.ok-!!a.ok)||(fill(b)-fill(a))||(a.at-b.at))[0]}
 function addDupActions(P,gOf){const ck=checks();const seen=new Set();
-  for(const x of P){const g=gOf.get(x.id);if(seen.has(g))continue;seen.add(g);const grp=ck.dupGroups[g];
+  for(const x of P){const g=gOf.get(x.id);if(seen.has(g))continue;seen.add(g);const grp=ck.dupAll[g];
     const tr=$(`#tdWrap tr[data-id="${CSS.escape(x.id)}"]`);if(!tr)continue;const own=grp.items.filter(y=>!isLed(y)),led=grp.items.filter(isLed);
-    const row=document.createElement('tr');row.innerHTML=`<td colspan="13" style="background:#fff7f2"><div class="row sm"><b>묶음 ${g+1}: ${grp.items.length}철</b>${led.length?`<span class="xs mut">대장 철 ${led.length}개(연번 ${esc(led.map(y=>y.lsn??'').join(', '))})와 제목·연도가 같음. 대장 철은 여기서 바꾸지 않습니다</span>`:''}${own.length>1?`<button class="btn s" data-g="keep">같은 철: ${esc(dupKeep39(own).id)}만 남기고 지우기</button><button class="btn s" data-g="vol">다른 권: 1/${own.length}~${own.length}/${own.length} 붙이기</button>`:''}<button class="btn s" data-g="ign">서로 다른 철 (표시 안 함)</button></div></td>`;
+    const row=document.createElement('tr');row.innerHTML=`<td colspan="13" style="background:#fff7f2"><div class="row sm"><b>묶음 ${g+1}: ${grp.items.length}철</b>${grp.weak?`<span class="xs mut">약한 후보 · 시작연도 ${esc(grp.ys.join('·'))}</span>`:''}${led.length?`<span class="xs mut">대장 철 ${led.length}개(연번 ${esc(led.map(y=>y.lsn??'').join(', '))})와 제목·연도가 같음. 대장 철은 여기서 바꾸지 않습니다</span>`:''}${own.length>1?`<button class="btn s" data-g="keep">같은 철: ${esc(dupKeep39(own).id)}만 남기고 지우기</button><button class="btn s" data-g="vol">다른 권: 1/${own.length}~${own.length}/${own.length} 붙이기</button>`:''}<button class="btn s" data-g="ign">서로 다른 철 (표시 안 함)</button></div></td>`;
     tr.before(row);row.onclick=e=>e.stopPropagation();
     $$('button',row).forEach(b=>b.onclick=async()=>{const items=own.slice().sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);
       /* v39: 지우기·권호 덮어쓰기 전에 한 번 묻고, [일괄 실행 취소]에 나오게 묶음 (예전엔 확인 없이 바로 실행) */
