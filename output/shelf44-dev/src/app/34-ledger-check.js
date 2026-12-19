@@ -227,7 +227,7 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
     /* v61: [없음]을 잘못 눌러도 권별 번호(라벨을 붙였을 수 있음)를 같은 번호로 되살릴 수 있게 */
     if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`,'',{label:'되돌리기',fn:()=>{const t2=now();setChk(it,pc0,pr0||undefined);setF(it,'qty',q0,t2);
       for(const id of g){const v=I.get(id);if(v&&setF(v,'del',false,t2))markItem(id)}if(pk0!=null&&pk0!==''&&String(it.pack)!==String(pk0))setPack(it,pk0);markItem(it.id);if(TAB==='check')renderCheck()}})}
-  else{const sh=res==='위치다름'?(it.real||it.shelf):it.shelf;for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
+  else{const sh=it.mvd&&it.to?it.to:(res==='위치다름'?(it.real||it.shelf):it.shelf);/* v67 M2: 옮긴 대장 철을 다시 점검하면 권별 철 서가가 옮기기 전 서가로 되돌아갔음 */for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
   markItem(it.id);
  if(keep&&ver===prev+1){LIXv=ver;if(dupVer32===prev)dupVer32=ver}
  preview32(it.id,true)

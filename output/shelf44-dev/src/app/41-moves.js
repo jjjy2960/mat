@@ -6,7 +6,10 @@ SK.chk=['점검결과','t',x=>isLed(x)?(x.chk||'미점검'):'대장외'];
 const locOf=it=>isLed(it)?(it.mvd&&it.to?it.to:previous34(it)?.to||(it.chk==='위치다름'&&it.real?it.real:it.shelf)):it.shelf;
 const mvFromOf=it=>it.mvd?(it.mvFrom||''):locOf(it);
 /* 옮길 수 있는 철: 지운 것·대장 ‘없음’ 빼고 */
-const movable=()=>{const b=held37();return live().filter(x=>!(isLed(x)&&x.chk==='없음')&&!x.ledOf&&!b.has(x.id))};
+/* v67 M3·M5: 간편 이동과 같은 기준 — 대장 철은 [있음]이거나 [위치 다름]+실제 서가가 적힌 것만, 그리고 지금 서가가 적힌 철만.
+   (전에는 점검 안 한 대장 철·서가 없는 철도 계획에 들어가, 간편 화면에서는 완료도 취소도 막힌 계획이 남았음) */
+const mvOk67=x=>!!locOf(x)&&(!isLed(x)||x.chk==='있음'||x.chk==='위치다름'&&!!x.real);
+const movable=()=>{const b=held37();return live().filter(x=>!x.ledOf&&!b.has(x.id)&&mvOk67(x))};
 /* v37: 충돌·삭제 보류 철은 고급 이동에서도 옮기지 않음 (간단 이동과 같은 기준) */
 function held37(){const b=new Set([...M.conflicts,...(M.fconf||[])].map(a=>a.id));for(const x of I.values())if(!x.del&&(x.hold||b.has(x.id))){b.add(x.id);if(x.ledOf)b.add(x.ledOf)}return b} /* v22: 권별 철은 대장 철을 따라 움직임 */
 /* 서가 목록 글자: ‘05-01~05-12’(끝 숫자만 다르면 번호를 늘려 만듦), ‘01~03’(아는 서가 중 사이), 쉼표·줄바꿈으로 여러 개 */
@@ -27,7 +30,8 @@ function planPairs(txt){const lines=String(txt||'').split(/\n/).map(s=>s.trim())
     {const bb53=B.map(shelfBad22).find(Boolean);if(bb53){bad.push(ln+' ('+bb53+')');continue}}  /* v53: 고급 계획의 받을 서가는 번호 규칙을 안 봐서 '<img …>'·'__proto__' 같은 값도 서가로 들어갔음 → [입력]·간편 이동과 같은 규칙 */
     if(B.length!==1&&A.length!==B.length){bad.push(ln+' (보낼 칸 수와 받을 칸 수가 다름)');continue}
     let k=0;A.forEach((a,i)=>{const to=B.length===1?B[0]:B[i];if(a===to)return;if(sent.has(a)){if(sent.get(a)!==to)bad.push(`${a} > ${to} (위 줄에서 이미 ${sent.get(a)}로 보냄)`);return}sent.set(a,to);for(const it of L)if(!it.mvd&&locOf(it)===a){record34(it,'plan',a,to,'서가 일괄 계획','',t);markItem(it.id);k++}});
-    rep.push(`${m[1].trim()} → ${m[2].trim()}: ${k}철`);n+=k}
+    const sk67=live().filter(x=>!x.ledOf&&!x.mvd&&!x.to&&A.includes(locOf(x))&&!mvOk67(x)&&!(isLed(x)&&x.chk==='없음')).length;/* v67: 빠진 철 수를 알려 줌 */
+    rep.push(`${m[1].trim()} → ${m[2].trim()}: ${k}철`+(sk67?` (점검 안 한 대장 철 ${sk67}철은 빠짐 · 대장 점검 먼저)`:''));n+=k}
   return {n,bad,rep}}
 function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)return {err:'옮길 철의 서가 범위를 확인하세요 (예: 01-01~03-08)'};
   const T=shelfSpan(o.to);if(!T||!T.length)return {err:'받을 서가를 적으세요 (예: 05-01~05-12)'};
@@ -349,7 +353,7 @@ function compare36(from,to,d,rows,action){
 }
 function diff36(z,actual=false){
  const fmt=v=>v[0].toLocaleString()+'철 · '+v[1].toLocaleString()+'권';
- return '<section class="diff36"><b>'+(actual?'배치 직후 기록':'배치 시 예상')+'　'+fmt([z.n,z.q])+'</b>'+[[z.src,z.a,z.c,'출발'],[z.dst,z.b,z.e,'도착']].map(([s,l,r,label])=>'<div><small>'+label+'</small> <strong>'+esc(s||'미지정')+'</strong><p>'+fmt(l)+' <span>→</span> <b>'+fmt(r)+'</b></p></div>').join('')+'<small>점검으로 위치가 확인된 대장 철과 일반 철 기준 · 다른 대기 계획 제외</small></section>'
+ return '<section class="diff36"><b>'+(actual?'옮긴 직후 기록':'옮긴 뒤 예상')+'　'+fmt([z.n,z.q])+'</b>'+[[z.src,z.a,z.c,'지금 서가'],[z.dst,z.b,z.e,'옮길 서가']].map(([s,l,r,label])=>'<div><small>'+label+'</small> <strong>'+esc(s||'미지정')+'</strong><p>'+fmt(l)+' <span>→</span> <b>'+fmt(r)+'</b></p></div>').join('')+'<small>점검으로 위치가 확인된 대장 철과 일반 철 기준 · 다른 대기 계획 제외</small></section>'
 }
 function receipt36(d){
  const z=uxRead(uxKey()+':receipt36',null);
@@ -487,7 +491,7 @@ function renderMove(){
  function review(){
  const a=selected(),q=qty(a),to=p.to,g=place(to),incoming=d.reserved.get(to)||0,total=g.q+incoming+(plan?q:0),blocked=a.some(x=>d.blocked.has(x.id));
  let err='';
- if(!p.from)err='출발 서가가 지정된 철만 이동할 수 있습니다.';
+ if(!p.from)err=plan?'서가가 적히지 않은 철입니다. [입력]이나 [목록 정리]에서 서가를 먼저 적으세요.':'서가가 적히지 않은 철의 계획입니다. [고른 계획 취소]로 지운 뒤 서가를 먼저 적으세요.';/* v67 M5 */
  else if(!to)err='③ 옮길 서가를 고르세요.';
  else if(to===p.from)err='지금 있는 서가와 옮길 서가가 같습니다.';
  else if(to.length>80||BADK.has(to)||Object.hasOwn(Object.prototype,to)||/[<>~～,→\x00-\x1f]/.test(to)||to==='(서가 없음)')err='서가번호 한 개를 입력하세요.';

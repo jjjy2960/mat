@@ -373,7 +373,7 @@ function status28(){
  const el=$('#status28');el.hidden=!M;draw32();markEnd32();if(!M)return;if(TAB==='input')preview32();if(progress32())return;
  if(TAB==='move'&&panel33&&!panel33.classic){
  const p=panel33;
- el.innerHTML='<span>출발 '+esc(from33(p.from))+'</span><span class="run28">대기 '+(p.waitCount||0)+'철 · 완료 '+(p.doneCount||0)+'철</span><small id="device32"></small>';device32();return
+ el.innerHTML='<span>지금 서가 '+esc(from33(p.from))+'</span><span class="run28">옮길 차례 '+(p.waitCount||0)+'철 · 옮김 완료 '+(p.doneCount||0)+'철</span><small id="device32"></small>';device32();return
  }
  const s=curShelf(),key=[M.sid,ver,I.size,s].join('|');
  if(key!==key28){num28=0;for(const x of I.values())if(!x.del&&!x.ledOf&&locOf(x)===s&&(!isLed(x)||['있음','위치다름'].includes(x.chk)))num28++;key28=key}

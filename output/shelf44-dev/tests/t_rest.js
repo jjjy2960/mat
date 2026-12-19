@@ -22,7 +22,7 @@ run(process.argv[2],150,async({pg,tab,modal,toast,dl})=>{
   console.log('이동 선택:',await pg.evaluate(()=>document.querySelector('#rows33')?.innerText.slice(0,80).replace(/\s+/g,' ')));
   const dst=await pg.$('#t-move select:not(#src33)');
   console.log('이동 화면 입력칸:',await pg.evaluate(()=>[...document.querySelectorAll('#move33 select,#move33 input')].map(e=>(e.id||e.name||e.type)+(e.disabled?'(off)':'')).join(',')));
-  const to=await pg.$('#to33')||await pg.$('#dest33');
+  const to=await pg.$('#to33');
   if(to){const tag=await to.evaluate(e=>e.tagName);if(tag==='SELECT'){const v=await to.$$eval('option',o=>o.map(x=>x.value).filter(Boolean));await to.selectOption(v[3]||v[0])}else{await to.fill('02-01')}}
   await pg.click('#apply33');await pg.waitForTimeout(300);for(let i=0;i<3;i++){const m=await modal('last');if(m)console.log('계획 저장 모달',m.slice(0,160))}
   console.log('계획 저장 알림',(await toast()).slice(0,100));

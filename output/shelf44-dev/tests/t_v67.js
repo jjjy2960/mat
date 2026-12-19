@@ -58,5 +58,21 @@ run(process.argv[2],40,async({pg,tab})=>{
  // 8) 위쪽 보조 단추가 아래 ‘그 밖의 기능’으로
  const s10=await S(()=>({back:!!document.querySelector('#back33'),more:!!document.querySelector('#move33 .more67 #sheet33')&&!!document.querySelector('#move33 .more67 #advanced33'),map:!!document.querySelector('#move33 aside #map34')}));
  ok(!s10.back&&s10.more&&s10.map,'보조 단추는 아래 ‘그 밖의 기능’에, 배치도는 옮길 서가 옆에 → '+JSON.stringify(s10));
+ // 9) 검토에서 찾은 버그: 권별 철 서가, 간편·고급 기준, 서가 없는 철, 상자 알림, 이동 기록 바로가기
+ const b=await S(async()=>{const I=__slr.I,out={};const base=[...I.values()].find(x=>!x.del&&x.shelf&&!x.to);const mk=(id,o)=>{const x={...JSON.parse(JSON.stringify(base)),id,pack:'',box:'',...o};I.set(id,x);return x};
+  const sh=base.shelf,other=[...new Set([...I.values()].map(x=>x.shelf))].find(s=>s&&s!==sh);
+  const P=mk('ZZ-P',{dev:'LEDGER',chk:'있음',qty:2,mvd:Date.now(),to:other,mvFrom:sh,lsn:9001});mk('ZZ-V',{ledOf:'ZZ-P',vol:'1',shelf:other});
+  setChk(P,'');setChk(P,'있음');out.m2=I.get('ZZ-V').shelf===other;
+  mk('ZZ-U',{dev:'LEDGER',chk:'',shelf:'ZZ-01',lsn:9002,to:'',mvd:0});mk('ZZ-K',{dev:'LEDGER',chk:'있음',shelf:'ZZ-01',lsn:9003,to:'',mvd:0});
+  const r=planPairs('ZZ-01 > '+other);out.m3={n:r.n,u:I.get('ZZ-U').to||'',k:I.get('ZZ-K').to||'',rep:r.rep.join(' ')};
+  mk('ZZ-N',{shelf:'',to:'',mvd:0});const f=planFill({from:'',to:other,cap:'9999'});out.m5={in:JSON.stringify(f,(k,v)=>v&&v.id&&v.ft?v.id:v).includes('ZZ-N'),f:f&&f.err||''};
+  for(const id of ['ZZ-P','ZZ-V','ZZ-U','ZZ-K','ZZ-N'])I.delete(id);renderMove();return out});
+ ok(b.m2,'옮긴 대장 철을 다시 점검해도 권별 철 서가는 옮긴 서가 그대로');
+ ok(b.m3.k&&!b.m3.u&&/빠짐/.test(b.m3.rep),'‘서가 통째로’ 계획도 간편 이동과 같은 기준: 점검한 대장 철만 넣고, 빠진 수를 알려 줌 → '+JSON.stringify(b.m3));
+ ok(!b.m5.in,'서가가 적히지 않은 철은 ‘차례로 채우기’ 계획에 들어가지 않음 → '+JSON.stringify(b.m5));
+ await S(()=>document.querySelector('#advanced33')?.click());await w(400);
+ await S(()=>{changes23()});await w(500);await btn('이동 이력');await w(700);
+ const l10=await S(()=>({pressed:document.querySelector('[data-mode33="history"]')?.getAttribute('aria-pressed')||'',classic:!document.querySelector('#mvBody').hidden}));
+ ok(l10.pressed==='true'&&!l10.classic,'‘서가 통째로’ 화면이 열려 있어도 [이력 → 이동 이력]이 이동 기록을 엶 → '+JSON.stringify(l10));
  if(bad.length)throw Error(bad.length+'건 실패');
 },'Galaxy Tab S7+ landscape');
