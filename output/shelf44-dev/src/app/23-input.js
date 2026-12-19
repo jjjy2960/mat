@@ -434,14 +434,25 @@ $('#shPick').onclick=()=>{modal(`<h3>서가 고르기</h3><p class="xs mut">칸�
 $('#shPrevB').onclick=()=>shelfStep(-1);$('#shNextB').onclick=()=>shelfStep(1);
 $('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));
 /* 상자 */
+/* v63: 새 상자 번호가 늘 "가장 큰 번호+1"이라 두 기기가 따로 일하면 같은 번호(예: 5번)를 만들고, 합칠 때 한 상자로 섞였음.
+   이제 새 상자 번호를 이렇게 정함: (1) 이 기기 기호에 [구역·번호 배정] 상자 범위가 있으면 그 범위 안 다음 번호,
+   (2) 범위가 없고 이 조사에 기기가 둘 이상이면 기기 기호를 붙인 번호(A-001), (3) 기기가 하나면 예전처럼 숫자 */
+function boxMulti63(){return new Set(Object.values(M.devs||{}).map(d=>d&&d.code).filter(Boolean)).size>1}
+function nextBox63(){
+ const used=new Set();for(const it of I.values()){const v=it.dev==='LEDGER'?it.pack:it.box;if(v!=null&&v!=='')used.add(String(v))}for(const k of Object.keys(M.boxes||{}))used.add(String(k));
+ const z=(M.zones||{})[M.dev.code];
+ if(z&&!z.del&&Number.isSafeInteger(+z.bl)&&Number.isSafeInteger(+z.bh)){let top=+z.bl-1;for(const k of used){const n=+k;if(Number.isSafeInteger(n)&&n>=+z.bl&&n<=+z.bh&&n>top)top=n}
+  if(top<+z.bh)return top+1;toast(M.dev.code+' 구역의 상자 범위('+z.bl+'~'+z.bh+')를 다 썼습니다. [작업 도구] → [구역·번호 배정]에서 범위를 늘리세요','w')}
+ if(boxMulti63()&&M.dev.code){const pre=M.dev.code+'-';let top=0;for(const k of used)if(k.startsWith(pre)){const n=parseInt(k.slice(pre.length),10);if(n>top)top=n}return pre+String(top+1).padStart(3,'0')}
+ return maxBox()+1}
 function maxBox(){let m=0;for(const it of I.values()){const n=parseInt(it.dev==='LEDGER'?it.pack:it.box,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){const n=parseInt(k,10);if(n>m)m=n}return m}
 function renderBox(){context50();const on=M.cur.boxOn;const b=M.cur.box;
   const n=b!=null?packIn(b).length:0;
   $('#boxSt').textContent=b!=null?`번 상자 · ${n}철 담음`:'← 상자 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
   const t=$('#boxToggle');t.setAttribute('aria-pressed',on);t.classList.toggle('on',on);t.querySelector('b').textContent=on?'켬':'끔';
   ['#boxSt','#boxNew','#boxNo'].forEach(q=>$(q).hidden=!on);$('#boxNo').value=b??'';}
-function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=maxBox()+1;/* v56(B3): [새 상자]와 달리 상자 기록에 안 남던 것 */M.boxes[M.cur.box]??={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderBox();renderList();checkForm()}
-function boxNew(){M.cur.box=maxBox()+1;M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
+function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=nextBox63();/* v56(B3): [새 상자]와 달리 상자 기록에 안 남던 것 */M.boxes[M.cur.box]??={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderBox();renderList();checkForm()}
+function boxNew(){M.cur.box=nextBox63();M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
 $('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
 $('#boxNo').onchange=()=>{const v=$('#boxNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderBox();checkForm()};
 /* 목록 */

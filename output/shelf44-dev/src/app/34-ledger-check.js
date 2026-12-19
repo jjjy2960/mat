@@ -197,7 +197,7 @@ function packIn(no){const by=hlp('byBox50',()=>{const g=new Map();for(const x of
 function setPack(it,v){const t=now();setF(it,isLed(it)?'pack':'box',v,t);if(isLed(it))setF(it,'pkBy',v==null?'':M.dev.name,t);markItem(it.id);for(const x of volsOf(it)){setF(x,'box',v,t);markItem(x.id)}}
 function packBar(){const on=M.cur.boxOn,b=M.cur.box;const n=on&&b!=null?packIn(b).length:0;
   return `<div class="grp ckpack"><button type="button" class="btn s boxtg${on?' on':''}" id="ckPack" aria-pressed="${on}" title="켜면 [있음]을 누를 때 지금 상자에 담습니다. [입력]의 상자 담기와 같은 번호를 씁니다."><span class="sw" aria-hidden="true"></span>포장 상자 담기 <b>${on?'켬':'끔'}</b></button>
-   ${on?`<label for="ckPackNo" class="sm">지금 상자</label><input id="ckPackNo" value="${esc(b??'')}" inputmode="numeric" style="width:5em" autocomplete="off"><button type="button" class="btn s" id="ckPackNew">새 상자</button><span class="sm">이 상자 <b id="ckPackN">${n}</b>철</span>`:''}${live().some(hasPack)?'<button type="button" class="btn s" id="ckPackPrint">상자 표지·목록 인쇄</button>':''}</div>`}
+   ${on?`<label for="ckPackNo" class="sm">지금 상자</label><input id="ckPackNo" value="${esc(b??'')}" inputmode="text" style="width:6em" autocomplete="off"><button type="button" class="btn s" id="ckPackNew">새 상자</button><span class="sm">이 상자 <b id="ckPackN">${n}</b>철</span>`:''}${live().some(hasPack)?'<button type="button" class="btn s" id="ckPackPrint">상자 표지·목록 인쇄</button>':''}</div>`}
 /* ---- 포장 박스 표지·박스별 목록: 대장 철(pack)·대장외·권별 철(box)을 박스 번호로 묶음 ---- */
 const packSer=x=>isLed(x)?(typeof x.lsn==='number'?x.lsn:(/^\d+$/.test(String(x.lsn??''))?+x.lsn:null)):null;
 function packBoxes(rg){return boxSummary(live().filter(hasPack),packOf,packSer).filter(b=>!rg||rg.has(String(b.no)))}
@@ -338,9 +338,9 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
     $('[data-q]',tr).onclick=async()=>{if(await ckQty(it))ckRefresh(tr,it)};
     {const pb=$('[data-pk]',tr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(tr,it);ckPackCount()}}
     $('[data-more]',tr).onclick=()=>ckMemo(it)});
-  if($('#ckPack'))$('#ckPack').onclick=()=>{M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderCheck()};
+  if($('#ckPack'))$('#ckPack').onclick=()=>{M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=nextBox63();M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderCheck()};
   if($('#ckPackPrint'))$('#ckPackPrint').onclick=packPrint;
-  if($('#ckPackNew'))$('#ckPackNew').onclick=()=>{M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderCheck();toast(`새 상자 ${M.cur.box}`)};
+  if($('#ckPackNew'))$('#ckPackNew').onclick=()=>{M.cur.box=nextBox63();M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderCheck();toast(`새 상자 ${M.cur.box}`)};
   if($('#ckPackNo'))$('#ckPackNo').onchange=()=>{const v=$('#ckPackNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderCheck()};
   if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk);const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 있음',v:1}]);if(!v)return;/* v61: 한꺼번에 바꾸므로 일괄 작업 기록으로 묶어 되돌릴 수 있게 */startGroup(`대장 점검 모두 있음 · 서가 ${s} ${L.length}철`);try{for(const it of L)setChk(it,'있음')}finally{endGroup()}renderCheck();toast(`${L.length}철을 있음으로 했습니다`)};
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
