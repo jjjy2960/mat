@@ -100,7 +100,9 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
     /* v37: 다른 차수의 실물 권수·포장박스 칸은 빌려 쓰지 않음 (지난 결과를 덮어쓰던 문제) */
     const old37=new Set(G.filter(g=>g.i!==use).flatMap(g=>Object.values(g.cols)));
     if(!gc.qty){const qc=F.cols.slice().reverse().find(x=>/실물권수/.test(nrm(x.leaf))&&!old37.has(x.c));
-      if(qc){gc.qty=qc.c;qc.src='qty';delete qc.key}else Object.assign(gc,ledAddCols(F,['실물 권수'],['qty'],[9]))}}
+      if(qc){gc.qty=qc.c;qc.src='qty';delete qc.key}else Object.assign(gc,ledAddCols(F,['실물 권수'],['qty'],[9]))}
+    /* v53: 고른 결과 칸 묶음에 비고·점검자·자동검사 칸이 없으면(점검결과·실제 서가번호·점검일시만 있는 대장) 적은 메모와 점검자가 결과 엑셀 어디에도 안 나왔음 → 없는 칸은 오른쪽 끝에 붙임 */
+    {const add53=[['cnote','비고',22],['cBy','점검자',9],['cflags','자동검사',22]].filter(([k])=>gc[k]==null);if(add53.length)Object.assign(gc,ledAddCols(F,add53.map(a=>a[1]),add53.map(a=>a[0]),add53.map(a=>a[2])))}}
   /* 포장 박스 칸: 대장 어디든 ‘포장박스’ 칸이 있으면 쓰고, 없으면 오른쪽 끝에 붙임 */
   if(!gc.pack){const pc=F.cols.slice().reverse().find(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box'&&!G.some(g=>g.i!==use&&Object.values(g.cols).includes(x.c)));
     if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key}else Object.assign(gc,ledAddCols(F,['포장박스'],['pack'],[9]))}
@@ -358,7 +360,10 @@ async function ckWhere(it){const S=ledIndex().shelves;const mv39=it.chk==='위�
   const v=await modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
    <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(mv39&&it.real?it.real:CKS.shelf!==it.shelf&&CKS.shelf!=='(서가 없음)'?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.filter(x=>x!=='(서가 없음)').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
    <p class="xs mut">어디 있는지 모르면 [없음]을 누르고, 나중에 찾은 서가에서 ‘대장에서 찾기’로 고치세요.</p>`,[{label:'취소',v:null},...(mv39?[{label:'위치다름 풀기',v:'clear'}]:[]),{label:mv39?'실제 서가 고치기':'위치다름으로',v:1,cls:'p'}]);
-  if(!v)return null;if(v==='clear')return 'clear';const w=$('#ckWh').value.trim();if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','w');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','w');return null}return w}
+  if(!v)return null;if(v==='clear')return 'clear';let w=$('#ckWh').value.trim();
+  /* v53: '1-2'처럼 적은 대로 저장해 대장 서가 01-02와 다른 서가(1-2)가 생기고, 같은 서가인데도 위치다름이 됐음 → [입력]처럼 번호 모양을 맞추고, 대장 서가 목록에 0만 다른 번호가 있으면 그 번호로 */
+  if(w&&w!=='(서가 없음)'&&!S.includes(w)){const nz53=x=>String(x).split(/(\d+)/).map(q=>/^\d+$/.test(q)?String(+q):q).join('');const m53=S.find(x=>nz53(x)===nz53(w));if(m53){toast(`${w} → ${m53} · 대장에 있는 서가 번호로 맞췄습니다`);w=m53}else w=shelfFix32(w)}
+  if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','w');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','w');return null}return w}
 async function ckMemo(it){const was39=new Set(String(it.note||'').split(/\s*,\s*/).filter(n=>NOTES.includes(n)));  /* v39: 창을 열 때 눌려 있던 비고 칩 */
   const v=await modal(`<h3>메모 · 실물과 다른 칸</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, 대장 서가 ${esc(it.shelf)})</span></p>
    <div class="chips" style="margin:6px 0">${[...CONDS,...NOTES.filter(n=>n!=='재확인 필요'),'재확인 필요'].map(c=>`<button type="button" class="chip sm" data-c="${esc(c)}" aria-pressed="${(it.cond||[]).includes(c)||String(it.note||'').split(/\s*,\s*/).includes(c)}">${esc(c)}</button>`).join('')}</div>

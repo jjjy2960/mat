@@ -34,10 +34,12 @@ function lblIds(){const code=lbCode22();if(!code)return [];
       else if(r.length===1){const p=parseId(t);if(p){out.push(p.id);continue}}
       bad.push(t)}
     out.bad=bad;return out}
-  const a=+$('#lbFrom').value,b=+$('#lbTo').value;if(!(a>=1&&b>=a)||b-a>5000)return [];
+  const a=+$('#lbFrom').value,b=+$('#lbTo').value;if(!(a>=1&&b>=a)||b-a>5000||!Number.isInteger(a)||!Number.isInteger(b))return [];  /* v53: 시작 번호 1.5 같은 소수로 'A-01.5' 라벨이 만들어지고 [라벨 인쇄]가 오류로 멈췄음 → 정수만 */
   const out=[];for(let n=a;n<=b;n++)out.push(fmtId(code,n));return out}
 /* v39: 라벨 번호를 못 만들 때 까닭을 알림(전에는 기호가 틀려도, 5000장을 넘어도 '번호 범위를 확인하세요'뿐). 문제가 없으면 '' */
 function lblWhy39(ids){const bad=ids.bad||[];
+  /* v53: 대장 점검 조사에서 기호 L로 찍으면 대장 철의 내부 번호(L-행 번호)와 같은 라벨이 나옴 → 대장 불러오기·묶음 입력처럼 막음 */
+  if(M&&M.ledger&&ids.some(x=>/^L-/.test(x)))return '라벨 기호 L은 대장 철 번호(L-행 번호)와 겹쳐 쓸 수 없습니다. 다른 기호로 바꾸세요';
   if(bad.length)return '못 읽은 번호: '+bad.slice(0,8).join(', ')+(bad.length>8?` 외 ${bad.length-8}개`:'')+' (예: A-0001 또는 A-0001~A-0010)';
   if(ids.length)return '';
   if(!lbCode22())return '라벨 기호는 영문 1~2자입니다 (예: A)';

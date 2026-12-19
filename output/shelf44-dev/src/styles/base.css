@@ -1618,3 +1618,6 @@ html[data-screen=phone] .preset51{margin:6px 0 2px;flex-wrap:wrap}
 html[data-screen=phone] .preset51>label{flex-basis:auto}
 html[data-screen=phone] .preset51 select{min-width:0;flex:1 1 10em}
 html[data-screen=phone] .preset51.arch51 small{display:none}
+
+/* v53: 고대비에서 [자리 찾기 N]의 수 배지가 검정 바탕에 검정 글자였음 */
+html[data-skin=high] .cknav .cnt{background:#fff;color:#000;border:1px solid #000}
