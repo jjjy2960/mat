@@ -91,6 +91,7 @@ HANDOFF.md의 "지금 상태"와 "다음 할 일"부터 진행해. 보고는 한
 - 공유 폴더 자동 저장 파일 → `백업` 하위 폴더에 30분마다 3칸 돌려쓰기(`04-autosave-file.js` bak44·bak44Html, IDB kv 'bak44'={file,slot,t}). 저장 창으로 고른 단일 파일은 폴더 권한이 없어 사본 없음.
 - 합칠 폴더를 새로 고르면 이 PC 파일도 두기 권유(`16-shared-folder-merge.js` offer44). 태블릿 위 띠 보내기 알림(`12-header-banner.js` touch44). 휴대폰 보기 화면 옛 찾기 숨김(base.css 끝). 작업 도구 trial·excel 정리(`46-paste-cells.js`).
 - 시험 `tests/t_v44.js`(메모리 폴더 흉내). 보고서 `reports/v44 저장 개선과 기능 정리.md`. 전산 담당자용 안내 `output/서가전수조사 프로그램 저장 정책 안내 (전산 담당자용).md`. 교훈 124~125.
+- **새 터미널 준비:** `bash output/shelf44-dev/tools/setup.sh` (Node·eslint·playwright·크로미움·Python·openpyxl을 확인하고 없는 것만 설치, `--check`는 확인만).
 - 다음 후보: 태블릿 Tauri 2 안드로이드 껍데기(설치 앱 허용 시), 실제 관리 기기에서 정책 확인.
 
 ## v43 (12-15R48) 현황
