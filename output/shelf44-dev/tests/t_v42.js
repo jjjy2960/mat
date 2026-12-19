@@ -38,11 +38,11 @@ base(process.argv[2],30,async({pg,tab,S})=>{
  const fit=await S(()=>{const v=document.getElementById('view38'),s=v.firstElementChild;return [Math.round(s.getBoundingClientRect().height),v.clientHeight]});
  ok(fit[0]<=fit[1]+2,'3D 도면이 상자보다 큼(잘림): 도면 '+fit[0]+' / 상자 '+fit[1]);
  // 8) 칸을 누르면 [이 칸 입력]으로 그 칸 서가에 입력(철이 없는 칸도)
- await S(()=>{const t=[...document.querySelectorAll('#view38 [data-slot40]')].find(x=>/03-02/.test(x.querySelector('title')?.textContent||''))/* v54: 도면 단수가 등록 칸 수(5단 고정 아님)라 칸 위치를 번호로 찾음 */;t.dispatchEvent(new MouseEvent('click',{bubbles:true}))});await pg.waitForTimeout(500);
+ await S(()=>{const t=[...document.querySelectorAll('#view38 [data-slot40]')].find(x=>/A면 03열 01칸/.test(x.querySelector('title')?.textContent||''))/* v54: 도면 단수가 등록 칸 수(5단 고정 아님)라 칸을 이름으로 찾음. 시험 자료의 서가 03은 칸이 1개뿐이라 03-01 */;t.dispatchEvent(new MouseEvent('click',{bubbles:true}))});await pg.waitForTimeout(500);
  const has=await S(()=>!!document.querySelector('#lookup40 #go40')&&document.querySelector('#lookup40 details.relabel44')?.open===false);
  ok(has,'칸 조회 창에 [이 칸 입력]이 없거나 번호 바꾸기가 펼쳐져 있음');
  if(has){await pg.click('#go40');await pg.waitForTimeout(600)}
  const where=await S(()=>document.body.dataset.tab+' '+document.querySelector('#inShelf').value);
- ok(where==='input 03-02','고른 칸(03-02)으로 가지 않음: '+where);
+ ok(where==='input 03-01','고른 칸(03-01)으로 가지 않음: '+where);
  console.log(bad.length?bad.map(x=>'Error: '+x).join('\n'):'t_v42 통과 8가지');
 },null);
