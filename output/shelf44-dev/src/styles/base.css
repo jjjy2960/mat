@@ -472,7 +472,7 @@ details.menu .menupop .btn{text-align:left;justify-content:flex-start}
 #tabs button.fhide,#tabs .tabsep.fhide{display:none}
 body.field #tabs button{min-height:48px;font-size:var(--fs-4);padding-left:18px;padding-right:18px}
 body.field .btn{min-height:44px}
-body.field #tdBatch,body.field #stDangerD,body.field #stSetup{display:none}
+body.field #tdBatch,body.field #stDangerD,body.field #stSetup,body.field #stArch [data-adel]{display:none}/* v62: 보관 조사 [지우기]도 관리 모드에서만 */
 
 /* 검토 카드 */
 .rvcard{border-left:4px solid var(--brand)}

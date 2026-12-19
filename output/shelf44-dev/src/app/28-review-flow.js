@@ -8,7 +8,7 @@ function rvQueue(){return tdRows().filter(x=>!x.ok&&x.rv!=='back'&&!RV.skip.has(
 function rvTodo(){if(!M)return [];const L=listItems(),me=M.dev.id,C=[];
   const back=L.filter(x=>!x.ok&&x.rv==='back'&&x.dev===me);
   if(back.length){const w=[...new Set(back.map(x=>x.rvWhy).filter(Boolean))].slice(0,3).join(' · ');
-    C.push({k:'rvback',t:'되돌아온 철',b:`${back.length}철`,s:w?`사유: ${esc(w)}`:'검토자가 되돌린 내 철입니다',btn:'고치기',lv:'w',act:()=>{TD.filter='rvback';TD.page=0;go('tidy')}})}
+    C.push({k:'rvback',t:'되돌아온 철',b:`${back.length}철`,s:w?`사유: ${esc(w)}`:'검토자가 되돌린 내 철입니다',btn:'고치기',lv:'w',act:()=>{if(uiMode()==='field')return fixOpen62(back.map(x=>x.id));TD.filter='rvback';TD.page=0;go('tidy')}})}
   if(M.dev.rv){const q=L.filter(x=>!x.ok&&x.rv!=='back').length;
     if(q)C.push({k:'rvq',t:'검토 대기',b:`${q.toLocaleString()}철`,s:'확정 또는 되돌림을 기다리는 철',btn:'검토하기',act:()=>{TD.filter='rvq';TD.page=0;RV.skip.clear();go('tidy')}})}
   return C}

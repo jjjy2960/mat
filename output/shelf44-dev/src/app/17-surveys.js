@@ -12,7 +12,9 @@ async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr|
   return idbPut('archIdx',idx)}
 async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.sid)!==k);await idbPut('archIdx',idx);await idbDel('arch:'+k)}
 /* v22: 조사를 바꾸거나 지울 때 화면에 남은 이전 조사의 상태(고치던 철, 고른 줄, 되돌리기)를 모두 비움 */
-function resetUi22(){snapLastT=0;draftTouched=false;lastNew=null;F.mode='new';F.id='';F.back32=null;F.orig38=null;F.carried={};F.xv={};$$('#form input').forEach(el=>el.value='');UNDO=null;try{TD.sel.clear();TD.cur=null;TD.page=0}catch{}}
+function resetUi22(){snapLastT=0;draftTouched=false;lastNew=null;F.mode='new';F.id='';F.back32=null;F.orig38=null;F.carried={};F.xv={};$$('#form input').forEach(el=>el.value='');UNDO=null;try{TD.sel.clear();TD.cur=null;TD.page=0;TD.filter='all';TD.q=''}catch{}
+  /* v62: 다른 조사로 바꾸면 대장 점검의 보기·거르기·한 철씩 위치(지난 조사 철 id)도 비움 — 서가 이름이 같으면 새 조사가 '이 서가 끝'부터 나오던 것 */
+  try{Object.assign(CKS,{view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',cs:'',hist:[]})}catch{}}
 async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */
   if(READONLY||LOCK_LOST)return false;rememberDraft();resetUi22();if(await wipeAll()===false)return false;M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;fshOk=false;fshLast=0}
 async function archStash(){if(!archOk()||!M)return;
@@ -31,15 +33,21 @@ async function archOpen(k){if(!archOk())return;
     if(await archLeave()===false)return}
   if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}await archDropKey(k);
   ver++;snapLastT=0;renderAll();go('start');snapDaily&&snapDaily();toast(`‘${a.name}’을 열었습니다`)}
-async function archDelete(k){const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
-  const p39=modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · ${a.nl?`대장 철 ${a.nl.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${a.n.toLocaleString()}건이 이 PC에서 사라집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+/* v62: 보관 조사를 지우기 전에 그 보관본을 복구 지점(snap:)으로 옮겨 둠 → [지운 조사]에서 되살림 (예전엔 복구 지점 없이 바로 사라짐) */
+async function archToSnap62(k,a){try{const b=await idbGet('arch:'+k);if(!b)return false;const data=typeof b==='string'?b:await b.text();const idx=await snapIndex();const t=now(),sk='snap:'+t+':'+uid();
+  const blob=new Blob([data],{type:'application/json'});snapFit(blob.size);if(!await idbPut(sk,blob))return false;
+  idx.unshift({k:sk,t,why:'보관 조사 지우기 전',n:a.n||0,sha:null,ver:VER,sid:a.sid,name:a.name,sz:blob.size});const drop=snapPrune(idx).filter(d=>d.k!==sk);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
+  if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}return true}catch(e){quiet(e);return false}}
+async function archDelete(k){if(!archOk())return toast('이 브라우저에서는 보관한 조사를 지울 수 없습니다','w');if(!AccessQ.allow('보관 조사 지우기',()=>archDelete(k)))return;
+  const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
+  const p39=modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · ${a.nl?`대장 철 ${a.nl.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${a.n.toLocaleString()}건이 보관 목록에서 사라집니다. 지우기 직전 사본은 복구 지점에 남아 [지운 조사]에서 되살릴 수 있지만, 복구 지점은 오래되면 밀려나 없어집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
   /* v39: 20-start.js [이 PC에서 조사 지우기]와 같은 문제(다 적기 전 [지우기]·Enter가 알림 없이 창만 닫음) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
   {const t=$('#archT'),wb=$('#modalBox .acts button[data-i="1"]'),ok=()=>t.value.trim()==='지우기';if(t&&wb){wb.disabled=true;t.oninput=()=>{wb.disabled=!ok()};
     t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'w')}}}
   const v=await p39;
   if(v&&$('#archT').value.trim()!=='지우기')toast("칸에 '지우기'를 적어야 지워집니다. 지우지 않았습니다",'w');
   if(!v||$('#archT').value.trim()!=='지우기')return;
-  await archDropKey(k);paintArch();toast('지웠습니다')}
+  const kept=await archToSnap62(k,a);await archDropKey(k);paintArch();toast(kept?'지웠습니다. 복구 지점에 사본을 남겼습니다':'지웠습니다 (복구 지점 사본은 남기지 못했습니다)',kept?'':'w')}
 /* 지운 조사: 복구 지점은 조사를 지워도 남으므로, 지금·보관 중이 아닌 조사의 가장 새 사본에서 되살림 */
 async function lostSnaps(idx){if(mode!=='idb'||!DB)return [];const S=await snapIndex(),seen=new Set(idx.map(x=>x.sid));if(M)seen.add(M.sid);
   const out=[];for(const s of S){if(!s.sid||seen.has(s.sid))continue;seen.add(s.sid);out.push(s)}return out}

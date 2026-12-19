@@ -448,7 +448,7 @@ async function adoptSurvey(w){
   if(!v)return;
   who=($('#adWho')&&$('#adWho').value.trim())||'';code=(($('#adCode')&&$('#adCode').value)||'').trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(!code){msg='라벨 기호를 영문 1~2자로 적으세요.';continue}
-  if(code==='L'&&w.ledger){msg='라벨 기호 L은 대장 철 번호(L-행 번호)에 쓰므로 다른 글자를 고르세요.';continue}
+  if(code==='L'){/* v62: 목록 조사에서도 L은 막음 — 나중에 대장을 불러오면 L-행 번호와 겹침 */msg='라벨 기호 L은 대장 철 번호(L-행 번호)에 쓰므로 다른 글자를 고르세요.';continue}
   if(used.includes(code)&&warned!==code){warned=code;msg=`라벨 기호 ${code}는 이미 다른 PC가 씁니다. 같은 기호를 쓰면 임시번호가 겹칩니다. 이 PC가 예전에 ${code}를 쓰던 PC라면 [이 조사로 시작]을 한 번 더 누르세요.`;continue}
   who=who||'입력자';break}
   M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;if(w.preset&&PRESET51[w.preset])M.preset=w.preset;/* v51 */M.digits=w.digits||4;M.cur.next=fmtId(code,1);CLOCK_MAX=0;regDev()}

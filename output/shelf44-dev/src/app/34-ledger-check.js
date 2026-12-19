@@ -51,10 +51,13 @@ function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점
   if(he>hs){if(leaves.length>1)F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
   F.nc+=leaves.length;
   const g={};leaves.forEach((l,k)=>g[srcs[k]]=first+k);return g}
-async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
-  if(LG())return modal(`<h3>이 조사에는 이미 대장이 있습니다</h3><p class="sm">‘${esc(M.ledger.file)}’ (${M.ledger.n.toLocaleString()}철). 다른 대장으로 점검하려면 [시작]에서 새 조사를 만드세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
+async function ledLoad(){
+  if(LG())return modal(`<h3>이 조사에는 이미 대장이 있습니다</h3><p class="sm">‘${esc(M.ledger.file)}’ (${M.ledger.n.toLocaleString()}철). 다른 대장으로 점검하려면 [시작] → [이 조사 보관하고 새 조사 만들기 · 다른 조사 열기]로 새 조사를 만드세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
+  /* v62: 다른 기기가 L로 입력한 철이 있어도 대장 번호와 겹침 */
+  if(M.dev.code!=='L'&&[...I.values()].some(x=>!x.del&&x.code==='L'&&x.dev!=='LEDGER'))return modal(`<h3>라벨 기호 L로 입력한 철이 있습니다</h3><p class="sm">다른 기기가 기호 L로 입력한 철이 있어, 대장 철 번호(L-행 번호)와 겹칩니다. 그 기기의 기호를 바꾸고 철 번호를 고친 뒤 대장을 불러오세요.</p>`,[{label:'닫기',v:null}]);
   if(M.dev.code==='L')return modal(`<h3>라벨 기호 L은 쓸 수 없습니다</h3><p class="sm">대장 철 번호(L-행 번호)와 겹칩니다. [시작] &gt; 이 기기에서 라벨 기호를 바꾼 뒤 불러오세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
+  if(M&&I.size)snapTake('대장 불러오기 전');/* v62: 막히는 경우(이미 대장·기호 L)나 파일을 안 고른 경우에도 복구 지점이 쌓이던 것 → 파일을 고른 뒤 */
   toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
   let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
   if(all.length>6){/* v39: 7장 이상이면 버튼 대신 고르기 칸에 모든 시트 (예전엔 앞 6장만 보여 나머지는 고를 수 없었음) */

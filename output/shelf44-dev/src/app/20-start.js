@@ -41,8 +41,10 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
     C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 끝`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 끝냈습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
       act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
   for(const c of rvTodo())C.push(c);
-  {const ck=checks();let n=0,my=0;for(const [id,a] of ck.flags){const it=I.get(id);if(it&&!isLed(it)&&!it.del&&a.includes('need')){n++;if(it.dev===me)my++}}
-   if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:'다른 입력자의 철입니다',btn:'고치기',lv:'w',act:()=>{TD.filter='need';TD.page=0;go('tidy')}})}
+  {const ck=checks();let n=0,my=0;const myIds=[];for(const [id,a] of ck.flags){const it=I.get(id);if(it&&!isLed(it)&&!it.del&&a.includes('need')){n++;if(it.dev===me){my++;myIds.push(id)}}}
+   /* v62: 현장 모드는 [목록 정리]를 못 여니 [고치기]가 알림만 띄웠음 → 내 철을 [입력]에서 하나씩 엶. 내 철이 없으면 단추 없음 */
+   const fld=uiMode()==='field';
+   if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:fld?'다른 입력자의 철입니다 (관리 PC에서 고칩니다)':'다른 입력자의 철입니다',btn:fld&&!my?'':'고치기',lv:'w',act:fld?(my?()=>fixOpen62(myIds):null):()=>{TD.filter='need';TD.page=0;go('tidy')}})}
   {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 PC',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
@@ -58,6 +60,9 @@ function todoHtml(){const {C,inN,ckN}=todoCards();
    :`<p class="sm mut" style="margin:0">오늘 할 일이 없습니다. 아래 순서 안내의 다음 단계로 이어서 하세요.</p>`}
   </div>`}
 function todoWire(){const {C}=todoCards();$$('#stTodo [data-td]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.td];if(c&&c.act)c.act()})}
+/* v62: 현장 모드의 [고치기]: [입력]에서 첫 철을 고치기로 엶(목록 정리는 관리 모드 전용) */
+function fixOpen62(ids){const L=ids.filter(id=>{const x=I.get(id);return x&&!x.del});if(!L.length)return toast('고칠 철이 없습니다');go('input');openEdit(L[0]);
+  if(L.length>1)toast(`${L.length}철 중 첫 철(${L[0]})을 열었습니다. 다음 철은 [시작]의 [고치기]를 다시 누르세요`)}
 function renderStart(){
   $('#startNew').classList.toggle('hide',!!M);$('#startHome').classList.toggle('hide',!M);
   if(!M){paintArch();$('.apphelp')?.classList.remove('hide');return}
@@ -117,8 +122,8 @@ function renderStart(){
     <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사 열기</button></div>
-    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
+    <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
+    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
     <p class="xs mut" style="margin-top:8px">수정본 @LABEL@ · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
@@ -141,9 +146,9 @@ function renderStart(){
   $('#stHc').onchange=()=>hcSet($('#stHc').checked);
   $('#stRv').onchange=()=>{M.dev.rv=$('#stRv').checked;markMeta();renderStart()};
   $('#stSv').onclick=()=>{if(!$('#stName').value.trim()){$('#stName').value=M.name;$('#stName').focus();return toast('조사 이름은 비울 수 없습니다','w')}/* v53 C1: 빈칸이면 이름은 그대로인데 '저장했습니다'가 나왔음 */M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
-  $('#stArchGo').onclick=archStash;
+  $('#stArchGo').onclick=()=>archOk()?archStash():toast('이 브라우저에서는 조사를 보관할 수 없습니다(저장소 제한). 작업 파일을 저장한 뒤 [조사 지우기]로 비우고 새로 만드세요','w'); /* v62: 보관 못 하는 상태에서 아무 반응이 없던 것 */
   $('#stWipe').onclick=async()=>{const all37=live(),led37=all37.filter(isLed).length,own37=all37.length-led37; /* v37: 대장 조사에서 0건으로 나오던 문제 */
-    const p39=modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    const p39=modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p>${(()=>{/* v62: '저장했는지 묻습니다'라고 해 놓고 실제로는 확인하지 않았음 → 저장 안 한 변경 수를 보여 줌 */const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0));return !M.lastExport?'<p class="bad"><b>이 조사는 작업 파일로 한 번도 저장하지 않았습니다.</b> [취소]를 누르고 위 띠의 [저장]으로 작업 파일을 먼저 저장하세요.</p>':un?`<p class="bad"><b>마지막 작업 파일 저장(${esc(fmtT(M.lastExport))}) 뒤 바뀐 것이 ${un.toLocaleString()}건 있습니다.</b> 먼저 저장하세요.</p>`:''})()}<label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
     /* v39: '지우기'를 적지 않고 [지우기]를 누르거나 적은 뒤 Enter를 치면 알림 없이 창만 닫혔음(Enter는 취소로 감) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
     {const t=$('#wipeT'),wb=$('#modalBox .acts button[data-i="1"]'),ok=()=>t.value.trim()==='지우기';if(t&&wb){wb.disabled=true;t.oninput=()=>{wb.disabled=!ok()};
       t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'w')}}}
@@ -153,14 +158,17 @@ function renderStart(){
 }
 /* v39: 라벨 기호 칸에 한글·숫자만 적었을 때 알림 */
 const CODE_MSG39='라벨 기호는 영문 1~2자(예: A)입니다. 자판을 영문으로 바꿔 적으세요';
-$('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),rawC=$('#nsCode').value.trim(),code=rawC.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+$('#nsGo').onclick=async()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').value.trim(),who=$('#nsWho').value.trim(),rawC=$('#nsCode').value.trim(),code=rawC.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];
   for(const [bad,sel] of miss){const el=$(sel);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
   const empty=miss.filter(m=>m[0]);
   if(empty.length){$(empty[0][1]).focus();if(rawC&&!code&&empty.length===1)return toast(CODE_MSG39+' (아래 A·B·C·D를 눌러도 됩니다)','w');return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
+  /* v62: 보관 목록에 같은 이름의 조사가 있으면 물음(새 조사 칸이 지난 값 그대로라 같은 이름 조사가 둘 생기던 것) */
+  if(archOk()){const idx=await archIndex();if(idx.some(a=>a.name===name)&&!await ask61(`이 PC에 보관한 조사 중 ‘${name}’과 이름이 같은 조사가 있습니다. 그래도 새로 만들까요?`))return}
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
-  M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';presetApply51(($('#nsPreset51')||{}).value||'archive');/* v51: 기관 종류 기본값 */CLOCK_MAX=0;regDev();markMeta();flush();renderAll();
+  M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';presetApply51(($('#nsPreset51')||{}).value||'archive');/* v51: 기관 종류 기본값 */CLOCK_MAX=0;regDev();markMeta();flush();renderAll();$('#nsName').value='';$('#nsOrg').value='';/* v62: 다음 새 조사에 지난 이름이 남지 않게 */
+  if(rawC.toUpperCase()!==code)toast(`라벨 기호를 ‘${code}’로 정했습니다 (영문 글자만 씁니다)`);
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)'+(multi?'. 다른 기기에 줄 참여 파일은 대장을 불러온 뒤 [작업 도구] → 기기별 참여 파일 만들기에서 만드세요 (대장이 함께 들어갑니다)':''))}/* v53 B4: 대장 점검+여러 대는 약속한 참여 파일 창이 없었음. 참여 파일에 대장이 들어가야 하므로 대장 불러온 뒤 만들도록 안내 */
   else{go('input');setTimeout(async()=>{await askLayer45(true);if(multi)joinFiles30()},400)}};
 {const ps=$('#nsPreset51');if(ps&&!ps.options.length){ps.innerHTML=Object.entries(PRESET51).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');const ph=()=>{$('#nsPresetHint51').textContent=(PRESET51[ps.value]||PRESET51.archive).desc;ps.closest('.preset51')?.classList.toggle('arch51',ps.value==='archive')};ps.onchange=ph;ph()}}/* v51 */
