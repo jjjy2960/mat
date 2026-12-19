@@ -25,16 +25,35 @@ function rpRender(){if(!M)return;if(!$('#rpDate').value)$('#rpDate').value=ymdOf
   $('#rpSum').innerHTML=r.D.length||r.K.length?`이날 입력 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명${ks} · 끝낸 서가 ${r.doneDay.length}개 · 누적 ${isLedSurvey()?'입력·점검':'입력'} ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력·점검한 철이 없습니다.</span>'}
 $('#rpDate').onchange=rpRender;
 $('#rpNote').oninput=()=>{M.rptNote=M.rptNote||{};const v=$('#rpNote').value;if(v)M.rptNote[rpDay()]=v;else delete M.rptNote[rpDay()];markMeta()};
+/* v65: 인쇄 보고서 공통 머리 — 제목, 조사·기관, 작성일·작성자, 결재란(작성·검토·승인). 공공기관 문서에서 결재란을 손으로 채우는 관행에 맞춤 */
+function rptHead65(title,extra){return `<div class="hd65"><div><h1>${esc(title)}</h1><div class="sub">${esc(M.name||'')}${M.org?' · '+esc(M.org):''}<br>작성 ${esc(fmtT(now()).slice(0,10))}${M.dev&&M.dev.name?' · '+esc(M.dev.name):''}${extra?'<br>'+extra:''}</div></div>
+ <table class="ap65"><thead><tr><th>작성</th><th>검토</th><th>승인</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr></tbody></table></div>`}
+/* v65: 입력자가 많으면 표가 여러 쪽으로 길어져 보고받는 사람이 하루 상황을 한눈에 못 봄(사용자 지적) →
+   맨 위 '한눈에 보기' 요약 + 입력자·점검자 표는 많이 한 순서 10명까지만(나머지는 '그 밖 N명' 한 줄) + 전체 명단은 뒤에 '붙임' 쪽으로 */
+const RP_TOP65=10;
 $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.round(r.doneAll.length/r.S.length*100):0;
-  const td=v=>`<td>${v}</td>`;
-  doPrint(`<div class="pg"><div class="blist rpt"><h1>일일 작업 보고 · ${esc(r.day)}</h1><p style="font-size:3.4mm;margin:0 0 4mm">${esc(M.org||'')} · ${esc(M.name)}</p>
-   <h2>1. 이날 입력</h2><table><thead><tr><th>입력자</th><th>철 수</th><th>서가</th><th>시간</th><th>실제 입력 시간</th><th>시간당 철</th></tr></thead><tbody>${r.who.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}${td(actL21(g))}${td(g.rate??'')}</tr>`).join('')||'<tr><td colspan="6">입력 없음</td></tr>'}
-   <tr><th>합계</th><th>${r.D.length.toLocaleString()}</th><th colspan="4">끝낸 서가: ${esc(shelfRanges(r.doneDay.map(s=>s.id)))||'없음'}</th></tr></tbody></table>
-   ${r.K.length?`<h2>1-2. 이날 대장 점검</h2><table><thead><tr><th>점검자</th><th>철 수</th><th>있음</th><th>없음</th><th>위치다름</th><th>서가</th><th>시간</th></tr></thead><tbody>${r.kwho.map(g=>`<tr>${td(esc(g.who))}${td(g.n.toLocaleString())}${td(g['있음'])}${td(g['없음'])}${td(g['위치다름'])}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`).join('')}<tr><th>합계</th><th>${r.K.length.toLocaleString()}</th><th colspan="5"></th></tr></tbody></table>`:''}
-   <h2>2. 확인이 필요한 철 (이날 입력분)</h2><table><tbody><tr>${r.iss.map(([n,v])=>`<th>${esc(n)}</th><td>${esc(String(v))}</td>`).join('')}</tr></tbody></table>
-   <h2>3. 누적</h2><table><tbody><tr><th>${isLedSurvey()?'입력·점검한 철':'입력한 철'}</th><td>${r.cum.toLocaleString()}</td><th>끝낸 서가</th><td>${r.doneAll.length} / ${r.S.length} (${pct}%)</td><th>확정(현재)</th><td>${r.ok.toLocaleString()}</td><th>상자(현재)</th><td>${r.boxes}</td></tr></tbody></table>
-   <h2>4. 특이사항</h2><div class="rptnote">${esc(r.note).replace(/\n/g,'<br>')||'&nbsp;'}</div>
-   <p class="ft">만든 때 ${esc(fmtT(now()))} · 서가 목록 작성 ${esc(VER)}</p></div></div>`);rpEmpty39(r)};  /* v39: 합계 줄 칸 수를 머리줄 6칸에 맞춤(colspan 4) · 빈 날 알림 */
+  const td=v=>`<td>${v}</td>`,n=v=>Number(v||0).toLocaleString();
+  const issN=r.iss.reduce((a,[,v])=>a+(Number.isFinite(+v)?+v:0),0);
+  const span=r.who.length?hmOf(Math.min(...r.who.map(g=>g.a)))+'~'+hmOf(Math.max(...r.who.map(g=>g.b))):'';
+  const sum=[['이날 입력',`<b>${n(r.D.length)}철</b>`],['입력자',`${r.who.length}명${span?' · '+span:''}`],...(r.K.length?[['대장 점검',`<b>${n(r.K.length)}철</b> · ${r.kwho.length}명`]]:[]),
+   ['끝낸 서가',`${r.doneDay.length}개${r.doneDay.length?' ('+esc(shelfRanges(r.doneDay.map(s=>s.id)))+')':''}`],['확인 필요',issN?`<b>${n(issN)}건</b>`:'없음'],
+   ['전체 진도',`서가 ${r.doneAll.length} / ${r.S.length} (${pct}%) · ${isLedSurvey()?'입력·점검':'입력'} 누적 ${n(r.cum)}철 · 확정 ${n(r.ok)}철 · 상자 ${r.boxes}개`]];
+  const wRow=g=>`<tr>${td(esc(g.who))}${td(n(g.n))}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}${td(actL21(g))}${td(g.rate??'')}</tr>`;
+  const kRow=g=>`<tr>${td(esc(g.who))}${td(n(g.n))}${td(g['있음'])}${td(g['없음'])}${td(g['위치다름'])}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`;
+  const rest=(L,cols)=>L.length>RP_TOP65?`<tr><td>그 밖 ${L.length-RP_TOP65}명</td><td>${n(L.slice(RP_TOP65).reduce((a,g)=>a+g.n,0))}</td><td colspan="${cols-2}">붙임에 전체 명단</td></tr>`:'';
+  const wHead='<tr><th>입력자</th><th>철 수</th><th>서가</th><th>시간</th><th>실제 입력 시간</th><th>시간당 철</th></tr>',kHead='<tr><th>점검자</th><th>철 수</th><th>있음</th><th>없음</th><th>위치다름</th><th>서가</th><th>시간</th></tr>';
+  const more=r.who.length>RP_TOP65||r.kwho.length>RP_TOP65;
+  doPrint(`<div class="pg flow65"><div class="blist rpt">${rptHead65('일일 작업 보고 · '+r.day)}
+   <table class="sum65"><tbody>${sum.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+   <h2>1. 입력자별${r.who.length>RP_TOP65?` (많이 한 순서 ${RP_TOP65}명)`:''}</h2><table><thead>${wHead}</thead><tbody>${r.who.slice(0,RP_TOP65).map(wRow).join('')||'<tr><td colspan="6">입력 없음</td></tr>'}${rest(r.who,6)}
+   <tr><th>합계</th><th>${n(r.D.length)}</th><th colspan="4">${r.who.length}명</th></tr></tbody></table>
+   ${r.K.length?`<h2>1-2. 대장 점검자별${r.kwho.length>RP_TOP65?` (많이 한 순서 ${RP_TOP65}명)`:''}</h2><table><thead>${kHead}</thead><tbody>${r.kwho.slice(0,RP_TOP65).map(kRow).join('')}${rest(r.kwho,7)}<tr><th>합계</th><th>${n(r.K.length)}</th><th colspan="5"></th></tr></tbody></table>`:''}
+   <h2>2. 확인이 필요한 철 (이날 입력분)</h2><table><tbody><tr>${r.iss.map(([k,v])=>`<th>${esc(k)}</th><td>${esc(String(v))}</td>`).join('')}</tr></tbody></table>
+   <h2>3. 특이사항</h2><div class="rptnote">${esc(r.note).replace(/\n/g,'<br>')||'&nbsp;'}</div>
+   <p class="ft">만든 때 ${esc(fmtT(now()))} · 서가 목록 작성 ${esc(VER)}</p></div></div>
+   ${more?`<div class="pg flow65"><div class="blist rpt"><h1>붙임 · 일일 작업 보고 ${esc(r.day)} 전체 명단</h1>
+    ${r.who.length>RP_TOP65?`<h2>입력자 ${r.who.length}명</h2><table><thead>${wHead}</thead><tbody>${r.who.map(wRow).join('')}</tbody></table>`:''}
+    ${r.kwho.length>RP_TOP65?`<h2>대장 점검자 ${r.kwho.length}명</h2><table><thead>${kHead}</thead><tbody>${r.kwho.map(kRow).join('')}</tbody></table>`:''}</div></div>`:''}`);rpEmpty39(r)};  /* v39: 합계 줄 칸 수를 머리줄에 맞춤 · 빈 날 알림 */
 $('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
   await xlsxSave(`일일보고_${fileSafe(M.name)}_${r.day}.xlsx`,[
    {name:'입력자별',title:`일일 작업 보고 ${r.day} · ${M.org||''} ${M.name}`,cols:[{name:'입력자',w:14},{name:'철 수',w:8},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8},{name:'실제 입력(분)',w:12},{name:'시간당 철',w:10}],

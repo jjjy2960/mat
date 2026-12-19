@@ -101,7 +101,7 @@ $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg')
   const noSerial=R.filter(x=>x.serial==null).length,noBox=R.filter(x=>x.box==null||x.box==='').length;
   const nums=new Set(['serial','y1','y2','exp']);
   await xlsxSave(`이관목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
-   {name:'이관목록',cols:[...T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),...X66.map(c=>({name:c.nice||c.key,w:10}))],rows:R.map(it=>[...T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}),...X66.map(c=>{const v=(it.x&&it.x[c.key])??(c.def||'');return /^\d{1,9}$/.test(String(v))?+v:v})])},
+   {name:'이관목록',cols:[...T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),...X66.map(c=>({name:c.nice||c.key,w:10}))],rows:R.map(it=>[...T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}),...X66.map(c=>{const v=(it.x&&it.x[c.key])??(c.def||'');/* v65: '0012' 같은 앞자리 0이 숫자로 바뀌며 지워졌음 → 0으로 시작하는 값은 글자 그대로 */return /^(0|[1-9]\d{0,8})$/.test(String(v))?+v:v})])},
    {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
   $('#outMsg').innerHTML=`${R.length}철을 저장했습니다.${noSerial?` <span style="color:var(--warn)">일련번호 없는 철 ${noSerial}개</span>`:''}${noBox?` <span style="color:var(--warn)">상자 없는 철 ${noBox}개</span>`:''}`};
 /* key: 상자 번호를 읽는 함수 (포장 박스는 packOf), ser: 일련번호 (대장 철은 연번 lsn) */
@@ -184,7 +184,7 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   /* v65: '담을 철'·'줄 순서'·안내 글이 [목록대장] 패널 안에만 있어, [이관목록] 카드에서는 범위를 고를 수 없고 '저장할 철이 없습니다' 안내도 숨은 패널에 써져 아무 반응이 없어 보였음
      → 두 카드 위 공통 칸으로 옮김(요소를 옮기므로 id·동작은 그대로) */
   let cm=$('#common65');
-  if(!cm){const sc=document.querySelector('input[name=outScope]')?.closest('.row'),so=$('#outSort')?.closest('.fld'),msg=$('#outMsg');
+  if(!cm){const sc=document.querySelector('input[name=outScope]')?.closest('div.row')/* 선택지마다 label.row로 감싸여 있어 바깥 묶음(div)을 옮김 */,so=$('#outSort')?.closest('.fld'),msg=$('#outMsg');
    if(sc&&so&&msg){cm=document.createElement('div');cm.className='pan';cm.id='common65';cm.innerHTML='<h2>담을 철 · 줄 순서</h2><p class="sm mut">[목록대장]과 [이관목록]에 같이 쓰입니다.</p>';cm.append(sc,so,msg);listPan.before(cm)}}
   const P={list:[listPan],tf:[tf],chk:[$('#outLed')],due:[ex26],rep:[rep,$('#rpPan')],au:[$('#auPan')],more:[$('#soPan'),$('#outMore')]};
   const C=[['list','목록대장','양식대로 엑셀'],['tf','이관목록','열을 골라 따로'],...(led?[['chk','점검 결과','대장 전수조사 결과']]:[]),['rep','보고서','일일 보고 · 결과보고서'],['au','검수','표본 판정 · 실물에서 뽑기 · 다시 입력'],['due','보존기간 경과','평가·폐기 검토 명단'],['more','그 밖의 출력','분류별 목록 · 상자 표지']];

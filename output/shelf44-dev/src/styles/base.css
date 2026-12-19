@@ -176,6 +176,23 @@ dialog#modal::backdrop{background:transparent}
 }
 .pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#fff}
 .pg:last-child{page-break-after:auto;break-after:auto}
+/* v65: 내용이 A4 한 장을 넘는 보고서(일일 작업 보고·표본 검수표)는 고정 높이(297mm·넘침 숨김) 때문에 넘친 부분이 말없이 잘렸음 →
+   이어지는 쪽(flow65): 높이 자동, 위·아래 여백은 이름 붙인 쪽(@page flow65)이 맡고, 쪽 아래 가운데에 '쪽 / 전체 쪽', 표 머리줄은 쪽마다 반복 */
+@page flow65{size:A4;margin:12mm 0 14mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt "Malgun Gothic",sans-serif;color:#555}}
+.pg.flow65{height:auto;overflow:visible;page:flow65;break-after:auto;page-break-after:auto}
+.pg.flow65+.pg{break-before:page}
+.pg.flow65 .blist{padding:0 12mm}
+.flow65 thead{display:table-header-group}
+.flow65 tr,.flow65 .hd65{break-inside:avoid}
+.flow65 h2{break-after:avoid}
+.blist table.sum65{margin:0 0 2mm;font-size:3.4mm}.blist table.sum65 th{width:28mm;white-space:nowrap}
+.blist table.au65 td:nth-child(2),.blist table.au65 td:nth-child(3){white-space:nowrap}
+.hd65{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:0.5mm solid #000}
+.hd65 h1{margin:0 0 1.5mm}
+.hd65 .sub{font-size:3.3mm;line-height:1.5}
+.blist table.ap65{width:auto;font-size:3mm;flex:none}
+.blist table.ap65 th{text-align:center;padding:.6mm 3mm;background:#eee}
+.blist table.ap65 td{height:13mm;width:17mm}
 .lb{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:#000}
 .lb.frame{outline:0.2mm dashed #888;outline-offset:-0.2mm}
 .lb .ln{font-weight:700;line-height:1;letter-spacing:.02em;white-space:nowrap}

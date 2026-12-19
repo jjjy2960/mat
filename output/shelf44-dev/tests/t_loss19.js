@@ -15,6 +15,9 @@ run(process.argv[2],40,async({pg,tab,modal,dl,card,errs})=>{
   // B. 고치기·지우기 직후 새로고침
   const [e1,e2]=(await live()).filter(x=>x.title.startsWith('누락A'));
   await pg.evaluate(([a,b])=>{const I=window.__slr.I;startGroup('고침');setF(I.get(a),'title','고친제목B');markItem(a);endGroup();startGroup('지움');setF(I.get(b),'del',true);markItem(b);endGroup()},[e1.id,e2.id]);
+  /* v65: 같은 1ms 안에 새로고침하면, 부하가 클 때 브라우저가 새 화면에 이전 화면의 마지막 비상 기록(localStorage)을 늦게 건네는 일이 있어
+     (앱이 아니라 브라우저 프로세스 사이 전달 순서 문제, 사람이 할 수 없는 간격) 전체 시험에서만 가끔 실패했음 → 사람이 할 수 있는 최소 간격 0.1초 */
+  await wait(100);
   await pg.reload();await wait(1500);
   {const L=await live();const t1=L.find(x=>x.id===e1.id)?.title,gone=!L.some(x=>x.id===e2.id);console.log('B 고침',t1,'지움',gone);if(t1!=='고친제목B')bad('고친 제목이 새로고침에 사라짐');if(!gone)bad('지운 철이 새로고침 뒤 되살아남')}
   // C. 적다가 저장 안 하고 새로고침 → 적던 제목 되살림
