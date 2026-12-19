@@ -33,7 +33,7 @@ run(process.argv[2],20,async({pg,tab,modal,toast,errs})=>{
   // 3 작업량
   const r=await pg.evaluate(s=>{const L=[...__slr.I.values()].filter(x=>!x.del).slice(0,12),t0=new Date().setHours(9,0,0,0);
     L.forEach((x,i)=>{x.at=t0+i*3*60000+(i>=6?3600000:0);x.by='시험자'});
-    const d=rpData(new Date(t0).toLocaleDateString('sv'));const g=d.who.find(w=>w.who==='시험자');return {act:g.act,rate:g.rate,iss:d.iss.at(-1)}},sh.s);
+    const d=rpData(new Date(t0).toLocaleDateString('sv'));const g=d.who.find(w=>w.who==='시험자');return {act:g.act,rate:g.rate,iss:d.iss.find(x=>/실물 철 수와 다른 서가/.test(x[0]))||d.iss.at(-1)}/* v42: 이상 항목에 '건너뛴 임시번호'가 늘어 마지막 줄이 아니게 됨 → 이름으로 찾음 */},sh.s);
   console.log(JSON.stringify(r));
   if(r.act!==30||r.rate!==24)bad('작업량 계산 '+JSON.stringify(r)); // 3분 간격 10번=30분(1시간 빈틈 뺌), 12철/0.5시간
   if(!/실물 철 수와 다른 서가/.test(r.iss[0])||!String(r.iss[1]).startsWith('1'))bad('일일 보고 서가 차이 '+r.iss);
