@@ -56,5 +56,9 @@ run(process.argv[2],14,async({pg,tab,toast,modal,dl})=>{
   const r=f?String(__ENV.pyRun([P,f]).stdout).trim():'파일 없음';ok(r==='True True','이관목록 엑셀에 건수 열과 값 12 → '+r);
   const wf=await S(()=>JSON.stringify(workFile([],__slr.M).tplX||null));ok(/cnt/.test(wf),'작업 파일에 고른 칸이 실림 → '+wf.slice(0,60));
  }
+
+ // 5) 대장 점검 결과 칸 차수 표시
+ const r66=await S(()=>typeof round66==='function'?round66({use:1,gc:{chk:20},hist:[{chk:14}]}):'');
+ ok(/두 번째 결과 칸 \(T열~\)/.test(r66)&&/지난 점검 결과 칸: N열~/.test(r66),'대장 결과 칸 차수 표시 → '+r66);
  if(bad.length)throw Error(bad.length+'건 실패');
 });

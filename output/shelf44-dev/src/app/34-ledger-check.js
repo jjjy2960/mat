@@ -324,7 +324,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
     </div>
    </div>
    <div class="pan"><h3 style="margin-top:0">점검 결과 엑셀</h3>
-    <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}</p>
+    <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}<br>${esc(round66())}</p>
     <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 권수 차이, 자동검사.</p>
     <div class="row"><button class="btn p" id="ckXlsx">점검 결과 엑셀 저장</button>${live().some(x=>x.mvd||previous34(x))?`<label class="sm"><input type="checkbox" id="ckMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>`:''}</div></div>`;
   ckNavWire(box);hereWire(s);
@@ -458,6 +458,11 @@ async function ledCsv(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)r
     await csvSave(`점검결과_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'점검 결과')}
   catch(err){toast('CSV 저장 중단 · '+err.message,'w')}finally{stopWait()}}
 /* v39: 점검 결과 엑셀도 CSV처럼 두 번 누름 막기·진행 창·오류 알림 (예전엔 두 번 누르면 파일 둘, 오류는 말없이) */
+/* v66: 점검을 해마다 하면 결과 칸 묶음이 여럿이라 결과 엑셀만 보고는 이번 점검이 어느 칸인지 몰랐음 → '몇 번째 결과 칸(어느 열부터)'과 지난 차수 위치를 함께 적음 */
+function round66(lg=M&&M.ledger){if(!lg)return '';const ord=['첫','두','세','네','다섯'],o=i=>ord[i]?ord[i]+' 번째':(i+1)+'번째';
+ const at=lg.gc&&lg.gc.chk!=null?colL(lg.gc.chk)+'열~':'';const old=(lg.hist||[]).filter(c=>c&&c.chk!=null).map(c=>colL(c.chk)+'열~');
+ const me=lg.use<0?`오른쪽 끝에 붙인 결과 칸${at?' ('+at+')':''}`:`${o(lg.use)} 결과 칸${at?' ('+at+')':''}`;
+ return '이번 점검: '+me+(old.length?' · 지난 점검 결과 칸: '+old.join(', '):'')}
 async function ledXlsx(){if(ledXlsx.busy)return;ledXlsx.busy=1;ledXlsx.w=0;
   try{await ledXlsx39()}catch(e){toast('엑셀 저장 중단 · '+e.message+' (작업 파일을 먼저 저장한 뒤 다시 누르세요)','w')}finally{ledXlsx.busy=0;if(ledXlsx.w)stopWait()}}
 async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
@@ -487,7 +492,7 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
   const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',isLed(x)&&x.chk==='위치다름'&&x.real?x.real:x.shelf,isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'포장 상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
   const sheets=[
    {name:'정수점검서(별지7호)',title:`${M.org?M.org+' · ':''}정수점검ㆍ상태검사서 (공공기록물 관리에 관한 법률 시행규칙 별지 제7호 서식) · ${ymd()}`,cols:[{name:'시스템번호',w:14},{name:'관리번호',w:12},{name:'철 제목',w:46,wrap:1},{name:'기록물 유형',w:11},{name:'소장 위치',w:11},{name:'보존 상자번호',w:11},{name:'육안 상태점검',w:18,wrap:1},{name:'점검목록 조치사항',w:24,wrap:1},{name:'비고',w:26,wrap:1}],rows:s7},
-   {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()})`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
+   {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()}) · ${round66()}`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
    {name:'서가별 현황',title:`${M.name} · 서가별 현황 (${ymd()})`,cols:[{name:'서가번호',w:11},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'대장외 발견',w:11},{name:'진행률(%)',w:10}],rows:shRows},
    {name:'불일치 목록',title:`없음·위치다름 ${bad.length}철`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'결과',w:10},{name:'실제 위치',w:10},{name:'비고',w:26,wrap:1},{name:'점검자',w:9},{name:'점검일시',w:16}],
     rows:bad.map(x=>[x.shelf,x.lsn??'',x.pos,titleV(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),x.chk,x.real||'',TS.cnote[1](x),x.cBy||'',fmtT(x.cAt)])},
