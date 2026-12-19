@@ -181,6 +181,11 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   let rep=$('#rep48');
   if(!rep&&$('#rpPan')){rep=document.createElement('div');rep.className='pan';rep.id='rep48';rep.innerHTML='<h2>결과보고서</h2><p class="sm mut">조사 전체를 한 창에서 봅니다. 화면에서 고른 표는 인쇄·PDF로, 전체(7시트)는 [Excel 저장]으로 만듭니다.</p><button type="button" class="btn p" data-p54="preview">결과보고서 열기</button>';$('#rpPan').before(rep)}
   const ex26=$('#exPan');if(ex26&&!ex26.dataset.m26){ex26.dataset.m26='1';listPan.after(ex26)}
+  /* v65: '담을 철'·'줄 순서'·안내 글이 [목록대장] 패널 안에만 있어, [이관목록] 카드에서는 범위를 고를 수 없고 '저장할 철이 없습니다' 안내도 숨은 패널에 써져 아무 반응이 없어 보였음
+     → 두 카드 위 공통 칸으로 옮김(요소를 옮기므로 id·동작은 그대로) */
+  let cm=$('#common65');
+  if(!cm){const sc=document.querySelector('input[name=outScope]')?.closest('.row'),so=$('#outSort')?.closest('.fld'),msg=$('#outMsg');
+   if(sc&&so&&msg){cm=document.createElement('div');cm.className='pan';cm.id='common65';cm.innerHTML='<h2>담을 철 · 줄 순서</h2><p class="sm mut">[목록대장]과 [이관목록]에 같이 쓰입니다.</p>';cm.append(sc,so,msg);listPan.before(cm)}}
   const P={list:[listPan],tf:[tf],chk:[$('#outLed')],due:[ex26],rep:[rep,$('#rpPan')],au:[$('#auPan')],more:[$('#soPan'),$('#outMore')]};
   const C=[['list','목록대장','양식대로 엑셀'],['tf','이관목록','열을 골라 따로'],...(led?[['chk','점검 결과','대장 전수조사 결과']]:[]),['rep','보고서','일일 보고 · 결과보고서'],['au','검수','표본 판정 · 실물에서 뽑기 · 다시 입력'],['due','보존기간 경과','평가·폐기 검토 명단'],['more','그 밖의 출력','분류별 목록 · 상자 표지']];
   if(!C.some(c=>c[0]===card48))card48=led?'chk':'list';
@@ -189,6 +194,7 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   $$('[data-k48]',nav).forEach(b=>b.onclick=()=>{card48=b.dataset.k48;cards48()});
   host.classList.add('c48');
   for(const [k,els] of Object.entries(P))for(const el of els)if(el)el.classList.toggle('off48',k!==card48);
+  if(cm)cm.classList.toggle('off48',!['list','tf'].includes(card48));
   if(card48==='more'&&$('#outMore'))$('#outMore').open=true;
   if(card48==='au')renderAudit();/* v43: 검수를 보고서에서 따로 뺌 */if(card48==='due')exRender();if(card48==='more')renderSort();
   for(const col of grid.children)col.classList.toggle('off48',![...col.children].some(x=>!x.classList.contains('off48')&&!x.classList.contains('hide')))}
