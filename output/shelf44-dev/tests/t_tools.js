@@ -13,7 +13,7 @@ const {chromium,devices}=require('playwright');
    h:Math.round(document.querySelector('#modalBox').getBoundingClientRect().height)}));
   console.log(dev,JSON.stringify(r));
   if(r.nav.join(',')!=='전체,저장·백업,여러 기기 합치기,검사,현장 작업 관리,설정')bad('묶음 이름·순서');
-  if(r.all!==28)bad("도구 수 "+r.all+" (28이어야 함: v44에서 ZIP 시험 복원(저장·백업 창과 겹침)·분할 Excel(내보내기 모음과 겹침)을 뺌, v30에서 기기별 참여 파일을 더함, v27에서 내보내기 모음·표본 검수·결과보고서를 [출력] 탭으로만, v19에서 내보내기 모음을 더함, v16에서 화면 설정·작업자 설정, v18에서 공간·백업 진단(복구 지점 창으로 합침)을 뺌)");
+  if(r.all!==25)bad("도구 수 "+r.all+" (25여야 함: v62에서 프로젝트 전환(시작 화면과 겹침)·일괄 실행 취소·병합 회차([이력 조회·복원] 안 단추와 겹침)를 목록에서 뺌, v44에서 ZIP 시험 복원(저장·백업 창과 겹침)·분할 Excel(내보내기 모음과 겹침)을 뺌, v30에서 기기별 참여 파일을 더함, v27에서 내보내기 모음·표본 검수·결과보고서를 [출력] 탭으로만, v19에서 내보내기 모음을 더함, v16에서 화면 설정·작업자 설정, v18에서 공간·백업 진단(복구 지점 창으로 합침)을 뺌)");
   if(r.secs.some(x=>x.includes('(열림)')))bad('고급이 처음부터 열림');
   await pg.fill('#find28','분할');await pg.waitForTimeout(200);
   const f=await pg.evaluate(()=>({btn:[...document.querySelectorAll('.tools28 button')].filter(b=>b.getClientRects().length).map(b=>b.dataset.op),open:[...document.querySelectorAll('.tools28 details')].filter(d=>d.open&&!d.hidden).length}));

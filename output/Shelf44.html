@@ -4615,7 +4615,7 @@ async function archToSnap62(k,a){try{const b=await idbGet('arch:'+k);if(!b)retur
   const blob=new Blob([data],{type:'application/json'});snapFit(blob.size);if(!await idbPut(sk,blob))return false;
   idx.unshift({k:sk,t,why:'보관 조사 지우기 전',n:a.n||0,sha:null,ver:VER,sid:a.sid,name:a.name,sz:blob.size});const drop=snapPrune(idx).filter(d=>d.k!==sk);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
   if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}return true}catch(e){quiet(e);return false}}
-async function archDelete(k){if(!archOk())return toast('이 브라우저에서는 보관한 조사를 지울 수 없습니다','w');if(!AccessQ.allow('보관 조사 지우기',()=>archDelete(k)))return;
+async function archDelete(k){if(!archOk())return toast('이 브라우저에서는 보관한 조사를 지울 수 없습니다','w');if(M&&!AccessQ.allow('보관 조사 지우기',()=>archDelete(k)))return;/* v62: 보관 뒤 열린 조사가 없으면 AccessQ가 M.sid를 읽다 멈췄음. 열린 조사가 없을 때 현장 모드는 CSS로 [지우기]를 숨김 */
   const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
   const p39=modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · ${a.nl?`대장 철 ${a.nl.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${a.n.toLocaleString()}건이 보관 목록에서 사라집니다. 지우기 직전 사본은 복구 지점에 남아 [지운 조사]에서 되살릴 수 있지만, 복구 지점은 오래되면 밀려나 없어집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
   /* v39: 20-start.js [이 PC에서 조사 지우기]와 같은 문제(다 적기 전 [지우기]·Enter가 알림 없이 창만 닫음) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
