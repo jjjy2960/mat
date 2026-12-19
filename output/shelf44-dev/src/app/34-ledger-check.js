@@ -125,7 +125,8 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
     if(cont){const g=G[use].cols;const res=ledS(a[g.chk-1]);if(RES.includes(res)){it.chk=res;it.ft.chk=t;
         if(g.real&&a[g.real-1]!=null){it.real=ledS(a[g.real-1]);it.ft.real=t}
         if(g.cAt){it.cAt=parseAt(a[g.cAt-1])||t;it.ft.cAt=t}if(g.cBy&&a[g.cBy-1]!=null){it.cBy=ledS(a[g.cBy-1]);it.ft.cBy=t}}
-      if(g.cnote&&a[g.cnote-1]!=null){it.note=ledS(a[g.cnote-1]);it.ft.note=t}
+      if(g.cnote&&a[g.cnote-1]!=null){const cp=cnoteParse61(ledS(a[g.cnote-1]));it.note=cp.note;it.ft.note=t;/* v61: 상태·실물 정정값을 비고 글자로만 두지 않고 되살림(정수점검서 '이상 없음'·'실물과 다른 칸' 사라짐 막기) */
+        if(cp.cond.length){it.cond=cp.cond;it.ft.cond=t}for(const [k,v] of cp.fix){it[k]=v;it.ft[k]=t}}
       if(gc.qty&&gc.qty<=a.length)/* v37: 결과를 푼 철의 권수도 이어받음 */{const q=parseInt(ledS(a[gc.qty-1]),10);if(q>1){it.qty=q;it.ft.qty=t}}
       if(gc.pack&&gc.pack<=a.length&&ledS(a[gc.pack-1])){const pp=packParse(a[gc.pack-1]);if(pp.no!=null){it.pack=pp.no;it.ft.pack=t;if(pp.by){it.pkBy=pp.by;it.ft.pkBy=t}}}}
     const ex=I.get(it.id);if(ex&&!isLed(ex))continue;
@@ -135,7 +136,9 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   /* 대장의 서가번호를 서가 목록에 넣음 */
   addShelves([...new Set(live().filter(isLed).map(x=>x.shelf).filter(Boolean))].sort(ncmp));
   markMeta();ver++;await flush();CKS.shelf='';renderAll();
-  toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}${skipX?` · 지난번 대장외 ${skipX}줄은 대장 철로 넣지 않았습니다`:''}${badY||badR?` · 연도를 읽지 못한 철 ${badY}, 보존기간을 읽지 못한 철 ${badR} (대장 점검에서 고칠 수 있음)`:''}`,badY||badR?'w':'')}
+  toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}${skipX?` · 지난번 대장외 ${skipX}줄은 대장 철로 넣지 않았습니다`:''}${badY||badR?` · 연도를 읽지 못한 철 ${badY}, 보존기간을 읽지 못한 철 ${badR} (대장 점검에서 고칠 수 있음)`:''}`,badY||badR?'w':'');
+  /* v61: 지난 결과 파일의 '대장외' 줄은 대장 철이 아니라 불러오지 않음 → 이대로 저장하면 결과 엑셀에서 빠진다는 것을 분명히 알림 */
+  if(skipX&&!uiBusy())await modal(`<h3>지난번 대장외 철 ${skipX}줄</h3><p>불러온 결과 파일에 <b>대장에 없는 철(대장외) ${skipX}줄</b>이 있습니다. 이 줄은 대장 철이 아니어서 불러오지 않았습니다.</p><p>이대로 점검 결과 엑셀을 저장하면 <b>그 ${skipX}철은 결과 파일에서 빠집니다.</b> 지난번 철까지 함께 남기려면 지난 조사의 <b>작업 파일</b>을 [작업 파일 합치기]로 넣으세요.</p>`,[{label:'알겠습니다',v:1,cls:'p'}])}
 /* v32: 대장 연도 칸 값에서 연도 하나 (날짜·'2019년'·'2012.3' 포함). 비면 null, 미상이면 '미상', 못 읽으면 NaN */
 /* v39: 대장 연도 칸 읽기 규칙 하나(G-1). 대장 불러오기와 지난 결과 비교(39-compare-past.js)가 함께 씀. col(k)→열 번호, val(c)→칸 값
    y1/y2/yr 칸, 종료연도만 있고 한 칸 연도(yr)가 있으면 그것이 시작연도, yr 하나뿐이면 첫 해·끝 해, 종료연도가 비면 시작연도 */
@@ -168,7 +171,8 @@ function autoChk(it,ck){const a=[];const e=expiry(it);
 function ledDiff(it){const F=M.forms&&M.forms[LG()?.fid];if(!F||!it.lr)return [];const out=[];
   const c=k=>{const x=F.cols.find(z=>z.src===k);return x?x.c:0};
   const cmp=(k,lab,cur,fmt)=>{const cc=c(k);if(!cc)return;const o=it.lr[cc-1];const ov=fmt?fmt(o):ledS(o);const nv=ledS(cur);if(ov!==nv)out.push([lab,ov,nv])};
-  cmp('title','제목',it.title);cmp('dept','부서',it.dept);cmp('y1','시작연도',it.y1??'',v=>{const y=parseY(v);return y==null||Number.isNaN(y)?'':String(y)});{const c2=c('y2'),c1=c('y1');if(c2){const raw=it.lr[c2-1],y=parseY(raw),y1=c1?parseY(it.lr[c1-1]):null;const ov=y==null||Number.isNaN(y)?(ledS(raw)===''&&y1!=null&&!Number.isNaN(y1)?String(y1):''):String(y);const nv=ledS(it.y2??'');if(ov!==nv)out.push(['종료연도',ledS(raw),nv])}
+  cmp('title','제목',it.title);cmp('dept','부서',it.dept);/* v61: 대장 원래 연도도 불러올 때와 같은 규칙(ledY32)으로 읽음 — parseY는 '2019년'·날짜 칸을 못 읽어 모든 철이 '실물과 다름'이 됐음 */
+  cmp('y1','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});{const c2=c('y2'),c1=c('y1');if(c2){const raw=it.lr[c2-1],y=ledY32(raw),y1=c1?ledY32(it.lr[c1-1]):null;const ov=y==null||Number.isNaN(y)?(ledS(raw)===''&&y1!=null&&!Number.isNaN(y1)?String(y1):''):String(y);const nv=ledS(it.y2??'');if(ov!==nv)out.push(['종료연도',ledS(raw),nv])}
     /* v37: 연도가 한 칸인 대장도 고친 연도를 보여 줌 (불러올 때와 같은 방법으로 읽음) */
     const cy=c('yr');if(cy&&c2&&!c1)cmp('yr','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});
     else if(cy&&!c1&&!c2){const s=(a,b)=>a==null||a===''?String(b??''):b==null||b===''||a===b?String(a):a+'~'+b,ys=ledS(it.lr[cy-1]).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g),ov=ys?s(+ys[0],+ys.at(-1)):'',nv=s(it.y1,it.y2);if(ov!==nv)out.push(['생산연도',ledS(it.lr[cy-1]),nv])}}
@@ -207,15 +211,19 @@ async function packPrint(){
   toast(`상자 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
 const CKS={view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',hist:[]};
-function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&fast32(it);
+function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&fast32(it),pc0=it.chk||'',pr0=it.real||'',pk0=it.pack;
   if(res&&it.chk===res&&(res!=='위치다름'||real===undefined||(real||'')===(it.real||'')))res='';
   setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
-  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
-  else if(it.pack!=null&&it.pack!==''){setF(it,'pack',null,t);setF(it,'pkBy','',t)}
-  if(it.ft.pack===t)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
+  let pkCh=false;/* v61: ft.pack===t 비교는 시계가 앞선 기기의 기록이 있으면 틀림 → setF가 알려 준 '바뀜'으로 */
+  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
+  else if(it.pack!=null&&it.pack!==''){pkCh=setF(it,'pack',null,t);setF(it,'pkBy','',t)}
+  if(pkCh)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
   /* v22: 같은 버튼을 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
-  if(it.qty&&res==='없음'){setF(it,'qty',null,t);const g=volSync(it,1).gone;if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`)}
+  if(it.qty&&res==='없음'){const q0=it.qty;setF(it,'qty',null,t);const g=volSync(it,1).gone;
+    /* v61: [없음]을 잘못 눌러도 권별 번호(라벨을 붙였을 수 있음)를 같은 번호로 되살릴 수 있게 */
+    if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`,'',{label:'되돌리기',fn:()=>{const t2=now();setChk(it,pc0,pr0||undefined);setF(it,'qty',q0,t2);
+      for(const id of g){const v=I.get(id);if(v&&setF(v,'del',false,t2))markItem(id)}if(pk0!=null&&pk0!==''&&String(it.pack)!==String(pk0))setPack(it,pk0);markItem(it.id);if(TAB==='check')renderCheck()}})}
   else{const sh=res==='위치다름'?(it.real||it.shelf):it.shelf;for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
   markItem(it.id);
  if(keep&&ver===prev+1){LIXv=ver;if(dupVer32===prev)dupVer32=ver}
@@ -331,7 +339,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   if($('#ckPackPrint'))$('#ckPackPrint').onclick=packPrint;
   if($('#ckPackNew'))$('#ckPackNew').onclick=()=>{M.cur.box=maxBox()+1;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderCheck();toast(`새 상자 ${M.cur.box}`)};
   if($('#ckPackNo'))$('#ckPackNo').onchange=()=>{const v=$('#ckPackNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderCheck()};
-  if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk);const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 있음',v:1}]);if(!v)return;for(const it of L)setChk(it,'있음');renderCheck();toast(`${L.length}철을 있음으로 했습니다`)};
+  if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk);const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 있음',v:1}]);if(!v)return;/* v61: 한꺼번에 바꾸므로 일괄 작업 기록으로 묶어 되돌릴 수 있게 */startGroup(`대장 점검 모두 있음 · 서가 ${s} ${L.length}철`);try{for(const it of L)setChk(it,'있음')}finally{endGroup()}renderCheck();toast(`${L.length}철을 있음으로 했습니다`)};
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
   if(CKS.q)ckFind();
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
@@ -355,10 +363,12 @@ function ckHeadOnly(){progress32();const X=ledIndex();const s=CKS.shelf;const st
 /* v39: 목록 보기 결과 버튼. 같은 버튼을 0.4초 안에 또 누르면(두 번 터치) 무시하고, 결과가 풀리면 [되돌리기]를 보임.
    [위치다름…]은 이미 위치다름이어도 창을 열어 실제 서가를 고치게 함 (예전엔 다시 누르면 결과·실제 서가·상자가 말없이 지워짐) */
 async function ckTap39(it,r){if(!it)return false;if(it.chk===r&&it.cAt&&now()-it.cAt<400)return false;
-  const prev={chk:it.chk||'',real:it.real||'',pack:it.pack};
+  const prev={chk:it.chk||'',real:it.real||'',pack:it.pack,cAt:it.cAt,cBy:it.cBy||''};
   if(r==='위치다름'){const v=await ckWhere(it);if(v==null)return false;if(v==='clear')setChk(it,'');else{if(it.chk==='위치다름'&&v===it.real)return false;setChk(it,r,v)}}
   else setChk(it,r);
-  if(prev.chk&&!it.chk)toast(`${it.lsn!=null?'연번 '+it.lsn:it.id} 결과(${prev.chk})를 지웠습니다`,'',{label:'되돌리기',fn:()=>{setChk(it,prev.chk,prev.real||undefined);if(prev.pack!=null&&prev.pack!==''&&String(it.pack)!==String(prev.pack))setPack(it,prev.pack);if(TAB==='check')renderCheck()}});
+  if(prev.chk&&!it.chk)toast(`${it.lsn!=null?'연번 '+it.lsn:it.id} 결과(${prev.chk})를 지웠습니다`,'',{label:'되돌리기',fn:()=>{setChk(it,prev.chk,prev.real||undefined);if(prev.pack!=null&&prev.pack!==''){if(String(it.pack)!==String(prev.pack))setPack(it,prev.pack)}else if(it.pack!=null&&it.pack!=='')setPack(it,null);
+    /* v61: 되돌리면 점검 시각·점검자도 원래대로(지금 시각·이 기기로 바뀌던 것), 원래 상자에 없던 철이 지금 상자에 담기던 것 */
+    {const t2=now();setF(it,'cAt',prev.cAt??null,t2);setF(it,'cBy',prev.cBy,t2);markItem(it.id)}if(TAB==='check')renderCheck()}});
   return true}
 async function ckWhere(it){const S=ledIndex().shelves;const mv39=it.chk==='위치다름';  /* v39: 이미 위치다름이면 그 서가를 채우고 [위치다름 풀기]를 둠 */
   const v=await modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
@@ -409,6 +419,18 @@ function ckFind(){const q=CKS.q;const box=$('#ckRes');if(!box)return;if(!q){box.
 /* ---- 결과 엑셀 ---- */
 TS.chk=['점검결과 (대장 점검)',it=>isLed(it)?(it.chk||'미점검'):'대장외'];
 TS.real=['실제 서가번호 (대장 점검)',it=>isLed(it)&&it.chk==='위치다름'?it.real:''];
+/* v61: TS.cnote가 합쳐 쓴 '비고 / 상태 / 실물 칸: 값' 글자를 이어서 불러올 때 되돌림 */
+function cnoteParse61(s){const out={note:'',cond:[],fix:[]};const rest=[];const K={'제목':'title','부서':'dept','시작연도':'y1','종료연도':'y2','보존기간':'ret'};
+  const condSplit=seg=>{const w=[];let i=0;while(i<seg.length){const c=[...CONDS].sort((a,b)=>b.length-a.length).find(c=>seg.startsWith(c,i)&&(i+c.length===seg.length||seg[i+c.length]==='·'));if(!c)return null;w.push(c);i+=c.length+1}return w.length?w:null};/* 상태 이름에 '·'가 들어 있어(곰팡이·얼룩) 긴 이름부터 맞춤 */
+  for(const seg of String(s||'').split(' / ')){const w=condSplit(seg);
+    if(w){out.cond=w;continue}
+    if(/^실물 [^:]+: /.test(seg)){let ok=1;for(const part of seg.split(', ')){const m=part.match(/^실물 ([^:]+): (.*)$/);if(!m){ok=0;break}const lab=m[1],v=m[2]==='(빈 값)'?'':m[2];
+       if(lab==='생산연도'){const ys=v.match(/\d{4}/g)||[];out.fix.push(['y1',ys[0]?+ys[0]:null],['y2',ys.length?+ys.at(-1):null])}
+       else if(K[lab]){const k=K[lab];out.fix.push([k,k==='y1'||k==='y2'?(/^\d{4}$/.test(v)?+v:v===''?null:v):k==='ret'?(normRet(v)||''):v])}else ok=0}
+     if(ok)continue}
+    if(/^임시번호 /.test(seg))continue;
+    rest.push(seg)}
+  out.note=rest.filter(Boolean).join(' / ');return out}
 TS.cnote=['점검 비고 (대장 점검)',it=>[it.note,(it.cond||[]).join('·'),isLed(it)?ledDiff(it).map(d=>`실물 ${d[0]}: ${d[2]||'(빈 값)'}`).join(', '):`임시번호 ${it.id}`].filter(Boolean).join(' / ')];
 TS.cAt=['점검일시 (대장 점검)',it=>fmtT(isLed(it)?it.cAt:it.at)];
 TS.cBy=['점검자 (대장 점검)',it=>isLed(it)?it.cBy||'':it.by||''];
