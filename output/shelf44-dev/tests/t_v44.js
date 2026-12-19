@@ -20,17 +20,17 @@ const MOCK=()=>{/* file:// 에서는 브라우저 안 폴더(OPFS)를 못 써서
   const has=await S(()=>!!document.querySelector('#stDirMine'));ok(has,'시작 화면에 [이 PC 자동 저장 파일을 이 폴더에] 단추 없음');
   await S(()=>document.querySelector('#stDirMine').click());await W(1500);
   const list=()=>S(async()=>{const r=window.__root44;const top=[],bak=[];for await(const [n,h] of r.entries()){if(h.kind==='file')top.push(n);else for await(const [m] of h.entries())bak.push(n+'/'+m)}return {top,bak}});
-  let L=await list();console.log('  첫 저장',JSON.stringify(L));
+  let L=await list();L.bak=L.bak.filter(n=>/_백업\d/.test(n));/* v45: _매일_요일 칸은 t_v45에서 */console.log('  첫 저장',JSON.stringify(L));
   ok(L.top.some(n=>/^목록작성_자동저장_.*\.json$/.test(n)),'공유 폴더에 자동 저장 파일이 없음');
   ok(L.bak.length===1&&/^백업\/.*_백업1\.json$/.test(L.bak[0]),'첫 백업(_백업1) 없음: '+JSON.stringify(L.bak));
   // 30분이 안 지났으면 새 칸을 만들지 않음
   await S(()=>document.querySelector('#stDirMine').click());await W(1200);
-  L=await list();ok(L.bak.length===1,'30분 안에 백업이 또 생김: '+JSON.stringify(L.bak));
+  L=await list();L.bak=L.bak.filter(n=>/_백업\d/.test(n));ok(L.bak.length===1,'30분 안에 백업이 또 생김: '+JSON.stringify(L.bak));
   // 30분 지난 것으로 하고 다시 쓰면 _백업2, 그다음 _백업3, 그다음은 _백업1을 덮음
   for(const want of [2,3,1]){
    await S(async()=>{const b=await idbGet('bak44');b.t=Date.now()-31*60000;await idbPut('bak44',b)});
    await S(()=>document.querySelector('#stDirMine').click());await W(1200);
-   L=await list();const b=await S(()=>idbGet('bak44'));
+   L=await list();L.bak=L.bak.filter(n=>/_백업\d/.test(n));const b=await S(()=>idbGet('bak44'));
    ok(b&&b.slot===want,'백업 칸 순서 틀림: '+JSON.stringify(b)+' 기대 '+want);}
   ok(L.bak.length===3,'백업이 3칸이 아님: '+JSON.stringify(L.bak));
   // 백업 파일도 온전한 작업 파일(합치기 전 검증을 통과하는 형식)
@@ -39,7 +39,7 @@ const MOCK=()=>{/* file:// 에서는 브라우저 안 폴더(OPFS)를 못 써서
   // 시작 화면에 백업 상태가 보임
   await tab('input');await tab('start');await W(400);
   const st=await S(()=>document.querySelector('#stSetup')?.parentElement?.innerText||document.body.innerText);
-  ok(/30분 백업/.test(st),'시작 화면에 30분 백업 상태가 안 보임');
+  ok(/30분/.test(st),'시작 화면에 30분 백업 상태가 안 보임');
  });
  // 2) 태블릿: 작업 파일을 한 번도 안 보냈고 바뀐 것이 30개 넘으면 위 띠에 '작업 파일 저장·보내기'
  await base(F,40,async({pg,S})=>{
