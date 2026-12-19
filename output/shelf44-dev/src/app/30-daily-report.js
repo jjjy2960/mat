@@ -20,14 +20,17 @@ function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;co
   return {day,D,K,kwho:[...kb.values()].sort((a,b)=>b.n-a.n),who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.dev!=='LEDGER'&&x.at<d1).length+live().filter(x=>x.dev==='LEDGER'&&x.chk&&x.cAt<d1).length,ok:L.filter(x=>x.ok).length,
     boxes:new Set(L.map(x=>x.box).filter(x=>x!=null&&x!=='')).size,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of L)c.set(x.shelf,(c.get(x.shelf)||0)+1);const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})(),['건너뛴 임시번호(전체)',skip42()]],note:(M.rptNote||{})[day]||''}}
 function rpDay(){return $('#rpDate').value||ymdOf(now())}
-function rpRender(){if(!M)return;if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
+function rpRender(){if(!M)return;{const a=$('#rpApv66');if(a&&document.activeElement!==a)a.value=typeof M.apv66==='string'?M.apv66:'작성, 검토, 승인'/* v66: 칸이 비어 흐린 예시만 보이는데 그 이름으로 인쇄되어, 직접 비운 칸(결재란 없음)과 겉보기가 같았음 → 실제 값을 넣어 보임 */}if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
   const ks=r.K.length?` · 대장 점검 <b>${r.K.length.toLocaleString()}철</b>`:'';
   $('#rpSum').innerHTML=r.D.length||r.K.length?`이날 입력 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명${ks} · 끝낸 서가 ${r.doneDay.length}개 · 누적 ${isLedSurvey()?'입력·점검':'입력'} ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력·점검한 철이 없습니다.</span>'}
 $('#rpDate').onchange=rpRender;
+$('#rpApv66').onchange=()=>{if(!M||READONLY)return;M.apv66=$('#rpApv66').value.trim();M.apvT66=now();markMeta();toast(apv66().length?'결재란: '+apv66().join(' · '):'결재란 없이 인쇄합니다','ok')};
 $('#rpNote').oninput=()=>{M.rptNote=M.rptNote||{};const v=$('#rpNote').value;if(v)M.rptNote[rpDay()]=v;else delete M.rptNote[rpDay()];markMeta()};
 /* v65: 인쇄 보고서 공통 머리 — 제목, 조사·기관, 작성일·작성자, 결재란(작성·검토·승인). 공공기관 문서에서 결재란을 손으로 채우는 관행에 맞춤 */
 function rptHead65(title,extra){return `<div class="hd65"><div><h1>${esc(title)}</h1><div class="sub">${esc(M.name||'')}${M.org?' · '+esc(M.org):''}<br>작성 ${esc(fmtT(now()).slice(0,10))}${M.dev&&M.dev.name?' · '+esc(M.dev.name):''}${extra?'<br>'+extra:''}</div></div>
- <table class="ap65"><thead><tr><th>작성</th><th>검토</th><th>승인</th></tr></thead><tbody><tr><td></td><td></td><td></td></tr></tbody></table></div>`}
+ ${(a=>a.length?`<table class="ap65"><thead><tr>${a.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody><tr>${a.map(()=>'<td></td>').join('')}</tr></tbody></table>`:'')(apv66())}</div>`}
+/* v66: 결재란 이름을 기관 결재선에 맞게 고칠 수 있게(사용자 요청). M.apv66 = 문자열(쉼표 구분). 없으면 작성·검토·승인, 빈 문자열이면 결재란 없음. 새 저장 칸이라 옛 판은 무시함 */
+function apv66(){const v=M&&typeof M.apv66==='string'?M.apv66:'작성, 검토, 승인';return v.split(/[,，、]/).map(x=>x.trim().slice(0,8)).filter(Boolean).slice(0,5)}
 /* v65: 입력자가 많으면 표가 여러 쪽으로 길어져 보고받는 사람이 하루 상황을 한눈에 못 봄(사용자 지적) →
    맨 위 '한눈에 보기' 요약 + 입력자·점검자 표는 많이 한 순서 10명까지만(나머지는 '그 밖 N명' 한 줄) + 전체 명단은 뒤에 '붙임' 쪽으로 */
 const RP_TOP65=10;

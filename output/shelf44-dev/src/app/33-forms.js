@@ -64,6 +64,8 @@ function form(){const fs=(M&&M.forms)||{};const f=fs[(M&&M.formId)||'base'];if(f
 function fCol(k){return form().cols.find(x=>x.src===k)}
 function fLab(k,dflt){const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));return c?c.nice:dflt}
 function xCols(all){return form().cols.filter(c=>c.src==='x'&&(all||c.show!==false))}
+/* v66: 이 양식의 ‘철마다 입력’ 칸에 값이 든 철 수 (양식을 지울 때 알림) */
+function xn66(F){const ks=(F.cols||[]).filter(c=>c.src==='x'&&c.key).map(c=>c.key);if(!ks.length)return 0;let n=0;for(const it of I.values())if(!it.del&&it.x&&ks.some(k=>it.x[k]!=null&&it.x[k]!==''))n++;return n}
 function formMine(){let F=form();if(F===FORM0){F=clone(FORM0);M.forms=M.forms||{};M.forms.base=F;M.formId='base'}return F}
 function formTouch(F){F.t=now();M.formT=now();markMeta();ver++}
 
@@ -209,11 +211,11 @@ function renderForm(){if(!M)return;const F=form();
   $$('[data-def]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.def].def=s.value.trim();formTouch(G);$('#fmPrev').innerHTML=formPreview(G)});
   $$('[data-vmap]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();const v=s.value.trim();G.cols[+s.dataset.vmap].vmap=v||undefined;formTouch(G);$('#fmPrev').innerHTML=formPreview(G);if(v)toast(`값 바꾸기 ${vmapParse(v).size}개를 넣었습니다`)});
   $$('[data-show]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.show].show=s.checked;formTouch(G)});
-  if($('#fmDel'))$('#fmDel').onclick=async()=>{const v=await modal(`<h3>‘${esc(F.name)}’ 양식을 지웁니다</h3><p class="sm">입력한 철은 그대로입니다. 기본 양식으로 돌아갑니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;M.forms[F.id]={id:F.id,del:1,t:now(),name:F.name,cols:[]};M.formId='base';M.formT=now();markMeta();ver++;renderForm();paintFormLabels()};
+  if($('#fmDel'))$('#fmDel').onclick=async()=>{const v=await modal(`<h3>‘${esc(F.name)}’ 양식을 지웁니다</h3><p class="sm">입력한 철은 그대로입니다. 기본 양식으로 돌아갑니다.${xn66(F)?` 이 양식에만 있는 ‘철마다 입력’ 칸에 적은 값(${xn66(F).toLocaleString()}철)은 지워지지 않지만 기본 양식 목록에는 나오지 않습니다.`:''} 지우기 전 상태는 [작업 도구 › 복원 지점]에 남깁니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v||ro65())return;snapTake('양식 지우기 전',true);/* v66 B5·B15: 지운 양식(열 연결·값 바꾸기)을 되찾을 길이 없었음 → 복원 지점. 읽기 전용이면 막음 */M.forms[F.id]={id:F.id,del:1,t:now(),name:F.name,cols:[]};M.formId='base';M.formT=now();markMeta();ver++;renderForm();paintFormLabels()};
   /* v39: 손본 것이 있으면 무엇이 사라지는지 세어 한 번 묻고, 지금 쓰는 양식(M.formId)은 건드리지 않음 */
   if($('#fmReset'))$('#fmReset').onclick=async()=>{const cur=M.forms.base;if(cur&&(JSON.stringify(cur.cols)!==JSON.stringify(FORM0.cols)||cur.name!==FORM0.name)){const vm=cur.cols.filter(c=>c.vmap).length,cs=cur.cols.filter(c=>c.src==='const').length;
-    if(!await ask61(`기본 양식을 처음대로 되돌릴까요?\n고친 열 연결${vm?` · 값 바꾸기 ${vm}개`:''}${cs?` · 고정값 ${cs}개`:''} · 보이기 설정이 모두 사라집니다. 되돌릴 수 없습니다`,{ok:'처음대로',danger:true}))return}
-    const b=clone(FORM0);b.t=now();M.forms.base=b;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast('기본 양식을 처음대로 되돌렸습니다')}}
+    if(!await ask61(`기본 양식을 처음대로 되돌릴까요?\n고친 열 연결${vm?` · 값 바꾸기 ${vm}개`:''}${cs?` · 고정값 ${cs}개`:''} · 보이기 설정이 모두 사라집니다. 되돌리기 전 상태는 [작업 도구 › 복원 지점]에 남깁니다`,{ok:'처음대로',danger:true}))return}
+    if(ro65())return;snapTake('기본 양식 되돌리기 전',true);/* v66 B5 */const b=clone(FORM0);b.t=now();M.forms.base=b;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast('기본 양식을 처음대로 되돌렸습니다')}}
 function formPreview(F){
   const span=new Map(),hide=new Set();
   for(const [r1,c1,r2,c2] of F.merges){span.set(r1+':'+c1,[r2-r1+1,c2-c1+1]);for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(r!==r1||c!==c1)hide.add(r+':'+c)}
@@ -221,16 +223,19 @@ function formPreview(F){
   const W=F.widths.map(w=>Math.max(28,Math.round(w*7.2)));
   const rows=F.top.map(tr=>`<tr>${tr.cells.map((x,i)=>{const k=tr.r+':'+(i+1);if(hide.has(k))return'';const sp=span.get(k);return `<td${sp?` rowspan="${sp[0]}" colspan="${sp[1]}"`:''} style="${css(x.s)}${tr.r<F.hs&&!sp?';white-space:nowrap;overflow:visible;text-align:left':''}">${esc(x.date?ymd():x.v==null?'':dateFill(String(x.v),tr))}</td>`}).join('')}</tr>`).join('');
   const A37=M?outRows():[],sm=serials37(A37),L=A37.slice(0,3);const ck=checks();const ctx={ck,seq:0,noId:!F.cols.some(c=>c.src==='id')};
-  const src=`<tr class="src">${F.cols.map(c=>`<td title="${esc(TS[c.src][0])}">${c.src==='blank'?'':esc(c.src==='const'?(c.def||'(빈 값)'):TS[c.src][0].replace(/\s*\(.*\)$/,''))}</td>`).join('')}</tr>`;
+  const src=`<tr class="src">${F.cols.map(c=>`<td title="${esc((TS[c.src]||TS.blank)[0])}">${c.src==='blank'?'':esc(c.src==='const'?(c.def||'(빈 값)'):(TS[c.src]||TS.blank)[0].replace(/\s*\(.*\)$/,''))}</td>`).join('')}</tr>`;
   const data=L.map((it,k)=>{ctx.seq=sm.get(it.id)??k+1;return `<tr>${F.cols.map((c,i)=>{const v=cellVal(c,it,ctx,F.dstyle&&F.dstyle[i]);return `<td>${esc(v??'')}</td>`}).join('')}</tr>`}).join('');
   return `<table class="fmt"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tbody>${rows}${src}${data}</tbody></table><p class="xs mut" style="margin:6px 0 0">파란 줄: 열마다 들어갈 값${L.length?' · 그 아래: 지금 목록의 앞 '+L.length+'철 (엑셀과 같은 값)':''}</p>`}
 $('#fmSel').onchange=()=>{M.formId=$('#fmSel').value;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast(`‘${form().name}’ 양식을 씁니다`)};
 $('#fmLoad').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xlsm');if(!f)return;
   toast('양식을 읽는 중입니다… (큰 파일은 몇 초 걸립니다)');
-  let F;try{F=await formFromFile(f)}catch(e){await modal(`<h3>양식을 읽지 못했습니다</h3><p>${esc(e.message)}</p>`,[{label:'확인',v:1,cls:'p'}]);return}
+  let F;try{F=await formFromFile(f)}catch(e){console.warn(e);await modal(`<h3>양식을 읽지 못했습니다</h3><p>${esc(/[가-힣]/.test(e&&e.message||'')?e.message:'파일 내용을 읽는 중 문제가 생겼습니다. 엑셀에서 열어 .xlsx로 다시 저장한 뒤 불러와 보세요.')}</p>`/* v66: 영어 오류 문구를 그대로 보였음 */,[{label:'확인',v:1,cls:'p'}]);return}
   const m=F.cols.filter(c=>!['x','blank'].includes(c.src));
+  /* v66 B10: 같은 양식 파일을 다시 불러오면 같은 이름 양식이 계속 늘었음 → 이름·시트가 같은 양식이 있으면 그 자리를 새 내용으로 바꿈(값 바꾸기·고정값은 같은 열 이름끼리 옮김) */
+  const same66=Object.values(M.forms||{}).find(x=>x&&!x.del&&x.id!=='base'&&!(LG()&&LG().fid===x.id)/* 대장 양식은 [대장 점검]이 관리 */&&x.name===F.name&&x.sheet===F.sheet);
+  if(same66){F.id=same66.id;for(const c of F.cols){const o=same66.cols.find(y=>y.label===c.label&&y.letter===c.letter);if(o){if(o.vmap)c.vmap=o.vmap;if(o.src==='const'){c.src='const';c.def=o.def}if(o.show!=null)c.show=o.show}}}
   const v=await modal(`<h3>‘${esc(F.name)}’ 양식</h3><p class="sm">시트 <b>${esc(F.sheet)}</b> · 머리글 ${F.hs}~${F.he}행 · 열 ${F.cols.length}개${F.rowsSeen?` · 기록 ${F.rowsSeen.toLocaleString()}줄은 가져오지 않음 (머리글·서식·값 목록만 씀)`:''}</p>
    <p class="sm">자동 연결 ${m.length}열: ${m.map(c=>`${c.letter} ${esc(c.nice)}→${esc(TS[c.src][0].replace(/\s*\(.*\)$/,''))}`).join(', ')}</p>
-   <p class="sm">나머지 ${F.cols.filter(c=>c.src==='x').length}열은 ‘철마다 입력’ 칸이 됩니다. 쓰고 나서 [열마다 들어갈 값]에서 고칠 수 있습니다.</p>`,[{label:'취소',v:null},{label:'이 양식 쓰기',v:1,cls:'p'}]);
-  if(!v)return;M.forms=M.forms||{};M.forms[F.id]=F;M.formId=F.id;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();$('#fmMapBox').open=true;toast('양식을 저장했습니다. 입력 칸 이름과 목록대장 엑셀이 이 양식을 따릅니다')};
+   <p class="sm">나머지 ${F.cols.filter(c=>c.src==='x').length}열은 ‘철마다 입력’ 칸이 됩니다. 쓰고 나서 [열마다 들어갈 값]에서 고칠 수 있습니다.</p>${same66?'<p class="sm"><b>같은 이름의 양식이 이미 있어 새 내용으로 바꿉니다.</b> 손본 값 바꾸기·고정값은 같은 열에 옮겨 둡니다.</p>':''}`,[{label:'취소',v:null},{label:'이 양식 쓰기',v:1,cls:'p'}]);
+  if(!v||ro65())return;M.forms=M.forms||{};F.t=now();M.forms[F.id]=F;M.formId=F.id;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();$('#fmMapBox').open=true;toast('양식을 저장했습니다. 입력 칸 이름과 목록대장 엑셀이 이 양식을 따릅니다')};
 

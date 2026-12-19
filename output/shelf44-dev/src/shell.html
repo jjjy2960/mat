@@ -1160,7 +1160,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <div id="startHome" class="hide"></div>
 </section>
 
-<!-- 양식·서가·기준표 -->
+<!-- 양식·기준표 (서가는 v27부터 [서가·칸] 탭) -->
 <section class="tab" id="t-codes">
  <div class="pan">
   <div class="row" style="justify-content:space-between;align-items:flex-end">
@@ -1175,7 +1175,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   <div class="pan">
    <h2>부서·단위과제 기준표</h2>
    <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
-   <textarea id="cdPaste" placeholder="머리글 줄 포함해서 붙여넣기 (예: 부서명 ⇥ 단위과제명 ⇥ 보존기간)"></textarea>
+   <textarea id="cdPaste" placeholder="엑셀에서 머리글 줄까지 함께 복사해 붙여 넣기 (예: 부서명 · 단위과제명 · 보존기간 열)"></textarea>
    <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기 (한 번만)<!-- v39: 불러온 뒤 체크가 꺼짐(L-7) --></label></div>
    <div id="cdMsg" class="sm" style="margin-top:8px"></div>
    <h3>지금 기준표</h3>
@@ -1400,6 +1400,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 PC를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
     <div class="row"><label class="fld"><span>날짜</span><input id="rpDate" type="date" style="width:auto"></label></div>
     <label class="fld"><span>특이사항 (보고서에 들어감, 이 PC에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
+    <label class="fld"><span>결재란 (인쇄 양식 오른쪽 위 · 쉼표로 나눠 5칸까지 · 비우면 결재란 없이 인쇄)</span><input id="rpApv66" maxlength="60" placeholder="비어 있으면 결재란 없이 인쇄" autocomplete="off"></label>
     <div id="rpSum" class="sm" style="margin:8px 0"></div>
     <div class="row"><button class="btn p" id="rpPrint">보고서 인쇄</button><button class="btn" id="rpXlsx">보고서 엑셀 저장</button></div>
    </div>

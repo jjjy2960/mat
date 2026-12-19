@@ -7,39 +7,54 @@ function rowsFromText(t){t=String(t||'').replace(/\r\n?/g,'\n');const rows=[];le
     if(ch==='\t'){row.push(c);c='';start=true;continue}
     if(ch==='\n'){row.push(c);rows.push(row);row=[];c='';start=true;continue}
     c+=ch;start=false}
+  if(q)/* v66 B13: 닫히지 않은 따옴표(칸 맨 앞 " 하나)가 뒤의 모든 줄을 한 칸으로 삼켰음 → 따옴표를 글자로 보고 다시 읽음 */return t.split('\n').map(l=>l.split('\t').map(x=>x.replace(/\s+/g,' ').trim())).filter(r=>r.some(x=>x));
   row.push(c);rows.push(row);
   return rows.map(r=>r.map(x=>x.replace(/\s+/g,' ').trim())).filter(r=>r.some(x=>x))}
+/* v66 B1·B2: 머리글 고르기. 예전엔 붙여넣기는 늘 첫 줄을, 파일은 '부서'가 든 첫 줄(제목 줄 "○○부서 기준표"도)을 머리글로 보았고, 부서 열도 '부서'가 든 첫 열이라 '부서코드' 열을 부서명으로 읽었음 → 줄마다 점수를 매겨 고르고, 코드·번호 열은 부서·단위과제로 보지 않음 */
+const hdN66=h=>String(h??'').replace(/\s/g,'').replace(/[(（][^)）]*[)）]/g,'');/* '부서(과)'처럼 괄호 덧붙임은 뺌 */
+const hdDept66=h=>/^(담당|생산|처리|소관|관리)?(부서|처리과|실과|기관)(명|이름)?$/.test(h)||/부서명|처리과명|실과명|기관명/.test(h)&&!/코드|번호/.test(h);
+const hdDeptL66=h=>/부서|처리과|실과|담당과|기관/.test(h)&&!/코드|번호|기준표|목록/.test(h);
+const hdTask66=h=>/단위과제|단위업무|과제명/.test(h)&&!/카드|제목|코드|번호|기준표|목록/.test(h);
+function hdScore66(r){const h=r.map(hdN66);let s=0;if(h.some(hdDept66))s+=2;else if(h.some(hdDeptL66))s+=1;if(h.some(hdTask66))s+=2;if(h.some(x=>/^보존(기간|연한)/.test(x)))s+=1;if(h.some(x=>/과제코드|^코드$|분류번호|기능코드/.test(x)))s+=1;return s}
+function hdRow66(rows){let b=-1,bs=0;for(let i=0;i<Math.min(10,rows.length);i++){const s=hdScore66(rows[i]);if(s>bs){bs=s;b=i}}return bs>=2?{i:b,s:bs}:{i:-1,s:0}}/* 2점 미만(‘○○부서 기준표’ 같은 제목 한 줄, ‘기획부서’ 같은 부서 이름 하나)은 머리글로 보지 않음 */
 function takeCodes(rows){
+  if(ro65())return '지금은 기준표를 바꿀 수 없습니다 (읽기 전용이거나 작업 파일을 합치는 중)';/* v66 B15 */
+  /* v66 B11: 파일에서 읽은 칸은 줄바꿈·겹친 빈칸·보이지 않는 글자가 그대로 남아 '총무과'와 '총무과 '가 따로 들어갔음 */
+  rows=(rows||[]).map(r=>(r||[]).map(c=>String(c??'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim())).filter(r=>r.some(x=>x));
   if(!rows.length)return '내용이 없습니다';
-  const hd=rows[0].map(h=>String(h||'').replace(/\s/g,''));
-  const fi=re=>hd.findIndex(h=>re.test(h));
-  let iD=fi(/부서|처리과/);if(iD<0)iD=fi(/기관/);const iT=hd.findIndex(h=>/단위과제|단위업무|과제명/.test(h)&&!/카드명|제목/.test(h)),iC=fi(/과제코드|^코드$|분류번호|기능코드/),iR=fi(/^보존(기간|연한)$/)>=0?fi(/^보존(기간|연한)$/):fi(/보존기간|보존연한/);
+  const H=hdRow66(rows);if(H.i>0)rows=rows.slice(H.i);/* 위쪽 제목·빈 줄은 건너뜀 */
+  const hd=rows[0].map(hdN66);
+  const fi=f=>hd.findIndex(f);
+  let iD=H.i>=0?fi(hdDept66):-1;if(iD<0&&H.i>=0)iD=fi(hdDeptL66);const iT=H.i>=0?fi(hdTask66):-1,iC=H.i>=0?fi(h=>/과제코드|^코드$|분류번호|기능코드/.test(h)):-1,iR=H.i<0?-1:fi(h=>/^보존(기간|연한)$/.test(h))>=0?fi(h=>/^보존(기간|연한)$/.test(h)):fi(h=>/보존기간|보존연한/.test(h));
   let body=rows.slice(1);
   if(iD<0&&iT<0){ /* 머리글 없음: 한 열이면 부서 목록 */
-    if(rows[0].length===1){iD=0;body=rows}else return '머리글에서 ‘부서’나 ‘단위과제’ 열을 찾지 못했습니다'}
-  const rep=$('#cdReplace').checked,old39=rep&&(M.codes.depts.length||M.codes.tasks.length)?clone(M.codes):null;/* v39: '기존 기준표 지우고 바꾸기'가 묻지도, 되돌리지도 못하고 체크도 남아 다음 붙여넣기에서 또 지웠음(L-7) → 옛 기준표를 남겨 되돌리기 알림, 체크는 한 번 쓰면 끔 */
+    if(rows.every(r=>r.length===1)){iD=0;body=rows}else return '머리글에서 ‘부서’나 ‘단위과제’ 열을 찾지 못했습니다. 첫 줄에 ‘부서’, ‘단위과제’, ‘보존기간’ 같은 열 이름이 있어야 합니다.'}
+  const rep=$('#cdReplace').checked,old39=rep&&(M.codes.depts.length||M.codes.tasks.length)?clone(M.codes):null;if(old39)snapTake('기준표 바꾸기 전',true);/* v66 B5: 되돌리기 알림을 놓치면 옛 기준표를 찾을 길이 없었음 → 복원 지점을 남김(자료를 그 자리에서 읽어 둠) *//* v39: '기존 기준표 지우고 바꾸기'가 묻지도, 되돌리지도 못하고 체크도 남아 다음 붙여넣기에서 또 지웠음(L-7) → 옛 기준표를 남겨 되돌리기 알림, 체크는 한 번 쓰면 끔 */
   const depts=new Set(rep?[]:M.codes.depts), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,t]));
-  let nt=0,bad=0;
-  for(const r of body){const d=iD>=0?String(r[iD]||'').trim():'';const t=iT>=0?String(r[iT]||'').trim():'';
-    if(d)depts.add(d);
+  let nt=0,bad=0,fill=0,lastD='';
+  for(const r of body){let d=iD>=0?String(r[iD]||'').trim():'';const t=iT>=0?String(r[iT]||'').trim():'';
+    if(!d&&t&&iD>=0&&lastD){d=lastD;fill++}/* v66 B4: 엑셀에서 부서 칸을 세로로 합쳐 두면 첫 줄만 부서가 있고 나머지는 부서 없는 단위과제가 되었음 → 위 줄 부서를 이어 씀 */
+    if(d){depts.add(d);lastD=d}
     if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
-      tasks.set(d+'|'+t,{dept:d,name:t,code:iC>=0?String(r[iC]||'').trim():'',ret:ret||''});nt++}}
-  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};CK=null;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시 */
+      const k=d+'|'+t,o=tasks.get(k);/* v66 B3: 덧붙일 때 빈 코드·보존기간이 이미 있던 값을 지웠음 → 새 값이 비면 있던 값을 둠 */
+      tasks.set(k,{dept:d,name:t,code:(iC>=0?String(r[iC]||'').trim():'')||(o&&o.code)||'',ret:ret||(o&&o.ret)||''});nt++}}
+  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
   let sug39=null;const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)&&!shelfBad22(x)))];/* v39: 서가 번호로 쓸 수 없는 값(~ , 따옴표 등)은 빼고 제안 */if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)sug39={msg:`이 파일에 서가번호 ${ss.length}개가 있습니다`,label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}}}
   if(rep)$('#cdReplace').checked=false;
   /* v39: 알림 버튼은 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
-  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=old39;CK=null;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
+  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=Object.assign(old39,{t:now()})/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
   else if(sug39)setTimeout(()=>toast(sug39.msg,'',{label:sug39.label,fn:sug39.fn}),50)
-  return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}).`}
+  return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}${fill?`, 부서 칸이 비어 위 줄 부서로 채운 줄 ${fill}`:''}).`}
 $('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};
 $('#cdFile').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xls,.xlsm,.csv,.ods');if(!f)return;
   try{const wb=XLSX.read(await readBuf(f),{type:'array'});let best=null;
     for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false});
       /* 머리글 줄 찾기: 위에서 10줄 안 */
-      for(let i=0;i<Math.min(10,rows.length);i++){const h=rows[i].map(x=>String(x).replace(/\s/g,''));if(h.some(x=>/단위과제|단위업무|과제명|부서|처리과|기관/.test(x)))/* v39: 붙여넣기(takeCodes)와 같은 머리글을 파일에서도 찾음 */{best=rows.slice(i).map(r=>r.map(c=>String(c??'')));break}}
-      if(best)break}
+      /* v66 B2: '부서'가 든 첫 줄(제목 줄)을 머리글로 보던 것을 점수로 고름. 시트가 여럿이면 점수가 가장 높은 시트 */
+      const h=hdRow66(rows);if(h.i>=0&&(!best||h.s>best.s))best={s:h.s,rows:rows.slice(h.i).map(r=>r.map(c=>String(c??'')))}}
+    best=best&&best.rows;
     $('#cdMsg').textContent=best?takeCodes(best):'부서·단위과제 머리글을 찾지 못했습니다. 엑셀에서 열을 복사해 붙여 넣어 보세요.';renderCodes()}
-  catch(e){$('#cdMsg').textContent='파일을 열지 못했습니다 (보안 걸린 파일이면 엑셀에서 복사해 붙여 넣으세요): '+e.message}};
+  catch(e){console.warn(e);$('#cdMsg').textContent='파일을 열지 못했습니다. 암호나 보안이 걸린 파일이면 엑셀에서 열어 표를 복사한 뒤 위 칸에 붙여 넣으세요.'/* v66: 영어 오류 문구(e.message)를 화면에 그대로 내보냈음 */}};
 /* 서가 칸: 필드마다 고친 시각(tf). 합칠 때 필드별로 더 새 값을 씀. tf 없는 예전 판 칸은 t를 모든 필드의 시각으로 봄 */
 const SHF=['parts49','exception','expected','sign','done','by','asg','del','order'];
 /* v22: 새로 만든(또는 지웠다 다시 만든) 서가는 모든 칸에 만든 시각을 찍음. 그래야 병합 때 다른 기기의 더 옛날 값(삭제·배정·실물 수)이 되살아나지 않음 */
@@ -256,9 +271,9 @@ function renderCodes(){if(!M)return;$('#result49')?.remove();
   if(sh27)$('#legacy49').hidden=!Object.values(M.shelves).some(x=>!x.del&&!x.parts49&&/^\d{3,}$/.test(x.id));
   if(cd27){const n=['dept','task'].reduce((s,f)=>s+Object.keys(nmA(f)).length,0),g=nmAll().length;
    $('#cdNm').innerHTML=`이름 사전 ${n}개${g?` · <b class="warnmsg">비슷한 이름 ${g}묶음</b>`:''} — 띄어쓰기·끝말이 달라 따로 세어지는 부서명·단위과제는 <button type="button" class="btn s" id="cdNmGo">[목록 정리] 이름 정리</button>에서 합칩니다.`;
-   $('#cdNmGo').onclick=()=>{TD.filter='names';go('tidy')}}
-  if(cd27){const c=M.codes;
-  $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th><th>코드</th><th>보존기간</th></tr></thead><tbody>${c.tasks.slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td><td>${esc(t.code)}</td><td>${esc(retL(t.ret))}</td></tr>`).join('')||c.depts.map(d=>`<tr><td>${esc(d)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';}
+   $('#cdNm').hidden=!n&&!g;/* v66: 이름 사전도 비슷한 이름도 없으면 안내 줄을 숨김 */$('#cdNmGo').onclick=()=>{TD.filter='names';go('tidy')}}
+  if(cd27){const c=M.codes,hc66=c.tasks.some(t=>t.code);/* v66: 코드가 하나도 없으면 빈 코드 열을 숨기고, 400줄 넘으면 ‘외 N줄’을 적음(예전엔 말없이 잘림) */
+  $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th>${hc66?'<th>코드</th>':''}<th>보존기간</th></tr></thead><tbody>${c.tasks.slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td>${hc66?`<td>${esc(t.code)}</td>`:''}<td>${esc(retL(t.ret))}</td></tr>`).join('')||c.depts.slice(0,400).map(d=>`<tr><td>${esc(d)}</td><td></td>${hc66?'<td></td>':''}<td></td></tr>`).join('')}${(c.tasks.length||c.depts.length)>400?`<tr><td colspan="4" class="mut">… 외 ${((c.tasks.length||c.depts.length)-400).toLocaleString()}줄 (앞 400줄만 보임)</td></tr>`:''}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';}
   if(!sh27)return;
   const S=shelfList();  /* v27: 쓰지 않던 철 수 세기(철마다 한 바퀴)와 겹친 줄 삭제 */
   $('#shCount').textContent=`번호대 ${rackGroups().length}개 · 칸 ${S.length}개`;$('#shNow').innerHTML=rackGrid(false);wireRack($('#shNow'));bulk47();asWhoList()}

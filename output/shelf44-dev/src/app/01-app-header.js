@@ -22,7 +22,7 @@ const fileSafe=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
 
 const RET=['1','3','5','10','30','준영구','영구','모름'];
 const retL=r=>r==null||r===''?'':/^\d+$/.test(r)?r+'년':r;
-const normRet=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return'';if(/^[?？]|^모/.test(v))return'모름';if(/^준/.test(v))return'준영구';if(/^영/.test(v))return'영구';const m=/^(\d+)/.exec(v);if(m&&RET.includes(String(+m[1])))return String(+m[1]);return null};
+const normRet=v=>{v=String(v??'').normalize('NFKC').trim().replace(/\s/g,'');/* v66 B14: 전각 숫자(５년)를 못 읽어 보존기간이 비었음 */if(!v)return'';if(/^[?？]|^모/.test(v))return'모름';if(/^준/.test(v))return'준영구';if(/^영/.test(v))return'영구';const m=/^(\d+)/.exec(v);if(m&&RET.includes(String(+m[1])))return String(+m[1]);return null};
 const FORMS=['일반문서','대장','카드','도면','시험지','설문지','사진·필름','기타'];
 const CONDS=['훼손','곰팡이·얼룩','철침·클립','낱장 흩어짐','표지 없음'];
 const NOTES=['표지 훼손','제목 일부 안 보임','연도 추정','표지와 내용 다름','다른 기관 기록물 섞임','비밀 표시 있음','재확인 필요'];
