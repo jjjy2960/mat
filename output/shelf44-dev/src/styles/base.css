@@ -1608,3 +1608,10 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 .sum52t td.n,.sum52t th{white-space:nowrap}
 .sum52t tr.cur52 td{font-weight:600}
 .sum52t tr.tot52 td{border-top:2px solid currentColor}
+
+/* v51 고침: 휴대폰 새 조사 화면에서 기관 종류 칸(제목 줄+설명 2줄)이 [이 조사 만들기]를 화면 밖으로 밀었음(t_quickwins).
+   휴대폰에서는 제목을 상자 옆 한 줄로 두고, 기본(기록관)일 때는 설명을 숨김. 다른 종류를 고르면 설명이 보임 */
+html[data-screen=phone] .preset51{margin:6px 0 2px;flex-wrap:wrap}
+html[data-screen=phone] .preset51>label{flex-basis:auto}
+html[data-screen=phone] .preset51 select{min-width:0;flex:1 1 10em}
+html[data-screen=phone] .preset51.arch51 small{display:none}
