@@ -46,6 +46,8 @@ function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)retur
     if(!cur||cur[0]!==T[i]){cur=[T[i],[]];plan.push(cur)}
     cur[1].push(x);used+=q}
   return {plan,left,leftV,n:R.length,nv:R.reduce((m,x)=>m+qtyOf(x),0),cap,T}}
+/* v67 M1: 자릿수만 다른 같은 번호(5-1 ↔ 05-01, a-1 ↔ A-01)를 찾음 */
+function near67(to,names){const k=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/\d+/g,m=>String(+m));const key=k(to);return names.find(s=>s&&s!==to&&k(s)===key)||''}
 function movePlanned(){return live().filter(x=>x.to)}
 const labels34={plan:'이동 계획',move:'배치 완료',undo:'완료 취소',cancel:'계획 취소',review:'재검수',old:'이전 판 배치',box:'상자 이동',fit:'상자 위치 반영'};
 const when34=t=>{const d=new Date(+t);return t&&Number.isFinite(d.getTime())?d.getFullYear()+'.'+pad(d.getMonth()+1,2)+'.'+pad(d.getDate(),2)+' '+pad(d.getHours(),2)+':'+pad(d.getMinutes(),2)+':'+pad(d.getSeconds(),2):'시각 미상'};
@@ -408,7 +410,7 @@ function renderMove(){
  const p=state33(),el=$('#move33'),old=$('#mvBody');
  el.hidden=false;old.hidden=!p.classic;
  if(p.classic){
- el.innerHTML='<div class="mHead33"><button class="btn" id="simple33">← 간편 이동</button><b>고급 계획 · 상자 이동</b></div>';
+ el.innerHTML='<div class="mHead33"><button class="btn" id="simple33">← 서가 이동으로</button><b>서가 통째로 · 상자 옮기기</b></div>';
  status28();$('#simple33').onclick=()=>{p.classic=false;renderMove();window.scrollTo(0,0)};renderClassic33();return
  }
  old.replaceChildren();
@@ -424,35 +426,34 @@ function renderMove(){
  for(const id of p.ids)if(!available.has(id))p.ids.delete(id);
  remember33(p);
  const select=aux?'':plan?names.map(s=>'<option '+(s===p.from?'selected':'')+' value="'+esc(s)+'">'+esc(from33(s))+' · '+place(s).rows.length+'철</option>').join(''):routes.map((k,i)=>'<option value="'+i+'" '+(route33(p.from,p.to)===k?'selected':'')+'>'+esc(JSON.parse(k).map(from33).join(' → '))+' · '+map.get(k).length+'철</option>').join('');
- el.innerHTML=`<div class="mHead33"><h2>서가 이동</h2><button class="btn s" id="back33">${LG()?'대장 점검':'입력'}으로</button><button class="btn s" id="advanced33">고급 · 상자</button></div>
- <div class="flow33">${[['plan','이동 계획'],['wait','배치 대기 '+d.pending],['done','완료 '+d.finished]].map(([k,l])=>'<button data-mode33="'+k+'" aria-pressed="'+(v===k)+'">'+l+'</button>').join('')}</div>
- <div class="nav34"><button class="btn" id="map34">배치도에서 고르기</button><button class="btn" data-mode33="review" aria-pressed="${v==='review'}">재검수</button><button class="btn" data-mode33="history" aria-pressed="${v==='history'}">이동 이력</button></div>
+ el.innerHTML=`<div class="mHead33"><h2>서가 이동</h2><span class="hint33 step67">${plan?'① 지금 있는 서가 → ② 옮길 철 → ③ 옮길 서가 → 저장':waiting?'실제로 옮긴 철을 고르고 [옮겼습니다]를 누르세요':v==='done'?'옮긴 기록입니다. 잘못 누른 것만 취소하세요':''}</span></div>
+ <div class="flow33">${[['plan','① 계획 세우기'],['wait','② 옮길 차례 '+d.pending],['done','③ 옮김 완료 '+d.finished]].map(([k,l])=>'<button data-mode33="'+k+'" aria-pressed="'+(v===k)+'">'+l+'</button>').join('')}</div>
  <div id="main34"></div><div class="grid33"><div class="card33">
- <label class="label33" for="src33">${plan?'출발 서가 · 현재 실물 위치':'출발 → 도착 서가'}</label>
+ <label class="label33" for="src33">${plan?'① 어디서 옮기나요 · 지금 있는 서가':'어디서 → 어디로'}</label>
  <select id="src33" ${select?'':'disabled'}>${select||'<option>해당하는 서가 없음</option>'}</select>
- <p class="hint33">${plan?'현재 위치 기준입니다. 미점검·없음·보류 '+source.skip+'철 제외':waiting?'도착 서가에 실제로 놓은 철만 선택하세요.':'잘못 기록한 철은 실물을 원위치한 후 완료를 취소하세요.'}</p>
+ <p class="hint33">${plan?'② 옮길 철을 고르세요.'+(source.skip?' 아직 점검하지 않았거나 없음·보류인 '+source.skip+'철은 빠져 있습니다.':''):waiting?'옮길 서가에 실제로 놓은 철만 고르세요.':'잘못 누른 철은 실물을 제자리에 돌려놓은 뒤 완료를 취소하세요.'}</p>
  <div class="find33"><input type="search" id="q33" aria-label="이동할 철 검색" placeholder="연번 · 제목 · 부서 · 관리번호" value="${esc(p.q)}"><button id="bulk33" class="btn s">검색 결과 선택</button></div>
  <div id="page33"></div><div id="hidden35" hidden><span role="status"></span><button type="button" class="btn s">검색 밖 선택 해제</button></div><div id="rows33"></div>
  </div><aside class="card33">
- ${plan?`<label class="label33" for="to33">도착 서가</label>
- <input id="to33" list="places33" placeholder="서가 선택 또는 새 번호 입력" value="${esc(p.to)}" autocomplete="off">
+ ${plan?`<label class="label33" for="to33">③ 어디로 옮기나요 · 옮길 서가</label>
+ <input id="to33" list="places33" placeholder="아래에서 고르거나 서가 번호 입력" value="${esc(p.to)}" autocomplete="off">
  <datalist id="places33">${names.filter(s=>s&&s!==p.from).map(s=>'<option value="'+esc(s)+'"></option>').join('')}</datalist>
  <div class="suggest33">${aux?"":[...new Set([...p.recent,...names.filter(s=>!place(s).q).slice(0,5),...names.slice(0,5)])].filter(s=>s&&s!==p.from&&names.includes(s)).slice(0,4).map(s=>'<button data-target33="'+esc(s)+'">'+esc(s)+'</button>').join('')}</div>
- <label class="hint33" for="cap33">도착 칸에 들어가는 권 수 (안 적어도 됨)</label><input id="cap33" type="number" min="1" step="1" inputmode="numeric" placeholder="안 적으면 수용량 검사 안 함" value="${esc(p.cap)}">`:'<b class="label33">'+(waiting?'배치할 위치':'이동 기록')+'</b>'}
+ <button class="btn" id="map34">배치도에서 고르기</button>`:'<b class="label33">'+(waiting?'옮길 서가':'옮긴 기록')+'</b>'}
  <div id="review33"></div>
- <div class="actions33"><button id="apply33" class="btn p"></button>${waiting?'<button id="cancel33" class="btn">선택 계획 취소</button>':''}</div>
- <p class="hint33">계획 저장 후에도 현재 위치는 유지됩니다. 배치 완료 시 실제 위치가 바뀌며 대장의 원래 서가번호는 보존됩니다.</p>
- <button id="sheet33" class="btn" ${d.pending+d.finished?'':'disabled'}>이동 지시서 엑셀</button>
- </aside></div>`;
+ <div class="actions33"><button id="apply33" class="btn p"></button>${waiting?'<button id="cancel33" class="btn">고른 계획 취소</button>':''}</div>
+ ${plan?`<details class="cap67"${p.cap?' open':''}><summary>칸에 들어가는 권 수 넘는지 확인 (선택)</summary><label class="hint33" for="cap33">옮길 칸에 들어가는 권 수</label><input id="cap33" type="number" min="1" step="1" inputmode="numeric" placeholder="적으면 넘칠 때 알려 줍니다" value="${esc(p.cap)}"></details>`:''}
+ <p class="hint33">${plan?'계획만 저장하면 위치는 그대로입니다. 실제로 옮긴 뒤 [옮겼습니다]를 눌러야 위치가 바뀝니다. 대장에 적힌 원래 서가 번호는 그대로 남습니다.':waiting?'[옮겼습니다]를 누르면 철의 위치가 옮길 서가로 바뀝니다.':'완료를 취소하면 ‘옮길 차례’로 돌아갑니다.'}</p>
+ </aside></div>
+ <div class="more67"><span class="hint33">그 밖의 기능</span><div class="nav34"><button class="btn" data-mode33="review" aria-pressed="${v==='review'}">옮긴 뒤 다시 확인</button><button class="btn" data-mode33="history" aria-pressed="${v==='history'}">이동 기록</button><button class="btn" id="advanced33">서가 통째로 · 상자 옮기기</button><button id="sheet33" class="btn" ${d.pending+d.finished?'':'disabled'}>이동 지시서 엑셀</button></div></div>`;/* v67: 처음 쓰는 사람 기준으로 다시 놓음 — 위에 있던 보조 단추 6개(입력으로·고급·배치도·재검수·이동 이력·지시서)를 아래 ‘그 밖의 기능’으로, 배치도는 ③ 옮길 서가 옆으로. 탭 S7+ 가로에서 철 목록과 저장 단추가 첫 화면에 보이게 함 */
  async function change(fn){if(lock33)return;if(p.ids.size&&!await ask61('선택한 '+p.ids.size+'철을 해제하고 전환할까요?',{ok:'해제하고 전환'})){renderMove();return}clean33(p);fn();renderMove();
  if((p.view==='review'||p.view==='history')&&!p.classic&&innerWidth<=900){
  const bar=$('.flow33',el),current=$('[data-mode33][aria-pressed=true]',el);
  current?.focus({preventScroll:true});bar?.scrollIntoView({block:'start'})
  }else window.scrollTo(0,0)}
  receipt36(d);$('#advanced33').onclick=()=>change(()=>p.classic=true);
- $('#back33').onclick=()=>{go(LG()?'check':'input');window.scrollTo(0,0)};
  $$('[data-mode33]',el).forEach(b=>b.onclick=()=>{if(v!==b.dataset.mode33)change(()=>{p.page35=0;p.view=b.dataset.mode33;p.query34='';if(v==='review'&&p.view==='plan'&&p.dest34)p.from=p.dest34;p.dest34=p.to;p.filter34='미검수';if(p.view==='plan'){if(v==='done'&&p.to)p.from=p.to;p.to=''}})});
- $('#map34').onclick=()=>map34(p,d,(from,to)=>{
+ if($('#map34'))$('#map34').onclick=()=>map34(p,d,(from,to)=>{
  const use=()=>{p.view='plan';p.from=from;p.to=to;p.cap=''};
  if(plan&&from===p.from){use();renderMove()}else change(use)
  });
@@ -468,12 +469,12 @@ function renderMove(){
  $('#page33').innerHTML='<span>'+filtered.length.toLocaleString()+'철 · 선택 <b id="n33"></b></span><button id="jump33" class="btn s">'+(plan?'도착지 ↓':'처리 ↓')+'</button><button class="btn s" id="clear33">선택 해제</button>'+(n>1?'<button class="btn s" id="prev33" '+(!p.page?'disabled':'')+'>이전</button>'+(p.page+1)+'/'+n+'<button class="btn s" id="next33" '+(p.page===n-1?'disabled':'')+'>다음</button>':'');
  $('#jump33').onclick=()=>{$('#move33 aside').scrollIntoView({block:'start'})};$('#clear33').onclick=()=>{p.ids.clear();rows()};
  if(n>1)for(const [id,step] of [['prev33',-1],['next33',1]])$('#'+id).onclick=()=>{p.page+=step;rows();$('#page33').scrollIntoView({block:'center'})};
- $('#rows33').scrollTop=0;$('#rows33').innerHTML=filtered.slice(p.page*size,(p.page+1)*size).map(x=>`<label class="pick33"><input type="checkbox" data-row33="${esc(x.id)}" ${p.ids.has(x.id)?'checked':''}><span>${badge37(x)}<small>${isLed(x)?'연번 '+esc(x.lsn??x.n)+' · ':''}${esc(x.id)} · ${esc(x.dept||'')} ${esc(yrs(x))}</small><strong>${esc(title33(x))}</strong><small>${v==='done'?esc(x.mvBy||'')+' · '+esc(fmtT(x.mvd)):d.blocked.has(x.id)?'점검 상태·충돌 확인 필요':isLed(x)?esc(x.chk||'미점검')+' · 대장 '+esc(x.shelf||'-'):'대장 외'}${hasPack(x)?' · 상자 '+esc(packOf(x)):''}</small></span><b>${qtyOf(x)}권</b></label>`).join('')||'<p class="hint33">'+(q?'검색 결과가 없습니다.':plan?'선택할 철이 없습니다. 점검 상태와 배치 대기를 확인하세요.':waiting?'배치를 기다리는 철이 없습니다.':'아직 완료된 이동이 없습니다.')+'</p>';
+ $('#rows33').scrollTop=0;$('#rows33').innerHTML=filtered.slice(p.page*size,(p.page+1)*size).map(x=>`<label class="pick33"><input type="checkbox" data-row33="${esc(x.id)}" ${p.ids.has(x.id)?'checked':''} ${plan&&d.blocked.has(x.id)?'disabled':''}><span>${badge37(x)}<small>${isLed(x)?'연번 '+esc(x.lsn??x.n)+' · ':''}${esc(x.id)} · ${esc(x.dept||'')} ${esc(yrs(x))}</small><strong>${esc(title33(x))}</strong><small>${v==='done'?esc(x.mvBy||'')+' · '+esc(fmtT(x.mvd)):d.blocked.has(x.id)?'점검 상태·충돌 확인 필요':isLed(x)?esc(x.chk||'미점검')+' · 대장 '+esc(x.shelf||'-'):'대장 외'}${hasPack(x)?' · 상자 '+esc(packOf(x)):''}</small></span><b>${qtyOf(x)}권</b></label>`).join('')||'<p class="hint33">'+(q?'검색 결과가 없습니다.':plan?'선택할 철이 없습니다. 점검 상태와 배치 대기를 확인하세요.':waiting?'배치를 기다리는 철이 없습니다.':'아직 완료된 이동이 없습니다.')+'</p>';
  $('#bulk33').disabled=!filtered.length;$('#bulk33').textContent=q?'검색 결과 선택':'전체 선택';
  review()
  }
  $('#rows33').onchange=e=>{const k=e.target.dataset.row33;if(k){if(e.target.checked)p.ids.add(k);else p.ids.delete(k);review()}};
- $('#bulk33').onclick=async()=>{if(filtered.length>30&&!await ask61('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?',{ok:'모두 선택'}))return;filtered.forEach(x=>p.ids.add(x.id));rows()};
+ $('#bulk33').onclick=async()=>{if(filtered.length>30&&!await ask61('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?',{ok:'모두 선택'}))return;let skip67=0;filtered.forEach(x=>{if(plan&&d.blocked.has(x.id))skip67++;else p.ids.add(x.id)});/* v67 M4: 점검·충돌 확인이 필요한 철이 하나라도 섞이면 전체 선택 뒤 저장 단추가 꺼지고, 어느 철인지 알 길이 없었음 → 그런 철은 빼고 고르고 몇 철인지 알림 */if(skip67)toast('점검 결과나 충돌을 먼저 확인해야 하는 '+skip67+'철은 빼고 골랐습니다','w');rows()};
  let timer35;$('#q33').oninput=e=>{p.q=e.target.value;p.page=0;clearTimeout(timer35);if(all.length<2000)return rows();
  $('#bulk33').disabled=true;$('#apply33').disabled=true;if(waiting)$('#cancel33').disabled=true;
  const field=e.target;
@@ -487,41 +488,45 @@ function renderMove(){
  const a=selected(),q=qty(a),to=p.to,g=place(to),incoming=d.reserved.get(to)||0,total=g.q+incoming+(plan?q:0),blocked=a.some(x=>d.blocked.has(x.id));
  let err='';
  if(!p.from)err='출발 서가가 지정된 철만 이동할 수 있습니다.';
- else if(!to)err='도착 서가를 선택하세요.';
- else if(to===p.from)err='출발지와 도착지가 같습니다.';
+ else if(!to)err='③ 옮길 서가를 고르세요.';
+ else if(to===p.from)err='지금 있는 서가와 옮길 서가가 같습니다.';
  else if(to.length>80||BADK.has(to)||Object.hasOwn(Object.prototype,to)||/[<>~～,→\x00-\x1f]/.test(to)||to==='(서가 없음)')err='서가번호 한 개를 입력하세요.';
+ else if(plan&&!d.places.has(to)&&near67(to,names))err='이미 있는 서가 ‘'+near67(to,names)+'’와 같은 번호로 보입니다. 아래 단추로 바꾸세요.';/* v67 M1: 5-1처럼 자릿수만 다르게 치면 05-01과 다른 새 서가가 조용히 생겼음 */
+ else if(plan&&!d.places.has(to)&&shelfBad22(to))err=shelfBad22(to);/* v67 M1: 새 서가는 [서가·칸]과 같은 규칙(20자, 숫자나 영문 포함, 따옴표·& 금지)으로 봄 */
  else if(blocked)err='점검 결과 또는 충돌을 먼저 확인하세요.';
- else if(plan&&($('#cap33').validity.badInput||p.cap&&(!Number.isSafeInteger(+p.cap)||+p.cap<=0)))err='총 수용량은 양의 정수로 입력하세요.';
- else if(plan&&p.cap&&total>+p.cap)err='수용량을 '+(total-Number(p.cap))+'권 초과합니다.';
+ else if(plan&&($('#cap33').validity.badInput||p.cap&&(!Number.isSafeInteger(+p.cap)||+p.cap<=0)))err='칸에 들어가는 권 수는 1 이상의 숫자로 적으세요.';
+ else if(plan&&p.cap&&total>+p.cap)err='칸에 들어가는 권 수보다 '+(total-Number(p.cap))+'권 많습니다.';
  const text=a.length.toLocaleString()+'철 · '+q.toLocaleString()+'권';
  $('#n33').textContent=text;
  const outside=match35?a.filter(x=>!match35.has(x.id)):[];
  const warning=$('#hidden35');warning.hidden=!outside.length;
  if(outside.length){$('span',warning).textContent='선택 중 '+outside.length+'철은 검색 결과 밖에 있습니다.';$('button',warning).onclick=()=>{outside.forEach(x=>p.ids.delete(x.id));rows()}}
  $('#review33').innerHTML='<div class="path33"><b>'+esc(from33(p.from))+'</b><span>→</span><b>'+esc(to||'도착지')+'</b></div><strong>'+text+' 선택</strong>'+
- (to&&plan?'<p>현재 '+g.q+'권 + 배치 대기 '+incoming+'권 + 선택 '+q+'권<br>배치 후 예상 <b>'+total.toLocaleString()+'권</b></p>'+(g.skip?'<p class="notice33">미점검·미발견·보류 항목은 별도 확인하세요.</p>':'')+(!M.shelves[to]||M.shelves[to].del?'<p class="notice33">새 서가로 등록됩니다.</p>':''):'')+
- (err?'<p role="alert" class="notice33">'+esc(err)+'</p>':'');
- if(a.length&&!err)$('#review33').insertAdjacentHTML('beforeend',diff36(compare36(p.from,to,d,a,v)));
+ (to&&plan?'<p>옮긴 뒤 이 서가 <b>'+total.toLocaleString()+'권</b> <span class="hint33">(지금 '+g.q+' + 옮길 차례 '+incoming+' + 고른 '+q+')</span></p>'+(g.skip?'<p class="notice33">이 서가에 점검 안 됨·없음·보류인 철이 있습니다. 따로 확인하세요.</p>':'')+(!M.shelves[to]||M.shelves[to].del?'<p class="notice33">새 서가로 등록됩니다.</p>':''):'')+
+ (a.length&&err?'<p role="alert" class="notice33">'+esc(err)+'</p>':!a.length?'<p class="hint33">② 왼쪽에서 옮길 철을 고르세요.</p>':'');
+ /* v67: 옮기기 전·후 표는 저장 전 확인 창에서 보여 줌(여기 있으면 카드가 길어져 태블릿에서 저장 단추가 화면 밖으로 밀렸음) */
+ {const n67=plan&&to&&!d.places.has(to)?near67(to,names):'';if(n67){$('#review33').insertAdjacentHTML('beforeend','<button type="button" class="btn" id="near67">‘'+esc(n67)+'’로 바꾸기</button>');$('#near67').onclick=()=>{$('#to33').value=p.to=n67;review()}}}
  $('#jump33').disabled=!a.length;$('#apply33').disabled=!!err||!a.length||lock33;
- $('#apply33').textContent=(a.length?a.length.toLocaleString()+'철 ':'')+(plan?'계획 저장':waiting?'배치 완료':'완료 취소');
+ $('#apply33').textContent=(a.length?a.length.toLocaleString()+'철 ':'')+(plan?'계획 저장':waiting?'옮겼습니다 (완료)':'완료 취소');
  if(waiting)$('#cancel33').disabled=!a.length||lock33;
  return !err&&a.length
  }
  async function run(action){
  if(lock33||READONLY||LOCK_LOST||busyImport||!p.ids.size)return;
  if(action!=='cancel'&&!review())return;
- const a=selected(),orig=ver,base=M,to=p.to,from=p.from,kind=action==='plan'?'이동 계획 저장':action==='wait'?'배치 완료':action==='cancel'?'이동 계획 취소':'완료 취소';
- const msg=action==='plan'?'실제 위치는 그대로 유지됩니다. 실물을 옮긴 뒤 배치 대기에서 완료하세요.':action==='wait'?'실물을 도착 서가에 놓았는지 확인하세요.':action==='done'?'실물을 출발 서가로 되돌렸는지 확인하세요. 기록은 배치 대기로 돌아갑니다.':'선택한 철의 계획만 지웁니다. 현재 위치는 바뀌지 않습니다.';
+ const a=selected(),orig=ver,base=M,to=p.to,from=p.from,kind=action==='plan'?'계획 저장':action==='wait'?'옮김 완료':action==='cancel'?'계획 취소':'완료 취소';
+ const msg=action==='plan'?'[계획 저장]은 위치를 바꾸지 않습니다. 실물을 옮긴 뒤 ‘옮길 차례’에서 [옮겼습니다]를 누르세요. 이미 옮겼으면 [이미 옮겼습니다]를 누르세요.':action==='wait'?'실물을 옮길 서가에 놓았는지 확인하세요.':action==='done'?'실물을 원래 서가로 되돌렸는지 확인하세요. 기록은 ‘옮길 차례’로 돌아갑니다.':'고른 철의 계획만 지웁니다. 지금 위치는 바뀌지 않습니다.';
  const destNew=plan&&(!M.shelves[to]||M.shelves[to].del),pack=a.some(hasPack),signed=[from,to].some(s=>['승인','요청'].includes(M.shelves[s]?.sign?.state));
  const z=action==='cancel'?null:compare36(from,to,d,a,action);
- const ok=await modal('<h3>'+kind+'</h3><div class="path33"><b>'+esc(from)+'</b> → <b>'+esc(to)+'</b></div><p><b>'+a.length+'철 · '+qty(a)+'권</b> '+(match35&&a.some(x=>!match35.has(x.id))?' · 검색 밖 '+a.filter(x=>!match35.has(x.id)).length+'철 포함':'')+(destNew?' · 새 서가 생성':'')+'</p><p>'+msg+'</p>'+(z?diff36(z):'')+(pack?'<p class="notice33">상자에 담긴 철이 있습니다. 상자 자체를 옮기려면 고급 · 상자에서 처리하세요.</p>':'')+(signed?'<p class="notice33">이미 승인·요청된 서가는 재검토로 바뀝니다.</p>':'')+'<label class="fld">이동 사유·방법 (선택)<input id="memo34" maxlength="300" placeholder="예시  보존기간별 재배치 · 3번 상자"></label><details><summary>선택 내역 확인</summary>'+a.slice(0,60).map(x=>'<p>'+esc(x.id)+' · '+esc(title33(x))+'</p>').join('')+(a.length>60?'앞 60철 표시':'')+'</details>',[{label:'돌아가기',v:null},{label:kind,v:1,cls:action==='cancel'||action==='done'?'w':'p'}]);
+ const ok=await modal('<h3>'+kind+'</h3><div class="path33"><b>'+esc(from)+'</b> → <b>'+esc(to)+'</b></div><p><b>'+a.length+'철 · '+qty(a)+'권</b> '+(match35&&a.some(x=>!match35.has(x.id))?' · 검색 밖 '+a.filter(x=>!match35.has(x.id)).length+'철 포함':'')+(destNew?' · 새 서가 생성':'')+'</p><p>'+msg+'</p>'+(z?diff36(z):'')+(pack?'<p class="notice33">상자에 담긴 철이 있습니다. 상자 자체를 옮기려면 고급 · 상자에서 처리하세요.</p>':'')+(signed?'<p class="notice33">이미 승인·요청된 서가는 재검토로 바뀝니다.</p>':'')+'<label class="fld">이동 사유·방법 (선택)<input id="memo34" maxlength="300" placeholder="예시  보존기간별 재배치 · 3번 상자"></label><details><summary>선택 내역 확인</summary>'+a.slice(0,60).map(x=>'<p>'+esc(x.id)+' · '+esc(title33(x))+'</p>').join('')+(a.length>60?'앞 60철 표시':'')+'</details>',[{label:'돌아가기',v:null},...(action==='plan'?[{label:'이미 옮겼습니다 (바로 완료)',v:2}]:[]),{label:kind,v:1,cls:action==='cancel'||action==='done'?'w':'p'}]);/* v67: 계획 저장 → 옮길 차례에서 같은 철을 다시 골라 완료, 두 번 하던 것을 이미 옮긴 경우 한 번에 */
  if(!ok||lock33)return;
+ const note67=$('#memo34')?.value.trim()||'';
  if(READONLY||LOCK_LOST||busyImport||M!==base||ver!==orig||TAB!=='move')return toast('작업 상태가 달라졌습니다. 대상을 다시 확인하세요.','w');
  lock33=true;
  try{
  await flush();
  if(saveErr||STORE_BAD||pendItems.size||metaUns&&mode==='idb'||M!==base||ver!==orig||LOCK_LOST||busyImport||TAB!=='move')throw Error('저장 상태 또는 작업 변경 확인 필요');
- const stage=stage33(a,action,from,to,d,$('#memo34')?.value.trim()||'');
+ const stage=stage33(a,action,from,to,d,note67);
  if(z&&action!=='plan'){
  z.batch=uid();
  for(const x of a){const y=stage.items.get(x.id),event=y.moves34.at(-1);
@@ -530,11 +535,17 @@ function renderMove(){
  }
  await commitStage(stage);
  if(z?.batch)lsSet(uxKey()+':receipt36',JSON.stringify(z));
+ let now67=false;
+ if(action==='plan'&&ok===2){/* v67: 방금 저장한 계획을 이어서 완료로. 실패하면 계획만 남고 ‘옮길 차례’에서 다시 누르면 됨 */
+  const d2=moveData33(),a2=a.map(x=>I.get(x.id)),z2=compare36(from,to,d2,a2,'wait'),st2=stage33(a2,'wait',from,to,d2,note67);
+  z2.batch=uid();for(const x of a2){const y=st2.items.get(x.id),event=y.moves34.at(-1);if(locOf(y)!==z2.dst||event.to!==z2.dst||event.from!==z2.src)throw Error('옮긴 결과가 예상과 다릅니다. 계획은 저장했으니 [옮길 차례]에서 다시 눌러 주세요');event.batch36=z2.batch;z2.t=event.t}
+  await commitStage(st2);lsSet(uxKey()+':receipt36',JSON.stringify(z2));now67=true}
  clean33(p);
  p.recent=[to,...p.recent.filter(s=>s!==to)].slice(0,5);
- p.view=plan?'wait':action==='done'?'wait':action==='cancel'?'plan':'done';
- remember33(p);toast(kind+' · '+a.length+'철 저장됨');
- }catch(e){stopWait();toast('변경을 저장하지 못했습니다 · '+e.message,'w')}
+ p.view=now67?'done':plan?'wait':action==='done'?'wait':action==='cancel'?'plan':'done';
+ if(plan&&!now67)for(const x of a)p.ids.add(x.id);/* v67: 계획을 저장하면 ‘옮길 차례’에서 그 철이 이미 골라져 있어 [옮겼습니다]만 누르면 됨 */
+ remember33(p);toast(now67?'옮김 완료 · '+a.length+'철 저장됨':kind+' · '+a.length+'철 저장됨'+(plan?' — 실제로 옮긴 뒤 [옮겼습니다]를 누르세요':''));
+ }catch(e){stopWait();console.warn(e);toast('변경을 저장하지 못했습니다 · '+(/[가-힣]/.test(e&&e.message||'')?e.message:'다시 시도해 주세요'),'w')/* v67: 영어 오류 문구가 그대로 나올 수 있었음 */}
  finally{lock33=false;if(TAB==='move'){renderMove();status28();window.scrollTo(0,0)}}
  }
  $('#apply33').onclick=()=>run(v);if(waiting)$('#cancel33').onclick=()=>run('cancel');
@@ -615,10 +626,10 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
   if(P.length){const pick=v=>{MV.from=v;renderMove()};$('#mvSel').onchange=()=>pick($('#mvSel').value);
     $('#mvP').onclick=()=>{const i=froms.indexOf(MV.from);if(i>0)pick(froms[i-1])};$('#mvN').onclick=()=>{const i=froms.indexOf(MV.from);if(i<froms.length-1)pick(froms[i+1])};
     $$('[data-mf]',box).forEach(b=>b.onclick=()=>{MV.flt=b.dataset.mf;renderMove()});
-    $$('tr[data-id]',box).forEach(tr=>{const it=I.get(tr.dataset.id);$('[data-mv]',tr).onclick=()=>{setMoved(it,!it.mvd);renderMove()};$('[data-un]',tr).onclick=()=>{record34(it,'cancel',locOf(it),it.to,'고급 계획');markItem(it.id);renderMove()}});
-    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v)return;let n=0;for(const it of L)if(setMoved(it,true)!==false)n++;renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
+    $$('tr[data-id]',box).forEach(tr=>{const it=I.get(tr.dataset.id);$('[data-mv]',tr).onclick=()=>{if(ro65())return;setMoved(it,!it.mvd);renderMove()};$('[data-un]',tr).onclick=()=>{if(ro65())return;record34(it,'cancel',locOf(it),it.to,'고급 계획');markItem(it.id);renderMove()}});
+    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v||ro65())return;snapTake('모두 옮김 전',true);/* v67 M6: 한꺼번에 바꾸는데 복원 지점도, 읽기 전용 확인도 없었음 */let n=0;for(const it of L)if(setMoved(it,true)!==false)n++;renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
   $('#mvXlsx').onclick=moveXlsx;bxRender();
-  $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
+  $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v||ro65())return;snapTake('계획 모두 지우기 전',true);/* v67 M6 */const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
 /* v22: 고급 흐름도 간단 흐름(stage33)처럼 대장 철의 권별 철을 함께 옮김 */
 function setMoved(it,on){if(held37().has(it.id)){toast(`${it.id} 점검 결과 또는 충돌을 먼저 확인하세요`,'w');return false}
  const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,'이동 지시서','',t);markItem(it.id);
