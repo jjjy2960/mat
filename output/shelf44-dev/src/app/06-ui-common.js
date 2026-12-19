@@ -14,8 +14,8 @@ function toastBox32(){const main=$('#toast');let top=$('#toastTop');
 function toast(msg,kind,act){const box=toastBox32();const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
   if(act){if(TAB==='input')$$('.ts:not(.act):not(.w)',box).forEach(x=>x.remove());$$('.ts.act',box).forEach(x=>x.remove());d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}
-    if(act.more){const b2=document.createElement('button');b2.textContent=act.more.label;b2.onclick=()=>{act.more.fn();d.remove()};d.appendChild(b2)}}  /* v35 알림 단추 둘(예: 되돌리기 + 실물 수 고치기) */
-  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);const max34=document.body.classList.contains('pane32')&&!document.body.classList.contains('one32')&&TAB==='input'?1:2;while(box.children.length>max34)box.firstChild.remove();  /* v34 휴대폰·태블릿 세로 입력: 알림은 한 번에 하나 */{/* v36 B3: 글자 수만큼 머묾(한 글자 0.15초, 2.6~8초), 손가락·마우스를 대거나 단추에 초점이 있으면 멈춤 */
+    if(act.more){const b2=document.createElement('button');b2.textContent=act.more.label;b2.onclick=()=>{act.more.fn();d.remove()};d.appendChild(b2)}}  /* v35 알림 버튼 둘(예: 되돌리기 + 실물 수 고치기) */
+  if(!act)$$('.ts:not(.act)',box).forEach(x=>x.remove());box.appendChild(d);const max34=document.body.classList.contains('pane32')&&!document.body.classList.contains('one32')&&TAB==='input'?1:2;while(box.children.length>max34)box.firstChild.remove();  /* v34 휴대폰·태블릿 세로 입력: 알림은 한 번에 하나 */{/* v36 B3: 글자 수만큼 머묾(한 글자 0.15초, 2.6~8초), 손가락·마우스를 대거나 버튼에 초점이 있으면 멈춤 */
    const base=act?5000:(kind==='w'?5000:2600),len=(msg||'').length+(act?act.label.length+(act.more?.label.length||0):0);let left=Math.min(8000,Math.max(base,1500+len*150)),t0=0,tm=0,held=false;
    const kill=()=>{d.remove();if(box.id==='toastTop'&&!box.children.length)try{box.hidePopover()}catch{}};
    const run=()=>{if(held)return;t0=Date.now();clearTimeout(tm);tm=setTimeout(kill,left)},hold=()=>{if(held)return;held=true;clearTimeout(tm);left=Math.max(1500,left-(Date.now()-t0))},free=()=>{if(!held)return;held=false;run()};
@@ -54,16 +54,16 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
  }
 };document.addEventListener('keydown',kd,true);
   $$('.acts button',b).forEach(x=>x.onclick=()=>done(buttons[+x.dataset.i].v));
-  /* Enter = 확인(실행하는 단추). 진한 단추가 ‘취소’면 그 옆의 실행 단추로. Esc = 취소 */
+  /* Enter = 확인(실행하는 버튼). 진한 버튼이 ‘취소’면 그 옆의 실행 버튼으로. Esc = 취소 */
   const ei=modalEnterIdx(buttons),eb=ei>=0?$(`.acts button[data-i="${ei}"]`,b):null;
   {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
   b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();
-    /* v39: Enter 단추가 '취소'(위험한 'w' 단추가 있는 창)일 때 eb.click()은 done(null)을 바로 불러, 글 칸에 적은 내용이 확인 없이 사라졌음 → leave()로 보내 적은 것이 있으면 '버리고 닫을까요'를 묻게 함. 실행 단추가 Enter인 보통 확인 창은 그대로 */
+    /* v39: Enter 버튼이 '취소'(위험한 'w' 버튼이 있는 창)일 때 eb.click()은 done(null)을 바로 불러, 글 칸에 적은 내용이 확인 없이 사라졌음 → leave()로 보내 적은 것이 있으면 '버리고 닫을까요'를 묻게 함. 실행 버튼이 Enter인 보통 확인 창은 그대로 */
     const ev=buttons[ei]?.v;if(ev===null||ev===false)leave();else eb.click()};
   const head=local&&$('h3',b);if(head)head.tabIndex=-1;
  const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{const ae=document.activeElement;if(f&&m.classList.contains('on')&&b.contains(f)&&(!b.contains(ae)||(f===eb&&ae!==eb&&ae?.tagName==='BUTTON')))f.focus({preventScroll:!!head})},30)})}
 /* 12-15R5 확인 창: 브라우저 confirm() 대신. 자기 <dialog>를 맨 위에 띄우므로 #modal이나 도면 창 위에서도 보임.
-   ask61(문구, {ok:'실행 단추 이름', no:'취소 이름', danger:참이면 빨간 단추·처음 초점은 취소, title}) → Promise<참/거짓>
+   ask61(문구, {ok:'실행 버튼 이름', no:'취소 이름', danger:참이면 빨간 버튼·처음 초점은 취소, title}) → Promise<참/거짓>
    문구는 글자로 넣음(HTML 아님). 첫 줄은 제목, 나머지 줄은 본문. */
 function ask61(text,o={}){return new Promise(res=>{
  const prior=document.activeElement,lines=String(text).split('\n').map(x=>x.trim()).filter(Boolean),d=document.createElement('dialog');

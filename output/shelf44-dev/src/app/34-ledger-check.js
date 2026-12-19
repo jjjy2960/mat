@@ -57,7 +57,7 @@ async function ledLoad(){if(M&&I.size)snapTake('대장 불러오기 전');
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
   toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
   let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
-  if(all.length>6){/* v39: 7장 이상이면 단추 대신 고르기 칸에 모든 시트 (예전엔 앞 6장만 보여 나머지는 고를 수 없었음) */
+  if(all.length>6){/* v39: 7장 이상이면 버튼 대신 고르기 칸에 모든 시트 (예전엔 앞 6장만 보여 나머지는 고를 수 없었음) */
    const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p><label class="fld"><span>시트</span><select id="ledSh">${all.map((s,i)=>`<option value="${i}">‘${esc(s.ws.name)}’ ${s.nrows.toLocaleString()}줄</option>`).join('')}</select></label>`,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return;sc=all[+($('#ledSh')?.value||0)]||all[0]}
   else if(all.length>1){const L=all.slice(0,6);const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p>`,[{label:'취소',v:null},...L.map((s,i)=>({label:`‘${s.ws.name}’ ${s.nrows.toLocaleString()}줄`,v:'s'+i,cls:i===0?'p':''}))]);if(!v)return;sc=L[+v.slice(1)]}
   if(!sc||sc.score<2)return modal(`<h3>머리글을 찾지 못했습니다</h3><p class="sm">‘서가번호·부서명·생산연도·보존기간·제목’ 같은 열 이름이 있는 시트가 필요합니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
@@ -208,7 +208,7 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
   if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t)}}
   else if(it.pack!=null&&it.pack!==''){setF(it,'pack',null,t);setF(it,'pkBy','',t)}
   if(it.ft.pack===t)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
-  /* v22: 같은 단추를 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
+  /* v22: 같은 버튼을 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
   if(it.qty&&res==='없음'){setF(it,'qty',null,t);const g=volSync(it,1).gone;if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`)}
   else{const sh=res==='위치다름'?(it.real||it.shelf):it.shelf;for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
   markItem(it.id);
@@ -346,7 +346,7 @@ function ckHeadOnly(){progress32();const X=ledIndex();const s=CKS.shelf;const st
   const sm=$('#ckSum');if(sm)sm.innerHTML=`<b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}`;
   const o=$('#ckShelf option:checked');if(o){const e=(X.ext.get(s)||[]).length;o.textContent=`${s} · ${st.done}/${st.n}${st.n&&st.done===st.n?' ✓':''}${e?` · 대장외 ${e}`:''}`}
   const b=$('#ckAllOk');if(b){const n=(X.by.get(s)||[]).filter(x=>!x.chk).length;b.textContent=`남은 ${n}철 모두 있음`;b.disabled=!n}}
-/* v39: 목록 보기 결과 단추. 같은 단추를 0.4초 안에 또 누르면(두 번 터치) 무시하고, 결과가 풀리면 [되돌리기]를 보임.
+/* v39: 목록 보기 결과 버튼. 같은 버튼을 0.4초 안에 또 누르면(두 번 터치) 무시하고, 결과가 풀리면 [되돌리기]를 보임.
    [위치다름…]은 이미 위치다름이어도 창을 열어 실제 서가를 고치게 함 (예전엔 다시 누르면 결과·실제 서가·상자가 말없이 지워짐) */
 async function ckTap39(it,r){if(!it)return false;if(it.chk===r&&it.cAt&&now()-it.cAt<400)return false;
   const prev={chk:it.chk||'',real:it.real||'',pack:it.pack};

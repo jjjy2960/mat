@@ -14,7 +14,7 @@ function auPop(scope){return memoV('au|'+JSON.stringify(scope||null),()=>auPop0(
 function auPop0(scope){let P=isLedSurvey()?live().filter(x=>isLed(x)?!!x.chk:!x.ledOf):listItems();
   if(scope&&scope.rack){const r=String(scope.rack).trim();P=P.filter(x=>String(x.shelf||'').startsWith(r))}
   if(scope&&scope.who){const w=String(scope.who).trim();P=P.filter(x=>(isLed(x)?x.cBy:x.by)===w)}
-  /* v36 C3: 입력(점검)한 날로 거르기 — 국가기록원 목록 작성 지침의 일일 표본검사. 뽑힌 철 번호(ids)가 그대로 저장되므로 옛 판도 같은 표본을 봄 */
+  /* v36 C3: 입력(점검)한 날로 거르기 — 국가기록원 목록 작성 지침의 일일 표본검사. 뽑힌 철 번호(ids)가 그대로 저장되므로 이전 버전도 같은 표본을 봄 */
   if(scope&&/^\d{4}-\d{2}-\d{2}$/.test(scope.day||'')){const d0=new Date(scope.day+'T00:00:00').getTime(),d1=d0+864e5;P=P.filter(x=>{const t=isLed(x)?x.cAt:x.at;return t>=d0&&t<d1})}
   return P.sort((a,b)=>ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0)||ncmp(a.id,b.id))}
 /* 무작위(rand) 또는 서가 순서로 고르게(sys: 계통 추출 — 첫 철만 무작위, 그다음 k철마다) */

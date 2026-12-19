@@ -203,14 +203,14 @@ async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)re
   await p;$('#modalBox').classList.remove('wide9')}
 
 /* v34 입력 칸 한 덩어리: 덜 쓰는 도구 4개(여러 철 한 번에·입력 묶음·한 줄 입력·서가 검토)는 보존기간 아래로 내려
-   제목→연도→부서→보존기간이 이어지게 함. [다음 해]·[다음 권]은 제목을 채우는 단추라 제목 아래에 둠(12-15R9).
-   휴대폰은 [도구] 단추로 여닫는 묶음 안에 둠(열었을 때 단추 바로 아래 나오게). */
+   제목→연도→부서→보존기간이 이어지게 함. [다음 해]·[다음 권]은 제목을 채우는 버튼이라 제목 아래에 둠(12-15R9).
+   휴대폰은 [도구] 버튼으로 여닫는 묶음 안에 둠(열었을 때 버튼 바로 아래 나오게). */
 function place34(phone){const m=$('#more9'),slot=$('#quickSlot'),box=$('#moreBox');if(!m||!slot||!box)return;
   if(phone){if(m.parentElement!==slot)slot.appendChild(m)}else if(m.nextElementSibling!==box&&m.nextElementSibling?.id!=='pins9')($('#pins9')||box).before(m)}
 /* ---- 화면 붙이기 ---- */
 (()=>{const tb=fEl('Title').parentElement;
   const sug=document.createElement('div');sug.id='sug9';sug.className='sug9 sm';sug.hidden=true;sug.setAttribute('role','status');tb.insertBefore(sug,$('#recentT'));
-  const tpl=document.createElement('div');tpl.id='tpl9';tpl.className='chips';tpl.hidden=true;$('#quickSlot').before(tpl);/* v34: 보조 단추 묶음이 보존기간 아래로 옮겨져 제목 칸 묶음의 자식이 아닐 수 있음 */
+  const tpl=document.createElement('div');tpl.id='tpl9';tpl.className='chips';tpl.hidden=true;$('#quickSlot').before(tpl);/* v34: 보조 버튼 묶음이 보존기간 아래로 옮겨져 제목 칸 묶음의 자식이 아닐 수 있음 */
   const more=document.createElement('div');more.id='more9';more.className='more9';
   more.innerHTML='<button type="button" class="btn s" id="batch9">여러 철 한 번에</button><button type="button" class="btn s" id="tpl9b">입력 묶음</button><button type="button" class="btn s" id="line9t" aria-pressed="false">한 줄 입력</button><button type="button" class="btn s" id="rev9">서가 검토</button>';
   $('#quickSlot').appendChild(more);place34(document.documentElement.dataset.screen==='phone');

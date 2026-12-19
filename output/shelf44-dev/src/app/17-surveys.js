@@ -25,7 +25,7 @@ async function archOpen(k){if(!archOk())return;
   const idx=await archIndex(),a=idx.find(x=>(x.k||x.sid)===k);if(!a)return;
   let d;try{d=JSON.parse(await idbGetText('arch:'+k))}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
-  if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 새 판(${d.meta.appVer})으로 보관한 조사입니다. 새 판으로 여세요.`,'w');
+  if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 최신 버전(${d.meta.appVer})으로 보관한 조사입니다. 최신 버전으로 여세요.`,'w');
   if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
     if(!v)return;if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
     if(await archLeave()===false)return}

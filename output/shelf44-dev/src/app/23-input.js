@@ -456,7 +456,7 @@ function renderList(){
   /* 좁은 화면: 입력 칸 위에 이 서가의 방금 저장한 3철 (목록이 아래로 밀려 안 보이므로) */
   const R=L.slice(0,3);$('#recent').innerHTML=R.length?`<h4>방금 저장 · 서가 ${esc(s)} (${L.length}철) — 누르면 고치기</h4>${R.map(x=>`<div data-id="${esc(x.id)}"><span class="idt">${esc(x.id)}</span><span class="t">${esc(titleV(x))||'(제목 없음)'}</span><span class="n">${esc(x.y1||'')}</span></div>`).join('')}`:'';
   $$('div[data-id]',$('#recent')).forEach(r=>r.onclick=()=>openEditAsk22(r.dataset.id))}
-/* 12-15R8 새 입력을 빠르게: 다음 해·다음 권 단추를 제목 바로 아래로 옮기고(휴대폰에서 엄지가 닿는 곳),
+/* 12-15R8 새 입력을 빠르게: 다음 해·다음 권 버튼을 제목 바로 아래로 옮기고(휴대폰에서 엄지가 닿는 곳),
    제목이 비어 있으면 이 서가에서 최근에 쓴 제목을 4개까지 칩으로 보여 줌(누르면 제목에 넣고 끝에 커서) */
 (()=>{const q=$('#quickNew'),slot=$('#quickSlot');if(q&&slot)slot.appendChild(q)})();
 

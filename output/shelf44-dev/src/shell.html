@@ -1069,14 +1069,14 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
 }
 
 
-/* v31 '장부' 정리: 굵기 3단계(제목 700 · 단추 600 · 본문 400), 상자 안의 상자 줄이기, 숫자 자리 맞춤, 12px 미만 글자 없앰 */
+/* v31 '장부' 정리: 굵기 3단계(제목 700 · 버튼 600 · 본문 400), 상자 안의 상자 줄이기, 숫자 자리 맞춤, 12px 미만 글자 없앰 */
 body{font-variant-numeric:tabular-nums}
 .btn:not(.p),#bar32 button,#layer45 button{font-weight:600}
 #quick54{background:none!important;border:0!important;padding:0!important;margin:4px 0 12px!important}
 #quick54 .btn{background:var(--card,#fff)!important}
 .cell small{font-size:12px!important}
 /* v34 저장 알림 한 줄: 휴대폰·태블릿 세로 입력 화면은 [저장하고 다음 철]이 아래에 고정됨(bottom 8px, 높이 56px).
-   알림을 그 단추 바로 위 한 줄로 붙이고(하나만), 글자 부분은 터치가 통과해 아래 입력 칸을 누를 수 있게. 키보드가 열리면 아래 kb14 규칙이 이김 */
+   알림을 그 버튼 바로 위 한 줄로 붙이고(하나만), 글자 부분은 터치가 통과해 아래 입력 칸을 누를 수 있게. 키보드가 열리면 아래 kb14 규칙이 이김 */
 body.pane32:not(.one32)[data-tab=input] #toast{top:auto!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;transform:none!important;align-items:stretch!important}
 body.pane32:not(.one32)[data-tab=input] #toast .ts{max-width:none!important;width:100%;box-sizing:border-box;min-height:44px;padding-top:6px!important;padding-bottom:6px!important;pointer-events:none}
 body.pane32:not(.one32)[data-tab=input] #toast .ts>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1115,7 +1115,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
  <button data-t="draw" role="tab">서가 도면</button>
  <button data-t="out" role="tab">출력</button>
 </nav>
-<div id="help321" hidden><!-- v39: 없는 단추(↻ 갱신)를 가리키던 것 --><!-- v39: 조사가 있을 때만 보이게 바뀜(47-ooxml-writer.js) -->휴대폰에서 화면을 다시 보려면 Chrome 새로고침 대신 바로 아래 줄의 <b>화면 새로 고침</b> 단추를 누르세요. 작업 후에는 마감 점검에서 작업 파일(전체)을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
+<div id="help321" hidden><!-- v39: 없는 버튼(↻ 갱신)를 가리키던 것 --><!-- v39: 조사가 있을 때만 보이게 바뀜(47-ooxml-writer.js) -->휴대폰에서 화면을 다시 보려면 Chrome 새로고침 대신 바로 아래 줄의 <b>화면 새로 고침</b> 버튼을 누르세요. 작업 후에는 마감 점검에서 작업 파일(전체)을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
 <div id="layer45" hidden></div><button type="button" class="btn s" id="return50" hidden></button>
 <div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
 
@@ -1283,7 +1283,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <button class="preview32" id="lastI32" hidden></button><div class="numrow">
     <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false"></div>
     <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
-   </div><div class="inline-warn" id="fWarn" role="status"></div><!-- v41: 저장 전 경고를 저장 단추 바로 아래로(태블릿에서 화면 밖 920px에 떠서 안 보이던 문제) --><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
+   </div><div class="inline-warn" id="fWarn" role="status"></div><!-- v41: 저장 전 경고를 저장 버튼 바로 아래로(태블릿에서 화면 밖 920px에 떠서 안 보이던 문제) --><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
    <div class="fg">
     <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
@@ -1349,7 +1349,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <span class="sm mut" id="tdCount" style="margin-left:auto"></span>
    </div>
    <div id="tdHelp"></div>
-   <p class="xs mut" id="tdSelHint" style="margin:0 0 6px">줄 앞 네모를 고르면 <b>확정</b>·한꺼번에 바꾸기·지우기 단추가 나옵니다. 줄을 누르면 그 철을 고칩니다.</p>
+   <p class="xs mut" id="tdSelHint" style="margin:0 0 6px">줄 앞 네모를 고르면 <b>확정</b>·한꺼번에 바꾸기·지우기 버튼이 나옵니다. 줄을 누르면 그 철을 고칩니다.</p>
    <div class="bulk hide" id="tdBulk">
     <b id="bkN"></b>
     <select id="bkField" aria-label="한꺼번에 바꿀 칸"></select>

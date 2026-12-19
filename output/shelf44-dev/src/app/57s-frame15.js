@@ -1,6 +1,6 @@
 /* v11(12-15R16) 화면 틀: 태블릿 가로(html[data-screen=tablet][data-layout13=wide])에서
    ① 탭 줄·현장 빠른 줄을 왼쪽 레일로(CSS), ② 즐겨찾기 줄(#bar32)과 서가 줄(#status28)을 한 줄로 겹침.
-   겹칠 때 서가 줄이 오른쪽 단추에 닿지 않게, 즐겨찾기 줄 단추 묶음 폭을 재서 --bw15로 넘김 */
+   겹칠 때 서가 줄이 오른쪽 버튼에 닿지 않게, 즐겨찾기 줄 버튼 묶음 폭을 재서 --bw15로 넘김 */
 var frame15Timer=0;
 function frame15(){
  const root=document.documentElement,bar=document.getElementById('bar32');

@@ -1,5 +1,5 @@
 /* ===================== 공유 폴더 한 번에 합치기 ===================== */
-/* 각 PC의 자동 저장 파일을 한 폴더(공유폴더·USB)에 두고, 단추 하나로 다른 PC 파일을 모두 합칩니다 (크롬·엣지 PC) */
+/* 각 PC의 자동 저장 파일을 한 폴더(공유폴더·USB)에 두고, 버튼 하나로 다른 PC 파일을 모두 합칩니다 (크롬·엣지 PC) */
 let dirh=null;
 const dirSupported=()=>typeof window.showDirectoryPicker==='function';
 async function dirLoad(){if(!dirh)dirh=(await idbGet('dirh'))||null;return dirh}

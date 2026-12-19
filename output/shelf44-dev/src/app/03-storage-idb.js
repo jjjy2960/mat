@@ -6,7 +6,7 @@ let flushT=null, lastSaved=0, saveErr='';
 let STORE_BAD=false;
 /* 다른 창이 잠금을 가져가면(이 창은 멈춤) 저장하지 않음: 다른 창의 새 내용을 옛 내용으로 덮지 않게 */
 let LOCK_LOST=false;
-/* 더 새 판으로 저장된 자료를 옛 판으로 열었거나 저장소를 읽지 못함: 저장하지 않음 */
+/* 더 최신 버전으로 저장된 자료를 이전 버전으로 열었거나 저장소를 읽지 못함: 저장하지 않음 */
 let READONLY=false;
 let RECOVERED=0;
 const BOOT_HOOKS=[];   /* 판별 조각(tablet.js 등)이 켤 때 할 일 */
@@ -163,7 +163,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 
 /* v16 F2: 저장소를 읽다 실패해 막힌 화면에서도 자료를 꺼낼 수 있게, 해석하지 않고 원본 그대로 JSON 파일로 내려받음
-   (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 새 판에서 [작업 파일 불러오기]로 살펴볼 수 있음
+   (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 최신 버전에서 [작업 파일 불러오기]로 살펴볼 수 있음
    v39: 전에는 이 파일을 받아 주는 곳이 없었음 → receive가 rawWork39로 작업 파일 모양으로 바꿔 받음 */
 function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+e.message,'w');return res(false)}
   rq.onerror=()=>{toast('저장소를 열 수 없습니다','w');res(false)};

@@ -1,6 +1,6 @@
 /* ===================== 점검 도우미 =====================
    [대장 점검] 안의 보기: 점검하기 · 자리 찾기 · 짝 찾기 · 지난 점검과 비교 · 서고 배치도.
-   후보는 모두 ‘제안’이고, 사람이 단추를 눌러야만 자료가 바뀜. */
+   후보는 모두 ‘제안’이고, 사람이 버튼을 눌러야만 자료가 바뀜. */
 const CKV=[['chk','점검하기'],['sort','대장 정렬'],['place','자리 찾기'],['pair','짝 찾기'],['cmp','지난 점검과 비교'],['map','서고 배치도']];
 const noSh=x=>!x.shelf;
 const yrs=x=>x.y1&&x.y2&&x.y1!==x.y2?`${x.y1}~${x.y2}`:String(x.y2||x.y1||'');
@@ -175,7 +175,7 @@ async function editor52(L,refresh){
   try{if(file.size>300000)throw Error();const obj=JSON.parse(await file.text());
    if(obj.format!=='shelf-vocab-1'||typeof obj.rules!=='string')throw Error();
    a.value=obj.rules;validate()
-  }catch{validate();msg.textContent='사전 JSON 파일을 확인하세요. 편집창 내용은 그대로입니다'+(b.disabled?'.':'. [적용]으로 계속할 수 있습니다.')}  /* v39: 편집창 기준으로 단추 상태를 다시 정함 (예전엔 [적용]만 막힘) */
+  }catch{validate();msg.textContent='사전 JSON 파일을 확인하세요. 편집창 내용은 그대로입니다'+(b.disabled?'.':'. [적용]으로 계속할 수 있습니다.')}  /* v39: 편집창 기준으로 버튼 상태를 다시 정함 (예전엔 [적용]만 막힘) */
  };
  if(await done&&draft&&d.key===TermsP.key()){
   if(TermsP.scope()==='org'&&(!AccessQ.admin()||uiMode()!=='admin'||READONLY||LOCK_LOST))return toast('기관 사전은 관리 모드에서 변경하세요','w');
@@ -267,7 +267,7 @@ const RulesR=(()=>{
   for(let i=0;i<3;i++){const u=t.replace(/\s*(관계철|관련철|서류철|문서철|관계서류|관련서류)$/,'').replace(/\s+(관계|관련)?(철|서류|문서철)$/,'').trim();if(u===t)break;t=u}
   return t
  }
- /* 행정 유의어 바꾸기. end는 낱말 끝에서만 바꿈(짧은 표현이 다른 낱말 속에서 바뀌는 것을 막음). 검토 목록일 뿐 승인 전에는 적용하지 않음 */
+ /* 행정 유의어 바꾸기. end는 단어 끝에서만 바꿈(짧은 표현이 다른 단어 속에서 바뀌는 것을 막음). 검토 목록일 뿐 승인 전에는 적용하지 않음 */
  const SWAP=[['구입','구매'],['교육','연수'],['상담','면담'],['회신','답변'],['내역','명세'],['협약','협정'],['차량','자동차'],['시간외근무','초과근무'],['미화원','청소원'],['미화','청소'],['불우이웃','어려운이웃'],['연가','연차휴가'],['공문','문서'],['홍보물','홍보자료'],['참여자','참가자'],['방문객','방문자'],['명단','명부'],['인수인계','업무인계'],['정기검사','정기점검'],['학술대회','학술회의'],['여비','출장비'],['전화상담','유선상담'],
   ['일지','기록부','end'],['일지','기록','end'],['부','기록부','end'],['부','대장','end'],['대장','기록부','end'],['서','문서','end'],['자료','참고자료','end'],['신청서','신청양식','end'],['운영','관리','end']];
  function swaps(w){
@@ -358,7 +358,7 @@ const CandidateR=(()=>{
      if(a.includes(b)||b.includes(a)||Math.abs(a.length-b.length)>3)continue;
      let end=2;while(end<Math.min(a.length,b.length)&&a.at(-end-1)===b.at(-end-1))end++;
      if(RulesR.eligible(a,b,end)){const [da,db]=RulesR.diff(a,b),warn=da.length>=1&&db.length>=1;
-      add(a,b,(warn?'⚠ 다른 낱말 ‘'+da+'’ / ‘'+db+'’ · 대상이나 행위가 다를 수 있음 · ':'')+'같은 '+(field==='title'?'단위과제':'제목')+' · 부서 표기 일치 · 끝 '+end+'글자 일치','context',g.example);
+      add(a,b,(warn?'⚠ 다른 단어 ‘'+da+'’ / ‘'+db+'’ · 대상이나 행위가 다를 수 있음 · ':'')+'같은 '+(field==='title'?'단위과제':'제목')+' · 부서 표기 일치 · 끝 '+end+'글자 일치','context',g.example);
       if(warn&&candidates.at(-1)?.a!==undefined&&[a,b].includes(candidates.at(-1).a)&&[a,b].includes(candidates.at(-1).b)){candidates.at(-1).priority-=1000;candidates.at(-1).warn=1}}
     }
     if(candidates.length>=limit)break
@@ -376,7 +376,7 @@ const Suggestions53=(()=>{
   try{rows=await CandidateR.mine(L,d)}catch(e){toast(e.message,'w');return}finally{stopWait()}
   if(v!==ver||d!==dict52())return toast('대장이 변경됐습니다. 다시 시도하세요.','w');
   const permitted=admin(),selected=new Set();let page=0,filtered=[];
-  const done=modal('<h3>동의어 추천</h3><p class="sm">전체 대장 기준 · 검토 후보 '+rows.length+'건 · '+(permitted?'같은 업무인지 확인한 표현만 고르세요. 앞쪽 표현을 대표어로 사용합니다.':'현장·읽기 전용 모드에서는 보기만 가능합니다.')+'</p><p class="sm mut">제목의 연도·숫자·‘관계철’ 같은 끝말은 떼고 업무명끼리 비교합니다. <b>⚠ 후보</b>는 서로 다른 낱말이 있어 대상이나 행위가 다를 수 있으니 원문을 확인하세요(맨 뒤에 둠). 점수는 동의어 확률이 아닙니다. 제목 최대 200건, 전체 최대 400건입니다. 승인한 규칙은 같은 범위의 긴 문구 안에도 적용됩니다.</p><div class="reviewR"><input id="findR" type="search" placeholder="표현·문맥 검색" aria-label="추천 표현 및 문맥 검색"><select id="fieldR" aria-label="대상"><option value="">제목과 과제</option><option value="title">제목만</option><option value="task">과제만</option></select><select id="kindR" aria-label="추천 근거"><option value="">모든 근거</option><option value="hint">유의어 목록</option><option value="stem">어간 일치</option><option value="context">문맥 유사</option></select><button class="btn s" id="clearR">필터 초기화</button></div><div id="countR" role="status"></div><div id="pairs53"></div><div class="reviewR" id="pickedR"><button class="btn s" id="onlyR" aria-pressed="false">선택만 보기</button><button class="btn s" id="unselectR">전체 선택 해제</button></div><div class="row"><button id="prev53" class="btn s">이전</button><span id="page53"></span><button id="next53" class="btn s">다음</button></div><p id="msg53" role="status"></p>',[{label:'닫기',v:null},...(permitted?[{label:'선택 거절',v:2,cls:'w'},{label:'선택 승인',v:1,cls:'p'}]:[])]);
+  const done=modal('<h3>동의어 추천</h3><p class="sm">전체 대장 기준 · 검토 후보 '+rows.length+'건 · '+(permitted?'같은 업무인지 확인한 표현만 고르세요. 앞쪽 표현을 대표어로 사용합니다.':'현장·읽기 전용 모드에서는 보기만 가능합니다.')+'</p><p class="sm mut">제목의 연도·숫자·‘관계철’ 같은 끝말은 떼고 업무명끼리 비교합니다. <b>⚠ 후보</b>는 서로 다른 단어이 있어 대상이나 행위가 다를 수 있으니 원문을 확인하세요(맨 뒤에 둠). 점수는 동의어 확률이 아닙니다. 제목 최대 200건, 전체 최대 400건입니다. 승인한 규칙은 같은 범위의 긴 문구 안에도 적용됩니다.</p><div class="reviewR"><input id="findR" type="search" placeholder="표현·문맥 검색" aria-label="추천 표현 및 문맥 검색"><select id="fieldR" aria-label="대상"><option value="">제목과 과제</option><option value="title">제목만</option><option value="task">과제만</option></select><select id="kindR" aria-label="추천 근거"><option value="">모든 근거</option><option value="hint">유의어 목록</option><option value="stem">어간 일치</option><option value="context">문맥 유사</option></select><button class="btn s" id="clearR">필터 초기화</button></div><div id="countR" role="status"></div><div id="pairs53"></div><div class="reviewR" id="pickedR"><button class="btn s" id="onlyR" aria-pressed="false">선택만 보기</button><button class="btn s" id="unselectR">전체 선택 해제</button></div><div class="row"><button id="prev53" class="btn s">이전</button><span id="page53"></span><button id="next53" class="btn s">다음</button></div><p id="msg53" role="status"></p>',[{label:'닫기',v:null},...(permitted?[{label:'선택 거절',v:2,cls:'w'},{label:'선택 승인',v:1,cls:'p'}]:[])]);
   const list=$('#pairs53'),ok=$('#modalBox .acts [data-i="2"]'),reject=$('#modalBox .acts [data-i="1"]'),msg=$('#msg53');
   let draft,only=false;
   const query=()=>clean52($('#findR').value);

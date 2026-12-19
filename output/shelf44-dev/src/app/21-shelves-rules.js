@@ -18,7 +18,7 @@ function takeCodes(rows){
   M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};CK=null;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시 */
   let sug39=null;const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)&&!shelfBad22(x)))];/* v39: 서가 번호로 쓸 수 없는 값(~ , 따옴표 등)은 빼고 제안 */if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)sug39={msg:`이 파일에 서가번호 ${ss.length}개가 있습니다`,label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}}}
   if(rep)$('#cdReplace').checked=false;
-  /* v39: 알림 단추는 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
+  /* v39: 알림 버튼은 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
   if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=old39;CK=null;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
   else if(sug39)setTimeout(()=>toast(sug39.msg,'',{label:sug39.label,fn:sug39.fn}),50)
   return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}).`}

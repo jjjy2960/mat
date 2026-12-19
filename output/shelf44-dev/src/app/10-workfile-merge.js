@@ -346,7 +346,7 @@ function mergeMeta(w){
   if(w.tpl&&(w.tplT||0)>(M.tplT||0)){M.tpl=clone(w.tpl);M.tplT=w.tplT}
   M.sorts=M.sorts||{};for(const [k,p] of safeEntries(w.sorts)){const c=M.sorts[k];if(!c||(p.t||0)>(c.t||0))M.sorts[k]=clone(p)}
   M.tpls=M.tpls||{};for(const [k,p] of safeEntries(w.tpls)){const c=M.tpls[k];if(p&&typeof p==='object'&&(!c||(p.t||0)>(c.t||0)))M.tpls[k]=clone(p)}/* v50: 이관목록 열 양식 */
-  if(!M.preset&&w.preset&&PRESET51[w.preset])M.preset=w.preset;/* v51: 기관 종류는 정한 쪽을 따름(정한 뒤 바꾸는 단추는 없음) */
+  if(!M.preset&&w.preset&&PRESET51[w.preset])M.preset=w.preset;/* v51: 기관 종류는 정한 쪽을 따름(정한 뒤 바꾸는 버튼은 없음) */
   M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
@@ -394,9 +394,9 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
     if(w&&(w.fconf!=null&&!Array.isArray(w.fconf)||Array.isArray(w.items)&&w.items.some(a=>!a||typeof a.id!=='string'||a.log!=null&&(!Array.isArray(a.log)||a.log.some(h=>!h||typeof h.f!=='string'))))){rep.files.push(f.name+' · 파일 형식 오류');continue}
     if(!w||w.schema!=='slr-work/1'&&!(w.schema==='slr-delta/1'&&w.delta?.id&&w.delta.count===w.items?.length)){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
-    if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 판이 모르는 더 새 자료 형식 ${fmtOf(w)}. 새 판으로 합치세요)`);continue}
+    if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 버전이 모르는 더 새 자료 형식 ${fmtOf(w)}. 최신 버전으로 합치세요)`);continue}
     try{validRows23(w.items)}catch(e){rep.files.push(f.name+' · 변환 후 '+e.message);continue}
-    if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 새 판에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">새 판에만 있는 내용은 이 판에서 빠질 수 있습니다. 이 PC도 새 판으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 새 판의 파일)`);continue}}
+    if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 최신 버전에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">최신 버전에만 있는 내용은 이 버전에서 빠질 수 있습니다. 이 PC도 최신 버전으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 최신 버전의 파일)`);continue}}
     if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
     if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'})){rep.files.push(f.name+' · 취소');continue}  /* v39: 취소한 파일도 결과에 남김(전에는 빈 결과 창 '반영 0철'이 떴음) */

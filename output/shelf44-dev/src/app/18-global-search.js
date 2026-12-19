@@ -128,7 +128,7 @@ function kbHelp(){const g=(h,rows)=>`<h4>${h}</h4><table class="t kbt">${rows.ma
   ${g('[입력]',[['Enter','저장하고 다음 철 (어느 칸에서든)'],['Tab · Shift+Tab','다음 칸 · 앞 칸'],['Ctrl+Z','방금 저장한 철 되돌리기 (제목 칸이 비어 있을 때)'],['Ctrl+D · Ctrl+\'','위 철의 같은 칸 값 넣기'],['F2','방금 저장한 철 고치기'],['Alt+↓','연도 1 늘리기'],['Alt+V','다음 권'],['Alt+X','칸 비우기'],['Alt+B · Alt+N','상자 담기 · 새 상자'],['Ctrl+Enter','저장하고 다음 철'],['Alt+T','다음 입력 칸으로'],['F4 · F6','위치(면·칸) 정하기 · 실물 대조'],['Esc','고치기 그만두기 (고친 것이 있으면 물음)']])}
   ${g('[목록 정리] 목록',[['↑ · ↓','줄 이동'],['Home · End','첫 줄 · 끝 줄'],['Enter · F2','그 철 고치기'],['Space','고르기 (일괄 바꾸기용)'],['Delete','지우기 (확인 후)']])}
   ${g('[목록 정리] 고치기 칸',[['Enter','저장하고 다음 줄'],['Alt+↑ · Alt+↓','앞 철 · 다음 철 (저장하고)'],['Ctrl+D · Ctrl+\'','위 철의 같은 칸 값 넣기'],['Esc','닫기 (고친 것이 있으면 물음)']])}
-  ${g('확인 창',[['Enter','확인 (진한 단추)'],['Esc','취소']])}
+  ${g('확인 창',[['Enter','확인 (진한 버튼)'],['Esc','취소']])}
   ${g('검토 대기 · 대장 한 철씩',[['1 · 2 · 3','검토: 확정 · 되돌림 · 고치기 / 대장: 있음 · 없음 · 위치다름'],['→ · ←','건너뛰기 · 앞 철']])}
   </div>`,[{label:'닫기',v:null,cls:'p'}])}
 
@@ -158,7 +158,7 @@ document.addEventListener('keydown',e=>{
   // [목록 정리] 고치기 칸: Alt+↑↓ 앞·다음 철
   if(TAB==='tidy'&&$('#drawer').classList.contains('on')&&e.altKey&&(k==='ArrowUp'||k==='ArrowDown')){const b=$(k==='ArrowUp'?'#dPrev':'#dNext');if(b&&!b.disabled){e.preventDefault();b.click()}return}
   // [목록 정리] 목록 키
-  if(TAB==='tidy'&&!$('#drawer').classList.contains('on')&&!isTyping(t)&&!ctrl&&!e.altKey&&$('#tdWrap tbody tr[data-id]')&&!((k==='Enter'||k===' ')&&t.closest&&t.closest('button,a,summary,select,input,[role=tab]'))){  /* v32: 초점이 단추에 있으면 Enter·Space는 그 단추 */
+  if(TAB==='tidy'&&!$('#drawer').classList.contains('on')&&!isTyping(t)&&!ctrl&&!e.altKey&&$('#tdWrap tbody tr[data-id]')&&!((k==='Enter'||k===' ')&&t.closest&&t.closest('button,a,summary,select,input,[role=tab]'))){  /* v32: 초점이 버튼에 있으면 Enter·Space는 그 버튼 */
     if(TD.filter==='rvq'&&/^[123]$|^ArrowRight$/.test(k))return;    // 검토 카드 키
     if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();kcMove(k==='ArrowDown'?1:-1)}
     else if(k==='Home'||k==='End'){e.preventDefault();kcMove(k==='Home'?'home':'end')}

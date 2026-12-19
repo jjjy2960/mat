@@ -123,7 +123,7 @@ $('#lbPrint').onclick=async()=>{const ids=lblIds(),why=lblWhy39(ids);if(why)retu
     /* v39: 이어진 번호라도 찍은 끝 번호(lab.to) 바로 뒤에서 시작할 때만 올림(A-0050~51을 찍으면 22~49가 건너뛰어졌음) */
     if(ns.length>1&&ns.at(-1)-ns[0]===ns.length-1&&ns[0]<=lab.to+1)lab.to=Math.max(lab.to,ns.at(-1));else for(const n of ns)if(n===lab.to+1)lab.to=n}
   const rec={at:now(),from:ids[0],to:ids[ids.length-1],n:ids.length,re,by:M.dev.name};lab.log=[...(lab.log||[]),rec].slice(-200);markMeta();
-  /* v39: 인쇄 창을 취소해도 찍은 것으로 기록됐음(브라우저는 취소를 알려 주지 않음) → 기록을 되돌리는 단추 */
+  /* v39: 인쇄 창을 취소해도 찍은 것으로 기록됐음(브라우저는 취소를 알려 주지 않음) → 기록을 되돌리는 버튼 */
   toast(`${ids[0]}${ids.length>1?' ~ '+ids[ids.length-1]:''} 인쇄로 기록했습니다`,'',{label:'인쇄 안 됨 · 되돌리기',fn:()=>{if(M?.labels?.[code]!==lab)return;lab.to=prevTo;lab.log=(lab.log||[]).filter(x=>x!==rec);markMeta();lblRange(!re);lblPreview();toast('인쇄 기록을 되돌렸습니다')}});
   setTimeout(()=>lblRange(!re),300)};
 

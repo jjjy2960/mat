@@ -1,8 +1,8 @@
 /* ===================== 자료 안전: 판 확인 · 자동 사본 · 시계 ===================== */
-/* 판 번호 비교 (‘2026-12-12-5’ → 숫자 묶음). 옛 자료(판 없음)는 가장 옛 판으로 봄 */
+/* 판 번호 비교 (‘2026-12-12-5’ → 숫자 묶음). 옛 자료(판 없음)는 가장 이전 버전으로 봄 */
 const verNums=v=>String(v||'').match(/\d+/g)?.map(Number)||[];
 function verCmp(a,b){const x=verNums(a),y=verNums(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
-/* 화면 전체를 막는 안내 (더 새 판의 자료, 저장소 읽기 실패) */
+/* 화면 전체를 막는 안내 (더 최신 버전의 자료, 저장소 읽기 실패) */
 function blockScreen(html,acts){let o=$('#blockScr');if(!o){o=document.createElement('div');o.id='blockScr';o.setAttribute('role','alertdialog');document.body.appendChild(o)}
   o.innerHTML=`<div class="dupbox">${html}<div class="row" style="margin-top:12px">${(acts||[]).map((a,i)=>`<button class="btn ${a.cls||''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div></div>`;
   $$('button[data-i]',o).forEach(b=>b.onclick=()=>acts[+b.dataset.i].fn());o.style.display='flex'}
@@ -54,7 +54,7 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
   if(await replaceAll(d.meta,d.items)===false){await modal('<h3>되돌리지 못했습니다</h3><p>이 PC에 저장하지 못했습니다. 되돌리기 전 자료는 그대로입니다. 저장 공간을 확인하세요.</p>',[{label:'확인',v:1,cls:'p'}]);reopen321();return}
   AccessQ.event('복원 완료','',s.n);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
-function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 새 판의 자료 형식이라 열지 않았습니다. 새 판으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);try{clockCheck()}catch(e){quiet(e)}pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
+function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);try{clockCheck()}catch(e){quiet(e)}pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
   if(mode!=='idb'||!DB){return flush()}
   let ok22=false;const meta22=M,snap22=new Map([...I].map(([k,v])=>[k,clone(v)]));
   saving=saving.catch(()=>{}).then(()=>savePages30(meta22,snap22,false)).then(()=>{lastSaved=now();saveErr='';showSave();ok22=true}).catch(e=>{saveErr='저장 오류: '+e.message;showSave()});

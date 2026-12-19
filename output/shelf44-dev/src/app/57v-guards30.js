@@ -69,4 +69,4 @@ BOOT_HOOKS.push(()=>setTimeout(whoCheck30,1600));
    v39: v38부터 M.dirty가 '내보낸 뒤 바뀐 철 수'라 200으로 나누면 철 200개 뒤에야 알렸음 → 50 */
 let nudge30=0;
 {const old=sv60;sv60=function(e,dev){old(e,dev);try{if(!M||saveErr)return;const auto=fsh&&fshOk||DESK&&deskLast&&!deskErr;const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0)),step=Math.floor(un/50);
-  if(step<nudge30)nudge30=step;if(step>nudge30&&!auto){nudge30=step;setTimeout(()=>{if(M&&!$('#modal.on'))toast(`작업 파일로 저장하지 않은 바뀐 철이 ${un.toLocaleString()}개 쌓였습니다. 화면 위 저장 단추(Ctrl+S)로 파일을 남기세요`,'w')},1200)}}catch{}}}
+  if(step<nudge30)nudge30=step;if(step>nudge30&&!auto){nudge30=step;setTimeout(()=>{if(M&&!$('#modal.on'))toast(`작업 파일로 저장하지 않은 바뀐 철이 ${un.toLocaleString()}개 쌓였습니다. 화면 위 저장 버튼(Ctrl+S)로 파일을 남기세요`,'w')},1200)}}catch{}}}

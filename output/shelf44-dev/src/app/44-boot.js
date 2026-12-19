@@ -9,7 +9,7 @@ function dupTab(on,stolen){let o=$('#dupTab');if(!on){if(o)o.style.display='none
   if(!o){o=document.createElement('div');o.id='dupTab';o.setAttribute('role','alertdialog');document.body.appendChild(o)}
   o.innerHTML=stolen
     ?`<div class="dupbox"><h2>다른 창에서 이어서 쓰고 있습니다</h2><p>이 창은 멈췄습니다(여기서 입력해도 저장되지 않음). <b>이 창을 닫으세요.</b></p><div class="row" style="margin-top:12px"><button class="btn" id="dupReload">이 창에서 다시 쓰기 (새로 불러옴)</button></div></div>`
-    :`<div class="dupbox"><h2>이 화면이 다른 창에서 이미 열려 있습니다</h2><p>같은 기기의 두 창(탭)에서 함께 입력하면 같은 임시번호로 서로 덮어써서 <b>철이 사라질 수 있습니다.</b> 먼저 연 창에서 계속하세요.</p><p class="sm mut">먼저 연 창을 닫으면 이 창이 저절로 이어서 열립니다. 다른 창이 안 보이거나 이미 닫았다면(새로고침 직후, 태블릿에서 뒤에 남은 창) 아래 단추를 누르세요.</p><div class="row" style="margin-top:12px"><button class="btn p" id="dupSteal">이 창에서 계속</button></div></div>`;
+    :`<div class="dupbox"><h2>이 화면이 다른 창에서 이미 열려 있습니다</h2><p>같은 기기의 두 창(탭)에서 함께 입력하면 같은 임시번호로 서로 덮어써서 <b>철이 사라질 수 있습니다.</b> 먼저 연 창에서 계속하세요.</p><p class="sm mut">먼저 연 창을 닫으면 이 창이 저절로 이어서 열립니다. 다른 창이 안 보이거나 이미 닫았다면(새로고침 직후, 태블릿에서 뒤에 남은 창) 아래 버튼을 누르세요.</p><div class="row" style="margin-top:12px"><button class="btn p" id="dupSteal">이 창에서 계속</button></div></div>`;
   const st=$('#dupSteal');if(st)st.onclick=()=>{st.disabled=true;navigator.locks.request(LOCK,{steal:true},lockHold).catch(lockLost)};
   const rl=$('#dupReload');if(rl){if(content321)rl.textContent='다시 열기 안내';rl.onclick=()=>reopen321()}
   o.style.display='flex'}
@@ -44,7 +44,7 @@ async function boot(){
    if(bad){READONLY=true;blockScreen(`<h2>이 브라우저에 저장된 자료를 읽지 못했습니다</h2><p>자료를 덮어쓰지 않도록 여기서 멈췄습니다. [저장 원본 꺼내기]로 받은 파일을 담당자에게 보내 주세요.</p>`,[{label:'저장 원본 꺼내기',fn:()=>download(new Blob([raw||''],{type:'application/json'}),'저장소원본_ls_'+Date.now()+'.json')},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
    if(d&&d.meta){M=d.meta;for(const it of d.items)I.set(it.id,it)}}
   if(M&&((M.appVer&&verCmp(M.appVer,VER)>0)||fmtOf(M)>FMT)){READONLY=true;
-    blockScreen(`<h2>더 새 판으로 저장된 자료입니다</h2><p>이 브라우저의 자료는 판 <b>${esc(M.appVer)}</b>로 저장됐는데, 지금 연 화면은 그보다 옛 판 <b>${esc(VER)}</b>입니다. 옛 판으로 고치면 새 판의 내용이 망가질 수 있어 막았습니다.</p><p><b>새 판 HTML(또는 설치판 바로가기)로 여세요.</b> USB에 옛 판 파일이 남아 있으면 지워 주세요.</p>`,[{label:'작업 파일로 내보내기',fn:()=>saveWork()},{label:'닫기 안내',cls:'p',fn:()=>toast('이 창을 닫고 새 판으로 여세요','w')}])}
+    blockScreen(`<h2>더 최신 버전으로 저장된 자료입니다</h2><p>이 브라우저의 자료는 판 <b>${esc(M.appVer)}</b>로 저장됐는데, 지금 연 화면은 그보다 이전 버전 <b>${esc(VER)}</b>입니다. 이전 버전으로 고치면 최신 버전의 내용이 망가질 수 있어 막았습니다.</p><p><b>최신 버전 HTML(또는 설치판 바로가기)로 여세요.</b> USB에 이전 버전 파일이 남아 있으면 지워 주세요.</p>`,[{label:'작업 파일로 내보내기',fn:()=>saveWork()},{label:'닫기 안내',cls:'p',fn:()=>toast('이 창을 닫고 최신 버전으로 여세요','w')}])}
   if(M){M.forms=M.forms||{};M.formId=M.formId||'base';M.cur=M.cur||{};M.conflicts=M.conflicts||[];M.resolved=M.resolved||{};M.dupIgnore=M.dupIgnore||{};M.devs=M.devs||{};regDev()}
   if(M&&!READONLY&&fmtOf(M)<FMT){await snapTake('자료 형식 변환 전',true);const its=[...I.values()];migrate(M,its);for(const it of its)markItem(it.id);markMeta()}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){quiet(e)}
@@ -172,7 +172,7 @@ async function shelfPanel(g){
  <p>${esc(g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>${g.block&&NEXT39[g.block]?'<p class="sm">'+esc(NEXT39[g.block])+' 이 일을 마치면 [마감 요청]이 나타납니다.</p>':''}
  ${sg?'<p>최근 처리 '+esc(sg.state)+' · '+esc(sg.by)+' · '+fmtT(sg.t)+' '+esc(sg.note)+'</p>':''}
  <label class="fld">처리 메모<input id="signMemo" placeholder="반려 사유 등"></label><details><summary>포함된 기록물 ${g.items.length}철</summary>${g.items.slice(0,100).map(it=>'<p>'+esc(it.id)+' '+esc(it.title)+'</p>').join('')}<small>최대 100건 표시</small></details>`,acts);
- /* v39: 수를 고친 채 [마감 요청]·[승인]·[반려]를 누르면 창이 닫히며 적은 수·메모가 사라졌음 → 저장 전에는 그 단추를 끄고 알림 */
+ /* v39: 수를 고친 채 [마감 요청]·[승인]·[반려]를 누르면 창이 닫히며 적은 수·메모가 사라졌음 → 저장 전에는 그 버튼을 끄고 알림 */
  const signI39=acts.map((x,i)=>['요청','승인','반려','해제'].includes(x.v)?i:-1).filter(i=>i>=0);
  const el=$('#expected');el.oninput=()=>{const diff=g.n-Number(el.value),ch=String(s.expected??'')!==el.value;for(const i of signI39){const b=$(`#modalBox [data-i="${i}"]`);if(b)b.disabled=ch}
   $('#hDiff').textContent=(el.value===''?'실물을 먼저 세어 주세요.':diff===0?'수량 일치':diff<0?'등록이 '+(-diff)+'철 적습니다. 누락을 확인하세요.':'등록이 '+diff+'철 많습니다. 중복을 확인하세요.')+(ch&&signI39.length?' · 바꾼 수는 [수량 저장]을 먼저 누르세요.':'')};el.oninput();const a=await dialog;
@@ -194,7 +194,7 @@ async function showHistory(id,page=0){
  const it=I.get(id.trim())||I.get(parseId(id)?.id);if(!it)return toast('관리번호를 확인하세요','w');
  const all=[...(it.log||[])].reverse().sort((a,b)=>b.t-a.t),L=all.slice(page*30,page*30+30),btn=[{label:'닫기',v:null}];
  if(page)btn.push({label:'이전',v:-1});if(all.length>(page+1)*30)btn.push({label:'다음',v:1});
- const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 판에서 기록한 변경이 없습니다.'}</div></div>`,btn);
+ const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 버전에서 기록한 변경이 없습니다.'}</div></div>`,btn);
  $$('#modalBox [data-restore]').forEach((b,j)=>b.onclick=async()=>{
  const h=L[j];if(READONLY||LOCK_LOST||!await ask61((FNAME[h.f]||h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?',{ok:'복원'}))return;
  $('#modalBox .acts button').click();restoreField(it,h);markItem(it.id);await flush();hub();$('#hId').value=it.id;toast(saveErr||'해당 칸을 복원했습니다. 연관된 항목도 확인하세요.')});

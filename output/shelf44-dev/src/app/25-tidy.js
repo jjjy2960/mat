@@ -170,7 +170,7 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
 /* v22: 고치던 칸이 있으면 다른 줄·다른 탭으로 가기 전에 한 번 물음 (예전엔 말없이 버림) */
 async function drawerLeave22(){const d=$('#drawer');if(!d?.dirty22?.())return true;return !!(await d.ask22())}
-/* v32: 고치기 칸이 열려 있으면 Tab이 칸 안에서만 돎 (칸 밖 가려진 단추로 나가던 것) */
+/* v32: 고치기 칸이 열려 있으면 Tab이 칸 안에서만 돎 (칸 밖 가려진 버튼으로 나가던 것) */
 $('#drawer').addEventListener('keydown',e=>{if(e.key!=='Tab'||!$('#drawer').classList.contains('on'))return;const f=$$('#drawer button,#drawer input,#drawer select,#drawer textarea,#drawer [tabindex]:not([tabindex="-1"])').filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 function closeDrawer(){if(TD.cur&&$('#drawer').classList.contains('on')){TD.kc=TD.cur;setTimeout(()=>{kcPaint(true);if($('#drawer').contains(document.activeElement)||document.activeElement===document.body){const tr=$('#tdWrap tr[data-id="'+CSS.escape(TD.kc||'')+'"]');if(tr){tr.tabIndex=-1;tr.focus({preventScroll:true})}else document.activeElement.blur?.()}},0)}  /* v32: 닫으면 방금 고친 줄로 초점 */$('#drawer').classList.remove('on');TD.cur=null;$$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'))}
 /* 번호 겹침 */

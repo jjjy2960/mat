@@ -168,7 +168,7 @@ function draw32(){
  document.body.classList.toggle('left32',prefs32.hand==='left');
  update44();$('#help321').hidden=!content321||!M;/* v39: 조사가 없을 때만 보여, 가리키는 [화면 새로 고침](아래 bar32, 조사가 있어야 그림)이 없었음(L-17) → 조사가 있을 때 보임 */if(!M)return;
  const key=[identity32,isPhone,mode44(),simple,scope,TAB,fav32().join(','),prefs32.hand].join('|');if(barKey32===key)return;barKey32=key;
- const favs=fav32().filter(k=>!((simple||mode44()==='tablet')&&['input','move','find','check','hub'].includes(k)));  /* 12-15R13 태블릿은 위 탭·메뉴줄에 같은 단추가 있음 */  /* 12-15R8 현장 모드는 위 메뉴줄에 같은 단추가 있음 */
+ const favs=fav32().filter(k=>!((simple||mode44()==='tablet')&&['input','move','find','check','hub'].includes(k)));  /* 12-15R13 태블릿은 위 탭·메뉴줄에 같은 버튼이 있음 */  /* 12-15R8 현장 모드는 위 메뉴줄에 같은 버튼이 있음 */
  host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 즐겨찾기</button><button id="safe321" type="button" title="현재 화면 새로 고침 · 파일 다시 열지 않음" aria-label="화면 새로 고침">'+icon13("refresh")+' 화면 새로 고침</button><button id="end32">마감 점검</button></div>';
   $('#safe321').onclick=refresh321;$('#edit32').onclick=settings32;$('#end32').onclick=finish32;
  $$('[data-fav32]',host).forEach(b=>b.onclick=()=>{

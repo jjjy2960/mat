@@ -12,6 +12,6 @@ const MIGS={
     if(it.lbox===undefined){it.lbox=it.box??null;it.box=null;if(ft.lbox==null)ft.lbox=ft.box||0}}}
 };
 const fmtOf=o=>o&&Number.isInteger(o.fmt)&&o.fmt>0?o.fmt:1;
-/* 변환한 단계 번호 목록을 돌려줌. 이 판이 모르는 더 새 모양이면 null (손대지 않음) */
+/* 변환한 단계 번호 목록을 돌려줌. 이 버전이 모르는 더 새 모양이면 null (손대지 않음) */
 function migrate(meta,items){let f=fmtOf(meta);if(f>FMT)return null;const done=[];
   while(f<FMT){f++;MIGS[f](meta,items||[]);done.push(f)}meta.fmt=FMT;return done}

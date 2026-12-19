@@ -590,7 +590,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     <div class="row" style="margin-top:10px"><button class="btn" id="mvXlsx" ${P.length?'':'disabled'}>이동 목록 엑셀 (지시서)</button><button class="btn w" id="mvClear" ${P.some(x=>!x.mvd)?'':'disabled'}>아직 안 옮긴 계획 모두 지우기</button></div></div>`;
   /* 계획 ① */
   $('#mvPairs').onkeydown=e=>e.stopPropagation();
-  /* v39: 다른 단추·거르기로 화면을 다시 그리면 아직 넣지 않은 계획 ①·② 글이 사라졌음 → MV에 둠 */
+  /* v39: 다른 버튼·거르기로 화면을 다시 그리면 아직 넣지 않은 계획 ①·② 글이 사라졌음 → MV에 둠 */
   $('#mvPairs').oninput=e=>MV.pairs=e.target.value;$('#mvFrom').oninput=e=>MV.f=e.target.value.trim();$('#mvTo').oninput=e=>MV.t=e.target.value.trim();$('#mvCap').oninput=e=>MV.c=e.target.value.trim();
   $('#mvPairGo').onclick=()=>{snapTake('이동 계획 전');const r=planPairs($('#mvPairs').value);$('#mvPairMsg').innerHTML=(r.rep.length?r.rep.map(esc).join('<br>'):'')+(r.bad.length?`<div class="warnbox">알아보지 못한 줄: ${r.bad.map(esc).join(' / ')}</div>`:'');if(r.n){toast(`${r.n}철을 계획에 넣었습니다`);MV.pairs='';const m=$('#mvPairMsg').innerHTML;renderMove();$('#mvPairMsg').innerHTML=m}};
   /* 계획 ② */

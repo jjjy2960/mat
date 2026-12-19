@@ -1,4 +1,4 @@
-/* 12-15R13 (다른 도구로 만든 판에서 옮김): 진단 기록, 상단 도구 단추, 탭 키보드 이동, 도면 설정 접기·크게 보기, 세로 목록 요약 행, 입력 도구 단추 */
+/* 12-15R13 (다른 도구로 만든 판에서 옮김): 진단 기록, 상단 도구 버튼, 탭 키보드 이동, 도면 설정 접기·크게 보기, 세로 목록 요약 행, 입력 도구 버튼 */
 // R13. No titles, names or record data in diagnostics.
 const events13=[];
 function log13(area,e){
@@ -14,7 +14,7 @@ async function diagnostic13(){
 }
 function tools13(el){
  const diag=document.createElement('button');diag.className='btn s diag13';diag.innerHTML=icon13('chart')+' 진단';diag.onclick=diagnostic13;
- const more=document.createElement('button');more.className='btn s tools13';more.innerHTML=icon13('tool')+'<span class="lb60"> 바로가기</span>';more.setAttribute('aria-label','바로가기');more.title='자주 쓰는 단추 줄 보이기·숨기기';more.setAttribute('aria-controls','bar32');
+ const more=document.createElement('button');more.className='btn s tools13';more.innerHTML=icon13('tool')+'<span class="lb60"> 바로가기</span>';more.setAttribute('aria-label','바로가기');more.title='자주 쓰는 버튼 줄 보이기·숨기기';more.setAttribute('aria-controls','bar32');
  more.setAttribute('aria-expanded',String(document.body.classList.contains('extras13')));
  more.onclick=()=>more.setAttribute('aria-expanded',String(document.body.classList.toggle('extras13')));
  el.insertBefore(diag,el.lastElementChild);el.insertBefore(more,diag)

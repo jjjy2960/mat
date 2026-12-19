@@ -19,7 +19,7 @@ function frame16(){const root=document.documentElement,hd=document.getElementByI
  const ux=document.getElementById('uxPrefs'),sk=document.getElementById('skin28'),fs=document.getElementById('fs36'),pop=more16.querySelector('#more16p');
  if(tab){if(more16.parentElement!==hd)hd.insertBefore(more16,document.getElementById('saveSt'));for(const b of [ux,sk,fs])if(b&&b.parentElement!==pop)pop.appendChild(b)}
  else{for(const b of [ux,sk,fs])if(b&&b.parentElement!==hd)hd.insertBefore(b,document.getElementById('saveSt'));if(more16.parentElement)more16.remove()}
- // 가로 입력: 집중 입력 단추 줄을 오른쪽 보조 칸 위로
+ // 가로 입력: 집중 입력 버튼 줄을 오른쪽 보조 칸 위로
  const bar=document.getElementById('uxBar'),side=document.getElementById('uxSide'),home=document.getElementById('t-input'),ib=home&&home.querySelector('.ibar');
  if(bar&&side&&home){const wide=tab&&root.classList.contains('rail15');
   if(wide&&bar.parentElement!==side.parentElement)side.parentElement.insertBefore(bar,side);
