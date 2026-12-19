@@ -1605,6 +1605,12 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 .preset51>label{flex-basis:100%;font-weight:700;font-size:.85rem}
 .preset51 select{width:auto;min-width:16em;max-width:100%}
 .preset51 small{flex:1 1 260px}
+/* v51 고침: 휴대폰 새 조사 화면에서 기관 종류 칸(제목 줄+설명 2줄)이 [이 조사 만들기]를 화면 밖으로 밀었음(t_quickwins).
+   휴대폰에서는 제목을 상자 옆 한 줄로 두고, 기본(기록관)일 때는 설명을 숨김. 다른 종류를 고르면 설명이 보임 */
+html[data-screen=phone] .preset51{margin:6px 0 2px;flex-wrap:wrap}
+html[data-screen=phone] .preset51>label{flex-basis:auto}
+html[data-screen=phone] .preset51 select{min-width:0;flex:1 1 10em}
+html[data-screen=phone] .preset51.arch51 small{display:none}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:16px;padding:16px;margin-bottom:14px}
@@ -4970,7 +4976,7 @@ $('#nsGo').onclick=()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg').val
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';presetApply51(($('#nsPreset51')||{}).value||'archive');/* v51: 기관 종류 기본값 */CLOCK_MAX=0;regDev();markMeta();flush();renderAll();
   if(kind==='ledger'){go('check');ledLoad();toast('조사를 만들었습니다. 대장 엑셀을 고르세요 (나중에 [대장 점검]에서 불러와도 됩니다)')}
   else{go('input');setTimeout(async()=>{await askLayer45(true);if(multi)joinFiles30()},400)}};
-{const ps=$('#nsPreset51');if(ps&&!ps.options.length){ps.innerHTML=Object.entries(PRESET51).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');const ph=()=>{$('#nsPresetHint51').textContent=(PRESET51[ps.value]||PRESET51.archive).desc};ps.onchange=ph;ph()}}/* v51 */
+{const ps=$('#nsPreset51');if(ps&&!ps.options.length){ps.innerHTML=Object.entries(PRESET51).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');const ph=()=>{$('#nsPresetHint51').textContent=(PRESET51[ps.value]||PRESET51.archive).desc;ps.closest('.preset51')?.classList.toggle('arch51',ps.value==='archive')};ps.onchange=ph;ph()}}/* v51 */
 {const hint=()=>{const k=($('input[name=nsKind]:checked')||{}).value;$('#nsKindHint').textContent=k==='ledger'?'만들면 바로 대장 엑셀(.xlsx·.xls)을 고르는 창이 열립니다':''};$$('input[name=nsKind]').forEach(r=>r.onchange=hint)}
 /* v35 A1: 기호 고르기 칩, 빈 칸 표시 지우기, 기기 대수 안내, 위쪽 참여 파일 입구 */
 $$('#startNew [data-c35]').forEach(b=>b.onclick=()=>{const i=$('#nsCode');i.value=b.dataset.c35;i.removeAttribute('aria-invalid');$$('#startNew [data-c35]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
