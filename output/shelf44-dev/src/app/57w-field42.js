@@ -15,10 +15,10 @@ function onSaved42(it){if(!M||!it)return;const t=Date.now();
   /* 쉬기 알림: 앞 저장과 10분 넘게 떨어지면 새로 셈 */
   if(!F42.last||t-F42.last>CFG.rest.resetMin*60000){F42.streak=t;F42.remind=0}F42.last=t;
   if(!F42.remind&&t-F42.streak>=CFG.rest.afterMin*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
-    toast(`${Math.round((t-F42.streak)/60000)}분째 쉬지 않고 입력 중입니다. 5분 쉬면 눈 피로와 실수가 줄어듭니다`,'w',{label:'오늘은 그만 알림',fn:()=>{try{localStorage.setItem('slr-break42-off',day42())}catch{}}})}
+    toast(`${Math.round((t-F42.streak)/60000)}분째 쉬지 않고 입력 중입니다. 5분 쉬면 눈 피로와 실수가 줄어듭니다`,'w',{label:'오늘은 그만 알림',keep:true,fn:()=>{try{localStorage.setItem('slr-break42-off',day42())}catch{}}})}
   /* G-14: 네 자리 번호가 거의 찼을 때 */
   const p=parseId(it.id);if(p&&(p.n===9000||p.n===9900)&&!F42.warn9.has(p.code+p.n)){F42.warn9.add(p.code+p.n);
-    toast(`${p.code} 기호 번호가 ${p.n.toLocaleString()}번입니다. 9,999 다음은 다섯 자리가 되어 라벨·정렬이 섞이니, 관리자에게 기호를 하나 더 받으세요`,'w')}
+    toast(`${p.code} 기호 번호가 ${p.n.toLocaleString()}번입니다. 9,999 다음은 다섯 자리가 되어 라벨·정렬이 섞이니, 관리자에게 기호를 하나 더 받으세요`,'w',{label:'확인',keep:true,fn:()=>{}})}
   sto42()}
 async function sto42(){const d=day42();if(F42.stoDay===d||!navigator.storage?.estimate)return;F42.stoDay=d;
   try{const e=await navigator.storage.estimate();if(e.quota&&e.usage/e.quota>=CFG.storageWarn)toast(`이 기기 저장 공간을 ${Math.round(e.usage/e.quota*100)}% 썼습니다. 작업 파일을 보내고 오래된 복구 지점을 지우세요`,'w')}catch{}}
@@ -43,7 +43,7 @@ async function drift42(v){const s=curShelf();if(!M||!s)return true;
     if(d0&&R.every(x=>x.dept===d0)&&d!==d0&&!mine.some(x=>x.dept===d)){why.push(`앞의 철은 모두 '${d0}'이었는데 이 철은 '${d}'입니다`);F42.drift.add(M.sid+s+'d'+d)}}
   if(!why.length)return true;
   const ok=await ask61(`아직 서가 ${s}가 맞나요?\n${why.join('\n')}\n다음 서가로 넘어갔다면 서가부터 바꾸세요. 맞으면 그대로 저장합니다`,{ok:'맞습니다 · 저장',no:'서가 바꾸기'});
-  if(!ok){const b=$('#inShelf');b?.focus();b?.select?.()}return ok}
+  if(!ok){F42.wrong55={s,t:Date.now()};const b=$('#inShelf');b?.focus();b?.select?.()}return ok}
 /* 외장 키보드 */
 (()=>{const on=()=>{document.documentElement.classList.add('hwkb42')};try{if(localStorage.getItem('slr-hwkb42')==='1')on()}catch{}
   const coarse=matchMedia('(pointer:coarse)');

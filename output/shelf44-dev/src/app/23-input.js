@@ -187,7 +187,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */
     const own=M.dev.code,held13=reserved13();let other=false;
     if(idp.code!==own){other=true;const p0=parseId(M.cur.next);M.cur.next=nextFree(own,p0&&p0.code===own?p0.n:1,held13)}
-    else M.cur.next=nextFree(idp.code,idp.n+1,held13);
+    else{const p1=parseId(M.cur.next);/* v55(A2): 앞 번호(A-0012)를 채워 저장하면 다음 번호가 A-0013으로 뒤로 가던 것 → 원래 다음 번호가 더 크면 그대로 */M.cur.next=nextFree(idp.code,Math.max(idp.n+1,p1&&p1.code===idp.code?p1.n:0),held13)}
     markMeta();
     
     slice50=0;$('#find50').value='';carry27(v);
@@ -289,12 +289,14 @@ function scheduleDraft13(){
 }
 function flushDraft13(){if(draftTouched&&draftTimer13)rememberDraft()}
 $('#form').addEventListener('focusout',flushDraft13);
-function shelfChoice13(from,to){
+function shelfChoice13(from,to,takeFirst){
  const d=document.createElement('dialog');
  d.className='r13dlg';d.setAttribute('aria-labelledby','moveTitle13');
  d.innerHTML='<form method="dialog"><h2 id="moveTitle13">작성 중인 철이 있습니다</h2><p></p><button value="save" class="btn p">현재 서가에 저장 후 이동</button><button value="hold" class="btn">초안으로 보관 후 이동</button><button value="take" class="btn">입력 내용을 새 서가로 가져가기</button><button value="cancel" autofocus class="btn">취소</button></form>';
  d.querySelector('p').textContent='서가 '+from+' → '+to+'  ·  '+fEl('Id').value+'  '+fEl('Title').value.slice(0,55);
  d.querySelector('[value=hold]').disabled=ux.resume===false||READONLY||LOCK_LOST;
+ /* v55(A7): '아직 서가 X가 맞나요?'에 [서가 바꾸기]로 답한 바로 뒤에는 이 철이 새 서가 것이므로 [가져가기]를 진한 버튼·첫 초점으로 */
+ if(takeFirst){const tk=d.querySelector('[value=take]'),sv=d.querySelector('[value=save]');tk.classList.add('p');sv.classList.remove('p');tk.parentNode.insertBefore(tk,sv);tk.textContent='입력 내용을 새 서가 '+to+'로 가져가기';d.querySelector('[value=cancel]').removeAttribute('autofocus');tk.setAttribute('autofocus','')}
  document.body.append(d);
  return new Promise(res=>{d.onclose=()=>{const v=d.returnValue;d.remove();res(v)};d.showModal()})
 }
@@ -330,7 +332,7 @@ async function setShelf(raw,exact){
  let action='empty';
  if(pending&&from){
   choosing13=true;
-  try{action=await shelfChoice13(from,to)}finally{choosing13=false}
+  try{const tf=!!(F42.wrong55&&F42.wrong55.s===from&&Date.now()-F42.wrong55.t<10*60000);action=await shelfChoice13(from,to,tf)}finally{choosing13=false}F42.wrong55=null
   if(!M||sid!==M.sid||from!==curShelf()||!['save','hold','take'].includes(action))return false;
   if(action==='save'){
    const n=savedCount13;
@@ -342,6 +344,8 @@ async function setShelf(raw,exact){
    setForm({id:M.cur.next},'new')
   }
  }else if(pending)action='take';
+ /* v55(A1): 제목 없이 부서만 고치거나 친 글자를 지우고 서가를 옮기면, 앞 서가에 남은 빈 초안이 번호(A-0042)를 쥐고 있어 새 서가가 A-0043으로 건너뜀 → 작성 중이 아니면 그 초안을 지움 */
+ if(action==='empty'&&from){clearTimeout(draftTimer13);draftTimer13=0;const d=drafts(),k=draftId('new',id,from);if(d[k]){delete d[k];putDrafts(d)}draftTouched=false}
  if(action==='take'){
   clearTimeout(draftTimer13);
   const d=drafts(),old=draftId('new',id,from),dest=draftId('new',id,to);
@@ -500,7 +504,9 @@ fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$
   e.addEventListener('keydown',()=>{fresh=false});e.addEventListener('blur',()=>{fresh=false})});
 ['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{const v=fEl(k).value;if(parseY(v)==='미상')fEl(k).value='미상';else if(/^\d{2}$/.test(v.trim()))fEl(k).value=yy2(v)}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
-fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){fEl('Ret').value=retL(t.ret);paintChips()}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
+fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55(A4): 작업자가 고른 보존기간을 단위과제를 고르는 순간 말없이 덮어쓰던 것 → 비었거나 앞 철에서 이어받은 값만 바꾸고, 직접 고른 값은 두고 알림 */
+    if(!cur||F.carried.ret||normRet(cur)===t.ret){fEl('Ret').value=want;if(F.carried.ret){F.carried.ret=0;paintCarried()}paintChips()}
+    else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+'로 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
 fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){/* v39: 묻지 않고 열어 복귀가 꺼져 있으면 적던 새 철이 사라졌음 → 다른 입구와 같이 openEditAsk22 */openEditAsk22(p.id).then(ok=>{if(!ok){fEl('Id').focus();fEl('Id').select()}});return}}fEl('Title').focus()}});
 fEl('Id').addEventListener('blur',()=>{const p=parseId(fEl('Id').value);if(p)fEl('Id').value=p.id;checkForm()});
 $('#form').addEventListener('keydown',e=>{
