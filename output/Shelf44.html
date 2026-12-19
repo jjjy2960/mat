@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-19-97">
-<title>서가 목록 작성 (수정본 12-15R48)</title>
+<meta name="app-version" content="2026-12-19-98">
+<title>서가 목록 작성 (수정본 12-15R49)</title>
 <style>
 
 
@@ -1574,6 +1574,10 @@ html:root[data-skin=high] .chip54.on54{background:#ffe066}
  html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>.map54{flex-wrap:nowrap;align-items:stretch}
  html[data-layout13=wide] #studio38.embed44:not(.config13) .map54>.legend54{flex:0 0 auto}
 }
+
+/* v44: 휴대폰 보기 화면에 찾기 칸이 둘(도면 아래 옛 '서가명 또는 번호' 찾기 + 작업 현황의 새 찾기)이라 어느 쪽을 써야 할지 헷갈렸음.
+   새 찾기가 서가 번호·관리번호·제목을 모두 찾으므로 보기 화면에서는 옛 찾기를 숨김(배율 막대는 남김). 편집 화면은 그대로 */
+html[data-screen=phone] .view28 .mapQ #findQ,html[data-screen=phone] .view28 .mapQ #nextQ,html[data-screen=phone] .view28 .mapQ #hitsQ{display:none}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:16px;padding:16px;margin-bottom:14px}
@@ -2662,7 +2666,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R48</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R49</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3397,9 +3401,27 @@ async function autoWrite(force){
   if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST||READONLY)return;
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;
-  try{const w=await fsh.createWritable();const d=M.dirty;await w.write(await workText());await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
-  catch(e){fshErr=e.message;fshOk=false}
+  let txt=null;
+  try{const w=await fsh.createWritable();const d=M.dirty;txt=await workText();await w.write(txt);await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
+  catch(e){fshErr=e.message;fshOk=false;txt=null}
+  if(txt)await bak44(txt);
   autoBusy=false;showSave()}
+/* v44: 자동 저장 파일은 1분마다 같은 파일을 덮어써서, 잘못된 내용(다른 조사를 열어 덮음, 실수로 지운 뒤 저장 등)이 들어가면 옛 상태가 남지 않았음.
+   공유 폴더에 둔 자동 저장 파일이면 30분마다 그 폴더의 [백업] 하위 폴더에 사본을 3칸(_백업1~3) 돌려 가며 남김 → 30~90분 전 상태로 되돌릴 수 있음.
+   하위 폴더라 [모두 합치기](맨 위 폴더의 .json만 읽음)에는 섞이지 않음. 공유 폴더 밖의 파일(저장 창으로 고른 파일)은 폴더 권한이 없어 사본을 만들 수 없음 */
+const BAK44_MS=30*60000;
+let bak44Last=0, bak44Err='', bakDir44=false;
+async function bak44(txt){
+  try{const h=await dirLoad();if(!h||!fsh){bakDir44=false;return}
+    const p=await h.resolve(fsh);bakDir44=!!(p&&p.length===1);if(!bakDir44)return;
+    const b=(await idbGet('bak44'))||{};if(b.file!==fsh.name)Object.assign(b,{file:fsh.name,slot:0,t:0});
+    bak44Last=b.t||0;if(now()-(b.t||0)<BAK44_MS)return;
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted')return;
+    const d=await h.getDirectoryHandle('백업',{create:true}),slot=(b.slot||0)%3+1;
+    const w=await (await d.getFileHandle(fsh.name.replace(/\.json$/i,'')+'_백업'+slot+'.json',{create:true})).createWritable();await w.write(txt);await w.close();
+    b.slot=slot;b.t=bak44Last=now();await idbPut('bak44',b);bak44Err=''}
+  catch(e){bak44Err=e.message}}
+function bak44Html(){return bakDir44?` · 30분 백업 ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
 setInterval(()=>autoWrite(),60000);
 
 /* ---- 전용 프로그램판(Tauri) 연결: 같은 HTML이 전용 프로그램 안에서 열렸을 때만 동작 ----
@@ -4213,7 +4235,9 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
   try{sv60()}catch{}
-  if(document.documentElement.dataset.screen==='phone'&&unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'작업 파일을 아직 한 번도 저장하지 않았습니다.'} USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
+  /* v44: 이 알림이 휴대폰에서만 떠서, 현장 주 기기인 태블릿은 하루 종일 작업 파일을 안 보내도 위 띠가 조용했음 → 터치 기기(휴대폰·태블릿) 모두. 태블릿엔 USB가 없어 '관리 PC로 보내기'로 안내 */
+  const touch44=document.documentElement.dataset.screen!=='pc';
+  if(touch44&&unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 보내지 않았습니다.`:'작업 파일을 아직 한 번도 보내지 않았습니다.'} 저장해서 관리 PC로 보내 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장·보내기</button>`);
   if(DESK&&deskErr)parts.push(`<span>자동 백업 폴더에 쓰지 못했습니다: ${esc(deskErr)}</span>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
@@ -4372,8 +4396,10 @@ async function dirScan(h){const out=[];
   return out}
 async function dirMerge(change){
   if(READONLY||!M)return;
-  let h=change?null:await dirLoad();
-  if(!h){h=await dirPick();if(!h)return}
+  let h=change?null:await dirLoad(),picked=false;
+  if(!h){h=await dirPick();if(!h)return;picked=true}
+  /* v44: 합칠 폴더를 새로 골랐는데 이 PC의 자동 저장 파일은 다른 곳(또는 없음)이면, 폴더 하나로 주고받도록 이 PC 파일도 두기를 권함 */
+  const offer44=async()=>{if(!picked||READONLY||!M)return;try{if(fsh){const p=await h.resolve(fsh);if(p&&p.length===1)return}}catch(e){quiet(e)}toast(`이 PC의 자동 저장 파일도 폴더 ‘${h.name}’에 두면, 다른 PC도 [모두 합치기] 한 번으로 이 PC 내용을 가져갑니다.`,'',{label:'이 PC 파일도 두기',fn:()=>dirMine()})};
   if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
   let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
   const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
@@ -4387,8 +4413,8 @@ async function dirMerge(change){
   for(const x of best.values()){const s=M.sync&&x.w.from&&M.sync[x.w.from.id];if(s&&(x.w.at||0)<=(s.r||0)){done++;continue}go.push({name:x.n,_w:x.w})}
   const note=`폴더 ‘${h.name}’: 작업 파일 ${L.length}개 · 합칠 것 ${go.length} · 이미 합친 것 ${done} · 이 PC 것 ${own}${old?` · 같은 PC의 옛 파일 ${old}`:''}${other?` · 다른 조사 ${other}`:''}${bad?` · 읽을 수 없음 ${bad}`:''}`;
   M.dirT=now();markMeta();
-  if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();return}
-  await importWork(go,note)}
+  if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();await offer44();return}
+  await importWork(go,note);await offer44()}
 async function dirMine(){if(READONLY||!M)return;
   let h=await dirLoad();if(!h){h=await dirPick();if(!h)return}
   if(!await dirPerm(h,'readwrite')){toast('폴더에 쓸 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
@@ -4788,7 +4814,7 @@ function renderStart(){
     <div class="row"><button class="btn p" id="stSave">작업 파일 저장</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
     <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
     ${DESK?`<p class="sm">전용 프로그램 자동 백업: ${deskErr?'<b class="warnmsg">안 됨</b> '+esc(deskErr):deskLast?'마지막 '+fmtT(deskLast):'바뀌면 1분 안에 씀'} · 내보낸 파일은 [문서\\서가목록작성\\내보내기]에 바로 저장됩니다 <button class="btn s" id="stDeskB">백업 폴더 열기</button> <button class="btn s" id="stDeskE">내보내기 폴더 열기</button></p>`:''}
-    ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
+    ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}${bak44Html()}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
     ${fsSupported()||dirSupported()?`<details class="more" id="stSetup"><summary>처음 한 번 설정 — 자동 저장 파일 · 공유 폴더</summary>
     ${fsSupported()?`<h4>자동 저장 파일</h4><div class="row"><button class="btn" id="stFs">${fsh?'다른 파일로 바꾸기':'자동 저장 파일 정하기'}</button></div>
     <p class="sm mut" style="margin-top:6px">USB나 공유폴더의 파일을 정해 두면 바뀔 때마다 1분 안에 그 파일에도 씁니다(크롬·엣지 PC). 브라우저를 다시 열 때 한 번 [다시 연결]을 눌러야 합니다.</p>`:''}
@@ -4808,7 +4834,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 다른 조사</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남기고, 작업 파일을 먼저 저장했는지 묻습니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">수정본 12-15R48 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">수정본 12-15R49 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -8578,7 +8604,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R48</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R49</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 랙 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">선택 랙 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="선택 랙 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 조회 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">랙에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 해제</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -10550,8 +10576,12 @@ const closeOps=()=>$('#modalBox .acts button')?.click();
 async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 /* v34 작업 도구 목록·별칭을 [찾기](Ctrl+K)에서도 같이 씀 */
-const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['dmerge','부서 통합'],['lock','작업 기록·평가 (작업 이력·변경분 분할 저장·사용성 평가)'/* v39: J-1 이름 맞춤 */],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','무작위 표본검수'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['report','결과보고서 Excel'],['zip','백업 ZIP'],['trial','ZIP 시험 복원'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['handoff','인수인계'],['excel','분할 Excel'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
-const TOOL_AL34={joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',excel:'엑셀 내보내기 xlsx',exports:'엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP'],['dmerge','부서 통합'],['lock','작업 기록·평가 (작업 이력·변경분 분할 저장·사용성 평가)'/* v39: J-1 이름 맞춤 */],['projects','프로젝트 전환'],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['undo','일괄 실행 취소'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['handoff','인수인계'],['final','납품 전 검사'],['rounds','병합 회차 및 복구'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+/* v44: 작업 도구에서 다른 입구와 겹치는 것을 정리.
+   ZIP 시험 복원 → [저장·백업 안내 및 실행] 창에 같은 단추가 있어 목록에서 뺌(기능 그대로).
+   분할 Excel(일반) → [내보내기 모음]의 전체 작업목록이 1만 줄마다 시트를 나눠 같은 일을 해서 삭제(납품용 분할은 납품 전 검사에 그대로).
+   결과보고서 → 이미 [출력] 탭에만 보였고 찾기 목록에서도 뺌(내보내기 모음 별칭으로 찾힘). 무작위 표본검수 → 이름을 v43 [검수] 카드에 맞춤 */
+const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
 function runTool34(k){recent34('tool:'+k);k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k)}
 function operationHome(){
  if(!M)return toast('조사를 먼저 시작하세요','w');
@@ -10565,7 +10595,7 @@ window.addEventListener('beforeunload',e=>{const safely32=mode!=='idb'||!(unsave
 
 function opRun(k){/* v39: 막힌 까닭을 한 줄로 뭉뚱그렸음 → 원인별 안내 */
  if(!M||READONLY||LOCK_LOST||busyImport)return toast(!M?'조사를 먼저 시작하거나 불러오세요':busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 누르세요':LOCK_LOST?'다른 창에서 이 조사를 쓰고 있어 이 창은 멈췄습니다':'보기 전용으로 열려 있어 바꿀 수 없습니다','w');Promise.resolve().then(()=>({
- exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),compare:()=>{if(uiMode()==='field'&&!setUiMode('admin'))return;TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>bundleExport(true),delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,excel:()=>excelParts(false),final:()=>diagnose(true)
+ exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),compare:()=>{if(uiMode()==='field'&&!setUiMode('admin'))return;TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>bundleExport(true),delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,final:()=>diagnose(true)
  })[k]()).catch(e=>{stopWait();toast(e.message,'w')})}
 function opRows(k,page=0,q=''){
  const titles={drafts:'기기에 저장한 초안',trash:'휴지통과 삭제 충돌',again:'재조사 대상',undo:'최근 일괄 작업 12개'};
@@ -10823,8 +10853,8 @@ document.addEventListener('click',e=>{if(e.target.closest?.('[data-done22]'))$('
 function tools28(options){
  const names=new Map(options),field=uiMode()==='field';
  const groups=[
- ['저장·백업','box','backupMenu zip trial points changes undo',''],
- ['여러 기기 합치기','file','import joinfiles compare trash rounds','base delta excel stream resume'],
+ ['저장·백업','box','backupMenu zip points changes undo',''],
+ ['여러 기기 합치기','file','import joinfiles compare trash rounds','base delta stream resume'],
  ['검사','chart','health final qa','performance']  /* v27: 파일로 나가는 것(내보내기 모음·표본 검수·결과보고서)은 [출력] 탭에만 */,
  ['현장 작업 관리','check','zone handoff again insert drafts plan',''],
  ['설정','tool','projects rules dmerge lock','']

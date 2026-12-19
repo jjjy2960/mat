@@ -45,7 +45,9 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
   try{sv60()}catch{}
-  if(document.documentElement.dataset.screen==='phone'&&unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 저장하지 않았습니다.`:'작업 파일을 아직 한 번도 저장하지 않았습니다.'} USB에 저장해 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장</button>`);
+  /* v44: 이 알림이 휴대폰에서만 떠서, 현장 주 기기인 태블릿은 하루 종일 작업 파일을 안 보내도 위 띠가 조용했음 → 터치 기기(휴대폰·태블릿) 모두. 태블릿엔 USB가 없어 '관리 PC로 보내기'로 안내 */
+  const touch44=document.documentElement.dataset.screen!=='pc';
+  if(touch44&&unsaved>30&&(!M.lastExport||hrs>2)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 보내지 않았습니다.`:'작업 파일을 아직 한 번도 보내지 않았습니다.'} 저장해서 관리 PC로 보내 두세요.</span><button class="btn s p" data-a="save">작업 파일 저장·보내기</button>`);
   if(DESK&&deskErr)parts.push(`<span>자동 백업 폴더에 쓰지 못했습니다: ${esc(deskErr)}</span>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);

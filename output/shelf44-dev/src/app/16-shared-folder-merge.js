@@ -11,8 +11,10 @@ async function dirScan(h){const out=[];
   return out}
 async function dirMerge(change){
   if(READONLY||!M)return;
-  let h=change?null:await dirLoad();
-  if(!h){h=await dirPick();if(!h)return}
+  let h=change?null:await dirLoad(),picked=false;
+  if(!h){h=await dirPick();if(!h)return;picked=true}
+  /* v44: 합칠 폴더를 새로 골랐는데 이 PC의 자동 저장 파일은 다른 곳(또는 없음)이면, 폴더 하나로 주고받도록 이 PC 파일도 두기를 권함 */
+  const offer44=async()=>{if(!picked||READONLY||!M)return;try{if(fsh){const p=await h.resolve(fsh);if(p&&p.length===1)return}}catch(e){quiet(e)}toast(`이 PC의 자동 저장 파일도 폴더 ‘${h.name}’에 두면, 다른 PC도 [모두 합치기] 한 번으로 이 PC 내용을 가져갑니다.`,'',{label:'이 PC 파일도 두기',fn:()=>dirMine()})};
   if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
   let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
   const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
@@ -26,8 +28,8 @@ async function dirMerge(change){
   for(const x of best.values()){const s=M.sync&&x.w.from&&M.sync[x.w.from.id];if(s&&(x.w.at||0)<=(s.r||0)){done++;continue}go.push({name:x.n,_w:x.w})}
   const note=`폴더 ‘${h.name}’: 작업 파일 ${L.length}개 · 합칠 것 ${go.length} · 이미 합친 것 ${done} · 이 PC 것 ${own}${old?` · 같은 PC의 옛 파일 ${old}`:''}${other?` · 다른 조사 ${other}`:''}${bad?` · 읽을 수 없음 ${bad}`:''}`;
   M.dirT=now();markMeta();
-  if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();return}
-  await importWork(go,note)}
+  if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();await offer44();return}
+  await importWork(go,note);await offer44()}
 async function dirMine(){if(READONLY||!M)return;
   let h=await dirLoad();if(!h){h=await dirPick();if(!h)return}
   if(!await dirPerm(h,'readwrite')){toast('폴더에 쓸 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}

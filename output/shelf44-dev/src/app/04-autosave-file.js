@@ -13,9 +13,27 @@ async function autoWrite(force){
   if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST||READONLY)return;
   if(!force&&autoDirtyAt===M.dirty)return;
   autoBusy=true;
-  try{const w=await fsh.createWritable();const d=M.dirty;await w.write(await workText());await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
-  catch(e){fshErr=e.message;fshOk=false}
+  let txt=null;
+  try{const w=await fsh.createWritable();const d=M.dirty;txt=await workText();await w.write(txt);await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
+  catch(e){fshErr=e.message;fshOk=false;txt=null}
+  if(txt)await bak44(txt);
   autoBusy=false;showSave()}
+/* v44: 자동 저장 파일은 1분마다 같은 파일을 덮어써서, 잘못된 내용(다른 조사를 열어 덮음, 실수로 지운 뒤 저장 등)이 들어가면 옛 상태가 남지 않았음.
+   공유 폴더에 둔 자동 저장 파일이면 30분마다 그 폴더의 [백업] 하위 폴더에 사본을 3칸(_백업1~3) 돌려 가며 남김 → 30~90분 전 상태로 되돌릴 수 있음.
+   하위 폴더라 [모두 합치기](맨 위 폴더의 .json만 읽음)에는 섞이지 않음. 공유 폴더 밖의 파일(저장 창으로 고른 파일)은 폴더 권한이 없어 사본을 만들 수 없음 */
+const BAK44_MS=30*60000;
+let bak44Last=0, bak44Err='', bakDir44=false;
+async function bak44(txt){
+  try{const h=await dirLoad();if(!h||!fsh){bakDir44=false;return}
+    const p=await h.resolve(fsh);bakDir44=!!(p&&p.length===1);if(!bakDir44)return;
+    const b=(await idbGet('bak44'))||{};if(b.file!==fsh.name)Object.assign(b,{file:fsh.name,slot:0,t:0});
+    bak44Last=b.t||0;if(now()-(b.t||0)<BAK44_MS)return;
+    if((await h.queryPermission({mode:'readwrite'}))!=='granted')return;
+    const d=await h.getDirectoryHandle('백업',{create:true}),slot=(b.slot||0)%3+1;
+    const w=await (await d.getFileHandle(fsh.name.replace(/\.json$/i,'')+'_백업'+slot+'.json',{create:true})).createWritable();await w.write(txt);await w.close();
+    b.slot=slot;b.t=bak44Last=now();await idbPut('bak44',b);bak44Err=''}
+  catch(e){bak44Err=e.message}}
+function bak44Html(){return bakDir44?` · 30분 백업 ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
 setInterval(()=>autoWrite(),60000);
 
 /* ---- 전용 프로그램판(Tauri) 연결: 같은 HTML이 전용 프로그램 안에서 열렸을 때만 동작 ----
