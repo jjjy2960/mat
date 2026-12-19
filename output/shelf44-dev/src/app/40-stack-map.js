@@ -95,7 +95,7 @@ function studio38(){
  const dlg=document.createElement('dialog'),key=uxKey()+':drawing43',base=M,history=[],types=['벽','출입구','통로','책상','기둥','메모','화살표'];
  /* v32: 보기 상태면 랙을 옮기지 않음. 태블릿 가로는 [도면 설정]을 열었을 때만 옮김 */
  let heal32=false;  /* v32: 새 번호 자동 연결만 있고 사람이 고친 것은 없음 */
- const viewLock32=()=>dlg.classList.contains('view28')&&!(document.documentElement.dataset.layout13==='wide'&&dlg.classList.contains('config13'));
+ const viewLock32=()=>(dlg.classList.contains('view28')||document.documentElement.dataset.layout13==='wide'&&dlg.classList.contains('embed44'))&&!(document.documentElement.dataset.layout13==='wide'&&dlg.classList.contains('config13'));/* v57(A5): 넓은 화면 보기에서는 [도면 설정]을 열었을 때만 랙을 끎(실수로 옮기면 되돌릴 단추가 숨어 있었음) */
  const initial=()=>{
  const d=mapGet();
  return {title:String(M.name||'서고')+' 배치도',objects:[...d.ks.map(k=>{const [x,y,r]=d.r[k],[w,h]=mapWH(r);return {k:'서가',t:k,x,y,w,h}}),...d.m.map(m=>({k:'메모',t:m.t,x:m.x,y:m.y,w:4,h:1}))]}
@@ -132,11 +132,16 @@ function studio38(){
  let first42=null;try{first42=plan42(cells41)}catch(e){quiet(e)}
  function make42(base,p){
  const next=clone(base),taken=new Set(),before=new Map(base.objects.filter(israck).map(o=>[o.t,o])),racks=[];
+ /* v57(A1): 옛 랙을 이름('랙 02')으로 찾아, 묶음이 밀리면 다른 열을 담은 랙이 옛 랙의 자리·규격·칸 번호 지정을 물려받았음(겹친 번호로 저장도 막힘)
+    → 열 구성이 같은 랙을 먼저, 없으면 열이 가장 많이 겹치는 랙을 한 번씩만 씀. 열 구성이 다르면 칸 번호 지정은 버리고 알림 */
+ const used57=new Set(),pick57=(cols,t)=>{const sig=JSON.stringify(cols);let o=[...before.values()].find(x=>!used57.has(x)&&x.cols42&&JSON.stringify(x.cols42)===sig);if(o){used57.add(o);return [o,true]}
+  const own=new Set(cols.flat());let best=null,bn=0;for(const x of before.values()){if(used57.has(x)||!x.cols42)continue;const n=x.cols42.flat().filter(k=>own.has(k)).length;if(n>bn){bn=n;best=x}}
+  if(!best){const x=before.get(t);if(x&&!x.cols42&&!used57.has(x))best=x}if(best)used57.add(best);return [best,false]};drop57=0;
  const ids=new Set(cells41);
  for(const {t,cols,levels:lv44=p.levels} of p.groups){
  const levels=lv44;
  const j=racks.length,bays=Math.max(cols[0].length,cols[1].length),faces=cols[1].length?2:1;
- const old=before.get(t),w=old?.w||2;
+ const [old,same57]=pick57(cols,t),w=old?.w||2;
  const o={k:'서가',t,x:old?.x??(1+j%6*4),y:old?.y??(1+Math.floor(j/6)*32),w,h:5-w,spec:{...(old?.spec?grow43(old.spec,levels):levels>profile(faces-1).levels?grow43(profile(faces-1),levels):profile(faces-1)),faces,bays,levels,length:old?.spec?.bays===bays?old.spec.length:bays*900},cols42:cols,links40:{}};
  cols.forEach((side,f)=>side.forEach((k,b)=>{
  taken.add(k);
@@ -145,7 +150,7 @@ function studio38(){
  if(ids.has(id))o.links40[[f+1,b+1,p.rev?l:levels-l+1].join('/')]=id
  }
  }));
- if(old?.map44){o.map44=clone(old.map44);map44(o)}
+  if(old?.map44&&same57){o.map44=clone(old.map44);map44(o,p.rev)}else if(old?.map44)drop57+=Object.keys(old.map44).length;
  racks.push(o)
  }
  const orig=new Set(original.objects.map(o=>o.t)),rest=[...original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o)),...base.objects.filter(o=>israck(o)&&!taken.has(o.t)&&!orig.has(o.t)&&!o.cols42/* v37: 앞서 만든 묶음이 겹쳐 남아 저장이 안 되던 문제 */).map(clone)];
@@ -193,13 +198,15 @@ function studio38(){
  o.links40=links;map44(o)
  }
  /* 칸 번호 직접 지정: o.map44 = {'면/련/단': 번호 또는 ''(번호 없음)}. 서류 위치는 바꾸지 않고 도면 칸에 보이는 번호와 연결만 바꿈 */
- function map44(o){
+ let drop57=0;
+ const cells57=(o,s)=>o.cols42?(o.cols42[0].length+(o.cols42[1]?.length||0))*s.levels:s.faces*s.bays*s.levels;/* v57(A8): A면 5열·B면 2열 랙이 60칸으로 나오던 것 */
+ function map44(o,rev){
  const m=o.map44;if(!m||!o.cols42)return;const s=spec(o);
  if(!Object.keys(m).length){delete o.map44;return}
- const L=o.links40||(o.links40={}),use=Object.entries(m).filter(([k])=>{const [f,b,d]=k.split('/').map(Number);return f<=s.faces&&b<=s.bays&&d<=s.levels&&o.cols42[f-1]?.[b-1]}).map(([k,v])=>[in44(k,o),v]),set=new Set(use.map(x=>x[0]));
+ const L=o.links40||(o.links40={}),use=Object.entries(m).filter(([k])=>{const [f,b,d]=k.split('/').map(Number);return f<=s.faces&&b<=s.bays&&d<=s.levels&&o.cols42[f-1]?.[b-1]}).map(([k,v])=>[in44(k,o,rev),v]),set=new Set(use.map(x=>x[0]));
  for(const [k,v] of use){if(v){for(const [k2,v2] of Object.entries(L))if(v2===v&&k2!==k&&!set.has(k2))delete L[k2];L[k]=v}else delete L[k]}
  }
- const in44=(k,o)=>{const [f,b,l]=k.split('/').map(Number);return f+'/'+b+'/'+(doc.plan42?.rev?l:spec(o).levels-l+1)};/* 표시 단 ↔ 내부 칸 (같은 식으로 양방향) */
+ const in44=(k,o,rev=doc.plan42?.rev)=>{const [f,b,l]=k.split('/').map(Number);return f+'/'+b+'/'+(rev?l:spec(o).levels-l+1)};/* v57(A2): 방향을 바꿔 적용할 때 옛 방향으로 계산해 직접 지정 번호가 위아래 뒤집힌 칸에 붙던 것 → make42는 새 방향을 넘김 *//* 표시 단 ↔ 내부 칸 (같은 식으로 양방향) */
  const okCode44=v=>typeof v==='string'&&v.length<=20&&!/[<>&"'`\u0000-\u001f]/.test(v)&&(v===''||/[0-9A-Za-z]/.test(v));
  let notice43='';
  function out44(o){const n=spec(o).levels,b=bound43(o);if(!o.cols42||b.n<=n)return null;const own=new Set(o.cols42.flat()),L=[];
@@ -297,7 +304,7 @@ function studio38(){
  };
  q('apply').onclick=async()=>{
  const p=preview();if(!p){toast((q('hint').textContent||'').split('\n')[0]||'먼저 열 구성을 적으세요','w');return}if(!await ask61('미리보기대로 서가 묶음과 칸 연결을 다시 구성할까요? 기존 수동 연결과 일부 규격이 바뀝니다. 대장과 이동 이력은 유지됩니다.',{ok:'다시 구성'}))return;
- edit(()=>{doc=make42(doc,p);sel=0;face40=bay40=1;level40=p.rev?1:spec(hit()).levels;elevation=true;iso=solo=false});q('panel').open=false
+ edit(()=>{doc=make42(doc,p);sel=0;face40=bay40=1;level40=p.rev?1:spec(hit()).levels;elevation=true;iso=solo=false});if(drop57)toast('열 구성이 바뀐 랙의 칸 번호 직접 지정 '+drop57+'곳을 지웠습니다. 필요하면 정면도에서 다시 지정하세요','w');q('panel').open=false
  };
  q('fill').onclick=()=>{const p=preview();if(!p)return toast((q('hint').textContent||'').split('\n')[0]||'먼저 열 구성을 적으세요','w');if(p){q('manual').value=p.groups.map(g=>g.cols.filter(a=>a.length).map(a=>a.join(',')).join(' / ')).join('\n');preview()}};
  preview()
@@ -371,7 +378,7 @@ function studio38(){
  if(!rack){$r('read').textContent='선택한 요소의 위치와 크기는 mm 단위입니다.';return}
  const s=spec(o),g=count39.get(o.t);
  fields.forEach(k=>$r(k).value=s[k]);$r('preset').value=presets.findIndex((a,i)=>fields.every(k=>profile(i)[k]===s[k]));
- $r('read').innerHTML='<b>'+xml(o.t)+'　'+brief39(s)+'</b><br>'+s.length+' × '+s.depth+' × '+s.height+' mm　·　'+s.faces*s.bays*s.levels+'칸(도면)'+(g?'<br>등록 서가 '+g.cells+'칸　·　확인 위치 '+g.n.toLocaleString()+'철 / '+g.q.toLocaleString()+'권':'<br>현재 조사에 없는 서가')+
+ $r('read').innerHTML='<b>'+xml(o.t)+'　'+brief39(s)+'</b><br>'+s.length+' × '+s.depth+' × '+s.height+' mm　·　'+cells57(o,s)+'칸(도면)'+(g?'<br>등록 서가 '+g.cells+'칸　·　확인 위치 '+g.n.toLocaleString()+'철 / '+g.q.toLocaleString()+'권':'<br>현재 조사에 없는 서가')+
  aisles.map(([t,n,m])=>'<br>↔ '+xml(t)+'　'+n.toLocaleString()+' mm　'+(m&&n<700?'밀집 간격':n<700?'통로 폭 확인':n<=1000?'열 간 권장 범위':n>=1500&&n<=2000?'중앙통로 폭 범위':'참고 간격')).join('')+
  '<br>칸 높이 약 '+Math.round((s.height-s.base)/s.levels)+' mm (전체 높이 − 첫 선반) ÷ '+s.levels+'칸'+(s.base<85?'<br>첫 선반 바닥 이격 확인':'')
  }
@@ -430,7 +437,7 @@ function studio38(){
   if(code)[face40,bay40,level40]=code[0].split('/').map(Number);
   draw();const c=dlg.querySelector('.cell54');if(c)c.value=t.id
  };
- dlg.dirty44=()=>dirty;dlg.healOnly44=()=>dirty&&heal32;if(EMBED44){dlg.classList.add('embed44');$('#draw44').append(dlg);dlg.show()}else{document.body.append(dlg);dlg.showModal()}
+ dlg.dirty44=()=>dirty;dlg.healOnly44=()=>dirty&&heal32;dlg.base44=base;if(EMBED44){dlg.classList.add('embed44');$('#draw44').append(dlg);dlg.show()}else{document.body.append(dlg);dlg.showModal()}
  if(doc.plan42)for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;
  const el=id=>dlg.querySelector('#'+id+(id.startsWith('n38')||id.endsWith('44')?'':'38')),msg=t=>el('msg').textContent=t,hit=()=>doc.objects[sel],keys=['x','y','w','h'];
  const xml=v=>esc(String(v).replace(/[\x00-\x1f\ufffe\uffff]/g,' '));
@@ -467,7 +474,7 @@ function studio38(){
  }
  const links=Object.entries(o.links40||{}),lost=links.filter(([k,v])=>!validSlot40(k,s)||byCell.get(v)!==o.t);
  const id=o.links40?.[slot40(face40,bay40,level40)];
- q40('state').textContent=o.t+' · '+(doc.rows41&&face40===1&&level40<=doc.rows41.levels?pad41(o.start41+(doc.rows41.rev?level40-1:s.levels-level40))+'줄 '+bay40+'칸 · ':'')+(id&&byCell.get(id)===o.t?'연결 '+id:'미연결')+'　'+(links.length-lost.length)+' / '+s.faces*s.bays*s.levels+'칸 연결'+(lost.length?' · 기존 연결 '+lost.length+'개 범위 밖. 규격 또는 서가번호를 확인하세요.':'')
+ q40('state').textContent=o.t+' · '+(doc.rows41&&face40===1&&level40<=doc.rows41.levels?pad41(o.start41+(doc.rows41.rev?level40-1:s.levels-level40))+'줄 '+bay40+'칸 · ':'')+(id&&byCell.get(id)===o.t?'연결 '+id:'미연결')+'　'+(links.length-lost.length)+' / '+cells57(o,s)+'칸 연결'+(lost.length?' · 기존 연결 '+lost.length+'개 범위 밖. 규격 또는 서가번호를 확인하세요.':'')
  }
  function inspect40(){
  const o=hit();if(!israck(o))return;
@@ -498,7 +505,7 @@ function studio38(){
   box44.innerHTML='<summary><b>칸 번호 바꾸기</b></summary><small>지금: '+xml(cur||'번호 없음')+' · 기본: '+xml(def)+(o.map44&&in44(key,o) in o.map44?' · 직접 지정함':'')+'</small><div class="row40"><input id="code44" list="codes44" maxlength="20" autocomplete="off" aria-label="이 칸에 표시할 번호" placeholder="예: 01-03" value="'+xml(cur||def)+'"><datalist id="codes44">'+mine.map(c=>'<option value="'+xml(c)+'">').join('')+'</datalist><button id="set44" class="solid38">바꾸기</button></div><div class="row40"><button id="def44">기본 번호로</button><button id="none44">번호 없음</button></div><small id="hint44">같은 랙 안의 다른 칸에 있는 번호를 넣으면 두 칸의 번호를 서로 바꿉니다. 서류의 실제 위치는 바뀌지 않고, 도면 칸과 번호의 연결만 바뀝니다.</small>';
   d.querySelector('.inside40').prepend(box44)}
  /* v42: 고른 칸으로 바로 입력(대장 점검이면 점검)하는 버튼. 전에는 이 창에 없고 '작업 현황' 줄의 [이 칸 입력]은 랙 첫 칸으로 가서, 3D에서 고른 칸과 다른 서가로 갔음 */
- const to40=id||(o.cols42?(o.links40?.[key]||d.querySelector('#code44')?.value||'').trim():'');/* 아직 철이 없는 칸도 도면에 적힌 번호로 입력 시작(대장 없는 서고) */
+ const to40=id||(o.cols42?(o.links40?.[key]||(o.map44?.[in44(key,o)]===''?'':d.querySelector('#code44')?.value)||'').trim():'');/* v57(A6): '번호 없음'으로 지운 칸은 입력 시작 번호 없음 *//* 아직 철이 없는 칸도 도면에 적힌 번호로 입력 시작(대장 없는 서고) */
  if(!id&&to40){const tn=[...d.querySelector('.inside40').childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent='서가 '+to40+'에 아직 입력한 철이 없습니다. [이 칸 입력]을 누르면 이 서가로 입력을 시작합니다.'}
  if(to40){const g40=document.createElement('button');g40.id='go40';g40.className='solid38';g40.textContent=LG()?'이 칸 점검':'이 칸 입력';
   g40.onclick=async()=>{if(dlg.dirty44?.()&&!dlg.healOnly44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');
@@ -657,7 +664,7 @@ function studio38(){
  out.push(box(X+b*bw,Y,4,hh-base,'#849cab'))
  }
  out.push(...hi54);
- out.push(box(X,Y,ww,5,'#047667'),box(X,Y+hh-base,ww,base,'#264657'),text(X+ww+22,Y+hh/2,'높이 '+s.height,19,'#235164','start'),text(720,831,'←　전체 길이 '+s.length+'　→',22),text(720,878,'깊이 '+s.depth+' mm　 /　첫 선반 '+s.base+' mm　 /　전체 '+s.bays*s.levels*s.faces+'칸',20))
+ out.push(box(X,Y,ww,5,'#047667'),box(X,Y+hh-base,ww,base,'#264657'),text(X+ww+22,Y+hh/2,'높이 '+s.height,19,'#235164','start'),text(720,831,'←　전체 길이 '+s.length+'　→',22),text(720,878,'깊이 '+s.depth+' mm　 /　첫 선반 '+s.base+' mm　 /　전체 '+cells57(o,s)+'칸',20))
  }else{
  for(const o of a)if(israck(o)&&o.spec.drive)for(const t of [.12,.88]){
  const d=o.across?o.x+o.w*t:o.y+o.h*t;
@@ -884,7 +891,7 @@ function studio38(){
   for(const o of rs){const sp=spec(o);if(y+sp.depth+500>r.h&&n)break;y+=sp.depth+gap;n++}
   $r('per').value=Math.max(1,n);dlg.querySelector('#layout39').open=true;$r('align').click()};
  view.onpointercancel=()=>{drag=null;draw()};
- el('drawSave').onclick=()=>{if(!good(doc))return msg('랙 구성과 도면을 확인하세요.');const wf=M===base&&!READONLY&&!LOCK_LOST;let loc=true;
+ el('drawSave').onclick=()=>{if(!good(doc))return msg('랙 구성과 도면을 확인하세요.');const wf=(M===base||!!M&&!!base&&M.sid===base.sid)&&!READONLY&&!LOCK_LOST;/* v57(A3): 작업 파일을 합친 뒤(M이 새 객체) 저장하면 이 기기에만 남던 것 → 같은 조사면 작업 파일에 담음 */let loc=true;
   if(wf){M.draw44={d:clone(doc),t:Math.max(now(),(M.draw44?.t||0)+1),by:M.dev.id};markMeta()}
   try{localStorage.setItem(key,JSON.stringify(doc));try{localStorage.setItem(key+':t',String(wf?M.draw44.t:Math.max(now(),(M.draw44?.t||0)+1)))/* v37: 이 기기 초안 시각이 작업 파일보다 늦게 */}catch{}}catch{loc=false}
   if(!wf&&!loc)return msg('저장 공간을 확인하거나 도면 파일(JSON)을 저장하세요.');dirty=false;notice43='';

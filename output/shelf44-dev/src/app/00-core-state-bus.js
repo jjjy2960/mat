@@ -42,7 +42,7 @@ const RecoveryP=(()=>{
 })();
 function renderDraw44(){const host=$('#draw44');if(!host)return;let d=$('#studio38');
  if(d&&d.parentElement!==host)return;
- if(d&&d.dirty44&&!d.dirty44()){d.remove();d=null}
+ if(d&&d.dirty44&&(!d.dirty44()||d.healOnly44?.()&&d.base44!==M)){d.remove();d=null}/* v57(A3): 자동 연결만 된 도면이 작업 파일을 합친 뒤에도 옛 자료로 남던 것 */
  if(!d){host.textContent='';EMBED44=true;try{studio38()}finally{EMBED44=false}}
  if($('#studio38'))map13($('#studio38'));if(!$('#studio38'))host.innerHTML='<p class="mut" style="padding:16px">조사를 시작하면 서가 도면을 볼 수 있습니다.</p>'}
 function quiet(e){try{log13('handled',e);console.debug('[서가목록] 무시한 오류',e)}catch(_){}}

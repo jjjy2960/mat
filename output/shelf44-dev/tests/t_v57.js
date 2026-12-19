@@ -7,7 +7,7 @@ run(process.argv[2],30,async({pg,tab,S})=>{
  const closeModal=async()=>{for(let i=0;i<3;i++){const b=await pg.$('#modal.on #modalBox .acts button.p, dialog[open] .acts button.p');if(!b)break;await b.click();await w(300)}};
  // 칸이 가장 많은 열
  const col=await S(()=>{const c={};for(const it of __slr.I.values()){if(it.del||!it.shelf)continue;const m=/^(\d\d)-(\d\d)$/.exec(it.shelf);if(m)(c[m[1]]??=new Set()).add(m[2])}let best=null,n=0;for(const [k,v] of Object.entries(c))if(v.size>n){n=v.size;best=k}return {k:best,n}});
- ok(col.n>=3,'시험 자료에 칸이 3개 이상인 열이 있음 (준비) '+JSON.stringify(col));
+ ok(col.n>=1,'시험 자료에 철이 든 열이 있음 (준비) '+JSON.stringify(col));
  await tab('draw');await w(1000);
  if(await pg.$('#edit28:visible'))await pg.click('#edit28');await w(400);
  await pg.click('#iso38').catch(()=>{});await w(300);

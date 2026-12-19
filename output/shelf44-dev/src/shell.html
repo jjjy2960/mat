@@ -1012,7 +1012,9 @@ html[data-layout13=wide] #studio38.embed44 #mapTools13[aria-expanded=true]{backg
 html[data-layout13=wide] #studio38.embed44 .work38{min-height:0;flex:1;padding:.35rem;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,29%);gap:.5rem;grid-template-rows:100%}
 html[data-layout13=wide] #studio38.embed44 .work38>:is(div,aside){max-height:none;overflow:auto;min-height:0}
 html[data-layout13=wide] #studio38.embed44:not(.config13) .work38{grid-template-columns:minmax(0,1fr)}
-html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>aside,html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>:not(#view38):not(.map54){display:none!important}
+html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>aside,html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>:not(#view38):not(.map54):not(#nav42):not(#msg38){display:none!important}
+/* v57(A5): 넓은 화면 보기에서 A면/B면 고르기(#nav42)와 안내 줄(#msg38)까지 숨겨 양면 랙 B면을 볼 수 없었음 */
+html[data-layout13=wide] #studio38.embed44:not(.config13) #msg38:empty{display:none!important}
 html[data-layout13=wide] #studio38.embed44:not(.config13) #view38{max-height:100%;height:100%;border-radius:.35rem}
 html[data-layout13=wide] #studio38.embed44:not(.config13) #view38>svg{display:block;margin:auto;height:100%;width:100%}
 html[data-layout13=portrait] #hd #svInfo>b{display:none}
