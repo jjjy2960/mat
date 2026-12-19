@@ -39,5 +39,24 @@ const F=process.argv[2];
   ok(d&&d.b.some(b=>/납품용 Excel/.test(b)),'알리는 사유만 남았는데 납품용 Excel 단추가 없음');
   await closeAll();
  });
+
+ // 5) 서가 검토 창(G-15): 서가 번호를 안 바꾸고 계속 넣은 철을 넣은 순서로 한 번에 고르기
+ await base(F,10,async({pg,tab})=>{
+  const w=(ms=500)=>pg.waitForTimeout(ms);
+  await tab('input');await pg.fill('#inShelf','02-02');await pg.press('#inShelf','Enter');await w();
+  for(let i=1;i<=6;i++){await pg.fill('#fTitle','고르기48 '+i);await pg.fill('#fY1','2015');await pg.press('#fTitle','Enter');await w(450)}
+  await pg.evaluate(()=>document.querySelector('#rev9').click());await w(700);
+  const checked=()=>pg.evaluate(()=>[...document.querySelectorAll('tr[data-rv9]')].filter(tr=>tr.querySelector('.mvc30')?.checked).map(tr=>(tr.textContent.match(/고르기48 \d/)||[''])[0]).sort());
+  const has=await pg.evaluate(()=>!!document.querySelector('#mvLast30')&&!!document.querySelector('#mvFrom30'));
+  ok(has,'서가 검토 창에 최근 N철·고른 철 뒤로 모두 고르기 단추가 없음');
+  if(has){
+   await pg.fill('#mvN30','2');await pg.click('#mvLast30');await w(200);
+   let c=await checked();console.log('  최근 2철',JSON.stringify(c));ok(JSON.stringify(c)==='["고르기48 5","고르기48 6"]','최근 2철이 마지막에 넣은 두 철이 아님: '+JSON.stringify(c));
+   await pg.evaluate(()=>{document.querySelectorAll('.mvc30').forEach(c=>c.checked=false);const tr=[...document.querySelectorAll('tr[data-rv9]')].find(tr=>/고르기48 4/.test(tr.textContent));const c=tr.querySelector('.mvc30');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))});await w(200);
+   await pg.click('#mvFrom30');await w(200);
+   c=await checked();console.log('  4번 뒤로',JSON.stringify(c));ok(JSON.stringify(c)==='["고르기48 4","고르기48 5","고르기48 6"]','고른 철 뒤로 모두가 틀림: '+JSON.stringify(c));
+   ok(/고른 3철 옮기기/.test(await pg.evaluate(()=>document.querySelector('#mvGo30').textContent)),'옮기기 단추에 고른 수가 안 바뀜');
+  }
+ });
  console.log(bad.length?'결과: 실패 '+bad.length:'t_v48 모두 통과');
 })();

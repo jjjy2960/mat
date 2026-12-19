@@ -44,9 +44,15 @@ function shelfMoveUi30(shelf){const box=$('#modalBox'),tb=box&&box.querySelector
   tb.querySelector('thead tr').insertAdjacentHTML('afterbegin','<th class="mv30"><input type="checkbox" id="mvAll30" aria-label="모두 고르기"></th>');
   rows.forEach(tr=>{const td=document.createElement('td');td.className='mv30';td.innerHTML='<input type="checkbox" class="mvc30" aria-label="'+esc(tr.dataset.rv9)+' 고르기">';td.onclick=e=>{e.stopPropagation();if(e.target.tagName!=='INPUT'){const c=td.firstChild;c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}))}};tr.prepend(td)});
   const bar=document.createElement('div');bar.id='mvBar30';bar.className='row';bar.style.cssText='gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap';
-  bar.innerHTML='<span class="sm"><b>서가를 잘못 골랐을 때:</b> 철을 고르고</span><input id="mvTo30" placeholder="옮길 서가 번호" aria-label="옮길 서가 번호" autocomplete="off" style="width:150px"><button type="button" class="btn" id="mvGo30" disabled>고른 철 옮기기</button>';
+  bar.innerHTML='<span class="sm"><b>서가를 잘못 골랐을 때:</b> 철을 고르고</span><input id="mvTo30" placeholder="옮길 서가 번호" aria-label="옮길 서가 번호" autocomplete="off" style="width:150px"><button type="button" class="btn" id="mvGo30" disabled>고른 철 옮기기</button>'
+   /* v48(G-15): 서가 번호를 안 바꾸고 계속 입력한 경우 — 표는 확인할 철이 먼저 오도록 정렬돼 있어 '최근에 넣은 철'을 하나씩 찾아 골라야 했음 → 넣은 순서(자리 번호)로 한 번에 고르기 */
+   +'<span class="row" style="gap:6px;align-items:center"><span class="sm">빠르게 고르기: 최근</span><input id="mvN30" type="number" min="1" value="10" inputmode="numeric" aria-label="최근 몇 철" style="width:72px"><span class="sm">철</span><button type="button" class="btn s" id="mvLast30">고르기</button><button type="button" class="btn s" id="mvFrom30" disabled>고른 철 뒤로 넣은 철 모두</button></span>';
   tb.closest('.scroll').after(bar);
-  const sync=()=>{const n=$$('.mvc30:checked',tb).length;$('#mvGo30').disabled=!n;$('#mvGo30').textContent=n?`고른 ${n}철 옮기기`:'고른 철 옮기기'};
+  const sync=()=>{const n=$$('.mvc30:checked',tb).length;$('#mvGo30').disabled=!n;$('#mvGo30').textContent=n?`고른 ${n}철 옮기기`:'고른 철 옮기기';$('#mvFrom30').disabled=!n};
+  const posOf=tr=>{const x=I.get(tr.dataset.rv9);return x?(x.pos??0):0};
+  const pick=fn=>{for(const c of $$('.mvc30',tb))c.checked=fn(c.closest('tr'));sync()};
+  $('#mvLast30').onclick=()=>{const n=Math.max(1,Math.floor(+$('#mvN30').value||0));const top=new Set(rows.slice().sort((a,b)=>posOf(b)-posOf(a)).slice(0,n));pick(tr=>top.has(tr))};
+  $('#mvFrom30').onclick=()=>{const on=$$('.mvc30:checked',tb).map(c=>posOf(c.closest('tr')));if(!on.length)return;const from=Math.min(...on);pick(tr=>posOf(tr)>=from)};
   tb.addEventListener('change',e=>{if(e.target.id==='mvAll30')$$('.mvc30',tb).forEach(c=>{c.checked=e.target.checked});sync()});
   $('#mvGo30').onclick=async()=>{const ids=$$('.mvc30:checked',tb).map(c=>c.closest('tr').dataset.rv9),to=$('#mvTo30').value;
     $('#modalBox .acts button').click();await new Promise(r=>setTimeout(r,60));const ok=await shelfMove30(shelf,ids,to);if(!ok)e9Review(shelf)}}
