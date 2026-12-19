@@ -1,7 +1,7 @@
 // v60: 보존상자 표지를 시행규칙 별표 6 항목(상자번호·생산연도·생산기관·업무명) 순서로, 별표 6 크기(9×7.5cm) 6개 인쇄, 대장 점검 포장 상자 섞임 알림
-require('./env.js');const run=require('./base.js');
+const __ENV=require('./env.js');const run=require('./base.js');const fs=require('fs');const OUT=require('path').join(__dirname,'out')+'/';fs.mkdirSync(OUT+'dl',{recursive:true});
 const bad=[];const ok=(c,m)=>{console.log(c?'ok '+m:'Error: '+m);if(!c)bad.push(m)};
-run(process.argv[2],10,async({pg,S})=>{
+run(process.argv[2],10,async({pg,S,tab,modal,dl,card})=>{
  const r=await S(()=>{const o={};
   const b={no:'7',n:3,items:[],y1:2019,yr:'2019',ret:'10년',task:'민원 처리',dept:'민원과',ser:'1~3',ids:['T1','T2','T3']};
   const h=coverHtml(b,false);const th=[...h.matchAll(/<th>([^<]*)<\/th>/g)].map(m=>m[1]);o.th=th.slice(0,4);
@@ -23,5 +23,19 @@ run(process.argv[2],10,async({pg,S})=>{
  ok(r.opt,'[상자 표지] 인쇄 개수에 9×7.5cm 6개 선택이 있음');
  ok(typeof r.mix==='string'&&/대장 보존상자 번호/.test(r.mix)&&/보존기간/.test(r.mix),'포장 상자에 다른 대장 보존상자·보존기간이 섞이면 알림 → '+r.mix);
  ok(r.same==='','같은 보존상자·보존기간이면 알림 없음 → '+JSON.stringify(r.same));
+ // 대장 점검 결과 엑셀에 정수점검서(별지 7호) 시트
+ await tab('out');await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));
+ globalThis.DLN='v60led';let f=await dl(async()=>{await card('outLedger');await pg.click('#outLedger');await pg.waitForTimeout(400);await modal('last')});
+ if(f){fs.copyFileSync(f,f+'.xlsx');f=f+'.xlsx';await tab('check');await pg.waitForTimeout(300);
+  const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),pg.click('#ckLoad')]);
+  if(fc){await fc.setFiles(f);for(let i=0;i<20;i++){await pg.waitForTimeout(300);const m=await pg.$('#modal.on');if(m){const b=await pg.$$('#modalBox .acts button');await b[b.length-1].click()}}
+   const a=await pg.$('#ckAllOk');if(a){await a.click();await pg.waitForTimeout(300);await modal('last')}
+   globalThis.DLN='v60ck';let r=await dl(async()=>{const b=await pg.$('#ckXlsx');if(b){await b.click();await pg.waitForTimeout(500);for(let i=0;i<3;i++)await modal('last')}});
+   if(r){fs.writeFileSync(OUT+'v60chk.py',"import sys,openpyxl\nwb=openpyxl.load_workbook(sys.argv[1])\nn=[s for s in wb.sheetnames if s.startswith('정수점검서')]\nif not n: print('없음');sys.exit()\nws=wb[n[0]]\nrows=list(ws.iter_rows(values_only=True))\nh=[r for r in rows if r and r[0]=='시스템번호']\nprint('|'.join(str(x) for x in h[0]) if h else '머리줄없음', len(rows))\n");
+    const o=String(__ENV.pyRun([OUT+'v60chk.py',r]).stdout).trim();
+    ok(o.startsWith('시스템번호|관리번호|철 제목|기록물 유형|소장 위치|보존 상자번호|육안 상태점검|점검목록 조치사항|비고'),'점검 결과 엑셀에 정수점검서(별지 7호) 시트·열 순서 → '+o)}
+   else ok(false,'점검 결과 엑셀을 내려받지 못함')}
+  else ok(false,'대장 불러오기 파일 선택창 없음')}
+ else ok(false,'목록대장 엑셀을 내려받지 못함');
  if(bad.length)throw Error(bad.length+'건 실패');
 });

@@ -457,7 +457,11 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
   const auto=[...L,...E].map(x=>[x,autoChk(x,ck)]).filter(([,a])=>a.length);
   const qd=L.filter(x=>qtyOf(x)>1).sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);const qx=qd.reduce((m,x)=>m+qtyOf(x)-1,0);
   const PK=live().filter(hasPack).sort((a,b)=>ncmp(String(packOf(a)),String(packOf(b)))||ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0));const pkN=new Set(PK.map(x=>String(packOf(x)))).size;
+  /* v60: 정수점검ㆍ상태검사서 — 공공기록물법 시행규칙 별지 제7호 서식의 열 이름·순서. 대장 철 + 대장외 발견 철 */
+  const act60=x=>!isLed(x)?'대장외 발견 (등록 필요)':x.chk==='없음'?'없음 (소재 확인 필요)':x.chk==='위치다름'?`위치다름 → ${x.real||''}`:x.chk?'':'점검 안 함';
+  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',isLed(x)&&x.chk==='위치다름'&&x.real?x.real:x.shelf,isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'포장 상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
   const sheets=[
+   {name:'정수점검서(별지7호)',title:`${M.org?M.org+' · ':''}정수점검ㆍ상태검사서 (공공기록물 관리에 관한 법률 시행규칙 별지 제7호 서식) · ${ymd()}`,cols:[{name:'시스템번호',w:14},{name:'관리번호',w:12},{name:'철 제목',w:46,wrap:1},{name:'기록물 유형',w:11},{name:'소장 위치',w:11},{name:'보존 상자번호',w:11},{name:'육안 상태점검',w:18,wrap:1},{name:'점검목록 조치사항',w:24,wrap:1},{name:'비고',w:26,wrap:1}],rows:s7},
    {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()})`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
    {name:'서가별 현황',title:`${M.name} · 서가별 현황 (${ymd()})`,cols:[{name:'서가번호',w:11},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'대장외 발견',w:11},{name:'진행률(%)',w:10}],rows:shRows},
    {name:'불일치 목록',title:`없음·위치다름 ${bad.length}철`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'결과',w:10},{name:'실제 위치',w:10},{name:'비고',w:26,wrap:1},{name:'점검자',w:9},{name:'점검일시',w:16}],
