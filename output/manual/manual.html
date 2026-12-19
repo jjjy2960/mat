@@ -1,289 +1,381 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>서가 목록 작성 프로그램 사용 설명서</title>
 <style>
-:root{--ink:#1B2421;--mut:#5A6763;--line:rgba(27,36,33,.14);--paper:#FBFAF6;--tint:#EFF5F3;--acc:#0F6B5F;--warn:#9A5B00}
+/* 설명서 v52: 종이(A4) 한 쪽에 한 가지 일. 짙은 초록 하나만 강조색, 나머지는 먹색·회색. 굵은 테두리 대신 가는 선과 바탕 띠 */
+:root{--ink:#18211E;--mut:#56625E;--line:rgba(24,33,30,.14);--paper:#FCFBF7;--tint:#EEF4F1;--acc:#0E6A5D;--acc2:#0B544A;--warn:#8F5300;--pc:#34539C}
 *{box-sizing:border-box}
-html,body{margin:0;background:#ddd}
-body{font-family:Pretendard,"Noto Sans KR",sans-serif;color:var(--ink);font-size:10.2pt;line-height:1.6;word-break:keep-all}
-.pg{width:210mm;height:297mm;padding:17mm 18mm 16mm;background:var(--paper);margin:0 auto 8mm;position:relative;overflow:hidden;page-break-after:always}
+html,body{margin:0;background:#d9d9d6}
+body{font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);font-size:10.2pt;line-height:1.62;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;padding:16mm 18mm 18mm;background:var(--paper);margin:0 auto 8mm;position:relative;overflow:hidden;page-break-after:always}
 @media print{body{background:none}.pg{margin:0}}
-.foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--mut);border-top:1px solid var(--line);padding-top:2.5mm}
-.kicker{font-size:8.5pt;letter-spacing:.08em;color:var(--acc);font-weight:700}
-h1{font-size:30pt;line-height:1.15;letter-spacing:-.03em;margin:3mm 0 5mm;font-weight:800}
-h2{font-size:16pt;letter-spacing:-.02em;margin:0 0 3mm;font-weight:800}
-h3{font-size:11pt;margin:4mm 0 1.5mm;font-weight:700}
-p{margin:0 0 2.5mm}
-.lead{font-size:11.5pt;color:#2E3A36;max-width:160mm}
-.mut{color:var(--mut)}.xs{font-size:8.3pt}
-.band{background:var(--tint);margin:0 -18mm;padding:5mm 18mm}
-table{width:100%;border-collapse:collapse;font-size:9.2pt}
-th,td{border-bottom:1px solid var(--line);padding:1.7mm 2mm;text-align:left;vertical-align:top}
-th{font-weight:700;color:var(--mut);font-size:8.3pt}
-.shot{width:100%;border:1px solid var(--line);border-radius:1.5mm;display:block}
-.cap{font-size:8pt;color:var(--mut);margin-top:1.2mm}
-ol,ul{margin:0 0 2.5mm;padding-left:5.5mm}li{margin-bottom:1.1mm}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:4mm 0 6mm;counter-reset:f}
+.foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.8pt;color:var(--mut);border-top:1px solid var(--line);padding-top:2.4mm}
+.foot b{color:var(--acc);font-weight:700}
+.kicker{font-size:8.3pt;letter-spacing:.1em;color:var(--acc);font-weight:700}
+h1{font-size:31pt;line-height:1.14;letter-spacing:-.035em;margin:4mm 0 5mm;font-weight:800}
+h2{font-size:17pt;line-height:1.25;letter-spacing:-.025em;margin:1mm 0 2mm;font-weight:800}
+h3{font-size:10.8pt;margin:4.5mm 0 1.5mm;font-weight:700}
+p{margin:0 0 2.4mm}
+.lead{font-size:11.2pt;color:#2B3733;max-width:165mm;margin-bottom:4mm}
+.mut{color:var(--mut)}.xs{font-size:8.2pt}
+.band{background:var(--tint);margin:0 -18mm;padding:4.5mm 18mm}
+table{width:100%;border-collapse:collapse;font-size:9.1pt}
+th,td{border-bottom:1px solid var(--line);padding:1.6mm 2mm;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:8.2pt;border-bottom-color:rgba(24,33,30,.3)}
+td:first-child{font-weight:600}
+.shot{width:100%;border:1px solid var(--line);border-radius:1.4mm;display:block;background:#fff}
+.cap{font-size:7.9pt;color:var(--mut);margin-top:1.2mm;line-height:1.45}
+ol,ul{margin:0 0 2.4mm;padding-left:5.4mm}li{margin-bottom:1.1mm}
+ol.step{list-style:none;padding:0;counter-reset:s}
+ol.step>li{counter-increment:s;position:relative;padding-left:8mm;margin-bottom:2mm}
+ol.step>li::before{content:counter(s);position:absolute;left:0;top:.2mm;width:5.4mm;height:5.4mm;border-radius:50%;background:var(--acc);color:#fff;font-size:8pt;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+.split{display:grid;grid-template-columns:1.08fr .92fr;gap:7mm}
+.split.even{grid-template-columns:1fr 1fr}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);margin:4mm 0 5mm;counter-reset:f}
 .flow div{border-top:3px solid var(--acc);padding:3mm 3mm 0 0;counter-increment:f}
-.flow div::before{content:counter(f);display:block;font-size:20pt;font-weight:800;color:var(--acc);line-height:1}
-.flow b{display:block;font-size:10.5pt;margin:1.5mm 0 1mm}
-.flow span{font-size:8.6pt;color:var(--mut);display:block;padding-right:2mm}
-.who{display:inline-block;font-size:7.6pt;font-weight:700;padding:.2mm 1.6mm;border-radius:1mm;border:1px solid currentColor;margin-right:1.5mm;vertical-align:1px}
-.w-pc{color:#3B5BA9}.w-tb{color:var(--acc)}
-kbd,.btn{font-family:inherit;font-size:.92em;font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:1.2mm;padding:0 1.4mm;background:#fff;white-space:nowrap}
-.tip{border-left:3px solid var(--acc);padding:1mm 0 1mm 4mm;margin:3mm 0}
-.warn{border-left:3px solid var(--warn);padding:1mm 0 1mm 4mm;margin:3mm 0}
-.toc li{margin-bottom:1.6mm}
-.toc b{display:inline-block;width:9mm;color:var(--acc)}
-dl{margin:0}dt{font-weight:700;margin-top:3mm}dd{margin:0.5mm 0 0 0}
+.flow div::before{content:counter(f);display:block;font-size:19pt;font-weight:800;color:var(--acc);line-height:1}
+.flow b{display:block;font-size:10.3pt;margin:1.5mm 0 1mm}
+.flow span{font-size:8.5pt;color:var(--mut);display:block;padding-right:2mm;line-height:1.5}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 5mm}
+.facts div{padding:2.6mm 3mm 2.6mm 0}
+.facts b{display:block;font-size:12.5pt;letter-spacing:-.02em}
+.facts span{font-size:8.2pt;color:var(--mut)}
+.who{display:inline-block;font-size:7.4pt;font-weight:700;padding:.15mm 1.6mm;border-radius:1mm;border:1px solid currentColor;margin-right:1.6mm;vertical-align:1px;letter-spacing:.02em}
+.w-pc{color:var(--pc)}.w-tb{color:var(--acc)}
+.btn{font-family:inherit;font-size:.9em;font-weight:700;border:1px solid rgba(24,33,30,.22);border-bottom-width:2px;border-radius:1.2mm;padding:0 1.4mm;background:#fff;white-space:nowrap}
+.tab{font-weight:700;color:var(--acc2);white-space:nowrap}
+.tip,.warn{padding:2.2mm 3mm 2.2mm 4mm;margin:3mm 0;border-radius:0 1.2mm 1.2mm 0;font-size:9.3pt}
+.tip{border-left:3px solid var(--acc);background:var(--tint)}
+.warn{border-left:3px solid var(--warn);background:#FBF3E6}
+.tip b,.warn b{display:block;margin-bottom:.4mm}
+.toc{list-style:none;padding:0;margin:0;columns:2;column-gap:8mm}
+.toc li{margin-bottom:1.7mm;break-inside:avoid;display:flex;gap:2mm}
+.toc b{flex:0 0 7mm;color:var(--acc)}
+.toc span{color:var(--mut);margin-left:auto;padding-left:2mm}
+.new{display:inline-block;font-size:7pt;font-weight:700;color:#fff;background:var(--acc);border-radius:.8mm;padding:0 1.2mm;margin-left:1.2mm;vertical-align:1.5px}
+dl{margin:0}dt{font-weight:700;margin-top:3.2mm}dd{margin:.6mm 0 0 0;color:#2B3733}
+.ph{border:1px dashed var(--line);border-radius:1.4mm;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:8pt;height:60mm}
 </style></head><body>
 
-<!-- 1 표지·한눈에 -->
+<!-- 1 표지 -->
 <section class="pg">
- <div class="kicker">사용 설명서 · 수정본 12-15R45</div>
+ <div class="kicker">사용 설명서 · 수정본 12-15R57 (v52)</div>
  <h1>서가 목록 작성<br>프로그램 사용 설명서</h1>
- <p class="lead">서고의 철을 하나씩 꺼내 태블릿에 적고, 저녁에 PC에서 합쳐 기관 양식의 목록대장 엑셀로 내는 프로그램입니다. 인터넷 없이 파일 하나로 돌아갑니다.</p>
+ <p class="lead">서고의 철을 하나씩 꺼내 태블릿에 적고, 하루가 끝나면 PC에서 합쳐 기관 양식의 목록대장 엑셀로 냅니다. 명단(대장)이 있는 서고는 철마다 있음·없음을 눌러 대조합니다.</p>
+ <div class="facts">
+  <div><b>설치 없음</b><span>파일 하나를 크롬·엣지로 엽니다</span></div>
+  <div><b>인터넷 없음</b><span>자료는 이 기기 안에만 저장됩니다</span></div>
+  <div><b>여러 기기</b><span>태블릿마다 따로 적고 PC에서 합칩니다</span></div>
+  <div><b>기관 양식</b><span>열 이름·순서를 기관에 맞춥니다</span></div>
+ </div>
  <div class="flow">
-  <div><b>조사 만들기</b><span>관리자 PC에서 조사 이름·양식을 정하고 기기별 참여 파일을 만듭니다.</span></div>
-  <div><b>기기 참여</b><span>태블릿마다 참여 파일로 시작합니다. 기기마다 라벨 기호(A, B…)가 다릅니다.</span></div>
-  <div><b>현장 입력</b><span>서가 번호 → 제목·연도 → [저장하고 다음 철]. 철에는 임시라벨을 붙입니다.</span></div>
-  <div><b>하루 끝 합치기</b><span>태블릿은 작업 파일을 저장해 PC로 보내고, PC에서 병합합니다.</span></div>
-  <div><b>출력</b><span>목록대장 엑셀, 보존상자표지, 보존기간 경과 명단을 냅니다.</span></div>
+  <div><b>조사 만들기</b><span>관리자 PC에서 조사를 만들고 기기별 참여 파일을 냅니다.</span></div>
+  <div><b>기기 참여</b><span>태블릿마다 참여 파일로 시작합니다.</span></div>
+  <div><b>현장 입력</b><span>서가 번호를 고르고 제목·연도를 적은 뒤 저장합니다.</span></div>
+  <div><b>하루 끝 합치기</b><span>태블릿은 작업 파일을 저장해 PC로 보냅니다.</span></div>
+  <div><b>출력</b><span>목록대장·이관목록 엑셀, 상자 표지, 결과보고서를 냅니다.</span></div>
  </div>
- <h2>이 설명서의 차례</h2>
- <ol class="toc" style="list-style:none;padding:0">
-  <li><b>1</b>처음 5분: 조사 만들기와 기기 참여 <span class="mut">· 2쪽</span></li>
-  <li><b>2</b>현장 입력: 철 하나를 넣는 순서와 자주 쓰는 단추 <span class="mut">· 3쪽</span></li>
-  <li><b>3</b>대장 점검: 명단 엑셀이 있는 서고 <span class="mut">· 4쪽</span></li>
-  <li><b>4</b>하루 끝: 저장하고 합치기, 진행 보기 <span class="mut">· 5쪽</span></li>
-  <li><b>5</b>출력: 목록대장·상자표지·경과 명단 <span class="mut">· 6쪽</span></li>
-  <li><b>6</b>참고: 탭 11개, 모드, 화면 설정 <span class="mut">· 7쪽</span></li>
-  <li><b>7</b>문제가 생겼을 때 <span class="mut">· 8쪽</span></li>
+ <h3 style="margin-top:2mm">차례</h3>
+ <ol class="toc">
+  <li><b>1</b>처음 5분: 조사 만들기와 기기 참여<span>2</span></li>
+  <li><b>2</b>현장 입력: 철 하나를 넣는 순서<span>3</span></li>
+  <li><b>3</b>대장 점검과 해마다 재조사<span>4</span></li>
+  <li><b>4</b>하루 끝: 저장하고 합치기<span>5</span></li>
+  <li><b>5</b>출력과 납품<span>6</span></li>
+  <li><b>6</b>보존기간 경과와 평가심의<span>7</span></li>
+  <li><b>7</b>여러 조사 관리와 기관 종류<span>8</span></li>
+  <li><b>8</b>참고: 탭·모드·화면 설정<span>9</span></li>
+  <li><b>9</b>문제가 생겼을 때<span>10</span></li>
  </ol>
- <div class="band" style="position:absolute;left:18mm;right:18mm;bottom:22mm;margin:0;padding:5mm 6mm">
-  <b>누가 무엇을 하나</b>
-  <p style="margin:1.5mm 0 0"><span class="who w-pc">관리자 PC</span>조사 만들기, 양식·기준표, 기기 배정, 파일 병합, 검토·출력 &nbsp; <span class="who w-tb">현장 태블릿</span>서가 번호 고르기, 철 입력, 대장 점검, 작업 파일 저장</p>
+ <div class="band" style="position:absolute;left:18mm;right:18mm;bottom:22mm;margin:0;border-radius:1.4mm;padding:4mm 5mm">
+  <table style="font-size:9pt"><tbody>
+   <tr><td style="width:30mm;border:0"><span class="who w-pc">관리자 PC</span></td><td style="border:0;font-weight:400">조사 만들기, 양식·기준표, 기기 배정, 작업 파일 합치기, 검토·확정, 출력</td></tr>
+   <tr><td style="border:0"><span class="who w-tb">현장 태블릿</span></td><td style="border:0;font-weight:400">서가 번호 고르기, 철 입력, 대장 점검, 작업 파일 저장</td></tr>
+  </tbody></table>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램</span><span>1</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>1</b></div>
 </section>
 
 <!-- 2 처음 5분 -->
 <section class="pg">
  <div class="kicker">1 · 처음 5분</div>
  <h2>조사 만들기와 기기 참여</h2>
+ <p class="lead">관리자 PC에서 조사를 한 번 만들고, 태블릿은 그 조사에 참여합니다. 태블릿마다 라벨 기호(A, B, C…)가 달라 번호가 겹치지 않습니다.</p>
  <div class="split">
   <div>
    <h3><span class="who w-pc">관리자 PC</span>조사 만들기</h3>
-   <ol>
-    <li>프로그램 파일(<b>.html</b>)을 크롬·엣지로 엽니다. 설치는 없습니다.</li>
-    <li>[시작] 탭에서 조사 종류를 고릅니다.
-     <ul><li><b>목록 만들기 (명단 없음):</b> 대장이 없는 서가. 처음부터 목록을 만듭니다.</li>
-     <li><b>대장 점검 (명단 엑셀 있음):</b> 보존문서기록대장 같은 명단이 있는 서가.</li></ul></li>
-    <li>조사 이름(예: 2027 본청 지하서고), 기관명, 입력자 이름, 라벨 기호를 적습니다.</li>
-    <li>기기가 여러 대면 <b>여러 대</b>를 고르고 <span class="btn">이 조사 만들기</span>.</li>
-    <li>[작업 도구] → <span class="btn">기기별 참여 파일 만들기</span>로 태블릿마다 파일을 하나씩 만듭니다. 파일마다 라벨 기호가 다릅니다.</li>
+   <ol class="step">
+    <li>프로그램 파일(.html)을 크롬이나 엣지로 엽니다.</li>
+    <li><span class="tab">[시작]</span>에서 조사 종류를 고릅니다. 명단이 없으면 <b>목록 만들기</b>, 보존문서기록대장 같은 명단 엑셀이 있으면 <b>대장 점검</b>입니다.</li>
+    <li><b>기관 종류</b>를 고릅니다<span class="new">새</span>. 기록관이 기본이고, 도서관·박물관·행정박물을 고르면 내보내기 기본 열이 그에 맞게 정해집니다(8쪽).</li>
+    <li>조사 이름, 기관명, 입력자 이름, 라벨 기호를 적고 <span class="btn">이 조사 만들기</span>를 누릅니다.</li>
+    <li><span class="tab">[작업 도구]</span> → <span class="btn">기기별 참여 파일 만들기</span>에서 태블릿마다 파일을 하나씩 만듭니다.</li>
    </ol>
    <h3><span class="who w-tb">현장 태블릿</span>참여하기</h3>
-   <ol>
-    <li>받은 참여 파일을 태블릿에 옮깁니다(USB·메신저·공유 폴더).</li>
-    <li>프로그램을 열고 [시작] 탭의 <span class="btn">받은 참여 파일로 시작</span>에서 그 파일을 고릅니다.</li>
+   <ol class="step">
+    <li>참여 파일을 태블릿에 옮깁니다(USB, 메신저, 공유 폴더).</li>
+    <li>프로그램을 열고 <span class="tab">[시작]</span> → <span class="btn">받은 참여 파일로 시작</span>에서 그 파일을 고릅니다.</li>
     <li>위 띠에 <b>이 기기 A · 이름</b>이 보이면 준비가 끝났습니다.</li>
    </ol>
-   <div class="tip"><b>임시라벨:</b> 철에 붙일 번호 라벨(A-0001…)은 [임시라벨 출력] 탭에서 미리 뽑습니다. 화면의 번호와 철에 붙인 라벨 번호가 같아야 합니다.</div>
   </div>
   <div>
-   <img class="shot" src="img/14_new_start.png" alt="시작 탭: 새 조사 시작">
-   <div class="cap">[시작] 탭. 조사 종류 카드를 고르고 이름·라벨 기호를 적습니다.</div>
-   <div class="warn" style="margin-top:5mm"><b>자료는 이 기기 안에만 저장됩니다.</b> 인터넷으로 보내지 않습니다. 그래서 브라우저의 '사이트 데이터 지우기'를 하면 사라집니다. 하루에 한 번 이상 작업 파일을 저장해 두세요(5쪽).</div>
+   <img class="shot" src="img/14_new_start.png" alt="[시작] 탭의 새 조사 만들기">
+   <div class="cap">[시작] 탭. 조사 종류와 기관 종류를 고르고 이름·라벨 기호를 적습니다.</div>
+   <div class="tip"><b>임시라벨은 미리 뽑아 둡니다</b>철에 붙일 번호 라벨(A-0001…)은 <span class="tab">[임시라벨 출력]</span>에서 인쇄합니다. 화면의 번호와 철에 붙인 라벨 번호가 같아야 합니다.</div>
+   <div class="warn"><b>자료는 이 기기 안에만 있습니다</b>브라우저에서 '사이트 데이터 지우기'를 하면 사라집니다. 하루에 한 번 이상 작업 파일을 저장하세요(5쪽).</div>
   </div>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>2</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>2</b></div>
 </section>
 
 <!-- 3 현장 입력 -->
 <section class="pg">
  <div class="kicker">2 · 현장 입력</div>
  <h2>철 하나를 넣는 순서</h2>
- <img class="shot" src="img/08_tablet_input.png" alt="입력 탭 (탭 S7+ 가로)">
- <div class="cap">[입력] 탭, 갤럭시 탭 S7+ 가로. 왼쪽에 적고 오른쪽에서 이 서가에 넣은 철을 확인합니다.</div>
- <div class="split" style="margin-top:4mm">
+ <p class="lead">왼쪽에 적고, 오른쪽에서 이 서가에 넣은 철을 확인합니다. 부서·단위과제·보존기간은 다음 철에도 그대로 남아 같은 서가에서는 제목과 연도만 적으면 됩니다.</p>
+ <img class="shot" src="img/08_tablet_input.png" alt="[입력] 탭, 갤럭시 탭 S7+ 가로">
+ <div class="cap">[입력] 탭, 갤럭시 탭 S7+ 가로.</div>
+ <div class="split even" style="margin-top:4mm">
   <div>
-   <ol>
-    <li><b>서가 번호</b>를 위 <span class="btn">서가</span> 칸에 적거나 ‹ › 로 고릅니다. '1-1'처럼 적어도 '01-01'로 맞춰 줍니다.</li>
-    <li>철 하나를 꺼내 <b>제목</b>과 <b>생산연도</b>를 적습니다. 부서·단위과제·보존기간은 다음 철에도 그대로 남습니다(<b>다음 철에도 유지</b>).</li>
-    <li>철에 붙인 라벨 번호가 화면의 번호(A-0001)와 같은지 보고 <span class="btn">저장하고 다음 철</span>.</li>
-    <li>서가를 다 하면 <span class="btn">서가 완료</span>.</li>
+   <ol class="step">
+    <li>위 서가 칸에 서가 번호를 적거나 ‹ ›로 고릅니다. '1-1'로 적어도 '01-01'로 맞춰집니다.</li>
+    <li>철을 꺼내 제목과 생산연도를 적습니다.</li>
+    <li>철에 붙인 라벨 번호가 화면 번호와 같은지 보고 <span class="btn">저장하고 다음 철</span>을 누릅니다.</li>
+    <li>서가를 다 하면 <span class="btn">서가 완료</span>를 누릅니다.</li>
    </ol>
-   <p class="mut xs">처음에는 오른쪽 빈 목록에 이 세 단계가 차례로 표시됩니다.</p>
+   <div class="tip"><b>등록번호가 중요한 조사</b>도서관·박물관 조사에서는 등록번호(소장품번호) 칸이 있는 [더 보기]가 처음부터 펼쳐 있습니다.</div>
   </div>
   <div>
-   <table>
-    <tr><th>이럴 때</th><th>누를 단추</th></tr>
+   <table><thead><tr><th>이럴 때</th><th>누를 단추</th></tr></thead><tbody>
     <tr><td>같은 제목이 해마다 있음</td><td><span class="btn">같은 제목 다음 해</span></td></tr>
     <tr><td>같은 철의 2권, 3권</td><td><span class="btn">같은 철 다음 권</span></td></tr>
-    <tr><td>연도를 알 수 없음</td><td><span class="btn">연도 모름</span> / <span class="btn">연도 추정</span></td></tr>
-    <tr><td>표지가 상했거나 내용과 다름</td><td><span class="btn">표지 훼손</span> <span class="btn">표지·내용 다름</span></td></tr>
+    <tr><td>연도를 알 수 없음</td><td><span class="btn">연도 모름</span></td></tr>
     <tr><td>같은 제목 철이 여러 해 묶음</td><td><span class="btn">여러 철 한 번에</span></td></tr>
     <tr><td>방금 저장을 취소</td><td>알림의 <span class="btn">되돌리기</span></td></tr>
     <tr><td>이미 넣은 철 고치기</td><td>오른쪽 목록에서 번호를 누름</td></tr>
-   </table>
+   </tbody></table>
   </div>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>3</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>3</b></div>
 </section>
 
 <!-- 4 대장 점검 -->
 <section class="pg">
- <div class="kicker">3 · 대장 점검</div>
+ <div class="kicker">3 · 대장 점검과 해마다 재조사</div>
  <h2>명단 엑셀이 있는 서고</h2>
- <p class="lead">기존 대장(명단)을 불러와 서가마다 철이 실제로 있는지 표시합니다. 대장에 없는 철은 [입력]으로 새로 넣습니다.</p>
- <img class="shot" src="img/06_check.png" alt="대장 점검 탭">
- <div class="cap">[대장 점검] 탭. 서가를 고르면 그 서가에 있어야 할 대장 철이 나옵니다.</div>
- <div class="split" style="margin-top:4mm">
+ <p class="lead">대장(명단)을 불러와 서가마다 철이 실제로 있는지 표시합니다. 대장에 없는 철은 <span class="tab">[입력]</span>에서 새로 넣습니다.</p>
+ <div class="split">
   <div>
-   <ol>
-    <li><span class="who w-pc">PC</span>[대장 점검] 탭에서 <span class="btn">대장 불러오기</span>로 명단 엑셀을 고르고, 열(제목·연도·서가…)을 맞춥니다.</li>
-    <li>참여 파일을 만들면 대장도 함께 태블릿으로 갑니다.</li>
-    <li><span class="who w-tb">태블릿</span>서가를 고르고 철마다 <b>있음 · 없음 · 위치다름</b>을 누릅니다. 한 철씩 보기로 크게 볼 수도 있습니다.</li>
-    <li>위치다름은 실제 서가를 적는 창이 뜹니다.</li>
+   <ol class="step">
+    <li><span class="who w-pc">PC</span><span class="tab">[대장 점검]</span> → <span class="btn">대장 불러오기</span>로 명단 엑셀을 고릅니다. 제목·연도·서가 열은 자동으로 맞추고, 지난 결과 칸이 있으면 이어서 점검할지 새로 점검할지 묻습니다.</li>
+    <li><span class="who w-pc">PC</span>참여 파일을 만들면 대장도 함께 태블릿으로 갑니다.</li>
+    <li><span class="who w-tb">태블릿</span>서가를 고르고 철마다 <b>있음 · 없음 · 위치다름</b>을 누릅니다. 위치다름은 실제 서가를 적는 창이 뜹니다.</li>
    </ol>
-  </div>
-  <div>
-   <h3 style="margin-top:0">결과 읽기</h3>
-   <table>
-    <tr><th>표시</th><th>뜻</th></tr>
+   <table style="margin-top:3mm"><thead><tr><th style="width:24mm">표시</th><th>뜻</th></tr></thead><tbody>
     <tr><td>있음</td><td>대장과 같은 서가에 있음</td></tr>
     <tr><td>없음</td><td>그 서가에서 찾지 못함</td></tr>
     <tr><td>위치다름</td><td>다른 서가에서 찾음(실제 서가 기록)</td></tr>
     <tr><td>대장외</td><td>대장에 없는데 서가에 있는 철(입력 탭에서 넣은 철)</td></tr>
-   </table>
-   <p class="xs mut" style="margin-top:2mm">결과는 [출력] 탭의 2차 대조용 대장 엑셀과 결과보고서에 들어갑니다.</p>
+   </tbody></table>
+  </div>
+  <div>
+   <img class="shot" src="img/06_check.png" alt="[대장 점검] 탭">
+   <div class="cap">[대장 점검] 탭. 서가를 고르면 그 서가에 있어야 할 철이 나옵니다.</div>
   </div>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>4</span></div>
+ <div class="band" style="margin-top:5mm">
+  <h3 style="margin-top:0">해마다 재조사: 몇 해째 없는 철 찾기<span class="new">새</span></h3>
+  <div class="split">
+   <div>
+    <p><span class="tab">[대장 점검]</span> → <span class="btn">지난 점검과 비교</span>에서 지난번 결과와 이번 결과를 나란히 봅니다. 새로 없어진 철, 계속 없는 철, 다시 찾은 철, 자리가 바뀐 철로 나뉩니다.</p>
+    <p><b>연속 없음</b>을 누르면 이번까지 정한 횟수(2·3·4번 이상) 넘게 계속 없는 철만 모입니다. 대장 엑셀에 지난 결과 칸이 여러 해 있으면 모두 셉니다. 지난번 칸에는 '없음 → 없음 (연속 3회)'처럼 해마다의 결과가 보입니다.</p>
+    <p class="xs mut">[비교 결과 엑셀]에 '연속 없음' 시트가 함께 들어갑니다. 망실 처리 검토 자료로 씁니다.</p>
+   </div>
+   <div><img class="shot" src="img/16_streak.png" alt="지난 점검과 비교의 연속 없음"><div class="cap">지난 점검과 비교 → 연속 없음.</div></div>
+  </div>
+ </div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>4</b></div>
 </section>
 
 <!-- 5 하루 끝 -->
 <section class="pg">
  <div class="kicker">4 · 하루 끝</div>
- <h2>저장하고 합치기, 진행 보기</h2>
+ <h2>저장하고 합치기</h2>
+ <p class="lead">태블릿은 하루가 끝나면 작업 파일을 저장해 PC로 보냅니다. PC는 받은 파일을 한꺼번에 합치고, 작업 현황에서 서가별 진행을 확인합니다.</p>
  <div class="split">
   <div>
-   <h3 style="margin-top:0"><span class="who w-tb">태블릿</span>작업 파일 저장</h3>
-   <ol>
+   <h3><span class="who w-tb">태블릿</span>작업 파일 저장</h3>
+   <ol class="step">
     <li>위 띠의 <span class="btn">작업 파일 저장</span>을 누릅니다. 띠에 '저장 안 함 · 바뀐 것 N건'이 보이면 아직 저장하지 않은 변경이 있다는 뜻입니다.</li>
     <li>만들어진 파일을 PC로 보냅니다.</li>
    </ol>
    <h3><span class="who w-pc">PC</span>합치기</h3>
-   <ol>
-    <li>[작업 도구] → <span class="btn">작업 파일 병합</span>에서 받은 파일들을 한꺼번에 고릅니다.</li>
-    <li>합치기 결과 창에서 새로 들어온 철, 고친 철, 충돌을 확인합니다. 같은 철을 두 기기가 다르게 고쳤으면 [목록 정리]에서 고릅니다.</li>
-    <li>합친 뒤 <span class="btn">백업 ZIP</span>을 하나 남겨 두면 안전합니다.</li>
+   <ol class="step">
+    <li><span class="tab">[작업 도구]</span> → <span class="btn">작업 파일 병합</span>에서 받은 파일을 한꺼번에 고릅니다.</li>
+    <li>결과 창에서 새로 들어온 철, 고친 철, 충돌을 확인합니다. 같은 철을 두 기기가 다르게 고쳤으면 <span class="tab">[목록 정리]</span>에서 고릅니다.</li>
+    <li>합친 뒤에는 <span class="btn">백업 ZIP</span>을 하나 남겨 둡니다.</li>
    </ol>
-   <div class="tip"><b>변경분만 보내기:</b> 자료가 커지면 [작업 도구] → 작업 기록·평가 → <span class="btn">변경분 ZIP 저장</span>으로 바뀐 것만 보냅니다. PC에서는 같은 [작업 파일 병합]으로 고르면 됩니다.</div>
+   <div class="tip"><b>공유 폴더를 쓰는 사무실</b>PC에서 공유 폴더를 한 번 연결해 두면 자동 저장 파일이 그 폴더에 쌓이고, 폴더 안 작업 파일을 한 번에 합칠 수 있습니다.</div>
   </div>
   <div>
-   <img class="shot" src="img/01_hub.png" alt="작업 현황 탭">
-   <div class="cap">[작업 현황] 탭. 서가별 진행, 확인이 필요한 서가, 남은 기간 어림이 나옵니다.</div>
+   <img class="shot" src="img/01_hub.png" alt="[작업 현황] 탭">
+   <div class="cap">[작업 현황] 탭. 서가별 진행, 확인이 필요한 서가, 담당자별 진척과 완료 예상일이 나옵니다.</div>
    <h3>서가 마감</h3>
-   <p>현장은 서가를 다 하면 <b>마감 요청</b>, 관리자는 확인 뒤 <b>승인</b> 또는 <b>반려</b>합니다. 실물 철 수를 적어 두면 입력 수와 비교해 빠진 철을 알려 줍니다.</p>
+   <p>현장은 서가를 다 하면 <span class="btn">마감 요청</span>을 누르고, 관리자는 확인한 뒤 승인하거나 반려합니다. 실물 철 수를 적어 두면 입력한 철 수와 비교해 빠진 철을 알려 줍니다.</p>
   </div>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>5</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>5</b></div>
 </section>
 
 <!-- 6 출력 -->
 <section class="pg">
- <div class="kicker">5 · 출력</div>
- <h2>목록대장·상자표지·경과 명단</h2>
+ <div class="kicker">5 · 출력과 납품</div>
+ <h2>목록대장·이관목록·결과보고서</h2>
+ <p class="lead"><span class="tab">[출력]</span>에서 무엇을 낼지 카드로 고르면 그 아래에서 바로 저장합니다.</p>
  <div class="split">
   <div>
-   <img class="shot" src="img/05_out.png" alt="출력 탭">
-   <div class="cap">[출력] 탭. 무엇을 낼지 고르면 그 아래에서 바로 저장합니다.</div>
+   <table><thead><tr><th>무엇</th><th>어디서</th></tr></thead><tbody>
+    <tr><td>목록대장 엑셀 (기관 양식대로)</td><td>[출력] → 목록대장</td></tr>
+    <tr><td>이관목록 엑셀 (열을 골라서)</td><td>[출력] → 이관목록</td></tr>
+    <tr><td>대장 전수조사 결과</td><td>[출력] → 점검 결과</td></tr>
+    <tr><td>일일 보고 · 결과보고서</td><td>[출력] → 보고서</td></tr>
+    <tr><td>표본 검수 판정</td><td>[출력] → 검수</td></tr>
+    <tr><td>보존기간 경과 명단</td><td>[출력] → 보존기간 경과 (7쪽)</td></tr>
+    <tr><td>분류별 목록 · 상자 표지</td><td>[출력] → 그 밖의 출력</td></tr>
+    <tr><td>한꺼번에 여러 개</td><td>[작업 도구] → 내보내기 모음</td></tr>
+   </tbody></table>
+   <h3>이관목록 열 양식 저장<span class="new">새</span></h3>
+   <p>기록관리시스템에 올리는 엑셀처럼 열 이름·순서가 정해져 있으면, 한 번 맞춘 뒤 <span class="btn">지금 열 구성 저장</span>으로 이름을 붙여 둡니다. 다음에는 <span class="btn">이 양식 쓰기</span>로 한 번에 되돌립니다. 다른 조사나 다른 PC에는 <span class="btn">양식 파일로 내보내기</span>로 옮깁니다.</p>
   </div>
   <div>
-   <table>
-    <tr><th>무엇</th><th>어디서</th></tr>
-    <tr><td>목록대장 엑셀 (기관 양식대로)</td><td>[출력] → 목록대장 엑셀 저장</td></tr>
-    <tr><td>이관목록 엑셀 (열을 골라)</td><td>[출력] → 이관목록 엑셀</td></tr>
-    <tr><td>분류별 목록</td><td>[출력] → 정렬해서 내보내기</td></tr>
-    <tr><td>보존상자표지·상자별 목록</td><td>[출력] → 그 밖의 출력</td></tr>
-    <tr><td>보존기간 경과 명단 (평가·폐기 검토)</td><td>[출력] → 그 밖의 출력</td></tr>
-    <tr><td>일일 작업 보고·결과보고서</td><td>[출력] / [작업 도구]</td></tr>
-    <tr><td>한꺼번에 여러 개</td><td>[작업 도구] → 내보내기 모음</td></tr>
-   </table>
-   <div class="tip"><b>납품 전에:</b> [작업 도구] → <span class="btn">납품 전 검사</span>가 빈칸, 번호 빠짐, 미확정 철을 찾아 줍니다. 모두 통과하면 납품용 엑셀을 만듭니다.</div>
-   <p class="xs mut">엑셀 양식(열 순서·이름·고정값)은 [양식·기준표] 탭에서 기관에 맞게 바꿉니다. 바꾼 양식은 참여 파일과 함께 다른 기기로 갑니다.</p>
+   <img class="shot" src="img/18_tpl.png" alt="[출력] → 이관목록의 양식 저장">
+   <div class="cap">[출력] → 이관목록. 저장한 양식과 기관 종류 기본 열을 고릅니다.</div>
+   <div class="tip"><b>납품 전 검사</b><span class="tab">[작업 도구]</span> → <span class="btn">납품 전 검사</span>는 납품을 막는 사유(미확정, 서가 미마감, 내용 문제)와 확인만 하면 되는 사유(권호 빈틈, 중복 후보)를 나눠 보여 줍니다. 관리 모드에서는 그 창에서 문제 없는 철을 한 번에 확정하고, 서가를 한 번에 승인합니다.</div>
+   <p class="xs mut">목록대장 엑셀의 열 순서·이름·고정값은 <span class="tab">[양식·기준표]</span>에서 기관에 맞게 바꿉니다. 바꾼 양식은 참여 파일과 함께 다른 기기로 갑니다.</p>
   </div>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>6</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>6</b></div>
 </section>
 
-<!-- 7 참고 -->
+<!-- 7 평가심의 -->
 <section class="pg">
- <div class="kicker">6 · 참고</div>
- <h2>탭 11개와 화면 설정</h2>
- <table>
-  <tr><th style="width:28mm">탭</th><th>하는 일</th><th style="width:26mm">주로</th></tr>
-  <tr><td>시작</td><td>조사 만들기·참여·보관, 이 기기 정보</td><td>모두</td></tr>
-  <tr><td>작업 현황</td><td>서가별 진행, 확인 필요, 배정자별 진척, 남은 기간</td><td>관리자</td></tr>
-  <tr><td>양식·기준표</td><td>엑셀 양식, 부서·단위과제·보존기간 기준표</td><td>관리자</td></tr>
-  <tr><td>서가·칸</td><td>서가 번호 만들기, 칸 수, 실물 철 수, 배정</td><td>관리자</td></tr>
-  <tr><td>임시라벨 출력</td><td>철에 붙일 번호 라벨 인쇄</td><td>관리자</td></tr>
-  <tr><td>입력</td><td>철 입력(이 설명서 3쪽)</td><td>현장</td></tr>
-  <tr><td>대장 점검</td><td>명단과 실물 대조(4쪽)</td><td>현장</td></tr>
-  <tr><td>목록 정리</td><td>검토·확정, 번호 겹침, 중복 후보, 일괄 고치기</td><td>관리자</td></tr>
-  <tr><td>서가 이동</td><td>서가를 통째로 옮긴 기록, 상자 위치</td><td>관리자</td></tr>
-  <tr><td>서가 도면</td><td>서고 배치도·3D 도면</td><td>관리자</td></tr>
-  <tr><td>출력</td><td>엑셀·인쇄물(6쪽)</td><td>관리자</td></tr>
- </table>
- <div class="split" style="margin-top:5mm">
+ <div class="kicker">6 · 보존기간 경과와 평가심의<span class="new">새</span></div>
+ <h2>경과 명단에서 심의 결과 반영까지</h2>
+ <p class="lead">보존기간이 지난 철을 뽑고, 공공기록물법 시행령 제43조의 순서(생산부서 의견 → 기록물관리 전문요원 심사 → 기록물평가심의회 심의 → 결과 반영)대로 진행합니다.</p>
+ <img class="shot" src="img/17_appraisal.png" alt="[출력] → 보존기간 경과의 평가심의">
+ <div class="cap">[출력] → 보존기간 경과. 단계 칩으로 거르고, 고른 철에 단계 의견을 적습니다.</div>
+ <div class="split even" style="margin-top:4mm">
   <div>
-   <h3 style="margin-top:0">현장 모드와 관리 모드</h3>
-   <p>위 띠에서 바꿉니다. <b>현장 모드</b>는 입력·이동·찾기만 보여 실수로 지우거나 합치는 일을 막습니다. 관리 기능을 누르면 알림의 <span class="btn">관리 모드로</span>로 바로 넘어갈 수 있습니다.</p>
-   <h3>되돌리기</h3>
-   <p>저장·지우기·옮기기 뒤 알림의 <span class="btn">되돌리기</span>(PC는 <kbd>Ctrl</kbd>+<kbd>Z</kbd>). 오래전으로 돌아가려면 [작업 도구] → 복구 지점.</p>
+   <ol class="step">
+    <li><b>명단 보기:</b> 단계 칩(의견조회 대기 · 심사 대기 · 심의 대기 · 결과)을 누르면 그 단계의 철만 보입니다.</li>
+    <li><b>의견조회:</b> <span class="btn">의견조회서 엑셀</span>은 아직 의견이 없는 철을 부서별 시트로 나눕니다. 부서가 적어 돌려주면 <span class="btn">돌려받은 의견 불러오기</span>로 넣습니다. 허용 값이 아닌 칸은 넣기 전에 알려 줍니다.</li>
+    <li><b>심사·심의:</b> 철을 고르고 단계 단추(폐기 · 재책정 · 보류)를 누릅니다. 재책정은 새 보존기간을, 보류는 사유를 적습니다. <span class="btn">심의 안건 목록 엑셀</span>로 심의회 자료를 만듭니다.</li>
+    <li><b>결과 반영:</b> <span class="btn">심의 결과 반영</span>은 재책정된 철의 보존기간을 바꾸고, 원래 값을 비고에 남깁니다.</li>
+   </ol>
   </div>
   <div>
-   <h3 style="margin-top:0">화면 설정 [설정 ▾]</h3>
+   <div class="warn"><b>판을 맞춰 주세요</b>v49부터 철마다 평가 단계 칸이 생겼습니다. v48 이하 판에서는 v49 이후에 저장한 자료가 읽기 전용으로 열립니다. 현장 기기와 관리자 PC를 같은 판으로 맞춥니다.</div>
+   <div class="tip"><b>기관 서식이 따로 있으면</b>의견조회서·심의 안건의 열은 일반적인 항목(임시번호·제목·부서·연도·보존기간·의견·사유)입니다. 기관 서식에 맞춰 바꿀 수 있습니다.</div>
+   <p class="xs mut">반영을 되돌리려면 알림의 [되돌리기], [일괄 실행 취소], 또는 복구 지점을 씁니다.</p>
+  </div>
+ </div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>7</b></div>
+</section>
+
+<!-- 8 여러 조사·기관 종류 -->
+<section class="pg">
+ <div class="kicker">7 · 여러 조사 관리와 기관 종류<span class="new">새</span></div>
+ <h2>여러 조사를 한 PC에서</h2>
+ <p class="lead">한 번에 한 조사만 열립니다. 다른 조사는 PC 안에 보관해 두었다가 다시 열고, 숫자는 '여러 조사 합계'에서 한 표로 봅니다.</p>
+ <div class="split">
+  <div>
+   <h3>보관하고 다시 열기</h3>
+   <p><span class="tab">[시작]</span> → <span class="btn">이 조사 보관하고 다른 조사 열기</span>를 누르면 지금 조사가 PC 안에 그대로 보관됩니다. 보관한 조사는 같은 곳의 목록에서 <span class="btn">열기</span>로 이어서 씁니다.</p>
+   <h3>여러 조사 합계</h3>
+   <p>보관한 조사가 있으면 <span class="tab">[시작]</span>의 보관 목록 아래에 지금 조사와 보관한 조사의 입력한 철, 확정, 대장 점검 진척, 없음, 보존기간 경과 수가 한 표로 나옵니다. <span class="btn">합계 엑셀</span>로 기관 보고 자료를 만듭니다.</p>
+   <p class="xs mut">v52 전에 보관한 조사는 '?'로 보입니다. <span class="btn">보관본 다시 세기</span>를 한 번 누르면 채워집니다. 자료는 바뀌지 않습니다.</p>
+  </div>
+  <div>
+   <img class="shot" src="img/19_sum.png" alt="여러 조사 합계">
+   <div class="cap">[시작] → 여러 조사 합계.</div>
+  </div>
+ </div>
+ <h3 style="margin-top:6mm">기관 종류에 따라 정해지는 것</h3>
+ <table><thead><tr><th style="width:42mm">기관 종류</th><th>이관목록 기본 열</th><th style="width:30mm">연속 없음 기준</th></tr></thead><tbody>
+  <tr><td>기록관 (공공기록물)</td><td>기관구분 · 생산부서 · 상자번호 · 일련번호 · 생산연도 · 보존기간 · 단위과제 · 기록물철 제목 …</td><td>2번 이상</td></tr>
+  <tr><td>도서관 (장서 점검)</td><td>등록번호 · 서명 · 권차 · 배가 위치 · 발행연도 · 자료 형태 · 상태 · 비고</td><td>3번 이상</td></tr>
+  <tr><td>박물관·미술관</td><td>소장품번호 · 명칭 · 재질·형태 · 제작연도 · 보관 위치 · 상자번호 · 상태 · 비고</td><td>2번 이상</td></tr>
+  <tr><td>행정박물</td><td>관리번호 · 명칭 · 생산부서 · 생산연도 · 형태 · 보관 위치 · 상태 · 비고</td><td>2번 이상</td></tr>
+ </tbody></table>
+ <p class="xs mut" style="margin-top:2mm">화면의 낱말과 입력 칸은 어느 종류든 같습니다. 이관목록 열은 조사 도중에도 양식 목록에서 다른 종류로 바꿀 수 있습니다.</p>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>8</b></div>
+</section>
+
+<!-- 9 참고 -->
+<section class="pg">
+ <div class="kicker">8 · 참고</div>
+ <h2>탭 11개와 화면 설정</h2>
+ <table style="margin-top:3mm"><thead><tr><th style="width:28mm">탭</th><th>하는 일</th><th style="width:20mm">주로</th></tr></thead><tbody>
+  <tr><td>시작</td><td>조사 만들기·참여·보관, 여러 조사 합계, 이 기기 정보</td><td>모두</td></tr>
+  <tr><td>작업 현황</td><td>서가별 진행, 확인 필요, 담당자별 진척, 남은 기간</td><td>관리자</td></tr>
+  <tr><td>양식·기준표</td><td>엑셀 양식, 부서·단위과제·보존기간 기준표</td><td>관리자</td></tr>
+  <tr><td>서가·칸</td><td>서가 번호 만들기, 칸 수, 실물 철 수, 담당자 배정</td><td>관리자</td></tr>
+  <tr><td>임시라벨 출력</td><td>철에 붙일 번호 라벨 인쇄</td><td>관리자</td></tr>
+  <tr><td>입력</td><td>철 입력 (3쪽)</td><td>현장</td></tr>
+  <tr><td>대장 점검</td><td>명단과 실물 대조, 지난 점검과 비교 (4쪽)</td><td>현장</td></tr>
+  <tr><td>목록 정리</td><td>검토·확정, 번호 겹침, 중복 후보, 제목 찾아 바꾸기 등 일괄 작업</td><td>관리자</td></tr>
+  <tr><td>서가 이동</td><td>서가를 통째로 옮긴 기록, 상자 위치</td><td>관리자</td></tr>
+  <tr><td>서가 도면</td><td>서고 배치도와 3D 도면</td><td>관리자</td></tr>
+  <tr><td>출력</td><td>엑셀·인쇄물 (6~7쪽)</td><td>관리자</td></tr>
+ </tbody></table>
+ <div class="split even" style="margin-top:5mm">
+  <div>
+   <h3>현장 모드와 관리 모드</h3>
+   <p>위 띠에서 바꿉니다. 현장 모드는 입력·이동·찾기만 보여 실수로 지우거나 합치는 일을 막습니다. 관리 기능을 누르면 알림의 <span class="btn">관리 모드로</span>로 바로 넘어갑니다.</p>
+   <h3>되돌리기</h3>
+   <p>저장·지우기·옮기기 뒤에는 알림의 <span class="btn">되돌리기</span>(PC는 Ctrl+Z)를 누릅니다. 여러 철을 한 번에 바꾼 일은 <span class="btn">일괄 실행 취소</span>, 오래전으로 돌아가려면 <span class="tab">[작업 도구]</span> → 복구 지점을 씁니다.</p>
+  </div>
+  <div>
+   <h3>화면 설정 [설정 ▾]</h3>
    <ul>
-    <li><b>화면 색:</b> 기본 → 다크(어두운 서고) → 고대비(흰 바탕·굵은 글자)</li>
+    <li><b>화면 색:</b> 기본 · 다크(어두운 서고) · 고대비(흰 바탕·굵은 글자)</li>
     <li><b>글자 크기:</b> 보통 · 크게 · 아주 크게</li>
     <li><b>화면 틀:</b> PC · 태블릿 · 휴대폰 (자동으로 고르고, 바꿀 수 있음)</li>
    </ul>
    <h3>PC 단축키</h3>
-   <p><kbd>Ctrl</kbd>+<kbd>K</kbd> 철 찾기 · <kbd>F1</kbd> 단축키 목록 · 입력 칸에서 <kbd>Enter</kbd> 다음 칸</p>
+   <p>Ctrl+K 철 찾기 · F1 단축키 목록 · 입력 칸에서 Enter 다음 칸</p>
   </div>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>7</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>9</b></div>
 </section>
 
-<!-- 8 문제 해결 -->
+<!-- 10 문제 -->
 <section class="pg">
- <div class="kicker">7 · 문제가 생겼을 때</div>
+ <div class="kicker">9 · 문제가 생겼을 때</div>
  <h2>자주 묻는 것</h2>
  <dl>
   <dt>화면 맨 위에 빨간 '저장 실패' 띠가 떴습니다.</dt>
-  <dd>기기 저장 공간이 모자라거나 브라우저가 저장을 막은 것입니다. 띠의 <span class="btn">긴급 저장 (작업 파일)</span>을 눌러 파일로 먼저 받아 두고, 저장 공간을 비운 뒤 다시 엽니다.</dd>
+  <dd>기기 저장 공간이 모자라거나 브라우저가 저장을 막은 것입니다. 띠의 <span class="btn">긴급 저장 (작업 파일)</span>으로 먼저 파일을 받아 두고, 저장 공간을 비운 뒤 다시 엽니다.</dd>
   <dt>"다른 창에서 이 조사를 쓰고 있습니다"라고 나옵니다.</dt>
-  <dd>같은 기기에서 프로그램을 두 번 열었습니다. 다른 창을 닫으세요. 한 조사는 한 창에서만 고칩니다.</dd>
-  <dt>합치기에서 '파일이 저장된 뒤 바뀌었거나 전송 중 손상되었습니다'가 나옵니다.</dt>
-  <dd>보내는 도중 파일이 잘렸습니다. 보낸 기기에서 작업 파일을 다시 저장해 받으세요.</dd>
+  <dd>같은 기기에서 프로그램을 두 번 열었습니다. 다른 창을 닫습니다. 한 조사는 한 창에서만 고칩니다.</dd>
+  <dt>합칠 때 '파일이 저장된 뒤 바뀌었거나 전송 중 손상되었습니다'가 나옵니다.</dt>
+  <dd>보내는 도중 파일이 잘렸습니다. 보낸 기기에서 작업 파일을 다시 저장해 받습니다.</dd>
   <dt>번호가 겹친다고 합니다(A-0012가 두 개).</dt>
-  <dd>두 기기가 같은 라벨 기호를 썼거나 라벨을 두 번 뽑았습니다. [목록 정리] → 번호 겹침에서 어느 것이 맞는지 고릅니다. 고르기 전에 확인 창과 복구 지점이 남습니다.</dd>
+  <dd>두 기기가 같은 라벨 기호를 썼거나 라벨을 두 번 뽑았습니다. <span class="tab">[목록 정리]</span> → 번호 겹침에서 맞는 것을 고릅니다. 고르기 전에 확인 창이 뜨고 복구 지점이 남습니다.</dd>
   <dt>잘못 지웠습니다.</dt>
-  <dd>알림의 [되돌리기]가 사라졌다면 [작업 도구] → 휴지통·삭제 충돌, 또는 복구 지점에서 되살립니다.</dd>
+  <dd>알림의 [되돌리기]가 사라졌다면 <span class="tab">[작업 도구]</span> → <span class="btn">휴지통</span> 또는 복구 지점에서 되살립니다.</dd>
+  <dt>판이 다르다며 읽기 전용으로 열립니다.</dt>
+  <dd>더 새 판에서 저장한 자료를 옛 판으로 열었습니다. 모든 기기를 같은 최신 판으로 맞춥니다.</dd>
   <dt>태블릿을 바꿉니다.</dt>
-  <dd>옛 태블릿에서 작업 파일을 저장해 새 태블릿의 [받은 참여 파일·작업 파일로 시작]으로 엽니다. 라벨 기호는 그대로 이어집니다.</dd>
+  <dd>옛 태블릿에서 작업 파일을 저장해 새 태블릿의 <span class="btn">받은 참여 파일·작업 파일로 시작</span>으로 엽니다. 라벨 기호는 그대로 이어집니다.</dd>
  </dl>
- <div class="band" style="margin-top:7mm">
-  <b>자료를 지키는 세 가지</b>
-  <ol style="margin:2mm 0 0">
-   <li>하루에 한 번 이상 <b>작업 파일 저장</b>, PC는 합친 뒤 <b>백업 ZIP</b>.</li>
-   <li>브라우저의 '인터넷 사용 기록 삭제'에서 <b>사이트 데이터</b>는 지우지 않기.</li>
-   <li>한 조사는 <b>한 창</b>에서만 열기.</li>
+ <div class="band" style="position:absolute;left:18mm;right:18mm;bottom:22mm;margin:0;border-radius:1.4mm;padding:4mm 5mm">
+  <h3 style="margin:0 0 2mm">자료를 지키는 세 가지</h3>
+  <ol class="step" style="margin:0">
+   <li>하루에 한 번 이상 작업 파일을 저장하고, PC는 합친 뒤 백업 ZIP을 남깁니다.</li>
+   <li>브라우저의 '인터넷 사용 기록 삭제'에서 사이트 데이터는 지우지 않습니다.</li>
+   <li>한 조사는 한 창에서만 엽니다.</li>
   </ol>
  </div>
- <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><span>8</span></div>
+ <div class="foot"><span>서가 목록 작성 프로그램 · 사용 설명서</span><b>10</b></div>
 </section>
 </body></html>

@@ -8,7 +8,7 @@ async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr|
   /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
   const idx=await archIndex();if(!archOk())return false;const k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
   if(!await idbPut('arch:'+k,new Blob([JSON.stringify({meta:M,items:[...I.values()]})],{type:'application/json'})))return false; /* v41: Blob 저장 */
-  idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid)});
+  idx.unshift({k,sid:M.sid,name:M.name,kind:M.kind||'',n,nl,t:now(),twin:idx.some(x=>x.sid===M.sid),s52:sumStats52(M,[...I.values()])/* v52: 여러 조사 합계용 요약 */});
   return idbPut('archIdx',idx)}
 async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.sid)!==k);await idbPut('archIdx',idx);await idbDel('arch:'+k)}
 /* v22: 조사를 바꾸거나 지울 때 화면에 남은 이전 조사의 상태(고치던 철, 고른 줄, 되돌리기)를 모두 비움 */
@@ -55,4 +55,5 @@ async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean)
   const lh=lost.length?`<p class="sm" style="margin:10px 0 4px"><b>지운 조사</b> <span class="mut">(복구 지점이 남아 있는 조사)</span></p><table class="t snaps"><tbody>${lost.map(s=>`<tr><td>${esc(s.name||'(이름 없음)')}<div class="xs mut">사본 ${esc(fmtT(s.t))} · ${esc(s.why)}</div></td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-alost="${esc(s.k)}">되살리기</button></td></tr>`).join('')}</tbody></table>`:'';
   const html=(idx.length?`<table class="t snaps"><tbody>${idx.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="xs mut">${a.kind==='ledger'?'대장 점검':'목록 만들기'} · 보관 ${esc(fmtT(a.t))}${a.twin?' · 같은 조사의 다른 사본':''}</div></td><td class="n">${a.n.toLocaleString()}철${a.nl?`<div class="xs mut">대장 ${a.nl.toLocaleString()}</div>`:''}</td><td><div class="row"><button class="btn s p" data-aop="${esc(a.k||a.sid)}">열기</button><button class="btn s" data-adel="${esc(a.k||a.sid)}">지우기</button></div></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">보관한 조사가 없습니다.</p>')+lh;
   for(const el of els){el.innerHTML=html;const pan=el.closest('[data-archpan]');if(pan)pan.classList.toggle('hide',!idx.length&&!lost.length&&el.id==='nsArch');
-    $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}}
+    $$('[data-aop]',el).forEach(b=>b.onclick=()=>archOpen(b.dataset.aop));$$('[data-adel]',el).forEach(b=>b.onclick=()=>archDelete(b.dataset.adel));$$('[data-alost]',el).forEach(b=>b.onclick=()=>lostOpen(b.dataset.alost))}
+  paintSum52()}

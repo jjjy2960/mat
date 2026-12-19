@@ -1597,3 +1597,14 @@ html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;co
 .preset51>label{flex-basis:100%;font-weight:700;font-size:.85rem}
 .preset51 select{width:auto;min-width:16em;max-width:100%}
 .preset51 small{flex:1 1 260px}
+
+/* v52: 여러 조사 합계 */
+.sum52{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.25))}
+.sum52 h3{margin:0 0 8px}
+.sum52k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}
+.sum52k>div{padding:8px 10px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:8px}
+.sum52k b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.sum52k span{font-size:.85rem;opacity:.8}
+.sum52t td.n,.sum52t th{white-space:nowrap}
+.sum52t tr.cur52 td{font-weight:600}
+.sum52t tr.tot52 td{border-top:2px solid currentColor}
