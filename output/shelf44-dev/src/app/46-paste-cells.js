@@ -158,12 +158,41 @@ function auditData(){
  if(M.policy27)for(const u of anomalies27(all27(),false))if(['필수값 누락','기준 이전'].includes(u[0]))add(...u);
  return {a,units}
 }
+/* v48: 납품 전 검사 — 전에는 사유를 한 줄로 늘어놓고 하나라도 있으면 납품용 Excel을 막았음(권호 빈틈처럼 정상일 수도 있는 사유 하나에도 막힘).
+   이제 '막는 사유'(절차 미완료·내용 문제)와 '알리는 사유'(권호 빈틈, 중복 후보: 확인만 하면 됨)를 나누고, 막는 사유가 없으면 납품용 Excel을 엶.
+   관리자는 같은 창에서 '문제 없는 철 모두 확정'·'수량 맞는 서가 모두 승인'을 확인 한 번으로(5만 철이면 100철씩 500번, 서가 1,700번 누르던 일) */
+const WARN48=new Set(['권호']),PROC48=new Set(['미확정','미점검','서가 미마감','미저장','빈 조사']);
+function split48(units){const warn=[],proc=[],body=[];for(const u of units)(WARN48.has(u[0])?warn:PROC48.has(u[0])?proc:body).push(u);return {warn,proc,body}}
+/* 확정해도 되는 철: 자기 철(대장 철 아님)이고 미확정이며 보완 필요·연도 이상이 없는 철 ([목록 정리]의 '한꺼번에 확정'과 같은 기준) */
+function okCand48(){const ck=checks();return live().filter(x=>!x.del&&!x.ledOf&&!isLed(x)&&!x.ok&&!(ck.flags.get(x.id)||[]).some(f=>f==='need'||f==='year'))}
+/* 승인해도 되는 서가: 막힘(실물 수 미입력·수량차이·충돌·점검 미완료·미발견·미확정 철 등)이 없고 아직 승인·반려가 아닌 서가 */
+function signCand48(a){return a.list.filter(g=>g.id&&!g.block&&!['승인','반려'].includes(g.state))}
 async function diagnose(final){
- await flush();const {a,units}=auditData(),groups=new Map();for(const u of units)groups.set(u[0],(groups.get(u[0])||0)+1);
- const acts=[{label:'닫기',v:null},{label:'검사표 저장',v:1}];if(final&&!units.length)acts.push({label:'납품용 Excel 생성',v:2,cls:'p'});
- const v=await modal('<h3>'+(final?'납품 전 검사':'조사 상태 진단')+'</h3><p>승인 '+a.list.filter(g=>g.state==='승인').length+' / '+a.list.length+'칸 · 확인 사항 '+units.length+'건</p><div class="opRows">'+[...groups].map(([k,n])=>'<p><b>'+esc(k)+'</b> '+n+'건</p>').join('')+units.slice(0,30).map(issue28).join('')+'</div><p>최대 30건 표시 · 같은 철에 여러 사유가 있을 수 있습니다. '+(units.length?'수정 후 다시 검사하세요. 일반 출력은 계속 사용할 수 있습니다.':'검사 통과 · 기관별 지정 양식과 제출 범위는 별도 확인하세요.')+'</p>',acts);
+ for(;;){
+ await flush();const {a,units}=auditData(),sp=split48(units),blockN=sp.proc.length+sp.body.length,ck=checks();
+ const dupN=ck.dupGroups.length,admin=uiMode()!=='field'&&!READONLY;
+ const okL=final&&admin?okCand48():[],sgL=final&&admin?signCand48(a):[];
+ const grp=L=>{const m=new Map();for(const u of L)m.set(u[0],(m.get(u[0])||0)+1);return [...m].map(([k,n])=>esc(k)+' <b>'+n.toLocaleString()+'</b>').join(' · ')};
+ const acts=[{label:'닫기',v:null},{label:'검사표 저장',v:1}];
+ if(okL.length)acts.push({label:`문제 없는 철 ${okL.length.toLocaleString()}철 모두 확정`,v:3});
+ if(sgL.length)acts.push({label:`서가 ${sgL.length.toLocaleString()}곳 모두 승인`,v:4});
+ if(final&&!blockN)acts.push({label:'납품용 Excel 생성',v:2,cls:'p'});
+ const sec=(h,L,extra='')=>L.length||extra?'<p class="sec48"><b>'+h+'</b> '+[grp(L),extra].filter(Boolean).join(' · ')+'</p>':'';
+ const warnExtra=dupN?'중복 후보 <b>'+dupN+'</b>묶음 <span class="mut">([목록 정리]의 중복 후보에서 확인)</span>':'';
+ const v=await modal('<h3>'+(final?'납품 전 검사':'조사 상태 진단')+'</h3><p>승인 '+a.list.filter(g=>g.state==='승인').length+' / '+a.list.length+'칸 · 막는 사유 '+blockN+'건 · 알리는 사유 '+(sp.warn.length+dupN)+'건</p>'
+  +sec('막는 사유 · 절차 미완료:',sp.proc)+sec('막는 사유 · 내용 문제:',sp.body)+sec('알리는 사유(확인만 하면 납품 가능):',sp.warn,warnExtra)
+  +'<div class="opRows">'+[...sp.proc,...sp.body,...sp.warn].slice(0,30).map(issue28).join('')+'</div><p>최대 30건 표시 · 같은 철에 여러 사유가 있을 수 있습니다. '+(blockN?'막는 사유를 처리한 뒤 다시 검사하세요. 일반 출력은 계속 사용할 수 있습니다.':'검사 통과'+(sp.warn.length+dupN?'(알리는 사유는 확인만 하세요)':'')+' · 기관별 지정 양식과 제출 범위는 별도 확인하세요.')+'</p>',acts);
  if(v===1)await hlpXlsx('검사표',[{name:'검사',cols:['사유','번호','서가','상세'].map(name=>({name,w:25})),rows:units.length?units:[['통과','','','']]}]);
- if(v===2)await excelParts(true)
+ if(v===2)await excelParts(true);
+ if(v===3){if(!await ask61(`미확정 철 ${okL.length.toLocaleString()}철을 모두 확정합니다.\n보완 필요·연도 이상인 철은 빼고 확정합니다. [작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'확정'}))continue;
+  await snapTake('납품 전 일괄 확정 전',true);const t=now();startGroup('납품 전 일괄 확정');let n=0;try{for(const x of okL){const it=I.get(x.id);if(!it||it.del||it.ok)continue;setOk(it,true,t);markItem(it.id);n++}}finally{endGroup()}
+  for(const g of a.list)if(g.id)invalidate(g.id);markMeta();renderAll();toast(n.toLocaleString()+'철을 확정했습니다');continue}
+ if(v===4){if(!await ask61(`수량이 맞고 막힘이 없는 서가 ${sgL.length.toLocaleString()}곳을 모두 승인합니다.\n되돌리려면 그 서가 카드에서 [마감 해제]를 누르세요.`,{ok:'승인'}))continue;
+  await snapTake('납품 전 일괄 승인 전',true);const t=now(),fresh=new Map(signCand48(hubData()).map(g=>[g.id,g]));let n=0;
+  for(const g0 of sgL){const g=fresh.get(g0.id);if(!g)continue;const r=M.shelves[g.id]??=shNew(g.id,t,Object.keys(M.shelves).length);
+   shSet(r,'sign',{state:'승인',by:M.dev.name,t,note:'납품 전 일괄 승인',sig:g.sig},t);shSet(r,'done',t,t);shSet(r,'by',M.dev.name,t);n++}
+  markMeta();renderAll();toast('서가 '+n.toLocaleString()+'곳을 승인했습니다');continue}
+ return}
 }
 async function handoff(){
  const a=hubData(),last=live().filter(x=>x.dev===M.dev.id||x.cBy===M.dev.name).sort((x,y)=>itT(y)-itT(x))[0],msg=[M.name+' · '+fmtT(now()),'작업자 '+M.dev.name,'현재 서가 '+(curShelf()||'-')+' · 상자 '+(M.cur.box??'-'),'최근 변경 철 '+(last?.id||'-')+' · 다음 번호 '+M.cur.next,'오늘 등록·점검 '+(a.actual.get(M.dev.name)?.[2]||0)+'철','미발견 '+a.list.reduce((n,g)=>n+g.missing,0)+'철 · 미해결 충돌 '+(M.conflicts.length+(M.fconf||[]).length),'마지막 전체 내보내기 요청 '+(M.lastExport?fmtT(M.lastExport):'없음'),'남은 서가',...a.list.filter(g=>g.state!=='승인').map(g=>g.id+' · '+g.state+' · '+g.block),'다음 작업 및 특이사항',''].join('\n');

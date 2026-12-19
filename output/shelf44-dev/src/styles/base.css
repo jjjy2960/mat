@@ -1570,3 +1570,7 @@ html:root[data-skin=high] .chip54.on54{background:#ffe066}
 /* v44: 휴대폰 보기 화면에 찾기 칸이 둘(도면 아래 옛 '서가명 또는 번호' 찾기 + 작업 현황의 새 찾기)이라 어느 쪽을 써야 할지 헷갈렸음.
    새 찾기가 서가 번호·관리번호·제목을 모두 찾으므로 보기 화면에서는 옛 찾기를 숨김(배율 막대는 남김). 편집 화면은 그대로 */
 html[data-screen=phone] .view28 .mapQ #findQ,html[data-screen=phone] .view28 .mapQ #nextQ,html[data-screen=phone] .view28 .mapQ #hitsQ{display:none}
+
+/* v48: 납품 전 검사 — 사유 묶음을 한 줄씩(제목·건수가 세로로 길게 늘어져 철 목록이 화면 밖으로 밀리던 문제) */
+.sec48{margin:4px 0;line-height:1.5}
+.sec48 b:first-child{margin-right:4px}
