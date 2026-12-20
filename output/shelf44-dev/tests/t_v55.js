@@ -31,9 +31,9 @@ run(F,24,async({pg,tab})=>{
  ok(/영구/.test(ret),'직접 고른 보존기간(영구)을 단위과제가 덮어쓰지 않음 → '+ret);
  await pg.fill('#fTask','');await pg.fill('#fRet','');await w(100);
  // A7
- const dl=await S(()=>{shelfChoice13('51-02','51-03',true);const d=document.querySelector('dialog.r13dlg');const b=[...d.querySelectorAll('button')];const r={first:b[0].value,primary:(b.find(x=>x.classList.contains('p'))||{}).value};d.close('cancel');return r});
+ const dl=await S(()=>{shelfChoice13('51-02','51-03',true);const d=[...document.querySelectorAll('dialog.r13dlg')].pop();/* v68: 앞 창이 닫히며 지워지기 전에 첫 번째 창을 집어, 바쁠 때 이미 닫은 창을 봤음 */const b=[...d.querySelectorAll('button')];const r={first:b[0].value,primary:(b.find(x=>x.classList.contains('p'))||{}).value};d.close('cancel');return r});
  ok(dl.first==='take'&&dl.primary==='take','[서가 바꾸기] 뒤에는 [새 서가로 가져가기]가 첫 버튼·진한 버튼 → '+JSON.stringify(dl));
- const dl2=await S(()=>{shelfChoice13('51-02','51-03');const d=document.querySelector('dialog.r13dlg');const b=[...d.querySelectorAll('button')];const r={primary:(b.find(x=>x.classList.contains('p'))||{}).value};d.close('cancel');return r});
+ const dl2=await S(()=>{shelfChoice13('51-02','51-03');const d=[...document.querySelectorAll('dialog.r13dlg')].pop();/* v68: 앞 창이 닫히며 지워지기 전에 첫 번째 창을 집어, 바쁠 때 이미 닫은 창을 봤음 */const b=[...d.querySelectorAll('button')];const r={primary:(b.find(x=>x.classList.contains('p'))||{}).value};d.close('cancel');return r});
  ok(dl2.primary==='save','보통 때는 그대로 [현재 서가에 저장 후 이동]이 진한 버튼 → '+JSON.stringify(dl2));
  if(bad.length)throw Error(bad.length+'건 실패');
 });
