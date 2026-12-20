@@ -66,5 +66,20 @@ run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout
  // 오늘 넣지 않은 철은 지금처럼 막힘
  const old=await S(()=>{const M=__slr.M;const x=[...__slr.I.values()].find(x=>!x.del&&x.dev!=='LEDGER'&&x.title&&x.title!=='두번넣은철');if(x){x.at=Date.now()-3*86400000}return x?x.id:null});
  if(old){await S(id=>openEdit(id),old);await w(300);await S(()=>document.querySelector('#eDel').click());await w(350);const m=!!(await pg.$('#modal.on'));ok(!m,'오늘 넣지 않은 철은 현장 모드에서 지우기 막힘 → 창 '+m);if(m)await modal('first')}
+ if(await pg.$('#modal.on'))await modal('first');await S(()=>{const c=document.querySelector('#eCancel');if(c&&c.offsetParent)c.click()});await w(250);if(await pg.$('#modal.on'))await modal('last');
+ // 9. 기능 엮임: 고치기에서 상자 번호를 바꾸면 입력 줄 [N철 담음]도 바로 바뀜
+ await S(()=>setLayer45('admin'));await w(300);await tab('input');await w(300);
+ await S(()=>{const M=__slr.M;M.cur.box=31;M.cur.boxOn=true;M.boxes[31]={no:31,t:Date.now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox()});await w(200);
+ const e1=await save('엮임철1',{Y1:'2014',Ret:'5'}),e2=await save('엮임철2',{Y1:'2014',Ret:'5'});
+ await S(id=>openEdit(id),e1);await w(300);await pg.fill('#eBox71','32');await pg.click('#fSave');await w(450);if(await pg.$('#modal.on'))await modal('last');
+ {const t=await S(()=>document.querySelector('#boxSt').textContent);ok(/^1철/.test(t),'고치기로 한 철을 다른 상자로 보낸 뒤 입력 줄 표시 → '+t+' (상자 31에 실제 '+await S(()=>[...__slr.I.values()].filter(x=>!x.del&&x.box===31).length)+'철)')}
+ // 10. 기능 엮임: [보존상자 자동 배정] → [일괄 작업 되돌리기] 뒤 빈 상자가 남지 않고 새 상자 번호가 건너뛰지 않음
+ const before=await S(()=>({max:maxBox(),list:__slr.bxList().length}));
+ await tab('tidy');await w(500);await S(()=>document.querySelector('#tdBoxPlan').click());await w(400);await pg.fill('#bpC','1');await modal('배정');await w(900);if(await pg.$('#modal.on'))await modal('last');
+ const mid=await S(()=>({max:maxBox(),list:__slr.bxList().length,b:(__slr.M.batches||[])[0]?.name}));
+ S(()=>{__slr.t16.actions('history')});await w(500);await modal('일괄 작업 되돌리기');await w(500);await S(()=>document.querySelector('#modalBox [data-op="0"]').click());await w(600);await S(()=>document.querySelector('#modalBox .acts [data-i="1"]').click());await w(1200);for(let i=0;i<2&&await pg.$('#modal.on');i++)await modal('last');
+ const aft=await S(()=>({max:maxBox(),list:__slr.bxList().length,empty:__slr.bxList().filter(b=>!b.n).map(b=>b.k).join(','),next:nextBox63()}));
+ ok(mid.list>before.list&&mid.b==='상자 자동 배정','자동 배정으로 상자가 늘어남 → '+before.list+' → '+mid.list);
+ ok(aft.list===before.list&&aft.max===before.max,'되돌린 뒤 상자 목록·가장 큰 번호가 배정 전과 같음 → 목록 '+aft.list+'(전 '+before.list+') · 가장 큰 번호 '+aft.max+'(전 '+before.max+') · 빈 상자 '+(aft.empty||'없음')+' · 다음 '+aft.next);
  console.log(bad?'Error: '+bad+'건 실패':'t_v71 모두 통과');
 });

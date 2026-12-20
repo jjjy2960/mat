@@ -9,7 +9,7 @@ function bxItems(){const g=new Map();for(const it of live()){const b=bxKey(it);i
 const bxStay=(x,H)=>!(x.mvd&&x.to)&&!(H&&H.has(x.id));
 function bxMode(a,H){const c=new Map();for(const x of a){if(!bxStay(x,H))continue;const s=locOf(x)||'';if(s)c.set(s,(c.get(s)||0)+1)}let best='',n=0;for(const [s,k] of c)if(k>n){best=s;n=k}return best}
 function bxLoc(k,a,H){const b=M.boxes[k];return (b&&b.loc)||bxMode(a||[],H)}
-function bxList(){const g=bxItems(),H=held37();const keys=new Set([...g.keys(),...Object.keys(M.boxes||{}).filter(k=>!BADK.has(k))]);
+function bxList(){const g=bxItems(),H=held37();const keys=new Set([...g.keys(),...Object.keys(M.boxes||{}).filter(k=>!BADK.has(k)&&!planFree71(k,g)/* v71: 되돌린 자동 배정이 남긴 빈 계획 상자는 목록에서 뺌 */)]);
   return [...keys].map(k=>{const a=g.get(k)||[];const loc=bxLoc(k,a,H);const b=M.boxes[k]||{};
     return {k,a,loc,n:a.length,off:a.filter(x=>!isLed(x)&&bxStay(x,H)&&loc&&x.shelf!==loc).length,mv:(b.mv||[]).slice(-1)[0]||null,set:!!b.loc}}).sort((x,y)=>ncmp(x.k,y.k))}
 async function bxMove(nos,to){to=String(to||'').trim();if(!nos.length)return toast('옮길 상자를 고르세요','w');if(!to)return toast('받을 서가를 적으세요','w');{const bad=shelfBad22(to);if(bad)return toast(bad,'w')}

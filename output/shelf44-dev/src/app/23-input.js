@@ -130,7 +130,7 @@ function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};F.
   /* v37: '이 철은 그대로'로 저장한 옛 이름이 다른 칸만 고쳐도 새 이름으로 바뀌던 문제 */
   if(mode==='edit')for(const [e,f] of [['Dept','dept'],['Task','task']]){const s=String(v[f]||'').trim();if(s&&nmResolve(f,s)!==s)fEl(e).dataset.keep58=s}nmHintClear();fEl('Ret').value=retL(v.ret||'');fEl('RegNo').value=v.regNo||'';fEl('Note').value=v.note||'';
   F.reg=v.reg||'미등록';F.form=v.form||'일반문서';F.cond=(v.cond||[]).slice();F.xv=clone(v.x||{});F.xc=false;F.autoY=false;setXVals(F.xv);
-  {/* v71: 고치기에서 이 철의 상자 번호를 보여 주고 바꿀 수 있게 */const it71=mode==='edit'?I.get(v.id):null;F.box71=it71&&it71.box!=null?String(it71.box):'';$('#eBox71').value=F.box71;$('#eBoxL71').textContent=boxKind69()}
+  {/* v71: 고치기에서 이 철의 상자 번호를 보여 주고 바꿀 수 있게 */const it71=mode==='edit'?I.get(v.id):null;F.box71=it71&&it71.box!=null?String(it71.box):'';$('#eBox71').value=F.box71;$('#eBoxL71').textContent=boxKind69();/* v71: 대장 철의 포장 상자는 [대장 점검]에서 정하므로(점검 결과와 함께 움직임) 여기서는 칸을 숨김. 빈칸으로 보여 '상자 없음'처럼 읽히고, 적어도 저장되지 않았음 */const w71=$('#eBox71').closest('.ebox71');if(w71)w71.hidden=!!(it71&&isLed(it71))}
   $('#form').classList.toggle('edit',mode==='edit');$('#quickNew').classList.toggle('hide',mode==='edit');$('#quickEdit').classList.toggle('hide',mode!=='edit');
   $('#fSave').textContent=mode==='edit'?'고친 내용 저장':'저장하고 다음 철';
   $('#moreBox').open=!!((M&&M.preset&&M.preset!=='archive')/* v51: 도서관·박물관은 등록번호(소장품번호)가 주 칸이라 펼쳐 둠 */||v.regNo||v.note||(v.cond&&v.cond.length)||(v.reg&&v.reg!=='미등록')||(v.form&&v.form!=='일반문서'));
@@ -233,7 +233,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     /* 12-15R10 고치려고 연 철의 값은 다음 새 철로 이어받지 않음: 바로 앞에 새로 저장한 철 값을 다시 이어받음 */
     {const p=parseId(M.cur.next);if(p&&I.get(p.id)&&!I.get(p.id).del){M.cur.next=nextFree(p.code,p.n,reserved13());markMeta()}}
     {const x=I.get(lastNew);carry27(x&&!x.del?x:{})}
-    renderList();back32();restoreNew22();focusNext()}
+    renderList();/* v71: 고치기에서 상자 번호를 바꾼 뒤 입력 줄의 [N철 담음]이 옛 수로 남던 것 */renderBox();back32();restoreNew22();focusNext()}
 }
 function focusNext(){if(TAB!=='input'||$('#modal.on')||document.body.classList.contains('pane32')&&$('#t-input').dataset.pane==='list')return;
  const e=(F.mode==='new'&&e9Get().line&&$('#line9'))||fEl('Title');e.focus({preventScroll:true});const r=e.getBoundingClientRect(),v=window.visualViewport,top=v?.offsetTop||0;
@@ -451,13 +451,16 @@ $('#inShelf').addEventListener('change',()=>setShelf($('#inShelf').value));
    (2) 범위가 없고 이 조사에 기기가 둘 이상이면 기기 기호를 붙인 번호(A-001), (3) 기기가 하나면 예전처럼 숫자 */
 function boxMulti63(){return new Set(Object.values(M.devs||{}).map(d=>d&&d.code).filter(Boolean)).size>1}
 function nextBox63(){
- const used=new Set();for(const it of I.values()){const v=it.dev==='LEDGER'?it.pack:it.box;if(v!=null&&v!=='')used.add(String(v))}for(const k of Object.keys(M.boxes||{}))used.add(String(k));
+ const used=new Set();for(const it of I.values()){const v=it.dev==='LEDGER'?it.pack:it.box;if(v!=null&&v!=='')used.add(String(v))}for(const k of Object.keys(M.boxes||{}))if(!planFree71(k,used))used.add(String(k));
  const z=(M.zones||{})[M.dev.code];
  if(z&&!z.del&&Number.isSafeInteger(+z.bl)&&Number.isSafeInteger(+z.bh)){let top=+z.bl-1;for(const k of used){const n=+k;if(Number.isSafeInteger(n)&&n>=+z.bl&&n<=+z.bh&&n>top)top=n}
   if(top<+z.bh)return top+1;toast(M.dev.code+' 구역의 상자 범위('+z.bl+'~'+z.bh+')를 다 썼습니다. [작업 도구] → [구역·번호 배정]에서 범위를 늘리세요','w')}
  if(boxMulti63()&&M.dev.code){const pre=M.dev.code+'-';let top=0;for(const k of used)if(k.startsWith(pre)){const n=parseInt(k.slice(pre.length),10);if(n>top)top=n}return pre+String(top+1).padStart(3,'0')}
  return maxBox()+1}
-function maxBox(){let m=0;for(const it of I.values()){const n=parseInt(it.dev==='LEDGER'?it.pack:it.box,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){const n=parseInt(k,10);if(n>m)m=n}return m}
+/* v71: [보존상자 자동 배정]을 [일괄 작업 되돌리기]로 되돌려도 계획으로 만든 상자 기록(M.boxes)은 남아, 빈 상자가 상자 목록에 그대로 보이고 새 상자 번호가 그 뒤로 건너뛰었음.
+   계획으로만 만들어졌고(plan) 놓인 서가·옮긴 기록이 없으며 담긴 철도 없는 상자는 '안 쓰는 번호'로 봄 */
+function planFree71(k,used){const b=(M.boxes||{})[k];return !!(b&&b.plan&&!b.loc&&!(b.mv&&b.mv.length)&&!used.has(String(k)))}
+function maxBox(){let m=0;const u=new Set();for(const it of I.values()){const v=it.dev==='LEDGER'?it.pack:it.box;if(v!=null&&v!=='')u.add(String(v));const n=parseInt(v,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){if(planFree71(k,u))continue;const n=parseInt(k,10);if(n>m)m=n}return m}
 function boxKind69(){return isLedSurvey()?'포장 상자':'보존상자'}
 function renderBox(){context50();const on=M.cur.boxOn;const b=M.cur.box;
   const n=b!=null?packIn(b).length:0;
