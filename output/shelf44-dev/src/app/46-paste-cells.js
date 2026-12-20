@@ -51,8 +51,11 @@ async function zoneOK(p,s,box,count=1){
  const Z=M.zones||{},a=Z[M.dev.code],warn=[];
  if(a&&!a.del&&(p.code!==M.dev.code||p.n<a.lo||p.n+count-1>a.hi||!a.s.includes(s)||box!=null&&(+box<a.bl||+box>a.bh||!Number.isFinite(+box))))warn.push('배정된 번호·서가·상자 범위를 벗어납니다');
  for(const [c,b] of safeEntries(Z))if(!b.del&&c!==M.dev.code&&(b.s.includes(s)||c===p.code||box!=null&&+box>=b.bl&&+box<=b.bh))warn.push(c+' 구역과 겹칩니다');
- return !warn.length||await ask61(warn.join('\n')+'\n예외로 등록할까요?',{ok:'예외로 등록'})
+ /* v71: 구역 밖 서가에서 철을 저장할 때마다 물었음 → 같은 서가·같은 까닭이면 한 번만 묻고, 그 뒤로는 이 창을 닫을 때까지 넘어감 */
+ if(!warn.length)return true;const k71=[M.sid,s,box==null?'':String(box),warn.join('|')].join('\u0001');if(zoneOK.seen71.has(k71))return true;
+ const ok71=await ask61(warn.join('\n')+'\n예외로 등록할까요? (이 서가에서는 다시 묻지 않습니다)',{ok:'예외로 등록'});if(ok71)zoneOK.seen71.add(k71);return ok71
 }
+zoneOK.seen71=new Set();
 let batch=null;
 function capture(a){if(batch&&!batch.before.has(a.id))batch.before.set(a.id,clone(a))}
 function startGroup(name){batch={name,t:now(),before:new Map(),id:uid()}}
@@ -125,7 +128,7 @@ async function insertOne(){
  startGroup('중간 삽입');try{const base=now()-l.length;for(const [j,x] of l.entries())if(setF(x,'pos',base+j))markItem(x.id)}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+'을(를) '+b.id+(+$('#opBefore').value?' 뒤':' 앞')+'로 옮겼습니다')
 }
 async function zones(){
- const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */,v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 관리번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',top39+1],['Bh','끝 상자',top39+100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
+ const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */,v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 임시번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',top39+1],['Bh','끝 상자',top39+100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
  const val=k=>$('#op'+k).value.trim(),c=val('Code').toUpperCase(),s=[...new Set(val('Area').split(',').map(x=>x.trim()).filter(Boolean))],name=val('Name'),lo=+val('Lo'),hi=+val('Hi'),bl=+val('Bl'),bh=+val('Bh'),t=now();
  if(v===2){/* v62: 확인 없이 해제했고, 배정이 없는 기호도 빈 항목을 만들었음 */if(!z[c]||z[c].del)return toast(c+' 기호에는 배정된 구역이 없습니다','w');if(!await ask61(c+' 기호('+z[c].name+')의 구역 배정을 해제할까요?\n서가 '+z[c].s.length+'곳의 담당자 표시도 지웁니다.',{ok:'해제',danger:1}))return}
  if(!/^[A-Z]{1,2}$/.test(c)||v===1&&(!name||!s.length||s.some(k=>!M.shelves[k]?.id||M.shelves[k].del)||![lo,hi,bl,bh].every(n=>Number.isSafeInteger(n)&&n>0)||lo>hi||bl>bh||hi>9999999))return toast('기호·범위·등록된 서가를 확인하세요','w');

@@ -1690,3 +1690,10 @@ html[data-screen=phone] .mine68 #goWork68{margin-left:0;flex:1 1 100%}
 #listBody table.t tr.fresh{animation:fresh 1.4s ease-out}
 #listBody table.t tr.fresh td{animation:none;background:transparent}
 @media (prefers-reduced-motion:reduce){#listBody table.t tr.fresh{animation:none;background:#fff6c7}}
+
+/* v71: 서가 판 안 찾기 — 걸러진 칸·줄 숨김 */
+#modalBox table.rk .cell[hidden],#modalBox table.rk tr[hidden]{display:none!important}
+#modalBox .pick71 input[type=search]{min-height:44px}
+#form .unk71{font:inherit;font-size:13px;font-weight:600;color:var(--pri,#0b6a63);background:none;border:1px solid currentColor;border-radius:999px;padding:0 10px;min-height:40px;margin:-10px 0 -6px;white-space:nowrap;cursor:pointer;opacity:.85}
+#form .unk71:hover{opacity:1}html[data-skin=night] #form .unk71{color:#7fe3d6}
+#quickEdit .ebox71{display:grid;grid-template-columns:auto 6.5em;align-items:center;gap:2px 8px;margin:0}#quickEdit .ebox71 span{font-weight:600}#quickEdit .ebox71 input{min-height:44px;width:6.5em}#quickEdit .ebox71 small{grid-column:1/-1}

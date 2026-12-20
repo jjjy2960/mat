@@ -1,0 +1,70 @@
+// v71: 입력 권장안(현장 모드에서 오늘 넣은 철 지우기·한 줄 입력 제목 유지·여러 철 연도 빈칸·면·칸 되살리기·[연도 모름]·서가 판 찾기)과
+//      상자 보완(고치기에서 상자 번호 바꾸기·상자 없이 저장 알림)
+const run=require('./base.js');
+run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout(n);const S=pg.evaluate.bind(pg);
+ let bad=0;const ok=(c,m)=>{if(c)console.log('ok  '+m);else{bad++;console.log('Error: '+m)}};
+ const has=q=>S(q=>!!document.querySelector(q),q);
+ const byT=t=>S(t=>{const a=[...__slr.I.values()].filter(x=>!x.del&&x.title===t).pop();return a?a.id:null},t);
+ const save=async(t,extra={})=>{await pg.fill('#fTitle',t);for(const k in extra)await pg.fill('#f'+k,extra[k]);await pg.press('#fTitle','Enter');await w(400);if(await pg.$('#modal.on'))await modal('last');return byT(t)};
+ const tText=()=>S(()=>[...document.querySelectorAll('#toast,#toastTop')].map(e=>e.innerText).join(' | '));
+ const shelf=async s=>{await pg.fill('#inShelf',s);await pg.press('#inShelf','Enter');await w(450);for(let i=0;i<2;i++)if(await pg.$('#modal.on'))await modal('last')};
+ await tab('input');await w(300);
+
+ // 1. 한 줄 입력: 제목 안 낱말은 제목에 남김, 줄 끝 낱말만 칸으로
+ const P=await S(()=>{const M=__slr.M;M.codes.depts=[...new Set([...(M.codes.depts||[]),'총무과'])];const f=s=>{const p=e9Parse(s);return {t:p.title,ret:p.ret||'',y:p.y1||'',d:p.dept||''}};return [f('총무과 업무계획 2019 5년'),f('5년 계획 수립 2020'),f('회의록 2019 총무과 5년')]});
+ ok(P[0].t==='총무과 업무계획'&&String(P[0].y)==='2019'&&P[0].d==='총무과','한 줄 입력: 제목 안의 부서 이름은 제목에 남음 → '+JSON.stringify(P[0]));
+ ok(P[1].t==='5년 계획 수립'&&!P[1].ret,'한 줄 입력: 제목 안의 5년은 보존기간으로 읽지 않음 → '+JSON.stringify(P[1]));
+ ok(P[2].t==='회의록'&&P[2].d==='총무과','한 줄 입력: 줄 끝 낱말은 지금처럼 칸으로 → '+JSON.stringify(P[2]));
+
+ // 2. [연도 모름]
+ if(await has('#yUnk71')){await S(()=>document.querySelector('#yUnk71').click());await w(150);ok(await pg.inputValue('#fY1')==='미상','[연도 모름] → 미상 → '+await pg.inputValue('#fY1'));await S(()=>document.querySelector('#yUnk71').click());await w(150);ok(await pg.inputValue('#fY1')==='','다시 누르면 비움 → '+await pg.inputValue('#fY1'))}
+ else ok(false,'[연도 모름] 단추 없음');
+
+ // 3. 고치기에서 상자 번호 바꾸기
+ const a=await save('상자고침철',{Y1:'2012',Ret:'5'});
+ await S(id=>openEdit(id),a);await w(300);
+ if(await has('#eBox71')){await pg.fill('#eBox71','7');await pg.click('#fSave');await w(450);if(await pg.$('#modal.on'))await modal('last');
+  ok(await S(id=>__slr.I.get(id).box,a)===7,'고치기에서 상자 7로 → '+await S(id=>__slr.I.get(id).box,a));
+  await S(id=>openEdit(id),a);await w(300);ok(await pg.inputValue('#eBox71')==='7','다시 열면 상자 7이 보임 → '+await pg.inputValue('#eBox71'));await pg.fill('#eBox71','');await pg.click('#fSave');await w(450);if(await pg.$('#modal.on'))await modal('last');
+  ok(await S(id=>__slr.I.get(id).box,a)==null,'비우면 상자에서 뺌 → '+await S(id=>__slr.I.get(id).box,a))}
+ else{ok(false,'고치기에 상자 번호 칸 없음');await S(()=>document.querySelector('#eCancel').click());await w(250);if(await pg.$('#modal.on'))await modal('last')}
+
+ // 4. 상자 담기를 끈 채 저장 → 알림에 덧붙임
+ await S(()=>{if(!__slr.M.cur.boxOn)boxToggle()});await w(150);await save('상자담은철',{Y1:'2012'});
+ await S(()=>{if(__slr.M.cur.boxOn)boxToggle()});await w(150);await pg.fill('#fTitle','상자안담은철');await pg.press('#fTitle','Enter');await w(350);
+ {const t=await tText();ok(/상자에 담지 않음/.test(t),'상자 담기를 끈 뒤 첫 저장 알림 → '+t.slice(0,80))}
+ await pg.fill('#fTitle','상자안담은철2');await pg.press('#fTitle','Enter');await w(350);{const t=await tText();ok(!/상자에 담지 않음/.test(t),'그다음 철부터는 덧붙이지 않음 → '+t.slice(0,60))}
+
+ // 5. 여러 철 한 번에: 연도가 없으면 올해로 채우지 않음
+ await pg.fill('#fTitle','연도없는철');await pg.fill('#fY1','');await pg.fill('#fY2','');await pg.fill('#fRet','5');
+ await S(()=>document.querySelector('#batch9').click());await w(400);
+ if(await pg.$('#modal.on')){const v=await pg.inputValue('#b9a');ok(v==='','[여러 철 한 번에] 첫 해 칸이 비어 있음 → '+JSON.stringify(v));
+  if(v===''){await pg.fill('#b9n','2');await w(200);await modal('등록');await w(500);for(let i=0;i<2;i++)if(await pg.$('#modal.on'))await modal('last');
+   const r=await S(()=>[...__slr.I.values()].filter(x=>!x.del&&x.title==='연도없는철').map(x=>String(x.y1)+':'+x.vol).sort().join(','));ok(r==='null:1/2,null:2/2','연도 없이 2권 등록 → '+r)}
+  else await modal('first')}
+ else ok(false,'[여러 철 한 번에] 창이 안 뜸');
+ for(let i=0;i<3&&await pg.$('#modal.on');i++)await modal('first');
+
+ // 6. 다른 서가 철을 고치고 돌아오면 면·칸이 남음
+ const s0=await S(()=>__slr.M.cur.shelf);const other=await S(s=>Object.keys(__slr.M.shelves).find(k=>k!==s&&!__slr.M.shelves[k].del),s0);
+ await S(()=>{const e=document.querySelector('#qClear');if(e&&e.offsetParent)e.click()});await w(250);if(await pg.$('#modal.on'))await modal('last');
+ await shelf(other);await S(()=>{const M=__slr.M;M.cur.p27={...(M.cur.p27||{}),side:'앞면',level:'3칸'}});
+ await S(id=>openEdit(id),a);await w(350);await S(()=>document.querySelector('#eCancel').click());await w(350);if(await pg.$('#modal.on'))await modal('last');await w(250);
+ {const r=await S(()=>({s:__slr.M.cur.shelf,p:(__slr.M.cur.p27||{}).side+'/'+(__slr.M.cur.p27||{}).level}));ok(r.s===other&&r.p==='앞면/3칸','다른 서가 철을 고치고 돌아오면 면·칸 그대로 → '+JSON.stringify(r))}
+
+ // 7. 서가 판 안 찾기
+ await S(()=>document.querySelector('#shPick').click());await w(350);
+ if(await has('#pick71q')){await pg.fill('#pick71q',other);await w(200);const n=await S(()=>[...document.querySelectorAll('#modalBox table.rk [data-go]')].filter(c=>!c.hidden).length);ok(n>=1&&n<=3,'서가 판에서 번호로 찾기 → 보이는 칸 '+n)}
+ else ok(false,'서가 판에 찾기 칸 없음 (서가 '+await S(()=>shelfList().length)+'개)');
+ for(let i=0;i<3&&await pg.$('#modal.on');i++)await modal('first');
+
+ // 8. 현장 모드에서 이 기기가 오늘 넣은 철 지우기
+ await S(()=>setLayer45('field'));await w(300);await tab('input');await w(300);
+ const d=await save('두번넣은철',{Y1:'2013'});await S(id=>openEdit(id),d);await w(300);await S(()=>document.querySelector('#eDel').click());await w(350);
+ if(await pg.$('#modal.on')){await modal('지우기');await w(350);ok(await S(id=>!!__slr.I.get(id).del,d),'현장 모드에서 오늘 넣은 철 지움 → del '+await S(id=>!!__slr.I.get(id).del,d))}
+ else ok(false,'현장 모드에서 [이 철 지우기]가 막힘 → '+(await tText()).slice(0,60));
+ // 오늘 넣지 않은 철은 지금처럼 막힘
+ const old=await S(()=>{const M=__slr.M;const x=[...__slr.I.values()].find(x=>!x.del&&x.dev!=='LEDGER'&&x.title&&x.title!=='두번넣은철');if(x){x.at=Date.now()-3*86400000}return x?x.id:null});
+ if(old){await S(id=>openEdit(id),old);await w(300);await S(()=>document.querySelector('#eDel').click());await w(350);const m=!!(await pg.$('#modal.on'));ok(!m,'오늘 넣지 않은 철은 현장 모드에서 지우기 막힘 → 창 '+m);if(m)await modal('first')}
+ console.log(bad?'Error: '+bad+'건 실패':'t_v71 모두 통과');
+});

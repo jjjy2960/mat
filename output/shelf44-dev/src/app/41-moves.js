@@ -210,7 +210,7 @@ function panel34(p,d,el){
  const shell=$('#main34');
  shell.innerHTML='<div class="card33"><div class="mHead33"><h3>'+(inspect?'도착 서가 재검수':'철별 이동 이력')+'</h3>'+(inspect?'<select id="dest34" aria-label="재검수 서가"><option value="">전체 도착 서가</option>'+[...shelves].sort(ncmp).map(s=>'<option '+(p.dest34===s?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':'<button id="export34" class="btn">검색 결과 Excel</button><button id="csv38" class="btn">CSV</button>')+'</div>'+
  (inspect?'<div id="counts34" role="group" aria-label="서가별 검수 현황과 필터"></div><div class="line34"><select aria-label="검수 결과" id="filter34" hidden><option>미검수</option><option>불일치</option><option>일치</option><option>전체</option></select>':'<div class="line34">')+
- '<input type="search" id="search34" aria-label="이동 기록 검색" placeholder="관리번호 · 서류명 · 서가 · 작업자"></div>'+
+ '<input type="search" id="search34" aria-label="이동 기록 검색" placeholder="임시번호 · 서류명 · 서가 · 작업자"></div>'+
  '<p class="hint33">'+(inspect?'실물을 대조하세요. 불일치를 기록해도 배치 위치는 유지됩니다.':'이력 보기에서 이동 당시 제목과 경로를 확인하세요.')+'</p><div id="result35" role="status"></div><div id="list34"></div><div id="pages34"></div></div>';
  const filter=$('#filter34'),search=$('#search34');
  if(inspect){

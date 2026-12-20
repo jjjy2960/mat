@@ -1287,7 +1287,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="fg">
     <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
-     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span><span class="xs" style="font-weight:400;white-space:nowrap">모르면 ?</span><!-- v39: 예시 글이 잘려 안 보이던 안내 --></div><input id="fY1" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="예: 2015" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span><button type="button" class="unk71" id="yUnk71" tabindex="-1" title="생산연도를 모르면 누르세요. 미상으로 들어갑니다">연도 모름</button><!-- v71: ‘모르면 ?’ 안내가 있었지만 이 칸은 숫자 키패드가 떠서 ?를 칠 수 없었음 → 누르는 단추로 --></div><input id="fY1" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="예: 2015" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="비우면 같음" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_vol">권호</span></div><input id="fVol" enterkeyhint="done" placeholder="예: 1/2" autocomplete="off"></div>
     </div>
@@ -1315,6 +1315,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <div class="quick hide" id="quickEdit">
      <button class="btn" id="eCancel">수정 취소<br><span class="xs mut">Esc</span></button>
      <button class="btn w" id="eDel">이 철 지우기</button>
+     <label class="fld ebox71"><span id="eBoxL71">보존상자</span><input id="eBox71" autocomplete="off" inputmode="text" enterkeyhint="done" placeholder="없음" aria-describedby="eBoxH71"><small id="eBoxH71" class="xs mut">이 철이 든 상자 번호. 잘못 담았으면 여기서 고칩니다</small></label><!-- v71: 상자를 잘못 담은 철을 현장에서 고칠 곳이 없었음(목록 정리 서랍뿐) -->
 
     </div>
     <div class="keys">

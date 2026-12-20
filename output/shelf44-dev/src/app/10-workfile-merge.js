@@ -10,7 +10,7 @@ async function actions49(k,id=''){
  if(!M||busyImport)return toast('조사 상태를 확인하세요','w');
  if(k==='history'){
   const ops=uiMode()!=='field'&&(M.batches||[]).length;
-  const p=modal('<h3>이력</h3><label class="fld">관리번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">관리번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'병합 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
+  const p=modal('<h3>이력</h3><label class="fld">임시번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">임시번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'병합 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
   const field=$('#audit23'),v=await p;if(v==='undo60')return opRows('undo');if(v)return actions49(v,field.value.trim());return
  }
  if(k==='item'){if(!id){toast('관리번호를 먼저 적으세요 (예: A-0001)','w');return actions49('history')}return showHistory(id)}  /* v39: 빈 칸으로 [철 이력]을 누르면 같은 창만 다시 떠 반응이 없어 보였음 */

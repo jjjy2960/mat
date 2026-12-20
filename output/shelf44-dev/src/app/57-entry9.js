@@ -124,15 +124,21 @@ async function e9Tpl(){if(!M)return;const T=e9TplGet();const v=formVals();
 
 /* ---- 9 한 줄 입력 ---- */
 function e9Names(){const d=new Set(M.codes.depts||[]),t=new Set((M.codes.tasks||[]).map(x=>x.name));for(const x of I.values()){if(x.del)continue;if(x.dept)d.add(x.dept);if(x.task)t.add(x.task)}return {d,t}}
-function e9Parse(s){const out={toks:[]};const N=e9Names();const words=String(s||'').trim().split(/\s+/).filter(Boolean);const title=[];
-  words.forEach((w,i)=>{let m;
-    if(!out.ret&&(m=/^(영구|준영구|(1|3|5|10|30)\s*년)$/.exec(w))){out.ret=normRet(m[1].replace(/\s/g,''));out.toks.push(['보존',retL(out.ret)]);return}
-    if(!out.vol&&/^\d+\/\d+$/.test(w)){out.vol=w;out.toks.push(['권호',w]);return}
-    if(!out.y1&&(m=/^((?:1[5-9]|20)\d{2})(?:\s*[-~]\s*((?:1[5-9]|20)?\d{2}))?(년도?|학년도)?$/.exec(w))){const a=+m[1];let b=m[2]?+m[2]:a;if(m[2]&&m[2].length===2)b=Math.floor(a/100)*100+b;out.y1=a;out.y2=b>=a?b:a;out.toks.push(['연도',a+(out.y2!==a?'~'+out.y2:'')]);if(i===0)title.push(w);return}
+function e9Parse(s){const out={toks:[]};const N=e9Names();const words=String(s||'').trim().split(/\s+/).filter(Boolean);
+  /* v71: 제목 안에 든 낱말(‘총무과 업무계획 2019’의 총무과, ‘5년 계획 수립’의 5년)까지 칸으로 가져가며 제목에서 빼 버렸음.
+     → 제목에서 빼는 것은 줄 끝에 이어 붙인 낱말만. 보존기간·권호는 줄 끝 낱말에서만 읽고, 연도·부서·단위과제는 제목 안에 있어도 칸에 채움(제목은 그대로) */
+  const RET=/^(영구|준영구|(1|3|5|10|30)\s*년)$/,VOL=/^\d+\/\d+$/,YR=/^((?:1[5-9]|20)\d{2})(?:\s*[-~]\s*((?:1[5-9]|20)?\d{2}))?(년도?|학년도)?$/;
+  const kind=w=>RET.test(w)?'ret':VOL.test(w)?'vol':YR.test(w)?'y':N.d.has(w)?'dept':N.t.has(w)?'task':'';
+  let cut=words.length;{const seen=new Set();while(cut>0){const k=kind(words[cut-1]);if(!k||seen.has(k))break;seen.add(k);cut--}}
+  if(cut===0&&words.length&&kind(words[0])==='y')cut=1;  /* 낱말이 모두 칸 값이면 맨 앞 연도는 제목으로도 둠(예전과 같음) */
+  /* 줄 끝 낱말을 먼저 읽고(‘예산 2019 2020 5년’의 연도는 2020), 없는 칸만 제목 안 낱말로 채움 */
+  [...words.keys()].sort((a,b)=>(a>=cut?0:1)-(b>=cut?0:1)||a-b).forEach(i=>{const w=words[i];let m;const tail=i>=cut;
+    if(tail&&!out.ret&&(m=RET.exec(w))){out.ret=normRet(m[1].replace(/\s/g,''));out.toks.push(['보존',retL(out.ret)]);return}
+    if(tail&&!out.vol&&VOL.test(w)){out.vol=w;out.toks.push(['권호',w]);return}
+    if(!out.y1&&(m=YR.exec(w))){const a=+m[1];let b=m[2]?+m[2]:a;if(m[2]&&m[2].length===2)b=Math.floor(a/100)*100+b;out.y1=a;out.y2=b>=a?b:a;out.toks.push(['연도',a+(out.y2!==a?'~'+out.y2:'')]);return}
     if(!out.dept&&N.d.has(w)){out.dept=w;out.toks.push(['부서',w]);return}
-    if(!out.task&&N.t.has(w)){out.task=w;out.toks.push(['단위과제',w]);return}
-    title.push(w)});
-  out.title=title.join(' ');return out}
+    if(!out.task&&N.t.has(w)){out.task=w;out.toks.push(['단위과제',w]);return}});
+  out.title=words.slice(0,cut).join(' ');return out}
 function e9LinePaint(){const p=e9Parse($('#line9').value);const box=$('#line9p');
   box.innerHTML=(p.title?`<span class="chip sm on">제목 ${esc(p.title)}</span>`:'')+p.toks.map(([k,v])=>`<span class="chip sm on">${esc(k)} ${esc(v)}</span>`).join('')+(p.title||p.toks.length?'<span class="xs mut">Enter로 저장 · 빠진 칸은 앞 철 값</span>':'');return p}
 async function e9LineSave(){const p=e9Parse($('#line9').value);if(!p.title&&!p.toks.length)return;
@@ -155,20 +161,20 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   /* v39: '2015-03 회의록'(연도-월)도 범위로 읽어 해마다 월이 밀렸음 → 끝 두 자리가 바로 다음 해일 때만 범위, 날짜(2015-03-02)는 제외 */
   const sr38=(m=>m&&+m[4]===(+m[2]+1)%100&&!/^\s*[-./]\d/.test(v.title.slice(m[0].length))?m:null)(/^(\s*[‘'"(\[]?)((?:1[5-9]|20)\d{2})(\s*년?\s*[-~～]\s*)(\d{2})(?!\d)/.exec(v.title||''));
   const short38=y=>{const d=y-(+sr38[2]);return sr38[1]+y+sr38[3]+String((+sr38[4]+d+100)%100).padStart(2,'0')+v.title.slice(sr38[0].length)};
-  const ty=sr38?[+sr38[2],+sr38[2]]:tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:THIS_YEAR);
+  const ty=sr38?[+sr38[2],+sr38[2]]:tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:''/* v71: 연도가 비었거나 ‘미상’이면 올해를 채워 넣었음 → 비워 두고, 비운 채 등록하면 연도 없이(입력 칸 값 그대로) 권만 만듦 */);
   const keepY2=yNum(v.y2)&&yNum(v.y1)&&yNum(v.y2)>yNum(v.y1);
   /* 12-15R23: [묶음 등록]을 합침 — 첫 권 번호(예: 3/5부터)와, 한 해만 고르면 입력 칸의 연도 범위(예: 2015~2019)를 그대로 씀 */
-  const rows=(a,b,n,s0=1)=>{const out=[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
+  const rows=(a,b,n,s0=1)=>{const out=[];if(a===null&&b===null){if(!(n>=1&&n<=50&&Number.isInteger(n)&&Number.isInteger(s0)&&s0>=1&&s0<=n))return null;for(let k=s0;k<=n;k++)out.push({title:v.title,y1:v.y1,y2:v.y2,vol:n>1?k+'/'+n:''});return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))}if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
     for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=sr38&&!keep?short38(y):ty&&!keep?v.title.replace(String(ty[0]),'\u0001').replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y+ty[1]-ty[0])/* v70: 2014~2015가 2014~2014로 됐음 → 간격 유지 */).replace('\u0001',String(y)):v.title;
       out.push({title:t,y1:keep?v.y1:y,y2:keep?v.y2:y,vol:n>1?k+'/'+n:''})}
     if(out.length>500)return null;return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))};
   const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${sr38?`제목의 두 해(${esc(sr38[2]+sr38[3].trim()+sr38[4])})를 함께 해마다 바꿔 넣습니다.`:ty?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>
    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="fld">첫 해<input id="b9a" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">끝 해<input id="b9b" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">해마다 권 수<input id="b9n" inputmode="numeric" maxlength="2" value="1"></label><label class="fld">첫 권<input id="b9s" inputmode="numeric" maxlength="2" value="1"></label></div><p class="sm mut">같은 제목 여러 권은 첫 해=끝 해로 두고 권 수만 바꾸세요. 일부만 있으면 첫 권을 바꿉니다(예: 5권 중 3권부터).</p>
    <div id="b9p" class="scroll" style="max-height:38vh;margin-top:8px"></div>`,[{label:'취소',v:null},{label:'등록',v:1,cls:'p'}]);
-  const val=()=>rows(+yy2($('#b9a').value),+yy2($('#b9b').value),+$('#b9n').value,+($('#b9s').value||1));
+  const val=()=>{const A=$('#b9a').value.trim(),B=$('#b9b').value.trim();if(!A&&!B)return rows(null,null,+$('#b9n').value,+($('#b9s').value||1));return rows(+yy2(A||B),+yy2(B||A),+$('#b9n').value,+($('#b9s').value||1))};
   /* v39: 연도가 제목 뒤에 있으면('예산서 2015년') 해마다 바뀌지 않는데 알리지 않았음 → 미리보기에 경고 */
   const yIn39=!ty&&/^\d{4}$/.test(String(y0))&&new RegExp('(^|\\D)'+y0+'(?!\\d)').test(v.title);
-  const paint=()=>{const R=val();$('#b9p').innerHTML=(R&&yIn39&&R.some(r=>String(r.y1)!==String(y0))?`<p class="inline-warn">제목의 ${y0}은 해마다 바뀌지 않고 그대로 남습니다. 제목의 연도를 맨 앞으로 옮기거나 빼세요.</p>`:'')+(!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50), 첫 권(권 수 이하)을 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${r.y1}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`)};
+  const paint=()=>{const R=val();$('#b9p').innerHTML=(R&&yIn39&&R.some(r=>String(r.y1)!==String(y0))?`<p class="inline-warn">제목의 ${y0}은 해마다 바뀌지 않고 그대로 남습니다. 제목의 연도를 맨 앞으로 옮기거나 빼세요.</p>`:'')+(!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50), 첫 권(권 수 이하)을 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})${!$('#b9a').value.trim()&&!$('#b9b').value.trim()?` · <b class="warnmsg">${yNum(v.y1)?'연도는 입력 칸 값 그대로':'연도 없음 — 생산연도는 '+(v.y1?esc(String(v.y1)):'빈칸')+'으로 들어갑니다'}</b>`:''}</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${esc(String(r.y1??""))}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`)};
   ['b9a','b9b','b9n','b9s'].forEach(i=>$('#'+i).addEventListener('input',paint));paint();
   if(!await p)return;const R=val();if(!R)return toast('연도와 권 수를 확인하세요','w');
   const held=reserved13(),dup=R.find(r=>I.get(r.id)&&!I.get(r.id).del||held.has(r.id));if(dup)return toast(dup.id+(I.get(dup.id)?.del?' 번호는 지운 철이 쓰던 번호입니다':held.has(dup.id)?' 번호는 다른 서가 초안이 쓰고 있습니다':' 번호가 이미 있습니다')+'. 시작 번호를 바꾸세요','w');
