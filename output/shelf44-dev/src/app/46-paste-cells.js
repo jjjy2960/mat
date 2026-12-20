@@ -1,9 +1,12 @@
 /* Preserve multi-line input from spreadsheet cells as plain text.
    v39: setRangeText는 maxlength·Ctrl+Z 되돌리기를 무시했음 → insertText로 넣어 둘 다 지킴. 엑셀 셀 끝 줄바꿈 하나는 뺌 */
 document.addEventListener('paste',e=>{
- const a=e.target;if(!(a instanceof HTMLTextAreaElement)||a.readOnly||a.disabled||e.defaultPrevented||!e.clipboardData)return;
- const s=e.clipboardData.getData('text/plain');if(!/[\r\n]/.test(s))return;
- e.preventDefault();document.execCommand('insertText',false,s.replace(/\r\n?/g,'\n').replace(/\n$/,''))
+ const a=e.target,ta=a instanceof HTMLTextAreaElement,inp=a instanceof HTMLInputElement&&/^(text|search|)$/.test(a.type);if(!(ta||inp)||a.readOnly||a.disabled||e.defaultPrevented||!e.clipboardData)return;
+ let s=e.clipboardData.getData('text/plain');if(!/[\r\n]/.test(s))return;
+ /* v85: 엑셀은 줄바꿈이 든 칸 하나를 "…"로 감싸고 안의 "를 ""로 바꿔 복사함 → 제목에 따옴표가 그대로 저장됐음. 칸 하나면 벗겨 냄, 한 줄 칸(제목 등)은 줄바꿈을 띄어쓰기로 */
+ {const q=/^"((?:[^"]|"")*)"\r?\n?$/.exec(s);if(q&&!/\t/.test(s))s=q[1].replace(/""/g,'"')}
+ s=s.replace(/\r\n?/g,'\n').replace(/\n$/,'');if(inp)s=s.replace(/\s*\n\s*/g,' ');
+ e.preventDefault();document.execCommand('insertText',false,s)
 });
 
 function versionItem(a){M.sequence=(M.sequence||0)+1;a.localSeq=M.sequence;a.revision={n:(a.revision?.n||0)+1,id:uid(),by:M.dev.id};a.recordId??=itemKey(a)}
@@ -203,7 +206,7 @@ async function diagnose(final){
  if(v===2)await excelParts(true);
  if(v===3){if(!await ask61(`미확정 철 ${okL.length.toLocaleString()}철을 모두 확정합니다.\n보완 필요·연도 이상인 철은 빼고 확정합니다. [작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'확정'}))continue;
   await snapTake('납품 전 일괄 확정 전',true);const t=now();startGroup('납품 전 일괄 확정');let n=0;try{for(const x of okL){const it=I.get(x.id);if(!it||it.del||it.ok)continue;setOk(it,true,t);markItem(it.id);n++}}finally{endGroup()}
-  for(const g of a.list)if(g.id)invalidate(g.id);markMeta();renderAll();toast(n.toLocaleString()+'철을 확정했습니다');continue}
+  /* v85: 여기서 모든 서가를 invalidate 하면 손대지 않은 승인 서가까지 재검토로 풀림 — 바뀐 철의 서가는 markItem이 이미 처리 */markMeta();renderAll();toast(n.toLocaleString()+'철을 확정했습니다');continue}
  if(v===4){if(!await ask61(`수량이 맞고 막힘이 없는 서가 ${sgL.length.toLocaleString()}곳을 모두 승인합니다.\n되돌리려면 그 서가 카드에서 [마감 해제]를 누르세요.`,{ok:'승인'}))continue;
   await snapTake('납품 전 일괄 승인 전',true);const t=now(),fresh=new Map(signCand48(hubData()).map(g=>[g.id,g]));let n=0;
   for(const g0 of sgL){const g=fresh.get(g0.id);if(!g)continue;const r=M.shelves[g.id]??=shNew(g.id,t,Object.keys(M.shelves).length);

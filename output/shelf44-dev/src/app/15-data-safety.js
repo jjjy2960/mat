@@ -54,8 +54,8 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
   if(await replaceAll(d.meta,d.items)===false){await modal('<h3>되돌리지 못했습니다</h3><p>이 PC에 저장하지 못했습니다. 되돌리기 전 자료는 그대로입니다. 저장 공간을 확인하세요.</p>',[{label:'확인',v:1,cls:'p'}]);reopen321();return}
   AccessQ.event('복원 완료','',s.n);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
-function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);try{clockCheck()}catch(e){quiet(e)}pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
-  if(mode!=='idb'||!DB){return flush()}
+function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);dirty38.clear();chg85++; /* v85: 되돌린 뒤 같은 철을 고쳐도 '바뀐 것'이 늘도록, 자동 저장도 되돌린 자료를 쓰도록 */try{clockCheck()}catch(e){quiet(e)}pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
+  if(mode!=='idb'||!DB){return flush().then(()=>!saveErr)} /* v85: 저장 실패를 알리도록 */
   let ok22=false;const meta22=M,snap22=new Map([...I].map(([k,v])=>[k,clone(v)]));
   saving=saving.catch(()=>{}).then(()=>savePages30(meta22,snap22,false)).then(()=>{lastSaved=now();saveErr='';showSave();ok22=true}).catch(e=>{saveErr='저장 오류: '+e.message;showSave()});
   return saving.then(()=>ok22)}

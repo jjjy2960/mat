@@ -47,7 +47,7 @@ function auBlindCell(x,r){if(r&&r.r){const w=auRow(x);return `<div class="xs mut
   return `<div class="blind43">${BL43.map(([k,n])=>k==='ret'?`<label>${n}<select data-b="ret"><option value="">-</option>${RET.map(v=>`<option value="${v}">${retL(v)}</option>`).join('')}</select></label>`:`<label>${n}<input data-b="${k}" ${k==='vol'?'':'inputmode="numeric" maxlength="4"'} autocomplete="off"></label>`).join('')}</div>`}
 async function auBlindCmp(id,tr){const x=I.get(id);if(!x)return;const b={};for(const [k] of BL43){const e=$(`[data-b=${k}]`,tr);b[k]=e?e.value.trim():''}
   const diff=BL43.filter(([k])=>bNorm43(k,b[k])!==bNorm43(k,x[k]));
-  const put=(r,f)=>{auSet(id,r,f);M.au.res[id].b=b;markMeta();renderAudit()};
+  const put=(r,f)=>{auSet(id,r,f);if(M.au?.res?.[id])M.au.res[id].b=b; /* v85: auSet이 기록을 지운 경우 .b 대입에서 멈췄음 */markMeta();renderAudit()};
   if(!diff.length){put('ok');toast('다시 입력한 값이 적힌 값과 같습니다');return}
   const v=await modal(`<h3>적힌 값과 다릅니다</h3><p class="sm">${esc(titleV(x))} <span class="mut">(${esc(x.id)}, 서가 ${esc(x.shelf||'')})</span></p>
    <table class="t"><thead><tr><th>칸</th><th>적힌 값</th><th>다시 입력</th></tr></thead><tbody>${diff.map(([k,n])=>`<tr><td>${n}</td><td><b>${esc(k==='ret'?retL(x[k]):x[k]??'')||'(빈칸)'}</b></td><td><b>${esc(k==='ret'?retL(b[k]):b[k])||'(빈칸)'}</b></td></tr>`).join('')}</tbody></table>

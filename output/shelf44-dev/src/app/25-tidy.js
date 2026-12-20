@@ -145,6 +145,8 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=$('#dDept').value.trim();return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||t.dept===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
   const save=adv=>{const t=now();const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
     if((y1&&!yOk(parseY(y1)))||(y2&&!yOk(parseY(y2)))){toast('연도를 확인하세요 (모르면 미상)','w');return false}
+    {const a=parseY(y1),z=y2?parseY(y2):a;if(typeof a==='number'&&typeof z==='number'&&a>z){toast('시작 연도가 종료 연도보다 늦습니다','w');return false}} /* v85: [입력]은 막는데 서랍 저장은 2015~2010도 받았음 */
+    {const sv=$('#dShelf').value.trim();if(sv&&sv!==it.shelf){const b=shelfBad22(shelfFix32(sv));if(b){toast(b,'w');return false}}} /* v85: 서랍에서 '01-01~01-05' 같은 값이 서가로 저장됐음 */
     const b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();if(s&&!/^\d+$/.test(s)){toast('일련번호는 숫자만 적으세요','w');return false}
     const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
     {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
@@ -228,11 +230,12 @@ const RORD=r=>({'영구':1,'준영구':2,'30':3,'10':4,'5':5,'3':6,'1':7}[r]||9)
 const ncmpE=(a,b)=>{const x=String(a??'').trim(),y=String(b??'').trim();if(!x!==!y)return x?-1:1;return ncmp(x,y)};
 const yEnd=it=>yNum(it.y2)||yNum(it.y1)||0;
 /* v22: 부서 순서는 부서 통합 뒤 이름으로 (부서별 시트·분류 목록과 같게) */
-const SORT_DT={dept:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||ncmpE(a.task,b.task)||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  task:(a,b)=>ncmpE(a.task,b.task)||ncmpE(a.dept,b.dept)||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||ncmpE(a.dept,b.dept)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  dret:(a,b)=>ncmpE(a.dept,b.dept)||RORD(a.ret)-RORD(b.ret)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  y2:(a,b)=>(yEnd(a)||9999)-(yEnd(b)||9999)||ncmpE(a.dept,b.dept)||RORD(a.ret)-RORD(b.ret)||ncmp(a.shelf,b.shelf)||a.pos-b.pos};
+/* v85: 정렬도 화면·엑셀에 보이는 통합 이름(dNow58·tNow58)으로 — 별칭을 쓴 부서가 가나다 순서 끝으로 밀렸음 */
+const SORT_DT={dept:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||ncmpE(tNow58(a.task),tNow58(b.task))||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  task:(a,b)=>ncmpE(tNow58(a.task),tNow58(b.task))||ncmpE(dNow58(a.dept),dNow58(b.dept))||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||ncmpE(dNow58(a.dept),dNow58(b.dept))||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  dret:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
+  y2:(a,b)=>(yEnd(a)||9999)-(yEnd(b)||9999)||ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||ncmp(a.shelf,b.shelf)||a.pos-b.pos};
 /* v45: 목록 정리에서 정렬별 묶음 제목 */
 const TDG45={dept:['dept'],task:['task'],ret:['ret'],dret:['dept','ret'],y2:['y2']};
 function clsSort(a,b){return RORD(a.ret)-RORD(b.ret)||((yNum(a.y2)||yNum(a.y1))-(yNum(b.y2)||yNum(b.y1)))||ncmp(a.task,b.task)||ncmp(a.dept,b.dept)||ncmp(a.shelf,b.shelf)||a.pos-b.pos}

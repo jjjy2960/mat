@@ -11,10 +11,10 @@ let autoBusy=false, autoDirtyAt=-1;
 async function autoWrite(force){
   if(DESK)await deskBackup(force);
   if(!fsh||!fshOk||!M||autoBusy||LOCK_LOST||READONLY)return;
-  if(!force&&autoDirtyAt===M.dirty)return;
+  if(!force&&autoDirtyAt===chgKey85())return; /* v85: M.dirty 대신 바뀔 때마다 느는 셈값(chgKey85) */
   autoBusy=true;
   let txt=null;
-  try{const w=await fsh.createWritable();const d=M.dirty;txt=await workText();await w.write(txt);await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
+  try{const w=await fsh.createWritable();const d=chgKey85();txt=await workText();await w.write(txt);await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
   catch(e){fshErr=e.message;fshOk=false;txt=null}
   if(txt)await bak44(txt);
   autoBusy=false;showSave()}
@@ -50,9 +50,9 @@ let deskLast=0, deskErr='', deskDirtyAt=-1, deskBusy=false;
 
 async function deskBackup(force){
   if(!DESK||!M||deskBusy||LOCK_LOST||READONLY)return;
-  if(!force&&deskDirtyAt===M.dirty)return;
+  if(!force&&deskDirtyAt===chgKey85())return;
   deskBusy=true;
-  try{const d=M.dirty;await DESK.invoke('backup_write',{text:await workText(),day:ymd(),survey:M.name||'조사'});deskLast=now();deskErr='';deskDirtyAt=d}
+  try{const d=chgKey85();await DESK.invoke('backup_write',{text:await workText(),day:ymd(),survey:M.name||'조사'});deskLast=now();deskErr='';deskDirtyAt=d}
   catch(e){deskErr=String(e&&e.message||e)}
   deskBusy=false;showSave();renderBanner()}
 function deskB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}

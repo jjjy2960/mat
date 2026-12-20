@@ -12,12 +12,12 @@ function bxLoc(k,a,H){const b=M.boxes[k];return (b&&b.loc)||bxMode(a||[],H)}
 function bxList(){const g=bxItems(),H=held37();const keys=new Set([...g.keys(),...Object.keys(M.boxes||{}).filter(k=>!BADK.has(k)&&!planFree71(k,g)/* v71: 되돌린 자동 배정이 남긴 빈 계획 상자는 목록에서 뺌 */)]);
   return [...keys].map(k=>{const a=g.get(k)||[];const loc=bxLoc(k,a,H);const b=M.boxes[k]||{};
     return {k,a,loc,n:a.length,off:a.filter(x=>!isLed(x)&&bxStay(x,H)&&loc&&x.shelf!==loc).length,mv:(b.mv||[]).slice(-1)[0]||null,set:!!b.loc}}).sort((x,y)=>ncmp(x.k,y.k))}
-async function bxMove(nos,to){to=String(to||'').trim();if(!nos.length)return toast('옮길 상자를 고르세요','w');if(!to)return toast('받을 서가를 적으세요','w');{const bad=shelfBad22(to);if(bad)return toast(bad,'w')}
+async function bxMove(nos,to){if(ro65())return; /* v85 */to=String(to||'').trim();if(!nos.length)return toast('옮길 상자를 고르세요','w');if(!to)return toast('받을 서가를 적으세요','w');{const bad=shelfBad22(to);if(bad)return toast(bad,'w')}
   await snapTake('상자 옮기기 전');const g=bxItems(),t=now(),H=held37();let n=0,m=0,h=0,l67=0;/* v67 M7: 대장 철은 상자를 옮겨도 서가가 안 바뀌는데 알림에 안 나와 옮긴 줄 알기 쉬웠음 */ /* v38: 충돌·보류 철은 옮기지 않음 */
-  for(const k of nos){if(BADK.has(k))continue;const a=g.get(k)||[];const from=bxLoc(k,a,H);
+  H85=H;try{for(const k of nos){if(BADK.has(k))continue;const a=g.get(k)||[];const from=bxLoc(k,a,H);
     const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});
     b.loc=to;b.t=t;b.mv=[...(b.mv||[]),{f:from||'',to,t,by:M.dev.name}].slice(-20);m++;
-    for(const x of a)if(isLed(x)){if(locOf(x)===to)continue;/* v68 M7: 점검한 대장 철은 상자와 함께 옮김(이동 기록에 '상자 N'으로 남음). 점검 안 한 철·보류 철은 그대로 두고 알림 */if(!mvOk67(x)||H.has(x.id)){l67++;continue}const f68=locOf(x);record34(x,'plan',f68,to,'상자 '+k,'',t);setMoved(x,true,'상자 '+k);markItem(x.id);n++}else if(x.shelf!==to&&H.has(x.id))h++;else if(!isLed(x)&&x.shelf!==to){push34(x,'box',x.shelf,to,'상자 '+k,{},t);setF(x,'shelf',to,t);followMv37(x,to,t);markItem(x.id);n++}}
+    for(const x of a)if(isLed(x)){if(locOf(x)===to)continue;/* v68 M7: 점검한 대장 철은 상자와 함께 옮김(이동 기록에 '상자 N'으로 남음). 점검 안 한 철·보류 철은 그대로 두고 알림 */if(!mvOk67(x)||H.has(x.id)){l67++;continue}const f68=locOf(x);record34(x,'plan',f68,to,'상자 '+k,'',t);setMoved(x,true,'상자 '+k);markItem(x.id);n++}else if(x.shelf!==to&&H.has(x.id))h++;else if(!isLed(x)&&x.shelf!==to){if(x.to===to&&!x.mvd)record34(x,'cancel',locOf(x),x.to,'상자 '+k,'',t); /* v85: 계획의 받을 서가로 상자째 옮기면 보낼 곳=받을 곳인 계획이 남아 완료도 못 했음 → 계획을 끝냄 */push34(x,'box',x.shelf,to,'상자 '+k,{},t);setF(x,'shelf',to,t);followMv37(x,to,t);markItem(x.id);n++}}}finally{H85=null} /* v85: 철마다 held37 다시 훑지 않게 */
   if(!M.shelves[to]||M.shelves[to].del)M.shelves[to]=shNew(to,t,Object.keys(M.shelves).length,M.shelves[to]);
   markMeta();BX.sel.clear();renderMove();toast(`상자 ${m}개를 ${to}(으)로 옮겼습니다${n?` · 철 ${n}건의 서가가 바뀜`:''}${h?` · 확인이 필요한 철 ${h}건은 그대로`:''}${l67?` · 점검 안 했거나 확인이 필요한 대장 철 ${l67}건은 그대로입니다`:''}`,h||l67?'w':'');return {m,n}}
 /* 상자 위치만 정함 (안의 철 서가는 그대로) — 위치 다른 철을 상자 쪽에 맞추려면 [철 서가 맞추기] */
@@ -49,4 +49,4 @@ function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind='보존
     const hid=L.filter(k=>!show.some(b=>b.k===k)).length,n=L.reduce((m,k)=>m+((all.find(b=>b.k===k)||{a:[]}).a.filter(x=>!isLed(x)&&x.shelf!==to).length),0);
     if(!await modal(`<h3>상자 ${L.length}개를 ${esc(to)}(으)로 옮길까요?</h3><p class="sm">${n?`안의 철 ${n}건의 서가가 바뀝니다`:'상자 위치만 바뀝니다'}${hid?` · <b class="warnmsg">거르기로 안 보이는 상자 ${hid}개 포함</b>`:''}. 옮기기 전에 복구 지점을 남깁니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'옮기기',v:1}]))return;
     bxMove(L,to)};
-  $$('#bxPan [data-bfit]').forEach(b=>b.onclick=async()=>{await snapTake('상자 위치 맞추기 전');const n=bxFit(b.dataset.bfit);renderMove();toast(n?`상자 ${b.dataset.bfit}: 철 ${n}건의 서가를 맞췄습니다`:`상자 ${b.dataset.bfit}: 맞출 철이 없습니다 (옮김을 마친 철·확인이 필요한 철은 건너뜀)`,n?'':'w')})}
+  $$('#bxPan [data-bfit]').forEach(b=>b.onclick=async()=>{if(ro65())return;await snapTake('상자 위치 맞추기 전');const n=bxFit(b.dataset.bfit);renderMove();toast(n?`상자 ${b.dataset.bfit}: 철 ${n}건의 서가를 맞췄습니다`:`상자 ${b.dataset.bfit}: 맞출 철이 없습니다 (옮김을 마친 철·확인이 필요한 철은 건너뜀)`,n?'':'w')})}

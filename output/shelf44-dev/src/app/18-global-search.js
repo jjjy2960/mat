@@ -62,7 +62,7 @@ async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
   q.addEventListener('compositionend',()=>{clearTimeout(gsT41);gsT41=setTimeout(run41,I.size<3000?0:140)});
   q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,acts.length+Math.min(hits.length,30)-1);paint()}
     else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);paint()}
-    else if(e.key==='Enter'){e.preventDefault();if(gsT41){clearTimeout(gsT41);gsT41=0;run41()}pick(sel)}});
+    else if(e.key==='Enter'){if(e.isComposing||e.keyCode===229)return; /* v85: 한글 조합 중 Enter는 짧은 검색어 결과로 다른 철을 열었음 */e.preventDefault();if(gsT41){clearTimeout(gsT41);gsT41=0;run41()}pick(sel)}});
   acts=recentActs();paint();setTimeout(()=>q.focus(),0);
   await p;gsOpen=false}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='k'||e.key==='K')){e.preventDefault();gsShow()}});
@@ -100,7 +100,7 @@ function kbUndo(e){const t=e.target;
   /* v22: 같은 조사·[입력]에서 낸 '되돌리기'만 Ctrl+Z로 (다른 조사의 같은 번호 철, 다른 기능의 되돌리기를 건드리지 않게) */
   if(UNDO&&(UNDO.sid!==M?.sid||UNDO.tab!=='input'||now()-UNDO.at>12e4||!UNDO.el?.isConnected))UNDO=null;  /* v32: 2분이 지났거나 알림이 사라졌으면 되돌리지 않음 */
   if(TAB==='input'&&UNDO&&F.mode==='new'){
-    if(fEl('Title').value.trim()){toast('제목 칸에 입력 중인 내용이 있어 되돌리지 않았습니다. 칸을 비우고 다시 Ctrl+Z','w');return true}
+    if(fEl('Title').value.trim()||draftTouched){toast('다음 철 칸에 입력 중인 내용이 있어 되돌리지 않았습니다. 칸을 비우고 다시 Ctrl+Z','w');return true} /* v85 */
     const u=UNDO;UNDO=null;if(u.el)u.el.remove();u.fn();return true}
   if(isTyping(t))return false;
   toast(TAB==='input'?'되돌릴 것이 없습니다 (방금 새로 저장한 철만 되돌릴 수 있습니다. 합치기는 [작업 도구] > 복구 지점에서 되돌립니다)':'되돌리기는 [입력]에서 방금 저장한 철만 됩니다');return true}

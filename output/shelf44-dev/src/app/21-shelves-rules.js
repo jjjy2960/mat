@@ -168,7 +168,7 @@ function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it)
    for(const c of tr.querySelectorAll('.cell')){all++;const id=(c.dataset.go||c.title||c.textContent||'').toLowerCase();
     const ok=(!q||id.includes(q)||th.toLowerCase().startsWith(q))&&(!mo||!c.classList.contains('done'));c.style.display=ok?'':'none';if(ok){any=true;shown++}}
    tr.style.display=any?'':'none'}
-  const sp=m.previousElementSibling&&m.previousElementSibling.querySelector('.xs');if(sp)sp.textContent=(q||mo)?`${shown} / ${all}칸`:''};
+  const sp=m.previousElementSibling&&m.previousElementSibling.querySelector('.xs');if(sp){const t85=(q||mo)?`${shown} / ${all}칸`:'';if(sp.textContent!==t85)sp.textContent=t85}}; /* v85: 같은 글자를 다시 넣어도 화면 변화로 잡혀 검색어가 있는 동안 0.13초마다 다시 돌았음(태블릿 전지 소모) */
  let tm=0;const run=()=>{tm=0;try{
    for(const e of document.querySelectorAll('#main44 input:not([type=hidden]),#main44 select,#main44 textarea,.modal input:not([type=hidden]),.modal select,.modal textarea,dialog input,dialog select'))if(!nm(e))lab(e);
    mapq()}catch(e){quiet(e)}};

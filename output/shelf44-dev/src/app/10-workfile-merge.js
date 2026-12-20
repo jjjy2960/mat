@@ -281,7 +281,7 @@ async function previewStage(stage,name){
   const two=new Map();for(const id of ids){const b=items.get(id);if(!b||b.del||I.has(id)||!b.shelf||!b.by)continue;const m=mine.get(b.shelf);if(m&&[...m].some(w=>w!==b.by)){if(!two.has(b.shelf))two.set(b.shelf,new Set(m));two.get(b.shelf).add(b.by)}}
   if(two.size)tips29.push('<b>같은 서가를 두 사람이 입력했습니다:</b> '+[...two].slice(0,6).map(([s,w])=>esc(s)+' ('+esc([...w].join(', '))+')').join(' · ')+(two.size>6?' 외 '+(two.size-6)+'곳':'')+'. 같은 철이 두 번 들어갔는지 [목록 정리]의 "중복 후보"에서 확인하세요.');
   if(rep.conf)tips29.push('<b>임시번호가 겹칩니다.</b> 두 기기가 같은 기기 기호를 쓰고 있을 수 있습니다. 한쪽 기기에서 [설정]의 기기 기호를 바꾼 뒤 이어서 입력하세요. 겹친 철은 목록에 들어가지 않고 [목록 정리]의 번호 겹침 보관함에 있습니다. 거기서 한 줄씩 새 번호를 주세요.'); /* v41: 실제로는 새 번호를 붙이지 않는데 붙인다고 쓰던 문구 */
-  let old=0;const base=Math.min(...[...I.values()].filter(x=>x.dev!=='LEDGER').map(x=>x.at||Infinity),M.seenT||Infinity);for(const id of ids){const b=items.get(id);if(b&&!I.has(id)&&b.at&&isFinite(base)&&b.at<base-366*864e5)old++}
+  let old=0;const base=(()=>{let m=M.seenT||Infinity;for(const x of I.values())if(x.dev!=='LEDGER'&&(x.at||Infinity)<m)m=x.at;return m})() /* v85: Math.min(...큰 배열)은 13만 철 넘으면 '호출 스택 초과'로 합치기가 멈춤 */;for(const id of ids){const b=items.get(id);if(b&&!I.has(id)&&b.at&&isFinite(base)&&b.at<base-366*864e5)old++}
   if(old)tips29.push('<b>상대 기기 시계를 확인하세요.</b> 받을 철 '+old+'건의 저장 시각이 1년 넘게 이릅니다. 시계가 틀리면 나중에 고친 내용이 옛 내용에 밀릴 수 있습니다.')}
  {/* v63: 두 기기가 같은 상자 번호를 따로 만들었으면 합친 뒤 한 상자로 섞였는데 알리지 않았음 */const bx=Object.entries(meta.boxes||{}).filter(([k,b])=>{const c=M.boxes&&M.boxes[k];return b&&c&&b.dev&&c.dev&&b.dev!==c.dev}).map(([k])=>k);
  if(bx.length)tips29.push('<b>같은 상자 번호를 두 기기가 따로 만들었습니다:</b> '+bx.slice(0,8).map(esc).join(', ')+(bx.length>8?' 외 '+(bx.length-8)+'개':'')+'. 합치면 한 상자로 보입니다. 실제 상자를 확인하고 한쪽 철을 다른 번호로 옮기세요. 앞으로는 새 상자 번호에 기기 기호가 붙습니다(A-001).')}
@@ -341,7 +341,7 @@ const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:
 function mergeMeta(w){
  if(!M.policy27&&M.sid===w.sid&&Array.isArray(w.policy27?.required))M.policy27={required:w.policy27.required.filter(k=>Object.hasOwn(col27,k)),min:Number(w.policy27.min)||0};
   /* 기준표: 더 나중 것 */
-  if(w.codes&&(w.codes.t||0)>(M.codes.t||0)){M.codes=clone(w.codes);CK=null}
+  if(w.codes&&(w.codes.t||0)>(M.codes.t||0)&&Array.isArray(w.codes.tasks)&&Array.isArray(w.codes.depts)){M.codes=clone(w.codes);CK=null} /* v85: 모양이 깨진 기준표를 받으면 모든 화면 검사가 멈췄음 */
   for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
   for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}

@@ -117,7 +117,7 @@ async function ledLoad(){
   /* 철 만들기 */
   const t=now();let n=0,badY=0,badR=0;const mapK=['serial','shelf','box','dept','task','title','form','regNo','reg','vol','opinion'];
   let skipX=0;
-  for(const [r,a] of data){if(G.some(g=>g.cols.chk&&ledS(a[g.cols.chk-1])==='대장외')){skipX++;continue}  /* v32: 지난 결과 엑셀의 '대장외' 줄은 대장 철이 아님 */
+  for(const [r,a] of data){if(G.some(g=>g.cols.chk&&ledS(a[g.cols.chk-1])==='대장외')){skipX++;continue}if(G.some(g=>g.cols.chk&&ledS(a[g.cols.chk-1])==='권별'))continue; /* v85: 권별 철 줄도 대장 철이 아님(대장 철의 권 수로 다시 만들어짐) */  /* v32: 지난 결과 엑셀의 '대장외' 줄은 대장 철이 아님 */
     const it=blankItem(fmtId('L',r));Object.assign(it,{dev:'LEDGER',by:'',at:1,pos:r,code:'L',n:r,lr:a,ft:{}});
     for(const k of mapK){const c=col(k);if(c&&a[c-1]!=null)it[k==='serial'?'lsn':k==='box'?'lbox':k]=k==='serial'||k==='box'?a[c-1]:ledS(a[c-1])}
     /* v32: '2019년'·날짜(2015-03-02)·'2012.3'도 네 자리 연도를 뽑음. '생산년도|종료년도'처럼 시작연도 칸 없이 한 칸 연도와 종료연도가 짝이면 한 칸 연도를 시작연도로 */
@@ -420,7 +420,7 @@ function ckFind(){const q=CKS.q;const box=$('#ckRes');if(!box)return;if(!q){box.
     toast(it.shelf===s?'있음으로 했습니다':`위치다름 · 실제 ${s} (대장 ${it.shelf})`);CKS.q='';renderCheck()})}
 
 /* ---- 결과 엑셀 ---- */
-TS.chk=['점검결과 (대장 점검)',it=>isLed(it)?(it.chk||'미점검'):'대장외'];
+TS.chk=['점검결과 (대장 점검)',it=>isLed(it)?(it.chk||'미점검'):it.ledOf?'권별':'대장외']; /* v85: 대장 철의 권별 철까지 '대장외'로 나와 대장외 수가 부풀고, 이어서 점검할 때 빠졌음 */
 TS.real=['실제 서가번호 (대장 점검)',it=>isLed(it)&&it.chk==='위치다름'?it.real:''];
 /* v61: TS.cnote가 합쳐 쓴 '비고 / 상태 / 실물 칸: 값' 글자를 이어서 불러올 때 되돌림 */
 function cnoteParse61(s){const out={note:'',cond:[],fix:[]};const rest=[];const K={'제목':'title','부서':'dept','시작연도':'y1','종료연도':'y2','보존기간':'ret'};

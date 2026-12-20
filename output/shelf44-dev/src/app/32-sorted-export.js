@@ -3,7 +3,7 @@
    정렬 설정은 이름을 붙여 저장(M.sorts, 작업 파일로 다른 PC에 퍼짐, 항목마다 더 나중 것)하고
    [목록 정리]·[목록대장 엑셀]의 순서에도 고를 수 있음. 내보낸 기록은 이 기기에만(M.expLog). */
 const SK={
-  dept:['생산부서','t',x=>dNow58(x.dept)],task:['단위과제','t',x=>x.task],ret:['보존기간','ret',x=>x.ret],
+  dept:['생산부서','t',x=>dNow58(x.dept)],task:['단위과제','t',x=>tNow58(x.task)] /* v85: 보이는 통합 이름으로 정렬·묶음 */,ret:['보존기간','ret',x=>x.ret],
   y2:['생산연도(종료)','n',x=>yEnd(x)||null],y1:['생산연도(시작)','n',x=>yNum(x.y1)||null],exp:['보존기간 만료연도','exp',x=>expiry(x)],
   shelf:['서가','shelf',x=>x.shelf],box:['상자','t',x=>x.box],serial:['일련번호','n',x=>x.serial],id:['임시번호','t',x=>x.id],
   title:['기록물철 제목','t',x=>titleV(x)],reg:['등록여부','t',x=>x.reg||'미등록'],form:['형태','t',x=>x.form],by:['입력자','t',x=>x.by]};

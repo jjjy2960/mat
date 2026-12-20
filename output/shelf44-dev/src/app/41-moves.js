@@ -11,7 +11,9 @@ const mvFromOf=it=>it.mvd?(it.mvFrom||''):locOf(it);
 const mvOk67=x=>!!locOf(x)&&(!isLed(x)||x.chk==='있음'||x.chk==='위치다름'&&!!x.real);
 const movable=()=>{const b=held37();return live().filter(x=>!x.ledOf&&!b.has(x.id)&&mvOk67(x))};
 /* v37: 충돌·삭제 보류 철은 고급 이동에서도 옮기지 않음 (간단 이동과 같은 기준) */
-function held37(){const b=new Set([...M.conflicts,...(M.fconf||[])].map(a=>a.id));for(const x of I.values())if(!x.del&&(x.hold||b.has(x.id))){b.add(x.id);if(x.ledOf)b.add(x.ledOf)}return b} /* v22: 권별 철은 대장 철을 따라 움직임 */
+/* v85: 여러 철을 한꺼번에 바꿀 때 철마다 전체를 다시 훑어 3천 철에 2초씩 멈췄음 → 한 번 만든 목록을 그 작업 동안 다시 씀 */
+let H85=null;function withHeld85(fn){H85=null;H85=held37();try{return fn()}finally{H85=null}}
+function held37(){if(H85)return H85;const b=new Set([...M.conflicts,...(M.fconf||[])].map(a=>a.id));for(const x of I.values())if(!x.del&&(x.hold||b.has(x.id))){b.add(x.id);if(x.ledOf)b.add(x.ledOf)}return b} /* v22: 권별 철은 대장 철을 따라 움직임 */
 /* 서가 목록 글자: ‘05-01~05-12’(끝 숫자만 다르면 번호를 늘려 만듦), ‘01~03’(아는 서가 중 사이), 쉼표·줄바꿈으로 여러 개 */
 function shelfSpan(q,known){const K=known||[...new Set([...shelfList().map(s=>s.id),...live().map(x=>locOf(x)).filter(Boolean)])].sort(ncmp);const out=[];
   for(const part of String(q||'').split(/[,\n]+/).map(s=>s.trim()).filter(Boolean)){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
@@ -29,8 +31,8 @@ function planPairs(txt){const lines=String(txt||'').split(/\n/).map(s=>s.trim())
     const A=shelfSpan(m[1]),B=shelfSpan(m[2]);if(!A||!B||!A.length||!B.length){bad.push(ln);continue}
     {const bb53=B.map(shelfBad22).find(Boolean);if(bb53){bad.push(ln+' ('+bb53+')');continue}}  /* v53: 고급 계획의 받을 서가는 번호 규칙을 안 봐서 '<img …>'·'__proto__' 같은 값도 서가로 들어갔음 → [입력]·간편 이동과 같은 규칙 */
     if(B.length!==1&&A.length!==B.length){bad.push(ln+' (보낼 칸 수와 받을 칸 수가 다름)');continue}
-    let k=0;A.forEach((a,i)=>{const to=B.length===1?B[0]:B[i];if(a===to)return;if(sent.has(a)){if(sent.get(a)!==to)bad.push(`${a} > ${to} (위 줄에서 이미 ${sent.get(a)}로 보냄)`);return}sent.set(a,to);for(const it of L)if(!it.mvd&&locOf(it)===a){record34(it,'plan',a,to,'서가 일괄 계획','',t);markItem(it.id);k++}});
-    const sk67=live().filter(x=>!x.ledOf&&!x.mvd&&!x.to&&A.includes(locOf(x))&&!mvOk67(x)&&!(isLed(x)&&x.chk==='없음')).length;/* v67: 빠진 철 수를 알려 줌 */
+    let k=0;A.forEach((a,i)=>{const to=B.length===1?B[0]:B[i];if(a===to)return;if(sent.has(a)){if(sent.get(a)!==to)bad.push(`${a} > ${to} (위 줄에서 이미 ${sent.get(a)}로 보냄)`);return}sent.set(a,to);for(const it of L)if(locOf(it)===a){record34(it,'plan',a,to,'서가 일괄 계획','',t);markItem(it.id);k++}});
+    const sk67=live().filter(x=>!x.ledOf&&!(x.to&&!x.mvd)&&A.includes(locOf(x))&&!mvOk67(x)&&!(isLed(x)&&x.chk==='없음')).length;/* v67: 빠진 철 수를 알려 줌 */
     rep.push(`${m[1].trim()} → ${m[2].trim()}: ${k}철`+(sk67?` (점검 안 한 대장 철 ${sk67}철은 빠짐 · 대장 점검 먼저)`:''));n+=k}
   return {n,bad,rep}}
 function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)return {err:'옮길 철의 서가 범위를 확인하세요 (예: 01-01~03-08)'};
@@ -38,7 +40,7 @@ function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)retur
   {const bb53=T.map(shelfBad22).find(Boolean);if(bb53)return {err:'받을 서가: '+bb53}}  /* v53 */
   const cap=Math.max(1,parseInt(o.cap,10)||0);if(!(parseInt(o.cap,10)>0))return {err:'한 칸에 넣을 권 수를 숫자로 적으세요'};
   const sps=sp?new Set(sp):null;
-  let R=movable().filter(x=>!x.mvd&&inSpan(sps,locOf(x)));
+  let R=movable().filter(x=>inSpan(sps,locOf(x))); /* v85: 앞서 이 서가로 옮겨 온 철(mvd)이 서가 통째 계획에서 빠져 서가에 남았음 — 간편 이동처럼 지금 그 서가에 있는 철은 모두 포함 */
   if(o.fk&&SK[o.fk])R=R.filter(x=>skLabel(o.fk,x)===(o.fv||''));
   let cmp;if(o.sort&&o.sort.startsWith('p:')){const p=soPreset(o.sort.slice(2));cmp=soCmp(p?p.keys:SO.keys)}else if(o.sort==='dts')cmp=soCmp(SO.keys);else cmp=(a,b)=>ncmp(locOf(a),locOf(b))||a.pos-b.pos;
   R.sort(cmp);
@@ -51,7 +53,7 @@ function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)retur
     cur[1].push(x);used+=q}
   return {plan,left,leftV,n:R.length,nv:R.reduce((m,x)=>m+qtyOf(x),0),cap,T}}
 /* v67 M1: 자릿수만 다른 같은 번호(5-1 ↔ 05-01, a-1 ↔ A-01)를 찾음 */
-function near67(to,names){const k=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/\d+/g,m=>String(+m));const key=k(to);return names.find(s=>s&&s!==to&&k(s)===key)||''}
+function near67(to,names){{const s29=typeof shelfNear29==='function'?shelfNear29(to):'';if(s29&&names.includes(s29))return s29} /* v85: [입력]과 같은 규칙으로 '5.1'·'5 1'도 05-01로 알아봄 */const k=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/\d+/g,m=>String(+m));const key=k(to);return names.find(s=>s&&s!==to&&k(s)===key)||''}
 function movePlanned(){return live().filter(x=>x.to)}
 const labels34={plan:'이동 계획',move:'배치 완료',undo:'완료 취소',cancel:'계획 취소',review:'재검수',old:'이전 판 배치',box:'상자 이동',fit:'상자 위치 반영'};
 const when34=t=>{const d=new Date(+t);return t&&Number.isFinite(d.getTime())?d.getFullYear()+'.'+pad(d.getMonth()+1,2)+'.'+pad(d.getDate(),2)+' '+pad(d.getHours(),2)+':'+pad(d.getMinutes(),2)+':'+pad(d.getSeconds(),2):'시각 미상'};
@@ -609,7 +611,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
   $('#mvPairs').onkeydown=e=>e.stopPropagation();
   /* v39: 다른 버튼·거르기로 화면을 다시 그리면 아직 넣지 않은 계획 ①·② 글이 사라졌음 → MV에 둠 */
   $('#mvPairs').oninput=e=>MV.pairs=e.target.value;$('#mvFrom').oninput=e=>MV.f=e.target.value.trim();$('#mvTo').oninput=e=>MV.t=e.target.value.trim();$('#mvCap').oninput=e=>MV.c=e.target.value.trim();
-  $('#mvPairGo').onclick=()=>{snapTake('이동 계획 전');const r=planPairs($('#mvPairs').value);$('#mvPairMsg').innerHTML=(r.rep.length?r.rep.map(esc).join('<br>'):'')+(r.bad.length?`<div class="warnbox">알아보지 못한 줄: ${r.bad.map(esc).join(' / ')}</div>`:'');if(r.n){toast(`${r.n}철을 계획에 넣었습니다`);MV.pairs='';const m=$('#mvPairMsg').innerHTML;renderMove();$('#mvPairMsg').innerHTML=m}};
+  $('#mvPairGo').onclick=()=>{if(ro65())return; /* v85: 읽기 전용·합치는 중에는 저장되지 않으므로 막음 */snapTake('이동 계획 전');const r=planPairs($('#mvPairs').value);$('#mvPairMsg').innerHTML=(r.rep.length?r.rep.map(esc).join('<br>'):'')+(r.bad.length?`<div class="warnbox">알아보지 못한 줄: ${r.bad.map(esc).join(' / ')}</div>`:'');if(r.n){toast(`${r.n}철을 계획에 넣었습니다`);MV.pairs='';const m=$('#mvPairMsg').innerHTML;renderMove();$('#mvPairMsg').innerHTML=m}};
   /* 계획 ② */
   const fillFv=()=>{const k=$('#mvFk').value;const s=$('#mvFv');if(!k){s.innerHTML='<option value="">—</option>';s.disabled=true;return}s.disabled=false;
     const c=new Map();for(const x of movable())if(!x.mvd){const v=skLabel(k,x);c.set(v,(c.get(v)||0)+1)}
@@ -623,15 +625,15 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     last={o,r};$('#mvFillGo').disabled=false;
     $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철${r.nv>r.n?` (${r.nv.toLocaleString()}권)`:''}</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}권까지${r.nv>r.n?', 여러 권인 철은 권 수만큼':''})${r.left?` · <b class="warn">${r.left}철(${r.leftV}권)은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 빈 칸 ${r.T.length-r.plan.length}`:''}</p>
      <div class="scroll" style="max-height:260px"><table class="t sm"><thead><tr><th>받을 서가</th><th>철</th><th>권</th><th>처음</th><th>끝</th></tr></thead><tbody>${r.plan.map(([s,a])=>`<tr><td class="nw"><b>${esc(s)}</b></td><td class="n">${a.length}</td><td class="n">${a.reduce((m,x)=>m+qtyOf(x),0)}</td><td>${esc(titleV(a[0]))}</td><td>${esc(titleV(a[a.length-1]))}</td></tr>`).join('')}</tbody></table></div>`};
-  $('#mvFillGo').onclick=()=>{if(!last)return;if(!same(opt(),last.o)){last=null;$('#mvFillGo').disabled=true;return toast('조건이 바뀌었습니다. [미리 보기]를 다시 누르세요','w')} /* v37: 바꾸기 전 미리 보기가 들어가던 문제 */
-    snapTake('이동 계획 전');const t=now();let n=0;for(const [s,a] of last.r.plan)for(const it of a){if(locOf(it)===s)continue;record34(it,'plan',locOf(it),s,'순차 배치 계획','',t);markItem(it.id);n++}
+  $('#mvFillGo').onclick=()=>{if(!last||ro65())return;if(!same(opt(),last.o)){last=null;$('#mvFillGo').disabled=true;return toast('조건이 바뀌었습니다. [미리 보기]를 다시 누르세요','w')} /* v37: 바꾸기 전 미리 보기가 들어가던 문제 */
+    snapTake('이동 계획 전');const t=now();let n=0;withHeld85(()=>{for(const [s,a] of last.r.plan)for(const it0 of a){const it=I.get(it0.id);if(!it||it.del||held37().has(it.id)||locOf(it)===s)continue; /* v85: 미리 보기 뒤 합치기 등으로 바뀐 철은 지금 값으로 다시 봄 */record34(it,'plan',locOf(it),s,'순차 배치 계획','',t);markItem(it.id);n++}});
     toast(`${n}철을 계획에 넣었습니다${last.r.left?` (자리가 모자란 ${last.r.left}철은 빠짐)`:''}`);last=null;renderMove()};
   /* 체크 */
   if(P.length){const pick=v=>{MV.from=v;renderMove()};$('#mvSel').onchange=()=>pick($('#mvSel').value);
     $('#mvP').onclick=()=>{const i=froms.indexOf(MV.from);if(i>0)pick(froms[i-1])};$('#mvN').onclick=()=>{const i=froms.indexOf(MV.from);if(i<froms.length-1)pick(froms[i+1])};
     $$('[data-mf]',box).forEach(b=>b.onclick=()=>{MV.flt=b.dataset.mf;renderMove()});
     $$('tr[data-id]',box).forEach(tr=>{const it=I.get(tr.dataset.id);$('[data-mv]',tr).onclick=()=>{if(ro65())return;setMoved(it,!it.mvd);renderMove()};$('[data-un]',tr).onclick=()=>{if(ro65())return;record34(it,'cancel',locOf(it),it.to,'고급 계획');markItem(it.id);renderMove()}});
-    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v||ro65())return;snapTake('모두 옮김 전',true);/* v67 M6: 한꺼번에 바꾸는데 복원 지점도, 읽기 전용 확인도 없었음 */let n=0;for(const it of L)if(setMoved(it,true)!==false)n++;renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
+    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v||ro65())return;snapTake('모두 옮김 전',true);/* v67 M6: 한꺼번에 바꾸는데 복원 지점도, 읽기 전용 확인도 없었음 */let n=0;withHeld85(()=>{for(const it of L)if(setMoved(it,true)!==false)n++});renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
   $('#mvXlsx').onclick=moveXlsx;bxRender();
   $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v||ro65())return;snapTake('계획 모두 지우기 전',true);/* v67 M6 */const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
 /* v22: 고급 흐름도 간단 흐름(stage33)처럼 대장 철의 권별 철을 함께 옮김 */

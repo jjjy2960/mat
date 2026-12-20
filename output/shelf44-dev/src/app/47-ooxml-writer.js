@@ -81,11 +81,11 @@ async function perf29(){
 }
 async function export29(){
  await flush();if(saveErr)throw Error(saveErr);
- const h=workFile([]),count=I.size,id=uid(),dirty=M.dirty,parts=[];let batch=[],n=0,hash='';
+ const h=workFile([]),count=I.size,id=uid(),dirty=chgKey85(),parts=[];let batch=[],n=0,hash='';
  async function push(obj){const line=JSON.stringify(obj);hash=await digest23(hash+line);parts.push(new Blob([line+'\n']))}
  waitUI('분할 JSON 내보내기',0,count);
  try{await push({type:'slr-stream/1',id,count,h});for(const a of I.values()){batch.push(a);if(batch.length===1000){await push(batch);batch=[];n+=1000;waitUI('분할 JSON 내보내기',n,count);await delayFrame();if(jobCancel)throw Error('취소')}}
- if(batch.length)await push(batch);if(dirty!==M.dirty)throw Error('자료가 바뀌어 다시 생성해야 합니다');
+ if(batch.length)await push(batch);if(dirty!==chgKey85())throw Error('자료가 바뀌어 다시 생성해야 합니다');
  parts.push(JSON.stringify({hash}));await download(new Blob(parts,{type:'application/x-ndjson'}),'서가_'+stamp()+'.jsonl')
  }finally{stopWait()}
 }

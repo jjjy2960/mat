@@ -110,7 +110,7 @@ function boxSummary(R,key=x=>x.box,ser=x=>x.serial){const g=new Map();for(const 
     /* 연도 ‘미상’은 숫자 계산에서 빼고 따로 표시 */
     const unk=a.some(x=>!(yNum(x.y2)||yNum(x.y1))&&(x.y2==='미상'||x.y1==='미상'));const y1s=a.map(x=>yNum(x.y1)||yNum(x.y2)).filter(Boolean);
     const yr0=ys.length?(Math.min(...ys)===Math.max(...ys)?String(Math.min(...ys)):`${Math.min(...ys)}~${Math.max(...ys)}`):'';
-    return {no:/^\d+$/.test(no)?+no:no,n:a.length,items:a,y1:y1s.length?Math.min(...y1s):'',yr:unk?(yr0?yr0+', 미상':'미상'):yr0,ret:u(x=>retL(x.ret)).join(', '),task:u(x=>tNow58(x.task)).join(', '),dept:u(x=>dNow58(x.dept)).join(', '),ser:ss.length?`${Math.min(...ss)}~${Math.max(...ss)}`:'',ids:a.map(x=>x.id).sort(ncmp)}})}
+    return {no:/^\d+$/.test(no)?+no:no,n:a.length,items:a,y1:y1s.length?Math.min(...y1s):'',yr:unk?(yr0?yr0+', 미상':'미상'):yr0,yrA:(()=>{if(!y1s.length)return unk?'미상':'';const lo=Math.min(...y1s),hi=Math.max(...ys,...y1s),r=lo===hi?String(lo):lo+'~'+hi;return unk?r+', 미상':r})(), /* v85: 표지·상자 목록의 생산연도는 시작~끝 (2015~2017 한 철이 '2017'로만 나왔음). 이관목록 '종료 범위' 칸은 yr 그대로 */ret:u(x=>retL(x.ret)).join(', '),task:u(x=>tNow58(x.task)).join(', '),dept:u(x=>dNow58(x.dept)).join(', '),ser:ss.length?`${Math.min(...ss)}~${Math.max(...ss)}`:'',ids:a.map(x=>x.id).sort(ncmp)}})}
 $('#outWork').onclick=async()=>{const R=[...I.values()].sort((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);const ck=checks();
   const cols=[['임시번호','id',10],['서가','shelf',9],['서가 안 순서',null,8],['기록물철 제목','title',46],['권호','vol',7],['생산연도(시작)','y1',9],['생산연도(종료)','y2',9],['생산부서',null,14],['통일 전 부서명',null,14],['단위과제','task',20],['보존기간',null,9],['보존기간 만료연도',null,10],['등록여부','reg',9],['등록번호','regNo',14],['형태','form',10],['상태',null,14],['비고','note',30],['상자번호','box',9],['일련번호','serial',8],['처리과 의견','opinion',16],['확정',null,6],['검사',null,24],['입력자','by',10],['입력 시각',null,16],['지움',null,6],...xCols(true).map(c=>[c.nice,'x:'+c.key,14])];
   const posIdx=new Map();const byS=new Map();for(const it of R){if(it.del)continue;const k=it.shelf;byS.set(k,(byS.get(k)||0)+1);posIdx.set(it.id,byS.get(k))}
@@ -144,7 +144,7 @@ const cvCut39=()=>boxRange.cut?' · 범위 하나는 2000상자까지만 찍습�
    포장(운반) 상자는 보존상자 표지와 헷갈리지 않게 머리에 밝힘 */
 function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6)'){return `<div class="cov${half?' half':''}"><table>
   <tr><th>상자번호</th><td><span class="bn">${esc(b.no)}</span></td></tr>
-  <tr><th>생산연도</th><td>${esc(b.yr)}</td></tr>
+  <tr><th>생산연도</th><td>${esc(b.yrA)}</td></tr>
   <tr><th>생산기관</th><td>${esc(M.org||'')}</td></tr>
   <tr class="cvtall"><th>업무명</th><td>${esc(b.task)}</td></tr>
  </table><table class="cvx"><caption>보조 정보 (별표 6 항목 아님)</caption>
@@ -154,14 +154,14 @@ function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6)'){ret
  </table><div class="ft"><span>${esc(M.name)} · 임시번호 ${esc(b.ids[0])}${b.ids.length>1?' 외 '+(b.ids.length-1):''}<br>${esc(kind)} · ${fmtT(now()).slice(0,10)}</span></div></div>`}
 /* v60: 별표 6 크기(가로 9cm × 세로 7.5cm, 항목 3cm + 내용 6cm, 칸 높이 1.5·1.5·1.5·3cm) 표지를 A4 한 장에 6개(2×3). 상자 옆면에 바로 붙여 씀 */
 function label60(b){return `<div class="lab60"><table>
-  <tr><th>상자번호</th><td class="bn60">${esc(b.no)}</td></tr><tr><th>생산연도</th><td>${esc(b.yr)}</td></tr>
+  <tr><th>상자번호</th><td class="bn60">${esc(b.no)}</td></tr><tr><th>생산연도</th><td>${esc(b.yrA)}</td></tr>
   <tr><th>생산기관</th><td>${esc(M.org||'')}</td></tr><tr class="t60"><th>업무명</th><td>${esc(b.task)}</td></tr></table>
   <p>${esc(b.ret)} · ${esc(b.dept)} · ${b.n}철</p></div>`}
 function coverPages(B,per,kind){const pages=[];if(per===6){for(let i=0;i<B.length;i+=6)pages.push(`<div class="pg"><div class="lab60g">${B.slice(i,i+6).map(b=>label60(b)).join('')}</div></div>`);return pages.join('')}for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2,kind)).join('')}</div>`);return pages.join('')}
 /* 상자별 철 목록. idc: 번호 칸 (이름, 값), ser: 일련 칸 값, ttl: 머리 이름 */
 function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번호',x=>x.id],ttl=o.ttl||'상자';const pages=[];
   for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));
-    for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yr)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(tNow58(x.task))}</td><td>${esc(dNow58(x.dept))}</td></tr>`).join('')}</tbody></table></div></div>`)}
+    for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yrA)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(tNow58(x.task))}</td><td>${esc(dNow58(x.dept))}</td></tr>`).join('')}</tbody></table></div></div>`)}
   return pages}
 $('#cvPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
   /* v41: 범위 없이 상자가 많으면 먼저 물음(4,650상자를 한 번에 그려 수십 초 멈추던 문제) */

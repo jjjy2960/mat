@@ -128,14 +128,16 @@ function e9Parse(s){const out={toks:[]};const N=e9Names();const words=String(s||
   /* v71: 제목 안에 든 낱말(‘총무과 업무계획 2019’의 총무과, ‘5년 계획 수립’의 5년)까지 칸으로 가져가며 제목에서 빼 버렸음.
      → 제목에서 빼는 것은 줄 끝에 이어 붙인 낱말만. 보존기간·권호는 줄 끝 낱말에서만 읽고, 연도·부서·단위과제는 제목 안에 있어도 칸에 채움(제목은 그대로) */
   const RET=/^(영구|준영구|(1|3|5|10|30)\s*년)$/,VOL=/^\d+\/\d+$/,YR=/^((?:1[5-9]|20)\d{2})(?:\s*[-~]\s*((?:1[5-9]|20)?\d{2}))?(년도?|학년도)?$/;
-  const kind=w=>RET.test(w)?'ret':VOL.test(w)?'vol':YR.test(w)?'y':N.d.has(w)?'dept':N.t.has(w)?'task':'';
+  /* v85: 두 자리 끝은 앞 연도보다 크거나 같을 때만 범위(1999-00은 2000). '회의록 2015-03'의 03은 월이라 연도로 보지 않음 */
+  const yr85=w=>{const m=YR.exec(w);if(!m)return null;const a=+m[1];if(!m[2])return [a,a];let b=+m[2];if(m[2].length===2){b=Math.floor(a/100)*100+b;if(b<a){if((a+1)%100===+m[2])b+=100;else return null}}return [a,b>=a?b:a]};
+  const kind=w=>RET.test(w)?'ret':VOL.test(w)?'vol':yr85(w)?'y':N.d.has(w)?'dept':N.t.has(w)?'task':'';
   let cut=words.length;{const seen=new Set();while(cut>0){const k=kind(words[cut-1]);if(!k||seen.has(k))break;seen.add(k);cut--}}
   if(cut===0&&words.length&&kind(words[0])==='y')cut=1;  /* 낱말이 모두 칸 값이면 맨 앞 연도는 제목으로도 둠(예전과 같음) */
   /* 줄 끝 낱말을 먼저 읽고(‘예산 2019 2020 5년’의 연도는 2020), 없는 칸만 제목 안 낱말로 채움 */
   [...words.keys()].sort((a,b)=>(a>=cut?0:1)-(b>=cut?0:1)||a-b).forEach(i=>{const w=words[i];let m;const tail=i>=cut;
     if(tail&&!out.ret&&(m=RET.exec(w))){out.ret=normRet(m[1].replace(/\s/g,''));out.toks.push(['보존',retL(out.ret)]);return}
     if(tail&&!out.vol&&VOL.test(w)){out.vol=w;out.toks.push(['권호',w]);return}
-    if(!out.y1&&(m=YR.exec(w))){const a=+m[1];let b=m[2]?+m[2]:a;if(m[2]&&m[2].length===2)b=Math.floor(a/100)*100+b;out.y1=a;out.y2=b>=a?b:a;out.toks.push(['연도',a+(out.y2!==a?'~'+out.y2:'')]);return}
+    if(!out.y1&&(m=yr85(w))){const a=m[0];out.y1=a;out.y2=m[1];out.toks.push(['연도',a+(out.y2!==a?'~'+out.y2:'')]);return}
     if(!out.dept&&N.d.has(w)){out.dept=w;out.toks.push(['부서',w]);return}
     if(!out.task&&N.t.has(w)){out.task=w;out.toks.push(['단위과제',w]);return}});
   out.title=words.slice(0,cut).join(' ');return out}

@@ -77,8 +77,8 @@ function hubData(){
  const {s,n}=g,ex=s.expected,sg=s.sign;
  if(!ledger){if(ex==null){if(g.id)unknown++}/* v53 B1: 서가 없는 철 묶음('')도 '실물 수 안 적음'으로 세어 등록률·완료 예상이 영영 막혔고 칩 숫자와 달랐음. 그 묶음은 '서가 미지정' 카드로 따로 보임 */else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
  g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 안 적음':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
- g.sig=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')]);
- g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig||g.block?'재검토':sg.state):g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
+ g.sig=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?x.log.filter(h=>!String(h.by||'').startsWith('병합')).length:0),0) /* v85: 합칠 때 받는 쪽에만 생기는 '병합' 기록까지 세면 다른 기기의 승인이 재검토로 풀림 */,g.items.map(x=>x.id).sort().join(',')]);
+ g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig&&sg.sig!==JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')])||g.block?'재검토':sg.state) /* v85: 앞 판 방식으로 만든 승인 표시도 그대로 인정 */:g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
  }
  return {list,actual,people,done,total,unknown,ledger}
 }

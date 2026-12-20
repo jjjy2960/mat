@@ -32,6 +32,7 @@ async function joinFiles30(){if(!M)return;
 async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();/* v39: 입력 탭(setShelf)과 달리 번호 모양 맞춤이 없어 '9-9'가 '09-09' 대신 새 서가가 됐음 */
   {const near=shelfNear29(to),fix=near||shelfFmt35(to);if(fix&&fix!==to){toast(to+' → '+fix+' · '+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'));to=fix}}
   if(!to){toast('옮길 서가 번호를 적으세요','w');return false}
+  {const b=shelfBad22(to);if(b){toast(b,'w');return false}} /* v85: 여기만 번호 규칙을 안 봐서 '01-02~01-05'·'__proto__'가 서가로 들어갔음 */
   if(to===from){toast('지금 서가와 같은 번호입니다','w');return false}
   const L=ids.map(id=>I.get(id)).filter(x=>x&&!x.del&&x.shelf===from);if(!L.length){toast('옮길 철을 고르세요','w');return false}
   const isNew=!M.shelves[to]||M.shelves[to].del;
@@ -70,3 +71,6 @@ BOOT_HOOKS.push(()=>setTimeout(whoCheck30,1600));
 let nudge30=0;
 {const old=sv60;sv60=function(e,dev){old(e,dev);try{if(!M||saveErr)return;const auto=fsh&&fshOk||DESK&&deskLast&&!deskErr;const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0)),step=Math.floor(un/50);
   if(step<nudge30)nudge30=step;if(step>nudge30&&!auto){nudge30=step;setTimeout(()=>{if(M&&!$('#modal.on'))toast(`작업 파일로 저장하지 않은 바뀐 철이 ${un.toLocaleString()}개 쌓였습니다. 화면 위 저장 버튼(Ctrl+S)로 파일을 남기세요`,'w')},1200)}}catch{}}}
+
+/* v85: 위 두 덮어쓰기는 블록 안 이름만 바꿔 window.sv60·window.e9Review(시험·콘솔에서 부르는 것)는 옛 함수였음 → 맞춰 둠 */
+window.sv60=sv60;window.e9Review=e9Review;
