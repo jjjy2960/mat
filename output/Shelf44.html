@@ -1733,6 +1733,10 @@ html[data-screen=pc]:not(.rail15) body:has(#mobile44:not([hidden])) #t-input .nu
 html.in75 #t-input .ibar #inShelf{width:6.2em!important}
 html.in75 #t-input .ibar label[for=inShelf]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html.in75 #t-input .ibar #left36{max-width:4.6em;white-space:normal;line-height:1.15;font-size:12px;text-align:center}
+/* v75: [보존상자 담기]를 켜면 상자 번호 칸이 붙어 한 줄에 다 들어가지 않음(t_v69). 단추 글자를 줄이면 처음 쓰는 작업자에게 불리하고
+   숫자가 길어지면 다시 넘치므로, [서가 완료]를 첫 줄 끝에 두고 상자 줄을 통째로 둘째 줄에 둠 */
+html.in75 #t-input .ibar #shEnd34{order:1}
+html.in75 #t-input .ibar .grp:has(#boxToggle){order:2}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:16px;padding:16px;margin-bottom:14px}
