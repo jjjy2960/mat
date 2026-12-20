@@ -179,3 +179,4 @@ run t_v71 node t_v71.js "$F"   # v71: 입력 권장안(한 줄 입력·연도 �
 run t_v72 node t_v72.js "$F"   # v72: 비상 기록을 창 저장소에도·파일 오류 쉬운 문구·저장 실패 안내
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
+run t_v73 node t_v73.js "$F"   # v73: UI 평가 반영(터치 hover 얼룩·도면 글꼴·서가 이동 단추 이름·선택 단추 색·꺼진 [계획 저장]·번호 칩)

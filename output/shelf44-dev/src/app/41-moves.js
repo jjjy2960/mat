@@ -431,7 +431,7 @@ function renderMove(){
  remember33(p);
  const select=aux?'':plan?names.map(s=>'<option '+(s===p.from?'selected':'')+' value="'+esc(s)+'">'+esc(from33(s))+' · '+place(s).rows.length+'철</option>').join(''):routes.map((k,i)=>'<option value="'+i+'" '+(route33(p.from,p.to)===k?'selected':'')+'>'+esc(JSON.parse(k).map(from33).join(' → '))+' · '+map.get(k).length+'철</option>').join('');
  el.innerHTML=`<div class="mHead33"><h2>서가 이동</h2><span class="hint33 step67">${plan?'① 지금 있는 서가 → ② 옮길 철 → ③ 옮길 서가 → 저장':waiting?'실제로 옮긴 철을 고르고 [옮겼습니다]를 누르세요':v==='done'?'옮긴 기록입니다. 잘못 누른 것만 취소하세요':''}</span></div>
- <div class="flow33">${[['plan','① 계획 세우기'],['wait','② 옮길 차례 '+d.pending],['done','③ 옮김 완료 '+d.finished]].map(([k,l])=>'<button data-mode33="'+k+'" aria-pressed="'+(v===k)+'">'+l+'</button>').join('')}</div>
+ <div class="flow33">${[['plan','계획 세우기'],['wait','옮길 차례 '+d.pending],['done','옮김 완료 '+d.finished]]/* v73: 안쪽 단계(①어디서 ②옮길 철 ③어디로)와 번호가 겹쳐 두 벌로 보였음 → 위 단계는 이름만 */.map(([k,l])=>'<button data-mode33="'+k+'" aria-pressed="'+(v===k)+'">'+l+'</button>').join('')}</div>
  <div id="main34"></div><div class="grid33"><div class="card33">
  <label class="label33" for="src33">${plan?'① 어디서 옮기나요 · 지금 있는 서가':'어디서 → 어디로'}</label>
  <select id="src33" ${select?'':'disabled'}>${select||'<option>해당하는 서가 없음</option>'}</select>
