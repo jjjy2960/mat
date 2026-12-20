@@ -22,7 +22,7 @@ run(process.argv[2],1,async({pg,S,tab,dl,toast})=>{const w=n=>pg.waitForTimeout(
  ok(await S(()=>!!document.querySelector('#t-input .ibar #pin27')),'다시 가로: 위 서가 줄로 돌아감');
  // 3. 작업 파일 내려받기 안내
  const f=await dl(()=>pg.keyboard.press('Control+s'));await w(300);const t=await toast();
- ok(f&&/내려받는 중/.test(t)&&t.includes(f.split('_').slice(1).join('_').slice(0,12)),'작업 파일: 내려받는 중 + 파일 이름 안내 → '+t);
+ ok(f&&/내려받는 중/.test(t)&&t.includes(f.split('/').pop().replace(/^[^_]*_\d+_/,'').slice(0,12)),'작업 파일: 내려받는 중 + 파일 이름 안내 → '+t);
  // 4. 대장 불러오기 안내에 점검 보존상자 칸, 옛 포장박스 칸을 쓸 때 알림
  const mk=(name,cols)=>{const py=OUT+'v75mk.py';fs.writeFileSync(py,"import sys,openpyxl\nwb=openpyxl.Workbook();ws=wb.active\ncols=sys.argv[2].split(',')\nws.append(cols)\nfor i in range(1,5):\n  r=[str(i),'시설 점검 서류 '+str(i),'관리팀','2024','5년','01-01','B12']\n  ws.append(r+['']*(len(cols)-len(r)))\nwb.save(sys.argv[1])\n");__ENV.pyRun([py,OUT+name,cols]);return OUT+name};
  const imp=async(pg,file)=>{await pg.evaluate(()=>document.querySelector('#tabs button[data-t=check]').click());await w(300);const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),pg.click('#ckLoad',{timeout:5000}).catch(()=>null)]);if(!fc)return null;await pg.evaluate(()=>{window.__t75=[];new MutationObserver(()=>{const t=document.querySelector('#toast')?.innerText;if(t)window.__t75.push(t)}).observe(document.body,{subtree:true,childList:true,characterData:true})});await fc.setFiles(file);

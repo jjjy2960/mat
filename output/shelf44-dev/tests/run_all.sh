@@ -19,6 +19,7 @@ run(){ # 이름, 명령...
   # v38: 종료 코드가 0이 아니거나(시간 초과 124·강제 종료 137 포함) 기록이 비면 실패로 셈
   if [ "$rc" -ne 0 ] || [ ! -s "$log" ] || grep -qE "command not found|^TIMEOUT:|^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
 }
+lane_a(){
 # 도면(서가 도면 탭)
 run studio_levels      node studio_pc.js "$F" "01-01,01-02,01-03,02-01" "$T/s14.js"   # 단수 자동 변경 없음, 탭 유지
 run studio_angles      node studio_pc.js "$F" "01-01,01-02,01-03,02-01,02-02,03-01" "$T/s3.js"
@@ -58,7 +59,7 @@ DEV="iPhone 13" run t_ask61_phone node t_ask61.js "$F"
 run t_dialog         node t_dialog.js "$F"                  # 12-15R6 창 방식 통일(#modal=dialog)
 DEV="iPhone 13" run t_dialog_phone node t_dialog.js "$F"
 run t_csv            node t_csv.js "$F"                     # 12-15R6 CSV 내보내기
-DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
+# v86: 뺌(기기만 바꾼 같은 계산, 화면 검사 없음) DEV="iPhone 13" run t_csv_phone node t_csv.js "$F"
 run t_xlsx           node t_xlsx.js "$F"                    # v13 엑셀 엄격 검사(특이 글자, 종합보고서·관리자 보고서·목록대장)
 N=6000 run t_xlsx_big node t_xlsx.js "$F"                   # 대용량 작성기 경로
 run t_v16            node t_v16.js "$F"                     # v16 안정성(F1~F4)·정리·밤 화면
@@ -75,7 +76,7 @@ run t_v23 node t_v23.js "$F"   # 12-15R28 PIN 제거·대장 철 포함·첫 현
 run t_contrast node t_contrast.js "$F"   # 12-15R30 낮·다크·고대비 모든 탭 글자 대비(탭 S7+ 가로)
 run t_contrast_pc env DEV="Desktop Chrome" node t_contrast.js "$F"
 run t_due26 node t_due26.js "$F"   # 12-15R31 보존기간 경과 명단(카드·대상·미리보기·엑셀·CSV)
-run t_field30 node t_field30.js "$F"   # v30 참여 파일·서가 옮기기·입력자 확인·저장 권유
+# v86: 뺌(기기만 바꾼 같은 계산, 화면 검사 없음) run t_field30 node t_field30.js "$F"   # v30 참여 파일·서가 옮기기·입력자 확인·저장 권유
 DEV="Galaxy Tab S7+ landscape" run t_field30_tab node t_field30.js "$F"
 run t_input32 node t_input32.js "$F"   # v32 서가 번호 맞춤·다음 권 취소·고친 뒤 원래 서가
 run t_ledger32 node t_ledger32.js "$F"   # v32 대장: 글자 대장·건명·합계, 시트 고르기, 연도 모양, 지난 대장외 줄
@@ -96,7 +97,7 @@ DEV="Galaxy Tab S7+ landscape" run t_v34_tl node t_v34.js "$F"
 DEV="iPhone 13" run t_v34_ph node t_v34.js "$F"   # 휴대폰: 도구 묶음은 [도구] 안
 DEV="Galaxy Tab S7+ split half" run t_v34_sh node t_v34.js "$F"   # 가로 반쪽 분할(560px) → 휴대폰 화면
 DEV="Galaxy Tab S7+ split 2/3" run t_v34_s2 node t_v34.js "$F"   # 가로 3분의 2 분할(750px) → 세로 화면처럼 한 칸
-run t_guard29 node t_guard29.js "$F"   # v29 현장 변수 안전장치
+# v86: 뺌(기기만 바꾼 같은 계산, 화면 검사 없음) run t_guard29 node t_guard29.js "$F"   # v29 현장 변수 안전장치
 DEV="Galaxy Tab S7+ landscape" run t_guard29_tab node t_guard29.js "$F"
 run t_next28 node t_next28.js "$F"   # v28 다음 단추
 run t_tabs27 node t_tabs27.js "$F"   # v27 탭 나누기·겹치는 단추 삭제
@@ -107,8 +108,8 @@ DEV="Galaxy Tab S7+" run t_draw28_tabp node t_draw28.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_draw28_tab node t_draw28.js "$F"
 DEV="iPhone 13" run t_draw28_phone node t_draw28.js "$F"
 run t_memo           node t_memo.js "$F"                    # 12-15R7 계산 결과 기억(memoV)이 고친 뒤 새로 계산되는지
-LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
-DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
+}
+lane_b(){
 run t_roundtrip      node t_roundtrip.js "$F"               # 12-15R8 특수 글자 제목 입력→작업 파일→다른 기기→대장 xlsx 왕복
 run t_ux8            node t_ux8.js "$F"                     # 12-15R8 겹치는 단추 정리
 DEV="iPhone SE" run t_ux8_phone node t_ux8.js "$F"
@@ -118,7 +119,7 @@ DEV="iPhone SE" run t_entry8_phone node t_entry8.js "$F"
 run t_klm8           node t_klm8.js "$F"                    # 12-15R9 30철 키보드 입력: 키 수, 저장값, 누를 때 칸 밀림
 DEV="iPhone 13" run t_klm8_phone node t_klm8.js "$F"
 run t_entry10        node t_entry10.js "$F"                 # 12-15R10 입력 간편화 10가지(기록·노란 표시·핀·표시·제안·묶음·한 줄·여러 철·검토 표)
-DEV="iPhone 13" run t_entry10_phone node t_entry10.js "$F"
+# v86: 뺌(기기만 바꾼 같은 계산, 화면 검사 없음) DEV="iPhone 13" run t_entry10_phone node t_entry10.js "$F"
 run t_tablet         node t_tablet.js "$F"                  # 12-15R11 태블릿 세로(전환·아래 고정 저장)·가로(두 칸·번호 줄 고정)·돌리기
 DEV="iPad (gen 7)" run t_tablet_ipad node t_tablet.js "$F"
 DEV="Galaxy Tab S7+" run t_tablet_s7 node t_tablet.js "$F"   # 12-15R12 갤럭시 탭 S7+ 기준
@@ -184,5 +185,15 @@ run t_v75b node t_v75b.js "$F"   # v75: 서가가 여러 곳일 때 태블릿 �
 DEV="Galaxy Tab S7+ landscape" run t_v83 node t_v83.js "$F"   # v83: 조합 끝 신호 없는 Enter 저장·실제 조합 중 막기·머리줄 조사 이름 두 줄
 run t_v85 node t_v85.js "$F"   # v85: 전체 코드 리뷰 — 자동 저장 변경 표시·날짜 제목·권별 점검결과·상자 연도 범위·옮겨 온 철 계획
 run t_v86 node t_v86.js "$F"   # v86: 작업 파일 메모·상자 정원, 이동 이력 연결, 글자 크기 탭, 대장 날짜 칸, 지난 점검 비교(고친 제목)
+LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
+DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
+}
+# v86: 두 줄 동시 실행(4코어 기준 약 절반 시간). 느린 PC는 JOBS=1 로 차례대로. 같은 시험 파일은 한 줄에만 둠(내려받기 이름 겹침 방지)
+if [ "${JOBS:-2}" = 1 ]; then lane_a; lane_b; else
+  lane_a >out/lane_a.txt 2>&1 & pa=$!
+  lane_b >out/lane_b.txt 2>&1 & pb=$!
+  wait $pa; wait $pb; cat out/lane_a.txt out/lane_b.txt
+  grep -q "^실패" out/lane_a.txt out/lane_b.txt && fail=1
+fi
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail
