@@ -1,0 +1,307 @@
+/* 76 — offline typography and layout */
+@media screen{
+html body,html body :is(button,input,select,textarea,summary),html #studio38{font-family:P76,"Malgun Gothic",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html[data-skin=day]:root{--brand:#006359;--brand-d:#06463f;--brand-l:#d9f0eb;--ink:#142a31;--mut:#425860;--bg:#ecf2f2;--line:#c5d3d5;--line2:#dfe8e8;--ctl:#687e82;--s28:#fff;--navsel16:#b9f2e5;--teal:#006359;--edge16:#c5d3d5;--sel15:#006359;--accent:#006359;--r:11px}
+html body{letter-spacing:-.012em}
+html body :focus-visible{outline:3px solid #1849ac;outline-offset:2px}
+html[data-skin=night] body :focus-visible{outline-color:#9fdaff}
+html[data-skin=day] :is(.pan,.list,#form,#uxSide,.box,#modalBox){border-color:#c5d3d5!important;box-shadow:0 3px 10px #25477008;border-radius:14px}
+html[data-skin=day] body :is(input:not([type=radio],[type=checkbox],[type=range],[type=color],[type=file]),textarea,select):not([aria-invalid=true]):not(:disabled){border-color:#687e82}
+html[data-skin=day] body input::placeholder{color:#52656e;opacity:1}
+html[data-skin=day] body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#1849ac!important;box-shadow:0 0 0 3px #bbd5ff!important}
+html[data-skin=day] body .btn.p:not(:disabled):not(.danger):not(.bad){background:#006359!important;border-color:#006359!important;color:white!important}
+html[data-skin=day] body #modalBox{padding:24px}
+html body #modalBox .how76 li{padding:7px 0 7px 5px}
+.how76 li::marker{font-weight:800;color:var(--brand)}
+html body #modalBox .how76 p{border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+html body #modalBox:has(.mode76){width:min(94vw,540px)}
+html body #modalBox:has(.mode76) .acts{display:grid;grid-template-columns:1fr;gap:10px}
+html body #modalBox:has(.mode76) .acts button{min-height:54px;font-size:17px}
+html body #modalBox :is(.mode76,.how76) h3{font-size:23px;letter-spacing:-.025em;margin:0 0 12px}
+html body #modalBox .mode76 p{line-height:1.6}
+html body #hd .logo{width:36px!important;height:36px!important}
+html body #hd #guide76{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap;gap:5px}
+#guide76:before{content:'?';display:inline-grid;place-items:center;font-size:13px;font-weight:800;border:1.6px solid currentColor;border-radius:50%;width:17px;height:17px}
+html body.nos45.nos45{padding-left:0!important;margin-left:0!important}
+html body.nos45 #tabs,html body.nos45 #mobile44{display:none!important}
+html body.nos45 #hd{margin:0!important;padding:10px max(3%,calc((100vw - 1230px)/2))!important;min-height:64px;display:flex!important;align-items:center;justify-content:flex-end;gap:10px}
+html body.nos45 #hd .brand{margin-right:auto;display:flex!important}
+html body.nos45 #hd .brand b{font-size:19px}
+html body.nos45 #hd .brand small{display:none!important}
+html body.nos45 #t-start{margin:0 auto!important;padding:clamp(14px,3.4vh,42px) 24px 24px!important;max-width:1280px;width:100%}
+html body #startNew:not(.hide){display:grid;grid-template-columns:minmax(290px, .48fr) minmax(0,1fr);gap:22px;align-items:stretch}
+#startNew [data-archpan]{grid-column:1/-1}
+html #startNew #welcome76{display:flex;flex-direction:column;padding:clamp(21px,2.4vw,36px);border-radius:21px;background:linear-gradient(152deg,#164449,#102c35 68%);color:white;overflow:hidden;gap:15px}
+#welcome76 .kicker76{color:#b9f2e5;font-weight:720;font-size:14px;letter-spacing:.05em}
+html #startNew #welcome76 h2{font-size:clamp(24px,2.2vw,31px);color:white;letter-spacing:-.035em;margin:4px 0 0}
+html #startNew #welcome76 p{color:#edf9f6;line-height:1.6;margin:0;font-size:16px}
+html #startNew #welcome76 #nsJoin35{width:100%;min-height:56px;display:flex;justify-content:center;gap:10px;background:white!important;color:#06463f!important;border:1px solid white!important;font-weight:750;font-size:17px;border-radius:11px}
+#welcome76 .shelf76{display:block;width:100%;margin:auto 0;padding-top:14px}
+#welcome76 .note76{font-size:14px;color:#c5e7e3;line-height:1.48}
+#welcome76 .local76{border-top:1px solid #ffffff4a;padding-top:19px;margin-top:auto}
+#welcome76 .local76 b{display:block;margin-bottom:5px;font-size:17px}
+html #startNew #create76{padding:clamp(20px,2.2vw,34px);margin:0;border-radius:21px;min-width:0}
+#create76 .createTop76{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#create76 h2{font-size:27px;letter-spacing:-.035em;margin:0}
+#create76 #view76{width:auto;min-width:130px;min-height:44px;font-size:15px;font-weight:650}
+#create76 .hint76{margin:3px 0 15px;color:var(--mut);font-size:15px}
+html #create76 .sec76{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-size:18px;line-height:1.4}
+#create76 .sec76 span{width:25px;display:inline-grid;place-items:center;border-radius:8px;min-height:25px;font-weight:760;background:var(--brand);color:#fff;font-size:15px}
+#create76 .sec76 small{font-weight:450;color:var(--mut);font-size:14px}
+html #create76 .kinds{margin:0;gap:12px}
+html #create76 .kind{display:flex;align-items:flex-start;gap:10px;padding:15px 12px;border:1px solid var(--ctl);border-radius:11px;cursor:pointer}
+html #create76 .kind b{display:block;font-size:17px;line-height:1.3}
+html #create76 .kind small{font-size:14px;line-height:1.5;display:block;margin-top:5px;color:var(--mut)}
+html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:#06463f}
+html #create76 input[type=radio]{width:19px;height:19px;flex:none;accent-color:var(--brand);margin:1px 0}
+html #create76 .preset51{margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 16px}
+#create76 .preset51 label{grid-column:1/-1}
+html #create76 .grid2{gap:12px 16px}
+html #create76 .fld>span,html #create76 .fld label{font-weight:640;font-size:15px}
+html #create76 .fld :is(input:not([type=radio]),select),html #create76 .code35 button{min-height:46px;border-radius:9px;font-size:16px}
+html #create76 .code35 button{min-width:42px}
+html #create76 .devs35{margin:0 0 12px;gap:4px 15px}
+html #create76 .devs35>span:first-child{display:none}
+html #create76 .devs35 label{font-size:16px;cursor:pointer}
+html #create76 .sm{font-size:14px;line-height:1.45}
+html #create76 #nsGo{min-height:53px;padding:0 26px;font-size:18px;font-weight:730;border-radius:11px}
+#nsGo:after{content:'→';font-size:22px;margin-left:12px}
+#create76 .bad76{display:none}
+#create76 [aria-invalid=true]+.bad76{display:block;color:var(--warn);font-weight:660}
+html #create76 .code35:has(.bad76){flex-wrap:wrap}
+#create76 .code35 .bad76{order:10;flex-basis:100%}
+@media(max-width:1010px){
+html body #startNew:not(.hide){grid-template-columns:1fr;gap:14px}
+html #startNew #welcome76{display:grid;grid-template-columns:1fr auto;gap:5px 16px;padding:17px 21px}
+html #startNew #welcome76 :is(.shelf76,.local76,.kicker76,.note76){display:none}
+html #startNew #welcome76 #nsJoin35{grid-column:2;grid-row:1/3;align-self:center;padding:10px 18px}
+html #startNew #welcome76 h2{margin:0;font-size:21px}
+}
+@media(max-width:680px){
+html body.nos45 #t-start{padding:12px!important}
+html #startNew #welcome76{display:flex;gap:8px;padding:18px}
+html #startNew #welcome76 p{font-size:15px}
+html #startNew #create76{padding:16px}
+html #create76 :is(.grid2,.preset51,.kinds){display:grid!important;grid-template-columns:1fr!important}
+html #create76 h2{font-size:22px}
+html #create76 #nsGo{width:100%}
+html #create76 .sec76 small{font-size:12px}
+html body.nos45 #hd .brand b{font-size:15px}
+html body.nos45 #hd .logo{width:27px!important}
+}
+}
+@media screen{
+/* Navigation, workspace and editing surfaces */
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs,#mobile44:not([hidden])){background:#102c35!important;border-color:#102c35!important;box-shadow:none!important}
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button{background:transparent!important;color:#edf9f6!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px!important}
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m #tabs#tabs button[data-t] svg.ti{background:none!important;stroke:currentColor!important;color:inherit!important;box-shadow:none!important;border:none!important}
+html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs:before{content:'서가전수조사';border-color:#ffffff36!important;color:#fff!important;font-size:18px;letter-spacing:-.03em;padding:10px 11px 19px}
+html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs button{font-size:16px!important;font-weight:550}
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:is([aria-selected=true],[aria-current=true]){background:#b9f2e5!important;color:#06463f!important;box-shadow:inset 4px 0 #29c9aa!important;font-weight:760}
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:focus-visible{outline:3px solid #ffcf69!important;outline-offset:-3px}
+@media(hover:hover){
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:hover:not([aria-selected=true],[aria-current=true]){background:#30515a!important}
+html[data-skin=day] body .btn.p:not(:disabled):hover{filter:brightness(.91)}
+}
+html[data-skin=day] body #hd{border-bottom:1px solid #c5d3d5!important;box-shadow:none!important}
+html[data-screen=pc] body.has-m #hd .brand{display:none!important}
+html[data-screen=pc] body.has-m #hd #svInfo{order:0;flex:1 1 180px!important;max-width:none;gap:5px 10px;justify-content:flex-start}
+html[data-screen=pc] body.has-m #hd #svInfo>b{max-width:21em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+html[data-screen=pc] body.has-m #hd #svInfo>span{font-size:13px}
+html[data-screen=pc] body.has-m #hd{gap:6px;align-items:center;padding-block:7px}
+html[data-screen=pc] body.has-m #hd :is(button.btn,#more16b){min-height:38px;font-size:14px}
+html body #hd #saveSt .sv60 .svt60{display:flex;flex-direction:column;gap:2px;align-items:flex-start;white-space:normal;text-align:left;line-height:1.16}
+.sv76{font-size:15px}.sv76state{font-size:13px;font-weight:520}
+html:root[data-skin=day] body #hd #saveSt .sv60:not(.warn){background:#eaf2ff!important;color:#183e85!important;border:1px solid #6880ac!important}
+html body #hd #saveSt .sv60{padding:6px 12px!important;min-height:48px;border-radius:10px!important}
+html[data-screen=pc] #t-input #uxBar:before{content:"철 입력";font-size:19px;letter-spacing:-.03em}
+html[data-screen=pc] #t-input #uxWhere{font-size:15px}
+html[data-screen=pc] #t-input #uxBar{margin:0 0 5px!important;min-height:43px}
+html[data-screen=pc] #t-input .ibar{margin-bottom:10px;padding:7px 11px}
+html[data-screen=pc] body #t-input #form{padding:12px 16px}
+html[data-screen=pc] body #t-input #form :is(.bar27,.numrow){margin:0 0 6px;padding-block:4px}
+html[data-screen=pc] body #t-input #form #lastI32{margin:0 0 5px}
+html[data-screen=pc] body #t-input #form :is(#compare50,#numHint):not([hidden]){margin:2px 0 5px}
+html[data-screen=pc] body #t-input #form #compare50:not([hidden]){display:inline-block;margin-right:9px}
+html[data-screen=pc] body:not(.experienced13) #t-input #form #numHint:not([hidden]){display:inline-block}
+html[data-skin=day] #t-input .ibar{background:#fff!important;border-radius:12px;border:1px solid #c5d3d5!important}
+html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:#06463f;background:#e5f6f1;border:1px solid #4c7975!important}
+html[data-skin=day] #t-input #form:not(.edit) .numbox{background:#fff2ce!important;border:1px solid #865910!important;border-radius:11px}
+html[data-skin=day] #t-input #form:not(.edit) #fId{color:#312308;background:transparent!important}
+html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:none!important}
+html[data-skin=day] #t-input #form .lbl>span:first-child{font-size:15px;font-weight:700;color:#203b43}
+html #t-input #form #fSave{font-size:18px;line-height:1.25;min-height:56px;font-weight:730;border-radius:11px!important}
+html[data-skin=day] #t-input #form #fSave:not(:disabled){box-shadow:0 3px 7px #244eb522}
+html body #form #fSave[data-next]:after{font-size:14px;opacity:.98}
+html body #form .fg3{gap:10px}
+html body #t-input #form #fTitle{font-size:max(18px,1.06rem);min-height:48px}
+html[data-skin=day] #t-input :is(#uxFilter,#find50){border:1px solid #687e82!important;border-radius:8px;padding:9px}
+html[data-skin=day] #t-input #uxShelfRows button[aria-current=true]{background:#d9f0eb!important;color:#06463f!important}
+html[data-skin=day] #t-input :is(#pin27,#route27,#cmp27){background:#e5f6f1;color:#06463f;border-color:#d9f0eb}
+html #t-input :is(#pin27,#route27,#cmp27){font-size:14px;font-weight:650}
+html[data-skin=day] #t-input #route27{background:#06463f;color:#fff}
+html #t-input #form .repeat76{border-top:1px solid var(--line);margin-top:1px;padding:6px 0 1px}
+html #t-input #form .repeat76:has(#recentT[hidden]):not(:has(#quickNew:not([hidden]))){border:0;padding:0}
+html #t-input #form #quickNew button{font-size:15px;font-weight:620}
+html #t-input #form #quickNew kbd{display:none}
+html #t-input #form #mk9 button{font-size:14px}
+html[data-screen=tablet] #t-input #form .fg{row-gap:9px}
+html[data-screen=tablet] #t-input #form #mk9 button{min-height:44px}
+html[data-screen=tablet] #t-input #form #fId{font-size:clamp(19px,2vw,26px)}
+html[data-skin=day] body :is(.t,.cktab) thead th{background:#e7efef;color:#203b43;font-weight:700}
+html[data-skin=day] .cktab .ckb button[data-r][aria-pressed=true]{color:white!important;font-weight:740}
+html[data-skin=day] .cktab .ckb button[data-r="있음"][aria-pressed=true]{background:#176339!important}
+html[data-skin=day] .cktab .ckb button[data-r="없음"][aria-pressed=true]{background:#a12439!important}
+html[data-skin=day] .cktab .ckb button[data-r="위치다름"][aria-pressed=true]{background:#824609!important}
+html[data-skin=day] .cktab .ckb button[data-r][aria-pressed=true]:before{content:"✓ ";font-weight:830}
+html[data-screen=tablet] body .cktab .ckb button[data-r]{min-height:48px;min-width:62px;padding:6px 10px;font-size:16px}
+html[data-screen=pc] body .cktab .ckb button[data-r]{min-height:42px}
+html[data-skin=day] body #t-hub{--ink:#142a31;--teal:#006359}
+html[data-skin=day] body :is(#t-hub,#t-start) .kpi b{color:#06463f}
+html body #t-input #form .fg3 .lbl{flex-wrap:wrap}
+html[data-screen=tablet].in75 #t-input #form .numrow{top:var(--offset31,0px)!important}
+html[data-screen=tablet].in75 #t-input .ibar{position:static!important}
+@media(max-height:560px){
+html[data-screen=tablet].in75 body #t-input #form .numrow{top:0!important}
+html[data-screen=tablet].in75 #t-input #form .fg{row-gap:6px}
+}
+@media(max-width:1150px){
+html[data-screen=tablet] #hd #guide76:before,html[data-screen=pc] #hd #guide76:before{display:none}
+html[data-screen=tablet] #hd #guide76{padding-inline:6px}
+html[data-screen=pc] body.has-m #hd #svInfo{flex-basis:145px!important}
+}
+@media(max-width:690px){
+html body #hd #guide76:before{display:none}
+html body #hd #guide76{min-width:0;font-size:13px;padding-inline:7px}
+}
+html[data-skin=high] #welcome76{background:#000!important;border:2px solid white}
+html[data-skin=high] #welcome76 *{color:white!important}
+html[data-skin=high] #welcome76 #nsJoin35{color:#000!important}
+}
+@media screen{
+html body #t-input #form .fg3 .lbl .xs{font-size:12px;color:var(--mut)}
+html body #t-input #form .fg3 .lbl{justify-content:flex-start;gap:5px}
+html body #t-input #form .fg3{align-items:end}
+html body #t-input .ibar:has(#inShelf:placeholder-shown) #inShelf{border:2px solid var(--brand)!important}
+html body #t-input #form #recentT{margin:2px 0}
+html body #t-input #form #quickNew{margin-top:4px;gap:6px}
+html body #t-input #form #quickNew button{font-size:14px}
+html body #t-input #form .repeat76{margin:0;padding-top:3px}
+html body #t-input #form #lastI32{font-weight:520}
+html body #t-input #form #lastI32 b{font-weight:740}
+html[data-skin=day] body #t-hub .stats>div:first-child{background:#164449;color:#edf9f6}
+html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid #d9f0eb}
+html[data-skin=day] body #t-hub .mine68 :is(.who68,b){color:#06463f}
+html[data-skin=day] body #t-hub progress{accent-color:#006359}
+html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:#006359;color:white;border-radius:9px}
+html body #move33 .flow33 button{font-weight:730;min-height:45px}
+html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:#06463f;border-color:#4c7975}
+html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:#fff}
+html[data-skin=day] body #t-start #stTodo .tdc.w{background:#fff5df;border-color:#f0d49a}
+html body #t-tidy #tdWrap :is([data-c],#tdAll){width:21px;height:21px;min-width:21px;min-height:21px;accent-color:var(--brand);vertical-align:middle;margin:0}
+html body #t-tidy #tdWrap :is(td.ck32,th:has(#tdAll)){width:48px;min-width:48px;padding:6px;text-align:center}
+html body #t-tidy #tdWrap tr[data-id] td{height:43px;font-size:max(14px,.9rem)}
+html[data-screen=tablet] body #t-tidy #tdWrap tr[data-id] td{height:54px}
+html[data-screen=tablet] body #t-tidy #tdWrap :is([data-c],#tdAll){width:26px;height:26px}
+html[data-skin=day] body #tdWrap tr[data-id].sel td{background-color:#d9f0eb!important}
+html[data-skin=day] body #tdWrap tr[data-id].sel td.ck32{box-shadow:inset 4px 0 #006359}
+html body #t-tidy .pick76{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:9px 0}
+.pick76 b{color:var(--ink)}
+html body #t-tidy .pick76:before{content:"";display:block;width:13px;height:13px;border:1.5px solid var(--mut);border-radius:3px}
+@media(min-width:900px){
+html body #stTodo .todos:has(>.tdc:only-child){display:block}
+html body #stTodo .todos>.tdc:only-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px}
+html body #stTodo .todos>.tdc:only-child button{margin:0 0 0 auto}
+html body #stTodo .todos>.tdc:only-child>*{width:auto;max-width:100%}
+html body #stTodo .todos>.tdc:only-child .xs{font-size:14px}
+}
+@media(min-width:920px) and (max-height:820px){
+html body.nos45 #hd{min-height:52px!important;padding-block:5px!important}
+html body.nos45 #t-start{padding:11px 18px 16px!important}
+html #startNew #create76{padding:16px 22px}
+html #startNew #welcome76{padding:23px;gap:12px}
+html #create76 .sec76{margin:10px 0 6px}
+html #create76 .hint76{margin:0 0 7px}
+html #create76 .kind{padding:10px}
+html #create76 .grid2{row-gap:7px}
+html #create76 .preset51{margin-bottom:7px}
+html #create76 .devs35{margin-bottom:6px}
+html #create76 .code35 button{min-width:39px;padding-inline:8px}
+}
+@media(min-width:920px) and (max-height:704px){
+html body.nos45 #t-start{padding:6px 16px!important}
+html #startNew #create76{padding:10px 18px}
+html #create76 .hint76{font-size:14px;line-height:1.28}
+html #create76 .sec76{margin:6px 0;font-size:16px}
+html #create76 .kind{padding:6px 9px}
+html #create76 .kind small{margin:0;font-size:13px}
+html #create76 .devs35 .sm{font-size:13px}
+html #create76 #nsGo{min-height:46px}
+html #create76 .fld :is(input:not([type=radio]),select),html #create76 .code35 button{min-height:44px;height:44px}
+html #create76 .grid2{row-gap:4px}
+html #create76 .preset51{margin-bottom:4px}
+html #startNew #welcome76 .shelf76{max-height:122px}
+}
+@media(min-width:920px) and (max-width:1010px) and (max-height:820px){
+html body #startNew:not(.hide){grid-template-columns:minmax(250px,.42fr) minmax(0,1fr);gap:12px}
+html #startNew #welcome76{display:flex;flex-direction:column}
+html #startNew #welcome76 .shelf76,html #startNew #welcome76 .local76{display:block}
+html #startNew #welcome76 #nsJoin35{padding-inline:5px}
+}
+@media(min-width:700px) and (max-width:1150px){
+html #create76 .code35{gap:4px}
+html #create76 .code35 #nsCode{width:65px;min-width:58px}
+html #create76 .code35 button{min-width:37px!important;padding-inline:6px}
+}
+@media(max-width:560px){
+html #create76 .sec76{flex-wrap:wrap}
+html #create76 .sec76 small{font-size:13px}
+html #create76 .kind small{display:block!important}
+html #create76 .code35{gap:4px}
+html #create76 .code35 button{min-width:36px!important;padding-inline:6px}
+}
+}
+@media screen and (min-width:920px) and (max-height:704px){
+html body.nos45 #main44{padding-top:0!important}
+html body.nos45 #hd{padding-block:2px!important;min-height:49px!important}
+html body.nos45 #create76 .preset51{grid-template-columns:auto 1fr 1.13fr;align-items:center;column-gap:9px}
+html body.nos45 #create76 .preset51 label{grid-column:auto}
+html body.nos45 #create76 .hint76{margin:0}
+html body.nos45 #create76 .sec76:has(+.devs35){float:left;min-height:44px;margin:0 17px 0 0}
+html body.nos45 #create76 .devs35{gap:0 10px}
+html body.nos45 #create76 .devs35 + .row{clear:both}
+html body.nos45 #create76 .grid2{margin-bottom:6px}
+html body.nos45 #create76 .devs35 .mut{flex:1 1 180px}
+}
+@media screen{
+html body #t-tidy #tdSelHint{font-size:14px;line-height:1.5;margin:8px 0 12px!important}
+html body #t-tidy #tdSelHint b{color:var(--ink)}
+html body #t-tidy #tdWrap input:focus-visible{outline-offset:2px}
+html body #t-input #form .fg3 .lbl .xs{white-space:normal!important}
+html body:not(.phone32) #form #fY1::placeholder{font-size:16px}
+html body.nos45 #main44{padding-bottom:6px!important}
+}
+@media screen and (min-width:900px){
+html.in75.rail15 body[data-tab=input]:not(.pane32):has(#t-input:not(.focusWork):not(.fast27)) #toast{top:auto!important;bottom:calc(12px + var(--keyboard50,0px) + env(safe-area-inset-bottom))!important;right:16px!important;left:auto!important;align-items:flex-end!important}
+html.in75.rail15 body[data-tab=input]:not(.pane32) #toast .ts{max-width:min(32vw,380px)!important;overflow-wrap:anywhere}
+}
+</style>
+<style id="palette77" media="screen">
+html:root[data-skin=day]{--focus:#1849ac;--lab:#ffce64;--ok:#165f39;--warn:#8d3317}
+html:root[data-skin=night]{--bg:#10191e;--pan:#19272d;--s28:#19272d;--raise23:#25373e;--ink:#eff7f6;--mut:#c1d1d4;--line:#41565e;--line2:#34484e;--ctl:#829ca3;--brand:#116f64;--brand-d:#a4f3df;--focus:#ffd36e;--accent:#94ebd5}
+html:root[data-skin=high]{--brand:#00342e;--brand-d:#00342e;--focus:#0029a8}
+html:root[data-skin=day] body :is(input,textarea)::placeholder{color:#52656e!important}
+html:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#e8efff!important;color:#173564!important}
+html:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#5972a5!important}
+html:root[data-skin=day] body #t-input #form :is(input,select,textarea):focus:not([aria-invalid=true]){border-color:#1849ac!important}
+html:root[data-skin=day] body :is(#nsGo,#fSave,.btn.p):hover:not(:disabled,.danger,.bad){background-color:#004e46!important;border-color:#004e46!important}
+html:root[data-skin=day] body :is(#tabs#tabs,#mobile44#mobile44) button svg.ti{background-color:transparent!important;color:inherit!important;stroke:currentColor!important}
+html:root[data-skin=day] body #hd #saveSt .sv60:not(.warn){border-color:#6079a7!important}
+html:root[data-skin=day] body #t-input #route27{background-color:#164449!important;color:white!important}
+html:root[data-skin=night] body :is(#form,#startNew,#t-input,#modalBox,dialog) :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=color],[type=file],[type=range],#fId),textarea,select):not([aria-invalid=true],:disabled,.bad76){border-color:#829ca3!important}
+html:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#203858!important;border-color:#96b9f5!important;color:#f1f6ff!important}
+html:root[data-skin=night] body #t-input #form :is(input,select,textarea):focus:not([aria-invalid=true]){border-color:#ffd36e!important}
+html:root[data-skin=night] body #t-input #form:not(.edit) :is(.numbox,#fId){background-color:#3d311c!important;color:#ffe6aa!important}
+html:root[data-skin=night] body :is(#nsGo,#fSave){color:#082e2b!important;background-color:#80e6cd!important;border-color:#80e6cd!important}
+html:root[data-skin=night] body :is(#nsGo,#fSave):disabled{color:#c1d1d4!important;background-color:#34484e!important;border-color:#829ca3!important}
+html:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#dceaff!important;color:#000!important}

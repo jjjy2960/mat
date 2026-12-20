@@ -4,16 +4,16 @@ function sugAttach(inp,src,onPick,opt){
   const show=()=>{const q=inp.value.trim();const all=src(q);SUG.items=all.slice(0,8);if(!SUG.items.length||(SUG.items.length===1&&SUG.items[0].v===inp.value)){sugClose();return}
     if(!SUG.el){SUG.el=document.createElement('div');SUG.el.className='sug';document.body.appendChild(SUG.el)}
     const r=inp.getBoundingClientRect();Object.assign(SUG.el.style,{left:Math.max(0,Math.min(r.left,document.documentElement.clientWidth-Math.max(r.width,260)-6)+scrollX)+'px',top:(r.bottom+scrollY+2)+'px',width:Math.max(r.width,260)+'px',display:'block'});
-    SUG.inp=inp;SUG.open=true;SUG.idx=-1;paint()};
+    SUG.inp=inp;SUG.open=true;SUG.idx=-1;paint();placeSug82(true)};
   const paint=()=>{SUG.el.innerHTML=SUG.items.map((x,i)=>`<div class="${i===SUG.idx?'on':''}" data-i="${i}">${esc(x.v)}${x.s?`<small>${esc(x.s)}</small>`:''}</div>`).join('');
     $$('div',SUG.el).forEach(d=>d.onmousedown=e=>{e.preventDefault();choose(+d.dataset.i)})};
   const choose=i=>{const x=SUG.items[i];if(!x)return;inp.value=x.v;sugClose();onPick&&onPick(x);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))};
   inp.addEventListener('input',e=>{if(e.isTrusted===false&&!SUG.open)return;show()});
   inp.addEventListener('focus',()=>{if(inp.value===''&&inp!==fEl('Title'))show()});
-  inp.addEventListener('blur',()=>setTimeout(()=>{if(SUG.inp===inp)sugClose()},120));
-  inp.addEventListener('keydown',e=>{if(!SUG.open||SUG.inp!==inp)return;
-    if(e.key==='ArrowDown'&&!e.altKey){e.preventDefault();SUG.idx=Math.min(SUG.items.length-1,SUG.idx+1);paint()}
-    else if(e.key==='ArrowUp'){e.preventDefault();SUG.idx=Math.max(-1,SUG.idx-1);paint()}
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(SUG.inp===inp&&document.activeElement!==inp)sugClose()},120));
+  inp.addEventListener('keydown',e=>{if(!SUG.open||SUG.inp!==inp||e.isComposing||e.keyCode===229)return;
+    if(e.key==='ArrowDown'&&!e.altKey){e.preventDefault();SUG.idx=Math.min(SUG.items.length-1,SUG.idx+1);paint();placeSug82()}
+    else if(e.key==='ArrowUp'){e.preventDefault();SUG.idx=Math.max(-1,SUG.idx-1);paint();placeSug82()}
     else if(e.key==='Enter'&&SUG.idx>=0&&!e.isComposing){e.preventDefault();e.stopPropagation();choose(SUG.idx)}
     /* v41: 단위과제는 목록이 열린 채 Enter면 첫 줄을 고름(덜 친 '인사'가 그대로 저장되고 기준표 보존기간이 비던 문제). 새 이름은 Esc로 목록을 닫고 Enter */
     else if(e.key==='Enter'&&opt?.enterFirst&&!e.isComposing&&SUG.items.length&&!SUG.items.some(x=>x.v===inp.value.trim())){e.preventDefault();e.stopPropagation();const typed70=inp.value.trim();choose(0);/* v70: 새 이름을 적었는데 말없이 목록 첫 줄로 바뀌었음 → 알리고 되돌릴 길을 줌 */if(typed70&&inp.value.trim()!==typed70)toast(`‘${typed70}’ → ‘${inp.value.trim()}’로 골랐습니다`,'',{label:'적은 대로',fn:()=>{inp.value=typed70;inp.dataset.keep58=typed70;sugClose();inp.focus()}})}

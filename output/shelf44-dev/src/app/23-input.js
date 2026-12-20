@@ -54,7 +54,7 @@ function preview50(v){
   if(diff)changed.push(title);else if(enabled&&value&&F.mode==='new'&&F.carried[key]&&prior===value)keep.push(title)
  }
  box.hidden=!changed.length&&!keep.length;
- box.textContent=box.hidden?'':[F.mode==='edit'?'원본 '+ref.id:'',keep.length?'앞 철과 같게 채움: '+keep.join('·'):'',changed.length?'변경 '+changed.join('·'):''].filter(Boolean).join('　')
+ box.textContent=box.hidden?'':[F.mode==='edit'?'원본 '+ref.id:'',keep.length?'앞 철에서 이어받음 · '+keep.join('·'):'',changed.length?'변경 '+changed.join('·'):''].filter(Boolean).join('　')
 }
 function showErrors50(v,idp){
  const issues=[],add=(el,msg)=>issues.push([el,msg]);
@@ -102,16 +102,22 @@ function kb14(){
  if(!text||!a.isConnected||a.offsetParent===null)return;
  const r=a.getBoundingClientRect(),dlg=a.closest('dialog[open],#modal.on'),vt=window.visualViewport?.offsetTop||0,vb=vt+vvh;
  let top=vt;
- if(!dlg)for(const e of $$('#mobile44,#status28,#t-input .numrow')){const c=getComputedStyle(e);if((c.position==='sticky'||c.position==='fixed')&&e.offsetParent!==null){const b=e.getBoundingClientRect();if(b.top<=top+4&&b.bottom>top)top=b.bottom}}
- const fs=$('#fSave');let bot=!dlg&&fs&&fs.offsetParent!==null&&getComputedStyle(fs).position==='fixed'?Math.min(vb,fs.getBoundingClientRect().top):vb;
+ if(!dlg)for(const e of $$('#mobile44,#status28,#t-input .numrow')){const c=getComputedStyle(e);if((c.position==='sticky'||c.position==='fixed')&&(e.offsetParent!==null||c.position==='fixed')){const b=e.getBoundingClientRect();if(b.left<r.right&&b.right>r.left&&!e.contains(a)&&b.top<=top+12&&b.bottom>top)top=b.bottom}}
+ const fs=$('#fSave');let bot=!dlg&&fs&&fs.getClientRects().length&&getComputedStyle(fs).position==='fixed'?Math.min(vb,fs.getBoundingClientRect().top):vb;
+ if(!dlg&&root.dataset.screen==='tablet'&&document.body.classList.contains('pane32')&&a.closest('#form')){const toast=$('#toast .ts')?.getBoundingClientRect();if(toast?.height&&toast.top>top+120)bot=Math.min(bot,toast.top)}
  const ac=dlg&&$('#modalBox>.acts:last-child');if(ac&&!ac.contains(a)&&ac.offsetParent!==null)bot=Math.min(bot,ac.getBoundingClientRect().top);
+ if(!dlg&&root.dataset.screen==='tablet'&&a.id==='fTitle'&&vvh>=275){
+  const y=$('#fY1').getBoundingClientRect();
+  top=Math.max(top,vt+(document.body.classList.contains("pane32")?0:$("#form .numrow").getBoundingClientRect().height))+30;
+  if(y.height&&y.bottom-r.top+14<bot-top)bot-=Math.max(0,y.bottom-r.bottom)+6
+ }
  if(r.top>=top+2&&r.bottom<=bot-2)return;
  const gap=Math.max(10,(bot-top-r.height)/3);
  let sc=a.parentElement;while(sc&&sc!==document.body){const c=getComputedStyle(sc);if(/(auto|scroll)/.test(c.overflowY)&&sc.scrollHeight>sc.clientHeight+2)break;sc=sc.parentElement}
  if(sc&&sc!==document.body){const sr=sc.getBoundingClientRect();const t2=Math.max(sr.top,top),b2=Math.min(sr.bottom,bot);if(r.top<t2+2||r.bottom>b2-2)sc.scrollTop+=r.top-t2-Math.max(8,(b2-t2-r.height)/3)}
  const r2=a.getBoundingClientRect();if(r2.top<top+2||r2.bottom>bot-2)scrollBy({top:r2.top-top-gap,behavior:'instant'});
 }
-function keyboard50(){kb14();
+function keyboard50(){kb14();if(SUG.open)placeSug82();
  const vv=window.visualViewport,active=document.activeElement,typing=active?.matches('#t-input input,#t-input textarea'),root=document.documentElement;
  const bottom=vv&&typing&&vv.scale<1.05?Math.max(0,innerHeight-vv.offsetTop-vv.height):0;
  root.style.setProperty('--keyboard50',Math.round(bottom)+'px');
@@ -123,7 +129,7 @@ let pending50=0;function adjust50(){cancelAnimationFrame(pending50);pending50=re
 window.visualViewport?.addEventListener('resize',adjust50);window.addEventListener('resize',adjust50);
 window.visualViewport?.addEventListener('scroll',adjust50);
 document.addEventListener('focusin',adjust50);document.addEventListener('focusout',adjust50);
-function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'))}
+function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'));carryHint82()}
 function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};F.autoBak70=null;F.volPlan=null;/* v70: 다음 권 계획(앞 철 권호 바꾸기)은 저장할 때만 적용 */clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
   F.mode=mode;F.id=v.id||'';F.t0=null;F.cs=null;F.via='form';F.w9=0;F.y2user=mode==='edit'&&v.y2!=null&&v.y2!==''&&String(v.y2)!==String(v.y1??'');fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
   fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';delete fEl('Task').dataset.keep58;
@@ -141,6 +147,53 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
+// @LABEL@. Keep data entry and persistence in the original handlers.
+function carryHint82(){
+ const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
+ const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
+ const text=names.length?'이어받음 · '+names.join(' / '):'';
+ if(out.textContent!==text)out.textContent=text
+}
+function placeSug82(reset){
+ const {el,inp,idx}=SUG;if(!SUG.open||!el||!inp)return;
+ const vv=window.visualViewport,r=inp.getBoundingClientRect(),y=vv?.offsetTop||0,x=vv?.offsetLeft||0;
+ const end=y+(vv?.height||innerHeight),w=Math.min(vv?.width||innerWidth,document.documentElement.clientWidth);
+ let top=y+5;
+ for(const e of $$('#t-input .numrow,#mobile44,#status28')){
+  const b=e.getBoundingClientRect();
+  if(b.height&&b.bottom<=r.top&&b.left<r.right&&b.right>r.left&&/sticky|fixed/.test(getComputedStyle(e).position))top=Math.max(top,b.bottom+3)
+ }
+ const up=r.top-top-3,down=end-r.bottom-8,above=down<Math.min(180,el.scrollHeight+2)&&up>down;
+ const height=Math.min(300,Math.floor(above?up:down)),width=Math.min(w-12,Math.max(260,r.width));
+ if(height<36||r.bottom<=top||r.top>=end||!r.width){el.style.visibility='hidden';return}
+ Object.assign(el.style,{visibility:'visible',width:width+'px',maxHeight:height+'px',left:(scrollX+Math.max(x+6,Math.min(r.left,x+w-width-6)))+'px'});
+ el.style.top=(scrollY+(above?r.top-el.offsetHeight-3:r.bottom+3))+'px';
+ if(reset)el.scrollTop=0;
+ const item=el.children[idx];if(item){
+  if(item.offsetTop<el.scrollTop)el.scrollTop=item.offsetTop;
+  else if(item.offsetTop+item.offsetHeight>el.scrollTop+el.clientHeight)el.scrollTop=item.offsetTop+item.offsetHeight-el.clientHeight
+ }
+}
+(()=>{
+ const form=$('#form'),next=$('#next82');let last=null,frame=0;
+ document.addEventListener('keydown',e=>{
+  if(e.target.closest?.('#t-input')&&['Enter','Tab','ArrowDown','ArrowUp'].includes(e.key)&&(e.isComposing||e.keyCode===229||(form.contains(e.target)&&composing50)))e.stopImmediatePropagation()
+ },true);
+ form.addEventListener('focusin',e=>{if(e.target!==next)last=e.target.matches('input,select')?e.target:null});
+ next.addEventListener('mousedown',e=>e.preventDefault());
+ next.onclick=()=>{
+  const fields=$$('#form input:not([type=checkbox],[type=hidden],[type=radio],[type=button],[type=file]),#form select').filter(e=>e.offsetParent&&!e.disabled&&!e.readOnly);
+  const i=fields.indexOf(last),el=i<0?fEl('Title'):fields[i+1];
+  sugClose();
+  if(!el){last?.focus();toast('마지막 칸입니다. 내용을 확인하고 저장하세요.');return}
+  el.focus({preventScroll:true});if(el.select)el.select();adjust50()
+ };
+ document.addEventListener('scroll',e=>{
+  if(SUG.open&&e.target!==SUG.el&&!frame)frame=requestAnimationFrame(()=>{frame=0;placeSug82()})
+ },true);
+ $('#fSave').addEventListener('mousedown',e=>{if(document.documentElement.dataset.screen==='tablet'&&form.contains(document.activeElement)&&!composing50)e.preventDefault()});
+})();
+
 /* v56(A6): [같은 철 다음 권]이 바꾼 앞 철 권호를 새 철 번호별로 기억 → 그 새 철을 [되돌리기]하면 앞 철 권호도 원래대로 */
 const volBy56=new Map();
 $('#form').addEventListener('compositionstart',()=>composing50=true);

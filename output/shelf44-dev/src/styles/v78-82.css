@@ -1,0 +1,418 @@
+html[data-screen=pc]{--entry78:17px;--title78:20px;--label78:16px;--hint78:13px;--quick78:15px;--table78:15px;--base78:16px;--save78:18px;--num78:18px}
+html[data-screen=tablet]{--entry78:18px;--title78:21px;--label78:17px;--hint78:14px;--quick78:16px;--table78:16px;--base78:17px;--save78:19px;--num78:19px}
+@media(max-width:1100px){html[data-screen=tablet]{--label78:16px;--quick78:15px;--hint78:13px;--save78:18px}}
+html:is([data-screen=pc],[data-screen=tablet]).fsL{--entry78:20px;--title78:22px;--label78:18px;--hint78:15px;--quick78:17px;--table78:17px;--base78:18px;--save78:20px;--num78:20px}
+html:is([data-screen=pc],[data-screen=tablet]).fsXL{--entry78:22px;--title78:24px;--label78:19px;--hint78:16px;--quick78:18px;--table78:18px;--base78:20px;--save78:21px;--num78:22px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body{letter-spacing:normal;font-weight:430}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(button,input,select,textarea){letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(h1,h2,h3),html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew :is(#welcome76,#create76) h2{letter-spacing:-.015em!important;font-weight:730}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew :is(#create76,#welcome76) :is(small,p,.hint76,.note76){font-weight:460;letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew #create76 :is(input:not([type=radio],[type=checkbox]),select:not(#view76)){font-size:var(--base78);font-weight:500}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew #create76 .sec76{font-weight:680}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #hd .sv76{font-weight:700!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #hd .sv76state{font-weight:550}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(input:where(:not([type=checkbox],[type=radio],#fId)),textarea,select){font-size:var(--entry78)!important;font-weight:480!important;letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fTitle{font-size:var(--title78)!important;font-weight:620!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(input,textarea)::placeholder{font-weight:440!important;letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fTitle::placeholder{font-size:var(--entry78)!important;font-weight:480!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(#fY1,#fY2){font-size:var(--num78)!important;font-weight:560!important;letter-spacing:.02em}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .lbl>span:first-child{font-size:var(--label78)!important;font-weight:660!important;letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .lbl .xs{font-size:var(--hint78)!important;font-weight:480!important;letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave{font-size:var(--save78)!important;font-weight:700!important;letter-spacing:normal}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[data-next]:after{font-size:var(--quick78);font-weight:550}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNew button{font-size:var(--quick78)!important;font-weight:600}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(#mk9 button,.chip.sm){font-size:max(var(--fs-2),var(--hint78))!important;font-weight:530}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .chip:not(.sm){font-weight:620}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#inShelf,#route27),html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fId,html:root:is([data-screen=pc],[data-screen=tablet]) body .row50{font-family:Index78,P76,"Malgun Gothic",sans-serif!important;font-weight:700!important;font-variant-numeric:tabular-nums!important;letter-spacing:.015em!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fId{letter-spacing:.005em!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #inShelf{font-size:var(--num78)!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#uxFilter,#find50){font-size:var(--base78);font-weight:460}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .list :is(.row50,.n,.listSum){font-size:max(14px,var(--hint78))!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .list .flag{font-size:var(--hint78)!important;font-weight:640}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .list .listTitle{font-size:var(--base78)!important;font-weight:670}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(.t,.cktab) thead th{font-size:max(14px,var(--hint78));font-weight:650}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-tidy #tdWrap tr[data-id] td,html:root:is([data-screen=pc],[data-screen=tablet]) body .cktab tbody td{font-size:var(--table78);font-weight:460}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #modalBox :is(.how76,.mode76) :is(p,li){font-size:var(--base78);font-weight:450}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#t-start,#t-hub,#t-codes,#t-shelf,#t-labels,#t-move,#t-draw,#t-out,#t-tidy,#t-check) .xs{font-size:max(var(--fs-1),var(--hint78));letter-spacing:normal}
+@media(min-width:1120px) and (min-height:740px){
+html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew #create76 .kind small{font-size:15px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew #create76 .hint76{font-size:16px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #startNew #welcome76 p{font-size:17px}
+}
+@media(min-width:1200px) and (max-width:1500px){
+html:root[data-screen=pc]:not(.fsL,.fsXL) body #t-input #form #quickNew button{font-size:14px!important}
+}
+</style><style id="buttons79" media="screen">html[data-screen=pc]{--hit79:38px;--symbol79:19px;--corner79:8px;--press79:8px}
+html[data-screen=tablet]{--hit79:48px;--symbol79:22px;--corner79:11px;--press79:10px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(button.btn,.chip,button.sv60,#tabs button,#mobile44 button){border-radius:var(--corner79)!important;touch-action:manipulation}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(.btn,.chip,.sv60,#tabs button,#mobile44 button):not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(.btn,.chip,.sv60,#tabs button,#mobile44 button):focus-visible{outline-offset:2px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#tabs,#mobile44) button:focus-visible{outline-offset:-4px!important}
+@media(hover:hover) and (pointer:fine){
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(.btn,.chip,.sv60):not(:disabled):hover{box-shadow:inset 0 0 0 1px currentColor}
+}
+html:root:is([data-screen=pc],[data-screen=tablet]) body button svg{pointer-events:none}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #tabs#tabs button[data-t]>svg.ti{width:var(--symbol79)!important;height:var(--symbol79)!important;flex:none;padding:0!important;stroke-width:1.95!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #tabs#tabs button[aria-selected=true]>svg.ti{stroke-width:2.25!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #hd#hd button svg.glyph13,html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input button svg.glyph13{width:var(--symbol79)!important;height:var(--symbol79)!important;stroke-width:2!important;padding:0!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#uxFocus,#uxPast,#uxGoMap,#shPick,#shDone,#pin27,#cmp27)::before{height:var(--symbol79)!important;width:var(--symbol79)!important;mask-size:contain!important;-webkit-mask-size:contain!important;flex:none}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#uxFocus,#uxPast,#uxGoMap,#shPick,#shDone,#pin27,#cmp27){gap:6px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #hd #chipDev{min-height:var(--hit79);border-radius:var(--corner79)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#t-input,#t-start,#t-hub,#t-labels,#t-out,#t-codes,#t-shelf,#t-check,#t-tidy,#t-move,#t-draw,#modalBox,#drawer) button.btn:not(.expand13){min-height:var(--hit79)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .filter50{gap:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#prev50,#next50,#shPrevB,#shNextB){display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0!important;width:var(--hit79)!important;min-width:var(--hit79)!important;min-height:var(--hit79)!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#shPrevB,#shNextB){width:max(44px,var(--hit79))!important;min-height:max(44px,var(--hit79))!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#prev50,#next50) svg{width:var(--symbol79);height:var(--symbol79);stroke:currentColor;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(#quickNew,#quickEdit){gap:var(--press79)!important;align-items:stretch}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNew :is(#qYear,#qVol,#qClear){padding:6px 8px;min-height:var(--hit79);justify-content:center;align-items:center;gap:7px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNew #qClear{margin-inline-start:6px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave{min-height:56px!important;padding-inline:10px;gap:7px;justify-content:center;align-items:center;flex-wrap:wrap}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[data-next]:after{margin:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#t-labels,#t-check,#t-out) .row:has(>.btn){gap:var(--press79)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(#mk9,#retChips,#recentT,#more9,#pins9,#regChips,#formChips,#noteChips,#condChips){gap:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .chip{min-height:var(--hit79);min-width:var(--hit79)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form button.chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .row50{min-height:var(--hit79);min-width:var(--hit79)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #form #quickNew button:before,html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#lbPrint,#ckLoad,#fSave):before{pointer-events:none}
+html:root[data-screen=pc] body #t-input #form #quickNew :is(#qYear,#qVol,#qClear){display:flex;flex-direction:column;gap:3px!important;min-height:56px;align-items:center;justify-content:center}
+html:root[data-screen=pc] body #t-input #form #quickNew :is(#qYear,#qVol,#qClear)>br{display:none}
+html:root[data-screen=pc] body #t-input #form #quickNew :is(#qYear,#qVol,#qClear) .xs{display:block;white-space:normal}
+html:root[data-screen=pc] body #hd :is(#gsBtn,#more16b,#guide76,#opOpen){min-width:40px}
+html:root[data-screen=pc] body #tabs#tabs button[data-t]{gap:10px}
+html:root[data-screen=pc] body #t-input .filter50{padding-inline:8px;gap:6px}
+html:root[data-screen=pc] body #t-input .filter50 input{min-width:70px}
+html:root[data-screen=tablet] body #mobile44#mobile44:not([hidden]){gap:6px}
+html:root[data-screen=tablet] body #mobile44#mobile44 :is(#task44,#move44,#find44,#menu44):before{background-size:22px 22px,auto!important;width:32px!important;height:28px!important;border-radius:9px!important}
+html:root[data-screen=tablet] body #mobile44#mobile44 :is(#task44,#move44,#find44,#menu44){gap:4px}
+html:root[data-screen=tablet] body #t-input :is(.ibar .grp,.bar27,#uxBar){gap:8px}
+html:root[data-screen=tablet] body #t-input :is(#route27,#pin27,#cmp27,#boxToggle,#shDone,#shPick,#lastI32),html:root[data-screen=tablet] body #hd :is(#more16b,#layerGo45,#opOpen,#gsBtn,#guide76),html:root[data-screen=tablet] body #t-input #form #more9 button.btn{min-height:48px!important;min-width:48px}
+html:root[data-screen=tablet] body #t-input #form #fSave{min-height:60px!important}
+html:root[data-screen=tablet] body #t-input #form #quickNew :is(#qYear,#qVol,#qClear){min-height:50px!important}
+html:root[data-screen=tablet] body #t-input #form #retChips button{padding-inline:9px}
+html:root[data-screen=tablet] body #t-input #form #mk9 button{min-height:48px!important}
+html:root[data-screen=tablet] body #t-input #form #mk9 button, html:root[data-screen=tablet] body #t-input #form #retChips button{min-width:48px!important}
+html:root[data-screen=tablet] body #t-input #form #quickNew #qClear{margin-inline-start:8px}
+html:root[data-screen=tablet] body #t-input .filter50 input{min-width:72px}
+html:root[data-screen=tablet] body #t-input #form #quickNew button:before{flex:none}
+html:root[data-screen=tablet] body #t-tidy .filters button,html:root[data-screen=tablet] body #t-check .cktab .ckb button[data-r]{min-height:48px}
+html:root[data-screen=tablet] body #t-check .cktab .ckb{gap:8px}
+@media(max-width:1119px){
+html:root[data-screen=tablet] body #t-input #form #quickNew button:before{display:none!important}
+html:root[data-screen=tablet] body #t-input #form #quickNew #qClear{margin-inline-start:2px}
+html:root[data-screen=tablet] body #t-input #form #quickNew{gap:8px!important}
+}
+@media(max-height:530px){
+html:root[data-screen=tablet] body #t-input #form #fSave{min-height:56px!important}
+}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #toast .ts.act button{min-width:var(--hit79)!important;min-height:var(--hit79)!important;border-radius:var(--corner79)}
+html:root[data-screen=tablet] body #mobile44#mobile44 #view44{min-height:48px!important}
+@media(min-width:1060px) and (max-width:1180px){
+html:root[data-screen=tablet] body #t-input .ibar :is(#shPick,#shDone,#pin27,#cmp27,#route27,#boxToggle){padding-inline:6px!important;gap:5px}
+html:root[data-screen=tablet] body #t-input .ibar .grp,html:root[data-screen=tablet] body #t-input .ibar #bar27{gap:6px}
+}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#t-start,#t-codes,#t-shelf,#t-move,#t-tidy,#t-draw) :is(button.qbtn,button.chip,.stepper button,.dens button,.flow33 button,button.cell),html:root:is([data-screen=pc],[data-screen=tablet]) body #t-draw button:not(.expand13),html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input :is(#uxLeft,#uxRight){
+ min-width:var(--hit79)!important;min-height:var(--hit79)!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-shelf .rkq,html:root:is([data-screen=pc],[data-screen=tablet]) body #t-draw .row:has(>button),html:root:is([data-screen=pc],[data-screen=tablet]) body #t-move .flow33{gap:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body :is(#t-start,#t-codes) button.qbtn{border-radius:var(--corner79);padding-inline:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-draw button:not(.expand13){border-radius:var(--corner79)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNew button[hidden]{display:none!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave::before{content:"";display:inline-block;vertical-align:middle;width:var(--symbol79);height:var(--symbol79);flex:none;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M3%2012l5%205L20%205%22/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M3%2012l5%205L20%205%22/%3E%3C/svg%3E") center/contain no-repeat!important;border-radius:0;pointer-events:none}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-labels #lbPrint::before{content:"";display:inline-block;vertical-align:middle;width:var(--symbol79);height:var(--symbol79);flex:none;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M6%208V3h12v5M6%2017H3V8h18v9h-3M6%2014h12v7H6z%20M17%2011h1%22/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M6%208V3h12v5M6%2017H3V8h18v9h-3M6%2014h12v7H6z%20M17%2011h1%22/%3E%3C/svg%3E") center/contain no-repeat!important;border-radius:0;pointer-events:none}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-check #ckLoad::before{content:"";display:inline-block;vertical-align:middle;width:var(--symbol79);height:var(--symbol79);flex:none;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M4%2020V3h11l5%205v12H4z%20M14%203v6h6%20M8%2013h5m-2-2%202%202-2%202%22/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M4%2020V3h11l5%205v12H4z%20M14%203v6h6%20M8%2013h5m-2-2%202%202-2%202%22/%3E%3C/svg%3E") center/contain no-repeat!important;border-radius:0;pointer-events:none}
+html:root[data-screen=tablet] body #t-input #form #quickNew #qYear::before{content:"";display:inline-block;vertical-align:middle;width:var(--symbol79);height:var(--symbol79);flex:none;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M4%205h16v15H4z%20M8%203v4m8-4v4M4%2010h16%20M9%2015h6m-3-3v6%22/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M4%205h16v15H4z%20M8%203v4m8-4v4M4%2010h16%20M9%2015h6m-3-3v6%22/%3E%3C/svg%3E") center/contain no-repeat!important;border-radius:0;pointer-events:none}
+html:root[data-screen=tablet] body #t-input #form #quickNew #qVol::before{content:"";display:inline-block;vertical-align:middle;width:var(--symbol79);height:var(--symbol79);flex:none;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M4%204h6v16H4z%20M7%208h0.2%20M14%205l4-1%203%2015-4%201z%22/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M4%204h6v16H4z%20M7%208h0.2%20M14%205l4-1%203%2015-4%201z%22/%3E%3C/svg%3E") center/contain no-repeat!important;border-radius:0;pointer-events:none}
+html:root[data-screen=tablet] body #t-input #form #quickNew #qClear::before{content:"";display:inline-block;vertical-align:middle;width:var(--symbol79);height:var(--symbol79);flex:none;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M3%2013l10-10%208%208-9%209H9z%20M7%209l8%208m-4%203h10%22/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20d%3D%22M3%2013l10-10%208%208-9%209H9z%20M7%209l8%208m-4%203h10%22/%3E%3C/svg%3E") center/contain no-repeat!important;border-radius:0;pointer-events:none}
+html:root[data-screen=tablet]:is(.fsL,.fsXL) body #t-input #form #quickNew button.btn::before{display:none!important}</style><style id="layout80" media="screen">/* v80 | screen spacing and column allocation. All units are CSS pixels. */
+html:root[data-screen=pc]{--g80:16px;--edge80:clamp(14px,1.15vw,22px)}
+html:root[data-screen=tablet]{--g80:12px;--edge80:clamp(10px,1.05vw,16px)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44{padding-inline:var(--edge80)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #hd{padding-inline:var(--edge80)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44:has(#t-input:not([hidden])){padding-top:10px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 :is(#t-hub,#t-start,#t-codes,#t-shelf,#t-out,#t-labels,#t-check,#t-tidy,#t-move)>:is(.grid2,.tidy){gap:var(--g80)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-labels>.grid2{align-items:start}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-codes>.pan+.pan{margin-top:var(--g80)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy .tidy{column-gap:var(--g80)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy .filters{padding:10px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy .filters>button{margin-block:2px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg3{grid-template-columns:minmax(0,1.38fr) minmax(0,1fr) minmax(0,.92fr)!important;gap:12px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form :is(.fg2,.fg3)>div{min-width:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg2{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:12px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg :is(input,textarea,select){scroll-margin-block:88px 28px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #mk9{margin-block:1px 0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .repeat76{padding-top:4px;margin-block:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #more9{margin-top:12px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #pins9{margin-top:4px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .list .filter50{padding-block:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fRet{width:5.5em!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg>div:has(>#lb_ret){min-width:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg .row:has(>#fRet){align-items:center;row-gap:6px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg>div:has(#fRet){margin-block-start:1px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #retChips{margin:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form .fg .lbl{margin-bottom:4px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input.focusWork #form,html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input.fast27 #form{max-width:960px;margin-inline:auto!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fTitle{scroll-margin-top:104px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fId{scroll-margin-top:88px}
+/* Stable navigation order. */
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #tabs#tabs{gap:4px!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #tabs#tabs button:is([data-t=codes],[data-t=input]){margin-block-start:12px!important}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #tabs#tabs .tabSep{margin-block:9px!important}
+html:root[data-screen=pc] body.has-m #tabs#tabs{padding:14px 12px!important}
+html:root[data-screen=pc] body.has-m #tabs#tabs button[data-t]{padding-block:11px!important}
+html:root[data-screen=pc] body.has-m #tabs#tabs:before{margin-bottom:4px!important;padding-block:10px 16px!important}
+html:root[data-screen=tablet].rail15 body.has-m #mobile44#mobile44:not([hidden]){padding-block:8px;gap:8px}
+html:root[data-screen=tablet].rail15 body.has-m #mobile44#mobile44 #task44{margin-top:8px}
+html:root[data-screen=tablet].rail15 body.has-m #mobile44#mobile44 #menu44{margin-top:16px!important}
+@media(max-height:740px){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #tabs#tabs{gap:2px!important;padding-block:7px!important}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #tabs#tabs button:is([data-t=codes],[data-t=input]){margin-block-start:6px!important}
+ html:root[data-screen=pc] body.has-m #tabs#tabs button[data-t]{padding-block:7px!important}
+ html:root[data-screen=pc] body.has-m #tabs#tabs:before{padding-block:4px 10px!important;margin-bottom:0!important}
+ html:root[data-screen=tablet] body.has-m #tabs#tabs button[data-t]{padding-block:4px!important}
+}
+@media(max-height:460px){
+ html:root[data-screen=tablet].rail15 body.has-m #mobile44#mobile44:not([hidden]){gap:3px;padding-block:3px}
+ html:root[data-screen=tablet].rail15 body.has-m #mobile44#mobile44 :is(#task44,#menu44){margin-top:2px!important}
+}
+/* Desktop. */
+html:root[data-screen=pc] body.has-m #t-input>#uxBar{padding:0 4px!important;margin-bottom:6px!important}
+html:root[data-screen=pc] body.has-m #t-input>.ibar{margin-bottom:12px;padding:6px 10px}
+html:root[data-screen=pc] body.has-m #t-input #form{padding:10px 14px 16px}
+html:root[data-screen=pc] body.has-m #t-input #form .bar27{padding:0;margin-bottom:6px}
+html:root[data-screen=pc] body.has-m #t-input #form .numrow{margin-block:0 5px;padding-block:2px}
+html:root[data-screen=pc] body.has-m #t-input #form .fg{row-gap:8px!important}
+html:root[data-screen=pc] body.has-m #t-input #form #lastI32{margin-bottom:6px}
+html:root[data-screen=pc] body.has-m #t-input #form #numHint:not([hidden]),html:root[data-screen=pc] body.has-m #t-input #form #compare50:not([hidden]){margin-block:1px 4px}
+html:root[data-screen=pc] body.has-m #uxSide{padding:10px}
+@media(min-width:1200px){
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:clamp(156px,12.5vw,222px) minmax(0,1fr) clamp(301px,25.6vw,520px)!important;gap:12px!important}
+ html:root[data-screen=pc] body.has-m.simple32 #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr)!important;gap:16px;max-width:1500px;margin-inline:auto}
+ html:root[data-screen=pc] body.has-m #t-labels>.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+}
+@media(min-width:1560px){
+ html:root[data-screen=pc] body.has-m #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{gap:18px!important}
+ html:root[data-screen=pc] body.has-m #t-input #form{padding-inline:20px}
+ html:root[data-screen=pc] body.has-m #t-input #form .fg{row-gap:11px!important}
+}
+@media(min-width:1200px) and (max-width:1360px){
+ html:root[data-screen=pc] body.has-m #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{gap:10px!important}
+ html:root[data-screen=pc] body.has-m #t-input #form{padding-inline:10px}
+ html:root[data-screen=pc] body.has-m #hd #svInfo{gap:3px 8px!important}
+ html:root[data-screen=pc] body.has-m #hd{gap:5px}
+ html:root[data-screen=pc] body.has-m #t-input #form #retChips{column-gap:6px}
+}
+/* Tablet. */
+html:root[data-screen=tablet].rail15 body.has-m #main44{padding-top:6px!important}
+html:root[data-screen=tablet].rail15 body.has-m:not(.pane32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1fr) clamp(303px,31vw,480px)!important;column-gap:12px!important;row-gap:6px!important}
+html:root[data-screen=tablet].rail15 body.has-m #t-input .iwrap>#uxBar:not(#x){margin-bottom:2px!important}
+html:root[data-screen=tablet].rail15 body.has-m #t-input #form{padding:8px 12px 14px}
+html:root[data-screen=tablet].rail15 body.has-m #t-input #form .numrow{padding-block:3px;margin-block:0 5px}
+html:root[data-screen=tablet].rail15 body.has-m #t-input #form .fg{row-gap:8px}
+html:root[data-screen=tablet].rail15 body.has-m #t-input #form #compare50:not([hidden]){margin-block:2px 4px}
+html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar{margin-bottom:8px!important}
+html:root[data-screen=tablet] body.has-m.pane32 #main44{padding-top:6px!important}
+html:root[data-screen=tablet] body.has-m.pane32 #t-input #switch50{margin-bottom:8px}
+html:root[data-screen=tablet] body.has-m.pane32 #t-input #form{padding-inline:14px}
+html:root[data-screen=tablet] body.has-m.pane32 #t-input #form .fg{row-gap:10px}
+@media(min-width:960px) and (max-width:1100px){
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar #inShelf{width:6em!important;min-width:6em!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar{padding-inline:6px;gap:6px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar :is(.grp,#bar27){gap:6px}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar :is(#shPick,#shDone,#pin27,#cmp27,#route27,#boxToggle){padding-inline:6px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form{padding-inline:9px}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form #retChips{column-gap:6px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form #fRet{width:4.75em!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .iwrap>#uxBar button{padding-inline:4px!important}
+}
+@media(min-width:920px) and (max-width:1100px){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #startNew:not(.hide){grid-template-columns:minmax(264px,.43fr) minmax(0,1fr)!important;gap:16px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #startNew #create76{padding:12px 16px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #main44{padding-inline:12px!important}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #startNew #create76 .grid2{column-gap:12px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #startNew #create76 .devs35{gap:4px 10px}
+}
+/* Home, review and export panels */
+@media(min-width:760px){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #startHome #stTodo .todos>.tdc:only-child{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px 14px;padding:12px 14px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #startHome #stTodo .todos>.tdc:only-child>.xs{flex:1 1 220px;min-width:0}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #startHome #stTodo .todos>.tdc:only-child button{flex:0 0 auto;margin-left:auto}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #startHome #stTodo>h3{margin-bottom:10px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #startHome>.grid2,html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #startHome .kpis,html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-hub :is(.stats,.tiles,.hTiles),html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-out .cards48{gap:var(--g80)}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-hub .zone{margin-bottom:var(--g80)}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-out .cards48{margin-bottom:var(--g80)}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-shelf .cols27{column-gap:calc(var(--g80) + 4px)}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-labels>.grid2>.pan>.grid2{column-gap:var(--g80);row-gap:10px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy .tbar{gap:8px 10px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy #tdSelHint{margin-block:10px!important}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-check #ckBody .pan{padding:var(--g80)}
+}
+@media(min-width:1001px){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy .tidy{grid-template-columns:clamp(174px,15vw,230px) minmax(0,1fr)}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-tidy .tidy .filters{align-self:start}
+}
+@media(min-width:1200px) and (max-width:1360px){
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:156px minmax(0,1fr) 310px!important;gap:10px!important}
+ html:root[data-screen=pc] body.has-m #t-input #form #fRet{width:5.1em!important}
+ html:root[data-screen=pc] body.has-m #t-input #form .row:has(>#fRet){gap:6px}
+}
+@media(min-width:1560px){
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{gap:18px!important;grid-template-columns:clamp(185px,12.5vw,244px) minmax(0,1fr) minmax(0,32%)!important}
+ html:root[data-screen=pc] body.has-m #main44>.tab{max-width:1780px;margin-inline:auto}
+}
+@media(min-width:960px) and (max-width:1100px){
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar #inShelf{width:5.4em!important;min-width:5.4em!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar .bar27{gap:6px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar :is(#shPick,#shDone,#pin27,#cmp27,#route27,#boxToggle){gap:4px!important}
+}
+@media(min-width:760px) and (max-width:919px){
+ html:root[data-screen=tablet] body.nos45 #startNew #create76>.grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 16px}
+ html:root[data-screen=tablet] body.nos45 #startNew #create76>.sec76{margin-block:12px 8px}
+ html:root[data-screen=tablet] body.nos45 #startNew #create76 .code35{gap:5px}
+ html:root[data-screen=tablet] body.nos45 #startNew #welcome76{gap:8px 16px}
+}
+@media(min-width:920px) and (max-height:640px){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #startNew #create76{padding-block:8px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #startNew #create76 .sec76{margin-block:4px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.nos45 #main44{padding:0 10px 4px!important}
+}
+@media(max-height:560px){
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form .fg{row-gap:6px}
+}
+/* Narrow desktop and field screens */
+@media(min-width:1200px) and (max-width:1360px){
+ html:root[data-screen=pc] body.has-m #t-input #uxSide>.row:has(#uxPages){gap:4px;justify-content:space-between}
+ html:root[data-screen=pc] body.has-m #t-input #uxSide>.row:has(#uxPages) button{padding-inline:5px}
+ html:root[data-screen=pc] body.has-m #t-input #uxSide{padding-inline:8px}
+ html:root[data-screen=pc] body.has-m #t-input #listBody :is(td,th){padding-inline:5px}
+}
+</style><style id="responsive81" media="screen">/* v81. Layout follows available width. Keep scrolling local to data tables. */
+@media(min-width:960px) and (max-width:1219.98px){
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1.65fr) minmax(286px,1fr)!important;grid-template-rows:auto 1fr;gap:12px!important}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap>#form{grid-column:1;grid-row:1/3;min-width:0}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap>#uxSide{grid-column:2;grid-row:1;position:static}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap>.list{grid-column:2!important;grid-row:2;min-width:0}
+ html:root[data-screen=pc] body.has-m #t-input #form{padding-inline:10px}
+ html:root[data-screen=pc] body.has-m #t-input #form .fg3{gap:8px}
+ html:root[data-screen=pc] body.has-m #t-input #uxSide>.row:has(#uxPages){gap:6px}
+ html:root[data-screen=pc] body.has-m #t-input #listBody :is(th,td){padding-inline:5px}
+ html:root[data-screen=pc] body.has-m #t-input #form .numrow{gap:8px}
+ html:root[data-screen=pc] body.has-m #t-input #form .numrow #fSave{flex:1 1 54%;min-width:0}
+ html:root[data-screen=pc] body.has-m #t-input #form .numrow .numbox{flex:1 1 46%;min-width:0}
+}
+@media(min-width:960px) and (max-width:1219.98px){
+ html:root[data-screen=pc] body.has-m #hd#hd{row-gap:6px;column-gap:6px;align-items:center;padding-block:6px}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #hd#hd #svInfo{flex:1 0 100%!important;max-width:100%;gap:6px 10px;align-items:center}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #hd#hd #chipDev{margin-left:auto}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #hd#hd #saveSt{margin-inline-start:auto}
+ html:root[data-screen=pc] body.has-m #main44{padding-top:8px}
+}
+@media(min-width:960px) and (max-width:1023.98px){
+ html:root[data-screen=pc] body.has-m #tabs#tabs{height:auto!important;min-height:0!important;max-height:none!important;flex-wrap:wrap!important;justify-content:center!important;gap:4px 6px!important;padding:6px 10px!important}
+ html:root[data-screen=pc] body.has-m #tabs#tabs::before,html:root[data-screen=pc] body.has-m #tabs#tabs .tabSep{display:none!important}
+ html:root[data-screen=pc] body.has-m #tabs#tabs button[data-t]{width:auto!important;min-width:0!important;max-width:none!important;flex:1 0 14.8%!important;margin:0!important;gap:6px!important;min-height:38px!important;padding:5px 6px!important;justify-content:center;white-space:normal}
+}
+@media(min-width:1220px) and (max-width:1420px){
+ html:root[data-screen=pc] body.has-m #hd#hd #svInfo{gap:3px 7px;align-items:center}
+ html:root[data-screen=pc] body.has-m #hd#hd #svInfo>b{flex:0 1 auto;min-width:0;max-width:100%}
+ html:root[data-screen=pc] body.has-m #hd#hd{padding-block:5px}
+}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input :is(.list,.iwrap,#form,.fg,.fg2,.fg3,.filter50,.numrow){min-width:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form .fg3{align-items:end}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input :is(#uxSide,.list) :is(#uxFilter,#find50){max-width:100%}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form :is(.fg2,.fg3)>div>.lbl{gap:4px;flex-wrap:wrap}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #recentT{align-items:center}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #recentT .chip{min-width:0;max-width:min(100%,26ch)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #quickNew button{overflow-wrap:anywhere}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #hd #saveSt .sv60{align-items:center;justify-content:center;gap:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #hd #saveSt .svt60{min-width:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #hd #saveSt .sv76state{overflow-wrap:anywhere}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #main44 .tab :is(.pan,.row,.grid2,.tbar,.tidy) > :is(div,section,article,fieldset){min-width:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #main44 .tab .tablewrap{max-width:100%}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #main44 .tab :is(.grid2,.tidy) > *{min-width:0}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-tidy .tbar{align-items:center;row-gap:8px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-tidy .tbar #tdSearch{min-width:min(180px,100%)}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input .filter50 #page50{white-space:nowrap}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form :is(input,select,textarea):focus-visible{scroll-margin-block:108px 96px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #hd button:focus-visible,html:root:is([data-screen=pc],[data-screen=tablet]) body #main44 button:focus-visible{outline-offset:2px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input .list .row50{white-space:nowrap}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #retChips{align-items:center}
+html:root[data-screen=tablet].rail15 body.has-m #mobile44#mobile44:not([hidden]){overflow-y:auto;overscroll-behavior:contain}
+html:root[data-screen=tablet] body.pane32 #t-input #switch50{gap:6px;align-items:stretch}
+html:root[data-screen=tablet] body.pane32 #t-input[data-pane=write] #form .fg{row-gap:9px}
+html:root[data-screen=tablet] body.pane32 #main44 #t-input[data-pane=write] #form{padding-bottom:16px}
+html:root[data-screen=tablet] body.pane32 #t-input[data-pane=write] #form #fSave{bottom:calc(8px + var(--keyboard50,0px) + env(safe-area-inset-bottom,0px))!important}
+html:root[data-screen=tablet] body.pane32 #t-input #switch50 button{min-width:0;white-space:normal}
+@media(min-width:900px) and (max-width:999.98px){
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px!important;align-items:center;padding:6px 10px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar>.grp{margin-left:0}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar #shEnd34{justify-self:end;margin:0}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar #inShelf{width:7.2em!important;min-width:5.4em!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar .bar27{justify-self:end}
+ html:root[data-screen=tablet].rail15 body.has-m:not(.pane32) #main44 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1fr) 298px!important;column-gap:10px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input .iwrap>#uxBar button{padding-inline:4px!important;gap:3px}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form{padding-inline:9px}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form .numrow{gap:6px!important}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form .numrow #fSave{flex:1 1 calc(48% - 3px);min-width:0;row-gap:2px}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form .numrow .numbox{flex:1 1 calc(52% - 3px);min-width:0}
+ html:root[data-screen=tablet].rail15 body.has-m #t-input #form .fg3{gap:8px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.9fr)!important}
+}
+@media(min-width:621px) and (max-width:899.98px){
+ html:root[data-screen=tablet] body.pane32 #t-input .ibar{gap:6px;flex-wrap:wrap}
+ html:root[data-screen=tablet] body.pane32 #t-input #form .fg3{gap:8px}
+ html:root[data-screen=tablet] body.pane32 #t-input .filter50 input{min-width:80px}
+ html:root[data-screen=tablet] body.pane32 #main44 :is(#t-tidy,#t-hub,#t-out,#t-check) .row{row-gap:8px}
+ html:root[data-screen=tablet] body.pane32 #main44 #t-labels>.grid2{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-height:520px){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input #form .numrow{padding-block:2px}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input #form .fg{row-gap:6px!important}
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input #form .repeat76{margin-block:0;padding-top:2px}
+}
+/* Group the narrow header by task and keep file status aligned with the edge. */
+@media(min-width:960px) and (max-width:1219.98px){
+ html:root[data-screen=pc] body.has-m:not(.simple32) #hd#hd #gsBtn{margin-inline-start:0!important}
+ html:root[data-screen=pc] body.has-m:not(.simple32) #hd#hd #saveSt{margin-left:auto!important}
+}
+@media(min-width:900px) and (max-width:999.98px){
+ html:root[data-screen=tablet].rail15 body.has-m:not(.simple32) #hd#hd #svInfo{flex:1 0 100%!important;max-width:100%;justify-content:flex-start}
+ html:root[data-screen=tablet].rail15 body.has-m:not(.simple32) #hd#hd #chipDev{margin-left:auto}
+ html:root[data-screen=tablet].rail15 body.has-m:not(.simple32) #hd#hd #saveSt{margin-left:auto!important}
+ html:root[data-screen=tablet].rail15 body.has-m:not(.simple32) #hd#hd #gsBtn{margin-inline-start:0!important}
+}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #hd#hd #saveSt .sv60:not(.warn) .svt60{row-gap:3px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 .tab :is(.filter50,.tbar) button:focus-visible{outline-offset:1px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input #uxShelfRows button[aria-current=true]{box-shadow:inset 4px 0 0 var(--brand-d);padding-inline-start:12px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input .filter50 :is(#prev50,#next50):disabled{opacity:.48}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input .list #listTitle{overflow-wrap:anywhere}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input .list #listSum{white-space:normal;overflow-wrap:anywhere}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input :is(#fTitle,#fY1,#fY2,#fVol,#fDept,#fTask,#fRet):focus:not([aria-invalid=true]){outline-offset:2px}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input #form .fg2>div .lbl>span:first-child{overflow-wrap:anywhere}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #main44 #t-input #form #quickNew #qClear:focus-visible{outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m :is(#tabs,#mobile44,#hd,#main44) button{transition:none!important}
+}
+</style><style media="screen" id="entry82">#next82,#hint82:empty{display:none!important}
+html:root[data-screen=tablet] body.has-m #t-input #form .numrow #next82{display:inline-flex!important;flex:0 0 auto!important;min-height:48px!important;padding:0 12px!important;white-space:nowrap;align-self:center}
+html:root[data-screen=tablet] body.has-m #t-input #form .numrow :is(.numbox,#fSave){flex:1 1 0%!important;min-width:0!important}
+html:root[data-screen=tablet] body.has-m #t-input #form .numrow #fSave{white-space:normal!important;padding-inline:5px!important}
+html:root[data-screen=tablet] body.has-m #t-input #form .numrow .numbox #fId{min-width:0;max-width:100%}
+#hint82{font-size:var(--fs-2);font-weight:600;white-space:normal;word-break:keep-all}
+#form .lbl:has(#hint82){flex-wrap:wrap;gap:3px 8px}
+#form .lbl:has(#hint82:not(:empty)) #keys82,html[data-screen=phone] #hint82{display:none!important}
+html[data-screen=tablet] .sug>div{min-height:46px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.sug{overscroll-behavior:contain;overflow-wrap:anywhere}
+html:root #form #compare50:not([hidden])~.fg #hint82{display:none!important}
+html:root[data-screen=pc] #form #compare50:not([hidden])~.fg #keys82{display:inline-flex!important;align-items:center;gap:4px}
+@media(min-width:900px) and (max-width:1040px){
+ html:root.in75[data-screen=tablet] body #t-input #form .numrow #lastI32{margin-inline:0!important;padding-inline:3px!important;min-width:62px;overflow-wrap:anywhere}
+ html:root.in75[data-screen=tablet] body #t-input #form .numrow #lastI32 span:nth-child(3){display:none!important}
+}
+html:root[data-screen=tablet] body.pane32 #t-input[data-pane=write] #form .numrow #next82{position:fixed!important;left:max(18px,50% - 360px)!important;width:112px!important;min-height:60px!important;bottom:calc(8px + var(--keyboard50,0px) + env(safe-area-inset-bottom,0px))!important;z-index:35;box-shadow:0 3px 14px #092e2e25}
+html:root[data-screen=tablet] body.pane32 #t-input[data-pane=write] #form .numrow #fSave{left:max(138px,50% - 240px)!important;width:min(600px,100% - 156px)!important;right:auto!important}
+/* v83(v75 수정 다시 넣음): 서가가 여러 곳이면 [남은 서가 N]이 붙어 위 서가 줄이 두 줄로 넘어가고 [서가 완료]만 아래 줄에 남았음.
+   번호 칸을 줄이고, '서가' 글자는 화면에서만 숨기고(읽기 프로그램에는 그대로), 남은 서가 수는 두 줄로 좁힘 */
+html:root.in75 body #t-input .ibar #inShelf{width:6em!important;min-width:5.4em!important}
+html:root.in75 body #t-input .ibar label[for=inShelf]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+html:root.in75 body #t-input .ibar #left36{max-width:4.6em;white-space:normal;line-height:1.15;font-size:12px;text-align:center}
+/* v83(v75 수정 다시 넣음): [보존상자 담기]를 켜면 상자 번호 칸이 붙어 한 줄에 다 들어가지 않음. [서가 완료]를 첫 줄 끝에 두고 상자 줄을 통째로 둘째 줄에 둠 */
+html:root.in75 body #t-input .ibar #shEnd34{order:1}
+html:root.in75 body #t-input .ibar .grp:has(#boxToggle){order:2}

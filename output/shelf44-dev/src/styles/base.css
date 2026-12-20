@@ -1720,12 +1720,3 @@ html.in75 #form #compare50:not([hidden]),html.in75 #form #numHint:not([hidden]){
 /* v75: 터치 PC(폭 1280 이상)에서 위 빠른 메뉴 줄(#mobile44, 약 59px)이 화면 위에 붙는데, 번호·저장 줄은 그 높이를 빼고 붙어
    [저장하고 다음 철] 가운데를 메뉴의 [이동]이 덮었음(1280×460 재현). 상태 줄은 이미 56px 아래로 내렸으므로 번호 줄도 그만큼 내림 */
 html[data-screen=pc]:not(.rail15) body:has(#mobile44:not([hidden])) #t-input .numrow{top:calc(var(--offset31,0px) + 59px)!important}
-/* v75: 서가가 여러 곳이면 [남은 서가 N]이 붙어 위 서가 줄이 두 줄로 넘어가고 [서가 완료]만 아래 줄에 남았음(설명서 사진에서 발견).
-   번호 칸을 줄이고, '서가' 글자는 화면에서만 숨기고(읽기 프로그램에는 그대로), 남은 서가 수는 두 줄로 좁힘 */
-html.in75 #t-input .ibar #inShelf{width:6.2em!important}
-html.in75 #t-input .ibar label[for=inShelf]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-html.in75 #t-input .ibar #left36{max-width:4.6em;white-space:normal;line-height:1.15;font-size:12px;text-align:center}
-/* v75: [보존상자 담기]를 켜면 상자 번호 칸이 붙어 한 줄에 다 들어가지 않음(t_v69). 단추 글자를 줄이면 처음 쓰는 작업자에게 불리하고
-   숫자가 길어지면 다시 넘치므로, [서가 완료]를 첫 줄 끝에 두고 상자 줄을 통째로 둘째 줄에 둠 */
-html.in75 #t-input .ibar #shEnd34{order:1}
-html.in75 #t-input .ibar .grp:has(#boxToggle){order:2}

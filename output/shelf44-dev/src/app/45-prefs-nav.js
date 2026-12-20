@@ -8,12 +8,17 @@ const names44={pc:'PC',phone:'모바일',tablet:'태블릿'};
 const mode44=()=>{
  if(Object.hasOwn(names44,ux.device))return ux.device;
  const w=innerWidth,h=innerHeight,t=uxTouch.matches||navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches;
- return w<=620||t&&h<=500&&w<=960?'phone':w<960||t&&w<1280?'tablet':'pc'
+ // v76: keep touch tablets at landscape widths and when the keyboard opens.
+ const coarse=t || (navigator.maxTouchPoints>0 && matchMedia('(any-pointer:coarse)').matches && /Android|iPad/i.test(navigator.userAgent));
+ return w<=620||coarse&&w<900&&h<=500&&screen.height<=600?'phone':w<960||coarse&&w<=1600?'tablet':'pc' 
 };
 function uxDevice(){StateP.notify();
+ const sel76=$('#view76');if(sel76){sel76.value=Object.hasOwn(names44,ux.device)?ux.device:'auto';sel76.options[0].textContent=sel76.value==='auto'?'자동 · '+names44[mode44()]:'자동 선택' }
  const root=document.documentElement,d=mode44(),phone=d==='phone',tablet=d==='tablet',switched=root.dataset.screen!==d;
- root.dataset.screen=d;const kbOpen=root.classList.contains('kb14')&&(root.dataset.layout13==='wide'||root.dataset.layout13==='portrait');const land=(kbOpen?root.dataset.layout13==='wide':(screen.orientation?.type?screen.orientation.type.startsWith('landscape'):innerWidth>=innerHeight))&&!(tablet&&innerWidth<900);  /* v34 가로 분할 화면(창 3분의 2, 약 750px)은 두 칸 배치가 비좁아 세로 화면처럼 한 칸씩 */root.dataset.layout13=phone?'phone':tablet?(land?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
- document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&!land&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);if(typeof place34==='function')place34(phone);if(typeof place75==='function')place75(tablet&&root.dataset.layout13==='wide');
+ root.dataset.screen=d;// v81: use the same pane rule on first load, split view, rotation and resize.
+ const land=tablet&&innerWidth>=900;
+ root.dataset.layout13=phone?'phone':tablet?(land?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
+ document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&!land,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);if(typeof place34==='function')place34(phone);if(typeof place75==='function')place75(tablet&&root.dataset.layout13==='wide');
  $('#uxPrefs').textContent=names44[d]+' · 화면 설정';
  $('#uxSide').open=d==='pc'&&uxWide.matches; if(switched||paneSw)pane50('write');
  $('#tabs').setAttribute('aria-orientation',d==='pc'&&innerWidth>=1024?'vertical':'horizontal');
@@ -60,6 +65,45 @@ function uxOrder(){
  const nav=$('#tabs'),all=uxTabs().sort((a,b)=>(ux.order.indexOf(a.dataset.t)+1||99)-(ux.order.indexOf(b.dataset.t)+1||99));
  for(const b of all)nav.appendChild(b);const sep=$('#tabSep');if(sep)sep.style.display='none'
 }
+// v76 • display preferences only. Share the existing screen setting.
+$('#view76').onchange=e=>{
+ ux.device=e.target.value;
+ lsSet('slr-ux21',JSON.stringify(ux));uxDevice();update44();
+};
+$('#guide76').onclick=()=>{
+ const steps={
+ start:M?['진행 중인 조사','[작업 현황]에서 내 작업과 미완료 서가를 확인합니다.','다른 기기의 파일을 합칠 때는 관리 모드에서 [시작]을 엽니다. 합치기 전에 현재 작업 파일을 따로 저장하세요.']:['처음 시작하기','관리자가 보낸 파일이 있으면 [참여·작업 파일 열기]를 누릅니다.','직접 만들 때는 대장이 있는지 먼저 확인합니다. 엑셀이 있으면 [대장 점검], 없으면 [목록 만들기]를 선택합니다.','여러 대에서 함께 작업할 때는 한 대에서만 조사를 만든 뒤 각 기기에 서로 다른 라벨 기호를 배정합니다.'],
+ input:['첫 철 등록','[서가]에 실물 위치를 입력하고 임시번호와 라벨을 맞춥니다.','제목과 연도를 적습니다. 연도를 모르면 [연도 모름]을 누릅니다.','[저장하고 다음 철]을 한 번 누르고 직전 저장 번호를 확인합니다. 앞 철에서 이어받은 연도와 부서도 다시 봅니다.'],
+ check:['대장과 대조','서가를 고른 뒤 제목과 연도를 대조합니다.','제자리에 있으면 [있음], 찾지 못하면 [없음], 다른 곳에 있으면 [위치다름…]에서 실제 서가를 적습니다.','해당 서가에 없는 철은 [대장에서 찾기]로 먼저 검색합니다. 대장 전체에 없을 때만 새 철로 등록합니다.'],
+ hub:['작업 현황','내 작업과 담당 서가를 확인합니다.','실제 수량과 등록 건수가 다른 서가를 열어 차이가 나는 철을 먼저 점검합니다.'],
+ move:['서가 이동','계획에서 출발지와 도착지, 대상 수량을 확인합니다.','옮길 차례를 보고 실제로 이동한 뒤 완료 목록과 실물을 맞춥니다.'],
+ shelf:['서가 준비','실제 서가 표기와 화면 번호를 맞춥니다.','칸 수와 담당자를 확인하고 참여 파일을 만듭니다.'],
+ labels:['임시라벨 출력','기기 기호와 시작 번호를 확인합니다.','먼저 [맞춤 시험 1장]으로 인쇄 위치를 확인합니다. 인쇄 배율을 100%로 설정합니다.'],
+ codes:['목록 양식','기관 양식과 제목·연도 등 입력 항목을 확인합니다.','기준표의 부서·단위과제·보존기간을 점검하고 현장 기기에 배포하세요.'],
+ tidy:['목록 검토','검토할 서가와 상태를 먼저 고릅니다.','일괄 수정 전 대상 건수와 예시를 확인하고 작업 파일을 보관합니다.'],
+ draw:['서가 도면','서가 번호를 찾아 위치를 확인합니다.','필요한 보기를 선택한 뒤 그림을 저장합니다.'],
+ out:['출력과 납품','[작업 도구]의 [납품 전 검사]에서 미확정과 누락을 점검합니다.','목적에 맞는 파일을 저장한 뒤 실제 파일을 열어 열 이름과 건수를 확인합니다.']
+ };
+ const [h,...lines]=steps[TAB]||steps.start;
+ modal('<div class="how76"><h3>'+h+'</h3><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol><p><b>작업을 마칠 때</b><br>입력 중인 철을 먼저 등록한 뒤 작업 파일을 저장합니다. 다운로드 폴더에서 최신 JSON 파일을 확인하세요.</p></div>',[{label:'닫기',v:1,cls:'p'}]);
+};
+// Place repeat controls after the main metadata in wide layouts.
+// Move the original nodes to preserve keyboard shortcuts and listener identity.
+function flow76(){
+ const s=$('#quickSlot'),recent=$('#recentT'),marker=$('#mk9'),title=$('#fTitle');
+ if(!marker||!s||!title||!recent)return;
+ const narrow=mode44()==='phone';
+ let wrap=$('#repeat76');
+ if(!narrow&&!wrap){
+  wrap=document.createElement('div');wrap.id='repeat76';wrap.className='repeat76';
+  marker.after(wrap);wrap.append(recent,s);
+ }else if(narrow&&wrap){
+  title.parentElement.append(recent,s);wrap.remove();
+ }
+}
+addEventListener('DOMContentLoaded',flow76);
+new MutationObserver(flow76).observe(document.documentElement,{attributes:true,attributeFilter:['data-screen']});
+
 $('#uxPrefs').onclick=async()=>{
  let tabs=uxTabs();const p=modal(`<h3>화면 설정</h3><p class="sm mut">현재 브라우저에 기억합니다. 자동 선택은 창 크기와 터치 환경에 맞춰 전환합니다. 직접 선택하면 창 크기가 바뀌어도 유지됩니다.</p>
  <label class="uxSettings">화면 방식<select id="uxDevice"><option value="auto">자동 선택</option><option value="pc">PC · 비교와 편집</option><option value="tablet">태블릿 · 터치 작업</option><option value="phone">모바일 · 한 손 점검</option></select></label>
@@ -122,10 +166,16 @@ function uxRestore(){
 for(const event of ['input','click','scroll'])document.addEventListener(event,()=>{clearTimeout(uxTimer);uxTimer=setTimeout(uxRemember,280)},true);
 window.addEventListener('pagehide',uxRemember,true);document.addEventListener('visibilitychange',()=>{if(document.hidden)uxRemember()},true);
 let frame44;
-const pane44=()=>{const d=mode44();return d==='phone'||d==='tablet'&&innerWidth<innerHeight&&innerWidth<900};
+const pane44=()=>{const d=mode44();return d==='phone'||d==='tablet'&&innerWidth<900};
+let settle81=0;
 function resize44(){
  cancelAnimationFrame(frame44);frame44=requestAnimationFrame(()=>{
  const root=document.documentElement;
+ clearTimeout(settle81);
+ const editing=document.activeElement;
+ if(editing?.matches('#t-input input,#t-input textarea'))settle81=setTimeout(()=>{
+  if(document.activeElement===editing&&editing.isConnected&&!document.querySelector('dialog[open]')&&(window.visualViewport?.scale||1)<1.05)adjust50()
+ },160);
  if(root.dataset.screen!==mode44()||document.body.classList.contains('pane32')!==pane44()){uxDevice();if(M&&TAB==='hub'&&!$('#modal.on'))hub()}
  $('#tabs').setAttribute('aria-orientation',mode44()==='pc'&&innerWidth>=1024?'vertical':'horizontal')
  })

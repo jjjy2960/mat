@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="app-version" content="@META@">
-<title>서가 목록 작성 (수정본 @LABEL@)</title>
+<title>서가전수조사 @LABEL@ · 서가 목록 작성</title>
 <style>
 <!--#include styles/base.css-->
 </style>
@@ -1089,18 +1089,24 @@ html[data-screen=phone] body.pane32 #t-input[data-pane=write] #todayCnt{display:
 /* v31: 키보드가 열려 있을 때 알림은 화면 위쪽(키보드에 가리지 않는 곳)에 */
 html.kb14 body[data-tab] #toast{display:flex;top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:10px!important;transform:none!important;align-items:flex-end!important}
 html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
+</style><style id="v76">
+<!--#include vendor/font-v76.css-->
+<!--#include styles/v76.css-->
+</style><style id="type78" media="screen">
+<!--#include vendor/font-v78.css-->
+<!--#include styles/v78-82.css-->
 </style></head>
 <body>
 <a class="skip44" href="#main44">본문으로 건너뛰기</a>
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
-  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 @LABEL@</span></small></div>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">@LABEL@</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
  <button type="button" class="btn s gsbtn" id="kbBtn" title="단축키 목록 (F1)" aria-keyshortcuts="F1">단축키 <kbd>F1</kbd></button>
- <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><span id="skin28L" hidden>화면 색</span><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-labelledby="skin28L skin28"></button><button class="btn s" id="fs36" title="글자 보통 → 크게 → 아주 크게 (이 기기)">가 글자 보통</button><div class="savest" id="saveSt">불러오는 중…</div>
+ <button type="button" class="btn s" id="guide76" title="현재 화면 사용법">사용법</button><button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><span id="skin28L" hidden>화면 색</span><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-labelledby="skin28L skin28"></button><button class="btn s" id="fs36" title="글자 보통 → 크게 → 아주 크게 (이 기기)">가 글자 보통</button><div class="savest" id="saveSt">불러오는 중…</div>
 </header>
 <nav id="tabs" role="tablist" aria-label="조사 작업">
  <button data-t="start" role="tab">시작</button>
@@ -1124,21 +1130,28 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <!-- 시작 -->
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
-  <div class="pan">
-   <h2>새 조사 시작</h2>
-   <p class="join35 mut">이 기기에 저장하고 인터넷 없이 씁니다. 다른 기기에서 만든 조사에 참여하면 <button type="button" class="btn s" id="nsJoin35">받은 참여 파일로 시작</button></p>
+   <aside id="welcome76">
+   <div class="kicker76">서가전수조사　 /　 @LABEL@</div>
+   <h2>받은 파일로 참여하기</h2>
+   <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
+   <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
+   <div class="note76">참여 파일과 기존 작업 파일(.json)을 열 수 있습니다.</div>
+   <svg aria-hidden="true" viewBox="0 0 330 172" class="shelf76"><path fill="#0b242c" d="M2 4h326v164H2z"/><g transform="translate(10 20)"><rect width="16" height="60" rx="2" fill="#4ea995"/><rect x="3" y="6" width="10" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h6m-6 4h6" stroke="#134449" opacity=".55"/><circle cx="8.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(28 20)"><rect width="19" height="60" rx="2" fill="#9ed5c7"/><rect x="3" y="6" width="13" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h9m-9 4h9" stroke="#134449" opacity=".55"/><circle cx="9.5" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(49 20)"><rect width="14" height="60" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(65 28)"><rect width="20" height="52" rx="2" fill="#7ee0cd"/><rect x="3" y="6" width="14" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h10m-10 4h10" stroke="#134449" opacity=".55"/><circle cx="10.0" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(87 28)"><rect width="17" height="52" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="11" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h7m-7 4h7" stroke="#134449" opacity=".55"/><circle cx="8.5" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(106 21)"><rect width="14" height="59" rx="2" fill="#faba68"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="49" r="3" fill="#0b242c"/></g><g transform="translate(122 15)"><rect width="18" height="65" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="12" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h8m-8 4h8" stroke="#134449" opacity=".55"/><circle cx="9.0" cy="55" r="3" fill="#0b242c"/></g><g transform="translate(142 20)"><rect width="16" height="60" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="10" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h6m-6 4h6" stroke="#134449" opacity=".55"/><circle cx="8.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(160 20)"><rect width="19" height="60" rx="2" fill="#4ea995"/><rect x="3" y="6" width="13" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h9m-9 4h9" stroke="#134449" opacity=".55"/><circle cx="9.5" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(181 20)"><rect width="14" height="60" rx="2" fill="#9ed5c7"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(197 28)"><rect width="20" height="52" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="14" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h10m-10 4h10" stroke="#134449" opacity=".55"/><circle cx="10.0" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(219 28)"><rect width="17" height="52" rx="2" fill="#7ee0cd"/><rect x="3" y="6" width="11" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h7m-7 4h7" stroke="#134449" opacity=".55"/><circle cx="8.5" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(238 21)"><rect width="14" height="59" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="49" r="3" fill="#0b242c"/></g><g transform="translate(254 15)"><rect width="18" height="65" rx="2" fill="#faba68"/><rect x="3" y="6" width="12" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h8m-8 4h8" stroke="#134449" opacity=".55"/><circle cx="9.0" cy="55" r="3" fill="#0b242c"/></g><g transform="translate(274 20)"><rect width="16" height="60" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="10" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h6m-6 4h6" stroke="#134449" opacity=".55"/><circle cx="8.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(292 20)"><rect width="19" height="60" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="13" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h9m-9 4h9" stroke="#134449" opacity=".55"/><circle cx="9.5" cy="50" r="3" fill="#0b242c"/></g><path d="M0 81h330" stroke="#82acaa" stroke-width="3"/><g transform="translate(10 100)"><rect width="20" height="60" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="14" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h10m-10 4h10" stroke="#134449" opacity=".55"/><circle cx="10.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(32 100)"><rect width="17" height="60" rx="2" fill="#faba68"/><rect x="3" y="6" width="11" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h7m-7 4h7" stroke="#134449" opacity=".55"/><circle cx="8.5" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(51 108)"><rect width="14" height="52" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(67 108)"><rect width="18" height="52" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="12" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h8m-8 4h8" stroke="#134449" opacity=".55"/><circle cx="9.0" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(87 101)"><rect width="16" height="59" rx="2" fill="#4ea995"/><rect x="3" y="6" width="10" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h6m-6 4h6" stroke="#134449" opacity=".55"/><circle cx="8.0" cy="49" r="3" fill="#0b242c"/></g><g transform="translate(105 95)"><rect width="19" height="65" rx="2" fill="#9ed5c7"/><rect x="3" y="6" width="13" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h9m-9 4h9" stroke="#134449" opacity=".55"/><circle cx="9.5" cy="55" r="3" fill="#0b242c"/></g><g transform="translate(126 100)"><rect width="14" height="60" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(142 100)"><rect width="20" height="60" rx="2" fill="#7ee0cd"/><rect x="3" y="6" width="14" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h10m-10 4h10" stroke="#134449" opacity=".55"/><circle cx="10.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(164 100)"><rect width="17" height="60" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="11" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h7m-7 4h7" stroke="#134449" opacity=".55"/><circle cx="8.5" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(183 108)"><rect width="14" height="52" rx="2" fill="#faba68"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(199 108)"><rect width="18" height="52" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="12" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h8m-8 4h8" stroke="#134449" opacity=".55"/><circle cx="9.0" cy="42" r="3" fill="#0b242c"/></g><g transform="translate(219 101)"><rect width="16" height="59" rx="2" fill="#66bdaf"/><rect x="3" y="6" width="10" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h6m-6 4h6" stroke="#134449" opacity=".55"/><circle cx="8.0" cy="49" r="3" fill="#0b242c"/></g><g transform="translate(237 95)"><rect width="19" height="65" rx="2" fill="#4ea995"/><rect x="3" y="6" width="13" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h9m-9 4h9" stroke="#134449" opacity=".55"/><circle cx="9.5" cy="55" r="3" fill="#0b242c"/></g><g transform="translate(258 100)"><rect width="14" height="60" rx="2" fill="#9ed5c7"/><rect x="3" y="6" width="8" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h4m-4 4h4" stroke="#134449" opacity=".55"/><circle cx="7.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(274 100)"><rect width="20" height="60" rx="2" fill="#bcf3df"/><rect x="3" y="6" width="14" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h10m-10 4h10" stroke="#134449" opacity=".55"/><circle cx="10.0" cy="50" r="3" fill="#0b242c"/></g><g transform="translate(296 100)"><rect width="17" height="60" rx="2" fill="#7ee0cd"/><rect x="3" y="6" width="11" height="14" rx="1" fill="white" opacity=".85"/><path d="M5 10h7m-7 4h7" stroke="#134449" opacity=".55"/><circle cx="8.5" cy="50" r="3" fill="#0b242c"/></g><path d="M0 161h330" stroke="#82acaa" stroke-width="3"/></svg><div class="local76"><b>인터넷 없이 작업할 수 있어요</b><p>입력한 자료는 이 기기에 남습니다. 다른 기기로 옮기려면 작업 파일을 저장하세요.</p></div></aside>
+  <div class="pan" id="create76">
+   <div class="createTop76"><h2>새 조사 시작</h2><select id="view76" aria-label="화면 방식"><option value="auto">자동 선택</option><option value="pc">PC</option><option value="tablet">태블릿</option><option value="phone">모바일</option></select></div>
+   <p class="hint76">파일을 받지 않고 직접 조사를 시작할 때만 작성하세요.</p><h3 class="sec76"><span>1</span>기존 엑셀 대장이 있나요?</h3>
    <fieldset class="kinds" aria-label="조사 종류">
-    <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기 (명단 없음)</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
-    <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검 (명단 엑셀 있음)</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
+    <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기 (명단 없음)</b><small>철에 라벨을 붙이고 한 건씩 등록합니다.</small></span></label>
+    <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검 (명단 엑셀 있음)</b><small>엑셀을 불러와 실물과 대조합니다.</small></span></label>
    </fieldset>
-   <div class="fld preset51"><label for="nsPreset51">기관 종류</label><select id="nsPreset51"></select><small class="sm mut" id="nsPresetHint51"></small></div>
+   <h3 class="sec76"><span>2</span>조사 정보 입력 <small>기관명은 선택 사항입니다.</small></h3><div class="fld preset51"><label for="nsPreset51">기관 종류</label><select id="nsPreset51"></select><small class="sm mut" id="nsPresetHint51"></small></div>
    <div class="grid2">
-    <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
+    <label class="fld"><span>조사 이름</span><input id="nsName" aria-required="true" placeholder="예: 2027 본청 지하서고 전수조사"><small class="bad76">조사 이름을 입력하세요.</small></label>
     <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
-    <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" placeholder="예: 김등록"></label>
-    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자)</span><div class="row code35"><input id="nsCode" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase;width:5em"><!-- v39: #stCode처럼 영문 대문자 자판을 권함(B-2) --><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
+    <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" aria-required="true" placeholder="예: 김등록"><small class="bad76">입력자 이름을 입력하세요.</small></label>
+    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자, L 제외)</span><div class="row code35"><input id="nsCode" aria-required="true" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase;width:5em"><small class="bad76">L을 제외한 영문 1~2자를 입력하세요.</small><!-- v39: #stCode처럼 영문 대문자 자판을 권함(B-2) --><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
    </div>
-   <fieldset class="devs35" aria-label="이 조사에 쓰는 기기 수"><span class="sm"><b>기기</b></span>
+   <h3 class="sec76"><span>3</span>작업 기기 선택</h3><fieldset class="devs35" aria-label="이 조사에 쓰는 기기 수"><span class="sm"><b>기기</b></span>
     <label><input type="radio" name="nsDevs" value="1" checked> 한 대</label>
     <label><input type="radio" name="nsDevs" value="n"> 여러 대</label>
     <span class="sm mut" id="nsDevsHint">라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요</span></fieldset>
@@ -1149,11 +1162,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <p class="mut">보관해 둔 조사를 다시 열면 그대로 이어서 씁니다.</p>
    <div id="nsArch"></div>
   </div>
-  <div class="pan">
-   <h2>다른 기기에서 만든 조사를 이어서 하기</h2>
-   <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
-   <div class="row"><button class="btn" id="nsImport">받은 참여 파일·작업 파일로 시작</button></div>
-  </div>
+  <div hidden><button class="btn" id="nsImport">받은 참여 파일·작업 파일로 시작</button></div>
  </div>
  <div id="startHome" class="hide"></div>
 </section>
@@ -1282,18 +1291,18 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="bar27"><button id="route27">위치</button><button id="pin27">입력 설정</button><button id="cmp27">실물 대조</button><button id="last27">이어서 입력</button></div><div class="recent" id="recent"></div>
    <button class="preview32" id="lastI32" hidden></button><div class="numrow">
     <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false" enterkeyhint="next"></div>
-    <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
+    <button type="button" class="btn" id="next82" aria-label="저장하지 않고 다음 칸으로">다음 칸</button><button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
    </div><div class="inline-warn" id="fWarn" role="status"></div><!-- v41: 저장 전 경고를 저장 버튼 바로 아래로(태블릿에서 화면 밖 920px에 떠서 안 보이던 문제) --><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
    <div class="fg">
-    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
+    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span id="hint82"></span><span class="kh" id="keys82"><kbd>Tab</kbd> 다음 칸 · <kbd>Enter</kbd> 저장</span></div><input id="fTitle" placeholder="표지에 적힌 제목을 입력하세요" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
     <div class="fg3">
      <div><div class="lbl"><span id="lb_y1">생산연도 시작</span><span class="xs" style="font-weight:400;white-space:nowrap">모르면 [연도 모름]</span><!-- v71: ‘모르면 ?’라고 했지만 이 칸은 숫자 키패드가 떠서 ?를 칠 수 없음 → 이미 있는 [연도 모름] 표시 단추를 가리킴 --></div><input id="fY1" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="예: 2015" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="비우면 같음" autocomplete="off"></div>
      <div><div class="lbl"><span id="lb_vol">권호</span></div><input id="fVol" enterkeyhint="done" placeholder="예: 1/2" autocomplete="off"></div>
     </div>
     <div class="fg2">
-     <div><div class="lbl"><span id="lb_dept">생산부서</span></div><input id="fDept" enterkeyhint="done" autocomplete="off"></div>
-     <div><div class="lbl"><span id="lb_task">단위과제</span></div><input id="fTask" enterkeyhint="done" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_dept">생산부서</span></div><input id="fDept" placeholder="부서명 입력 또는 선택" enterkeyhint="done" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_task">단위과제</span></div><input id="fTask" placeholder="단위과제 입력 또는 선택" enterkeyhint="done" autocomplete="off"></div>
     </div>
     <div><div class="lbl"><span id="lb_ret">보존기간</span><span class="xs">칸에 1·3·5·10·30·준·영·? 입력도 됨</span></div>
      <div class="row"><input id="fRet" enterkeyhint="done" style="width:6.5em" autocomplete="off"><div class="chips" id="retChips"></div></div></div>
@@ -1326,7 +1335,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   </div>
   <div class="list">
    <div class="listhd"><b id="listTitle">이 서가</b><span class="sm mut" id="listSum"></span></div>
-   <div class="filter50"><input id="find50" type="search" aria-label="현재 서가의 번호·제목·부서 검색" placeholder="번호 · 제목 · 부서"><button id="prev50" class="btn s" aria-label="이전 목록">‹</button><span id="page50" aria-live="polite"></span><button id="next50" class="btn s" aria-label="다음 목록">›</button></div>
+   <div class="filter50"><input id="find50" type="search" aria-label="현재 서가의 번호·제목·부서 검색" placeholder="번호 · 제목 · 부서"><button id="prev50" class="btn s" aria-label="이전 목록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="page50" aria-live="polite"></span><button id="next50" class="btn s" aria-label="다음 목록"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
    <div class="listbody" id="listBody"></div>
   </div>
  </div>
@@ -1350,7 +1359,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <span class="sm mut" id="tdCount" style="margin-left:auto"></span>
    </div>
    <div id="tdHelp"></div>
-   <p class="xs mut" id="tdSelHint" style="margin:0 0 6px">줄 앞 네모를 고르면 <b>확정</b>·한꺼번에 바꾸기·지우기 버튼이 나옵니다. 줄을 누르면 그 철을 고칩니다.</p>
+   <p class="xs mut" id="tdSelHint" style="margin:0 0 6px"><b>철 제목을 누르면 내용을 확인하고 수정할 수 있습니다.</b> 줄 앞 네모를 고르면 <b>확정</b>·한꺼번에 바꾸기·지우기 버튼이 나옵니다.</p>
    <div class="bulk hide" id="tdBulk">
     <b id="bkN"></b>
     <select id="bkField" aria-label="한꺼번에 바꿀 칸"></select>
