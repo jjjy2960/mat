@@ -102,13 +102,19 @@ function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!
  const from=now()-14*864e5,days=new Set();let n=0;for(const g of real){const d=+g.s.done||0;if(d>=from){n++;days.add(new Date(d).toDateString())}}
  if(!n)return '남은 서가 '+left+'곳 · 서가를 마감하면 남은 기간을 어림합니다';
  const per=n/days.size,need=Math.ceil(left/per);return '남은 서가 '+left+'곳 · 최근 작업일 하루 '+(Math.round(per*10)/10)+'곳 마감 → 약 '+need+' 작업일'}
+/* v68 작업 현황: 작업자가 맨 먼저 궁금한 것(오늘 내가 한 양·지금 서가·마감한 서가)을 맨 위 한 줄로. 전에는 기관 전체 숫자만 있어 자기 진도를 알 수 없었음 */
+function mine68(list,actual,ledger){const me=M.dev.name||'',z=actual.get(me)||[0,0,0],real=list.filter(g=>g.id),fin=real.filter(g=>g.s.done).length,cur=ledger?'':curShelf(),g=cur&&real.find(x=>x.id===cur);
+ return '<div class="mine68"><span class="who68">내 작업 · '+esc(me||'이름 없음')+'</span><span>오늘 <b>'+z[2].toLocaleString()+'</b>철</span>'+(cur?'<span>지금 서가 <b>'+esc(cur)+'</b>'+(g?' · 등록 '+g.n.toLocaleString()+'철':'')+'</span>':'')+'<span>마감한 서가 <b>'+fin.toLocaleString()+'</b> / '+real.length.toLocaleString()+'곳</span><button class="btn p" id="goWork68">'+(ledger?'대장 점검 이어 하기':'입력 이어 하기')+'</button></div>'}
+/* v68: 상자를 쓰는 조사면 상자 수와 담긴 철 수를 현황에서 바로 봄(전에는 서가 이동 › 상자까지 들어가야 보였음) */
+function box68(){const g=bxItems();if(!g.size)return '';let n=0;for(const a of g.values())n+=a.length;return '<button class="btn" id="box68">'+(isLedSurvey()?'포장 상자':'보존상자')+' <b>'+g.size.toLocaleString()+'개</b> · 담긴 철 '+n.toLocaleString()+'</button>'}
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':(unknown?'서가 '+unknown.toLocaleString()+'곳 실물 수 안 적음':'—'))+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
  hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 새로 고침')}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
+ ${mine68(list,actual,ledger)}
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v],i)=>i===3?'<div class="apv37">'+k+'<b>'+v+'</b><progress aria-label="승인한 서가 비율" max="'+(list.length||1)+'" value="'+approved+'"></progress></div>':'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
- <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button><span class="eta37" id="eta37">${esc(eta37(list))}</span></div>
+ <div class="insights50"><button class="btn" id="today50">오늘 처리 <b>${fmt([...actual.values()].reduce((n,a)=>n+a[2],0))}철</b> · ${actual.size}명 실적</button><button class="btn" id="people50">담당자별 진척 · ${people.size}개 그룹</button>${box68()}<span class="eta37" id="eta37">${esc(eta37(list))}</span></div>
  <div id="board46"></div>
  <div class="row"><input id="hId" autocomplete="off" placeholder="관리번호 예 A-0001" aria-label="이력 조회 관리번호">${hb('hLog','철 이력')}</div></div>
  <div class="zone"><details id="uxMap"><summary>서고 배치도 · 위치와 마감 현황</summary><div id="uxMapInner"></div></details></div><div class="zone"><div class="row"><h3 id="hTilesH" style="margin:0">서가별 수량과 마감</h3><button class="btn s" id="hAll46" hidden>전체 서가 보기</button></div>
@@ -122,6 +128,7 @@ function hub(){
  const PS46=()=>mode44()==='phone'?24:mode44()==='tablet'?48:80;
  let page=Math.max(0,Math.floor((Number(state50.offset)||0)/PS46())),f46=['idle','req','bad','unk'].includes(state50.f)?state50.f:'';
  $('#hFind').value=String(state50.q||'');$('#hState').value=state50.state||'';if($('#hState').selectedIndex<0)$('#hState').selectedIndex=0;$('#hGroup').checked=!!state50.group;
+ $('#goWork68').onclick=()=>go(isLedSurvey()?'check':'input');if($('#box68'))$('#box68').onclick=()=>{go('move');$('#advanced33')?.click();setTimeout(()=>($('#bxPan')||$('#mvBody'))?.scrollIntoView({block:'start'}),60)};
  for(const [a,d] of [['today50','actual50'],['people50','hPeople46']])$('#'+a).onclick=()=>{const box=$('#'+d);box.open=true;box.querySelector('summary').focus();box.scrollIntoView({block:'center'})};
  const P46={bad:g=>['재검토','수량차이'].includes(g.state)||!!g.issues||!!g.missing&&!g.s.exception,req:g=>g.state==='요청',unk:g=>g.s.expected==null&&!!g.id,idle:g=>['미작업','배정'].includes(g.state)};
  const N46={bad:'확인 필요 서가',req:'관리자 승인 대기',unk:'실물 수 안 적음',idle:'아직 안 한 서가'};
@@ -144,7 +151,7 @@ function hub(){
  $('#hAll46').hidden=!f46&&!q&&!st&&!page;
  if(ux.resume!==false)lsSet(store50,JSON.stringify({q:$('#hFind').value,state:st,group:$('#hGroup').checked,offset:page*PS46(),f:f46}));
  $('#hPage').textContent=L.length?(page+1)+' / '+Math.ceil(L.length/PS46())+' · '+L.length+'칸':'0칸';$('#hPrev').disabled=!page;$('#hNext').disabled=(page+1)*PS46()>=L.length;
- let prev=null;$('#hTiles').innerHTML=!a.length?(Object.keys(M.shelves||{}).length?'<p class="empty23">조건에 맞는 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':'<p class="empty23">아직 만든 서가가 없습니다. [서가·칸] 탭에서 서가·칸을 만들면 여기에 서가별 진행이 보입니다.</p>'):a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.n} / ${esc(g.s.expected??'—')}철 · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
+ let prev=null;$('#hTiles').innerHTML=!a.length?(Object.keys(M.shelves||{}).length?'<p class="empty23">조건에 맞는 서가가 없습니다. 검색어나 상태를 확인하세요.</p>':'<p class="empty23">아직 만든 서가가 없습니다. [서가·칸] 탭에서 서가·칸을 만들면 여기에 서가별 진행이 보입니다.</p>'):a.map(g=>{const pa=parts49(g.id),rack=pa[2]?pa[0]:'기타';const header=$('#hGroup').checked&&prev!==rack?'<b style="grid-column:1/-1;margin-top:8px">'+esc(rack)+' 열</b>':'';prev=rack;return header+`<button data-st="${esc(g.state)}"><b>${esc(g.id||'미지정')}</b><small>${esc(g.state)} · ${esc(g.s.asg||'미배정')}</small><small>${g.s.expected==null?'등록 '+g.n+'철':'등록 '+g.n+' / 실물 '+esc(g.s.expected)+'철'} · ${g.q}권</small><small>${esc(g.block||'수량 일치')}</small></button>`}).join('')||'표시할 서가가 없습니다. 양식·서가에서 서가를 추가하세요.';
  $$('#hTiles button').forEach((b,j)=>b.onclick=()=>shelfPanel(a[j]))}
  board46();$('#hAll46').onclick=()=>{f46='';$('#hFind').value='';$('#hState').value='';$('#hGroup').checked=false;page=0;draw();board46()};$('#hGroup').onchange=draw;$('#hFind').oninput=$('#hState').onchange=()=>{page=0;draw()};$('#hPrev').onclick=()=>{page--;draw()};$('#hNext').onclick=()=>{page++;draw()};draw();
  $('#uxMap').ontoggle=()=>{if($('#uxMap')?.open)uxMapDraw()};$('#hRefresh').onclick=refresh321;$('#allHistory49').onclick=changes23;

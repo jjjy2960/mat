@@ -17,9 +17,9 @@ async function bxMove(nos,to){to=String(to||'').trim();if(!nos.length)return toa
   for(const k of nos){if(BADK.has(k))continue;const a=g.get(k)||[];const from=bxLoc(k,a,H);
     const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});
     b.loc=to;b.t=t;b.mv=[...(b.mv||[]),{f:from||'',to,t,by:M.dev.name}].slice(-20);m++;
-    for(const x of a)if(isLed(x)){if(locOf(x)!==to)l67++}else if(x.shelf!==to&&H.has(x.id))h++;else if(!isLed(x)&&x.shelf!==to){push34(x,'box',x.shelf,to,'상자 '+k,{},t);setF(x,'shelf',to,t);followMv37(x,to,t);markItem(x.id);n++}}
+    for(const x of a)if(isLed(x)){if(locOf(x)===to)continue;/* v68 M7: 점검한 대장 철은 상자와 함께 옮김(이동 기록에 '상자 N'으로 남음). 점검 안 한 철·보류 철은 그대로 두고 알림 */if(!mvOk67(x)||H.has(x.id)){l67++;continue}const f68=locOf(x);record34(x,'plan',f68,to,'상자 '+k,'',t);setMoved(x,true,'상자 '+k);markItem(x.id);n++}else if(x.shelf!==to&&H.has(x.id))h++;else if(!isLed(x)&&x.shelf!==to){push34(x,'box',x.shelf,to,'상자 '+k,{},t);setF(x,'shelf',to,t);followMv37(x,to,t);markItem(x.id);n++}}
   if(!M.shelves[to]||M.shelves[to].del)M.shelves[to]=shNew(to,t,Object.keys(M.shelves).length,M.shelves[to]);
-  markMeta();BX.sel.clear();renderMove();toast(`상자 ${m}개를 ${to}(으)로 옮겼습니다${n?` · 철 ${n}건의 서가가 바뀜`:''}${h?` · 확인이 필요한 철 ${h}건은 그대로`:''}${l67?` · 대장 철 ${l67}건은 서가가 그대로입니다(서가 이동에서 따로 옮기세요)`:''}`,h||l67?'w':'');return {m,n}}
+  markMeta();BX.sel.clear();renderMove();toast(`상자 ${m}개를 ${to}(으)로 옮겼습니다${n?` · 철 ${n}건의 서가가 바뀜`:''}${h?` · 확인이 필요한 철 ${h}건은 그대로`:''}${l67?` · 점검 안 했거나 확인이 필요한 대장 철 ${l67}건은 그대로입니다`:''}`,h||l67?'w':'');return {m,n}}
 /* 상자 위치만 정함 (안의 철 서가는 그대로) — 위치 다른 철을 상자 쪽에 맞추려면 [철 서가 맞추기] */
 function bxFit(k){const g=bxItems(),H=held37();const a=g.get(k)||[];const loc=bxLoc(k,a,H);if(!loc)return 0;const t=now();let n=0;
   if(!M.boxes[k]||!M.boxes[k].loc){const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});b.loc=loc;b.t=t;markMeta()}
@@ -30,7 +30,7 @@ function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind=isLedSu
   for(const k of [...BX.sel])if(!all.some(b=>b.k===k))BX.sel.delete(k);
   const offN=all.filter(b=>b.off).length;
   const html=`<div class="pan" id="bxPan"><h3 style="margin-top:0">상자 단위로 옮기기 <span class="sm mut">${kind} ${all.length.toLocaleString()}개${offN?` · <b class="warnmsg">위치 다른 철이 있는 상자 ${offN}개</b>`:''}</span></h3>
-   <p class="xs mut" style="margin:0 0 6px">상자를 옮기면 그 안 철의 서가가 함께 바뀝니다${isLedSurvey()?' (대장 철은 대장 서가를 그대로 두고 상자 위치만 적습니다)':''}. 옮기기 전에 복구 지점을 남깁니다. 위치를 정한 적 없는 상자는 안의 철이 가장 많은 서가로 봅니다.</p>
+   <p class="xs mut" style="margin:0 0 6px">상자를 옮기면 그 안 철의 서가가 함께 바뀝니다${isLedSurvey()?' (점검한 대장 철은 이동 기록을 남기며 함께 옮깁니다. 대장에 적힌 서가는 그대로 두고, 점검 안 한 철은 옮기지 않습니다)':''}. 옮기기 전에 복구 지점을 남깁니다. 위치를 정한 적 없는 상자는 안의 철이 가장 많은 서가로 봅니다.</p>
    ${all.length?`<div class="row" style="align-items:flex-end;gap:8px;flex-wrap:wrap"><label class="fld"><span>서가·상자로 거르기</span><input id="bxQ" value="${esc(BX.q)}" placeholder="예: 01-02 또는 01"></label>
     <label class="fld"><span>받을 서가</span><input id="bxTo" placeholder="예: 05-01" value="${esc(BX.to||'')}"></label><button class="btn p" id="bxGo">고른 상자 옮기기 (${BX.sel.size})</button></div>
    <div class="scroll" style="max-height:340px;margin-top:8px"><table class="t"><thead><tr><th><input type="checkbox" id="bxAll" style="width:auto;min-height:0" aria-label="보이는 상자 전부"></th><th>상자</th><th>지금 위치</th><th>철</th><th>위치 다른 철</th><th>최근 이동</th><th></th></tr></thead><tbody>

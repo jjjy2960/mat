@@ -1676,3 +1676,10 @@ html[data-screen=tablet] body #hd :is(#layer45 .tools13,#layerGo45,#opOpen,#gsBt
 #move33 .pick33:has(input:disabled){opacity:.6;cursor:not-allowed}
 @media(max-width:900px){#move33 .more67 .nav34{grid-template-columns:repeat(2,minmax(0,1fr))}#move33 .mHead33 .step67{text-align:left;flex-basis:100%}}
 html[data-screen=phone] #move33 .more67 .nav34{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* v68 작업 현황: 내 작업 줄 */
+.mine68{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:10px 0 14px;padding:12px 16px;border:1px solid var(--line,#D5DEE2);border-radius:14px;background:var(--pan,#F1F5F6);color:var(--ink);font-size:16px}
+.mine68 .who68{font-weight:700}
+.mine68 b{font-size:20px;font-variant-numeric:tabular-nums}
+.mine68 #goWork68{margin-left:auto;min-height:48px}
+html[data-screen=phone] .mine68 #goWork68{margin-left:0;flex:1 1 100%}
