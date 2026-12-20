@@ -1,0 +1,30 @@
+// 무작위로 기능을 섞어 누르고 매번 자료 검사. 사용: SEED=1 N=150 DEV="Galaxy Tab S7+ landscape" LAYER=field node walk.js <html>
+const run=require('../base.js');const inv=require('./inv.js');
+let seed=+(process.env.SEED||1);const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};const pick=a=>a[Math.floor(rnd()*a.length)];
+const N=+(process.env.N||120);const LAYER=process.env.LAYER||'admin';
+run(process.argv[2],+(process.env.ITEMS||1),async({pg,tab,modal,toast,errs})=>{const w=n=>pg.waitForTimeout(n);const S=pg.evaluate.bind(pg);const log=[];let fails=0;
+ const closeAll=async()=>{for(let i=0;i<4;i++){const d=await pg.$('dialog.r13dlg[open]');if(d){await pg.click('dialog.r13dlg button[value='+pick(['save','hold','take','cancel'])+']').catch(()=>{});await w(300);continue}if(await pg.$('#modal.on')){await S(k=>{const k53=document.querySelector('#ack53');if(k53&&!k53.checked){k53.checked=true;k53.dispatchEvent(new Event('change',{bubbles:true}))}const b=[...document.querySelectorAll('#modalBox .acts button')].filter(x=>!x.disabled);if(b.length)b[k?b.length-1:0].click()},rnd()<0.7);await w(300);continue}break}};
+ const ids=()=>S(()=>[...__slr.I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').map(x=>x.id));
+ const ops={
+  save:async()=>{await tab('input');await w(150);await pg.fill('#fTitle','무작위 '+Math.floor(rnd()*1e5)).catch(()=>{});if(rnd()<0.6)await pg.fill('#fY1',String(1990+Math.floor(rnd()*30))).catch(()=>{});if(rnd()<0.3)await pg.fill('#fVol',pick(['1/2','2/2','1','','3/3'])).catch(()=>{});await pg.press('#fTitle','Enter').catch(()=>{});await w(300)},
+  shelf:async()=>{await tab('input');await w(150);await pg.fill('#inShelf',pick(['01-01','01-02','02-01','03-05','A-01-01','9-9','07-07'])).catch(()=>{});await pg.press('#inShelf','Enter').catch(()=>{});await w(350)},
+  box:async()=>{await tab('input');await w(150);await S(k=>{const q=['#boxToggle','#boxNew'][k];const b=document.querySelector(q);if(b&&!b.hidden)b.click()},rnd()<0.5?0:1);await w(200)},
+  boxno:async()=>{await tab('input');await w(150);await S(v=>{const e=document.querySelector('#boxNo');if(e&&!e.hidden){e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}},pick(['1','2','','B-1','7']))},
+  edit:async()=>{const a=await ids();if(!a.length)return;await tab('input');await w(150);await S(id=>openEdit(id),pick(a));await w(300);const r=rnd();if(r<0.4){await pg.fill('#fTitle','고침 '+Math.floor(rnd()*1e4)).catch(()=>{});if(rnd()<0.5)await pg.fill('#eBox71',pick(['1','2','','5'])).catch(()=>{});await S(()=>document.querySelector('#fSave')?.click())}else if(r<0.6)await S(()=>document.querySelector('#eDel')?.click());else if(r<0.8)await S(()=>document.querySelector('#eCancel')?.click());/* else: 고치는 채로 둠 */await w(350)},
+  undo:async()=>{await S(()=>{const b=[...document.querySelectorAll('#toast button,#toastTop button')].find(b=>b.offsetParent);if(b)b.click()});await w(300)},
+  tab:async()=>{await tab(pick(['hub','tidy','out','move','labels','draw','start','input','check']));await w(400)},
+  layer:async()=>{await S(l=>setLayer45(l),pick(['field','admin']));await w(300)},
+  bxmove:async()=>{await S(to=>{const L=__slr.bxList();if(L.length)return __slr.bxMove([L[Math.floor(L.length/2)].k],to)},pick(['04-01','01-01','05-02']));await w(300)},
+  done:async()=>{await tab('input');await w(150);await S(()=>document.querySelector('#shDone')?.click());await w(300)},
+  batch:async()=>{await tab('input');await w(150);await pg.fill('#fTitle','묶음 '+Math.floor(rnd()*1e4)).catch(()=>{});await pg.fill('#fRet','5').catch(()=>{});await S(()=>document.querySelector('#batch9')?.click());await w(350);const e=await pg.$('#b9n');if(e){await e.fill(String(1+Math.floor(rnd()*4))).catch(()=>{});await w(200)}},
+  reload:async()=>{await S(()=>__slr.flush());await w(300);const b=await S(()=>JSON.stringify([...__slr.I.values()].map(x=>[x.id,!!x.del,x.shelf,x.box??null,x.title]).sort()));await pg.reload();await w(1200);await closeAll();const a=await S(()=>window.__slr&&__slr.M?JSON.stringify([...__slr.I.values()].map(x=>[x.id,!!x.del,x.shelf,x.box??null,x.title]).sort()):'조사 안 열림');if(a!==b){fails++;console.log('Error: 새로 고침 뒤 자료가 다름 · 전 '+b.length+'자 후 '+(a.length>40?a.length+'자':a))}},
+ };
+ const W={save:30,shelf:8,box:6,boxno:4,edit:14,undo:8,tab:10,layer:3,bxmove:3,done:2,batch:4,reload:3};const bag=Object.entries(W).flatMap(([k,n])=>Array(n).fill(k));
+ await S(l=>setLayer45(l),LAYER);await w(300);
+ const fs=require('fs');const RP=process.env.REPLAY?JSON.parse(fs.readFileSync(process.env.REPLAY,'utf8')):null;const rec=[];const EVERY=process.env.CHK?1:5;const NN=RP?RP.length:N;
+ for(let i=0;i<NN;i++){let k;if(RP){k=RP[i][0];seed=RP[i][1];rnd()}else{const s0=seed;k=pick(bag);rec.push([k,s0])}if(RP)rec.push(RP[i]);log.push(k);try{await ops[k]()}catch(e){console.log(' ('+k+' 건너뜀: '+e.message.split('\n')[0].slice(0,80)+')')}await closeAll();
+  if(errs.length){fails++;console.log('Error: 화면 오류 ['+i+' '+log.slice(-6).join('>')+'] '+errs.splice(0).join(' | ').slice(0,300))}
+  if(i%EVERY===EVERY-1||i===NN-1){const r=await S(inv).catch(e=>({bad:['검사 실패 '+e.message.slice(0,120)],n:0,all:0}));if(r.bad.length){fails++;if(process.env.FIRST){console.log('FIRSTFAIL '+i);if(process.env.LOGOUT)fs.writeFileSync(process.env.LOGOUT,JSON.stringify(rec.slice(0,i+1)));i=NN}console.log('Error: ['+i+' '+log.slice(-8).join('>')+'] '+r.bad.slice(0,4).join(' ; '))}}}
+ if(process.env.DUMP){await S(()=>__slr.flush());const d=await S(()=>[...__slr.I.values()].map(x=>[x.id,x.del?'지움':'',x.title,x.shelf,x.pos??'',x.box??'',x.y1??'',x.y2??'',x.vol??'',x.ret??'',x.ok?'확정':''].join('|')).sort().join('\n')+'\n--상자 '+JSON.stringify(Object.keys(__slr.M.boxes||{}).sort())+'\n--지금 '+JSON.stringify([__slr.M.cur.shelf,__slr.M.cur.box??null,!!__slr.M.cur.boxOn]));fs.writeFileSync(process.env.DUMP,d)}
+ const r=await S(inv);console.log((fails?'Error: 실패 '+fails+'건':'ok  어긋남 없음')+' · SEED '+process.env.SEED+' · '+N+'번('+NN+') · 철 '+r.n+'/'+r.all+' · 상자 '+r.box.slice(0,80));
+},process.env.DEV||undefined);
