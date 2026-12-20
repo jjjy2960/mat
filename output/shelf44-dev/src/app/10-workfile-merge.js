@@ -3,7 +3,7 @@
 function workFile(rows,m=M){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:m.sid,name:m.name,org:m.org,digits:m.digits,at:now(),
   policy27:m.policy27,from:{id:m.dev?.id,code:m.dev?.code,name:m.dev?.name},sync:m.sync||{},zones:m.zones||{},base:m.base||'',batches:m.batches||[],issues:m.issues||{},
   codes:m.codes,shelves:m.shelves,labels:m.labels,boxes:m.boxes,devs:m.devs,tpl:m.tpl,tplT:m.tplT,tplX:m.tplX||{},apv66:m.apv66,apvT66:m.apvT66,sorts:m.sorts||{},tpls:m.tpls||{},forms:m.forms,formId:m.formId,formT:m.formT,
-  kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,items:rows??[...I.values()]}}
+  kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,...(m.rptNote&&Object.keys(m.rptNote).length?{rptNote:m.rptNote}:{}),...(m.rk?{rk:m.rk}:{}),...(m.lbl?{lbl:m.lbl}:{}),...(m.boxCap?{boxCap:m.boxCap}:{}),items:rows??[...I.values()]}}
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
@@ -347,6 +347,11 @@ function mergeMeta(w){
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
   for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
   if(w.tpl&&(w.tplT||0)>(M.tplT||0)){M.tpl=clone(w.tpl);M.tplT=w.tplT}
+  /* v86: 하루 보고 메모·서가 만들기·라벨 맞춤·상자 정원이 작업 파일에 빠져 다른 PC에서 백업을 되살리면 사라졌음. 이 기기에 없을 때만 받음(라벨 맞춤은 기기마다 다를 수 있음) */
+  for(const [d,v] of safeEntries(w.rptNote))if(typeof v==='string'&&v&&!(M.rptNote||{})[d])(M.rptNote??={})[d]=v.slice(0,4000);
+  if(!M.rk&&w.rk&&typeof w.rk==='object'&&Array.isArray(w.rk.rows))M.rk=clone(w.rk);
+  if(!M.lbl&&w.lbl&&typeof w.lbl==='object')M.lbl=clone(w.lbl);
+  if(!M.boxCap&&Number(w.boxCap)>0)M.boxCap=Math.min(999,Math.floor(+w.boxCap));
   if(typeof w.apv66==='string'&&(w.apvT66||0)>(M.apvT66||0)){M.apv66=w.apv66.slice(0,60);M.apvT66=w.apvT66}/* v66: 결재란 이름 — 늦게 고친 쪽 */
   for(const [k,v] of safeEntries(w.tplX)){const c=(M.tplX??={})[k];if(v&&typeof v==='object'&&(!c||(v.t||0)>(c.t||0)))M.tplX[k]=clone(v)}/* v66 */
   M.sorts=M.sorts||{};for(const [k,p] of safeEntries(w.sorts)){const c=M.sorts[k];if(!c||(p.t||0)>(c.t||0))M.sorts[k]=clone(p)}

@@ -66,9 +66,10 @@ async function ledLoad(){
   if(!sc||sc.score<2)return modal(`<h3>머리글을 찾지 못했습니다</h3><p class="sm">‘서가번호·부서명·생산연도·보존기간·제목’ 같은 열 이름이 있는 시트가 필요합니다.</p>`,[{label:'확인',v:1,cls:'p'}]);
   const F=buildForm(sc,f.name);const ws=sc.ws;
   /* 기록 줄 */
-  const rows=[];for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const a=[];let any=false;
-    for(let c=1;c<=F.nc;c++){const v=rawV(row.getCell(c).value);a.push(v);if(v!=null)any=true}
+  const rows=[],dc86=new Set();for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const a=[];let any=false;
+    for(let c=1;c<=F.nc;c++){const raw=row.getCell(c).value;if(raw instanceof Date)dc86.add(c);const v=rawV(raw);a.push(v);if(v!=null)any=true}
     if(any)rows.push([r,a])}
+  if(dc86.size)F.dateC86=[...dc86]; /* v86: 날짜 칸(이관일자 등)을 글자로 읽어 결과 엑셀에 글자로 나갔음 → 어느 열이 날짜였는지 적어 두고 쓸 때 날짜로 되돌림 */
   const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};
   const cT=col('title'),cS=col('shelf');
   /* v31: 합계·소계 줄, 병합된 구획 줄(같은 값이 모든 칸에 복사됨), 머리글 바로 아래 번호 줄(1,2,3…)은 철이 아님 */
@@ -207,7 +208,7 @@ async function packPrint(){
    <div class="grid2"><label class="fld"><span>상자 범위</span><input id="pkRg" placeholder="비우면 전부 · 예: 1-5, 8"></label><label class="fld"><span>표지 한 장에</span><select id="pkPer"><option value="1">1개</option><option value="2">2개 (반쪽)</option><option value="6">9×7.5cm 6개</option></select></label></div>`,
    [{label:'닫기',v:null},{label:'상자별 목록',v:'bl'},{label:'상자 표지',v:'cv',cls:'p'}]);
   if(!v)return;const s=($('#pkRg')&&$('#pkRg').value.trim())||'';let rg=null;
-  if(s){rg=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)rg.add(String(i))}else if(p)rg.add(p)}}
+  if(s){rg=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){let a=+m[1],z=+m[2];if(a>z)[a,z]=[z,a];if(z-a>=2000)toast('한 범위는 2000상자까지만 뽑습니다','w');for(let i=a;i<=z&&i-a<2000;i++)rg.add(String(i))}else if(p)rg.add(/^\d+$/.test(p)?String(+p):p)}} /* v86: '5-1'처럼 거꾸로 적으면 빈 결과였음 → 보존상자 표지(boxRange)와 같게 */
   const B=packBoxes(rg);if(!B.length)return toast('그 범위에 상자가 없습니다','w');
   if(v==='cv')doPrint(coverPages(B,+(($('#pkPer')&&$('#pkPer').value)||1)));
   else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'상자'}).join(''));
@@ -444,11 +445,11 @@ for(const k of ['chk','real','cnote','cAt','cBy','cflags','qty','pack']){if(k!==
 function ledRowsAll(){const X=ledIndex();const L=[...X.L].sort((a,b)=>a.pos-b.pos);
   const E=live().filter(x=>!isLed(x)&&!x.ledOf).sort((a,b)=>ncmp(a.shelf,b.shelf)||a.at-b.at);return {L,E}}
 /* 점검 결과 대장 칸 값: 대장 철은 원본 값 그대로(결과 칸만 새로), 옮긴 철은 고르면 옮긴 서가로. 엑셀·CSV가 같이 씀 */
-const ledCell61=moved=>(c,it,ctx,st)=>{
+const ledCell61=moved=>{const dC86=new Set(M.forms?.[LG()?.fid]?.dateC86||[]);return (c,it,ctx,st)=>{
     if(moved&&c.src==='shelf'&&(it.mvd||previous34(it)))return locOf(it);
     if(isLed(it)&&(c.src==='dept'||c.src==='task')){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:(c.src==='dept'?dNow58(v):tNow58(v))}/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
-    if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:v}
-    return cellVal(c,it,ctx,st)};
+    if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;if(v==null||v==='')return null;const m=dC86.has(c.c)&&typeof v==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):v}
+    return cellVal(c,it,ctx,st)}};
 /* 12-15R6 점검 결과 CSV: 엑셀의 첫 시트(대장 + 대장외 철)와 같은 줄·같은 값 */
 async function ledCsv(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
   const mvC=TAB==='out'?$('#outMoved'):$('#ckMoved');const moved=!!(mvC&&mvC.checked);

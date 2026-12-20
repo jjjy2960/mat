@@ -189,7 +189,7 @@ async function shelfPanel(g){
  if(a==='move'||a==='input'){
  if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','w');
  
- back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');setShelf(id);return
+ back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');if(await setShelf(id)===false)back50=null; /* v86: 기다리지 않아 서가 고르기를 취소해도 [돌아가기]가 남았음 */return
  }
  const v=$('#expected').value,t=now(),r=M.shelves[id]??=shNew(id,t,Object.keys(M.shelves).length);
  if(a==='reason'){const memo=$('#signMemo').value.trim();if(!memo)return toast('처리 메모에 사유를 입력하세요','w');shSet(r,'exception',{memo,by:M.dev.name,t},t)}

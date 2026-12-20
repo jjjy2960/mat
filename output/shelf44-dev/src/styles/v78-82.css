@@ -420,3 +420,9 @@ html:root.in75 body #t-input .ibar .grp:has(#boxToggle){order:2}
 html:root[data-screen=tablet] body #hd#hd #svInfo>b{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;min-width:5.5em;word-break:keep-all}
 /* v83: 태블릿 세로(갤럭시 탭 S4 등)에서 첫 화면 [이 조사 만들기]가 화면 아래로 5px 밀림(t_quickwins) → 위 여백만 줄임 */
 html:root[data-layout13=portrait] body.nos45 #t-start{padding-top:12px!important}
+
+/* v86: 탭·레일 글자를 px!important로 고정해 [글자 크기] 크게·아주 크게가 탭에는 안 먹었음 */
+html.fsL.rail15 #tabs button[data-t],html.fsL.rail15 #mobile44:not([hidden]) button{font-size:15px!important}
+html.fsXL.rail15 #tabs button[data-t],html.fsXL.rail15 #mobile44:not([hidden]) button{font-size:16px!important}
+html.fsL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:18px!important}
+html.fsXL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:19px!important}

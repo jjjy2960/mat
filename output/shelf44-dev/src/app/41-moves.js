@@ -63,7 +63,7 @@ function legacy34(x){
 }
 function active34(x){
  if(!x.mvd)return null;
- return x.moves34?.find(e=>e.id===x.leg34&&e.t===x.mvd&&e.to===x.to)||legacy34(x)
+ const a=x.moves34;return a?.find(e=>e.id===x.leg34&&e.t===x.mvd&&e.to===x.to)||(()=>{const e=a?.find(e=>e.id===x.leg34&&e.t===x.mvd&&e.k==='move');return e?{...e,to:x.to}:null})()||legacy34(x) /* v86: 상자 옮기기·서가 고침으로 받을 서가(to)만 따라 바뀌면 배치 완료 기록을 못 찾아 '이전 판 배치'로 보이고 재검수가 '미검수'로 돌아갔음 */
 }
 function previous34(x){return !x.mvd&&x.leg34&&x.moves34?.find(e=>e.id===x.leg34&&['move','old'].includes(e.k))}
 function trail34(x){

@@ -183,5 +183,6 @@ run t_v75 node t_v75.js "$F"   # v75: 태블릿 가로 입력 배치(제목 칸 
 run t_v75b node t_v75b.js "$F"   # v75: 서가가 여러 곳일 때 태블릿 가로 위 서가 줄 한 줄 유지
 DEV="Galaxy Tab S7+ landscape" run t_v83 node t_v83.js "$F"   # v83: 조합 끝 신호 없는 Enter 저장·실제 조합 중 막기·머리줄 조사 이름 두 줄
 run t_v85 node t_v85.js "$F"   # v85: 전체 코드 리뷰 — 자동 저장 변경 표시·날짜 제목·권별 점검결과·상자 연도 범위·옮겨 온 철 계획
+run t_v86 node t_v86.js "$F"   # v86: 작업 파일 메모·상자 정원, 이동 이력 연결, 글자 크기 탭, 대장 날짜 칸, 지난 점검 비교(고친 제목)
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

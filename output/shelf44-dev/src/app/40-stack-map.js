@@ -124,7 +124,7 @@ function studio38(){
  const count39=new Map(),byCell=new Map();
  for(const [k,cells] of rackGroups()){count39.set(k,{cells:cells.length,n:0,q:0});for(const v of cells)byCell.set(v.s.id,k)}
  for(const x of I.values()){
- if(x.del||x.ledOf||isLed(x)&&!x.mvd&&!['있음','위치다름'].includes(x.chk))continue;
+ if(x.del||x.ledOf||isLed(x)&&!x.mvd&&!(x.chk==='있음'||x.chk==='위치다름'&&x.real))continue; /* v86: 실제 위치를 안 적은 '위치다름'을 대장 서가에 세어 칸 합·이동 화면과 달랐음 */
  const g=count39.get(byCell.get(locOf(x)));if(g){g.n++;g.q+=qtyOf(x)}
  }
  const cells41=[...byCell.keys()],base41=new Map(byCell),counts41=new Map(count39);
@@ -431,8 +431,9 @@ function studio38(){
  <footer><button class="solid38" id="png38">그림 저장(PNG)</button><button id="svg38">도면 그림 저장(SVG)</button><button id="print38">인쇄 / PDF</button><button id="drawSave38">초안 저장</button></footer>`;
  dlg.survey54=M.sid;dlg.version54=ver;
  dlg.update54=()=>{if(drag||M?.sid!==dlg.survey54)return;
+  for(const [k,cells] of rackGroups())if(counts41.has(k))for(const v of cells)if(!base41.has(v.s.id))base41.set(v.s.id,k); /* v86: 도면을 연 뒤 만든 서가의 철이 수에서 빠졌음 */
   for(const g of counts41.values()){g.n=0;g.q=0}
-  for(const x of I.values()){if(x.del||x.ledOf||isLed(x)&&!x.mvd&&!['있음','위치다름'].includes(x.chk))continue;
+  for(const x of I.values()){if(x.del||x.ledOf||isLed(x)&&!x.mvd&&!(x.chk==='있음'||x.chk==='위치다름'&&x.real))continue; /* v86: 실제 위치를 안 적은 '위치다름'을 대장 서가에 세어 칸 합·이동 화면과 달랐음 */
    const g=counts41.get(base41.get(locOf(x)));if(g){g.n++;g.q+=qtyOf(x)}}
   draw()
  };

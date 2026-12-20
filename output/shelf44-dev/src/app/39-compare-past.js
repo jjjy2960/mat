@@ -25,7 +25,9 @@ async function cmpLoad(){const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)ret
   R=R.filter(x=>x.v[gi][0]!=='대장외'); /* v37: '대장외' 줄은 대장 철이 아님 (제목이 같으면 둘 다 못 맞추던 문제) */
   /* 같은 철 맞추기: ① 연번+제목 ② 서가+제목+연도 ③ 제목+연도+부서. 양쪽에 하나씩일 때만 */
   const L=ledIndex().L;const used=new Set(),m={};const K=[x=>x.n&&x.n+'|'+x.t,x=>x.s&&x.t&&[x.s,x.t,x.y].join('|'),x=>x.t&&[x.t,x.y,x.d].join('|')];
-  const cur=L.map(x=>({x,t:normT(x.title),s:x.shelf||'',n:ledS(x.lsn),y:String(x.y2||x.y1||''),d:normT(x.dept)}));const ok=new Map();
+  /* v86: 지난 결과 파일은 대장의 원래 값을 담는데, 점검 중 고친 제목·연도·부서로 맞춰 고친 철이 '처음 봄'으로 빠졌음 → 대장 원래 칸(it.lr)으로 맞추고 없으면 고친 값 */
+  const F86=M.forms&&M.forms[LG()?.fid],c86=k=>{const z=F86?.cols?.find(z=>z.src===k);return z?z.c:0},o86=(x,k,f)=>{const cc=c86(k),v=cc&&x.lr?x.lr[cc-1]:null;return v!=null&&v!==''?v:f};
+  const cur=L.map(x=>{const Y=F86&&x.lr?ledYears39(c86,i=>x.lr[i-1]):null;return {x,t:normT(ledS(o86(x,'title',x.title))),s:x.shelf||'',n:ledS(x.lsn),y:String(Y&&(Y.y2||Y.y1)||x.y2||x.y1||''),d:normT(ledS(o86(x,'dept',x.dept)))}});const ok=new Map();
   for(const k of K){const A=new Map(),B=new Map();for(const p of R){if(used.has(p))continue;const q=k(p);if(q)A.set(q,A.has(q)?null:p)}for(const c of cur){if(ok.has(c.x.id))continue;const q=k(c);if(q)B.set(q,B.has(q)?null:c)}
     for(const [q,p] of A){const c=B.get(q);if(p&&c){used.add(p);ok.set(c.x.id,p)}}}
   for(const [id,p] of ok){const [r,real,at]=p.v[gi];if(RES.includes(r))m[id]=[r,r==='위치다름'?real:p.s,at]}

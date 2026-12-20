@@ -36,7 +36,7 @@ function apv66(){const v=M&&typeof M.apv66==='string'?M.apv66:'작성, 검토, �
 const RP_TOP65=10;
 $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.round(r.doneAll.length/r.S.length*100):0;
   const td=v=>`<td>${v}</td>`,n=v=>Number(v||0).toLocaleString();
-  const issN=r.iss.reduce((a,[,v])=>a+(Number.isFinite(+v)?+v:0),0);
+  const issN=r.iss.reduce((a,[k,v])=>/\(전체\)/.test(k)?a:a+(parseInt(v,10)||0),0); /* v86: '2 (01-01, 01-02)' 같은 글자 값은 빠지고, 조사 전체 값(건너뛴 임시번호)이 하루 건수에 더해졌음 */
   const span=r.who.length?hmOf(Math.min(...r.who.map(g=>g.a)))+'~'+hmOf(Math.max(...r.who.map(g=>g.b))):'';
   const sum=[['이날 입력',`<b>${n(r.D.length)}철</b>`],['입력자',`${r.who.length}명${span?' · '+span:''}`],...(r.K.length?[['대장 점검',`<b>${n(r.K.length)}철</b> · ${r.kwho.length}명`]]:[]),
    ['끝낸 서가',`${r.doneDay.length}개${r.doneDay.length?' ('+esc(shelfRanges(r.doneDay.map(s=>s.id)))+')':''}`],['확인 필요',issN?`<b>${n(issN)}건</b>`:'없음'],
