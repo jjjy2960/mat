@@ -195,6 +195,8 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
     /* v71: 상자 담기를 모르고 끈 채(Alt+B 등) 계속 입력하면 상자 없는 철이 쌓였음 → 바로 앞 철은 상자에 담겼는데 이번 철은 아니면 저장 알림에 한 번 덧붙임([되돌리기]는 그대로) */
     let nobox71='';if(!(M.cur.boxOn&&M.cur.box!=null)){const pv71=I.get(lastNew);if(pv71&&pv71.id!==it.id&&!pv71.del&&pv71.box!=null&&pv71.box!==''&&pv71.shelf===curShelf())nobox71=` · 상자에 담지 않음 (앞 철은 상자 ${pv71.box})`}
+    /* v71: 다른 서가로 옮겨 둔 상자에 이 서가에서 또 담으면 상자 목록에만 '위치 다른 철'로 나오고 저장할 때는 알 수 없었음 → 알림에 한 번(상자·서가마다) 덧붙임. 막지 않음 */
+    else if(!isLed(it)){const b71=M.boxes[String(M.cur.box)],k71=M.cur.box+'|'+it.shelf;if(b71&&b71.loc&&b71.loc!==it.shelf&&!(F.bl71||(F.bl71=new Set())).has(k71)){F.bl71.add(k71);nobox71=` · 상자 ${M.cur.box}은(는) ${b71.loc}에 있습니다`}}
     lastNewT41=Date.now();markItem(it.id);if(F.volPlan){/* v70: [다음 권]을 누른 때가 아니라 새 권을 저장하는 지금 앞 철 권호를 바꿈 (저장 않고 다른 일을 하면 앞 철만 1/2로 남던 문제) */const u70=[];for(const [k70,nv70] of F.volPlan){const x70=I.get(k70);if(x70&&!x70.del){u70.push([k70,x70.vol||'']);setF(x70,'vol',nv70,t);markItem(k70)}}volBy56.set(it.id,{undo:u70,plan:F.volPlan})}if(++savedCount13>=3)document.body.classList.add('experienced13');/* v34: 다시 연 뒤 첫 저장에서 안내 줄이 도로 나오던 것(toggle) 고침 */preview32(it.id);clearDraft('new',it.id);lastNew=it.id;onSaved42(it);e9Log(it.id,v);AccessQ.event('신규 입력',it.id);freshId=it.id;freshT=Date.now();
     /* 다음 번호 */
     /* 다른 기기 기호 번호(예: 이 기기는 C인데 A-0005)로 저장했으면 다음 번호는 다시 이 기기 차례로 (그대로 이어가면 다른 PC 번호와 줄줄이 겹침) */

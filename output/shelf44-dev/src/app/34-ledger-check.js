@@ -216,7 +216,7 @@ async function packPrint(){
 const CKS={view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',hist:[]};
 function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&fast32(it),pc0=it.chk||'',pr0=it.real||'',pk0=it.pack;
   if(res&&it.chk===res&&(res!=='위치다름'||real===undefined||(real||'')===(it.real||'')))res='';
-  setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
+  setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);/* v71: 옮김을 마친 대장 철의 점검을 풀어도 옮김 기록은 그대로라 '점검 안 했는데 옮김 완료'로 보임 → 풀 때 알림(기록은 지우지 않음) */if(!res&&pc0&&it.mvd&&it.to)toast(`${it.id} 점검을 풀었습니다. ${it.to}(으)로 옮긴 기록은 남습니다`,'w');setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
   let pkCh=false;/* v61: ft.pack===t 비교는 시계가 앞선 기기의 기록이 있으면 틀림 → setF가 알려 준 '바뀜'으로 */
   if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}

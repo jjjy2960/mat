@@ -81,5 +81,13 @@ run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout
  const aft=await S(()=>({max:maxBox(),list:__slr.bxList().length,empty:__slr.bxList().filter(b=>!b.n).map(b=>b.k).join(','),next:nextBox63()}));
  ok(mid.list>before.list&&mid.b==='상자 자동 배정','자동 배정으로 상자가 늘어남 → '+before.list+' → '+mid.list);
  ok(aft.list===before.list&&aft.max===before.max,'되돌린 뒤 상자 목록·가장 큰 번호가 배정 전과 같음 → 목록 '+aft.list+'(전 '+before.list+') · 가장 큰 번호 '+aft.max+'(전 '+before.max+') · 빈 상자 '+(aft.empty||'없음')+' · 다음 '+aft.next);
+ // 11. 기능 엮임: 다른 서가로 옮겨 둔 상자에 또 담으면 저장 알림에 상자 위치를 한 번 알림
+ await S(()=>__slr.bxMove(['31'],'06-06'));await w(400);for(let i=0;i<2&&await pg.$('#modal.on');i++)await modal('last');
+ await tab('input');await w(300);await S(()=>{const e=document.querySelector('#boxNo');__slr.M.cur.boxOn=true;renderBox();e.value='31';e.dispatchEvent(new Event('change',{bubbles:true}))});await w(200);
+ await save('옮긴상자에담음',{Y1:'2015',Ret:'5'});{const t=await tText();ok(/상자 31은\(는\) 06-06에 있습니다/.test(t),'옮긴 상자에 다른 서가에서 담으면 알림 → '+t.replace(/\s+/g,' ').slice(-90))}
+ await save('옮긴상자에담음2',{Y1:'2015',Ret:'5'});{const t=(await tText()).replace(/\s+/g,' ');const tail=t.split('옮긴상자에담음2').pop();ok(t.includes('옮긴상자에담음2')&&!/06-06에 있습니다/.test(tail),'같은 상자·서가에서는 다시 알리지 않음 → '+tail.slice(0,50))}
+ // 12. 기능 엮임: 옮김을 마친 대장 철의 점검을 풀면 옮긴 기록이 남는다고 알림
+ {const r=await S(()=>{const I=__slr.I;const x=Object.assign({shelf:'99-01',pos:1,ft:{},t:1,cond:[],log:[]},{id:'T71L',dev:'LEDGER',title:'대장철71',chk:'있음',to:'98-01',mvd:Date.now()});I.set(x.id,x);markItem(x.id);__slr.setChk(x,'있음');const t=[...document.querySelectorAll('#toast,#toastTop')].map(e=>e.innerText).join(' ');const chk=x.chk;I.delete('T71L');markItem('T71L');return {t,chk}});
+  ok(r.chk===''&&/옮긴 기록은 남습니다/.test(r.t),'옮긴 대장 철 점검을 풀 때 알림 → '+r.t.replace(/\s+/g,' ').slice(-70))}
  console.log(bad?'Error: '+bad+'건 실패':'t_v71 모두 통과');
 });
