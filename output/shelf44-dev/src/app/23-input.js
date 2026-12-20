@@ -47,14 +47,14 @@ function context50(){
 function preview50(v){
  context50();
  const ref=F.mode==='edit'?I.get(F.id):lastNew&&I.get(lastNew),box=$('#compare50'),changed=[],keep=[];
- for(const [key,el,title] of [['title','Title','제목'],['y1','Y1','시작'],['y2','Y2','종료'],['dept','Dept','부서'],['task','Task','과제'],['ret','Ret','보존'],['vol','Vol','권호'],['note','Note','비고']]){
+ for(const [key,el,title] of [['title','Title','제목'],['y1','Y1','시작연도'],['y2','Y2','종료연도'],['dept','Dept','부서'],['task','Task','과제'],['ret','Ret','보존기간'],['vol','Vol','권호'],['note','Note','비고']]){
   const node=fEl(el),enabled=ref&&!ref.del&&(F.mode==='edit'||ref.shelf===M.cur.shelf);
   const value=String(v[key]??''),prior=String(ref?.[key]??''),diff=enabled&&prior!==value&&(F.mode==='edit'||value||F.carried[key]===false&&node.dataset.touched50);
   node.classList.toggle('diff50',!!diff);
   if(diff)changed.push(title);else if(enabled&&value&&F.mode==='new'&&F.carried[key]&&prior===value)keep.push(title)
  }
  box.hidden=!changed.length&&!keep.length;
- box.textContent=box.hidden?'':[F.mode==='edit'?'원본 '+ref.id:'',keep.length?'앞 철에서 유지 '+keep.join('·'):'',changed.length?'변경 '+changed.join('·'):''].filter(Boolean).join('　')
+ box.textContent=box.hidden?'':[F.mode==='edit'?'원본 '+ref.id:'',keep.length?'앞 철과 같게 채움: '+keep.join('·'):'',changed.length?'변경 '+changed.join('·'):''].filter(Boolean).join('　')
 }
 function showErrors50(v,idp){
  const issues=[],add=(el,msg)=>issues.push([el,msg]);
@@ -202,11 +202,11 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     /* v35 끝낸 서가에 늦게 찾은 철을 넣음: 저장은 그대로, 적어 둔 실물 수와 입력 수가 어긋남을 알림(막지 않음, 교훈 74) */
     const sh35=M.shelves[it.shelf];if(sh35?.done&&!other&&!twin29){const n=hubData().list.find(g=>g.id===sh35.id)?.n||0;
       toast(`${it.id} 저장 · 서가 ${sh35.id}는 ${fmtHM(sh35.done)}에 끝낸 서가입니다`+(sh35.expected!=null?` (센 실물 ${sh35.expected}철 · 입력 ${n}철)`:` (입력 ${n}철)`),'w',{label:'되돌리기',fn:()=>undoNew(it.id),more:{label:'실물 수 고치기',fn:()=>fixCount35(sh35.id)}});
-      renderList();renderTodayCnt();focusNext();return}
+      renderList();renderBox();/* v69: 저장 뒤 상자 줄의 'N철 담음'이 안 바뀌던 것 */renderTodayCnt();focusNext();return}
     const left35=other||twin29?null:labLeft35(it.id);
-    if(left35){toast(`${it.id} 저장 · ${left35}`,'w',{label:'되돌리기',fn:()=>undoNew(it.id)});renderList();renderTodayCnt();focusNext();return}
+    if(left35){toast(`${it.id} 저장 · ${left35}`,'w',{label:'되돌리기',fn:()=>undoNew(it.id)});renderList();renderBox();/* v69: 저장 뒤 상자 줄의 'N철 담음'이 안 바뀌던 것 */renderTodayCnt();focusNext();return}
     toast(other?`${it.id} 저장 · 이 기기 기호(${own})가 아닌 번호입니다. 다음 번호는 다시 ${M.cur.next}`:twin29?`${it.id} 저장 · ${twin29.shelf===it.shelf?'이 서가':'서가 '+twin29.shelf}에 제목·연도가 같은 철(${twin29.id})이 이미 있습니다. 두 번 입력했다면 [되돌리기]`:`${it.id} 저장 · ${it.title||'(제목 없음)'}`,other||twin29?'w':'',{label:'되돌리기',fn:()=>undoNew(it.id)});
-    renderList();renderTodayCnt();
+    renderList();renderBox();/* v69: 저장 뒤 상자 줄의 'N철 담음'이 안 바뀌던 것 */renderTodayCnt();
     focusNext();
   }else{
     const it=I.get(F.id);if(!it)return;const idp0=F.id;
@@ -232,7 +232,7 @@ function focusNext(){if(TAB!=='input'||$('#modal.on')||document.body.classList.c
 function undoNew(id){const it=I.get(id);if(!it)return;if(READONLY||LOCK_LOST)return toast('지금은 고칠 수 없는 상태입니다','w');if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 되돌리세요','w');if(fEl('Title').value.trim())return toast('제목 칸에 입력 중인 내용이 있어 되돌리지 않았습니다. 칸을 비우고 다시 누르세요','w');
   if(it.shelf&&it.shelf!==curShelf()){commitShelf13(it.shelf);$('#inShelf').value=it.shelf}setF(it,'del',true);markItem(id);M.cur.next=id;markMeta();
   {const vu=volBy56.get(id);if(vu){const t=now();for(const [k,v] of vu){const x=I.get(k);if(x){setF(x,'vol',v,t);markItem(k)}}volBy56.delete(id)}}
-  setForm({...it,id},'new');F.carried={};paintCarried();renderList();renderTodayCnt();fEl('Title').focus();toast(`${id} 입력을 되돌렸습니다. 다시 입력하세요`)}
+  setForm({...it,id},'new');F.carried={};paintCarried();renderList();renderBox();/* v69: 저장 뒤 상자 줄의 'N철 담음'이 안 바뀌던 것 */renderTodayCnt();fEl('Title').focus();toast(`${id} 입력을 되돌렸습니다. 다시 입력하세요`)}
 const formSnap=()=>$$('#form input,#form select').map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');
 /* v22: 고치던 철의 바뀐 값을 묻지 않고 버리지 않게 하는 입구 */
 async function openEditAsk22(id){if(F.mode==='edit'&&F.id!==id&&formSnap()!==F.snap&&!await ask61('고치던 철의 바뀐 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return false;
@@ -445,13 +445,16 @@ function nextBox63(){
  if(boxMulti63()&&M.dev.code){const pre=M.dev.code+'-';let top=0;for(const k of used)if(k.startsWith(pre)){const n=parseInt(k.slice(pre.length),10);if(n>top)top=n}return pre+String(top+1).padStart(3,'0')}
  return maxBox()+1}
 function maxBox(){let m=0;for(const it of I.values()){const n=parseInt(it.dev==='LEDGER'?it.pack:it.box,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){const n=parseInt(k,10);if(n>m)m=n}return m}
+function boxKind69(){return isLedSurvey()?'포장 상자':'보존상자'}
 function renderBox(){context50();const on=M.cur.boxOn;const b=M.cur.box;
   const n=b!=null?packIn(b).length:0;
-  $('#boxSt').textContent=b!=null?`번 상자 · ${n}철 담음`:'← 상자 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
+  /* v69: 어떤 상자인지 이름을 밝힘 (목록 조사 = 보존상자, 대장 점검 조사 = 포장 상자) */
+  const kd=boxKind69();$('#boxSt').textContent=b!=null?`${n}철 담음`:'← 번호를 적으세요';$('#boxSt').classList.toggle('on',on);
+  {const tx=$('#boxToggle').childNodes[1];if(tx&&tx.nodeType===3)tx.nodeValue=kd+' 담기 ';$('#boxNo').placeholder='번호';$('#boxNo').title=$('#boxNo').ariaLabel='지금 '+kd+' 번호';$('#boxNew').textContent='새 상자';$('#boxNew').title='새 '+kd+' 번호로 넘어가기';$('#boxToggle').title=kd+' 담기 켜기/끄기 (Alt+B)';$('.ibar').classList.toggle('boxon69',!!on)}
   const t=$('#boxToggle');t.setAttribute('aria-pressed',on);t.classList.toggle('on',on);t.querySelector('b').textContent=on?'켬':'끔';
   ['#boxSt','#boxNew','#boxNo'].forEach(q=>$(q).hidden=!on);$('#boxNo').value=b??'';}
 function boxToggle(){M.cur.boxOn=!M.cur.boxOn;if(M.cur.boxOn&&M.cur.box==null){M.cur.box=nextBox63();/* v56(B3): [새 상자]와 달리 상자 기록에 안 남던 것 */M.boxes[M.cur.box]??={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id}}markMeta();renderBox();renderList();checkForm()}
-function boxNew(){M.cur.box=nextBox63();M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 상자 ${M.cur.box}`)}
+function boxNew(){M.cur.box=nextBox63();M.cur.boxOn=true;M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderBox();checkForm();toast(`새 ${boxKind69()} ${M.cur.box}`)}
 $('#boxToggle').onclick=boxToggle;$('#boxNew').onclick=boxNew;
 $('#boxNo').onchange=()=>{const v=$('#boxNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderBox();checkForm()};
 /* 목록 */
@@ -470,7 +473,7 @@ function renderList(){
   $('#page50').textContent=matches.length?(slice50+1)+'/'+pages:'0건';
   $('#prev50').disabled=!slice50;$('#next50').disabled=slice50+1===pages;
   const bx=M.cur.boxOn||L.some(x=>x.box!=null&&x.box!=='');
-  $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${esc(x.box??'')}</td>`:''}</tr>`).join('')}</tbody></table>`:(curShelf()?emptyArt('이 서가에 입력한 철이 아직 없습니다',steps40(2)):emptyArt('먼저 서가 번호를 고르세요',steps40(1)));/* v39: 서가 없이 안내대로 제목만 치면 '서가를 선택하세요' 오류가 났음(L-9) */
+  $('#listBody').innerHTML=query&&!matches.length?'<p>검색 결과가 없습니다. 검색어를 지우면 전체를 볼 수 있습니다.</p>':L.length?`<table class="t"><thead><tr><th>번호</th><th>기록물철 제목</th><th>연도</th><th>부서</th><th>보존</th>${bx?'<th>상자</th>':''}</tr></thead><tbody>${shown.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===F.id&&F.mode==='edit'?'cur':''}${x.id===freshId&&Date.now()-freshT<1500?' fresh':''}"><td><span class="idt">${esc(x.id)}</span></td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'} ${flagHtml(x.id,['unok','rvq','nobox','dup','volgap','boxmix','okchg'])}</td><td class="n">${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(x.dept)}</td><td>${esc(retL(x.ret))}</td>${bx?`<td class="n">${x.box!=null&&x.box!==''?'상자 '+esc(x.box):''}</td>`:''}</tr>`).join('')}</tbody></table>`:(curShelf()?emptyArt('이 서가에 입력한 철이 아직 없습니다',steps40(2)):emptyArt('먼저 서가 번호를 고르세요',steps40(1)));/* v39: 서가 없이 안내대로 제목만 치면 '서가를 선택하세요' 오류가 났음(L-9) */
   $$('tbody tr',$('#listBody')).forEach(r=>{
    const cell=r.cells[0],b=document.createElement('button');b.className='row50';b.type='button';b.textContent=r.dataset.id;b.setAttribute('aria-label',r.dataset.id+' 수정');cell.replaceChildren(b);
    r.onclick=async()=>{if((draftTouched||F.mode==='edit'&&formSnap()!==F.snap)&&!await ask61('작성 중인 값을 두고 다른 철을 열까요?',{ok:'다른 철 열기'}))return;if(draftTouched&&draftTimer13)rememberDraft();pane50('write');openEdit(r.dataset.id)}

@@ -1683,3 +1683,10 @@ html[data-screen=phone] #move33 .more67 .nav34{grid-template-columns:repeat(2,mi
 .mine68 b{font-size:20px;font-variant-numeric:tabular-nums}
 .mine68 #goWork68{margin-left:auto;min-height:48px}
 html[data-screen=phone] .mine68 #goWork68{margin-left:0;flex:1 1 100%}
+
+/* v69 입력: (1) 상자 담기를 켜도 윗줄이 두 줄로 넘어가 입력칸이 밀리지 않게, 좁은 화면에서는 '오늘 N철'을 접음 (작업 현황에 같은 숫자 있음)
+   (2) 방금 저장한 줄 표시가 칸마다 따로 칠해져 조각나 보이던 것 → 줄 전체를 한 번에 칠함 */
+@media (max-width:1500px){.ibar.boxon69 #todayCnt{display:none}}
+#listBody table.t tr.fresh{animation:fresh 1.4s ease-out}
+#listBody table.t tr.fresh td{animation:none;background:transparent}
+@media (prefers-reduced-motion:reduce){#listBody table.t tr.fresh{animation:none;background:#fff6c7}}
