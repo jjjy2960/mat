@@ -403,7 +403,7 @@ function goCard32(){
 }
 async function fastLedger32(){
  const {L,E}=ledRowsAll(),n=L.length+E.length;if(!n)return toast('내보낼 대장 철이 없습니다','w');
- const header=['관리번호','연번','대장 서가','기록물철 제목','부서명','시작연도','종료연도','보존기간','대장 상자','점검결과','실제 서가번호','비고','점검일시','점검자','실물 권수','포장박스','현재 위치','권호','등록번호'];
+ const header=['관리번호','연번','대장 서가','기록물철 제목','부서명','시작연도','종료연도','보존기간','대장 상자','점검결과','실제 서가번호','비고','점검일시','점검자','실물 권수','점검 보존상자','현재 위치','권호','등록번호'];
  waitUI('대장 점검표 준비');
  try{
  const blob=await excel30([{name:'대장점검',length:n,split:true,cols:header.map((name,i)=>({name,w:i===3?48:20})),make:(i,end)=>{

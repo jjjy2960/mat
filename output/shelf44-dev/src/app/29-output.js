@@ -142,7 +142,7 @@ const cvNone39=rg=>(rg?`고른 범위(${$('#cvRange').value.trim()})에 상자�
 const cvCut39=()=>boxRange.cut?' · 범위 하나는 2000상자까지만 찍습니다':'';
 /* v60: 보존상자 표지를 시행규칙 별표 6의 항목 이름·순서(상자번호·생산연도·생산기관·업무명)대로. 보존기간·처리과·철 수는 '보조 정보'로 나눔(별표 6 항목 아님).
    포장(운반) 상자는 보존상자 표지와 헷갈리지 않게 머리에 밝힘 */
-function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6)'){const pk=/포장/.test(kind);return `<div class="cov${half?' half':''}">${pk?'<p class="cvpk">포장(운반) 상자 · 보존상자 표지가 아닙니다</p>':''}<table>
+function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6)'){return `<div class="cov${half?' half':''}"><table>
   <tr><th>상자번호</th><td><span class="bn">${esc(b.no)}</span></td></tr>
   <tr><th>생산연도</th><td>${esc(b.yr)}</td></tr>
   <tr><th>생산기관</th><td>${esc(M.org||'')}</td></tr>
@@ -153,11 +153,11 @@ function coverHtml(b,half,kind='보존상자표지 (시행규칙 별표 6)'){con
   <tr><th>기록물철 수</th><td>${b.n}철${b.ser?` · 일련번호 ${esc(b.ser)}`:''}</td></tr>
  </table><div class="ft"><span>${esc(M.name)} · 임시번호 ${esc(b.ids[0])}${b.ids.length>1?' 외 '+(b.ids.length-1):''}<br>${esc(kind)} · ${fmtT(now()).slice(0,10)}</span></div></div>`}
 /* v60: 별표 6 크기(가로 9cm × 세로 7.5cm, 항목 3cm + 내용 6cm, 칸 높이 1.5·1.5·1.5·3cm) 표지를 A4 한 장에 6개(2×3). 상자 옆면에 바로 붙여 씀 */
-function label60(b,kind){const pk=/포장/.test(kind);return `<div class="lab60"><table>
+function label60(b){return `<div class="lab60"><table>
   <tr><th>상자번호</th><td class="bn60">${esc(b.no)}</td></tr><tr><th>생산연도</th><td>${esc(b.yr)}</td></tr>
   <tr><th>생산기관</th><td>${esc(M.org||'')}</td></tr><tr class="t60"><th>업무명</th><td>${esc(b.task)}</td></tr></table>
-  <p>${pk?'<b>포장(운반) 상자</b> · ':''}${esc(b.ret)} · ${esc(b.dept)} · ${b.n}철</p></div>`}
-function coverPages(B,per,kind){const pages=[];if(per===6){for(let i=0;i<B.length;i+=6)pages.push(`<div class="pg"><div class="lab60g">${B.slice(i,i+6).map(b=>label60(b,kind||'')).join('')}</div></div>`);return pages.join('')}for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2,kind)).join('')}</div>`);return pages.join('')}
+  <p>${esc(b.ret)} · ${esc(b.dept)} · ${b.n}철</p></div>`}
+function coverPages(B,per,kind){const pages=[];if(per===6){for(let i=0;i<B.length;i+=6)pages.push(`<div class="pg"><div class="lab60g">${B.slice(i,i+6).map(b=>label60(b)).join('')}</div></div>`);return pages.join('')}for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2,kind)).join('')}</div>`);return pages.join('')}
 /* 상자별 철 목록. idc: 번호 칸 (이름, 값), ser: 일련 칸 값, ttl: 머리 이름 */
 function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번호',x=>x.id],ttl=o.ttl||'상자';const pages=[];
   for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));

@@ -204,7 +204,7 @@ dialog#modal::backdrop{background:transparent}
 .cov th,.cov td{border:0.35mm solid #000;padding:2.5mm 3mm;text-align:left;vertical-align:middle}
 .cov th{width:38mm;background:#f2f2f2;font-weight:700}
 .cov .bn{font-size:22mm;font-weight:700;line-height:1}
-.cov .cvpk{margin:0 0 3mm;font-size:4.2mm;font-weight:700;border:0.4mm solid #000;padding:2mm 3mm;text-align:center}
+
 .cov tr.cvtall td{height:30mm}
 .cov table.cvx{margin-top:5mm;font-size:3.8mm}
 .cov table.cvx caption{caption-side:top;text-align:left;font-size:3.2mm;color:#444;padding-bottom:1.5mm}

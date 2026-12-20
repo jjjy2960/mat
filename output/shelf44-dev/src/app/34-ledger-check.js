@@ -8,7 +8,7 @@ const LG=()=>M&&M.ledger&&M.ledger.fid&&!M.ledger.del?M.ledger:null;
 const RES=['있음','없음','위치다름'];
 const RESCLS={'있음':'ok','없음':'no','위치다름':'mv'};
 /* 결과 칸(차수) 알아보기: ‘점검결과’로 시작하는 열 묶음 */
-const RLEAF={chk:/^(점검|조사|확인)결과$/,real:/^실제(서가(번호)?|위치)$/,cnote:/^비고$/,cAt:/^(점검|조사)(일시|일자|일)$/,cBy:/^(점검|조사|확인)자$/,cflags:/^자동검사$/,pack:/포장박스|^박스$/,qty:/실물권수|^권수$/};
+const RLEAF={chk:/^(점검|조사|확인)결과$/,real:/^실제(서가(번호)?|위치)$/,cnote:/^비고$/,cAt:/^(점검|조사)(일시|일자|일)$/,cBy:/^(점검|조사|확인)자$/,cflags:/^자동검사$/,pack:/포장박스|^점검보존상자$|^박스$/,qty:/실물권수|^권수$/};
 const RESSRC=new Set(['chk','real','cnote','cAt','cBy','cflags','qty','pack']);
 /* 실물 권수: 대장 한 줄 = 1권으로 보고, 실물이 여러 권이면 it.qty에 적음 (비어 있으면 1권) */
 const qtyOf=it=>Math.max(1,parseInt(it&&it.qty,10)||1);
@@ -108,7 +108,7 @@ async function ledLoad(){
     {const add53=[['cnote','비고',22],['cBy','점검자',9],['cflags','자동검사',22]].filter(([k])=>gc[k]==null);if(add53.length)Object.assign(gc,ledAddCols(F,add53.map(a=>a[1]),add53.map(a=>a[0]),add53.map(a=>a[2])))}}
   /* 포장 박스 칸: 대장 어디든 ‘포장박스’ 칸이 있으면 쓰고, 없으면 오른쪽 끝에 붙임 */
   if(!gc.pack){const pc=F.cols.slice().reverse().find(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box'&&!G.some(g=>g.i!==use&&Object.values(g.cols).includes(x.c)));
-    if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key}else Object.assign(gc,ledAddCols(F,['포장박스'],['pack'],[9]))}
+    if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key}else Object.assign(gc,ledAddCols(F,['점검 보존상자'],['pack'],[9])/* v74: 열 이름을 '포장박스'→'점검 보존상자'. 대장에 원래 있는 보존상자 열과 섞이지 않게 '점검'을 붙임. 옛 '포장박스' 열도 계속 읽음 */)}
   /* 비고: 결과 칸의 비고가 점검 비고. 대장 자체 비고 열이 따로 있으면 원래 값 그대로 */
   for(const c of F.cols)if(c.src==='note'&&c.c!==gc.cnote){c.src='x';c.key=c.key||('n'+c.letter)}
   for(const c of F.cols)if(c.src==='x'&&!c.key)c.key='c'+c.letter;
@@ -192,24 +192,24 @@ const hasPack=it=>{const v=packOf(it);return v!=null&&v!==''};
 /* v60: 포장 상자 하나에 대장 보존상자 번호·보존기간·단위과제가 다른 철이 섞였는지 (보존상자는 단위과제별로 편성: 시행규칙 제9조④) */
 function pkMix60(it){const g=packIn(it.pack).filter(x=>x.id!==it.id&&isLed(x));if(!g.length)return '';const m=[];const lb=String(it.lbox??'').trim();
   if(lb&&g.some(x=>{const o=String(x.lbox??'').trim();return o&&o!==lb}))m.push('대장 보존상자 번호');if(it.ret&&g.some(x=>x.ret&&x.ret!==it.ret))m.push('보존기간');const tk=tNow58(it.task);if(tk&&g.some(x=>tNow58(x.task)&&tNow58(x.task)!==tk))m.push('단위과제');
-  return m.length?`포장 상자 ${it.pack}에 ${m.join('·')}${/[가-힣]/.test(m[m.length-1].slice(-1))&&(m[m.length-1].slice(-1).charCodeAt(0)-0xAC00)%28?'이':'가'} 다른 철이 섞였습니다. 보존상자로 다시 편성할 때 나눠야 합니다`:''}
+  return m.length?`보존상자 ${it.pack}에 ${m.join('·')}${/[가-힣]/.test(m[m.length-1].slice(-1))&&(m[m.length-1].slice(-1).charCodeAt(0)-0xAC00)%28?'이':'가'} 다른 철이 섞였습니다. 보존상자는 단위과제별로 편성하므로 나눠 담아야 합니다`:''}
 function packIn(no){const by=hlp('byBox50',()=>{const g=new Map();for(const x of I.values())if(!x.del&&hasPack(x)){const k=String(packOf(x));if(!g.has(k))g.set(k,[]);g.get(k).push(x)}return g});return (by.get(String(no))||[]).slice()}
 function setPack(it,v){const t=now();setF(it,isLed(it)?'pack':'box',v,t);if(isLed(it))setF(it,'pkBy',v==null?'':M.dev.name,t);markItem(it.id);for(const x of volsOf(it)){setF(x,'box',v,t);markItem(x.id)}}
 function packBar(){const on=M.cur.boxOn,b=M.cur.box;const n=on&&b!=null?packIn(b).length:0;
-  return `<div class="grp ckpack"><button type="button" class="btn s boxtg${on?' on':''}" id="ckPack" aria-pressed="${on}" title="켜면 [있음]을 누를 때 지금 상자에 담습니다. [입력]의 상자 담기와 같은 번호를 씁니다."><span class="sw" aria-hidden="true"></span>포장 상자 담기 <b>${on?'켬':'끔'}</b></button>
+  return `<div class="grp ckpack"><button type="button" class="btn s boxtg${on?' on':''}" id="ckPack" aria-pressed="${on}" title="켜면 [있음]을 누를 때 지금 상자에 담습니다. [입력]의 상자 담기와 같은 번호를 씁니다."><span class="sw" aria-hidden="true"></span>보존상자 담기 <b>${on?'켬':'끔'}</b></button>
    ${on?`<label for="ckPackNo" class="sm">지금 상자</label><input id="ckPackNo" value="${esc(b??'')}" inputmode="text" style="width:6em" autocomplete="off"><button type="button" class="btn s" id="ckPackNew">새 상자</button><span class="sm">이 상자 <b id="ckPackN">${n}</b>철</span>`:''}${live().some(hasPack)?'<button type="button" class="btn s" id="ckPackPrint">상자 표지·목록 인쇄</button>':''}</div>`}
 /* ---- 포장 박스 표지·박스별 목록: 대장 철(pack)·대장외·권별 철(box)을 박스 번호로 묶음 ---- */
 const packSer=x=>isLed(x)?(typeof x.lsn==='number'?x.lsn:(/^\d+$/.test(String(x.lsn??''))?+x.lsn:null)):null;
 function packBoxes(rg){return boxSummary(live().filter(hasPack),packOf,packSer).filter(b=>!rg||rg.has(String(b.no)))}
 async function packPrint(){
   const all=packBoxes(null);if(!all.length)return toast('상자에 담은 철이 없습니다','w');
-  const v=await modal(`<h3>포장 상자 표지·목록 인쇄</h3><p class="sm">상자 ${all.length}개 · ${all.reduce((a,b)=>a+b.n,0)}철. 대장 철은 연번, 대장외·권별 철은 임시번호로 나옵니다.</p>
+  const v=await modal(`<h3>보존상자 표지·목록 인쇄</h3><p class="sm">상자 ${all.length}개 · ${all.reduce((a,b)=>a+b.n,0)}철. 대장 철은 연번, 대장외·권별 철은 임시번호로 나옵니다.</p>
    <div class="grid2"><label class="fld"><span>상자 범위</span><input id="pkRg" placeholder="비우면 전부 · 예: 1-5, 8"></label><label class="fld"><span>표지 한 장에</span><select id="pkPer"><option value="1">1개</option><option value="2">2개 (반쪽)</option><option value="6">9×7.5cm 6개</option></select></label></div>`,
    [{label:'닫기',v:null},{label:'상자별 목록',v:'bl'},{label:'상자 표지',v:'cv',cls:'p'}]);
   if(!v)return;const s=($('#pkRg')&&$('#pkRg').value.trim())||'';let rg=null;
   if(s){rg=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){for(let i=+m[1];i<=+m[2]&&i-+m[1]<2000;i++)rg.add(String(i))}else if(p)rg.add(p)}}
   const B=packBoxes(rg);if(!B.length)return toast('그 범위에 상자가 없습니다','w');
-  if(v==='cv')doPrint(coverPages(B,+(($('#pkPer')&&$('#pkPer').value)||1),'포장 상자 표지 (대장 점검)'));
+  if(v==='cv')doPrint(coverPages(B,+(($('#pkPer')&&$('#pkPer').value)||1)));
   else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'상자'}).join(''));
   toast(`상자 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
@@ -489,7 +489,7 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
   const PK=live().filter(hasPack).sort((a,b)=>ncmp(String(packOf(a)),String(packOf(b)))||ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0));const pkN=new Set(PK.map(x=>String(packOf(x)))).size;
   /* v60: 정수점검ㆍ상태검사서 — 공공기록물법 시행규칙 별지 제7호 서식의 열 이름·순서. 대장 철 + 대장외 발견 철 */
   const act60=x=>!isLed(x)?'대장외 발견 (등록 필요)':x.chk==='없음'?'없음 (소재 확인 필요)':x.chk==='위치다름'?`위치다름 → ${x.real||''}`:x.chk?'':'점검 안 함';
-  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',isLed(x)&&x.chk==='위치다름'&&x.real?x.real:x.shelf,isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'포장 상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
+  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',isLed(x)&&x.chk==='위치다름'&&x.real?x.real:x.shelf,isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'보존상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
   const sheets=[
    {name:'정수점검서(별지7호)',title:`${M.org?M.org+' · ':''}정수점검ㆍ상태검사서 (공공기록물 관리에 관한 법률 시행규칙 별지 제7호 서식) · ${ymd()}`,cols:[{name:'시스템번호',w:14},{name:'관리번호',w:12},{name:'철 제목',w:46,wrap:1},{name:'기록물 유형',w:11},{name:'소장 위치',w:11},{name:'보존 상자번호',w:11},{name:'육안 상태점검',w:18,wrap:1},{name:'점검목록 조치사항',w:24,wrap:1},{name:'비고',w:26,wrap:1}],rows:s7},
    {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()}) · ${round66()}`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},

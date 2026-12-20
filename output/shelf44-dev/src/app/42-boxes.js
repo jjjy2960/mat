@@ -25,7 +25,7 @@ function bxFit(k){const g=bxItems(),H=held37();const a=g.get(k)||[];const loc=bx
   if(!M.boxes[k]||!M.boxes[k].loc){const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});b.loc=loc;b.t=t;markMeta()}
   /* v38: 서가 이동으로 옮김을 마친 철과 충돌·보류 철은 상자 쪽 옛 위치로 되돌리지 않음 */
   for(const x of a)if(!isLed(x)&&x.shelf!==loc&&bxStay(x,H)){push34(x,'fit',x.shelf,loc,'상자 '+k,{},t);setF(x,'shelf',loc,t);followMv37(x,loc,t);markItem(x.id);n++}return n}
-function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind=isLedSurvey()?'포장 상자':'보존상자';
+function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind='보존상자';
   const all=bxList();const q=BX.q.trim();const L=all.filter(b=>!q||b.loc===q||b.loc.startsWith(q)||b.k===q);const show=L.slice(0,300);
   for(const k of [...BX.sel])if(!all.some(b=>b.k===k))BX.sel.delete(k);
   const offN=all.filter(b=>b.off).length;

@@ -5,7 +5,7 @@
    M.au = {id,t,by,seed,meth,scope,ids:[…], res:{철 id:{r:'ok'|'bad',f:[틀린 칸],m:메모,t,by}}}
    작업 파일에 실려 다른 PC로 감 (같은 검수는 철마다 더 나중 결과, 다른 검수는 더 새 검수). */
 const AU_F_LIST=[['title','제목'],['year','생산연도'],['dept','생산부서'],['task','단위과제'],['ret','보존기간'],['vol','권호'],['shelf','서가 위치'],['gone','실물 없음']];
-const AU_F_LED=[['chk','점검 결과'],['real','실제 서가'],['qty','권수'],['pack','포장 상자'],['title','제목·내용'],['gone','실물 없음']];
+const AU_F_LED=[['chk','점검 결과'],['real','실제 서가'],['qty','권수'],['pack','보존상자'],['title','제목·내용'],['gone','실물 없음']];
 const auFields=()=>isLedSurvey()?AU_F_LED:AU_F_LIST;
 /* 씨앗이 같으면 같은 표본 (나중에 같은 표본을 다시 보여 줄 수 있게) */
 function auRng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}

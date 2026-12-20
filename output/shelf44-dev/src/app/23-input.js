@@ -463,7 +463,7 @@ function nextBox63(){
    계획으로만 만들어졌고(plan) 놓인 서가·옮긴 기록이 없으며 담긴 철도 없는 상자는 '안 쓰는 번호'로 봄 */
 function planFree71(k,used){const b=(M.boxes||{})[k];return !!(b&&b.plan&&!b.loc&&!(b.mv&&b.mv.length)&&!used.has(String(k)))}
 function maxBox(){let m=0;const u=new Set();for(const it of I.values()){const v=it.dev==='LEDGER'?it.pack:it.box;if(v!=null&&v!=='')u.add(String(v));const n=parseInt(v,10);if(n>m)m=n}for(const k of Object.keys(M.boxes)){if(planFree71(k,u))continue;const n=parseInt(k,10);if(n>m)m=n}return m}
-function boxKind69(){return isLedSurvey()?'포장 상자':'보존상자'}
+function boxKind69(){return '보존상자'}/* v74: 대장 점검 조사에서만 '포장 상자'라 부르던 것을 '보존상자' 하나로 통일(사용자 결정) */
 function renderBox(){context50();const on=M.cur.boxOn;const b=M.cur.box;
   const n=b!=null?packIn(b).length:0;
   /* v69: 어떤 상자인지 이름을 밝힘 (목록 조사 = 보존상자, 대장 점검 조사 = 포장 상자) */

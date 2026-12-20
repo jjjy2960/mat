@@ -106,7 +106,7 @@ function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!
 function mine68(list,actual,ledger){const me=M.dev.name||'',z=actual.get(me)||[0,0,0],real=list.filter(g=>g.id),fin=real.filter(g=>g.s.done).length,cur=ledger?'':curShelf(),g=cur&&real.find(x=>x.id===cur);
  return '<div class="mine68"><span class="who68">내 작업 · '+esc(me||'이름 없음')+'</span><span>오늘 <b>'+z[2].toLocaleString()+'</b>철</span>'+(cur?'<span>지금 서가 <b>'+esc(cur)+'</b>'+(g?' · 등록 '+g.n.toLocaleString()+'철':'')+'</span>':'')+'<span>마감한 서가 <b>'+fin.toLocaleString()+'</b> / '+real.length.toLocaleString()+'곳</span><button class="btn p" id="goWork68">'+(ledger?'대장 점검 이어 하기':'입력 이어 하기')+'</button></div>'}
 /* v68: 상자를 쓰는 조사면 상자 수와 담긴 철 수를 현황에서 바로 봄(전에는 서가 이동 › 상자까지 들어가야 보였음) */
-function box68(){const g=bxItems();if(!g.size)return '';let n=0;for(const a of g.values())n+=a.length;return '<button class="btn" id="box68">'+(isLedSurvey()?'포장 상자':'보존상자')+' <b>'+g.size.toLocaleString()+'개</b> · 담긴 철 '+n.toLocaleString()+'</button>'}
+function box68(){const g=bxItems();if(!g.size)return '';let n=0;for(const a of g.values())n+=a.length;return '<button class="btn" id="box68">'+'보존상자 <b>'+g.size.toLocaleString()+'개</b> · 담긴 철 '+n.toLocaleString()+'</button>'}
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':(unknown?'서가 '+unknown.toLocaleString()+'곳 실물 수 안 적음':'—'))+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();

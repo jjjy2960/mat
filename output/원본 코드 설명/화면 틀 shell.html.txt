@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="app-version" content="@META@">
+<title>서가 목록 작성 (수정본 @LABEL@)</title>
+<style>
+<!--#include styles/base.css-->
+</style>
+<style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
+#t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:16px;padding:16px;margin-bottom:14px}
+#t-hub h2,#t-hub h3{margin:0 0 10px;color:var(--ink)}
+#t-hub .stats,#t-hub .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:9px;margin:12px 0}
+#t-hub .stats div{background:#153950;color:#e4f3f8;padding:14px;border-radius:12px;font-size:13px}
+#t-hub .stats b{display:block;font-size:24px;color:white}
+#t-hub .tiles button{font:inherit;text-align:left;padding:12px;border:1px solid #ccdbe2;border-left:5px solid #8399ae;background:#f5f8fb;border-radius:8px;color:#153950;cursor:pointer;overflow-wrap:anywhere}
+#t-hub .tiles small{display:block;margin-top:4px}
+#t-hub .tiles [data-st=승인]{background:#e3f6ed;border-left-color:#067553}
+#t-hub .tiles [data-st=점검중],#t-hub .tiles [data-st=요청]{background:#e5f1ff;border-left-color:#2174c4}
+#t-hub .tiles [data-st=수량차이],#t-hub .tiles [data-st=재검토],#t-hub .tiles [data-st=반려]{background:#fff1e2;border-left-color:#ba5511}
+#t-hub :focus-visible,#series:focus-visible{outline:3px solid #007fa5;outline-offset:2px}
+#t-hub input,#t-hub select,#t-hub .btn,#series{min-height:44px;max-width:100%}
+#t-hub .row{gap:8px;flex-wrap:wrap}
+#t-hub summary{cursor:pointer;font-weight:700;padding:6px}
+#t-hub .tiles button:hover{box-shadow:0 0 0 2px var(--teal)}
+#t-hub .scroll{max-height:360px;overflow:auto}
+#t-hub .hint{color:#476276;font-size:13px;line-height:1.6;margin:8px 0}
+#t-hub progress{width:100%;height:12px;accent-color:var(--teal)}
+@media(max-width:540px){#t-hub .zone{padding:10px}#t-hub .tiles,#t-hub .stats{grid-template-columns:1fr 1fr}#t-hub .stats b{font-size:20px}#t-hub .row>*{min-width:0}#t-hub .row input{width:100%}#t-hub .row label{flex:1 1 120px}}
+@media(min-width:700px){#t-hub .row input,#t-hub .row select{width:auto;flex:1 1 165px;max-width:340px}#t-hub .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(max-width:700px){#tabs{scrollbar-width:thin;scroll-snap-type:x proximity}#tabs button{scroll-snap-align:start}#tabs:after{position:sticky;right:0;content:"";box-shadow:0 0 12px 6px #0a3f3d;pointer-events:none}#modalBox .acts{flex-wrap:wrap}#modalBox .acts button{min-height:44px}}
+#uxPrefs{color:#fff;border:1px solid #ffffff70;background:#ffffff12;white-space:nowrap}
+#uxBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#uxBar strong{font-size:15px;color:var(--brand-d);margin-right:auto}
+#uxSide{background:white;border:1px solid var(--line);border-radius:12px;padding:12px}
+#uxSide input{width:100%;margin:8px 0}
+#uxShelfRows{max-height:55vh;overflow:auto}
+#uxShelfRows button{background:none;border:none;border-bottom:1px solid var(--line);text-align:left;display:block;width:100%;padding:9px;color:var(--ink);overflow-wrap:anywhere}
+#uxShelfRows small{display:block;color:var(--mut)}
+#uxShelfRows button[aria-current=true]{background:#d8eee7;box-shadow:inset 4px 0 #126355}
+#uxSide summary{font-weight:700;cursor:pointer}
+#uxSide .row{justify-content:space-between;margin-top:8px}
+#t-input .iwrap{grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){
+#t-input:not(.focusWork) .iwrap{grid-template-columns:208px minmax(0,1fr)}
+#uxSide{grid-row:1/3;position:sticky;top:10px}
+#t-input:not(.focusWork) .list{grid-column:2}
+}
+@media(min-width:1260px){
+html:not(.tablet) #t-input:not(.focusWork) .iwrap{grid-template-columns:205px minmax(515px,1.3fr) minmax(0,1fr)}
+html:not(.tablet) #t-input:not(.focusWork) .list{grid-column:3}
+main{max-width:1740px}
+}
+#t-input.focusWork .iwrap,#t-input.focusWork .ibar{max-width:880px;margin-inline:auto}
+#t-input.focusWork :is(#uxSide,.list,.keys,.numhint,.kh,#todayCnt){display:none}
+#t-input.focusWork #recent{display:block}
+body.field #t-hub .uxAdmin{display:none}
+html.tablet :is(#tabs button,.btn,.chip,#uxShelfRows button,input:not([type=checkbox]),select){min-height:48px}
+html.tablet #form input{font-size:17px}
+html.tablet #hd{gap:8px}
+html.tablet #tabs button{padding-inline:13px}
+html.calm{--bg:#e4e8df;--pan:#f8f7ef;--ink:#252f2b;--mut:#505e56;--line:#cdd3ca;--brand:#35574f;--brand-d:#273f39;--lab:#ebcc81}
+html.calm :is(.form,.list,.ibar,#uxSide,.pan,#t-hub .zone,#modalBox,.t td){background-color:#f8f7ef}
+html.calm :is(input,textarea,select,.btn:not(.p):not(.gsbtn)){background-color:#fffdf5}
+html.calm #t-hub .stats div{background:#395751}
+html.calm *{transition:none!important;animation:none!important}
+.uxOrder,.uxSettings{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.uxOrder span{margin-right:auto}.uxSettings select{max-width:55%}
+.uxTimeline{border-left:2px solid #b8d6d1;margin-left:10px;padding-left:16px;overflow-wrap:anywhere}
+.uxTimeline article{position:relative;border-bottom:1px solid var(--line);padding:10px 0}
+.uxTimeline article:before{content:'';position:absolute;left:-23px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:1px solid white}
+.uxTimeline time,.uxTimeline small{font-size:13px;color:var(--mut)}
+.uxTimeline del{color:#943d2a}.uxTimeline ins{color:#09583d;text-decoration:none;background:#dcf1e6;padding:2px}
+#uxCanvas{position:relative;background:linear-gradient(90deg,#cadadf 1px,transparent 1px),linear-gradient(#cadadf 1px,transparent 1px),#f3f7f8}
+#uxCanvas button{position:absolute;border:1px solid #54817f;background:#dfefeb;overflow:hidden;border-radius:8px;padding:2px;font-size:13px;overflow-wrap:anywhere;color:#173936}
+#uxCanvas button[data-warn=true]{background:#ffe3c4;border-color:#b16e31}
+#uxCanvas button[data-picked=true]{background:#105651;color:white;z-index:2}
+#uxCanvas button[data-mark=true]{background:#ffe8a2;color:#473300}
+#uxPlane{max-height:53vh;overflow:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px}
+#uxMap .row :is(select,input){width:130px;flex:none}
+#uxMap summary{font-size:17px}
+#uxMap select{max-width:100%}
+@media(max-width:959px){#uxSide{padding:9px}#uxShelfRows{max-height:36vh}#uxBar strong{flex-basis:100%}#t-input .ibar .grp{max-width:100%}}
+@media print{#uxBar,#uxSide,#uxPrefs{display:none!important}}
+#opWait{color:#16354a;border:none;border-radius:16px;max-width:min(440px,95vw);padding:26px}
+#opWait::backdrop{background:#112b3db0}#opWait progress{width:100%;accent-color:#0e7167}
+#opWarn{position:sticky;top:0;z-index:999;background:#fff0d4;padding:12px;color:#912d00}
+#opOpen{background:#ffe17c;color:#173f40;border:0}
+.opTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.opTiles button{min-height:48px;white-space:normal;text-align:left}
+.opTiles button:hover{background:#e1f4ee}
+.opRows{overflow:auto;max-height:40vh;overflow-wrap:anywhere;margin:12px 0}
+.opRows article{padding:10px;border-bottom:1px solid #cae0dc}
+.bigTouch :is(button.btn,#tabs button,#uxShelfRows button,.chip,select,input:not([type=checkbox])){min-height:56px!important;font-size:17px!important}
+.bigTouch :is(input[type=checkbox],input[type=radio]){min-width:24px;min-height:24px}
+.bigTouch .row,.bigTouch .grp{gap:10px;flex-wrap:wrap}
+#form input:focus{outline:3px solid #257676;outline-offset:1px}
+<!--#include vendor/font-pretendard.html-->
+body[data-tab=input] #toast{bottom:auto;top:8px;right:10px;left:auto;transform:none;align-items:flex-end}body[data-tab=input] #toast .ts{max-width:min(360px,92vw);padding:6px 10px}body[data-tab=input] #toast .ts:not(.act){pointer-events:none}body[data-tab=input] #toast .ts.act{pointer-events:none}body[data-tab=input] #toast button{pointer-events:auto}
+#t-input:has(#dock27:not([hidden])) #fSave{display:none!important}
+body[data-tab=input]:has(#dock27:not([hidden])) #toast{top:auto;bottom:16px;left:12px;right:auto}
+body[data-tab=input]:has(#dock27.left27:not([hidden])) #toast{left:auto;right:12px}
+body[data-tab=input]:has(#dock27:not([hidden])) #toast .ts{max-width:min(370px,calc(100vw - 315px))}
+@media(max-width:620px){body[data-tab=input]:has(#dock27:not([hidden])) #toast{bottom:95px}body[data-tab=input]:has(#dock27:not([hidden])) #toast .ts{max-width:90vw}}
+body[data-tab=input]:has(#dock27[hidden]) #toast{top:auto;bottom:12px}
+@media(max-width:1100px){body[data-tab=input]:has(#dock27[hidden]) #toast{bottom:85px}}
+#dock27:not([hidden]) button:active,.bar27 button:active{transform:translateY(1px)}
+#form #dock27:not([hidden]){position:sticky;bottom:10px;width:max-content;max-width:100%;margin:12px 0 10px auto;right:auto;left:auto}#form #dock27.left27:not([hidden]){margin-left:0;margin-right:auto}
+#form #dock27 button{white-space:nowrap}body[data-tab=input]:has(#dock27:not([hidden])) #toast{bottom:84px}
+@media(min-width:720px){body[data-tab=input]:has(#dock27:not([hidden])) #toast{bottom:105px}}
+.bar27{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 10px}.bar27 button,#dock27 button{border:1px solid #b8d8d3;border-radius:8px;padding:8px 10px;color:#124e48;background:#eef8f5;font:inherit;font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}.bar27 button:first-child,#dockSave27{background:#135f58!important;color:white!important}.bar27 button:disabled{opacity:.55}.tablet .bar27 button{min-height:48px}#dock27:not([hidden]){position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;padding:6px;display:flex;gap:6px;border-radius:16px;background:white;box-shadow:0 4px 18px #123b3940;z-index:35}#dock27.left27{left:14px;right:auto}#dock27 button{min-height:56px;font-size:17px}#t-input:has(#dock27:not([hidden])){padding-bottom:100px}
+#t-input.fast27 .list,#t-input.fast27 #uxSide{display:none!important}#t-input.fast27 .iwrap{grid-template-columns:minmax(0,1fr)!important;max-width:820px;margin:auto}#t-input.fast27 #form{grid-column:1}#t-input.fast27 #fTitle{font-size:22px}
+.pick27{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.pick27 label,.result27{padding:12px;background:#eef6f5;color:#123f3c;border-radius:12px}.pick27 input:not([type=checkbox]){width:100%;margin-top:6px}.pick27 input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#127265}.opTiles strong{grid-column:1/-1;margin-top:6px;color:#156159;border-bottom:1px solid #c4dcd8;padding-bottom:5px}.opTiles{max-height:55vh;overflow:auto;padding:0 4px}.opTiles button{min-width:0}
+</style><style>:root{--brand:#09675f;--brand-d:#093e3e;--brand-l:#e3f3ef;--ink:#163135;--mut:#526569;--bg:#f1f5f6;--line:#cededd;--line2:#e1ebeb;--r:12px;--s28:#fff;--track:#dce9e8;--accent:#08766b;--shadow28:0 3px 12px #16363707}
+.ic28{display:inline-block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px;flex:none}
+#hd{background:#0a4343;gap:10px;min-height:64px}#skin28{color:white;background:#ffffff16;border-color:#ffffff55}#opOpen{white-space:nowrap}
+#status28:not([hidden]){position:sticky;top:0;z-index:28;display:flex;gap:15px;align-items:center;background:var(--s28);border-bottom:1px solid var(--line);padding:10px 20px;color:var(--mut);font-size:14px;box-shadow:var(--shadow28)}
+#status28 span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#status28 span:first-child,#status28 b{color:var(--accent);font-weight:800}.run28{margin-left:auto}
+#status28 progress{width:min(15vw,175px)}#status28 progress,.bars28 progress{height:10px;accent-color:var(--accent);border:none;border-radius:12px;background:var(--track);overflow:hidden}
+#status28 progress::-webkit-progress-bar,.bars28 progress::-webkit-progress-bar{background:var(--track)}
+#status28 progress::-webkit-progress-value,.bars28 progress::-webkit-progress-value{background:var(--accent);border-radius:12px}
+@media(min-width:1024px){
+html:not(.tablet) body{padding-left:184px}
+html:not(.tablet) #tabs{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:184px;overflow:auto;background:#092f32;padding:18px 12px;gap:5px;z-index:38}
+html:not(.tablet) #tabs:before{content:'서가 목록 작성';display:block;letter-spacing:1px;color:#99dcd0;font-weight:800;font-size:14px;padding:5px 12px 24px;border-bottom:1px solid #ffffff22;margin-bottom:12px}
+html:not(.tablet) #tabs button{text-align:left;padding:14px 12px;border:0;border-radius:8px;min-height:48px;color:#cee3e0;opacity:1;white-space:nowrap}
+html:not(.tablet) #tabs .tabsep{margin:8px;height:1px;background:#ffffff24}
+html:not(.tablet) #tabs button[aria-selected=true]{background:#14675f;color:white;box-shadow:inset 4px 0 #f9ca52}
+html:not(.tablet) #tabs button:hover{background:#17524e}
+html:not(.tablet) #tabs button .ti{margin-right:10px}
+}
+@media(min-width:1150px) and (max-width:1399px){html:not(.tablet) #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:185px minmax(0,1fr)}html:not(.tablet) #t-input:not(.focusWork) .list{grid-column:2}#hd kbd{display:none}}
+#t-hub .zone,.charts28 section,#dash28>section,.form,.list,.ibar,#uxSide{border:1px solid var(--line);border-radius:16px;background:var(--s28);box-shadow:var(--shadow28)}
+#t-hub .zone,.charts28 section,#dash28>section{padding:20px;margin-bottom:14px}
+#t-hub h2{font-size:23px;margin:0 auto 0 0}#t-hub h3{font-size:17px;margin:0 0 12px}#t-hub h3 small{font-size:12px;color:var(--mut);font-weight:500;margin-left:8px}
+#t-hub .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+#t-hub .stats>div{color:var(--mut);font-size:14px;border:0;border-radius:12px;background:var(--bg);padding:15px;text-align:left}
+#t-hub .stats b{color:var(--ink);font-size:26px;display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+#t-hub .stats>div:first-child{background:#0e605a;color:#ccefe4}#t-hub .stats>div:first-child b{color:white}
+.charts28{display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr);gap:14px}
+.split28{display:flex;align-items:center;gap:9%;justify-content:center}.split28>div+div{min-width:125px}
+.ring28{background:conic-gradient(var(--accent) var(--pct),var(--track) 0);width:124px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring28 b{background:var(--s28);width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:24px}
+[data-state=ok]{--tone:#128263}[data-state=bad]{--tone:#cb5533}[data-state=active]{--tone:#3975c6}[data-state=idle]{--tone:#80949c}
+.legend28{margin:7px 0;font-size:14px}.legend28:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tone);margin-right:8px}.legend28 b{float:right}
+.bars28{max-height:140px;overflow:auto}.bars28>div{display:grid;grid-template-columns:25% 1fr auto;gap:15px;align-items:center;margin:10px 0;font-size:14px}.bars28 progress{width:100%}.bars28 span{overflow-wrap:anywhere}
+body.field .charts28{grid-template-columns:1fr}body.field #t-hub .zone:has(#hEta){display:none}
+body.field #people50{display:none}/* v68: 현장 모드에서는 담당자별 표가 숨겨져 있어 이 단추를 눌러도 아무 일도 없었음 */
+#shelves28{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin:14px 0}
+#shelves28 button{border:1px solid var(--line);border-left:5px solid var(--tone);border-radius:8px;color:var(--ink);background:var(--bg);cursor:pointer;padding:12px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:6px;overflow-wrap:anywhere}
+#shelves28 small{grid-column:1/-1;color:var(--mut)}#shelves28 span{font-size:12px}#shelves28 b{font-size:16px}#levels28:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;margin-top:10px;background:var(--bg);border-radius:12px}#levels28 span{background:var(--s28);padding:6px 10px;border-radius:8px}
+#modal .box:has(.tools28){max-width:890px;border-radius:16px;padding:24px}
+#toolNav28{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#toolNav28 [aria-pressed=true]{background:var(--brand);color:white}
+.tools28{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:53vh;overflow:auto;align-items:start}
+.tools28 section{border-radius:12px;padding:12px;background:var(--bg)}.tools28 h4{margin:2px 0 10px;color:var(--accent)}
+.tools28 button:not([hidden]),.issue28{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:var(--s28);cursor:pointer;padding:10px;margin:4px 0;text-align:left;overflow-wrap:anywhere}
+.tools28 button:hover,.issue28:hover,#shelves28 button:hover{border-color:var(--accent);background:var(--brand-l)}
+#find28{width:100%}.tablet :is(.tools28 button,.issue28,#toolNav28 button){min-height:48px}
+@media(max-width:730px){.charts28,.tools28{grid-template-columns:1fr}#t-hub .stats{grid-template-columns:repeat(2,1fr)}#status28:not([hidden]){gap:6px;padding:9px}#status28 span:nth-child(2){display:none}.ring28{width:100px}#modal .box:has(.tools28){padding:12px}}
+html[data-skin=night]{color-scheme:dark;--ink:#eef7f7;--bg:#101e26;--mut:#bfd0d7;--pan:#192e37;--s28:#192e37;--line:#3b5861;--line2:#36535d;--track:#36535d;--brand:#116c63;--brand-d:#9ce7d6;--brand-l:#24483f;--accent:#72dfc4;--ok:#93efb0;--okb:#164431;--warn:#ffbd93;--warnb:#592e23;--blue:#b3d4ff;--blueb:#273d60;--focus:#fbd460}
+html[data-skin=high]{--ink:#000;--mut:#111;--bg:#fff;--s28:#fff;--line:#111;--line2:#111;--ctl:#000;--brand:#003e38;--accent:#004238;--focus:#002fb8;--track:#ddd}
+html[data-skin=high] :is(input,select,button,textarea,.zone,.form,.list,.pan){border-width:2px!important;font-weight:700}html[data-skin=high] :focus-visible{outline:4px solid #ef9200!important;outline-offset:2px}
+html[data-skin=night] :is(main,.form,.list,.ibar,.pan,.zone,#uxSide,#modalBox,.drawer,.t td,.t th,.card,.dupbox,.recent,.pick27 label,.result27,.opRows article,#opWait,.quick button,.tiles button,.chips button,.bar27 button:not(:first-child),#dock27,.numhint,.gsbox,.slab,.panel){background-color:var(--s28)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-skin=night] :is(input:not(#fId),textarea,select,.btn:not(.p):not(.w),.chip:not(.on),.tiles button small,.opRows,.t tr,.hint,.mut,.lbl,.numhint){background-color:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-skin=night] :is(#hd,#tabs){background:#092f32}html[data-skin=night] :is(.btn.p,.chip.on){background:#116c63!important;color:#fff!important}html[data-skin=night] :is(.numbox,#fId){color:var(--ink)}
+@media print{#status28,#dash28,#tabs,#hd{display:none!important}body{padding-left:0!important}}
+html[data-skin=night] #t-hub{--ink:#eef7f7;--teal:#87e3cf}
+html[data-skin=high] #t-hub{--ink:#000}
+html[data-skin=night] :is(#hd .btn,#t-hub .tiles button,.box h3,#tabs button,#uxWhere,.chips button,.drawer h3,.drawer label,.opRows article,.opRows p){color:#eef7f7!important}
+html[data-skin=night] #hd #opOpen{color:#213127!important}html[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:#fff!important}
+html[data-skin=night] :is(.t td,.t th,.t td span,.t td b,.pan h2,.form label,.form .lbl span,.list h3,.list .head,.list .row,#uxSide summary,.t td small){color:#e5eff0!important}
+html[data-skin=night] :is(.hint,.mut,.lbl){background:transparent!important;color:#bcd4d9!important}
+html[data-skin=night] input::placeholder{color:#99aeb4}
+html[data-skin=night] .btn[aria-pressed=true]{background:#10675d!important;color:#fff!important}
+#status28{font-variant-numeric:tabular-nums}#t-hub .stats>div:first-child b{color:white!important}
+@media(max-width:480px){#status28 progress{display:none}.split28{gap:5%}.split28>div+div{min-width:105px}#t-hub .zone,.charts28 section,#dash28>section{padding:12px}}
+#hd .sv:not(:empty){flex:1 1 270px;max-width:100%;min-width:min(250px,100%);overflow-wrap:anywhere}
+#hd #svInfo :is(b,span,button){max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hd #svInfo button{flex-shrink:0}
+@media(max-width:1300px){
+#hd{gap:7px 10px;padding:9px 15px}
+#hd .sv:not(:empty){order:10;flex:1 0 100%;min-width:0;flex-wrap:wrap;gap:8px;align-items:center}
+#hd .sv b{max-width:35%;white-space:nowrap}
+#hd #gsBtn{margin-right:0}
+#hd .chipdev{min-height:36px}
+#hd .gsbtn kbd{display:none}
+}
+@media(min-width:1301px) and (max-width:1490px){#hd .gsbtn kbd{display:none}#hd .gsbtn{margin-right:0}#hd .sv:not(:empty){flex-basis:245px}}
+html.tablet #hd .chipdev{min-height:44px}
+#hd .sv:empty{display:none}
+.tools28{padding:0 4px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+</style><style>#t-input .numrow{position:sticky;top:var(--offset31,44px);z-index:22;background:var(--s28,#fff);padding:6px 0;margin:0;justify-content:space-between;border-bottom:1px solid var(--line)}
+#form .numhint{margin:6px 0 12px}
+#form .numbox{min-width:0;flex:0 1 245px}
+#form #fId{min-width:0;width:100%;font-size:clamp(21px,2vw,29px)}
+#form #fSave.savebtn{position:static;min-height:56px;width:auto;flex:1 0 auto;max-width:290px;font-size:17px;margin:0;box-shadow:none}
+#form .fg :is(input,textarea,select,button,summary){scroll-margin-top:calc(var(--offset31,44px) + 88px);scroll-margin-bottom:96px}
+#form #quickEdit{grid-template-columns:1fr 1fr;gap:24px}
+#form #qClear,#form #eDel{color:#a02b18;border-color:#cd998f;background:#fff9f6}
+#form #qClear:hover,#form #eDel:hover{background:#ffede6}
+#form #quickNew{grid-template-columns:1fr 1fr minmax(110px,.94fr)}
+#form #qClear{margin-left:8px}
+#form .quick button{padding:7px 6px;font-size:15px}
+#form .quick .xs{margin-top:3px}
+#shDone{margin-left:10px}
+#t-input .ibar .grp:first-child button,#t-input #shDone,#t-input #boxToggle{min-height:44px;min-width:44px}
+#t-input .ibar{gap:8px}
+#t-input .ibar .grp{flex-wrap:wrap}
+#t-input #inShelf{width:8em}
+#t-input #uxBar strong{flex-basis:auto}
+#t-input #uxBar{margin-bottom:8px}
+#t-input #uxBar .btn{min-height:44px}
+html.tablet #t-input #uxBar .btn,html.tablet #t-input .btn,html.tablet #form .chip,html.tablet #uxSide summary{min-height:48px}
+#hot31:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#hot31 button{display:flex;align-items:center;justify-content:space-between;font:inherit;font-weight:700;font-size:15px;text-align:left;gap:6px;cursor:pointer;background:var(--brand-l);color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:9px;min-height:48px}
+#hot31 button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#modalBox :is(.tools28,#hot31) button:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+#modalBox .tools28{max-height:clamp(155px,100dvh - 368px,54vh)}
+#modalBox .tools28.single31{grid-template-columns:1fr}
+#modalBox #toolNav28{flex-wrap:wrap}
+#modalBox:has(.tools28) h3{margin-bottom:10px}
+html[data-skin=night] #hot31 button{background:#163f40;color:#bdf5ea}
+html[data-skin=high] #hot31 button{background:white;color:black;border:2px solid}
+@media(max-width:650px){#hot31:not([hidden]){grid-template-columns:1fr 1fr}#form #fSave.savebtn{font-size:15px;padding:6px 8px}#form #quickNew{grid-template-columns:1fr 1fr}#form #qClear{grid-column:1/-1;margin-left:0}}
+@media(max-height:450px){#form .numrow{position:static}}
+@media(min-height:570px){
+ #modal #modalBox:has(.tools28){display:flex;flex-direction:column;max-height:92dvh;padding:18px 22px}
+ #modalBox:has(.tools28)>:not(.tools28){flex-shrink:0}
+ #modalBox .tools28{min-height:100px;max-height:50dvh}
+ #modalBox:has(.tools28) .hint{margin:2px 0}
+ #modalBox:has(.tools28) .acts{margin-top:10px}
+}
+body[data-tab=input]:has(#dock27[hidden]) #toast{bottom:12px}
+body[data-tab=input] #toast .ts:not(:has(button)){pointer-events:none}
+@media(max-width:959px){#t-input #uxBar strong{font-size:14px}}
+html[data-skin=night] #modalBox #toolNav28 button[aria-pressed=true]{color:#082c2b!important;background:#a7e8da!important;border-color:#a7e8da!important}
+html[data-skin=high] #modalBox #toolNav28 button[aria-pressed=true]{color:#fff!important;background:#000!important}
+#modalBox #toolNav28 button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+</style><style>#bar32:not([hidden]),.fav32,.ctl32{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#bar32:not([hidden]){padding:7px 18px;background:var(--s28);justify-content:space-between;border-bottom:1px solid var(--line)}
+#bar32 button,#pick32 button,.ctl32 button{font:inherit;font-size:14px;font-weight:650;cursor:pointer;min-height:36px;padding:6px 12px;color:var(--ink);background:var(--s28);border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+#bar32 button:hover,#pick32 button:hover,.ctl32 button:hover{border-color:var(--accent)}
+#bar32 [aria-current],#bar32 button[aria-pressed=true],#pick32 button[aria-pressed=true],.ctl32 button[aria-pressed=true]{background:#0b635b;color:white;border-color:#0b635b}
+#bar32 #end32{border-color:var(--accent);color:var(--accent)}
+#end32.warn32:before{content:'';display:inline-block;width:8px;height:8px;background:#dc8b08;border-radius:50%;margin-right:6px}
+#pick32{display:flex;gap:6px;flex-wrap:wrap}#counts32{margin-top:16px;padding:12px;background:var(--bg);border-radius:12px}
+#usage32>div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.end32{padding:8px 16px;border-radius:12px;background:var(--bg);margin:10px 0}.end32 p{margin:4px 0}
+.preview32:not([hidden]){display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%;padding:8px 10px;margin:4px 0 8px;cursor:pointer;font:inherit;font-size:14px;text-align:left}
+.preview32 span:first-child,.preview32 b{white-space:nowrap}.preview32 span:nth-child(3){flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.preview32 b:last-child{max-width:30%;overflow:hidden;text-overflow:ellipsis}
+#form .jump32{outline:3px solid #d27709!important;outline-offset:2px}
+#status28 #device32{white-space:nowrap;font-weight:600}
+body.simple32 #hd :is(.brand,#kbBtn,#uxPrefs,#skin28),body.simple32 #tabs,body.simple32 #uxSide,body.simple32 #t-input .keys,body.simple32 #t-input .list{display:none!important}
+body.simple32{padding-left:0!important}
+body.simple32 #t-input .iwrap{grid-template-columns:minmax(0,1fr)!important;max-width:860px;margin:auto}
+body.simple32.one32 #ckBody>:not(.ckbar,#ckSeq),body.simple32.one32 .ckbar>:not(.grp:first-child),body.simple32.one32 .ckbar>.grp:not(:first-child){display:none!important}
+body.simple32.one32 #ckBody .ckbar>.grp:first-child{display:flex!important}
+body.simple32.one32 #hd{display:none!important}
+body.simple32.one32 #ckBody .ckbar{position:static}
+body.simple32:not(.one32) #hd{min-height:48px}
+#ckSeq .sqbtns [data-sr="있음"]{background:#096459!important;color:#fff!important;border-color:#096459}
+#ckSeq .sqbtns [data-sr="없음"]{background:#fff4f1!important;color:#a52f21!important;border:1.5px solid #c87b70}
+#ckSeq .sqbtns [data-sr="위치다름"]{background:#fff7e3!important;color:#795206!important;border:1.5px solid #c29b4d}
+#ckSeq .sqbtns [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+html[data-skin=night] #ckSeq :is(.sqcard,.sqbtns){background:var(--s28);color:var(--ink)}
+@media(pointer:coarse){#bar32 button,#pick32 button,.ctl32 button,.preview32:not([hidden]){min-height:44px}}
+body.phone32 #bar32{padding:6px 10px;gap:5px}
+body.phone32 #bar32>div{flex:1 0 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+body.phone32 #bar32 button{min-height:44px;padding:6px 9px;font-size:14px;flex:1}
+body.phone32 #bar32 .fav32:empty{display:none}
+body.phone32 #hd{gap:6px;padding:8px 10px}
+body.phone32 #hd .sv{flex-wrap:wrap;min-width:0;max-width:100%}
+body.phone32 #hd :is(.brand small,#kbBtn,kbd){display:none}
+body.phone32 #tabs button{white-space:nowrap;min-height:48px}
+body.phone32 main{padding:8px 10px 92px;max-width:100%}
+body.phone32 #status28:not([hidden]){display:flex;gap:6px;font-size:13px;padding:9px 10px;flex-wrap:wrap}
+body.phone32 #status28 .run28{margin-left:auto}
+body.phone32 #status28 progress{display:block;flex:0 0 100%;width:100%;order:5;height:6px}
+body.phone32 #status28 #device32{font-size:12px}
+body.phone32 #ckBody .ckbar{position:static;padding:7px;margin-bottom:8px;gap:8px}
+body.phone32 #ckBody .ckbar>.grp:first-child{display:flex;width:100%;gap:6px;flex-wrap:nowrap;min-width:0}
+body.phone32 #ckBody .ckbar>.grp:first-child label{display:none}
+body.phone32 #ckShelf{flex:1;min-width:0;width:0;font-size:16px;height:46px;padding:6px}
+body.phone32 #ckBody :is(.btn,.chip){min-height:48px;min-width:46px}
+body.phone32 #ckBody :is(.pan,.grid2,.ckhead,.grp,.row,.ckseq){max-width:100%;min-width:0}
+body.phone32 #ckBody .pan:not(#ckSeq){overflow:auto;padding:10px}
+body.phone32 #ckBody .grid2{grid-template-columns:minmax(0,1fr)}
+body.phone32 #ckBody .cknav{display:flex;overflow:auto;flex-wrap:nowrap}
+body.phone32 #ckBody .cknav button{white-space:nowrap;min-height:48px}
+body.phone32 #ckSeq{padding:0;background:transparent;border:0;margin:0;box-shadow:none}
+body.phone32 #ckSeq .sqhead .xs,body.phone32 #ckSeq kbd{display:none}
+body.phone32 #ckSeq .sqhead{margin:8px 2px}
+body.phone32 #ckSeq .sqcard{border-radius:16px;padding:15px 14px;overflow-wrap:anywhere;margin-bottom:9px}
+body.phone32 #ckSeq .sqt{font-size:clamp(21px,5.8vw,28px);line-height:1.35;letter-spacing:-.02em;margin:10px 0}
+body.phone32 #ckSeq .sqcard .xs{font-size:15px}
+body.phone32 #ckSeq .sqcard .sm{font-size:16px}
+body.phone32 #ckSeq .sqnav{display:flex;gap:8px}
+body.phone32 #ckSeq .sqnav button{flex:1}
+body.phone32 #ckSeq .sqnav span{flex-basis:100%;font-size:14px;overflow-wrap:anywhere}
+body.phone32 #ckSeq .preview32{margin:6px 0;font-size:13px;padding:8px;background:var(--s28)}
+body.phone32 #ckBody.seqon{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+body.phone32.one32 #toast{bottom:calc(161px + env(safe-area-inset-bottom));pointer-events:none}
+body.phone32.one32 #toast .ts:not(:has(button)){pointer-events:none}
+:is(body.phone32,html.tablet body) #ckBody #ckSeq .sqbtns{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:32;grid-template-columns:repeat(6,minmax(0,1fr));padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;margin:0;background:var(--s28);box-shadow:0 -3px 14px #1633381a;border-top:1px solid var(--line)}
+:is(body.phone32,html.tablet body) #ckBody #ckSeq .sqbtns .btn{min-width:0;width:100%;margin:0;grid-column:span 3;min-height:48px;font-size:16px;padding:5px}
+:is(body.phone32,html.tablet body) #ckBody #ckSeq .sqbtns .btn.big{grid-column:span 2;min-height:64px;font-size:18px}
+:is(body.phone32,html.tablet body):not(.left32) .sqbtns [data-sr="있음"]{order:2}
+:is(body.phone32,html.tablet body):not(.left32) .sqbtns [data-sr="위치다름"]{order:1}
+:is(body.phone32,html.tablet body).left32 .sqbtns [data-sr="없음"]{order:2}
+:is(body.phone32,html.tablet body).left32 .sqbtns [data-sr="위치다름"]{order:1}
+:is(body.phone32,html.tablet body) .sqbtns [data-sq]{order:3}
+html.tablet #ckBody.seqon{padding-bottom:165px}
+html.tablet .sqbtns kbd{display:none}
+html.tablet body.one32 #toast{bottom:160px}
+body.phone32 #modal{padding:9px}
+body.phone32 #modal #modalBox{max-height:94dvh;padding:15px;max-width:100%;overflow:auto;overflow-wrap:anywhere}
+body.phone32 #modalBox:has(.tools28){display:block}
+body.phone32 .btn{overflow-wrap:anywhere}
+body.phone32 :is(.zone,.pan,.form,.fg,.ibar,.grp,.row,.list,.grid2,.iwrap){min-width:0}
+body.pane32 #t-input .iwrap{grid-template-columns:minmax(0,1fr)!important}
+body.phone32 #form{padding:10px}
+body.phone32 #uxBar{flex-wrap:wrap}
+body.phone32 #uxBar strong{flex-basis:100%}
+body.phone32 #form #fSave{min-width:0;font-size:14px}
+body.pane32 #t-input .ibar .grp{margin:0!important}
+body.pane32 #t-input #inShelf{max-width:110px}
+body.phone32 :is(#t-start,#t-hub),body.pane32 #t-input .zone{overflow:auto}
+@media(max-height:500px){body.phone32 #ckBody #ckSeq .sqbtns{position:static}body.phone32 #ckBody.seqon{padding-bottom:0}}
+@media print{#bar32,.preview32{display:none!important}}
+#ckSeq{scroll-margin-top:calc(var(--offset31,44px) + 8px)}
+body.phone32 #status28 .run28{display:inline!important}
+body.phone32 #status28:not([hidden])>span:first-child{max-width:55%;text-overflow:ellipsis}
+body.phone32 #status28 .run28{font-size:12px}
+body.phone32 #ckSeq .sqcard{scroll-margin-bottom:164px}
+body.phone32.simple32.one32 #banner .banner:has([data-a=save]){font-size:12px;display:flex;flex-wrap:nowrap;gap:6px;padding:5px 8px;line-height:1.3;margin:0 0 6px}
+body.phone32.simple32.one32 #banner .banner:has([data-a=save])::before{display:none}
+body.phone32.simple32.one32 #banner [data-a=save]{padding:4px 8px;flex-shrink:0;font-size:13px;min-height:44px}
+body.phone32 #ckBody .ckbar .chips{flex-wrap:wrap}
+body.phone32 #modalBox .acts{flex-wrap:wrap}
+body.phone32 #modalBox .acts button{min-height:44px}
+body.pane32 #t-input .fg input{max-width:100%;min-width:0}
+body.phone32 .sqnav{padding-bottom:6px}
+@media screen and (max-width:620px){#ckBody .cktab{min-width:590px}}
+</style><style>
+html,body{overscroll-behavior-y:contain}
+#bar32 #safe321{color:var(--accent);border-color:var(--accent)}
+body.phone32 #bar32 .ctl32{gap:4px}
+body.phone32 #bar32 .ctl32 button{font-size:14px;padding:5px 6px;flex:1 1 auto;min-height:44px}
+@media(max-width:370px){body.phone32 #bar32 .ctl32 button{font-size:13px;padding-inline:4px}}
+#help321{background:var(--brand-l);color:var(--ink);padding:8px 12px;font-size:14px}
+html[data-skin=night] #help321{background:#163f40;color:#fff}
+@media print{#help321{display:none!important}}
+</style><style>#move33{max-width:1220px;margin:auto;--m33:var(--accent);--bg33:var(--s28,#fff)}
+#move33 .mHead33,.flow33,.find33,.suggest33,#page33,.actions33,.path33{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#move33 h2{margin:0 auto 0 0;font-size:22px}
+#move33 .mHead33{margin:5px 0 14px}
+#move33 button,#routeMove33{min-height:44px;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+#move33 button:disabled{opacity:.48;cursor:default}
+.flow33{background:var(--bg33);padding:5px;border:1px solid var(--line);border-radius:16px;margin-bottom:14px;flex-wrap:nowrap}
+#move33 .flow33 button,.suggest33 button{background:transparent;color:var(--ink);border:0;flex:1;border-radius:12px;padding:6px}
+#move33 .flow33 [aria-pressed=true]{background:#0b635b;color:#fff}
+.grid33{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);gap:16px;align-items:start}
+.card33{min-width:0;border-radius:16px;border:1px solid var(--line);padding:18px;background:var(--bg33)}
+.grid33 aside{position:sticky;top:calc(var(--offset31,44px) + 10px)}
+.label33{display:block;font-size:16px;font-weight:750;margin-bottom:9px}
+#move33 input:not([type=checkbox]),#move33 select{width:100%;min-width:0;min-height:48px;font-size:16px}
+#move33 #q33{flex:1}.suggest33{margin:8px 0 16px}
+#move33 .suggest33 button{border:1px solid var(--line);color:var(--m33);font-weight:650;overflow-wrap:anywhere}
+.hint33,#page33{font-size:14px;line-height:1.5;color:var(--mut);margin:8px 0 12px}
+#page33>span{margin-right:auto}
+#move33 #page33 button{padding:4px 10px;font-size:14px}
+.pick33{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;padding:12px;margin-top:7px;overflow-wrap:anywhere}
+.pick33>span{min-width:0;flex:1}.pick33 strong,.pick33 small{display:block}.pick33 strong{margin:2px 0;font-size:17px}.pick33 small{color:var(--mut);font-size:14px}
+.pick33 input[type=checkbox]{width:23px;height:23px;min-height:0;accent-color:#086259}
+.pick33:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg33));box-shadow:inset 3px 0 var(--accent)}
+.path33{background:var(--bg);padding:12px;margin:12px 0;border-radius:12px;justify-content:space-around;font-size:21px;overflow-wrap:anywhere}
+.path33 b:last-child{color:var(--accent)}
+.notice33{padding:10px;background:#fff0d4;color:#752c07;border-radius:12px;font-size:14px}
+.actions33{margin-top:12px}#move33 #apply33{width:100%;min-height:56px;font-size:17px}#sheet33,#cancel33{width:100%}
+#routeMove33{width:100%;margin-top:10px}
+#mvBody[hidden],#move33[hidden]{display:none!important}
+@media(max-width:900px){
+.grid33{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+#move33 .grid33 aside{position:static}
+#move33 .card33{padding:12px}
+#move33 .flow33{gap:2px;margin-bottom:9px}
+#move33 .flow33 button{font-size:14px;padding:4px 2px}
+#move33 .mHead33 button{font-size:14px;padding:5px 8px}
+#move33 h2{font-size:18px}
+#move33 .mHead33{gap:5px;margin-bottom:10px}
+#rows33{max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+.pick33{padding:9px;gap:9px}
+#move33 .suggest33 button{font-size:14px}
+#move33 #page33{gap:5px;margin:3px 0}
+#move33 #page33 button{padding:4px 6px}
+#mvBody .pan{max-width:100%;overflow:auto}
+}
+#jump33{display:none}
+.where33{display:inline-block;background:#d5f0e8;color:#154c42;padding:4px 10px;margin-top:8px;border-radius:8px;font-weight:650}
+#move33 aside{scroll-margin-top:calc(var(--offset31,44px) + 10px)}
+#move33 #q33{border:1px solid var(--line);border-radius:8px;background:var(--s28);color:var(--ink);padding-inline:10px}
+body.simple32.phone32[data-tab=move] #hd{display:none!important}
+body.phone32[data-tab=move] #status28 span{display:block!important;font-size:13px}
+body.phone32[data-tab=move] #banner .banner:has([data-a=save]){font-size:12px;display:flex;flex-wrap:nowrap;gap:6px;padding:5px 8px;line-height:1.3;margin:0 0 6px}
+body.phone32[data-tab=move] #banner .banner:has([data-a=save])::before{display:none}
+body.phone32[data-tab=move] #banner [data-a=save]{padding:4px 8px;flex-shrink:0;font-size:13px;min-height:44px}
+@media(max-width:900px){#jump33{display:inline-flex}#move33 #page33 button{font-size:13px}#move33 #page33 span{font-size:13px}#move33 .hint33{font-size:13px;margin:6px 0}}
+</style><style>#move33 .nav34,.line34,#pages34,#counts34{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}
+.nav34 button,.line34 button,.line34 select,.line34 input{flex:1;min-width:0;min-height:48px}
+#move33 .nav34 button{padding:7px;font-size:15px}
+#move33 .nav34 [aria-pressed=true],#ends34 button[aria-pressed=true]{background:#075e54;color:#fff}
+#counts34{padding:14px;background:var(--bg);border-radius:12px;font-weight:bold}
+#list34{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#move33 #main34 .card33{margin-bottom:12px}
+.entry34,.events34 article{border:1px solid var(--line);border-radius:12px;padding:14px;overflow-wrap:anywhere;background:var(--s28)}
+.entry34 h4,.events34 h4{margin:5px 0;font-size:17px}
+.entry34 small,.events34 small{font-size:14px;color:var(--mut);display:block}
+.entry34>button{margin-top:8px;width:100%}
+.path34{margin:6px 0;color:var(--accent)}
+.events34{border-left:3px solid var(--accent);padding-left:12px}
+.events34 article{margin:10px 0}
+#floor34{height:clamp(100px,24vh,265px);padding:8px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+#floor34>div{position:relative}
+#floor34 button,#floor34 span,#cells34 button{font:inherit;color:var(--ink);background:var(--s28);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+#floor34 button,#floor34 span{position:absolute;overflow:auto;padding:4px}
+#floor34 span{pointer-events:none;opacity:.8}
+#floor34 [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent)}
+#cells34{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;max-height:24vh;overflow:auto}
+#cells34 button{min-height:64px}
+#cells34 small{display:block}
+#floor34 .origin34,#cells34 .origin34{background:#ffdf7d;color:#4c3400}
+#floor34 .dest34,#cells34 .dest34{background:#066258;color:white}
+#move33 #dest34{max-width:300px}
+#move33 #prev34,#move33 #next34{min-width:66px}
+#move33 #memo34{margin-top:10px}
+#move33 #pages34{justify-content:center}
+@media(max-width:620px){#move33 .nav34 button{font-size:14px;padding:4px}#move33 .flow33{margin-bottom:5px}#move33 .nav34{margin:5px 0 8px}#move33 .entry34{padding:11px}}
+</style><style>#move33 :is(button,input,select,article,#main34,#result35,.card33),#ckBody :is(input,button,select){scroll-margin-top:calc(var(--offset31,44px) + 12px);scroll-margin-bottom:90px}
+#move33 :focus-visible,#modalBox :is(input,button,select):focus-visible,#ckBody :focus-visible{outline:3px solid #2875cf;outline-offset:2px}
+#move33 #counts34{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;background:none;gap:6px;margin:8px 0}
+#move33 #counts34 button{background:var(--s28);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:7px 2px;min-height:56px;font-size:14px}
+#move33 #counts34 b{display:block;margin-top:2px;font-size:17px;font-variant-numeric:tabular-nums}
+#move33 #counts34 button[aria-pressed=true]{background:#065e55;color:white;border-color:#065e55}
+#move33 #counts34 button[data-count35="불일치"][aria-pressed=false]{color:#92320e;background:#fff5e9;border-color:#e2b282}
+#main34 #filter34{display:none}
+#main34 #search34{width:100%;flex:auto}
+#result35{color:var(--mut);font-size:14px;font-weight:650;margin:10px 0}
+#hidden35:not([hidden]),#warn35:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;padding:9px;border-radius:8px;background:#fff1d9;color:#763400;font-weight:650;font-size:14px}
+#hidden35 .btn{flex-shrink:0}
+#modalBox [aria-invalid=true]{border:2px solid #b33b15}
+#move33 #main34 .entry34{display:flex;flex-direction:column;gap:3px}
+#move33 #main34 .entry34 .line34{margin:8px 0 0}
+#move33 #main34 .entry34>button{margin-top:auto}
+#move33 #main34 .entry34 .path34{background:var(--bg);padding:9px 11px;border-radius:8px;margin:3px 0;font-size:17px}
+#move33 #main34 .entry34 small{line-height:1.55}
+#move33 #main34 .entry34 h4{line-height:1.4}
+#move33 #main34 .entry34:focus-visible{outline-offset:-2px}
+#move33 #main34 .hint33{margin:6px 0}
+#move33 #main34 #dest34{flex:1;min-width:125px}
+#move33 .pick33{scroll-margin:6px}
+#move33 .pick33:focus-within{outline:2px solid #2875cf;outline-offset:-3px}
+#modalBox:has(.events34) h3{margin:2px 0}
+#modalBox:has(.events34) .acts{position:sticky;bottom:0;background:var(--s28);padding:8px 0}
+#pages34{justify-content:center}
+#pages34 button,#move33 .entry34 button,#modalBox:has(#note34,#memo34,#ends34,.events34) button.btn{min-height:48px}
+@media(max-width:620px){
+#move33 .nav34{gap:5px}
+#move33 #main34 .card33{padding:10px}
+#move33 #main34 .mHead33{margin:0 0 7px}
+#move33 #main34 .mHead33 h3{font-size:16px;margin:0}
+#move33 #counts34{gap:4px}
+#move33 #counts34 b{font-size:clamp(13px,4vw,17px)}
+#move33 #main34 .line34{margin:6px 0}
+#move33 #main34 .hint33{font-size:13px}
+#move33 button:not([data-mode33]),#move33 #page33 button{min-height:48px}
+#move33 #rows33{overscroll-behavior:auto}
+#move33 #page33{justify-content:space-between}
+#move33 #page33 button{padding:4px 7px}
+#hidden35:not([hidden]){flex-wrap:wrap}
+#move33 #main34 .entry34{padding:12px}
+#move33 #main34 .entry34 button{font-size:15px}
+}
+#move33 .flow33{scroll-margin-top:calc(var(--offset31,44px) + 8px)}
+</style><style>#tools36{display:flex;gap:6px;align-items:center;margin:0 0 8px;flex-wrap:wrap}
+#tools36 .btn{min-height:48px;padding:7px 12px;font-size:15px}
+body:not(.field36) #tools36 :is(#refresh36,#save36){display:none}
+body.field36[data-tab=check].one32 :is(#hd,#tabs,#bar32,#ckBody>:not(.ckbar,#ckSeq),#ckBody .ckbar>.grp:not(:first-child),#ckSeq .sqhead .xs,#routeMove33){display:none!important}
+body.field36.one32[data-tab=check]{padding-left:0!important}
+body.field36.one32 #t-check{max-width:760px;margin:auto}
+body.field36.one32 #ckSeq .sqcard{padding:clamp(14px,3vw,26px);border-left:5px solid var(--accent);overflow-wrap:anywhere}
+body.field36.one32 #ckSeq .sqt{font-size:clamp(22px,5.9vw,32px);line-height:1.36;letter-spacing:-.02em}
+body.field36.one32 #ckSeq .sqbtns .btn{min-height:48px}
+body.field36.one32 #ckSeq .sqbtns .btn.big{min-height:64px}
+body.field36.one32 #ckSeq .sqnav{padding-bottom:15px}
+#move33 #receipt36{display:block;max-width:100%;overflow-wrap:anywhere;color:var(--accent);margin:6px 0 10px;min-height:48px}
+.diff36{padding:12px;border:1px solid var(--line);background:var(--bg);border-radius:12px;margin:12px 0;overflow-wrap:anywhere;font-size:15px}
+.diff36>div{margin:8px 0;padding:8px;background:var(--s28);border-radius:8px}
+.diff36 p{margin:4px 0;line-height:1.5}
+.diff36 b,.ok36{color:var(--accent)}
+.diff36 small{font-size:13px;color:var(--mut)}
+.diff36 span{margin:0 3px}
+@media(min-width:630px){.diff36{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}.diff36>b,.diff36>small{grid-column:1/-1}}
+</style><style>.mark37,.alert37{display:inline-block;font-size:13px;line-height:1.5;border-radius:8px;padding:3px 7px;margin:3px 4px 3px 0;background:#d9ebff;color:#174578;font-weight:700;overflow-wrap:anywhere}
+.alert37{background:#fff0cc;color:#784408}
+#modalBox:has(#audit37){width:min(800px,96vw);display:flex;flex-direction:column;max-height:94dvh;max-width:100%;overflow:hidden;padding:16px;box-sizing:border-box}
+#modalBox #head37{margin:0 0 8px;font-size:21px}
+#audit37{overflow:auto;overscroll-behavior:contain;min-height:0;padding:1px 5px 12px 1px;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
+#audit37 p{font-size:14px;margin:9px 0;color:var(--mut)}
+.summary37{padding:13px 16px;background:#074f4a;color:white;border-radius:12px;font-size:14px}
+.summary37 strong{display:block;font-size:26px;line-height:1.3;margin:3px 0}
+.summary37 small{font-size:14px;color:#c8eee5}
+#grid37{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#grid37 button{font:inherit;font-size:14px;min-height:56px;background:var(--s28);border:1px solid var(--line);color:var(--ink);border-radius:12px;cursor:pointer;word-break:keep-all;padding:4px 2px}
+#grid37 b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+#grid37 button:disabled{opacity:.65;cursor:default}
+#grid37 button[aria-pressed=true]{background:#07645a;color:#fff}
+#grid37 button[data-filter37="1"]:not([aria-pressed=true]){color:#174578;background:#e5f1ff}
+#grid37 button:is([data-filter37="4"],[data-filter37="5"],[data-filter37="7"],[data-filter37="11"],[data-filter37="13"]):enabled:not([aria-pressed=true]){color:#882f09;background:#fff1df}
+#search37{width:100%;padding:9px;min-height:48px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--s28);color:var(--ink);scroll-margin:4px}
+.buttons37{display:flex;align-items:center;gap:6px;justify-content:space-between;margin:8px 0 3px;flex-wrap:wrap}
+.buttons37 .btn{min-height:44px;font-size:14px;padding:6px 12px}
+#total37{font-size:14px}
+#list37 article{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}
+#list37 article strong,#list37 article small{display:block}
+#list37 article b{color:var(--accent);font-size:14px}
+#list37 button{flex:auto}
+#modalBox:has(#audit37) .acts{margin:8px 0 0;padding-top:8px;display:flex;gap:6px;max-height:27dvh;overflow:auto;flex-wrap:wrap}
+#modalBox:has(#audit37) .acts button{font-size:14px;min-height:44px;padding:6px 9px;flex:auto}
+#modalBox:has(#audit37) :focus-visible{outline:2px solid #3485c7;outline-offset:-2px}
+@media(max-width:580px){#grid37{grid-template-columns:repeat(3,minmax(0,1fr))}#modalBox:has(#audit37){padding:12px}#grid37 button{font-size:13px}#grid37 b{font-size:16px}#modalBox:has(#audit37) .acts kbd{display:none}}
+#modalBox:has(#audit37)>.acts,#modalBox:has(#audit37)>small,#modalBox:has(#audit37)>h3{flex-shrink:0}
+#modalBox:has(#audit37)>small{margin-top:6px;font-size:12px}
+#modalBox:has(#audit37)>.acts{max-height:31dvh}
+@media(max-height:530px){#modalBox:has(#audit37)>.acts{flex-wrap:nowrap;justify-content:start;overflow-x:auto;max-height:none}#modalBox:has(#audit37)>.acts button{flex-shrink:0;white-space:nowrap}#modalBox:has(#audit37)>small{display:none}}
+</style><style>#studio38{box-sizing:border-box;width:min(1390px,98vw);height:96dvh;max-width:98vw;max-height:98dvh;padding:0;border:1px solid #afc4cb;border-radius:16px;color:#163548;background:#eff4f6;font:15px/1.5 "Pretendard GOV","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;overscroll-behavior:contain}
+#studio38::backdrop{background:#122632ab}
+#studio38 header,#studio38 footer,.line38{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#studio38 header,#studio38 footer{padding:12px;background:white}
+#studio38 header b{margin-right:auto;font-size:19px}
+#studio38 :is(button,select,input){min-width:0;max-width:100%;font:inherit;font-size:15px;min-height:44px;background:white;color:#153448;border-radius:8px;border:1px solid #c2d1db;padding:6px 10px;box-sizing:border-box}
+#studio38 button{cursor:pointer;font-weight:650}
+#studio38 button:disabled{opacity:.48}
+#studio38 button[aria-pressed=true],#studio38 .solid38{background:#066458;color:white}
+#studio38 :focus-visible{outline:3px solid #277ad0}
+#studio38 .work38{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:14px;padding:14px}
+#studio38 aside{background:white;border-radius:12px;padding:14px;display:grid;gap:9px;align-content:start;min-width:0}
+#studio38 aside :is(input,select){width:100%;font-size:16px}
+#studio38 aside .line38>*{flex:1;min-width:0}
+#studio38 aside label{display:block;color:#486274;font-size:14px}
+#view38{overflow:auto;max-height:70dvh;background:#dfe8ed;border-radius:12px}
+#view38 svg{display:block;height:auto;max-width:none;touch-action:pan-x pan-y}
+#view38 [data-obj]{cursor:pointer}
+#studio38.flat38 #view38 [data-obj]{touch-action:none;cursor:grab}
+#studio38 small{font-size:13px;color:#456073}
+#msg38{padding:8px 0;font-weight:650;color:#8e3b00}
+#studio38 footer{position:sticky;bottom:0;border-top:1px solid #c7d5db}
+#studio38 #drawSave38{margin-left:auto}
+@media(max-width:850px){#studio38 .work38{display:block;padding:9px}#studio38 footer{position:static}#studio38 header{padding:8px}#studio38 header b{font-size:16px}#studio38 #drawSave38{margin:0}#studio38 #view38{max-height:52dvh}#studio38 aside{margin-top:6px}#move33 .nav34{display:grid;grid-template-columns:1fr 1fr}}
+</style><style>#studio38 #rack39:not([hidden]),#studio38 .pair39{display:grid;gap:7px}
+#studio38 .pair39{grid-template-columns:1fr 1fr}
+#studio38 #read39{background:#fff;border:1px solid #bbcdd6;border-left:5px solid #147c6b;border-radius:12px;padding:12px;line-height:1.65;margin:8px 0;overflow-wrap:anywhere}
+#studio38 details{padding:10px;background:#fff;border-radius:12px;margin:8px 0;font-size:14px}
+#studio38 summary{cursor:pointer;font-weight:650;color:#075d55;padding:5px}
+#studio38 details label{min-width:80px;flex:1}
+#studio38 details input{width:100%;display:block}
+#studio38 #rack39{background:#eff5f7;padding:10px;border-radius:12px}
+#studio38 #rack39 input{min-height:44px}
+#studio38 #apply38{color:#8c400a}
+@media(min-width:851px){#studio38 aside{max-height:calc(96dvh - 167px);overflow:auto}#studio38 .work38{grid-template-columns:minmax(0,1fr) 320px}#studio38 #view38{max-height:58dvh}#studio38 .work38>div:first-child{max-height:calc(96dvh - 167px);overflow:auto}}
+</style><style>#studio38 #loc40{margin-top:9px;border-radius:12px;background:#fff;padding:10px;border:1px solid #bed3d5}
+#studio38 #loc40 select{font-size:16px;flex:1;padding:6px;min-width:63px}
+#studio38 #loc40 small{display:block;margin-top:6px}
+#studio38 #state40{display:block;color:#086457;margin-bottom:7px;font-size:15px}
+#studio38 #info40{margin:0;background:#eef4f8}
+#studio38 #info40 label{margin:4px 0}
+#studio38 #lookup40{width:min(510px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;border:0;border-radius:16px;padding:0;background:white;color:#163548;overflow-wrap:anywhere;overscroll-behavior:contain}
+#lookup40::backdrop{background:#071b30a8}
+#lookup40 .top40,#lookup40 .row40{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#lookup40 .top40{position:sticky;top:0;background:#0c494d;color:#fff;padding:10px 16px}
+#lookup40 .inside40{padding:16px}
+#lookup40 .row40{margin:8px 0}
+#studio38 #lookup40 :is(input,select){width:100%;margin:6px 0;font-size:16px}
+#studio38 #link40{background:#076457;color:white}
+#lookup40 h3{font-size:17px;color:#075957}
+#lookup40 article{padding:11px;background:#eff5f7;margin:8px 0;border-radius:8px}
+#lookup40 article b{display:block;font-size:16px}
+#hint40{color:#a2380d}
+#view38 [data-slot40]:hover{fill:#ffbf47;fill-opacity:.55}
+@media(max-width:600px){#studio38 #look40{width:100%}}
+</style><style>#nav42[hidden],#panel42[hidden]{display:none!important}#nav42 button[aria-pressed=true]{background:#085d60;color:white}#nav42 select,#nav42 button{min-height:44px}#nav42 span{font-size:13px;color:#245565}#panel42 summary{padding:6px}#panel42 textarea{border:1px solid #93b5b6;border-radius:8px;padding:8px}#panel42 pre{background:white;padding:9px;border-radius:8px}#panel42 p{font-size:14px}#mpD .cell, .rk .cells .cell{width:auto;min-width:48px}</style><style>#studio38 #bar43{padding:8px 10px;background:#edf6f5;border-radius:12px;margin:6px 0;color:#16474b}#bar43 .line38{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#bar43 label{font-size:14px;font-weight:700;margin-right:auto}#studio38 #bar43 button{min-width:44px;font-size:20px;touch-action:manipulation}#studio38 #bar43 select,#studio38 #bulk43{font-size:16px}#studio38 #bar43 select{min-width:75px;width:auto;flex:0 1 120px}#studio38 #bar43 .line38{flex-wrap:nowrap}#studio38 #bar43 label{flex:1 1 auto;white-space:nowrap}#studio38 #note43{display:block;margin-top:5px;line-height:1.45}#studio38 #note43.warn43{color:#9b3514;font-weight:700}#studio38 .pair39{grid-template-columns:repeat(2,minmax(0,1fr))}#studio38 #panel42 label{min-width:100px}#studio38 #bulk43{display:block;width:100%}#studio38 #panel42 textarea{box-sizing:border-box}#studio38 #bar43[hidden]{display:none!important}</style><style>#mobile44[hidden],#mobile44 [hidden]{display:none!important}
+@media screen{
+#mobile44{display:flex;align-items:center;gap:3px;padding:5px 8px;background:#092f32;color:white;position:sticky;top:0;z-index:39;box-shadow:0 2px 6px #092f3215}
+#mobile44 button{flex:1 1 auto;border:0;background:transparent;color:inherit;border-radius:8px;font:inherit;font-size:15px;font-weight:700;padding:4px 6px;min-height:48px;min-width:44px;touch-action:manipulation}
+#mobile44 #view44{color:#b6e8dc;flex:0 0 auto;font-size:14px}
+#mobile44 #menu44{border:1px solid #ffffff5a}
+#mobile44 [aria-current=true],#mobile44 button:hover{background:#14675f;box-shadow:inset 0 -3px #ffcd67}
+#mobile44 button:focus-visible{outline:3px solid #ffd84a}
+#mobile44 #task44:only-of-type{flex:0 0 auto}
+#sheet44 .links44{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#sheet44 .links44 button{font-size:15px;min-height:48px;white-space:normal}
+#sheet44 h4{margin:16px 0 8px}
+#sheet44 [aria-current=page]{background:#0c625a;color:white}
+#modalBox:has(#sheet44){max-width:530px}
+#modalBox:has(#sheet44) .acts{position:sticky;bottom:-12px;background:var(--s28);padding:8px 0}
+html[data-screen=phone]{scroll-padding-top:64px;scroll-padding-bottom:162px}
+html[data-screen=phone] body{padding-left:0!important}
+html[data-screen=phone] body.has-m #hd,html[data-screen=phone] #tabs{display:none!important}
+html[data-screen=phone] body:not(.has-m) #hd :is(#uxPrefs,.sv,#gsBtn,#kbBtn,#opOpen){display:none!important}
+html[data-screen=phone] body.phone32 main{padding:8px 9px 28px}
+html[data-screen=phone] body.phone32 #bar32{padding:4px 8px}
+html[data-screen=phone] body.phone32 #bar32 .ctl32{gap:4px;display:grid;grid-template-columns:1.2fr .9fr .88fr 1.18fr;overflow:visible}
+html[data-screen=phone] body.phone32 #bar32 .ctl32 button{min-width:0;font-size:clamp(12px,3.45vw,15px);padding:3px;white-space:normal;letter-spacing:-.03em}
+html[data-screen=phone] body.phone32 #status28:not([hidden]){position:static;background:var(--s28);padding:8px 12px}
+html[data-screen=phone] body.phone32 #ckBody #ckSeq{padding:10px;scroll-margin-top:60px}
+html[data-screen=phone] #ckSeq .sqhead .xs,html[data-screen=phone] #ckSeq kbd{display:none}
+html[data-screen=phone] #ckSeq .sqcard{border-left:4px solid var(--accent);background:var(--s28);margin-top:8px}
+html[data-screen=phone] #ckSeq .sqcard .sqt{font-size:clamp(22px,6vw,29px);overflow-wrap:anywhere;line-height:1.36}
+html[data-screen=phone] body.phone32 #ckBody.seqon{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
+html[data-screen=phone] body.phone32 #ckBody #ckSeq .sqbtns{padding:8px 9px calc(9px + env(safe-area-inset-bottom));gap:7px}
+html[data-screen=phone] body.phone32 #ckBody #ckSeq .sqbtns button{border-radius:12px;min-height:48px}
+html[data-screen=phone] body.phone32 #ckBody #ckSeq .sqbtns button.big{min-height:64px;font-size:clamp(16px,4.6vw,19px)}
+html[data-screen=phone] #ckSeq .sqnav button,html[data-screen=phone] #bar43 button,html[data-screen=phone] #studio38 :is(button,select),html[data-screen=phone] .rkrow button{min-height:48px}
+html[data-screen=phone] body.phone32 :is(input,textarea,select){font-size:16px}
+html[data-screen=phone] #ckSeq #routeMove33{min-height:48px}
+html[data-screen=phone] body.phone32.one32 #toast{bottom:calc(149px + env(safe-area-inset-bottom))}
+html[data-screen=phone] #studio38 #nav42{gap:5px}
+html[data-screen=phone] #studio38 #range42{width:100%;line-height:1.5}
+html[data-screen=phone] #studio38 #view38{max-height:54dvh}
+html[data-screen=phone] #studio38 #bar43{border:1px solid #abd3c8}
+html[data-screen=phone] body:not(.has-m) #task44{flex:none;margin-left:auto}
+html[data-screen=phone] #studio38 .work38{display:block;padding:9px}
+html[data-screen=phone] #studio38 footer{position:static}
+html[data-screen=phone] #studio38 #drawSave38{margin:0}
+html[data-screen=phone] #studio38 header{padding:9px}
+html[data-screen=phone] #studio38 header b{font-size:16px}
+html[data-screen=tablet] #tabs{scrollbar-width:thin;scroll-snap-type:x proximity}html[data-screen=tablet] #tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0;padding-block:2px}html[data-screen=tablet] #tabs .tabsep{margin-block:12px}@media(pointer:coarse){.qbtn{min-height:44px;padding:0 14px;margin-block:2px}.chipmode,.chipdev{min-height:44px;padding-inline:12px}}
+html[data-screen=tablet] #tabs button{min-height:48px;scroll-snap-align:start}
+html[data-screen=tablet] #ckBody #ckSeq .sqbtns{padding-inline:max(14px,calc((100vw - 920px)/2))}
+html[data-screen=tablet] #ckSeq .sqcard{border-left:5px solid var(--accent);padding:20px}
+html[data-screen=tablet] #ckSeq .sqt{font-size:26px}
+html[data-screen=tablet] #ckSeq .sqhead .xs{display:none}
+html[data-screen=tablet] #ckBody.seqon{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
+html[data-screen=pc] #tabs button:focus-visible{outline:3px solid #ffc765;outline-offset:-3px}
+html[data-screen=pc] #hd #uxPrefs{border:1px solid #ffffff90;font-weight:700}
+html[data-screen=pc] #tabs button[aria-selected=true]{font-weight:800}
+html[data-screen=pc] #tabs .ti{vertical-align:middle}
+html[data-screen=pc] #ckSeq .sqcard{border-left:5px solid var(--accent);padding:20px 22px;overflow-wrap:anywhere}
+html[data-screen=pc] #ckSeq .sqcard .sqt{font-size:clamp(22px,1.9vw,31px);margin:14px 0;line-height:1.4}
+html[data-screen=pc] #ckSeq .sqcard .sm{font-size:16px}
+html[data-screen=pc] #ckSeq .sqhead{padding:4px 0 10px}
+html[data-screen=pc] #ckSeq .sqhead .sm{font-size:16px}
+html[data-screen=pc] #ckSeq .sqnav{margin:0;gap:8px;overflow-wrap:anywhere}
+html[data-screen=pc] #ckSeq .sqbtns kbd{display:inline-block;font:600 12px system-ui;line-height:1.3;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;min-width:20px;opacity:.85}
+html[data-screen=pc] #ckSeq .sqnav span{font-size:14px}
+html[data-screen=pc] #ckSeq .sqbtns button:focus-visible,html[data-screen=phone] #ckSeq button:focus-visible{outline:3px solid #dd922a;outline-offset:2px}
+html[data-screen=pc] #ckSeq .sqbtns button[aria-pressed=true]{box-shadow:inset 0 0 0 3px currentColor}
+}
+@media screen and (min-width:960px){
+html[data-screen=pc] body:not(.field36) #ckSeq:has(.sqbtns){display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:12px 22px;padding:20px}
+html[data-screen=pc] body:not(.field36) #ckSeq>*{grid-column:1/-1;margin:0;min-width:0}
+html[data-screen=pc] body:not(.field36) #ckSeq .sqcard{grid-column:1;min-height:154px;display:flex;flex-direction:column;justify-content:center}
+html[data-screen=pc] body:not(.field36) #ckSeq .sqbtns{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:static;align-content:stretch}
+html[data-screen=pc] body:not(.field36) #ckSeq .sqbtns .btn{width:100%;margin:0;min-width:0;min-height:44px;padding:8px;font-size:16px}
+html[data-screen=pc] body:not(.field36) #ckSeq .sqbtns [data-sr="있음"]{grid-column:1/-1;font-size:19px}
+html[data-screen=pc] #ckSeq .sqnav .xs{margin-left:auto;max-width:65%}
+html[data-screen=pc] #ckSeq #routeMove33{justify-self:end;width:auto;min-width:180px}
+html[data-screen=pc] #studio38 .work38{grid-template-columns:minmax(0,1fr) 320px}
+html[data-screen=pc] #studio38 aside{position:sticky;top:0;max-height:76dvh;overflow:auto}
+html[data-screen=pc] #studio38 #view38{max-height:66dvh}
+}
+@media screen and (min-width:961px){
+html[data-screen=phone] body{width:510px;margin:auto;max-width:100%;box-shadow:0 0 0 1px var(--line)}
+html[data-screen=phone] body.phone32 #ckBody #ckSeq .sqbtns{max-width:510px;margin:auto}
+html[data-screen=phone] #studio38{max-width:510px}
+}
+@media screen and (max-height:500px){
+html[data-screen=phone] #mobile44{position:static}
+html[data-screen=phone] body.phone32 #ckBody #ckSeq .sqbtns,html[data-screen=tablet] #ckBody #ckSeq .sqbtns{position:static}
+html[data-screen=phone] body.phone32 #ckBody.seqon,html[data-screen=tablet] #ckBody.seqon{padding-bottom:8px}
+html[data-screen=phone] body.phone32.one32 #toast{bottom:10px}
+}
+@media print{#mobile44{display:none!important}}
+#compare44{display:none}
+@media screen{
+html[data-screen=phone] body #bar32 .fav32{display:none}
+#sheet44 .links44 .btn{white-space:normal}
+html[data-screen=phone] body.has-m #hd:has(#saveSt.bad){display:block!important;min-height:0;padding:6px}
+html[data-screen=phone] body.has-m #hd:has(#saveSt.bad)>:not(#saveSt){display:none!important}
+html[data-screen=phone] #saveSt.bad{white-space:normal;overflow-wrap:anywhere}
+html:not([data-screen=phone]) body:has(#mobile44:not([hidden])) #status28{top:56px}
+#mobile44 button:focus-visible{outline-offset:-3px}
+#studio38 .line38 :focus-visible,#studio38 summary:focus-visible{outline:3px solid #2572c9;outline-offset:-3px}
+html[data-screen=pc] #ckSeq .sqbtns button kbd{font:600 13px/1.5 Arial,sans-serif;padding:0 5px;min-width:22px}
+html[data-screen=pc] #ckSeq .sqhead kbd{font:600 12px/1.4 Arial,sans-serif}
+html[data-screen=pc] #ckSeq .sqhead .xs{display:none}
+#status28{overflow-wrap:anywhere}
+html[data-screen=phone] #ckBody .ckbar{scroll-margin-top:64px}
+html[data-screen=phone] body.phone32 #mobile44 button{line-height:1.2}
+html[data-screen=phone] body.phone32 :is(#uxSort,.uxSettings){max-width:100%;flex-wrap:wrap}
+#modalBox #uxDevice{max-width:100%;font-size:16px;min-height:48px}
+}
+@media screen and (min-width:960px){
+html[data-screen=pc] body:not(.field36) #compare44{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#compare44 .row44{display:grid;grid-template-columns:7em minmax(0,1.8fr) minmax(0,1fr) 6em;padding:9px 14px;gap:14px;align-items:center;font-size:14px}
+#compare44 .row44+div{border-top:1px solid var(--line)}
+#compare44 .row44:first-child{font-size:13px;font-weight:700;color:var(--mut);background:var(--bg)}
+#compare44 span{overflow-wrap:anywhere}
+#compare44 span:first-child{font-variant-numeric:tabular-nums}
+html[data-screen=pc] body:not(.field36) #ckSeq:has(#compare44) .sqnav span{display:none}
+html[data-screen=pc] body:not(.field36) #ckSeq .sqnav:after{content:'← 앞 철　 → 건너뛰기';color:var(--mut);font-size:13px}
+html[data-screen=pc] body:not(.field36) #ckSeq .sqnav{grid-column:1;grid-row:var(--nav44,auto)}
+html[data-screen=pc] body:not(.field36) #ckSeq #routeMove33{grid-column:2;justify-self:end}
+html[data-screen=pc] body:not(.field36) #ckSeq #compare44{order:4}
+}
+@media screen and (max-width:959px){
+html[data-screen=pc] body #ckBody #ckSeq .sqbtns{display:flex;flex-wrap:wrap;position:static;gap:6px}
+html[data-screen=pc] body #ckBody #ckSeq .sqbtns button{flex:1 1 120px;min-width:0}
+html[data-screen=pc] #ckBody.seqon{padding-bottom:12px}
+}
+@media screen{
+html[data-screen=pc] #ckSeq .sqbtns button kbd{min-height:24px;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+#sheet44 .links44 button{touch-action:manipulation}
+html[data-screen=phone] #mobile44 #view44{font-size:14px}
+html[data-screen=phone] #ckSeq .sqnav{overflow-wrap:anywhere}
+html[data-screen=phone] #move33 .nav34{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+html[data-screen=phone] #move33 .grid33{grid-template-columns:minmax(0,1fr)}
+html[data-screen=phone] #move33 .grid33 aside{position:static}
+html[data-screen=phone] #move33 .nav34 button{min-height:48px}
+html[data-screen=phone] body #move33 .flow33 button{min-width:0;overflow-wrap:anywhere}
+html[data-screen=phone] #move33 .flow33{scroll-margin-top:65px}
+html[data-screen=phone] #t-shelf .rkrow :is(input,select){font-size:16px}
+html[data-screen=phone] #ckBody #ckSeq .sqbtns{scroll-margin-top:65px}
+html[data-screen=phone] #modalBox:has(#sheet44) .acts{margin-top:4px}
+html[data-screen=phone] #bar32 #end32{font-weight:750}
+html[data-screen=phone] #t-hub .zone{padding:14px}
+html[data-screen=phone] #t-hub h2{font-size:21px}
+}
+</style><style>
+#result49{border-inline-start:4px solid currentColor;padding:10px 14px;overflow-wrap:anywhere}
+#edit47[aria-pressed=true],#bulk47 #go47:not(:disabled){background:#075e57;color:white}
+#bulk47 button:disabled{opacity:.62;cursor:not-allowed}
+#bulk47,#bulk47 .b47{min-width:0}
+#bulk47 :is(button,input),#modalBox .acts button{min-height:44px}
+:where(button,input,summary,select,textarea):focus-visible{outline:3px solid #1976d2;outline-offset:2px;scroll-margin-block:110px}
+#shNow tr:has(.rkchk47:checked){box-shadow:inset 4px 0 #15968b;background:rgba(22,155,140,.12)}
+@media(pointer:coarse),(max-width:760px){
+#bulk47 :is(button,input),#shNow .rkctl button,#modalBox .acts button,.k48,#board46 button,#toolNav28 button{min-height:44px;min-width:44px}
+#shNow.edit47 .target49{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}#shNow input.rkchk47{width:30px;height:30px;margin:7px;vertical-align:middle}
+#bulk47 #to47,#audit23,#find28{font-size:16px}
+}
+@media(max-width:600px){
+#bulk47 .b47{display:flex;width:100%;gap:6px}
+#bulk47 #go47{width:100%}
+#shNow.edit47 table.rk tr{display:grid;grid-template-columns:minmax(68px,auto) minmax(0,1fr)}
+#shNow.edit47 .rkctl{grid-column:1/-1;display:flex;gap:12px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#shNow.edit47 .cells{flex-wrap:wrap}
+#modalBox .acts{flex-wrap:wrap}
+}
+</style><style id="layout50">
+@media screen{
+#switch50{display:none}
+:is(#toast,#toastTop) .ts:not(:has(button,a)){pointer-events:none!important}
+#issues50:not([hidden]){display:grid;border-left:4px solid #c45b2c;padding:10px 12px;margin:8px 0;background:#fff1e8;color:#752f12}
+#issues50 button{background:none;border:0;min-height:44px;color:inherit;font:inherit;text-decoration:underline;text-align:left;cursor:pointer}
+#compare50{margin:8px 0;font-size:13px;line-height:1.5;border-left:3px solid #d49225;padding:4px 9px;overflow-wrap:anywhere}
+#form input.diff50:not(.bad){box-shadow:inset 4px 0 #ca8121}
+#form input:focus-visible{outline:3px solid #2784bd;outline-offset:1px}
+.insights50,.filter50{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.filter50{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.filter50 input{min-width:100px;width:0;flex:1 1 100px}
+#page50{font-variant-numeric:tabular-nums}
+#listBody .row50{font:inherit;font-weight:700;color:inherit;border:0;background:none;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+#listBody thead th{position:sticky;top:0;z-index:1}
+#t-input .iwrap>*{min-width:0}
+#t-input .list{align-self:start}
+#listBody{overflow:auto;max-height:64dvh}
+#t-input #form,#t-input .list,#t-input #uxSide{border-top:1px solid var(--line)}
+#layer45{padding:5px 10px;margin:4px 0}
+#t-input input{scroll-margin-block:90px}
+#form #fSave[data-next]:after,#dockSave27[data-next]:after{content:attr(data-next);display:block;font-size:12px;line-height:1.3;font-weight:500}
+html[data-screen=pc] #t-input:not(.focusWork):not(.fast27) #recent{display:none}
+html[data-screen=pc] #t-input #form .keys{line-height:1.8}
+html[data-screen=pc] #t-input #uxBar:before{content:'PC  /  입력·대조';font-size:13px;font-weight:700;border-right:1px solid var(--line);padding-right:12px}
+html[data-screen=tablet] #t-input #uxBar:before{content:'태블릿  /  분할 작업';font-size:13px;font-weight:700}
+html[data-screen=tablet] #t-input .keys{display:none}
+html[data-screen=tablet] #t-input #uxBar strong{flex-basis:auto}
+html[data-screen=tablet] .filter50 button,html[data-screen=tablet] #listBody .row50{min-height:44px;min-width:44px}
+@media(min-width:1220px){
+html[data-screen=pc] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) .iwrap{display:grid!important;grid-template-columns:minmax(155px,16fr) minmax(465px,49fr) minmax(285px,35fr)!important;align-items:start}
+html[data-screen=pc] #t-input .iwrap .list{grid-column:3;grid-row:1;position:sticky;top:64px}
+html[data-screen=pc] #uxSide{grid-row:1;grid-column:1;top:64px}
+html[data-screen=pc] #t-hub .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:700px){
+html[data-screen=tablet] body:not(.simple32):not(.pane32) #t-input:not(.focusWork):not(.fast27) .iwrap{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(245px,1fr)!important;align-items:start;gap:10px}
+html[data-screen=tablet] #t-input #uxSide{grid-column:1/-1;grid-row:1;position:static;padding:7px 12px}
+html[data-screen=tablet] #t-input #form{grid-column:1;grid-row:2;padding:12px}
+html[data-screen=tablet] #t-input .list{grid-column:2;grid-row:2;position:sticky;top:60px}
+html[data-screen=tablet] #t-input:not(.focusWork):not(.fast27) #recent{display:none}
+html[data-screen=tablet] #listBody table,html[data-screen=tablet] #listBody :is(tbody,tr){display:block;width:100%;min-width:0}
+html[data-screen=tablet] #listBody thead{display:none}
+html[data-screen=tablet] #listBody tr{display:flex;align-items:center;flex-wrap:wrap;padding:6px 10px;gap:3px 8px;border-bottom:1px solid var(--line)}
+html[data-screen=tablet] #listBody tr td{display:block;white-space:normal;overflow-wrap:anywhere;padding:0;border:0;max-width:100%;font-size:13px}
+html[data-screen=tablet] #listBody tr td:nth-child(2){order:-1;flex-basis:100%;font-weight:700;font-size:15px}
+html[data-screen=tablet] #t-input .fg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-screen=tablet] #t-input .fg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-screen=tablet] #form :is(.fg3,.fg2)>div{min-width:0}
+html[data-screen=tablet] #t-input :is(.numrow,.bar27){display:flex;flex-wrap:wrap;gap:6px}
+html[data-screen=tablet] #form .numbox{flex:1;min-width:145px}
+html[data-screen=tablet] #form .numrow #fSave{flex:1;min-width:150px}
+}
+body.pane32 #switch50{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:4px;margin:6px 0;padding:4px;border-radius:16px;background:#dbe9e7}
+body.pane32 #switch50 button{min-height:44px;color:#184442;background:none;font:inherit;font-size:14px;font-weight:700;border-radius:12px;border:0;padding:4px;overflow-wrap:anywhere}
+body.pane32 #switch50 button[aria-pressed=true]{background:#10645e;color:#fff;box-shadow:0 2px 5px #17393626}
+body.pane32 #t-input:not([data-pane=tools]) :is(#uxBar,#uxSide,.bar27,#series,.ibar .grp:not(:first-child)),body.pane32 #t-input:not([data-pane=list]) .list,body.pane32 #t-input[data-pane=list] #form,body.pane32 #t-input[data-pane=tools] #form>:not(.bar27),body.pane32 #t-input #recent,body.pane32 #t-input .keys{display:none!important}
+body.pane32 #t-input[data-pane=list] .list,body.pane32 #t-input[data-pane=tools] #uxSide{display:block!important}
+body.pane32 #t-input[data-pane=tools] #uxSide summary{min-height:44px}
+body.pane32 #t-input[data-pane=tools] .bar27{display:flex!important;flex-wrap:wrap}
+body.pane32 #t-input .ibar{padding:7px 9px;margin-bottom:7px}
+body.pane32 #t-input .ibar .grp:first-child{gap:5px}
+body.pane32 #t-input input#inShelf{flex:1;min-width:64px;width:82px}
+body.pane32 #t-input .iwrap{gap:6px}
+body.pane32 #t-input #form{padding:10px}
+body.pane32 #t-input .numrow{position:static;display:flex;align-items:center;gap:6px}
+body.pane32 #t-input .numbox{flex:1;min-width:0}
+body.pane32 #t-input #numHint{font-size:12px}
+body.pane32 #t-input #lastI32{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+body.pane32 #t-input[data-pane=write]{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+body.pane32 #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){position:fixed!important;bottom:calc(8px + env(safe-area-inset-bottom) + var(--keyboard50,0px))!important;left:10px!important;right:10px!important;width:calc(100% - 20px)!important;margin:0!important;z-index:35;box-shadow:0 3px 18px #092e2e38;min-height:56px;border-radius:16px}
+body.pane32 #t-input #form #dock27 button{min-width:44px}
+body.phone32 #dockSave27{flex:1}
+body.pane32 #t-input #fSave:after{display:inline;margin-left:8px}
+body.pane32[data-tab=input] #toast{bottom:calc(80px + var(--keyboard50,0px))!important;top:auto!important}
+body.pane32 #t-input input{font-size:max(16px,1em)}
+body.pane32 #t-input .filter50 button{min-width:44px;min-height:44px}
+body.pane32 #t-input .filter50 input{min-width:72px}
+body.pane32 #t-input #issues50 button{min-height:44px}
+body.pane32 #t-input .list #listBody{max-height:65dvh}
+body.pane32 #t-input #uxBar{display:flex;flex-wrap:wrap}
+body.pane32 #t-input #uxBar strong{flex-basis:100%}
+body.phone32 #t-hub .insights50 button{flex:1 1 auto}
+@media(prefers-reduced-motion:reduce){#t-input *{scroll-behavior:auto!important;transition:none!important}}
+}
+</style><style>
+@media screen{
+#t-input #uxFocus{display:inline-flex!important;align-items:center}
+#t-input.focusWork .iwrap,#t-input.fast27 .iwrap{display:block!important}
+#t-input.focusWork .iwrap #form,#t-input.fast27 .iwrap #form{width:100%}
+#t-input:not(.focusWork):not(.fast27) #form .numrow{min-width:0}
+body.pane32 #t-input[data-pane=write] #form :is(#fSave,#dock27:not([hidden])){max-width:none!important;box-sizing:border-box}
+body.pane32 #t-input #form .numrow{position:static!important}
+body.pane32[data-tab=input][data-input-pane=tools] #bar32 .fav32{display:flex!important;overflow-x:auto}
+body.pane32 #t-input[data-pane=write] #lastI32{padding:7px 9px}
+body.pane32 #t-input[data-pane=write] #form #fSave{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:700px){
+html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) #form{grid-row:1/3}
+html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) #uxSide{grid-column:2;grid-row:1;margin:0}
+html[data-screen=tablet] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-rows:auto 1fr}
+html[data-screen=tablet] #t-input #uxSide #uxShelfRows{max-height:35dvh}
+
+html[data-screen=tablet] #t-input #uxBar{gap:6px}
+html[data-screen=tablet] #t-input #uxBar strong{flex:1;overflow-wrap:anywhere}
+html[data-screen=tablet] #t-input:not(.focusWork) #form .numhint{margin:4px 0}
+html[data-screen=tablet] #t-input #form .numrow{position:static}
+html[data-screen=tablet] #t-input #form .bar27 button{padding-inline:6px;font-size:13px}
+html[data-screen=tablet] body.has-m #hd .brand{display:none}
+html[data-screen=tablet] body.has-m #hd .sv{width:auto;flex:1;min-width:0;order:0;max-width:230px}
+html[data-screen=tablet] body #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+html[data-screen=tablet] body #tabs button{flex:none;white-space:nowrap;padding-inline:10px}
+html[data-screen=tablet] #t-input #lastI32{margin:0 0 4px;padding:5px 8px}
+html[data-screen=tablet] #layer45,html[data-screen=pc] #layer45{margin:2px 0;padding:3px 8px}
+}
+@media(min-width:960px) and (max-width:1219px){
+html[data-screen=pc] body:not(.simple32) #t-input:not(.focusWork):not(.fast27) .iwrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(258px,1fr)!important;grid-template-rows:auto 1fr}
+html[data-screen=pc] #t-input #uxSide{grid-column:2;grid-row:1;position:static}
+html[data-screen=pc] #t-input #form{grid-column:1;grid-row:1/3}
+html[data-screen=pc] #t-input:not(.focusWork) .list{grid-column:2!important;grid-row:2}
+}
+@media(max-width:699px){
+html[data-screen=tablet] #t-input .iwrap{grid-template-columns:minmax(0,1fr)!important}
+html[data-screen=tablet] #t-input .iwrap>*{grid-column:1!important}
+html[data-screen=tablet] #t-input #uxBar:before{display:none}
+}
+}
+</style><style>
+@media screen{
+#return50:not([hidden]){display:inline-flex;align-items:center;margin:4px 0 8px;min-height:44px;overflow-wrap:anywhere}
+#return50[hidden]{display:none!important}
+@media(min-width:700px) and (max-width:1100px){
+html[data-screen=tablet] body #tabs button svg{display:none}
+html[data-screen=tablet] body #tabs button{padding-inline:8px;font-size:14px;flex:1 0 auto}
+}
+@media(min-width:700px){
+html[data-screen=tablet] body.simple32:not(.pane32) #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(0,1.6fr) minmax(235px,1fr)!important;max-width:none}
+html[data-screen=tablet] body.simple32:not(.pane32) #t-input:not(.focusWork):not(.fast27) .list{display:block!important;grid-row:2;grid-column:2}
+html[data-screen=tablet] body.simple32 #t-input #form{grid-row:2}
+}
+@media(min-width:1220px){
+html[data-screen=pc] body.simple32 #t-input:not(.focusWork):not(.fast27) .iwrap{grid-template-columns:minmax(480px,1.45fr) minmax(320px,1fr)!important;max-width:1300px}
+html[data-screen=pc] body.simple32 #t-input:not(.focusWork):not(.fast27) .list{display:block!important;grid-column:2}
+}
+html[data-screen=phone] #t-input[data-pane=tools] .bar27 button{flex:1 1 130px}
+html[data-screen=phone] #t-input[data-pane=tools] #uxSide{max-width:none}
+html[data-screen=phone] #t-input[data-pane=tools] #form{max-width:none}
+html[data-screen=phone] #t-input .filter50{flex-wrap:wrap}
+#t-input #lastI32{text-overflow:ellipsis}
+}
+@media print{#switch50,#return50,.filter50{display:none!important}}
+</style><style>
+.sort44 .presets51{flex-wrap:wrap;gap:6px}
+.sort44 .presets51 button[aria-pressed=true]{background:#10645e;color:white}
+.near51{margin-top:10px;padding:12px;background:rgba(40,148,126,.095);border-radius:12px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.near51 label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;max-width:100%}
+.near51 select,.sort44 .fld select{min-width:0;max-width:100%;min-height:44px}
+.near51 #only51{width:22px;height:22px;min-height:22px}
+.sort44 .g44n,.tag51,.detail51,.sum51{overflow-wrap:anywhere;min-width:0}
+.sum51{font-weight:700;font-size:14px}
+.tag51,.detail51{display:block;font-size:13px;margin-top:4px;color:var(--mut)}
+.detail51{display:none}
+body.phone32 .sort44 .detail51{display:block}
+body.phone32 .sort44 .fld{min-width:0;flex:1 1 120px}
+body.phone32 .sort44 .presets51 button{min-height:44px;flex:1 1 120px}
+body.phone32 .sort44 .near51 select{width:100%;font-size:14px}
+</style>
+
+<style>
+#quick54:not([hidden]),#recover54:not([hidden]),.pactions54,.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#quick54,.map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
+#quick54 b{margin-right:auto;font-size:13px}#quick54 .btn{background:white;color:#134744;border-color:#b7d0cd}
+#recover54{background:#fff0d6;color:#7c3e08;position:sticky;top:0;z-index:30}
+.line54{display:block;overflow-wrap:anywhere;border-bottom:1px solid #aac9c3;padding:10px 2px}
+#pairs53 label small{display:block;overflow-wrap:anywhere}.map54 select{min-width:0;max-width:100%;flex:1 1 150px}
+.legend54{font-size:13px;line-height:1.9;margin-bottom:6px}.legend54 i{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 1px 0 7px}
+#print54{margin:auto;width:min(98vw,1060px);height:94dvh;max-height:96dvh;border:0;border-radius:16px;padding:16px;box-sizing:border-box;color:#173754;background:#f5faf9}
+#print54[open]{display:flex;flex-direction:column;gap:8px}#print54::backdrop{background:#15343ea8}#print54 b{margin-right:auto}#print54 select{max-width:100%}#sheet54{background:white;width:100%;flex:1;min-height:180px;border:1px solid #c0d4d1;border-radius:12px;box-sizing:border-box}
+html[data-screen=tablet] #quick54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html[data-screen=tablet] #quick54 .btn,.pactions54 button{min-height:48px;flex:1 1 125px}
+html[data-screen=phone] #quick54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}
+html[data-screen=phone] #quick54 .btn{font-size:14px;white-space:normal;padding:5px;min-height:44px}
+html[data-screen=phone] #print54{padding:9px}html[data-screen=phone] #print54 button{min-height:44px}
+@media print{#quick54,#recover54,.map54{display:none!important}}
+</style>
+<style>
+.panelQ{box-sizing:border-box;border:1px solid #bccfd2;border-radius:16px;padding:16px;margin:auto;width:min(95vw,660px);max-height:91dvh;overflow:auto;color:#183746;background:white;box-shadow:0 14px 70px #092f4355;font-size:15px;line-height:1.55}
+.panelQ::backdrop{background:#0b233988}.panelQ header,.qline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:8px 0}.panelQ header{font-size:19px}.panelQ section{border-top:1px solid #ccdadd;padding:15px 0}.panelQ p{font-size:14px;margin:10px 0}.qline input,.qline select,.handBox input{min-width:0;max-width:100%;padding:9px;font-size:16px;border:1px solid #94afb9;border-radius:8px;background:#fff;color:#153341}.qline input{flex:1 1 110px;width:110px}#errQ{width:65px}
+#vqScroll{height:52dvh;overflow:auto;overflow-anchor:none}#vqHeight{position:relative}.vqRow{position:absolute;left:0;width:100%;height:80px;background:white;border:0;border-bottom:1px solid #c8dcdf;display:grid;text-align:left;padding:6px 10px;cursor:pointer;color:#19384a}.vqRow:hover,.vqRow:focus{background:#e9f8f6}.vqRow>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mapQ{padding:4px 10px;grid-column:1/-1}.foundQ{filter:drop-shadow(0 0 7px #fa7400)}.foundQ polygon,.foundQ path{stroke:#df4f06!important;stroke-width:3px!important}
+#entryQ{margin:auto auto 1dvh}.handBox{display:grid;gap:15px;background:#edf6f5;border-radius:12px;padding:16px}.handBox input{display:block;width:100%;margin-top:6px}.handBox button,.handQ #ckSeq .sqbtns button{min-height:56px;font-size:17px}
+body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:white;margin:0;padding:18px 14px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:12px}body.handQ #ckSeq .sqcard{flex:1;display:flex;flex-direction:column;gap:8px}body.handQ #ckSeq .sqbtns{position:sticky;bottom:0;background:white;padding:10px 0;margin-top:auto}
+</style>
+<style>
+.reviewR:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.reviewR>input,.reviewR>select{font:inherit;min-width:0;min-height:44px;border:1px solid #89a6aa;border-radius:8px;padding:8px;color:#173748;background:white}
+.reviewR>input{flex:1 0 100%}.reviewR>select{flex:1}.reviewR .btn,#prev53,#next53{min-height:44px}
+#countR{font-size:14px;font-weight:700;padding:9px 10px;color:#124f4b;background:#e7f5f3;border-radius:8px}
+#pairs53 .pairR{cursor:pointer;line-height:1.55}#pairs53 .pairR:has(input:checked),#onlyR[aria-pressed=true]{background:#d8f4eb;color:#10483b}
+#pairs53 .pairR:focus-within,.reviewR :focus-visible,.vqRow:focus-visible{outline:3px solid #126aa1;outline-offset:-3px}
+.exampleR{color:#335b67;font-size:13px;padding-top:4px}
+#vqScroll{overscroll-behavior:contain}#vqJump{min-height:44px}
+@media(max-width:540px){.reviewR>input{font-size:16px}.reviewR>select{flex-basis:44%}.reviewR .btn{flex:auto}#modalBox:has(#pairs53){padding:14px}#modalBox:has(#pairs53) .acts{display:flex;flex-wrap:wrap;gap:5px}#modalBox:has(#pairs53) .acts button{min-height:44px;flex:1;padding:6px}}
+</style>
+<style>
+@media screen{
+:root{--fg:var(--ink);--accent:var(--brand);--hit13:2.75rem}
+html[data-skin=day]{--bg:#f2f5f5;--ink:#182322}
+.glyph13,#tabs button .ti{display:inline-block;width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+.glyph13{margin-inline-end:.22em}
+:is(#shPrevB,#shNextB,.expand13) .glyph13{margin:0}
+#fId,.idt,.sv60,#todayCnt{font-variant-numeric:tabular-nums}
+.r13dlg{width:min(92vw,27rem);padding:1.25rem;background:var(--pan);color:var(--fg);border:1px solid var(--line);border-radius:.75rem}
+.r13dlg::backdrop{background:#031c20a6}
+.r13dlg form{display:grid;gap:.65rem}
+.r13dlg p{overflow-wrap:anywhere}
+.r13dlg button,.expand13,#layer45 button,#studio38 button{min-width:var(--hit13);min-height:var(--hit13)}
+:is(.r13dlg,#layer45,#tabs,#form,#studio38) button:focus-visible{outline:3px solid #338cff;outline-offset:-3px}
+button:active:not(:disabled){filter:brightness(.91)}
+#inputTools13,.expand13,.detail13,#mapTools13,.tools13,body.experienced13 #form:not(.edit) #numHint{display:none}
+#saveSt .dev60{font-size:.8rem}
+#saveSt .sv60{display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
+#layer45>span:first-child{margin-right:auto}
+#layer45{gap:.4rem}
+body:not(.simple32):is([data-tab=input],[data-tab=draw]) #layer45 .tools13{display:inline-flex;align-items:center}
+html:not([data-screen=phone]) body:not(.extras13):is([data-tab=input],[data-tab=draw]) #bar32{display:none!important}
+html[data-screen=pc] #form #last27{display:none}
+html[data-screen=pc] #t-input #uxBar{padding:.2rem .5rem;margin-bottom:.25rem}
+html[data-screen=pc] body[data-tab=input] #status28{display:none}
+html[data-screen=pc] #t-input .ibar{margin-bottom:.35rem}
+html[data-screen=tablet] #hd #svInfo{display:flex;flex-flow:row nowrap;align-items:center;gap:.5rem;min-width:0;flex:1 1 10rem}
+html[data-screen=tablet] #hd #svInfo>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-screen=tablet] #hd #svInfo>span{display:none}
+html[data-screen=tablet] #hd #chipDev{flex:0 0 auto;max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:var(--hit13);min-width:var(--hit13)}
+html[data-screen=tablet] #hd{padding:.3rem .75rem;gap:.5rem}
+html[data-screen=tablet] #tabs button[data-t]{min-width:var(--hit13);min-height:var(--hit13)}
+html[data-screen=tablet] #t-input :is(.ibar,.bar27,.quick,.more9,#uxBar) button{min-height:var(--hit13);min-width:var(--hit13)}
+html[data-layout13=wide] body #tabs button[data-t]{padding:.35rem clamp(.4rem,.78vw,.85rem);font-size:clamp(.84rem,1.27vw,1rem);flex:1 0 auto}
+html[data-layout13=wide] body #tabs button[data-t] .ti{display:inline-block;margin-right:.32rem}
+html[data-layout13=wide] body:is([data-tab=input],[data-tab=draw]) #main44{padding-top:.25rem}
+html[data-layout13=wide] body:is([data-tab=input],[data-tab=draw]) #status28{display:none}
+html[data-layout13=wide] #t-input .ibar{padding:.26rem .55rem;margin-bottom:.35rem}
+html[data-layout13=wide] #t-input #form{padding:.55rem .75rem}
+html[data-layout13=wide] #t-input #form .numrow{margin:.26rem 0;padding-bottom:.24rem}
+html[data-layout13=wide] #t-input #form .bar27{margin:0 0 .25rem}
+html[data-layout13=wide] #t-input #form #numHint{margin:0 0 .16rem}
+html[data-layout13=wide] #t-input #uxBar{margin-bottom:.18rem!important}
+html[data-layout13=wide] #studio38.embed44{display:flex;flex-direction:column;height:calc(100dvh - 11rem);min-height:24rem;border-radius:.4rem;overflow:hidden}
+html[data-layout13=wide] #studio38.embed44 :is(header,footer){position:static;flex:none;padding:.26rem .65rem;gap:.45rem}
+html[data-layout13=wide] #studio38.embed44 .ver44{display:none}
+html[data-layout13=wide] #studio38.embed44 #mapTools13{display:inline-flex;align-items:center;margin-left:auto}
+html[data-layout13=wide] #studio38.embed44 #mapTools13[aria-expanded=true]{background:var(--brand);color:white}
+html[data-layout13=wide] #studio38.embed44 .work38{min-height:0;flex:1;padding:.35rem;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,29%);gap:.5rem;grid-template-rows:100%}
+html[data-layout13=wide] #studio38.embed44 .work38>:is(div,aside){max-height:none;overflow:auto;min-height:0}
+html[data-layout13=wide] #studio38.embed44:not(.config13) .work38{grid-template-columns:minmax(0,1fr)}
+html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>aside,html[data-layout13=wide] #studio38.embed44:not(.config13) .work38>div>:not(#view38):not(.map54):not(#nav42):not(#msg38){display:none!important}
+/* v57(A5): 넓은 화면 보기에서 A면/B면 고르기(#nav42)와 안내 줄(#msg38)까지 숨겨 양면 랙 B면을 볼 수 없었음 */
+html[data-layout13=wide] #studio38.embed44:not(.config13) #msg38:empty{display:none!important}
+html[data-layout13=wide] #studio38.embed44:not(.config13) #view38{max-height:100%;height:100%;border-radius:.35rem}
+html[data-layout13=wide] #studio38.embed44:not(.config13) #view38>svg{display:block;margin:auto;height:100%;width:100%}
+html[data-layout13=portrait] #hd #svInfo>b{display:none}
+html[data-layout13=portrait] #hd #svInfo{flex:0 1 auto}
+html[data-layout13=portrait] #hd #saveSt{flex-wrap:wrap;gap:.2rem}
+html[data-layout13=portrait] #hd #saveSt small{white-space:normal}
+html[data-layout13=portrait] #tdWrap table.summary13{width:100%;min-width:0;table-layout:fixed}
+html[data-layout13=portrait] #tdWrap .summary13 tr:not(.detail13,.grph)>:is(:nth-child(6),:nth-child(7),:nth-child(8),:nth-child(n+10)){display:none}
+html[data-layout13=portrait] #tdWrap .summary13 tr:not(.detail13,.grph)>*{padding:.45rem .25rem;white-space:normal;overflow-wrap:anywhere}
+html[data-layout13=portrait] #tdWrap .summary13 th:first-child{width:2.5rem}
+html[data-layout13=portrait] #tdWrap .summary13 th:nth-child(2){width:7.6rem}
+html[data-layout13=portrait] #tdWrap .summary13 td:nth-child(2){white-space:nowrap}
+html[data-layout13=portrait] #tdWrap .summary13 tbody td{vertical-align:middle}
+html[data-layout13=portrait] #tdWrap .summary13 th:nth-child(3){width:4rem}
+html[data-layout13=portrait] #tdWrap .summary13 th:is(:nth-child(5),:nth-child(9)){width:4rem}
+html[data-layout13=portrait] #tdWrap .expand13{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;background:var(--pan);color:var(--fg);border:1px solid var(--line);border-radius:.35rem;margin:0 0 0 .3rem}
+.expand13[aria-expanded=true] svg{transform:rotate(180deg)}
+html[data-layout13=portrait] .detail13{display:table-row}
+.detail13 dl{display:grid;grid-template-columns:5em 1fr 5em 1fr;gap:.5em;margin:.35em}
+.detail13 dd{margin:0;overflow-wrap:anywhere}.detail13 dt{font-weight:700}
+html[data-screen=phone] #layer45{flex-wrap:wrap}
+html[data-screen=phone] #layer45 button{padding:.24rem .45rem}
+html[data-screen=phone] #layer45 .glyph13{display:none}
+html[data-screen=phone] #form #inputTools13{display:inline-flex;align-items:center;justify-content:center}
+html[data-screen=phone] #form #quickNew{grid-template-columns:1fr 1fr 4.5rem}
+html[data-screen=phone] #form #quickSlot:not(.opened13) :is(#more9,#qClear){display:none!important}
+html[data-screen=phone] #form #qClear{grid-column:1/-1;order:5;border-color:var(--warn);color:var(--warn)}
+html[data-screen=phone] #form #more9[hidden]{display:none!important}
+}
+@media screen{
+html[data-layout13=wide] body #t-input #uxBar:before{display:none!important}
+html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45{margin-right:17rem}
+html[data-layout13=wide] #studio38.embed44 .wide13{display:inline-flex;align-items:center}
+html[data-layout13=wide] #studio38.embed44.full13{position:fixed;inset:0;z-index:9000;background:var(--pan);width:100%;height:100dvh;max-height:100dvh;min-height:0}
+html[data-layout13=wide] #studio38.embed44:not(.config13) #view38>svg{height:var(--z13,100%);max-width:none}
+#studio38 .wide13{display:none}
+}
+@media screen{
+html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45{margin-right:clamp(17.5rem,26vw,20rem)}
+html[data-layout13=wide] #layer45 .d45{display:none}
+html[data-layout13=wide] #t-input #uxBar button{padding-inline:.5rem}
+html[data-layout13=wide] body.simple32 #t-input #form{margin-top:0}
+html[data-layout13=wide] #studio38.embed44 header b{white-space:nowrap}
+html[data-layout13=wide] #studio38.embed44 header button{white-space:nowrap;padding-inline:.54rem}
+html[data-layout13=wide] #studio38.embed44 footer button{padding-inline:.65rem}
+html[data-screen=phone] body #layer45 .tools13{display:none}
+html[data-screen=phone] body[data-tab=input] #bar32 .ctl32{display:flex}
+html[data-screen=phone] #bar32 .glyph13{display:none}
+@media(max-width:950px){
+ html[data-layout13=wide] body:not(.pane32)[data-tab=input] #layer45{margin-right:0}
+ html[data-layout13=wide] body:not(.pane32)[data-tab=input] #t-input #uxBar{margin:0 0 .25rem auto}
+ html[data-layout13=wide] #studio38.embed44 header{flex-wrap:wrap}
+}
+}
+
+
+/* v31 '장부' 정리: 굵기 3단계(제목 700 · 버튼 600 · 본문 400), 상자 안의 상자 줄이기, 숫자 자리 맞춤, 12px 미만 글자 없앰 */
+body{font-variant-numeric:tabular-nums}
+.btn:not(.p),#bar32 button,#layer45 button{font-weight:600}
+#quick54{background:none!important;border:0!important;padding:0!important;margin:4px 0 12px!important}
+#quick54 .btn{background:var(--pan,#fff)!important}
+.cell small{font-size:12px!important}
+/* v34 저장 알림 한 줄: 휴대폰·태블릿 세로 입력 화면은 [저장하고 다음 철]이 아래에 고정됨(bottom 8px, 높이 56px).
+   알림을 그 버튼 바로 위 한 줄로 붙이고(하나만), 글자 부분은 터치가 통과해 아래 입력 칸을 누를 수 있게. 키보드가 열리면 아래 kb14 규칙이 이김 */
+body.pane32:not(.one32)[data-tab=input] #toast{top:auto!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;transform:none!important;align-items:stretch!important}
+body.pane32:not(.one32)[data-tab=input] #toast .ts{max-width:none!important;width:100%;box-sizing:border-box;min-height:44px;padding-top:6px!important;padding-bottom:6px!important;pointer-events:none}
+body.pane32:not(.one32)[data-tab=input] #toast .ts>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.pane32:not(.one32)[data-tab=input] #toast .ts button{pointer-events:auto}
+body.pane32[data-tab=input] #form :is(input,select,textarea){scroll-margin-bottom:150px}
+/* v34 세로 화면 서가 줄 하나로: 위치 줄(#status28)과 서가 고르기 줄이 둘 다 '서가 01-01'을 보여 줌 → 고르기 줄에 [서가 완료]를 붙이고 위치 줄은 숨김 */
+body.pane32 #t-input[data-pane=write] #shEnd34{display:flex!important;align-items:center;gap:8px;margin-left:auto}
+body.pane32[data-tab=input]:has(#t-input[data-pane=write]) #status28{display:none!important}
+html[data-screen=phone] body.pane32 #t-input[data-pane=write] #todayCnt{display:none}
+/* v31: 키보드가 열려 있을 때 알림은 화면 위쪽(키보드에 가리지 않는 곳)에 */
+html.kb14 body[data-tab] #toast{display:flex;top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;left:auto!important;right:10px!important;transform:none!important;align-items:flex-end!important}
+html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
+</style></head>
+<body>
+<a class="skip44" href="#main44">본문으로 건너뛰기</a>
+<nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 @LABEL@</span></small></div>
+ </div>
+ <div class="sv" id="svInfo"></div>
+ <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
+ <button type="button" class="btn s gsbtn" id="kbBtn" title="단축키 목록 (F1)" aria-keyshortcuts="F1">단축키 <kbd>F1</kbd></button>
+ <button class="btn s" id="opOpen">작업 도구</button><button class="btn s" id="uxPrefs">화면 설정</button><span id="skin28L" hidden>화면 색</span><button class="btn s" id="skin28" title="기본 → 다크 → 고대비" aria-labelledby="skin28L skin28"></button><button class="btn s" id="fs36" title="글자 보통 → 크게 → 아주 크게 (이 기기)">가 글자 보통</button><div class="savest" id="saveSt">불러오는 중…</div>
+</header>
+<nav id="tabs" role="tablist" aria-label="조사 작업">
+ <button data-t="start" role="tab">시작</button>
+ <button data-t="hub" role="tab">작업 현황</button>
+ <button data-t="codes" role="tab">양식·기준표</button>
+ <button data-t="shelf" role="tab">서가·칸</button>
+ <button data-t="labels" role="tab">임시라벨 출력</button>
+ <button data-t="input" role="tab">입력</button>
+ <button data-t="check" role="tab">대장 점검</button>
+ <button data-t="tidy" role="tab">목록 정리</button>
+ <button data-t="move" role="tab">서가 이동</button>
+ <button data-t="draw" role="tab">서가 도면</button>
+ <button data-t="out" role="tab">출력</button>
+</nav>
+<div id="help321" hidden><!-- v39: 없는 버튼(↻ 갱신)를 가리키던 것 --><!-- v39: 조사가 있을 때만 보이게 바뀜(47-ooxml-writer.js) -->휴대폰에서 화면을 다시 보려면 Chrome 새로고침 대신 바로 아래 줄의 <b>화면 새로 고침</b> 버튼을 누르세요. 작업 후에는 마감 점검에서 작업 파일(전체)을 저장하세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
+<div id="layer45" hidden></div><button type="button" class="btn s" id="return50" hidden></button>
+<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
+
+<section class="tab" id="t-hub"></section>
+<section class="tab" id="t-draw"><div id="draw44"></div></section>
+<!-- 시작 -->
+<section class="tab" id="t-start">
+ <div id="startNew" class="hide">
+  <div class="pan">
+   <h2>새 조사 시작</h2>
+   <p class="join35 mut">이 기기에 저장하고 인터넷 없이 씁니다. 다른 기기에서 만든 조사에 참여하면 <button type="button" class="btn s" id="nsJoin35">받은 참여 파일로 시작</button></p>
+   <fieldset class="kinds" aria-label="조사 종류">
+    <label class="kind"><input type="radio" name="nsKind" value="list" checked><span><b>목록 만들기 (명단 없음)</b><small>대장(명단)이 없는 서고. 철마다 임시라벨을 붙이고 처음부터 목록을 만듭니다.</small></span></label>
+    <label class="kind"><input type="radio" name="nsKind" value="ledger"><span><b>대장 점검 (명단 엑셀 있음)</b><small>보존문서기록대장 같은 명단 엑셀이 있는 서가 전수조사. 서가마다 있음·없음·위치다름을 누르고, 명단에 없는 철만 새로 입력합니다.</small></span></label>
+   </fieldset>
+   <div class="fld preset51"><label for="nsPreset51">기관 종류</label><select id="nsPreset51"></select><small class="sm mut" id="nsPresetHint51"></small></div>
+   <div class="grid2">
+    <label class="fld"><span>조사 이름</span><input id="nsName" placeholder="예: 2027 본청 지하서고 전수조사"></label>
+    <label class="fld"><span>기관명 (이관목록 ‘기관구분’)</span><input id="nsOrg" placeholder="예: ○○교육지원청"></label>
+    <label class="fld"><span>이 기기 입력자 이름</span><input id="nsWho" placeholder="예: 김등록"></label>
+    <div class="fld"><span id="nsCodeL">이 기기 라벨 기호 (영문 1~2자)</span><div class="row code35"><input id="nsCode" aria-labelledby="nsCodeL" value="" placeholder="예: A" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase;width:5em"><!-- v39: #stCode처럼 영문 대문자 자판을 권함(B-2) --><span class="chips35" role="group" aria-label="기호 고르기"><button type="button" class="chip" data-c35="A">A</button><button type="button" class="chip" data-c35="B">B</button><button type="button" class="chip" data-c35="C">C</button><button type="button" class="chip" data-c35="D">D</button></span></div></div>
+   </div>
+   <fieldset class="devs35" aria-label="이 조사에 쓰는 기기 수"><span class="sm"><b>기기</b></span>
+    <label><input type="radio" name="nsDevs" value="1" checked> 한 대</label>
+    <label><input type="radio" name="nsDevs" value="n"> 여러 대</label>
+    <span class="sm mut" id="nsDevsHint">라벨 기호는 임시번호 앞 글자(A-0001)입니다. 기기마다 다른 글자를 고르세요</span></fieldset>
+   <div class="row"><button class="btn p" id="nsGo">이 조사 만들기</button><span class="sm mut" id="nsKindHint"></span></div>
+  </div>
+  <div class="pan hide" data-archpan>
+   <h2>이 PC에 보관한 조사</h2>
+   <p class="mut">보관해 둔 조사를 다시 열면 그대로 이어서 씁니다.</p>
+   <div id="nsArch"></div>
+  </div>
+  <div class="pan">
+   <h2>다른 기기에서 만든 조사를 이어서 하기</h2>
+   <p class="mut">조사를 만든 PC에서 [작업 파일 저장]으로 받은 파일(.json)을 불러오면, 같은 조사·기준표·서가 목록으로 시작합니다. 이 기기의 라벨 기호는 따로 정합니다.</p>
+   <div class="row"><button class="btn" id="nsImport">받은 참여 파일·작업 파일로 시작</button></div>
+  </div>
+ </div>
+ <div id="startHome" class="hide"></div>
+</section>
+
+<!-- 양식·기준표 (서가는 v27부터 [서가·칸] 탭) -->
+<section class="tab" id="t-codes">
+ <div class="pan">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+   <div style="flex:1;min-width:280px"><h2 style="margin:0">목록 양식</h2>
+    <p class="fold sm mut" style="margin:4px 0 0">입력 칸 이름과 [출력] ‘목록대장 엑셀’이 이 양식을 따릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">기본은 <b>보존문서기록대장</b> 양식입니다. 기관 양식 엑셀(.xlsx)을 불러오면 머리글·병합·글꼴·열 너비를 그대로 쓰고, 열마다 들어갈 값을 자동으로 이어 줍니다. 파일 안의 기록 내용은 가져오지 않고 머리글·서식·값 목록(예: 유형, 이관구분)만 씁니다.</span></p></div>
+   <div class="row"><label class="fld"><span>쓰는 양식</span><select id="fmSel" style="min-width:15em;width:auto"></select></label><button class="btn" id="fmLoad">양식 엑셀 불러오기</button></div>
+  </div>
+  <div id="fmInfo" class="sm" style="margin:10px 0 8px"></div>
+  <div class="fmprev" id="fmPrev"></div>
+  <details class="more" id="fmMapBox" style="margin-top:8px"><summary>열마다 들어갈 값 보기·고치기</summary><div id="fmMap" class="scroll" style="max-height:520px"></div></details>
+ </div>
+  <div class="pan">
+   <h2>부서·단위과제 기준표</h2>
+   <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
+   <textarea id="cdPaste" placeholder="엑셀에서 머리글 줄까지 함께 복사해 붙여 넣기 (예: 부서명 · 단위과제명 · 보존기간 열)"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기 (한 번만)<!-- v39: 불러온 뒤 체크가 꺼짐(L-7) --></label></div>
+   <div id="cdMsg" class="sm" style="margin-top:8px"></div>
+   <h3>지금 기준표</h3>
+   <div id="cdNow"></div>
+   <p class="sm" id="cdNm" style="margin-top:8px"></p>
+  </div>
+ <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn p" id="toShelf28" data-t16="shelf">다음: 서가·칸 만들기 →</button></div>
+</section>
+
+<!-- v27 서가·칸: [양식·서가] 탭에서 나눔 -->
+<section class="tab" id="t-shelf">
+  <div class="pan cols27">
+  <div>
+   <h2>서가·칸 만들기</h2>
+   <p class="sm mut">각 세로열의 칸 수를 정하면 ‘서가-칸’ 번호(예: 01-04)가 만들어집니다. 칸 수가 다른 서가는 줄을 더 추가하세요. 미리 안 만들어도 입력 화면에서 새 번호를 치면 추가됩니다.</p>
+   <div id="rkRows" class="rkrows"></div>
+   <div class="row" style="margin-top:8px"><button class="btn s" id="rkAdd">+ 칸 수가 다른 서가 줄</button></div>
+   <details class="more"><summary>번호 모양 <span class="mut" id="rkFmtNow"></span></summary>
+    <div class="row" style="margin-top:6px">
+     <label class="fld"><span>서가 자릿수</span><input id="rkPa" inputmode="numeric" style="width:5em"></label>
+     <label class="fld"><span>사이 글자</span><input id="rkSep" placeholder="예: /" style="width:5em"></label>
+     <label class="fld"><span>칸 자릿수</span><input id="rkPc" inputmode="numeric" style="width:5em"></label>
+     <label class="fld"><span>두 면 표시</span><input id="rkFaces" style="width:6em" placeholder="A,B"></label>
+    </div>
+    <p class="xs mut">처음 값은 알파벳 서가(A~J)입니다. A-03은 A 서가의 03칸이며, 엑셀에서 열어도 날짜로 바뀌지 않습니다. 현장 서가 번호가 숫자면 01~10처럼 바꾸세요. 예: 01-03은 01 서가의 03칸입니다. 사이 글자를 비우면 0103으로 만듭니다. 두 면 서가는 서가 번호 뒤에 면 표시가 붙습니다 (예: 01A-03, 01B-03).</p>
+   </details>
+   <button type="button" class="btn s" id="legacy49" hidden>이전 붙임번호 구분하기</button>
+   <div id="rkPrev" class="rkprev"></div>
+   <div class="row" style="margin-top:8px"><button class="btn p" id="rkGo">이 서가·칸 추가</button></div>
+   <h3>붙여넣기 (한 줄에 하나)</h3>
+   <textarea id="shPaste" style="min-height:64px" placeholder="T-1&#10;T-2&#10;별관-1"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn" id="shPasteGo">붙여넣은 서가 추가</button></div>
+   <h3>입력자 배정</h3>
+   <p class="fold xs mut" style="margin:0 0 6px">서가(한 줄)를 입력자에게 나눠 줍니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">배정은 작업 파일로 다른 PC에 퍼집니다(아침에 한 번 합치세요). 배정되지 않은 사람이 그 서가를 입력하면 알림만 나오고 막지는 않습니다.</span></p>
+   <div class="row"><label class="fld"><span>서가 (예: 01, 03~05)</span><input id="asRk" style="width:9em" placeholder="01~03"></label><label class="fld"><span>입력자</span><input id="asWho" list="asWhoL" style="width:9em"></label><datalist id="asWhoL"></datalist>
+    <button class="btn" id="asGo">배정</button><button class="btn s" id="asClr">배정 지우기</button></div>
+  </div>
+  <div>
+   <h3 class="h27">지금 서가 <span id="shCount" class="mut sm"></span></h3>
+   <p class="xs mut" style="margin:0 0 6px">칸을 누르면 그 칸으로 입력을 시작합니다. 칸 수를 바꾸려면 [칸 수 고치기]를 누르세요 (철이 들어간 칸은 빠지지 않음).</p>
+   <div id="shNow" class="scroll" style="max-height:440px"></div>
+  </div>
+  </div>
+</section>
+
+<!-- 임시라벨 -->
+<section class="tab" id="t-labels">
+ <div class="grid2">
+  <div class="pan">
+   <h2>임시라벨 출력</h2>
+   <p class="sm mut">A4 라벨지에 임시번호를 차례로 찍습니다. 철 표지(오른쪽 위 등 정한 자리)에 붙인 뒤 입력 화면에서 그 번호로 입력합니다.</p>
+   <div class="grid2">
+    <label class="fld"><span>라벨 기호</span><input id="lbCode" maxlength="2" style="text-transform:uppercase"></label>
+    <label class="fld"><span>라벨 장 수</span><input id="lbSheets" value="1" inputmode="numeric"></label>
+    <label class="fld"><span>시작 번호</span><input id="lbFrom" inputmode="numeric"></label>
+    <label class="fld"><span>끝 번호</span><input id="lbTo" inputmode="numeric"></label>
+   </div>
+   <p class="sm" id="lbRangeMsg" style="margin-top:6px"></p>
+   <label class="fld" style="margin-top:6px"><span>라벨지 규격</span><select id="lbPreset"></select></label>
+   <p class="xs mut" style="margin:4px 0 0">폼텍 모델 번호(LS-3105 등)는 라벨지 상자 겉면에 있습니다. 폼텍 여백은 카탈로그에 없어 계산한 값이라, 처음 한 번은 [맞춤 시험 1장]으로 겹쳐 보고 어긋나면 위치 보정을 고치세요.</p>
+   <div id="lbCustom" class="grid3 hide" style="margin-top:8px">
+    <label class="fld"><span>가로 칸</span><input id="lcCols" inputmode="numeric"></label>
+    <label class="fld"><span>세로 칸</span><input id="lcRows" inputmode="numeric"></label>
+    <label class="fld"><span>라벨 가로(mm)</span><input id="lcW" inputmode="decimal"></label>
+    <label class="fld"><span>라벨 세로(mm)</span><input id="lcH" inputmode="decimal"></label>
+    <label class="fld"><span>위 여백(mm)</span><input id="lcTop" inputmode="decimal"></label>
+    <label class="fld"><span>왼쪽 여백(mm)</span><input id="lcLeft" inputmode="decimal"></label>
+    <label class="fld"><span>가로 간격(mm)</span><input id="lcGx" inputmode="decimal"></label>
+    <label class="fld"><span>세로 간격(mm)</span><input id="lcGy" inputmode="decimal"></label>
+   </div>
+   <div class="grid3" style="margin-top:8px">
+    <label class="fld"><span>첫 장 시작 칸</span><input id="lbSkip" value="1" inputmode="numeric" title="이미 일부 쓴 라벨지면 남은 첫 칸 번호"></label>
+    <label class="fld"><span>위치 보정 가로(mm, + 오른쪽)</span><input id="lbOx" value="0" inputmode="decimal"></label>
+    <label class="fld"><span>위치 보정 세로(mm, + 아래)</span><input id="lbOy" value="0" inputmode="decimal"></label>
+   </div>
+   <p class="xs mut" id="lbOffMsg" style="margin:4px 0 0">위치 보정은 프린터마다 달라서 <b>이 PC</b>에 저장합니다. 모든 조사에 같이 쓰입니다.</p>
+   <div class="row" style="margin-top:10px">
+    <label class="row sm"><input type="checkbox" id="lbName" checked style="width:auto;min-height:0"> 조사 이름 작게 넣기</label>
+    <label class="row sm"><input type="checkbox" id="lbFrame" style="width:auto;min-height:0"> 칸 테두리 (맞춤 시험용)</label>
+   </div>
+   <h3>다시 찍기 (번호를 골라서)</h3>
+   <input id="lbList" placeholder="예: A-0042, A-0057 (떨어진·찢어진 라벨)">
+   <div class="row" style="margin-top:12px"><button class="btn p" id="lbPrint">라벨 인쇄</button><button class="btn" id="lbTest">맞춤 시험 1장 (테두리)</button><button class="btn" id="lbCal">보정 시험지 인쇄</button><button class="btn" id="lbCalIn">잰 값으로 보정</button></div>
+   <div class="note" style="margin-top:12px">인쇄 창에서 <b>배율 100%(실제 크기)</b>, <b>여백 없음</b>, <b>머리글·바닥글 끄기</b>를 고르세요. 처음엔 보통 종이에 [맞춤 시험]을 찍어 라벨지에 겹쳐 보고, 어긋나면 위치 보정을 고칩니다. 얼마나 어긋났는지 모르겠으면 [보정 시험지 인쇄] → 종이 끝에서 십자 표시까지 자로 재기 → [잰 값으로 보정]을 쓰세요.</div>
+   <h3>찍은 번호 기록</h3>
+   <div id="lbLog" class="sm"></div>
+  </div>
+  <div class="pan">
+   <h3 style="margin-top:0">미리보기 (첫 장)</h3>
+   <div class="prev" id="lbPrev"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 입력 -->
+<section class="tab" id="t-input" data-pane="write">
+<div id="switch50" role="group" aria-label="입력 작업"><button data-pane50="write" aria-pressed="true">철 입력</button><button data-pane50="list">등록 목록</button><button data-pane50="tools">서가·설정</button></div>
+<div id="uxBar"><strong id="uxWhere"></strong><button class="btn" id="uxFocus">집중 입력</button><button class="btn" id="uxPast">이 철 이력</button><button class="btn" id="uxGoMap">배치도</button></div>
+ <div class="ibar">
+  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off" enterkeyhint="go" placeholder="예: 01-01"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><span id="left36" class="left36" aria-live="polite"></span></div>
+  <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="text" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
+  <div class="grp" id="shEnd34" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span><button class="btn s" id="shDone">이 서가 끝</button></div>
+ </div>
+ <div class="iwrap"><details id="uxSide"><summary>서가 탐색</summary><input type="search" id="uxFilter" placeholder="서가 · 담당자" aria-label="서가 또는 담당자"><label><input type="checkbox" id="uxMine" style="width:auto"> 내 배정만</label><div id="uxShelfRows"></div><div class="row"><button id="uxLeft" class="btn s">이전</button><small id="uxPages"></small><button class="btn s" id="uxRight">다음</button></div></details>
+  <div class="form" id="form">
+   <div class="bar27"><button id="route27">위치</button><button id="pin27">입력 설정</button><button id="cmp27">실물 대조</button><button id="last27">이어서 입력</button></div><div class="recent" id="recent"></div>
+   <button class="preview32" id="lastI32" hidden></button><div class="numrow">
+    <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false" enterkeyhint="next"></div>
+    <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
+   </div><div class="inline-warn" id="fWarn" role="status"></div><!-- v41: 저장 전 경고를 저장 버튼 바로 아래로(태블릿에서 화면 밖 920px에 떠서 안 보이던 문제) --><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
+   <div class="fg">
+    <div><div class="lbl"><span id="lb_title">기록물철 제목</span><span class="kh">저장 <kbd>Enter</kbd></span></div><input id="fTitle" aria-labelledby="lb_title" enterkeyhint="done" class="titlein" autocomplete="off" spellcheck="false"><div class="chips" id="recentT" aria-label="이 서가 최근 제목" hidden></div><div id="quickSlot"></div></div>
+    <div class="fg3">
+     <div><div class="lbl"><span id="lb_y1">생산연도 시작</span><span class="xs" style="font-weight:400;white-space:nowrap">모르면 [연도 모름]</span><!-- v71: ‘모르면 ?’라고 했지만 이 칸은 숫자 키패드가 떠서 ?를 칠 수 없음 → 이미 있는 [연도 모름] 표시 단추를 가리킴 --></div><input id="fY1" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="예: 2015" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_y2">종료</span></div><input id="fY2" enterkeyhint="done" inputmode="numeric" maxlength="4" placeholder="비우면 같음" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_vol">권호</span></div><input id="fVol" enterkeyhint="done" placeholder="예: 1/2" autocomplete="off"></div>
+    </div>
+    <div class="fg2">
+     <div><div class="lbl"><span id="lb_dept">생산부서</span></div><input id="fDept" enterkeyhint="done" autocomplete="off"></div>
+     <div><div class="lbl"><span id="lb_task">단위과제</span></div><input id="fTask" enterkeyhint="done" autocomplete="off"></div>
+    </div>
+    <div><div class="lbl"><span id="lb_ret">보존기간</span><span class="xs">칸에 1·3·5·10·30·준·영·? 입력도 됨</span></div>
+     <div class="row"><input id="fRet" enterkeyhint="done" style="width:6.5em" autocomplete="off"><div class="chips" id="retChips"></div></div></div>
+    <details class="more" id="moreBox"><summary>등록여부·형태·상태·비고·양식의 다른 칸<span id="moreSum" class="xs"></span></summary>
+     <div class="fg" style="margin-top:6px">
+      <div class="row"><div class="chips" id="regChips"></div><input id="fRegNo" enterkeyhint="done" placeholder="등록번호 (보이면)" style="width:14em"></div>
+      <div><div class="lbl"><span id="lb_form">형태</span></div><div class="chips" id="formChips"></div></div>
+      <div><div class="lbl"><span>상태</span></div><div class="chips" id="condChips"></div></div>
+      <div><div class="lbl"><span id="lb_note">비고</span></div><input id="fNote" enterkeyhint="done" autocomplete="off"><div class="chips" id="noteChips" style="margin-top:6px"></div></div>
+      <div id="xFields"></div>
+     </div>
+    </details>
+    <div id="dock27" hidden><button id="dockDown27">−칸</button><button id="dockUp27">+칸</button><button id="dockSave27">저장 · 다음</button></div>
+    <div class="quick" id="quickNew">
+     <button class="btn" id="qYear">같은 제목 다음 해<br><span class="xs mut">연도+1 · Alt+↓</span></button>
+     <button class="btn" id="qVol">같은 철 다음 권<br><span class="xs mut">1/2→2/2 · Alt+V</span></button>
+     <button class="btn" id="qClear">입력칸 비우기<br><span class="xs mut">Alt+X</span></button>
+    </div>
+    <div class="quick hide" id="quickEdit">
+     <button class="btn" id="eCancel">수정 취소<br><span class="xs mut">Esc</span></button>
+     <button class="btn w" id="eDel">이 철 지우기</button>
+     <label class="fld ebox71"><span id="eBoxL71">보존상자</span><input id="eBox71" autocomplete="off" inputmode="text" enterkeyhint="done" placeholder="없음" title="이 철이 든 상자 번호. 잘못 담았으면 여기서 고칩니다. 비우면 상자에서 뺍니다"><span class="xs mut" id="eBoxH71">이 철이 든 상자 · 잘못 담았으면 고치세요</span></label><!-- v71: 상자를 잘못 담은 철을 현장에서 고칠 곳이 없었음(목록 정리 서랍뿐) -->
+
+    </div>
+    <div class="keys">
+     <kbd>Enter</kbd> 저장하고 다음 · <kbd>Tab</kbd> 다음 칸 · <kbd>Alt</kbd>+<kbd>↓</kbd> 연도+1 · <kbd>Alt</kbd>+<kbd>V</kbd> 다음 권 · <kbd>Alt</kbd>+<kbd>B</kbd> 상자 담기 켜기/끄기 · <kbd>Alt</kbd>+<kbd>N</kbd> 새 상자 · <kbd>Esc</kbd> 고치기 그만<br>
+     왼쪽에 청록 띠가 있는 칸은 앞 철 값을 이어받은 것입니다. 대개 제목만 바꾸고 Enter.
+    </div>
+   </div>
+  </div>
+  <div class="list">
+   <div class="listhd"><b id="listTitle">이 서가</b><span class="sm mut" id="listSum"></span></div>
+   <div class="filter50"><input id="find50" type="search" aria-label="현재 서가의 번호·제목·부서 검색" placeholder="번호 · 제목 · 부서"><button id="prev50" class="btn s" aria-label="이전 목록">‹</button><span id="page50" aria-live="polite"></span><button id="next50" class="btn s" aria-label="다음 목록">›</button></div>
+   <div class="listbody" id="listBody"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 대장 점검 (명단이 있는 전수조사) -->
+<section class="tab" id="t-check"><div id="ckBody"></div></section>
+
+<!-- 목록 정리 -->
+<section class="tab" id="t-tidy">
+ <div class="tidy">
+  <div class="filters" id="tdFilters"></div>
+  <div>
+   <div class="tbar">
+    <input id="tdSearch" placeholder="번호·제목·부서 찾기">
+    <select id="tdSort" style="width:auto"><option value="shelf">서가 순</option><option value="id">임시번호 순</option><option value="serial">일련번호 순</option><option value="box">보존상자 순</option><option value="title">제목 순</option><option value="dept">부서 → 단위과제</option><option value="task">단위과제 → 부서</option><option value="dret">부서 → 보존기간</option><option value="ret">보존기간 → 부서</option><option value="y2">생산연도(종료) → 부서</option></select>
+    <details class="menu" id="tdBatch"><summary class="btn s">일괄 작업 ▾</summary><div class="menupop">
+     <button class="btn s" id="tdSerial">일련번호 매기기</button>
+     <button class="btn s" id="tdBoxPlan">보존상자 자동 배정</button>
+     <button class="btn s" id="tdDue26" type="button">보존기간 경과 명단</button><button class="btn s" id="tdRep65" type="button">찾아 바꾸기 (제목·부서·과제·비고)</button></div></details>
+    <span class="sm mut" id="tdCount" style="margin-left:auto"></span>
+   </div>
+   <div id="tdHelp"></div>
+   <p class="xs mut" id="tdSelHint" style="margin:0 0 6px">줄 앞 네모를 고르면 <b>확정</b>·한꺼번에 바꾸기·지우기 버튼이 나옵니다. 줄을 누르면 그 철을 고칩니다.</p>
+   <div class="bulk hide" id="tdBulk">
+    <b id="bkN"></b>
+    <select id="bkField" aria-label="한꺼번에 바꿀 칸"></select>
+    <input id="bkVal" placeholder="바꿀 값" aria-label="바꿀 값">
+    <button class="btn s p" id="bkApply">적용</button>
+    <button class="btn s" id="bkOk">확정</button>
+    <button class="btn s" id="bkUnok">확정 풀기</button>
+    <button class="btn s" id="bkRep">찾아 바꾸기</button>
+    <button class="btn s w" id="bkDel">지우기</button>
+    <button class="btn s" id="bkNone">선택 해제</button>
+   </div>
+   <div class="tablewrap" id="tdWrap"></div>
+   <div class="pager" id="tdPager"></div>
+  </div>
+ </div>
+ <div class="drawer" id="drawer" role="dialog" aria-label="철 고치기"></div>
+</section>
+
+<!-- 출력 -->
+<!-- 이동 (서가에서 다른 서가로) -->
+<section class="tab" id="t-move"><div id="move33"></div><div id="mvBody"></div></section>
+
+<section class="tab" id="t-out">
+ <div class="pan hide" id="outLed"></div>
+ <div class="grid2">
+  <div>
+  <div class="pan">
+   <h2>목록대장 엑셀 (양식대로)</h2>
+   <p class="sm mut">[양식·기준표]에서 고른 양식 <b id="outFormName"></b>의 머리글·병합·글꼴·열 너비 그대로, 그 아래에 철을 한 줄씩 씁니다. 작성기준일은 오늘 날짜로 채웁니다.</p>
+   <div class="row" style="margin-bottom:8px"><label class="row sm"><input type="radio" name="outScope" value="ok" checked style="width:auto;min-height:0"> <span id="osOk">확정된 철만</span></label><label class="row sm"><input type="radio" name="outScope" value="all" style="width:auto;min-height:0"> <span id="osAll">지운 것 빼고 전부</span></label><label class="row sm hide" id="osLedW"><input type="radio" name="outScope" value="led" style="width:auto;min-height:0"> <span id="osLed">대장 점검: 실제 있는 철 전부</span></label></div>
+   <label class="fld"><span>줄 순서</span><select id="outSort" style="width:auto"><option value="auto">일련번호가 있으면 일련번호 순, 없으면 서가 순</option><option value="shelf">서가 → 서가 안 순서</option><option value="box">상자 → 서가</option><option value="serial">일련번호</option><option value="id">임시번호</option><option value="dept">부서 → 단위과제 → 종료연도</option><option value="task">단위과제 → 부서 → 종료연도</option><option value="dret">부서 → 보존기간 → 종료연도</option><option value="ret">보존기간 → 부서 → 종료연도</option><option value="y2">종료연도 → 부서 → 보존기간</option></select></label>
+   <label class="chk" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="outSplit45" style="width:auto;min-height:0"> <span>생산부서(실과)별로 시트 나누기 <span class="xs mut">· 맨 앞에 전체 시트, 같은 철은 어느 시트에서나 같은 연번</span></span></label>
+   <div class="row" style="margin-top:12px"><button class="btn p" id="outForm">목록대장 엑셀 저장</button> <button class="btn" id="outFormCsv" title="한 표로 저장합니다. 다른 프로그램(기관 시스템 등록, 통계)에 넣을 때 씁니다.">CSV로 저장</button></div>
+   <label class="chk sm" style="margin-top:6px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="csvKeep58" checked> CSV를 엑셀에서 열 때 서가 번호(02-53)·권호(1/2)가 날짜로 바뀌지 않게 저장 <span class="mut">(기관 시스템에 올릴 CSV는 끄세요)</span></label>
+   <p class="sm" id="outMsg" style="margin-top:8px"></p>
+   <details class="more" style="margin-top:6px"><summary>이관목록 엑셀 (열을 직접 골라 따로 만들기)</summary>
+    <p class="sm mut">교육지원청 이관 사례의 이관목록 열이 기본입니다. 이름·순서를 바꾸면 이 조사에 저장됩니다. 기록관리시스템 등록용처럼 자주 쓰는 열 구성은 [지금 열 구성 저장]으로 이름을 붙여 두고, 다른 조사에는 양식 파일로 옮깁니다.</p>
+    <div id="tplLib50" class="tpllib50"></div>
+    <div class="coltpl" id="colTpl"></div>
+    <div id="colX66" class="sm"></div>
+    <div class="row" style="margin-top:10px"><button class="btn s" id="tplReset">기본 열로 되돌리기</button><button class="btn" id="outTransfer">이관목록 엑셀 저장</button></div>
+   </details>
+  </div>
+   <div class="pan" id="rpPan">
+    <h2>일일 작업 보고</h2>
+    <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 PC를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
+    <div class="row"><label class="fld"><span>날짜</span><input id="rpDate" type="date" style="width:auto"></label></div>
+    <label class="fld"><span>특이사항 (보고서에 들어감, 이 PC에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
+    <label class="fld"><span>결재란 (인쇄 양식 오른쪽 위 · 쉼표로 나눠 5칸까지 · 비우면 결재란 없이 인쇄)</span><input id="rpApv66" maxlength="60" placeholder="비어 있으면 결재란 없이 인쇄" autocomplete="off"></label>
+    <div id="rpSum" class="sm" style="margin:8px 0"></div>
+    <div class="row"><button class="btn p" id="rpPrint">보고서 인쇄</button><button class="btn" id="rpXlsx">보고서 엑셀 저장</button></div>
+   </div>
+   <div class="pan" id="auPan">
+    <h2>검수</h2>
+    <div id="auBody"></div>
+   </div>
+  </div>
+  <div>
+  <div class="pan" id="soPan">
+   <h2>정렬해서 내보내기 (분류별 목록)</h2>
+   <p class="sm mut">부서·단위과제·보존기간·연도 등으로 4단계까지 정렬해 엑셀로 냅니다. 열은 위 ‘이관목록 엑셀’에서 고른 열을 씁니다. 자주 쓰는 정렬은 이름을 붙여 저장하면 [목록 정리]·[목록대장 엑셀]의 순서에서도 고를 수 있고, 작업 파일로 다른 PC에도 퍼집니다.</p>
+   <div class="row"><label class="fld"><span>저장한 정렬</span><select id="soPreset" style="width:auto"></select></label><span class="sm" id="soDesc"></span></div>
+   <div id="soSum" class="sm" style="margin:8px 0"></div>
+   <div class="row"><button class="btn p" id="soXlsx">분류 목록 엑셀 저장</button></div>
+   <details class="more" id="soMore" style="margin-top:8px"><summary>정렬 바꾸기 · 범위 · 걸러내기 · 정렬 저장</summary>
+   <div id="soKeys" style="margin:6px 0"></div>
+   <div class="row">
+    <label class="fld"><span>범위</span><select id="soScope" style="width:auto"><option value="all">지운 것 빼고 전부</option><option value="ok">확정된 철만</option></select></label>
+    <label class="fld"><span>엑셀 모양</span><select id="soGroup" style="width:auto"><option value="head">1단계마다 머리줄 (한 시트)</option><option value="sheet">1단계마다 시트 나누기</option><option value="none">한 표에 그대로</option></select></label>
+   </div>
+   <div class="row"><label class="fld"><span>이것만 (걸러내기)</span><select id="soFk" style="width:auto"></select></label><label class="fld"><span>값</span><select id="soFv" style="width:auto"></select></label></div>
+   <div class="row"><input id="soName" placeholder="정렬 이름 (비우면 자동: 예 생산부서→단위과제)" style="flex:1;min-width:14em"><button class="btn" id="soSave">이 정렬 저장</button></div>
+   <div class="row"><button class="btn s w" id="soDel">이 정렬 지우기</button></div>
+   </details>
+   <p class="xs mut" style="margin-top:6px">엑셀 첫 시트 ‘요약’에 1단계(·2단계)별 철 수가 들어갑니다. 빈 값(부서 없음 등)은 늘 맨 뒤에 모입니다.</p>
+   <details class="more" style="margin-top:6px"><summary>내보낸 기록 (이 기기, 최근 30개)</summary><div id="soLog" style="margin-top:6px"></div></details>
+  </div>
+   <details class="more opan" id="outMore"><summary>그 밖의 출력 · 보존상자표지 · 전체 작업목록</summary>
+   <div class="pan">
+    <h2>보존상자표지·상자별 목록</h2>
+    <p class="sm mut">상자 번호가 있는 철만 나옵니다. 표지는 공공기록물 관리에 관한 법률 시행규칙 별표 6(보존상자표지)을 참고한 양식이며, 기관이 쓰는 현행 서식과 한 번 맞춰 보세요.</p>
+    <div class="row"><label class="fld"><span>상자 범위</span><input id="cvRange" placeholder="비우면 전부 · 예: 1-20, 25"></label><label class="fld"><span>한 장에</span><select id="cvPer" style="width:auto"><option value="1">표지 1개</option><option value="2">표지 2개 (반으로 잘라 씀)</option><option value="6">별표 6 크기 9×7.5cm (한 장에 6개)</option></select></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="cvPrint">보존상자표지 인쇄</button><button class="btn" id="blPrint">상자별 철 목록 인쇄</button></div>
+    <p class="sm" id="cvMsg" style="margin-top:8px"></p>
+   </div>
+   <div class="pan" id="exPan">
+    <h2>보존기간 경과 명단 (평가·폐기 검토 대상)</h2>
+    <p class="sm mut">보존기간은 종료연도 다음 해 1월 1일부터 셉니다. 예: 2015년 종결·5년 → 2020년 말까지, 2021년부터 경과. 영구·준영구와 연도·보존기간을 모르는 철은 빠집니다. 폐기는 기록물평가심의를 거쳐 정하므로, 이 명단은 심의에 올릴 대상을 뽑는 용도입니다.</p>
+    <div class="row"><label class="fld"><span>기준 연도</span><input id="exYear" inputmode="numeric" maxlength="4" style="width:6em"></label>
+     <label class="fld"><span>넣을 것</span><select id="exWhat" style="width:auto"><option value="past">이미 경과한 철</option><option value="pastNow">경과 + 기준 연도 말에 끝나는 철</option><option value="soon3">경과 + 3년 안에 끝나는 철</option></select></label>
+     <label class="fld hide" id="exSrcL"><span>대상</span><select id="exSrc" style="width:auto"><option value="all">전체 (대장 + 새로 입력)</option><option value="led">대장에 있던 철</option><option value="new">새로 입력한 철 (대장외)</option></select></label></div>
+    <div id="exSum" class="sm" style="margin:8px 0"></div>
+    <div class="row"><button class="btn p" id="exXlsx">경과 명단 엑셀</button> <button class="btn" id="exCsv" type="button">CSV로 저장</button></div>
+    <div id="exBy" class="exby26"></div>
+    <div id="evBox49"></div>
+    <div id="exPrev" class="exprev26"></div>
+   </div>
+   <div class="pan">
+    <h2>다른 저장</h2>
+    <div class="fg">
+     <div><button class="btn" id="outWork">전체 작업목록 엑셀</button> <span class="sm mut">모든 열 + 임시번호·서가·입력자·확정 여부. 사무실 검토용</span></div>
+     <div><button class="btn" id="outLedger">2차 대조용 대장 엑셀</button> <span class="sm mut">목록 양식에서 ‘전수조사 결과’ 칸을 뺀 대장. 휴대폰 점검 프로그램(서가전수조사.html)의 ‘대장 불러오기’가 바로 읽습니다. 서가관리번호(양식에 없으면 연번) 칸에 임시번호가 들어가 점검자가 라벨과 맞춰 봅니다</span></div>
+    </div>
+   </div>
+   <div class="pan">
+    <p class="sm" style="margin:0">진행 현황(철·확정·서가별 막대)은 <button type="button" class="btn s" data-t16="hub">작업 현황</button> 탭에서 봅니다.</p>
+    
+   </div>
+   </details>
+  </div>
+
+ </div>
+</section>
+</main>
+<div id="toast" aria-live="polite"></div><div id="toastTop" popover="manual" aria-live="polite"></div>
+<dialog id="modal" aria-modal="true"><div class="box" id="modalBox"></div></dialog>
+<input type="file" id="filePick" class="hide">
+<div id="print"></div>
+<script>
+<!--#include vendor/xlsx.full.min.js-->
+</script>
+<script>
+<!--#include vendor/exceljs.min.js-->
+</script>
+<script>
+<!--#include app/00-core-state-bus.js-->
+<!--#include app/00b-config.js-->
+<!--#include app/00c-preset51.js-->
+<!--#include app/01-app-header.js-->
+<!--#include app/02-state.js-->
+<!--#include app/03-storage-idb.js-->
+<!--#include app/04-autosave-file.js-->
+<!--#include app/05-store-helpers.js-->
+<!--#include app/06-ui-common.js-->
+<!--#include app/07-temp-ids.js-->
+<!--#include app/08-items.js-->
+<!--#include app/09-survey-open.js-->
+<!--#include app/10-workfile-merge.js-->
+<!--#include app/11-checks.js-->
+<!--#include app/12-header-banner.js-->
+<!--#include app/13-tabs.js-->
+<!--#include app/14-data-format.js-->
+<!--#include app/15-data-safety.js-->
+<!--#include app/16-shared-folder-merge.js-->
+<!--#include app/17-surveys.js-->
+<!--#include app/17b-sum52.js-->
+<!--#include app/18-global-search.js-->
+<!--#include app/19-design-prefs.js-->
+<!--#include app/20-start.js-->
+<!--#include app/21-shelves-rules.js-->
+<!--#include app/22-labels.js-->
+<!--#include app/23-input.js-->
+<!--#include app/24-suggest.js-->
+<!--#include app/25-tidy.js-->
+<!--#include app/26-names-dict.js-->
+<!--#include app/27-dept-merge.js-->
+<!--#include app/28-review-flow.js-->
+<!--#include app/29-output.js-->
+<!--#include app/29b-tpl-lib50.js-->
+<!--#include app/30-daily-report.js-->
+<!--#include app/31-retention-due.js-->
+<!--#include app/31b-appraisal49.js-->
+<!--#include app/32-sorted-export.js-->
+<!--#include app/33-forms.js-->
+<!--#include app/34-ledger-check.js-->
+<!--#include app/35-ledger-one-by-one.js-->
+<!--#include app/36-check-helpers.js-->
+<!--#include app/37-find-place.js-->
+<!--#include app/38-pair-missing.js-->
+<!--#include app/39-compare-past.js-->
+<!--#include app/40-stack-map.js-->
+<!--#include app/41-moves.js-->
+<!--#include app/42-boxes.js-->
+<!--#include app/43-sample-audit.js-->
+<!--#include app/43b-inspect43.js-->
+<!--#include app/44-boot.js-->
+<!--#include app/45-prefs-nav.js-->
+<!--#include app/46-paste-cells.js-->
+<!--#include app/47-ooxml-writer.js-->
+<!--#include app/48-terms.js-->
+<!--#include app/49-work-panel.js-->
+<!--#include app/50-undo.js-->
+<!--#include app/51-reports.js-->
+<!--#include app/52-map.js-->
+<!--#include app/53-access-lock.js-->
+<!--#include app/54-window-lock.js-->
+<!--#include app/55-batch-journal.js-->
+<!--#include app/56-delta-export.js-->
+<!--#include app/57-entry9.js-->
+<!--#include app/57r-r13.js-->
+<!--#include app/57s-frame15.js-->
+<!--#include app/57t-frame16.js-->
+<!--#include app/57u-export19.js-->
+<!--#include app/57v-guards30.js-->
+<!--#include app/57w-field42.js-->
+<!--#include app/58-start.js-->
+</script>
+</body>
+</html>
