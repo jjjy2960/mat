@@ -86,7 +86,7 @@ async function ledLoad(){
   let use=-1,cont=false;
   const info=`<p class="sm"><b>${esc(f.name)}</b> · 시트 ‘${esc(sc.ws.name)}’ · 머리글 ${F.hs}~${F.he}행 · 기록 <b>${data.length.toLocaleString()}</b>줄</p>
    <p class="sm">자동 연결: ${F.cols.filter(c=>!['x','blank','const'].includes(c.src)&&!RESSRC.has(c.src)&&!['found','at','by','flags','note'].includes(c.src)).map(c=>`${c.letter} ${esc(c.nice)}`).join(', ')}</p>`;
-  if(!G.length){const v=await modal(`<h3>대장 불러오기</h3>${info}<p class="sm">‘전수조사 결과’ 칸이 없어서, 결과 엑셀에는 오른쪽 끝에 점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수 칸을 붙입니다.</p>`,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return}
+  if(!G.length){const v=await modal(`<h3>대장 불러오기</h3>${info}<p class="sm">‘전수조사 결과’ 칸이 없어서, 결과 엑셀에는 오른쪽 끝에 점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수${F.cols.some(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box')?'':'·점검 보존상자'} 칸을 붙입니다.</p>`/* v75: 점검 보존상자 칸도 늘 붙는데 안내에서 빠졌었음 */,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return}
   else{const opts=[];
     if(lastF)opts.push({label:`이어서 점검 (${nm(lastF)}의 ${lastF.n.toLocaleString()}건을 가져옴)`,v:'c'+lastF.i,cls:'p'});
     if(empty)opts.push({label:`새로 점검 (${nm(empty)}에 씀)`,v:'n'+empty.i,cls:lastF?'':'p'});
@@ -108,7 +108,7 @@ async function ledLoad(){
     {const add53=[['cnote','비고',22],['cBy','점검자',9],['cflags','자동검사',22]].filter(([k])=>gc[k]==null);if(add53.length)Object.assign(gc,ledAddCols(F,add53.map(a=>a[1]),add53.map(a=>a[0]),add53.map(a=>a[2])))}}
   /* 포장 박스 칸: 대장 어디든 ‘포장박스’ 칸이 있으면 쓰고, 없으면 오른쪽 끝에 붙임 */
   if(!gc.pack){const pc=F.cols.slice().reverse().find(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box'&&!G.some(g=>g.i!==use&&Object.values(g.cols).includes(x.c)));
-    if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key}else Object.assign(gc,ledAddCols(F,['점검 보존상자'],['pack'],[9])/* v74: 열 이름을 '포장박스'→'점검 보존상자'. 대장에 원래 있는 보존상자 열과 섞이지 않게 '점검'을 붙임. 옛 '포장박스' 열도 계속 읽음 */)}
+    if(pc){gc.pack=pc.c;pc.src='pack';delete pc.key;if(!/보존상자/.test(pc.leaf))toast('대장의 ‘'+pc.leaf+'’ 칸에 점검 보존상자 번호를 적습니다. 열 이름은 대장 그대로 둡니다')/* v75: 옛 ‘포장박스’ 칸을 다시 쓸 때 이름이 안 바뀌는 까닭을 알림 */}else Object.assign(gc,ledAddCols(F,['점검 보존상자'],['pack'],[9])/* v74: 열 이름을 '포장박스'→'점검 보존상자'. 대장에 원래 있는 보존상자 열과 섞이지 않게 '점검'을 붙임. 옛 '포장박스' 열도 계속 읽음 */)}
   /* 비고: 결과 칸의 비고가 점검 비고. 대장 자체 비고 열이 따로 있으면 원래 값 그대로 */
   for(const c of F.cols)if(c.src==='note'&&c.c!==gc.cnote){c.src='x';c.key=c.key||('n'+c.letter)}
   for(const c of F.cols)if(c.src==='x'&&!c.key)c.key='c'+c.letter;
@@ -325,7 +325,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
    </div>
    <div class="pan"><h3 style="margin-top:0">점검 결과 엑셀</h3>
     <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}<br>${esc(round66())}</p>
-    <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 권수 차이, 자동검사.</p>
+    <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수·점검 보존상자)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 권수 차이, 자동검사.</p>
     <div class="row"><button class="btn p" id="ckXlsx">점검 결과 엑셀 저장</button>${live().some(x=>x.mvd||previous34(x))?`<label class="sm"><input type="checkbox" id="ckMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>`:''}</div></div>`;
   ckNavWire(box);hereWire(s);
   if(!CKS.seq){const b=document.createElement('button');b.className='btn s';b.id='listMove33';b.textContent='서가 재배치';b.onclick=()=>openMove33(s);$('#ckSeqBtn').after(b)}

@@ -13,7 +13,7 @@ const mode44=()=>{
 function uxDevice(){StateP.notify();
  const root=document.documentElement,d=mode44(),phone=d==='phone',tablet=d==='tablet',switched=root.dataset.screen!==d;
  root.dataset.screen=d;const kbOpen=root.classList.contains('kb14')&&(root.dataset.layout13==='wide'||root.dataset.layout13==='portrait');const land=(kbOpen?root.dataset.layout13==='wide':(screen.orientation?.type?screen.orientation.type.startsWith('landscape'):innerWidth>=innerHeight))&&!(tablet&&innerWidth<900);  /* v34 가로 분할 화면(창 3분의 2, 약 750px)은 두 칸 배치가 비좁아 세로 화면처럼 한 칸씩 */root.dataset.layout13=phone?'phone':tablet?(land?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
- document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&!land&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);if(typeof place34==='function')place34(phone);
+ document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&!land&&innerWidth<900,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);if(typeof place34==='function')place34(phone);if(typeof place75==='function')place75(tablet&&root.dataset.layout13==='wide');
  $('#uxPrefs').textContent=names44[d]+' · 화면 설정';
  $('#uxSide').open=d==='pc'&&uxWide.matches; if(switched||paneSw)pane50('write');
  $('#tabs').setAttribute('aria-orientation',d==='pc'&&innerWidth>=1024?'vertical':'horizontal');

@@ -34,8 +34,9 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   if(DESK)return;
   /* v32: 태블릿·휴대폰에서 받은 파일을 바로 메신저·메일·드라이브로 보냄 (브라우저가 파일 공유를 지원할 때만) */
   const file=share32File(blob,name);
-  if(file)toast('작업 파일을 저장했습니다. 관리 PC로 바로 보낼 수 있습니다',null,{label:'보내기',fn:()=>navigator.share({files:[file],title:name}).catch(e=>{if(e&&e.name!=='AbortError')toast('보내지 못했습니다. 저장된 파일을 직접 보내 주세요','w')})});
-  else toast('작업 파일을 저장했습니다. 다운로드 폴더를 확인하세요')}
+  /* v75: 웹은 내려받기를 요청만 할 뿐 파일이 다 써졌는지 알 수 없음 → '저장했습니다' 대신 내려받는 중이라고 쓰고, 찾을 파일 이름을 보여 줌 */
+  if(file)toast('작업 파일을 내려받는 중입니다 · '+name+' · 관리 PC로 바로 보낼 수 있습니다',null,{label:'보내기',fn:()=>navigator.share({files:[file],title:name}).catch(e=>{if(e&&e.name!=='AbortError')toast('보내지 못했습니다. 저장된 파일을 직접 보내 주세요','w')})});
+  else toast('작업 파일을 내려받는 중입니다. 다운로드 폴더에서 '+name+' 파일을 확인하세요')}
 function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
 const FC_SKIP=new Set(['okDev','cAt','cBy','mvBy','mvd','mvFrom']);

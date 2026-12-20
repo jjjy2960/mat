@@ -1705,3 +1705,18 @@ input[type=radio],input[type=checkbox]{accent-color:var(--brand)}
 #move33 #apply33:disabled{background:#e6ebed;color:#4b5a63;border-color:#c9d3d8;opacity:1}
 html[data-skin=night] #move33 #apply33:disabled{background:#2a3338!important;color:#aab6bd!important;border-color:#3b474e}/* 밤 화면의 주 단추 색 규칙이 !important라 같이 붙임 */
 html[data-skin=high] #move33 #apply33:disabled{background:#222!important;color:#fff!important;border-color:#fff;border-style:dashed}
+
+/* v75: 태블릿 가로 입력 배치 (place75가 html.in75를 붙임) — [입력 설정]·[실물 대조]는 위 서가 줄, '직전 저장'은 번호 칸 안 */
+html.in75 #t-input .ibar .bar27{display:flex;flex-wrap:nowrap;gap:6px;margin:0}
+html.in75 #t-input .ibar .bar27 button{min-height:var(--hit13,44px);padding-inline:8px;font-size:13px;white-space:nowrap}
+html.in75 #t-input .ibar .bar27 #last27{display:none}
+html.in75 #form .numbox #lastI32{flex:1 1 0;min-width:0;width:auto;margin:0 0 0 4px;padding:2px 6px;min-height:44px;border:0;border-left:1.5px dashed rgba(58,46,0,.35);border-radius:0;background:transparent;color:var(--labk);font-size:12px;line-height:1.3;display:flex;flex-wrap:wrap;align-content:center;gap:0 5px}
+html.in75 #form .numbox #lastI32 b:last-child{display:none}
+html.in75 #form .numbox #lastI32 span:nth-child(3){flex:1 1 100%}
+html.in75 #form .numbox #fId{width:5.2em;flex:0 0 auto}
+html.in75 #t-input .ibar #todayCnt{display:none}
+html.in75 #t-input .ibar{flex-wrap:wrap;column-gap:6px}
+html.in75 #form #compare50:not([hidden]),html.in75 #form #numHint:not([hidden]){display:inline-block;vertical-align:middle;margin:6px 14px 4px 0}
+/* v75: 터치 PC(폭 1280 이상)에서 위 빠른 메뉴 줄(#mobile44, 약 59px)이 화면 위에 붙는데, 번호·저장 줄은 그 높이를 빼고 붙어
+   [저장하고 다음 철] 가운데를 메뉴의 [이동]이 덮었음(1280×460 재현). 상태 줄은 이미 56px 아래로 내렸으므로 번호 줄도 그만큼 내림 */
+html[data-screen=pc]:not(.rail15) body:has(#mobile44:not([hidden])) #t-input .numrow{top:calc(var(--offset31,0px) + 59px)!important}

@@ -215,6 +215,12 @@ async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)re
    휴대폰은 [도구] 버튼으로 여닫는 묶음 안에 둠(열었을 때 버튼 바로 아래 나오게). */
 function place34(phone){const m=$('#more9'),slot=$('#quickSlot'),box=$('#moreBox');if(!m||!slot||!box)return;
   if(phone){if(m.parentElement!==slot)slot.appendChild(m)}else if(m.nextElementSibling!==box&&m.nextElementSibling?.id!=='pins9')($('#pins9')||box).before(m)}
+/* v75: 태블릿 가로 입력 — [입력 설정]·[실물 대조] 줄을 위 서가 줄로, '직전 저장'을 번호 칸 안으로 옮김.
+   제목 칸이 화면 높이 64%에 있어 가상 키보드에 가렸음(1120×610 기준) → 두 줄을 없애 제목 칸을 올림. 다른 화면에서는 원래 자리로 되돌림 */
+function place75(on){const ib=$('#t-input .ibar'),f=$('#form'),bar=$('#t-input .bar27'),li=$('#lastI32'),nb=$('#form .numbox'),row=$('#form .numrow');if(!ib||!f||!bar||!li||!nb||!row)return;
+  document.documentElement.classList.toggle('in75',on);
+  if(on){if(bar.parentElement!==ib)ib.firstElementChild.after(bar);if(li.parentElement!==nb)nb.appendChild(li)}
+  else{if(bar.parentElement!==f)f.prepend(bar);if(li.parentElement!==f)row.before(li)}}
 /* ---- 화면 붙이기 ---- */
 (()=>{const tb=fEl('Title').parentElement;
   const sug=document.createElement('div');sug.id='sug9';sug.className='sug9 sm';sug.hidden=true;sug.setAttribute('role','status');tb.insertBefore(sug,$('#recentT'));
