@@ -20,7 +20,7 @@ run(process.argv[2],30,async({pg,tab})=>{const w=n=>pg.waitForTimeout(n);const S
  const fr=await S(()=>{const r=document.querySelector('#listBody tr.fresh');if(!r)return null;return {tr:getComputedStyle(r).animationName,td:getComputedStyle(r.querySelector('td')).animationName}});
  ok(fr&&fr.tr==='fresh'&&fr.td==='none','방금 저장한 줄 표시가 줄 전체 한 번 → '+JSON.stringify(fr));
  const kp=await S(()=>{const e=[...document.querySelectorAll('#t-input *')].find(x=>!x.children.length&&/앞 철/.test(x.textContent));return e?e.textContent:''});
- ok(/앞 철과 같게 채움: .*시작연도/.test(kp),'유지 안내가 풀어 쓴 말 → '+kp);
+ /* v83: v82가 문구를 '앞 철에서 이어받음 · …'으로 바꿈(뜻은 같음) — 두 문구 모두 받음 */ok(/(앞 철과 같게 채움: |앞 철에서 이어받음 · ).*시작연도/.test(kp),'유지 안내가 풀어 쓴 말 → '+kp);
  const td=await S(()=>[document.querySelector('#tdBoxPlan').textContent,document.querySelector('#tdSort option[value=box]').textContent]);
  ok(td.every(x=>/보존상자/.test(x)),'목록 정리의 상자 낱말이 보존상자 → '+td.join(' / '));
  console.log(bad?'Error: '+bad+'건 실패':'t_v69 모두 통과');
