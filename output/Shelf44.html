@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-20-125">
-<title>서가 목록 작성 (수정본 12-15R76)</title>
+<meta name="app-version" content="2026-12-20-126">
+<title>서가 목록 작성 (수정본 12-15R77)</title>
 <style>
 
 
@@ -2793,7 +2793,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="34" height="26" rx="4" fill="#ffd84a"/><rect x="3" y="7" width="34" height="26" rx="4" fill="none" stroke="#b89400" stroke-width="1.5" stroke-dasharray="3 2"/><text x="20" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2e00" font-family="sans-serif">A-01</text></svg>
-  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R76</span></small></div>
+  <div><b>서가 목록 작성</b><small>목록 만들기 · 대장 점검 · <span class="ver44">수정본 12-15R77</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3280,7 +3280,7 @@ const RecoveryP=(()=>{
  StateP.bind('safety',()=>points23());
  StateP.listen(s=>{
   const el=$('#recover54');const issue=saveErr||failed&&'비상 기록 저장 실패'||notice;
-  el.hidden=!s.sid||!issue;if(!el.hidden){$('span',el).textContent=issue+(saveErr?' · 자동 재시도 '+attempt+'/3':'');$('[data-p54=retry]',el).disabled=s.readonly}
+  el.hidden=!s.sid||!issue;if(!el.hidden){$('span',el).textContent=issue+(saveErr?' · 자동 재시도 '+attempt+'/3 · 닫거나 새로 고치기 전에 [긴급 저장]을 누르세요':'');$('[data-p54=retry]',el).disabled=s.readonly}
  });
  return {queue,result}
 })();
@@ -3481,6 +3481,12 @@ async function shelf30(s,last,size){
 
 /* 아직 디스크에 다 쓰이지 않은 것: 창을 닫는 순간 비상 기록(localStorage, 바로 씀)으로 남겨 다음에 열 때 되살림 */
 const unsaved=new Set();let metaUns=false;
+/* v72: 비상 기록을 설정 저장소(localStorage)와 창 저장소(sessionStorage) 두 곳에 적음.
+   새로 고침 때 브라우저가 가끔 빈 설정 저장소로 열려(시험용 크롬에서 확인) 기기 저장이 실패하던 중이면 방금 넣은 철을 잃었음 */
+const PEND=['localStorage','sessionStorage'];
+function pendWrite(txt){let ok=false;for(const k of PEND)try{window[k].setItem('slr-pend',txt);ok=true}catch(e){quiet(e)}return ok}
+function pendDrop(){for(const k of PEND)try{window[k].removeItem('slr-pend')}catch(e){quiet(e)}}
+function pendRead(sid){let best=null,bad=null;for(const k of PEND)try{const j=JSON.parse(window[k].getItem('slr-pend')||'null');if(j&&j.sid===sid&&(!best||(j.t||0)>(best.t||0)))best=j}catch(e){bad=e}if(!best&&bad)throw bad;return best}
 function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
   const ids=[...new Set([...unsaved,...pendItems])];if(!ids.length&&!metaUns&&!pendMeta.v)return;
   try{let meta=null;if(metaUns||pendMeta.v){meta=M}
@@ -3488,14 +3494,14 @@ function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
     /* v16: 큰 일괄 작업의 되돌리기 기록(M.batches)이 localStorage 한도(약 5MB)를 넘겨 비상 저장이 꺼지던 문제 →
        너무 크면 batches만 빼고 씀(되살릴 때는 기기 저장본의 batches를 씀) */
     if(meta&&txt.length>1.5e6&&meta.batches?.length)txt=JSON.stringify({sid:M.sid,t:now(),meta:{...meta,batches:undefined,noBatches16:1},items});
-    localStorage.setItem('slr-pend',txt);return true}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 작업 파일을 저장하세요')}}
-function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v){try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}}}
+    if(pendWrite(txt))return true;throw Error('저장소 막힘')}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 작업 파일을 저장하세요')}}
+function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v)pendDrop()}
 const itT=it=>Math.max(it.at||0,...Object.values(it.ft||{}).map(Number).filter(x=>x>0));
-function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('slr-pend')||'null');
-  if(j&&M&&j.sid===M.sid){for(const it of (j.items||[])){if(!it||!it.id)continue;const c=I.get(it.id);if(!c||itT(it)>=itT(c)&&JSON.stringify(c)!==JSON.stringify(it)){I.set(it.id,it);pendItems.add(it.id);n++}}
+function journalRecover(){let n=0;try{const j=M?pendRead(M.sid):null;
+  if(j){for(const it of (j.items||[])){if(!it||!it.id)continue;const c=I.get(it.id);if(!c||itT(it)>=itT(c)&&JSON.stringify(c)!==JSON.stringify(it)){I.set(it.id,it);pendItems.add(it.id);n++}}
     if(j.meta?.noBatches16){delete j.meta.noBatches16;if(M.batches)j.meta.batches=M.batches}
     if(j.meta&&(j.meta.seenT||0)>=(M.seenT||0)&&JSON.stringify(j.meta)!==JSON.stringify(M)){M=j.meta;pendMeta.v=true;n++}}
-  if(!n&&j?.sid===M.sid)localStorage.removeItem('slr-pend')}catch(e){toast('비상 저장 기록을 읽지 못했습니다. 최근 저장 내용을 확인하세요.','w')}
+  if(!n&&j)pendDrop()}catch(e){toast('비상 저장 기록을 읽지 못했습니다. 최근 저장 내용을 확인하세요.','w')}
   return n}
 let metaEpoch53=0;
 /* v38: '바뀐 것 N건'이 저장 횟수를 세어 2~3배로 부풀던 문제 → 내보낸 뒤 바뀐 철 수(+설정 변경 1)만 셈 */
@@ -3532,7 +3538,7 @@ function doFlush(){
     tx.oncomplete=()=>{changed.finish();BatchQ.committed();for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';lsSet('slr-idb','1');showSave();res()};
     tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
   }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr='저장 오류: '+e.message;showSave();res()}})}
-function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
+function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;pendDrop();dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
   const fail=e=>{saveErr='지우지 못했습니다: '+(e&&e.message||'');showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
   if(mode==='ls'){try{localStorage.removeItem('slr-doc');res(true)}catch(e){fail(e)}return}
   let tx;try{tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear()}catch(e){try{tx?.abort()}catch{}return fail(e)}
@@ -3659,6 +3665,9 @@ async function check23(w){
 function plainErr39(e,only){const m=String(e?.message||e||'');let t='';
  if(/SHA-256 불일치|검증값 누락|검증값 없음/.test(m))t='파일이 저장된 뒤 바뀌었거나 옮기는 중 손상되었습니다. 보낸 기기에서 파일을 다시 저장해 받으세요';
  else if(/백업 구성 오류/.test(m))t='백업 ZIP 안의 파일이 빠졌거나 손상되었습니다. 백업 ZIP을 다시 만들거나 다시 받으세요';
+ /* v72: 브라우저·엑셀 읽기 도구의 영어 원문이 그대로 나오던 것 */
+ else if(/JSON|Unexpected (end|token)|Unterminated/.test(m))t='파일이 비었거나 중간에 잘렸습니다. 보낸 기기에서 다시 저장해 받으세요';
+ else if(/zip|central directory|End of data|size mismatch/i.test(m))t='엑셀 파일이 아니거나 받는 중에 깨졌습니다. 파일을 다시 받아 보세요';
  return only?t:t?t+' ('+m+')':m}
 async function protected23(w){
  w.protected23=true;w.integrity23=await proof23(w);return JSON.stringify(w)
@@ -5090,7 +5099,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">수정본 12-15R76 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">수정본 12-15R77 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -7534,7 +7543,7 @@ async function ledLoad(){
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
   if(M&&I.size)snapTake('대장 불러오기 전');/* v62: 막히는 경우(이미 대장·기호 L)나 파일을 안 고른 경우에도 복구 지점이 쌓이던 것 → 파일을 고른 뒤 */
   toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
-  let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(e.message)}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
+  let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(plainErr39(e))}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
   if(all.length>6){/* v39: 7장 이상이면 버튼 대신 고르기 칸에 모든 시트 (예전엔 앞 6장만 보여 나머지는 고를 수 없었음) */
    const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p><label class="fld"><span>시트</span><select id="ledSh">${all.map((s,i)=>`<option value="${i}">‘${esc(s.ws.name)}’ ${s.nrows.toLocaleString()}줄</option>`).join('')}</select></label>`,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return;sc=all[+($('#ledSh')?.value||0)]||all[0]}
   else if(all.length>1){const L=all.slice(0,6);const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p>`,[{label:'취소',v:null},...L.map((s,i)=>({label:`‘${s.ws.name}’ ${s.nrows.toLocaleString()}줄`,v:'s'+i,cls:i===0?'p':''}))]);if(!v)return;sc=L[+v.slice(1)]}
@@ -9234,7 +9243,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R76</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서고 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">수정본 12-15R77</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -13118,7 +13127,7 @@ function skip42(){const by=new Map();for(const it of I.values()){if(it.dev==='LE
   const out=[];let n=0;for(const [c,g] of [...by].sort((a,b)=>ncmp(a[0],b[0]))){const miss=[];for(let i=1;i<g.max;i++)if(!g.has.has(i))miss.push(i);if(!miss.length)continue;n+=miss.length;out.push(c+': '+miss.slice(0,15).map(i=>fmtId(c,i)).join(', ')+(miss.length>15?` 외 ${miss.length-15}개`:''))}
   return n?n+'개 ('+out.join(' / ')+')':0}
 let dirty23=false;
-try{dirty23=!!localStorage.getItem('slr-pend')}catch{}
+try{dirty23=!!(localStorage.getItem('slr-pend')||sessionStorage.getItem('slr-pend'))}catch{}
 boot().then(async()=>{
  draw32();if(M&&!READONLY&&RECOVERED){
  try{await flush();validRows23([...I.values()]);if(saveErr)throw Error(saveErr);
