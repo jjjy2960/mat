@@ -16,10 +16,8 @@ run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout
  ok(P[1].t==='5년 계획 수립'&&!P[1].ret,'한 줄 입력: 제목 안의 5년은 보존기간으로 읽지 않음 → '+JSON.stringify(P[1]));
  ok(P[2].t==='회의록'&&P[2].d==='총무과','한 줄 입력: 줄 끝 낱말은 지금처럼 칸으로 → '+JSON.stringify(P[2]));
 
- // 2. [연도 모름]
- if(await has('#yUnk71')){await S(()=>document.querySelector('#yUnk71').click());await w(150);ok(await pg.inputValue('#fY1')==='미상','[연도 모름] → 미상 → '+await pg.inputValue('#fY1'));await S(()=>document.querySelector('#yUnk71').click());await w(150);ok(await pg.inputValue('#fY1')==='','다시 누르면 비움 → '+await pg.inputValue('#fY1'))}
- else ok(false,'[연도 모름] 단추 없음');
-
+ // 2. ‘모르면 ?’ 안내(숫자 키패드라 ?를 칠 수 없음)를 [연도 모름]으로
+ {const t=await S(()=>document.querySelector('#lb_y1').parentElement.innerText);ok(!/모르면 \?/.test(t)&&/연도 모름/.test(t),'생산연도 안내 → '+t.replace(/\s+/g,' '))}
  // 3. 고치기에서 상자 번호 바꾸기
  const a=await save('상자고침철',{Y1:'2012',Ret:'5'});
  await S(id=>openEdit(id),a);await w(300);
@@ -46,16 +44,18 @@ run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout
  for(let i=0;i<3&&await pg.$('#modal.on');i++)await modal('first');
 
  // 6. 다른 서가 철을 고치고 돌아오면 면·칸이 남음
+ await S(()=>{const M=__slr.M,t=Date.now();for(let i=1;i<=14;i++){const k='09-'+String(i).padStart(2,'0');if(!M.shelves[k])M.shelves[k]={id:k,t,order:100+i,done:0,tf:{}}}});
  const s0=await S(()=>__slr.M.cur.shelf);const other=await S(s=>Object.keys(__slr.M.shelves).find(k=>k!==s&&!__slr.M.shelves[k].del),s0);
  await S(()=>{const e=document.querySelector('#qClear');if(e&&e.offsetParent)e.click()});await w(250);if(await pg.$('#modal.on'))await modal('last');
+ await tab('input');await w(300);
  await shelf(other);await S(()=>{const M=__slr.M;M.cur.p27={...(M.cur.p27||{}),side:'앞면',level:'3칸'}});
  await S(id=>openEdit(id),a);await w(350);await S(()=>document.querySelector('#eCancel').click());await w(350);if(await pg.$('#modal.on'))await modal('last');await w(250);
  {const r=await S(()=>({s:__slr.M.cur.shelf,p:(__slr.M.cur.p27||{}).side+'/'+(__slr.M.cur.p27||{}).level}));ok(r.s===other&&r.p==='앞면/3칸','다른 서가 철을 고치고 돌아오면 면·칸 그대로 → '+JSON.stringify(r))}
 
  // 7. 서가 판 안 찾기
  await S(()=>document.querySelector('#shPick').click());await w(350);
- if(await has('#pick71q')){await pg.fill('#pick71q',other);await w(200);const n=await S(()=>[...document.querySelectorAll('#modalBox table.rk [data-go]')].filter(c=>!c.hidden).length);ok(n>=1&&n<=3,'서가 판에서 번호로 찾기 → 보이는 칸 '+n)}
- else ok(false,'서가 판에 찾기 칸 없음 (서가 '+await S(()=>shelfList().length)+'개)');
+ if(await has('#pick71q')){await pg.fill('#pick71q',other);await w(200);const n=await S(()=>{const box=document.querySelector('#modalBox .scroll').getBoundingClientRect();return [...document.querySelectorAll('#modalBox table.rk [data-go]')].filter(c=>{const r=c.getBoundingClientRect();return !c.hidden&&r.height>0&&r.top>=box.top-2&&r.bottom<=box.bottom+2}).length});ok(n>=1&&n<=3,'서가 판에서 번호로 찾기 → 화면에 보이는 칸 '+n)}
+ else ok(false,'서가 판에 찾기 칸 없음 (서가 '+await S(()=>Object.keys(__slr.M.shelves).length)+'개)');
  for(let i=0;i<3&&await pg.$('#modal.on');i++)await modal('first');
 
  // 8. 현장 모드에서 이 기기가 오늘 넣은 철 지우기
