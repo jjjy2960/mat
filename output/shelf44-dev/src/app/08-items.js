@@ -17,7 +17,7 @@ const normT=s=>{s=String(s||'');let v=NT7.get(s);if(v===undefined){if(NT7.size>3
 const normT0=s=>String(s||'').toLowerCase().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\s\-_.,·ㆍ()\[\]{}「」『』<>〈〉《》"'“”‘’~]/g,'');
 const parseVol=v=>{const m=/^\s*(\d+)\s*[/／]\s*(\d+)\s*$/.exec(v||'');return m?{k:+m[1],n:+m[2]}:null};
 /* 제목 앞 연도: ‘2012.’, ‘2015년도’, ‘2014-2015.’, ‘2007년~2014년’ → [시작, 끝] */
-const tYear=t=>{const m=/^\s*[‘'"(\[]?((?:1[5-9]|20)\d{2})(?:\s*년?\s*[-~～]\s*((?:1[5-9]|20)\d{2}))?(?=\s*[.년·,\-)\]]|\s|$)/.exec(t||'');return m?[+m[1],+(m[2]||m[1])]:null};
+const tYear=t=>{/* v70: '2000-3호 관련철'의 2000을 연도로 읽어 이어받은 연도를 덮었음 */if(/^\s*[‘'"(\[]?\d{4}\s*-\s*\d{1,3}\s*(호|번|차)/.test(t||''))return null;const m=/^\s*[‘'"(\[]?((?:1[5-9]|20)\d{2})(?:\s*년?\s*[-~～]\s*((?:1[5-9]|20)\d{2}))?(?=\s*[.년·,\-)\]]|\s|$)/.exec(t||'');return m?[+m[1],+(m[2]||m[1])]:null};
 /* 귀속·학년도처럼 1년 차이는 흔함 → 2년 넘게 벗어날 때만 검사에 올림 */
 const tyOff=(ty,y1,y2,slack)=>{if(!ty||!(y1||y2))return false;const a=+(y1||y2),b=+(y2||y1);return ty[1]<a-slack||ty[0]>b+slack};
 const formList=()=>{const c=typeof fCol==='function'&&M?fCol('form'):null;return [...new Set([...FORMS,...((c&&c.opts)||[])])]};

@@ -1273,7 +1273,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <div id="switch50" role="group" aria-label="입력 작업"><button data-pane50="write" aria-pressed="true">철 입력</button><button data-pane50="list">등록 목록</button><button data-pane50="tools">서가·설정</button></div>
 <div id="uxBar"><strong id="uxWhere"></strong><button class="btn" id="uxFocus">집중 입력</button><button class="btn" id="uxPast">이 철 이력</button><button class="btn" id="uxGoMap">배치도</button></div>
  <div class="ibar">
-  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off" placeholder="예: 01-01"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><span id="left36" class="left36" aria-live="polite"></span></div>
+  <div class="grp"><label for="inShelf">서가</label><button class="btn s" id="shPrevB" aria-label="이전 서가" title="앞 서가">◀</button><input id="inShelf" class="shelfin" autocomplete="off" enterkeyhint="go" placeholder="예: 01-01"><button class="btn s" id="shNextB" aria-label="다음 서가" title="다음 서가">▶</button><button class="btn s" id="shPick" title="서가 판에서 고르기">서가 판</button><span id="left36" class="left36" aria-live="polite"></span></div>
   <div class="grp"><button class="btn s boxtg" id="boxToggle" aria-pressed="false" title="상자 담기 켜기/끄기 (Alt+B)"><span class="sw" aria-hidden="true"></span>상자 담기 <b>끔</b></button><input id="boxNo" hidden inputmode="text" style="width:4.5em" title="지금 상자 번호" aria-label="지금 상자 번호" placeholder="상자 번호"><span class="boxst" id="boxSt" hidden></span><button class="btn s" id="boxNew" hidden>새 상자</button></div>
   <div class="grp" id="shEnd34" style="margin-left:auto"><span class="sm mut" id="todayCnt"></span><button class="btn s" id="shDone">이 서가 끝</button></div>
  </div>
@@ -1281,7 +1281,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   <div class="form" id="form">
    <div class="bar27"><button id="route27">위치</button><button id="pin27">입력 설정</button><button id="cmp27">실물 대조</button><button id="last27">이어서 입력</button></div><div class="recent" id="recent"></div>
    <button class="preview32" id="lastI32" hidden></button><div class="numrow">
-    <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false"></div>
+    <div class="numbox"><input id="fId" autocomplete="off" aria-label="임시번호" spellcheck="false" enterkeyhint="next"></div>
     <button class="btn p savebtn" id="fSave">저장하고 다음 철</button>
    </div><div class="inline-warn" id="fWarn" role="status"></div><!-- v41: 저장 전 경고를 저장 버튼 바로 아래로(태블릿에서 화면 밖 920px에 떠서 안 보이던 문제) --><div id="compare50" hidden></div><div id="issues50" role="alert" hidden></div><div class="numhint" id="numHint">철에 붙인 라벨과 임시번호가 같은지 확인하세요.</div>
    <div class="fg">
@@ -1299,10 +1299,10 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
      <div class="row"><input id="fRet" enterkeyhint="done" style="width:6.5em" autocomplete="off"><div class="chips" id="retChips"></div></div></div>
     <details class="more" id="moreBox"><summary>등록여부·형태·상태·비고·양식의 다른 칸<span id="moreSum" class="xs"></span></summary>
      <div class="fg" style="margin-top:6px">
-      <div class="row"><div class="chips" id="regChips"></div><input id="fRegNo" placeholder="등록번호 (보이면)" style="width:14em"></div>
+      <div class="row"><div class="chips" id="regChips"></div><input id="fRegNo" enterkeyhint="done" placeholder="등록번호 (보이면)" style="width:14em"></div>
       <div><div class="lbl"><span id="lb_form">형태</span></div><div class="chips" id="formChips"></div></div>
       <div><div class="lbl"><span>상태</span></div><div class="chips" id="condChips"></div></div>
-      <div><div class="lbl"><span id="lb_note">비고</span></div><input id="fNote" autocomplete="off"><div class="chips" id="noteChips" style="margin-top:6px"></div></div>
+      <div><div class="lbl"><span id="lb_note">비고</span></div><input id="fNote" enterkeyhint="done" autocomplete="off"><div class="chips" id="noteChips" style="margin-top:6px"></div></div>
       <div id="xFields"></div>
      </div>
     </details>

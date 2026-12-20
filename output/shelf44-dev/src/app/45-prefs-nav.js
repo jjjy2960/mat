@@ -80,7 +80,7 @@ $('#uxPrefs').onclick=async()=>{
 };
 $('#uxFocus').onclick=()=>{pane50('write');ux.focus=!ux.focus;lsSet('slr-ux21',JSON.stringify(ux));uxDevice();fEl('Title').focus()};
 $('#uxGoMap').onclick=()=>{go('hub');$('#uxMap').open=true;$('#uxMap').scrollIntoView({block:'start'})};
-$('#uxPast').onclick=()=>{const id=fEl('Id').value;if(I.has(id))actions49('item',id);else actions49('history')};
+$('#uxPast').onclick=()=>{let id=fEl('Id').value;/* v70: 새 입력 상태에서는 빈 창이 떴음 → 방금 저장한 철 */if(!I.has(id)&&M.cur.stop27&&I.has(M.cur.stop27.id))id=M.cur.stop27.id;if(I.has(id))actions49('item',id);else actions49('history')};
 function uxSideDraw(){
  if(!M||TAB!=='input')return;
  const s=curShelf(),r=M.shelves[s];$('#uxWhere').textContent=(s?'서가 '+s:'서가 선택')+' · '+(r?.asg||M.dev.name)+' · '+(F.mode==='edit'?'수정 중 '+F.id:(M.cur.next||''));

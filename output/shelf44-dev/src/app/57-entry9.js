@@ -159,7 +159,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   const keepY2=yNum(v.y2)&&yNum(v.y1)&&yNum(v.y2)>yNum(v.y1);
   /* 12-15R23: [묶음 등록]을 합침 — 첫 권 번호(예: 3/5부터)와, 한 해만 고르면 입력 칸의 연도 범위(예: 2015~2019)를 그대로 씀 */
   const rows=(a,b,n,s0=1)=>{const out=[];if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
-    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=sr38&&!keep?short38(y):ty&&!keep?v.title.replace(String(ty[0]),String(y)).replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y)):v.title;
+    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=sr38&&!keep?short38(y):ty&&!keep?v.title.replace(String(ty[0]),'\u0001').replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y+ty[1]-ty[0])/* v70: 2014~2015가 2014~2014로 됐음 → 간격 유지 */).replace('\u0001',String(y)):v.title;
       out.push({title:t,y1:keep?v.y1:y,y2:keep?v.y2:y,vol:n>1?k+'/'+n:''})}
     if(out.length>500)return null;return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))};
   const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${sr38?`제목의 두 해(${esc(sr38[2]+sr38[3].trim()+sr38[4])})를 함께 해마다 바꿔 넣습니다.`:ty?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>
@@ -179,7 +179,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
     const ex=I.get(r.id);if(ex&&ex.del){for(const f of FIELDS)setF(ex,f,clone(a[f]??null),t);ex.pos=t;ex.batch=group}else{for(const f of FIELDS)if(a[f]!=null)a.ft[f]=t;a.log=[];I.set(r.id,a)}markItem(r.id)}
   {const T0=Date.now();e9Put(o=>{o.log=(o.log||[]).concat(R.map(r=>({i:r.id,s,t:T0,d:null,c:0,ck:[],w:0,via:'batch'}))).slice(-3000)})}
   const rv=new Map(R.map(r=>[r.id,I.get(r.id).revision?.id])); /* v37: 지운 철의 이력을 남기고, 묶음 취소는 이력 유무가 아니라 그 뒤 고쳤는지로 판단 */
-  const last=parseId(R[R.length-1].id);M.cur.next=nextFree(M.dev.code,last.code===M.dev.code?last.n+1:1,reserved13());/* v56(B4) */markMeta();lastNew=R[R.length-1].id;
+  const last=parseId(R[R.length-1].id);{/* v70: 앞 번호부터 묶음 등록하면 다음 번호가 뒤로 갔음 */const p70=parseId(M.cur.next);M.cur.next=nextFree(M.dev.code,Math.max(last.code===M.dev.code?last.n+1:1,p70&&p70.code===M.dev.code?p70.n:1),reserved13())}/* v56(B4) */markMeta();lastNew=R[R.length-1].id;
   carry27(Object.assign({},v,{y1:R[R.length-1].y1,y2:R[R.length-1].y2}));renderList();renderBox();renderTodayCnt();await flush();if(saveErr)return toast(saveErr,'w');
   const ids=R.map(r=>r.id);
   const undo=async()=>{if(!ids.every(k=>I.get(k)?.batch===group&&!I.get(k).del&&I.get(k).revision?.id===rv.get(k)))return toast('고친 철이 있어 묶음 전체를 취소할 수 없습니다','w');

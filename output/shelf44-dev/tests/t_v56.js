@@ -14,8 +14,8 @@ run(F,24,async({pg,tab})=>{
  // A6
  const a=await pg.inputValue('#fId');await save('권호 시험 철');
  await pg.click('#qVol');await w(300);const b=await pg.inputValue('#fId');
- ok((await item(a)).vol==='1/2','[다음 권]이 앞 철을 1/2로 바꿈 (준비)');
  await pg.press('#fTitle','Enter');await w(500);await closeModal();
+ ok((await item(a)).vol==='1/2','[다음 권] 뒤 저장하면 앞 철이 1/2 (준비, v70: 저장할 때 바뀜)');
  ok((await item(b))?.vol==='2/2','새 철은 2/2로 저장 (준비)');
  await S(id=>undoNew(id),b);await w(300);
  ok((await item(b)).del,'새 철 되돌리기 (준비)');

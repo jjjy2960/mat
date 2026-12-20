@@ -16,7 +16,7 @@ function sugAttach(inp,src,onPick,opt){
     else if(e.key==='ArrowUp'){e.preventDefault();SUG.idx=Math.max(-1,SUG.idx-1);paint()}
     else if(e.key==='Enter'&&SUG.idx>=0&&!e.isComposing){e.preventDefault();e.stopPropagation();choose(SUG.idx)}
     /* v41: 단위과제는 목록이 열린 채 Enter면 첫 줄을 고름(덜 친 '인사'가 그대로 저장되고 기준표 보존기간이 비던 문제). 새 이름은 Esc로 목록을 닫고 Enter */
-    else if(e.key==='Enter'&&opt?.enterFirst&&!e.isComposing&&SUG.items.length&&!SUG.items.some(x=>x.v===inp.value.trim())){e.preventDefault();e.stopPropagation();choose(0)}
+    else if(e.key==='Enter'&&opt?.enterFirst&&!e.isComposing&&SUG.items.length&&!SUG.items.some(x=>x.v===inp.value.trim())){e.preventDefault();e.stopPropagation();const typed70=inp.value.trim();choose(0);/* v70: 새 이름을 적었는데 말없이 목록 첫 줄로 바뀌었음 → 알리고 되돌릴 길을 줌 */if(typed70&&inp.value.trim()!==typed70)toast(`‘${typed70}’ → ‘${inp.value.trim()}’로 골랐습니다`,'',{label:'적은 대로',fn:()=>{inp.value=typed70;inp.dataset.keep58=typed70;sugClose();inp.focus()}})}
     else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();sugClose()}})}
 function sugClose(){SUG.open=false;SUG.idx=-1;if(SUG.el)SUG.el.style.display='none'}
 const matchList=(arr,q,lim=8)=>{q=q.toLowerCase().replace(/\s/g,'');if(!q)return arr.slice(0,lim);const a=[],b=[];for(const x of arr){const v=x.k??String(x.v).toLowerCase().replace(/\s/g,'');/* v41: 제목 목록은 다듬은 글자(k)를 미리 들고 있음 */if(v.startsWith(q))a.push(x);else if(v.includes(q))b.push(x);if(a.length>=lim)break}return [...a,...b].slice(0,lim)};
@@ -26,7 +26,7 @@ function deptSrc(q){if(DSCv!==ver){/* v42 G-9: 많이 쓴 순. 기준표에 없�
   return matchList(DSC,q)}
 function taskSrc(q){const d=fEl('Dept').value.trim();const arr=[];const seen=new Set();
   for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
-  for(const it of I.values())if(it.task&&!seen.has(it.task)&&(!d||it.dept===d)){seen.add(it.task);arr.push({v:it.task,s:'입력한 값'})}
+  for(const it of I.values())if(!it.del/* v70 */&&it.task&&!seen.has(it.task)&&(!d||it.dept===d)){seen.add(it.task);arr.push({v:it.task,s:'입력한 값'})}
   return matchList(arr,q)}
 let TSC=[],TSCv=-1;
 function titleSrc(q){q=String(q??'').trim();if(q.length<2)return [];if(TSCv!==ver){/* v41: 제목마다 하나만 모음. v42: 쓴 횟수(n)·부서|단위과제별 횟수(dt)·초성(c)도 함께 */const m=new Map();for(const it of I.values()){if(it.del||!it.title)continue;let o=m.get(it.title);if(!o){o={v:it.title,it,n:0,dt:new Map(),k:it.title.toLowerCase().replace(/\s/g,'')};o.c=cho34(o.k);m.set(it.title,o)}o.n++;if(it.at>o.it.at)o.it=it;const dk=(it.dept||'')+'|'+(it.task||'');o.dt.set(dk,(o.dt.get(dk)||0)+1)}TSC=[...m.values()];TSCv=ver}

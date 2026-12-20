@@ -25,7 +25,7 @@ function rememberDraft(){clearTimeout(draftTimer13);
  const mode=F.mode,id=mode==='edit'?F.id:fEl('Id').value,shelf=curShelf(),key=draftId(mode,id,shelf),d=drafts();
  if(F.key13&&F.key13!==key&&F.storage13===draftKey()&&d[F.key13]?.shelf===shelf)delete d[F.key13];
  F.key13=key;F.storage13=draftKey();draftTimer13=0;
- const v={...formVals(),id:fEl('Id').value,y1:fEl('Y1').value,y2:fEl('Y2').value,ret:fEl('Ret').value};
+ const v={...formVals(),id:fEl('Id').value,y1:fEl('Y1').value,y2:fEl('Y2').value,ret:fEl('Ret').value};if(F.mode==='new'&&F.volPlan)v.vp70=F.volPlan;/* v70: 다음 권 계획도 초안에 */
  d[key]={id,shelf,mode,t:now(),src:itT(I.get(id)||{}),v};return putDrafts(d)
 }
 function clearDraft(mode,id){clearTimeout(draftTimer13);
@@ -43,7 +43,7 @@ function recoverDraft(a){
  a??=Object.values(drafts()).filter(d=>d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];if(!a)return;
  const it=I.get(a.id);if(a.mode==='edit'&&(!it||it.del||itT(it)!==a.src)||a.mode==='new'&&it&&!it.del)return pick62?draftShow62(a):toast('원본이 바뀌어 초안 자동 복구를 보류했습니다. [작업 도구] → [초안 관리]에서 내용을 보세요','w',{label:'초안 보기',fn:()=>draftShow62(a)});
  if(draftTouched&&rememberDraft()!==true)return;if(TAB!=='input'){draftTouched=true;go('input')}if(a.shelf!==curShelf())commitShelf13(a.shelf);
- if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
+ if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);if(a.mode==='new'&&Array.isArray(a.v.vp70))F.volPlan=a.v.vp70;F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
 }
 for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;scheduleDraft13()});
 $('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;scheduleDraft13()}});
