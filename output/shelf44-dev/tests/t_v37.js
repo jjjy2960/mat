@@ -81,7 +81,7 @@ const items=pg=>pg.evaluate(()=>[...__slr.I.values()].map(x=>({id:x.id,title:x.t
    const r=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#svInfo b')].find(x=>/본청/.test(x.textContent));return b?[b.scrollWidth,b.clientWidth]:[0,0]});
    ok(r[0]>0&&r[0]<=r[1]+1,'탭 S7+ 가로 머리줄에 조사 이름이 다 보임 ('+r.join('/')+')');
    const fs=await pg.evaluate(()=>{const i=document.getElementById('find50');return i?getComputedStyle(i).fontSize:'16px'});
-   ok(fs==='16px','목록 검색칸 글자 16px');
+   ok(parseFloat(fs)>=16,'목록 검색칸 글자 16px 이상 ('+fs+')') /* v83: 태블릿 기본 글자가 17px로 커짐(v78) */;
   }
   ok(!errs.length,'페이지 오류 없음 '+errs.slice(0,3).join(' | '));
  }catch(e){console.log('실패 → 오류 '+e.stack);bad++}

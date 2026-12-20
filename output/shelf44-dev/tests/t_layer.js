@@ -15,10 +15,10 @@ const {chromium,devices}=require('playwright');
   const f=await pg.evaluate(()=>({mode:localStorage.getItem('slr-mode'),band:document.querySelector('#layer45')?.textContent||'',bandVis:!!document.querySelector('#layer45')?.getClientRects().length,
     tab:document.body.dataset.tab,simple:document.body.classList.contains('simple32'),op:!!document.querySelector('#opOpen')?.getClientRects().length,
     old:['simple32','uxFocus','focus36','chipMode'].filter(i=>document.getElementById(i)?.getClientRects().length),nav:!document.querySelector('#mobile44').hidden,
-    bh:Math.round(document.querySelector('#layerGo45').getBoundingClientRect().height)}));
+    bh:Math.round(document.querySelector('#layerGo45').getBoundingClientRect().height),scr:document.documentElement.dataset.screen}));
   console.log(dev,'현장 층',JSON.stringify(f));
   if(f.mode!=='field')bad('현장 층 저장 안 됨');if(!f.band.includes('현장 모드')||!f.bandVis)bad('현장 층 띠 안 보임');if(f.op)bad('현장 층에서 작업 도구 보임');
-  if(f.old.length)bad('예전 모드 단추가 보임 '+f.old);if(!f.nav)bad('현장 층 아래 막대 없음');if(f.bh<44)bad('층 단추가 44px보다 작음');if(f.tab!=='check')bad('현장 층 시작 탭이 점검이 아님');
+  if(f.old.length)bad('예전 모드 단추가 보임 '+f.old);if(!f.nav)bad('현장 층 아래 막대 없음');if(f.bh<(f.scr==='pc'?36:44))bad('층 단추가 너무 작음 '+f.bh+'px') /* v83: v79부터 PC(마우스)는 38px, 터치 기기만 44px 이상 */;if(f.tab!=='check')bad('현장 층 시작 탭이 점검이 아님');
   await pg.click('#menu44');await pg.waitForTimeout(400);
   const m=await pg.evaluate(()=>({tabs:[...document.querySelectorAll('[data-page44]')].map(b=>b.dataset.page44),tools:[...document.querySelectorAll('[data-btn44]')].map(b=>b.textContent.trim())}));
   console.log('  현장 층 메뉴',JSON.stringify(m));if(m.tabs.some(t=>['tidy','out','codes'].includes(t)))bad('현장 층 메뉴에 관리 탭');if(m.tools.includes('전체 도구'))bad('현장 층 메뉴에 전체 도구');

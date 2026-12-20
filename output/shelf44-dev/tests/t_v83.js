@@ -1,0 +1,21 @@
+// v83: v82 소스 옮김 뒤 회귀 — (1) 조합 끝 신호가 안 와도 Enter 저장(v56 B1 재발 막기), (2) 실제 조합 중 Enter는 저장하지 않음, (3) 탭 S7+ 가로 머리줄 조사 이름이 잘리지 않음
+const run=require('./base.js');
+run(process.argv[2],1,async({pg,tab})=>{const S=(f,a)=>pg.evaluate(f,a),w=t=>pg.waitForTimeout(t);
+ await S(()=>{__slr.M.name='2027 본청 지하서고';renderHead()});await w(300);
+ const h=await S(()=>{const b=document.querySelector('#hd #svInfo>b');return b?[b.scrollWidth,b.clientWidth,b.scrollHeight,b.clientHeight,b.textContent]:null});
+ if(!h||!/지하서고/.test(h[4]))console.log('Error: 머리줄에 조사 이름이 없음 '+JSON.stringify(h));
+ else if(h[0]>h[1]+1||h[2]>h[3]+1)console.log('Error: 머리줄 조사 이름이 잘림 '+JSON.stringify(h));
+ await tab('input');await w(400);await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await w(600);
+ const closeModal=async()=>{for(let i=0;i<3;i++){const b=await pg.$('#modal.on #modalBox .acts button:last-child');if(!b)break;await b.click();await w(200)}};
+ const item=id=>S(id=>{const x=[...__slr.I.values()].find(v=>v.id===id);return x&&!x.del?{title:x.title}:null},id);
+ await S(()=>{setForm({id:__slr.M.cur.next},'new')});await w(200);
+ const id1=await pg.inputValue('#fId');await pg.fill('#fTitle','끝 신호 없는 조합');await pg.fill('#fY1','2011');
+ await S(()=>document.getElementById('form').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true})));
+ await pg.press('#fTitle','Enter');await w(700);await closeModal();
+ if((await item(id1))?.title!=='끝 신호 없는 조합')console.log('Error: 조합 끝 신호가 없으면 Enter 저장이 안 됨');
+ await S(()=>document.getElementById('form').dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})));await w(200);
+ await S(()=>{setForm({id:__slr.M.cur.next},'new')});await w(200);
+ const id2=await pg.inputValue('#fId');await pg.fill('#fTitle','조합 중');await pg.fill('#fY1','2012');
+ await S(()=>document.getElementById('fTitle').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:229,isComposing:true,bubbles:true,cancelable:true})));await w(600);await closeModal();
+ if(await item(id2))console.log('Error: 글자 조합 중 Enter로 저장됨(마지막 글자 빠짐 위험)');
+ console.log('t_v83 끝 '+JSON.stringify(h))},'Galaxy Tab S7+ landscape');

@@ -416,3 +416,7 @@ html:root.in75 body #t-input .ibar #left36{max-width:4.6em;white-space:normal;li
 /* v83(v75 수정 다시 넣음): [보존상자 담기]를 켜면 상자 번호 칸이 붙어 한 줄에 다 들어가지 않음. [서가 완료]를 첫 줄 끝에 두고 상자 줄을 통째로 둘째 줄에 둠 */
 html:root.in75 body #t-input .ibar #shEnd34{order:1}
 html:root.in75 body #t-input .ibar .grp:has(#boxToggle){order:2}
+/* v83: 갤럭시 탭 가로 머리줄에 단추가 많아 조사 이름이 '2027 본청 지하…'로 잘림(t_v37_tl) → 한 줄 말줄임 대신 두 줄까지 보이게 함 */
+html:root[data-screen=tablet] body #hd#hd #svInfo>b{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;min-width:5.5em;word-break:keep-all}
+/* v83: 태블릿 세로(갤럭시 탭 S4 등)에서 첫 화면 [이 조사 만들기]가 화면 아래로 5px 밀림(t_quickwins) → 위 여백만 줄임 */
+html:root[data-layout13=portrait] body.nos45 #t-start{padding-top:12px!important}

@@ -7,7 +7,7 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
   const st=()=>pg.evaluate(()=>{const b=document.querySelector('#saveSt .sv60');const r=b?.getBoundingClientRect();return {t:b?.innerText||'',warn:b?.classList.contains('warn'),vis:!!r&&r.width>0,dev:document.querySelector('#saveSt .dev60')?.innerText||'',banner:document.querySelector('#banner')?.innerText.replace(/\s+/g,' ')||''}});
   let a=await st();console.log('before',JSON.stringify(a));
   if(!phone){
-    if(!/작업 파일 저장 안 함/.test(a.t))bad('저장 전 표시: '+a.t);
+    /* v83: v82부터 '작업 파일 저장 / 내보내기 전 · 바뀐 것 N건' */ if(!/작업 파일 저장 안 함|작업 파일 저장\s*내보내기 전/.test(a.t))bad('저장 전 표시: '+a.t);
     if(!/이 기기/.test(a.dev))bad('브라우저 저장 보조 글씨 없음');
     if(/작업 파일을 아직/.test(a.banner))bad('PC에서 노란 띠 저장 안내가 겹침');
     const f=await dl(()=>pg.click('#saveSt .sv60'));
@@ -15,7 +15,7 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
     await pg.waitForTimeout(800);
     a=await st();console.log('after',JSON.stringify(a),'file',f&&require('path').basename(f));
     if(!f)bad('머리줄 단추로 작업 파일이 저장되지 않음');
-    if(!/작업 파일 \d{1,2}:\d{2} 저장/.test(a.t)||a.warn)bad('저장 후 표시: '+a.t);
+    /* v83: 저장 뒤 'HH:MM 요청'(내려받기를 요청했다는 뜻) */ if(!/작업 파일 \d{1,2}:\d{2} 저장|작업 파일 저장\s*\d{1,2}:\d{2} 요청/.test(a.t)||a.warn)bad('저장 후 표시: '+a.t);
   }else{
     // 휴대폰은 머리줄이 숨으므로 노란 띠 저장 안내(30건 넘을 때)를 그대로 씀
     /* v44: 조건을 휴대폰 전용에서 터치 기기(휴대폰·태블릿, screen!=='pc')로 넓힘 */

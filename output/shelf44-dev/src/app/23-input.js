@@ -177,7 +177,7 @@ function placeSug82(reset){
 (()=>{
  const form=$('#form'),next=$('#next82');let last=null,frame=0;
  document.addEventListener('keydown',e=>{
-  if(e.target.closest?.('#t-input')&&['Enter','Tab','ArrowDown','ArrowUp'].includes(e.key)&&(e.isComposing||e.keyCode===229||(form.contains(e.target)&&composing50)))e.stopImmediatePropagation()
+  if(e.target.closest?.('#t-input')&&['Enter','Tab','ArrowDown','ArrowUp'].includes(e.key)&&(e.isComposing||e.keyCode===229))e.stopImmediatePropagation() /* v83: composing50 표시만으로 막으면 조합 끝 신호를 안 보내는 키보드(삼성 등)에서 Enter 저장이 다시 무반응이 됨(v56 B1 회귀) — 브라우저가 실제 조합 중이라고 할 때만 막음 */
  },true);
  form.addEventListener('focusin',e=>{if(e.target!==next)last=e.target.matches('input,select')?e.target:null});
  next.addEventListener('mousedown',e=>e.preventDefault());

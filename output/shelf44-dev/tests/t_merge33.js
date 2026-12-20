@@ -22,7 +22,7 @@ const load=async(pg,p)=>{await tab(pg,'start');await pg.waitForTimeout(200);cons
   // PC가 처음부터 비고를 넣어 둔 철(양쪽 모두 칸 시각이 있음)
   await edit(pc,'가철','note','PC 처음 값');await edit(pc,'나철','note','PC 처음 값');await edit(pc,'다철','note','PC 처음 값');
   const f0=await send(pc,'pc0.json');L('pc ready');
-  const tb=await page(br,false,process.env.TB||file);L('tab page');{const [fc]=await Promise.all([tb.waitForEvent('filechooser',{timeout:6000}),tb.click('#nsImport')]);await fc.setFiles(f0);await clear(tb)}L('tab joined');
+  const tb=await page(br,false,process.env.TB||file);L('tab page');{const [fc]=await Promise.all([tb.waitForEvent('filechooser',{timeout:6000}),tb.click('#nsJoin35') /* v83: #nsImport는 숨겨지고 [받은 파일로 참여하기]로 바뀜 */]);await fc.setFiles(f0);await clear(tb)}L('tab joined');
   const tn=await tb.evaluate(()=>({n:[...__slr.I.values()].filter(x=>!x.del).length,sync:Object.keys(__slr.M.sync||{}).length}));
   chk(tn.n===3,'태블릿 참여: 철 3개 ('+tn.n+')');
   await tb.waitForTimeout(30);

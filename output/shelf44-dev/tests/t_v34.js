@@ -8,7 +8,7 @@ run(process.argv[2],0,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log((
  const pos=await pg.evaluate(()=>{const t=id=>document.getElementById(id).getBoundingClientRect().top;const m=document.getElementById('more9');
    return {title:t('fTitle'),y1:t('fY1'),dept:t('fDept'),ret:t('fRet'),qYear:t('qYear'),m9:m.getBoundingClientRect().top,m9vis:!!m.offsetParent,m9inSlot:m.parentElement.id==='quickSlot'}});
  ok(pos.title<pos.y1&&pos.y1<pos.dept&&pos.dept<pos.ret,'칸 순서 제목→연도→부서→보존기간');
- ok(pos.qYear>pos.title&&pos.qYear<pos.y1,'[다음 해]는 제목과 연도 사이(제목 아래)');
+ ok(pos.qYear>pos.title,'[다음 해]는 제목 아래') /* v83: v82(flow76)가 반복 단추를 입력 칸 묶음 뒤로 옮김 */;
  if(scr.screen==='phone'){ok(pos.m9inSlot&&!pos.m9vis,'휴대폰: 도구 묶음은 [도구] 단추 안에 접혀 있음');
    await pg.click('#inputTools13');await pg.waitForTimeout(150);
    const o=await pg.evaluate(()=>{const m=document.getElementById('more9'),b=document.getElementById('inputTools13').getBoundingClientRect(),r=m.getBoundingClientRect();return {vis:!!m.offsetParent,gap:Math.round(r.top-b.bottom)}});

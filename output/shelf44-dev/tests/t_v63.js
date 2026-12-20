@@ -12,7 +12,7 @@ run(process.argv[2],4,async({pg,dl,modal})=>{
  if(!wf){ok(false,'작업 파일 저장');throw Error('stop')}
  const ctx=await pg.context().browser().newContext({acceptDownloads:true});const p2=await ctx.newPage();const e2=[];p2.on('pageerror',e=>e2.push(e.message));
  await p2.goto(__ENV.fileUrl(process.argv[2]));await p2.waitForTimeout(900);
- const [fc]=await Promise.all([p2.waitForEvent('filechooser'),p2.click('#nsImport')]);await fc.setFiles(wf);await p2.waitForTimeout(1300);
+ const [fc]=await Promise.all([p2.waitForEvent('filechooser'),p2.click('#nsJoin35') /* v83: #nsImport는 숨겨지고 [받은 파일로 참여하기]로 바뀜 */]);await fc.setFiles(wf);await p2.waitForTimeout(1300);
  const lastBtn=async()=>p2.evaluate(()=>{const b=[...document.querySelectorAll('#modalBox .acts button')].filter(x=>!x.disabled);b.length&&b[b.length-1].click()});
  for(let i=0;i<5;i++){const m=await p2.evaluate(()=>document.querySelector('#modal.on')?document.querySelector('#modalBox').innerText:'');if(!m)break;if(await p2.$('#adWho')){await p2.fill('#adWho','둘째사람');await p2.fill('#adCode','B')}else{const ins=await p2.$$('#modalBox input:not([type=checkbox]):not([type=radio])');if(ins[0]&&/이름/.test(m)){await ins[0].fill('둘째사람');if(ins[1])await ins[1].fill('B')}}await lastBtn();await p2.waitForTimeout(900)}
  const b2=await p2.evaluate(()=>{__slr.M.cur.box=null;boxNew();return {box:__slr.M.cur.box,code:__slr.M.dev.code}});

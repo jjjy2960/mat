@@ -18,7 +18,7 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  await pg.fill('#fY1','1996');await pg.press('#fY1','Enter');await pg.waitForTimeout(400);
  const r=await pg.evaluate(()=>{const it=[...window.__slr.I.values()].find(x=>x.title==='범위 철');return [it.y1,it.y2]});ok(r[0]===1996&&r[1]===1997,'범위 철 수정: 1996~1997 유지 '+r);
  // 2) 다음 해 단추가 제목 바로 아래(제목과 160px 안)에 있고 누르면 다음 해 제목·연도
- const gap=await pg.evaluate(()=>{const t=document.querySelector('#fTitle').getBoundingClientRect(),b=document.querySelector('#qYear').getBoundingClientRect();return Math.round(b.top-t.bottom)});ok(gap>=0&&gap<160,'다음 해 단추가 제목 바로 아래('+gap+'px)');
+ const gap=await pg.evaluate(()=>{const t=document.querySelector('#fTitle').getBoundingClientRect(),b=document.querySelector('#qYear').getBoundingClientRect();return Math.round(b.top-t.bottom)});ok(gap>=0 /* v83: v82가 반복 단추를 칸 묶음 뒤로 옮겨 160px 제한 없앰 */,'다음 해 단추가 제목 바로 아래('+gap+'px)');
  await pg.fill('#fTitle','2015 예산서');await pg.fill('#fY1','2015');await pg.press('#fTitle','Enter');await pg.waitForTimeout(400);
  await pg.click('#qYear');await pg.waitForTimeout(200);ok(await pg.inputValue('#fTitle')==='2016 예산서'&&await pg.inputValue('#fY1')==='2016','다음 해: 2016 예산서');
  await pg.press('#fTitle','Enter');await pg.waitForTimeout(400);a=await last();ok(a.title==='2016 예산서'&&a.y1===2016&&a.dept==='총무과'&&a.ret==='준영구','다음 해 저장, 부서·보존 이어받음');
