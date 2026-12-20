@@ -1,7 +1,7 @@
 // v71: 입력 권장안(현장 모드에서 오늘 넣은 철 지우기·한 줄 입력 제목 유지·여러 철 연도 빈칸·면·칸 되살리기·[연도 모름]·서가 판 찾기)과
 //      상자 보완(고치기에서 상자 번호 바꾸기·상자 없이 저장 알림)
-const run=require('./base.js');
-run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout(n);const S=pg.evaluate.bind(pg);
+const run=require('./base.js');const __ENV=require('./env.js');
+run(process.argv[2],1,async({pg,tab,modal,toast,dl})=>{const w=n=>pg.waitForTimeout(n);const S=pg.evaluate.bind(pg);
  let bad=0;const ok=(c,m)=>{if(c)console.log('ok  '+m);else{bad++;console.log('Error: '+m)}};
  const has=q=>S(q=>!!document.querySelector(q),q);
  const byT=t=>S(t=>{const a=[...__slr.I.values()].filter(x=>!x.del&&x.title===t).pop();return a?a.id:null},t);
@@ -89,5 +89,10 @@ run(process.argv[2],1,async({pg,tab,modal,toast})=>{const w=n=>pg.waitForTimeout
  // 12. 기능 엮임: 옮김을 마친 대장 철의 점검을 풀면 옮긴 기록이 남는다고 알림
  {const r=await S(()=>{const I=__slr.I;const x=Object.assign({shelf:'99-01',pos:1,ft:{},t:1,cond:[],log:[]},{id:'T71L',dev:'LEDGER',title:'대장철71',chk:'있음',to:'98-01',mvd:Date.now()});I.set(x.id,x);markItem(x.id);__slr.setChk(x,'있음');const t=[...document.querySelectorAll('#toast,#toastTop')].map(e=>e.innerText).join(' ');const chk=x.chk;I.delete('T71L');markItem('T71L');return {t,chk}});
   ok(r.chk===''&&/옮긴 기록은 남습니다/.test(r.t),'옮긴 대장 철 점검을 풀 때 알림 → '+r.t.replace(/\s+/g,' ').slice(-70))}
+ // 13. 대장에서 온 철(입력 시각 없음)이 [전체 작업목록 엑셀]에 1970-01-01로 찍히지 않음
+ {await S(()=>{const I=__slr.I;const x=Object.assign({shelf:'99-01',pos:1,ft:{},t:1,cond:[],log:[]},{id:'T71M',dev:'LEDGER',by:'',at:1,title:'대장철시각71'});I.set(x.id,x);markItem(x.id)});
+  await tab('out');await w(300);globalThis.DLN='v71w';const p=await dl(async()=>{await S(()=>document.getElementById('outWork').click());await w(600);if(await pg.$('#modal.on'))await modal('last')});
+  const r=p?String(__ENV.pyRun(['-c',"import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);t=''.join(z.read(n).decode('utf-8','ignore') for n in z.namelist() if n.endswith('.xml'));print('대장철시각71' in t,'1970-01-01' in t)",p]).stdout).trim():'파일 없음';
+  ok(r==='True False','대장 철의 입력 시각이 1970-01-01로 찍히지 않음 → '+r);await S(()=>{__slr.I.delete('T71M');markItem('T71M')})}
  console.log(bad?'Error: '+bad+'건 실패':'t_v71 모두 통과');
 });

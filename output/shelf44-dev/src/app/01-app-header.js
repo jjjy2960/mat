@@ -8,7 +8,7 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>Date.now();
 const pad=(n,k=2)=>String(n).padStart(k,'0');
-const fmtT=t=>{if(!t)return'';const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtT=t=>{if(!t||t<1e11)return'';/* v71: 대장에서 온 철은 입력 시각이 없어 at이 1인데, 그대로 '1970-01-01 00:00'으로 찍히던 것(전체 작업목록 엑셀 등) → 빈칸 */const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const fmtHM=t=>{if(!t)return'';const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const stamp=()=>{const d=new Date();return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`};
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
