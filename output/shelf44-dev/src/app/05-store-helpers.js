@@ -37,6 +37,9 @@ async function check23(w){
 function plainErr39(e,only){const m=String(e?.message||e||'');let t='';
  if(/SHA-256 불일치|검증값 누락|검증값 없음/.test(m))t='파일이 저장된 뒤 바뀌었거나 옮기는 중 손상되었습니다. 보낸 기기에서 파일을 다시 저장해 받으세요';
  else if(/백업 구성 오류/.test(m))t='백업 ZIP 안의 파일이 빠졌거나 손상되었습니다. 백업 ZIP을 다시 만들거나 다시 받으세요';
+ /* v72: 브라우저·엑셀 읽기 도구의 영어 원문이 그대로 나오던 것 */
+ else if(/JSON|Unexpected (end|token)|Unterminated/.test(m))t='파일이 비었거나 중간에 잘렸습니다. 보낸 기기에서 다시 저장해 받으세요';
+ else if(/zip|central directory|End of data|size mismatch/i.test(m))t='엑셀 파일이 아니거나 받는 중에 깨졌습니다. 파일을 다시 받아 보세요';
  return only?t:t?t+' ('+m+')':m}
 async function protected23(w){
  w.protected23=true;w.integrity23=await proof23(w);return JSON.stringify(w)

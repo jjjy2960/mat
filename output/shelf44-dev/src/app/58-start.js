@@ -1,5 +1,5 @@
 let dirty23=false;
-try{dirty23=!!localStorage.getItem('slr-pend')}catch{}
+try{dirty23=!!(localStorage.getItem('slr-pend')||sessionStorage.getItem('slr-pend'))}catch{}
 boot().then(async()=>{
  draw32();if(M&&!READONLY&&RECOVERED){
  try{await flush();validRows23([...I.values()]);if(saveErr)throw Error(saveErr);

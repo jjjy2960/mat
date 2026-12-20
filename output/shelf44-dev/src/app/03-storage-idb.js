@@ -101,6 +101,12 @@ async function shelf30(s,last,size){
 
 /* 아직 디스크에 다 쓰이지 않은 것: 창을 닫는 순간 비상 기록(localStorage, 바로 씀)으로 남겨 다음에 열 때 되살림 */
 const unsaved=new Set();let metaUns=false;
+/* v72: 비상 기록을 설정 저장소(localStorage)와 창 저장소(sessionStorage) 두 곳에 적음.
+   새로 고침 때 브라우저가 가끔 빈 설정 저장소로 열려(시험용 크롬에서 확인) 기기 저장이 실패하던 중이면 방금 넣은 철을 잃었음 */
+const PEND=['localStorage','sessionStorage'];
+function pendWrite(txt){let ok=false;for(const k of PEND)try{window[k].setItem('slr-pend',txt);ok=true}catch(e){quiet(e)}return ok}
+function pendDrop(){for(const k of PEND)try{window[k].removeItem('slr-pend')}catch(e){quiet(e)}}
+function pendRead(sid){let best=null,bad=null;for(const k of PEND)try{const j=JSON.parse(window[k].getItem('slr-pend')||'null');if(j&&j.sid===sid&&(!best||(j.t||0)>(best.t||0)))best=j}catch(e){bad=e}if(!best&&bad)throw bad;return best}
 function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
   const ids=[...new Set([...unsaved,...pendItems])];if(!ids.length&&!metaUns&&!pendMeta.v)return;
   try{let meta=null;if(metaUns||pendMeta.v){meta=M}
@@ -108,14 +114,14 @@ function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;
     /* v16: 큰 일괄 작업의 되돌리기 기록(M.batches)이 localStorage 한도(약 5MB)를 넘겨 비상 저장이 꺼지던 문제 →
        너무 크면 batches만 빼고 씀(되살릴 때는 기기 저장본의 batches를 씀) */
     if(meta&&txt.length>1.5e6&&meta.batches?.length)txt=JSON.stringify({sid:M.sid,t:now(),meta:{...meta,batches:undefined,noBatches16:1},items});
-    localStorage.setItem('slr-pend',txt);return true}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 작업 파일을 저장하세요')}}
-function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v){try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}}}
+    if(pendWrite(txt))return true;throw Error('저장소 막힘')}catch(e){warnLost('비상 저장 실패 · 창을 닫지 말고 작업 파일을 저장하세요')}}
+function journalDrop(){if(!unsaved.size&&!metaUns&&!pendItems.size&&!pendMeta.v)pendDrop()}
 const itT=it=>Math.max(it.at||0,...Object.values(it.ft||{}).map(Number).filter(x=>x>0));
-function journalRecover(){let n=0;try{const j=JSON.parse(localStorage.getItem('slr-pend')||'null');
-  if(j&&M&&j.sid===M.sid){for(const it of (j.items||[])){if(!it||!it.id)continue;const c=I.get(it.id);if(!c||itT(it)>=itT(c)&&JSON.stringify(c)!==JSON.stringify(it)){I.set(it.id,it);pendItems.add(it.id);n++}}
+function journalRecover(){let n=0;try{const j=M?pendRead(M.sid):null;
+  if(j){for(const it of (j.items||[])){if(!it||!it.id)continue;const c=I.get(it.id);if(!c||itT(it)>=itT(c)&&JSON.stringify(c)!==JSON.stringify(it)){I.set(it.id,it);pendItems.add(it.id);n++}}
     if(j.meta?.noBatches16){delete j.meta.noBatches16;if(M.batches)j.meta.batches=M.batches}
     if(j.meta&&(j.meta.seenT||0)>=(M.seenT||0)&&JSON.stringify(j.meta)!==JSON.stringify(M)){M=j.meta;pendMeta.v=true;n++}}
-  if(!n&&j?.sid===M.sid)localStorage.removeItem('slr-pend')}catch(e){toast('비상 저장 기록을 읽지 못했습니다. 최근 저장 내용을 확인하세요.','w')}
+  if(!n&&j)pendDrop()}catch(e){toast('비상 저장 기록을 읽지 못했습니다. 최근 저장 내용을 확인하세요.','w')}
   return n}
 let metaEpoch53=0;
 /* v38: '바뀐 것 N건'이 저장 횟수를 세어 2~3배로 부풀던 문제 → 내보낸 뒤 바뀐 철 수(+설정 변경 1)만 셈 */
@@ -152,7 +158,7 @@ function doFlush(){
     tx.oncomplete=()=>{changed.finish();BatchQ.committed();for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';lsSet('slr-idb','1');showSave();res()};
     tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
   }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr='저장 오류: '+e.message;showSave();res()}})}
-function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
+function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;pendDrop();dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
   const fail=e=>{saveErr='지우지 못했습니다: '+(e&&e.message||'');showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
   if(mode==='ls'){try{localStorage.removeItem('slr-doc');res(true)}catch(e){fail(e)}return}
   let tx;try{tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear()}catch(e){try{tx?.abort()}catch{}return fail(e)}

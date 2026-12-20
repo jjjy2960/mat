@@ -36,7 +36,7 @@ const RecoveryP=(()=>{
  StateP.bind('safety',()=>points23());
  StateP.listen(s=>{
   const el=$('#recover54');const issue=saveErr||failed&&'비상 기록 저장 실패'||notice;
-  el.hidden=!s.sid||!issue;if(!el.hidden){$('span',el).textContent=issue+(saveErr?' · 자동 재시도 '+attempt+'/3':'');$('[data-p54=retry]',el).disabled=s.readonly}
+  el.hidden=!s.sid||!issue;if(!el.hidden){$('span',el).textContent=issue+(saveErr?' · 자동 재시도 '+attempt+'/3 · 닫거나 새로 고치기 전에 [긴급 저장]을 누르세요':'');$('[data-p54=retry]',el).disabled=s.readonly}
  });
  return {queue,result}
 })();
