@@ -1,0 +1,60 @@
+/* v89 색 정리 (A안 "청록 하나"): 색 하나에 뜻 하나.
+   주 동작=채운 청록(화면마다 하나) · 보조=흰 바탕 회색 테두리 · 이어받음=연한 청록+왼쪽 막대 · 초점=노랑+검정(세 테마 같음)
+   주의=호박색 · 위험=빨강 · 아이콘=한 가지 색. 근거: reports/v89 색 집중 검토와 추천안.md
+   앞 판 규칙들이 !important와 높은 선택자로 겹쳐 있어, 여기서는 html:root:root 로 한 단계 높여 덮음 */
+
+/* 1. 고대비 위 띠 가운데 검은 덩어리: 위 띠가 어두웠던 때의 규칙(base.css #layer45 바탕 검정)이 흰 위 띠에 남아 있었음 */
+html:root:root[data-skin=high] body #hd#hd #layer45:not(#_):not(#__){background:transparent!important;color:#000!important;-webkit-text-fill-color:#000}
+html:root:root[data-skin=high] body #hd#hd #layer45 b{background:#fff!important;color:#000!important;border:2px solid #000!important}
+
+/* 2. 이어받은 값: 파랑 → 연한 청록 + 왼쪽 막대 (파랑은 '저장 파일'·'초점'에도 쓰여 뜻이 겹쳤음) */
+html:root:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#E3F2EE!important;color:#0B3B35!important}
+html:root:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#4E8F84!important}
+html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:#5FB8A6!important;color:#E6F6F2!important}
+html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#fff!important;color:#000!important;border-color:#000!important}
+html:root:root body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72}
+html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 #000}
+
+/* 3. 초점(지금 입력·선택 중): 테마마다 파랑/노랑/진파랑이던 것을 노랑 3px + 안쪽 검정으로 통일 */
+html:root:root body :focus-visible{outline:3px solid #FFD23F!important;outline-offset:2px;box-shadow:0 0 0 2px #0B0C0C}
+html:root:root:is([data-skin=day],[data-skin=high]) body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#0B0C0C!important;box-shadow:0 0 0 3px #FFD23F!important;outline:none!important}
+html:root:root[data-skin=night] body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#FFD23F!important;box-shadow:0 0 0 3px #FFD23F!important;outline:none!important}
+html:root:root body #t-input #form .carried:focus:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72,0 0 0 3px #FFD23F!important}
+
+/* 4. [작업 도구]: 주 동작과 같은 채운 청록 → 보조 단추 (한 화면에 채운 강조는 저장 하나) */
+html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #opOpen.btn{background:#fff!important;color:#142A31!important;border:1px solid #8FA3A6!important}
+html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:#E8F1F0!important;border:1px solid #4F656C!important}
+html:root:root[data-skin=high] body #hd#hd #opOpen.btn{background:#fff!important;color:#000!important;border:2px solid #000!important}
+
+/* 5. [작업 파일 저장]: 파란 바탕 → 흰 바탕 + 청록 테두리(알림이 있는 보조). 위험 상태(.warn)는 그대로 */
+html:root:root[data-skin=day] body #hd#hd #saveSt .sv60:not(.warn){background:#fff!important;color:#06463F!important;border:1.5px solid #006359!important}
+html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid #5FB8A6!important}
+
+/* 6. 모드 표시(관리 모드·현장 모드): 민트·호박 강조 → 회색 알약 (모드는 상태이지 누를 곳이 아님) */
+html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #layer45 b{background:#EEF2F2!important;color:#142A31!important;border:1px solid #C5D3D5!important}
+html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:#E8F1F0!important;border:1px solid #3B5058!important}
+
+/* 7. 입력 줄 보조 단추 [입력 설정]·[실물 대조]·[길 안내]: 민트 바탕 → 다른 보조 단추와 같은 흰 바탕 */
+html:root:root[data-skin=day] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#142A31!important;border-color:#8FA3A6!important}
+html:root:root[data-skin=high] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#000!important;border:2px solid #000!important}
+
+/* 8. 번호표: 호박색(주의와 같은 색) → 흰 바탕 + 왼쪽 청록 막대 */
+html:root:root[data-skin=day] body #t-input #form:not(.edit) .numbox{background:#F4F7F7!important;border:1px solid #006359!important;box-shadow:inset 6px 0 0 #006359}
+html:root:root[data-skin=night] body #t-input #form:not(.edit) :is(.numbox,#fId){background-color:#1E2E33!important;color:#E6F6F2!important}
+html:root:root[data-skin=night] body #t-input #form:not(.edit) .numbox{border:1px solid #7FD8C3!important;box-shadow:inset 6px 0 0 #7FD8C3}
+
+/* 9. 주의 표시(.flag: 보존기간 미정·실물과 다름·지운 철 등): 주황빨강 → 호박색. 지우기·충돌 같은 위험은 빨강 그대로 */
+html:root:root[data-skin=day] .flag:not(.i):not(.o):not(.q):not(.pk){background:#FFF4D6;color:#7A4B00}
+html:root:root[data-skin=night] .flag:not(.i):not(.o):not(.q):not(.pk){background:#33290F;color:#F5D27A}
+html:root:root[data-skin=high] .flag:not(.i):not(.o):not(.q):not(.pk){background:#fff;color:#6B3A00;box-shadow:inset 0 0 0 1px #6B3A00}
+
+/* 10. 밤·고대비 왼쪽 탭 아이콘: 탭마다 7색(노랑·파랑·보라…) → 한 가지 색 (낮과 같은 규칙) */
+html:root:root:is([data-skin=night],[data-skin=high]) body :is(#tabs#tabs#tabs,#mobile44#mobile44#mobile44) button svg.ti{stroke:currentColor!important;background:none!important;background-color:transparent!important;color:inherit!important;box-shadow:none!important}
+
+/* 11. "앞 철에서 이어받음" 안내 줄: 호박색 막대 → 이어받은 칸과 같은 청록 막대 (같은 뜻은 같은 색) */
+html:root:root body #t-input #form #compare50:not(#_){border-left-color:#2F7F72!important}
+html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:#5FB8A6!important}
+html:root:root[data-skin=high] body #t-input #form #compare50:not(#_){border-left-color:#000!important}
+/* 12. 고대비: 위험 단추는 흰 바탕 + 빨간 테두리·글자(분홍 바탕 없앰), 안내 글(placeholder)은 기울이지 않음(한글 기울임은 읽기 어려움) */
+html:root:root[data-skin=high] body #qClear.btn{background:#fff!important;color:#9B0000!important;border:2px solid #9B0000!important}
+html:root:root[data-skin=high] body ::placeholder{font-style:normal!important}

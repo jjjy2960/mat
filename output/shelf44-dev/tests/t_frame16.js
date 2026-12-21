@@ -15,7 +15,7 @@ run(process.argv[2],20,async({pg,tab})=>{const w=t=>pg.waitForTimeout(t||400);
  await pg.click('#more16b');await w(250);ok(await vis('#uxPrefs')&&await vis('#skin28'),'[설정 ▾] 누르면 화면 설정·화면 색이 보임');
  await pg.click('#uxPrefs');await w(400);ok(await pg.evaluate(()=>!!document.querySelector('#modal.on,#modal[open]')),'화면 설정 창이 열림');await pg.keyboard.press('Escape');await w(300);
  ok(!(await vis('#more16p')),'고른 뒤 설정 목록이 닫힘');
- const nb=await pg.evaluate(()=>{const e=document.querySelector('#form .numbox');return e?getComputedStyle(e).backgroundColor:''});ok(nb==='rgb(255, 255, 255)'||nb==='rgb(255, 242, 206)','임시번호 칸 바탕(흰색 또는 v82 연노랑) '+nb);
+ const nb=await pg.evaluate(()=>{const e=document.querySelector('#form .numbox');return e?getComputedStyle(e).backgroundColor:''});ok(nb==='rgb(255, 255, 255)'||nb==='rgb(255, 242, 206)'||nb==='rgb(244, 247, 247)','임시번호 칸 바탕(흰색·v82 연노랑·v89 옅은 회청) '+nb);
  if(portrait){const ic=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button[data-t] .ti')].filter(e=>e.getClientRects().length).length);ok(ic>=8,'세로 탭 아이콘 보임 '+ic);
   const op=await pg.evaluate(()=>[...document.querySelectorAll('#tabs button.sec')].map(b=>getComputedStyle(b).opacity));ok(op.every(o=>o==='1'),'세로 뒤 탭도 같은 진하기 '+op)}
  console.log(ng?'실패 '+ng:'통과');if(ng)console.log('SCRIPT ERROR frame16 '+ng);

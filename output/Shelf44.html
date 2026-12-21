@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="app-version" content="2026-12-20-131">
-<title>서가전수조사 v88 · 서가 목록 작성</title>
+<title>서가전수조사 v89 · 서가 목록 작성</title>
 <style>
 
 
@@ -3741,13 +3741,74 @@ html.fsXL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:19px
 /* v87: [설정 ▾] 메뉴(#more16p)가 머리줄(#hd, z 5) 안에 있어, [입력] 탭의 고정 저장 줄(.numrow, z 22)이 메뉴 왼쪽 아래를 덮었음.
    메뉴가 열린 동안만 머리줄을 위 층으로 올림(닫으면 원래 층 5). */
 #hd:has(#more16p:not([hidden])){z-index:60}
+</style><style id="v89">
+/* v89 색 정리 (A안 "청록 하나"): 색 하나에 뜻 하나.
+   주 동작=채운 청록(화면마다 하나) · 보조=흰 바탕 회색 테두리 · 이어받음=연한 청록+왼쪽 막대 · 초점=노랑+검정(세 테마 같음)
+   주의=호박색 · 위험=빨강 · 아이콘=한 가지 색. 근거: reports/v89 색 집중 검토와 추천안.md
+   앞 판 규칙들이 !important와 높은 선택자로 겹쳐 있어, 여기서는 html:root:root 로 한 단계 높여 덮음 */
+
+/* 1. 고대비 위 띠 가운데 검은 덩어리: 위 띠가 어두웠던 때의 규칙(base.css #layer45 바탕 검정)이 흰 위 띠에 남아 있었음 */
+html:root:root[data-skin=high] body #hd#hd #layer45:not(#_):not(#__){background:transparent!important;color:#000!important;-webkit-text-fill-color:#000}
+html:root:root[data-skin=high] body #hd#hd #layer45 b{background:#fff!important;color:#000!important;border:2px solid #000!important}
+
+/* 2. 이어받은 값: 파랑 → 연한 청록 + 왼쪽 막대 (파랑은 '저장 파일'·'초점'에도 쓰여 뜻이 겹쳤음) */
+html:root:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#E3F2EE!important;color:#0B3B35!important}
+html:root:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#4E8F84!important}
+html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:#5FB8A6!important;color:#E6F6F2!important}
+html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#fff!important;color:#000!important;border-color:#000!important}
+html:root:root body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72}
+html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 #000}
+
+/* 3. 초점(지금 입력·선택 중): 테마마다 파랑/노랑/진파랑이던 것을 노랑 3px + 안쪽 검정으로 통일 */
+html:root:root body :focus-visible{outline:3px solid #FFD23F!important;outline-offset:2px;box-shadow:0 0 0 2px #0B0C0C}
+html:root:root:is([data-skin=day],[data-skin=high]) body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#0B0C0C!important;box-shadow:0 0 0 3px #FFD23F!important;outline:none!important}
+html:root:root[data-skin=night] body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#FFD23F!important;box-shadow:0 0 0 3px #FFD23F!important;outline:none!important}
+html:root:root body #t-input #form .carried:focus:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72,0 0 0 3px #FFD23F!important}
+
+/* 4. [작업 도구]: 주 동작과 같은 채운 청록 → 보조 단추 (한 화면에 채운 강조는 저장 하나) */
+html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #opOpen.btn{background:#fff!important;color:#142A31!important;border:1px solid #8FA3A6!important}
+html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:#E8F1F0!important;border:1px solid #4F656C!important}
+html:root:root[data-skin=high] body #hd#hd #opOpen.btn{background:#fff!important;color:#000!important;border:2px solid #000!important}
+
+/* 5. [작업 파일 저장]: 파란 바탕 → 흰 바탕 + 청록 테두리(알림이 있는 보조). 위험 상태(.warn)는 그대로 */
+html:root:root[data-skin=day] body #hd#hd #saveSt .sv60:not(.warn){background:#fff!important;color:#06463F!important;border:1.5px solid #006359!important}
+html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid #5FB8A6!important}
+
+/* 6. 모드 표시(관리 모드·현장 모드): 민트·호박 강조 → 회색 알약 (모드는 상태이지 누를 곳이 아님) */
+html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #layer45 b{background:#EEF2F2!important;color:#142A31!important;border:1px solid #C5D3D5!important}
+html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:#E8F1F0!important;border:1px solid #3B5058!important}
+
+/* 7. 입력 줄 보조 단추 [입력 설정]·[실물 대조]·[길 안내]: 민트 바탕 → 다른 보조 단추와 같은 흰 바탕 */
+html:root:root[data-skin=day] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#142A31!important;border-color:#8FA3A6!important}
+html:root:root[data-skin=high] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#000!important;border:2px solid #000!important}
+
+/* 8. 번호표: 호박색(주의와 같은 색) → 흰 바탕 + 왼쪽 청록 막대 */
+html:root:root[data-skin=day] body #t-input #form:not(.edit) .numbox{background:#F4F7F7!important;border:1px solid #006359!important;box-shadow:inset 6px 0 0 #006359}
+html:root:root[data-skin=night] body #t-input #form:not(.edit) :is(.numbox,#fId){background-color:#1E2E33!important;color:#E6F6F2!important}
+html:root:root[data-skin=night] body #t-input #form:not(.edit) .numbox{border:1px solid #7FD8C3!important;box-shadow:inset 6px 0 0 #7FD8C3}
+
+/* 9. 주의 표시(.flag: 보존기간 미정·실물과 다름·지운 철 등): 주황빨강 → 호박색. 지우기·충돌 같은 위험은 빨강 그대로 */
+html:root:root[data-skin=day] .flag:not(.i):not(.o):not(.q):not(.pk){background:#FFF4D6;color:#7A4B00}
+html:root:root[data-skin=night] .flag:not(.i):not(.o):not(.q):not(.pk){background:#33290F;color:#F5D27A}
+html:root:root[data-skin=high] .flag:not(.i):not(.o):not(.q):not(.pk){background:#fff;color:#6B3A00;box-shadow:inset 0 0 0 1px #6B3A00}
+
+/* 10. 밤·고대비 왼쪽 탭 아이콘: 탭마다 7색(노랑·파랑·보라…) → 한 가지 색 (낮과 같은 규칙) */
+html:root:root:is([data-skin=night],[data-skin=high]) body :is(#tabs#tabs#tabs,#mobile44#mobile44#mobile44) button svg.ti{stroke:currentColor!important;background:none!important;background-color:transparent!important;color:inherit!important;box-shadow:none!important}
+
+/* 11. "앞 철에서 이어받음" 안내 줄: 호박색 막대 → 이어받은 칸과 같은 청록 막대 (같은 뜻은 같은 색) */
+html:root:root body #t-input #form #compare50:not(#_){border-left-color:#2F7F72!important}
+html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:#5FB8A6!important}
+html:root:root[data-skin=high] body #t-input #form #compare50:not(#_){border-left-color:#000!important}
+/* 12. 고대비: 위험 단추는 흰 바탕 + 빨간 테두리·글자(분홍 바탕 없앰), 안내 글(placeholder)은 기울이지 않음(한글 기울임은 읽기 어려움) */
+html:root:root[data-skin=high] body #qClear.btn{background:#fff!important;color:#9B0000!important;border:2px solid #9B0000!important}
+html:root:root[data-skin=high] body ::placeholder{font-style:normal!important}
 </style></head>
 <body>
 <a class="skip44" href="#main44">본문으로 건너뛰기</a>
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v88</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v89</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3777,7 +3838,7 @@ html.fsXL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:19px
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v88</div>
+   <div class="kicker76">서가전수조사　 /　 v89</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -5382,11 +5443,11 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v88';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v89';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v88';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v89';
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const content321=location.protocol==='content:';
@@ -6067,7 +6128,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v88 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v89 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -6683,7 +6744,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v88. Keep data entry and persistence in the original handlers.
+// v89. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -10279,7 +10340,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v88</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v89</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>

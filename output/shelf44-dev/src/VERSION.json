@@ -1,5 +1,1 @@
-{
- "label": "v88",
- "meta": "2026-12-20-131",
- "note": "label은 화면에 보이는 수정본 이름(제목·머리줄·도면·시작 화면). meta는 <meta name=app-version>. 자료 호환 판(VER)은 app/01-app-header.js의 VER 상수: 저장 자료에 새 칸이나 새 뜻이 생기면 반드시 올린다(옛 판이 새 자료를 말없이 고쳐 쓰지 않게)."
-}
+{"label": "v89", "meta": "2026-12-20-131", "note": "label은 화면에 보이는 수정본 이름(제목·머리줄·도면·시작 화면). meta는 <meta name=app-version>. 자료 호환 판(VER)은 app/01-app-header.js의 VER 상수: 저장 자료에 새 칸이나 새 뜻이 생기면 반드시 올린다(옛 판이 새 자료를 말없이 고쳐 쓰지 않게)."}
