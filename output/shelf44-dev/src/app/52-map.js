@@ -27,7 +27,7 @@ const MapP=(()=>{
   return stats
  }
  /* v43: 서가 도면 상태 색에 '마감'을 넣음(전에는 등록/미점검/주의/기록 없음뿐이라 끝난 칸과 하는 중인 칸이 같은 색). 색만으로 구분하지 않도록 칩·칸에 글자도 함께 씀 */
- const ST54=[['bad','주의','#ffaea0','!'],['left','미점검','#ffe29c','?'],['done','마감','#4fb8a8','✓'],['prog','입력 중','#a8e6dc',''],['none','기록 없음','#d9e6ef','']];
+ const ST54=[['bad','주의','#ffaea0','!'],['left','미점검','#ffe29c','?'],['done','완료','#4fb8a8','✓'],['prog','조사 중','#a8e6dc',''],['none','기록 없음','#d9e6ef','']];
  const stOf=(g,done)=>g?.bad?'bad':g?.left?'left':done?'done':g?.n?'prog':'none';
  const colOf=k=>ST54.find(x=>x[0]===k)[2];
  const color=(g,done)=>colOf(stOf(g,done));
@@ -41,7 +41,7 @@ const MapP=(()=>{
    const o=doc.objects[+el.dataset.obj],g=o?.k==='서가'&&groups.get(o.t);if(!g)continue;
    const top=el.querySelector(':scope>polygon,:scope>path');if(top)top.setAttribute('fill',colOf(rst(g)));
    el.setAttribute('data-live54',g.n+' / '+g.left+' / '+g.bad);
-   const title=el.querySelector('title');if(title)title.textContent+=' · 등록 '+g.n+' · 마감 '+g.done+'/'+g.ids.length+'칸 · 미점검 '+g.left+' · 주의 '+g.bad
+   const title=el.querySelector('title');if(title)title.textContent+=' · 등록 '+g.n+' · 완료 '+g.done+'/'+g.ids.length+'칸 · 미점검 '+g.left+' · 주의 '+g.bad
   }
   const racks=doc.objects.map((o,i)=>({o,i,g:o.k==='서가'&&groups.get(o.t)})).filter(r=>r.g);
   const chosen=doc.objects[sel],g=chosen?.k==='서가'?groups.get(chosen.t):null,at=racks.findIndex(r=>r.i===sel);
@@ -50,10 +50,10 @@ const MapP=(()=>{
   const pct=g=>g.ids.length?Math.round(g.done/g.ids.length*100):0;
   /* v43: 서가 이동(칩)·찾기·범례를 한 상자에. 참고: 도서관 StackMap '위치 찾기', 창고 지도 점유 히트맵 */
   box.innerHTML='<div class="nav54"><button type="button" class="btn s prev54" aria-label="앞 서가"'+(at>0?'':' disabled')+'>‹</button><div class="chips54" role="list">'
-   +racks.map(r=>{const k=rst(r.g),mk=ST54.find(x=>x[0]===k)[3];return '<button type="button" role="listitem" class="chip54 st-'+k+(r.i===sel?' on54':'')+'" data-i="'+r.i+'"'+(r.i===sel?' aria-current="true"':'')+' title="'+esc(r.o.t)+' · 등록 '+r.g.n+'철 · 마감 '+r.g.done+'/'+r.g.ids.length+'칸"><b>'+(mk?'<em>'+mk+'</em>':'')+esc(r.o.t)+'</b><span>'+r.g.n+'철 · 마감 '+r.g.done+'/'+r.g.ids.length+'칸</span><i style="--p:'+pct(r.g)+'%"></i></button>'}).join('')
+   +racks.map(r=>{const k=rst(r.g),mk=ST54.find(x=>x[0]===k)[3];return '<button type="button" role="listitem" class="chip54 st-'+k+(r.i===sel?' on54':'')+'" data-i="'+r.i+'"'+(r.i===sel?' aria-current="true"':'')+' title="'+esc(r.o.t)+' · 등록 '+r.g.n+'철 · 완료 '+r.g.done+'/'+r.g.ids.length+'칸"><b>'+(mk?'<em>'+mk+'</em>':'')+esc(r.o.t)+'</b><span>'+r.g.n+'철 · 완료 '+r.g.done+'/'+r.g.ids.length+'칸</span><i style="--p:'+pct(r.g)+'%"></i></button>'}).join('')
    +'</div><button type="button" class="btn s next54" aria-label="다음 서가"'+(at>=0&&at<racks.length-1?'':' disabled')+'>›</button></div>'
    +'<div class="row find54"><input type="search" class="loc54" placeholder="서가 번호 · 임시번호 · 제목으로 찾기" aria-label="서가 찾기" value="'+esc(q0)+'"><button type="button" class="btn s locgo54">찾기</button><span class="locmsg54" role="status">'+esc(m0)+'</span></div>'
-   +'<div class="row sel54"><select aria-label="서가 선택" class="rack54"><option value="">서가 선택</option>'+racks.map(r=>'<option value="'+r.i+'" '+(sel===r.i?'selected':'')+'>'+esc(r.o.t)+' · '+r.g.n+'철 / 마감 '+r.g.done+'/'+r.g.ids.length+'칸 / 주의 '+r.g.bad+'</option>').join('')+'</select>'+(g?'<select aria-label="작업할 칸" class="cell54">'+g.ids.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+(snap.get(k)?.n||0)+'철'+(dn(k)?' · 마감':'')+'</option>').join('')+'</select><button class="btn s go54">'+(LG()?'이 칸 점검':'이 칸 입력')+'</button>':'')+'</div>'
+   +'<div class="row sel54"><select aria-label="서가 선택" class="rack54"><option value="">서가 선택</option>'+racks.map(r=>'<option value="'+r.i+'" '+(sel===r.i?'selected':'')+'>'+esc(r.o.t)+' · '+r.g.n+'철 / 완료 '+r.g.done+'/'+r.g.ids.length+'칸 / 주의 '+r.g.bad+'</option>').join('')+'</select>'+(g?'<select aria-label="작업할 칸" class="cell54">'+g.ids.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+(snap.get(k)?.n||0)+'철'+(dn(k)?' · 완료':'')+'</option>').join('')+'</select><button class="btn s go54">'+(LG()?'이 칸 점검':'이 칸 입력')+'</button>':'')+'</div>'
    +'<div class="legend54">'+ST54.map(x=>'<span><i style="background:'+x[2]+'">'+x[3]+'</i>'+x[1]+'</span>').join('')+'</div>';
   if(hi54&&g?.ids.includes(hi54))box.querySelector('.cell54').value=hi54;else if(k37&&g?.ids.includes(k37))box.querySelector('.cell54').value=k37;
   box.querySelector('.on54')?.scrollIntoView({block:'nearest',inline:'center'});

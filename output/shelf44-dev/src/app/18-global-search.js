@@ -23,7 +23,7 @@ function shelfFind54(q){const n=gsN(q);if(!M||!n||!/\d/.test(n))return [];
   const exact=[],pre=[];
   for(const k of names){const g=gsN(k);if(g===n||pad(k.toLowerCase())===np||k.replace(/\D/g,'')===nd&&nd.length>=3&&/[-·.\s]/.test(k))exact.push(k);else if(g.startsWith(n))pre.push(k)}
   const L=[...exact.sort(ncmp),...pre.sort(ncmp).slice(0,5)];
-  return L.map(k=>{const c=cnt.get(k)||0,done=!!M.shelves[k]?.done;return {k:'shelf:'+k,label:k,kind:'서가',sub:c+'철'+(done?' · 마감':''),run:()=>shelfGo54(k)}})}
+  return L.map(k=>{const c=cnt.get(k)||0,done=!!M.shelves[k]?.done;return {k:'shelf:'+k,label:k,kind:'서가',sub:c+'철'+(done?' · 완료':''),run:()=>shelfGo54(k)}})}
 function shelfGo54(k){if(isLedSurvey()){CKS.view='chk';go('check');CKS.shelf=k;CKS.flt='all';CKS.q='';renderCheck();return}
   go('input');setShelf(k,true).then(ok=>{if(ok)focusNext()})}
 function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null,nc=n.replace(/-/g,'');  /* v39: 'A0002'처럼 줄표 없이 친 번호도 찾게 */

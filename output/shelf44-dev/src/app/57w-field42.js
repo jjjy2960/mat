@@ -38,7 +38,7 @@ async function drift42(v){const s=curShelf();if(!M||!s)return true;
   const cnt=new Map(),mine=[];for(const it of I.values()){if(it.del||!it.shelf||it.dev==='LEDGER')continue;cnt.set(it.shelf,(cnt.get(it.shelf)||0)+1);if(it.shelf===s)mine.push(it)}
   const why=[];const c=(cnt.get(s)||0)+1;
   const done=Object.values(M.shelves).filter(x=>!x.del&&x.done&&x.id!==s).map(x=>cnt.get(x.id)||0).filter(n=>n>=5).sort((a,b)=>a-b);
-  if(done.length>=3){const md=done[done.length>>1];if(c>Math.ceil(md*1.5)&&!F42.drift.has(M.sid+s+'n')){why.push(`이 서가에 벌써 ${c}철입니다. 끝낸 서가는 보통 ${md}철이었습니다`);F42.drift.add(M.sid+s+'n')}}
+  if(done.length>=3){const md=done[done.length>>1];if(c>Math.ceil(md*1.5)&&!F42.drift.has(M.sid+s+'n')){why.push(`이 서가에 벌써 ${c}철입니다. 완료한 서가는 보통 ${md}철이었습니다`);F42.drift.add(M.sid+s+'n')}}
   const d=(v.dept||'').trim();if(d&&mine.length>=8&&!F42.drift.has(M.sid+s+'d'+d)){const R=mine.sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);const d0=R[0].dept;
     if(d0&&R.every(x=>x.dept===d0)&&d!==d0&&!mine.some(x=>x.dept===d)){why.push(`앞의 철은 모두 '${d0}'이었는데 이 철은 '${d}'입니다`);F42.drift.add(M.sid+s+'d'+d)}}
   if(!why.length)return true;

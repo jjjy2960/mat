@@ -6,7 +6,7 @@ run(process.argv[2],60,async({pg,tab})=>{
  const w=(n=400)=>pg.waitForTimeout(n);const S=(f,a)=>pg.evaluate(f,a);
  await S(()=>setLayer45('field'));await tab('hub');await w(700);
  const a=await S(()=>{const m=document.querySelector('.mine68'),t=document.querySelector('#hTiles button'),p=document.querySelector('#people50');return {mine:m?m.innerText.replace(/\s+/g,' '):'',top:m?Math.round(m.getBoundingClientRect().bottom):-1,vh:innerHeight,tile:t?t.innerText.replace(/\s+/g,' '):'',people:!!(p&&p.offsetWidth),h:document.querySelector('#goWork68')?.getBoundingClientRect().height||0}});
- ok(/내 작업/.test(a.mine)&&/오늘 \d/.test(a.mine)&&/마감한 서가/.test(a.mine)&&a.top>0&&a.top<a.vh,'작업 현황 첫 화면에 ‘내 작업’ 줄(오늘 한 양·마감한 서가)이 보임 → '+a.mine);
+ ok(/내 작업/.test(a.mine)&&/오늘 \d/.test(a.mine)&&/완료한 서가/.test(a.mine)&&a.top>0&&a.top<a.vh,'작업 현황 첫 화면에 ‘내 작업’ 줄(오늘 한 양·마감한 서가)이 보임 → '+a.mine);
  ok(a.h>=44,'[이어 하기] 단추 높이 44 이상 → '+a.h);
  ok(/등록 \d+철/.test(a.tile)&&!/—철/.test(a.tile),'서가 카드에 ‘등록 N철’로 적힘(‘2 / —철’ 아님) → '+a.tile);
  ok(!a.people,'현장 모드에서는 눌러도 반응 없던 [담당자별 진척] 단추가 안 보임');

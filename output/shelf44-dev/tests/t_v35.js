@@ -67,7 +67,7 @@ const cur=pg=>pg.evaluate(()=>__slr.M.cur.shelf);
   // ── A4 끝낸 서가에 늦은 철
   await put(pg,'02-01','늦게 찾은 철');
   const t4=await toastT(pg),b4=await toastB(pg);
-  ok(t4.includes('끝낸 서가')&&t4.includes('센 실물 1철')&&t4.includes('입력 2철'),'끝낸 서가 알림: '+t4.slice(0,100));
+  ok(t4.includes('완료한 서가')&&t4.includes('센 실물 1철')&&t4.includes('입력 2철'),'끝낸 서가 알림: '+t4.slice(0,100));
   ok(b4.includes('되돌리기')&&b4.includes('실물 수 고치기'),'단추 [되돌리기]·[실물 수 고치기] '+JSON.stringify(b4));
   await pg.click('#toast .ts button:has-text("실물 수 고치기"), #toastTop .ts button:has-text("실물 수 고치기")');
   const fx=await pg.waitForSelector('#cnt21',{timeout:3000}).then(()=>true,()=>false);ok(fx,'[실물 수 고치기] → 실물 수 창');

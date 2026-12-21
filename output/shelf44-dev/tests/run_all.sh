@@ -192,6 +192,7 @@ run t_v88 node t_v88.js "$F"   # v88: 리뷰 남은 항목 2차(승인 유지·�
 run t_v88b node t_v88b.js "$F"   # v88: 한 창 잠금 실패 알림·화면 켜 둠 한 번만
 run t_v89 node t_v89.js "$F"   # v89: 색 정리 A안(고대비 검은 띠·이어받음 칸·주의 호박색·초점 노란 고리·밤 아이콘 한 색)
 run t_v90 node t_v90.js "$F"   # v90: 단추 통일 A안(시작 채운 단추 하나·할 일 저장 이름·고른 상태 표시·고친 것 창 순서)
+run t_v91 node t_v91.js "$F"   # v91: 현장 우선 1단계(모드 두 칸·키보드 위 빠른 줄·저장 단추 번호 먼저·알림 한 개·비우기 떼기)·상태 이름 통일
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

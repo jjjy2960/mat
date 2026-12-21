@@ -1,0 +1,43 @@
+/* ===== v91 1단계: 현장 우선 정리 ===== */
+
+/* 1. 모드 고르기: [관리 모드][현장 모드] 둘 중 하나가 눌린 부품 하나. 눌린 칸 = 지금 모드 */
+#layer45 .sr-only91{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#layer45 .segs91{display:inline-flex;align-items:stretch;border:1px solid #9FB8B6;border-radius:10px;overflow:hidden;background:#fff}
+html:root:root body #layer45 .segs91 .seg91{margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:#3B5359!important;-webkit-text-fill-color:#3B5359;font-weight:600;padding-inline:14px;box-shadow:none!important}
+html:root:root body #layer45 .segs91 .seg91+.seg91{border-left:1px solid #9FB8B6!important}
+html:root:root body #layer45 .segs91 .seg91.on91{background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;font-weight:750;box-shadow:inset 0 -3px 0 #006359!important;cursor:default}
+html:root:root[data-skin=night] body #layer45 .segs91{background:#16262B;border-color:#3B5058}
+html:root:root[data-skin=night] body #layer45 .segs91 .seg91{color:#B9CCCB!important;-webkit-text-fill-color:#B9CCCB}
+html:root:root[data-skin=night] body #layer45 .segs91 .seg91.on91{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;box-shadow:inset 0 -3px 0 #5FB8A6!important}
+html:root:root[data-skin=high] body #layer45 .segs91{background:#fff;border:2px solid #000}
+html:root:root[data-skin=high] body #layer45 .segs91 .seg91{color:#000!important;-webkit-text-fill-color:#000}
+html:root:root[data-skin=high] body #layer45 .segs91 .seg91+.seg91{border-left:2px solid #000!important}
+html:root:root[data-skin=high] body #layer45 .segs91 .seg91.on91{background:#fff!important;box-shadow:inset 0 -4px 0 #000!important;text-decoration:underline}
+/* 휴대폰 낮은 화면은 단추를 숨기던 규칙이 있음 → 그때는 지금 모드 글자만 보이게 */
+@media (max-height:560px){html[data-screen=phone] #layer45 .sr-only91{position:static;width:auto;height:auto;clip:auto}}
+
+/* 2. 저장 단추: '저장하고 다음 철 A-0041'이 'A-0041로 넘어감'으로 읽혔음 → 저장할 번호를 앞에 (✓ A-0041 저장하고 다음 철) */
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[data-next]::before{order:-2}
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[data-next]::after{order:-1;font-weight:800}
+
+/* 3. 키보드 위 막대 (태블릿에서 가상 키보드가 열린 동안만) */
+#kb91[hidden]{display:none!important}
+#kb91{position:fixed;left:0;right:0;bottom:var(--keyboard50,0px);z-index:60;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:#F4F7F7;border-top:1px solid #C5D3D5;box-shadow:0 -4px 12px #0B2A2A1F}
+#kb91 button{flex:none;min-height:44px;padding:4px 12px;border:1px solid #B8CFCC;border-radius:9px;background:#fff;color:#123E3A;font:inherit;font-size:15px;font-weight:600;white-space:nowrap}
+#kb91 .kbl91{flex:none;font-size:13px;color:#4A6268;margin-left:6px}
+#kb91 .kbr91.on91{background:#DDF1EC;border-color:#006359;font-weight:750}
+#kb91 .kbs91{margin-left:auto;background:#006359;border-color:#006359;color:#fff;font-weight:750;padding-inline:16px}
+html[data-skin=night] #kb91{background:#10201F;border-top-color:#3B5058}
+html[data-skin=night] #kb91 button{background:#16262B;border-color:#3B5058;color:#E8F1F0}
+html:root:root[data-skin=night] body #kb91 .kbs91.btn{background:#80e6cd!important;border-color:#80e6cd!important;color:#082e2b!important;-webkit-text-fill-color:#082e2b}
+html[data-skin=high] #kb91{background:#fff;border-top:2px solid #000}
+html[data-skin=high] #kb91 button{background:#fff;border:2px solid #000;color:#000;-webkit-text-fill-color:#000}
+html[data-skin=high] #kb91 .kbs91{background:#000;color:#fff;-webkit-text-fill-color:#fff}
+/* 막대가 떠 있으면 아래쪽 알림을 그 위로 */
+html:root:root body[data-tab=input]:has(#kb91:not([hidden])) #toast#toast:not(#_){left:auto!important;right:10px!important;transform:none!important;bottom:calc(var(--keyboard50,0px) + 66px)!important;top:auto!important}
+
+/* 4. [입력칸 비우기]: 반복 단추 바로 옆에 같은 크기로 붙어 잘못 누르기 쉬웠음 → 사이를 띄우고 조용한 모양으로 */
+html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNew #qClear{margin-inline-start:28px;background:transparent!important;border-style:dashed!important}
+
+/* 5. 알림 안 둘째 줄(안내를 되돌리기 알림에 합침) */
+#toast .ts .note91,#toastTop .ts .note91{display:block;font-size:.86em;opacity:.9;margin-top:2px}

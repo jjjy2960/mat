@@ -199,7 +199,7 @@ function uxMapDraw(){
  <h3>${esc(sel.label)} ${sel.marker?'':'열'} · 가로 ${sel.x} / 세로 ${sel.y}</h3>
  ${edit?`<div class="row"><label>가로 <input id="uxX" type="number" min="0" max="200" value="${sel.x}"></label><label>세로 <input id="uxY" type="number" min="0" max="200" value="${sel.y}"></label>${hb('uxMove','위치 저장','p')}${hb('uxTurn',sel.marker?'표지 삭제':'90° 회전')}</div>
  <div class="row" style="margin-top:8px"><input id="uxMark" maxlength="14" placeholder="출입문 · 기둥 등" aria-label="표지 이름">${hb('uxAdd','표지 추가')}<small>위 좌표를 사용합니다. 서가를 끌어서 옮길 수도 있습니다.</small></div>`:''}
- <div class="row" style="margin-top:10px">${(sel.gs||[]).map(g=>`<button class="btn s uxRack">${esc(g.id)} · ${esc(g.state)} · ${g.n}철</button>`).join('')}</div>`;
+ <div class="row" style="margin-top:10px">${(sel.gs||[]).map(g=>`<button class="btn s uxRack">${esc(g.id)} · ${esc(stName91(g.state))} · ${g.n}철</button>`).join('')}</div>`;
  const plane=$('#uxPlane');plane.scrollLeft=sx;plane.scrollTop=sy;
  const center=()=>{plane.scrollLeft=(sel.x+sel.w/2)*U-plane.clientWidth/2;plane.scrollTop=(sel.y+sel.l/2)*U-plane.clientHeight/2};
  const btn42=$$('.uxRack',host);grid42(btn42[0]?.parentElement,group.find(g=>g[0]===sel.k)?.[1].filter(v=>summary.has(v.s.id)),btn42);$('#uxCenter').onclick=center;

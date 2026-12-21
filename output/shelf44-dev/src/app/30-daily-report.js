@@ -22,7 +22,7 @@ function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;co
 function rpDay(){return $('#rpDate').value||ymdOf(now())}
 function rpRender(){if(!M)return;{const a=$('#rpApv66');if(a&&document.activeElement!==a)a.value=typeof M.apv66==='string'?M.apv66:'작성, 검토, 승인'/* v66: 칸이 비어 흐린 예시만 보이는데 그 이름으로 인쇄되어, 직접 비운 칸(결재란 없음)과 겉보기가 같았음 → 실제 값을 넣어 보임 */}if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
   const ks=r.K.length?` · 대장 점검 <b>${r.K.length.toLocaleString()}철</b>`:'';
-  $('#rpSum').innerHTML=r.D.length||r.K.length?`이날 입력 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명${ks} · 끝낸 서가 ${r.doneDay.length}개 · 누적 ${isLedSurvey()?'입력·점검':'입력'} ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력·점검한 철이 없습니다.</span>'}
+  $('#rpSum').innerHTML=r.D.length||r.K.length?`이날 입력 <b>${r.D.length.toLocaleString()}철</b> · 입력자 ${r.who.length}명${ks} · 완료한 서가 ${r.doneDay.length}개 · 누적 ${isLedSurvey()?'입력·점검':'입력'} ${r.cum.toLocaleString()}철`:'<span class="mut">이날 입력·점검한 철이 없습니다.</span>'}
 $('#rpDate').onchange=rpRender;
 $('#rpApv66').onchange=()=>{if(!M||READONLY)return;M.apv66=$('#rpApv66').value.trim();M.apvT66=now();markMeta();toast(apv66().length?'결재란: '+apv66().join(' · '):'결재란 없이 인쇄합니다','ok')};
 $('#rpNote').oninput=()=>{M.rptNote=M.rptNote||{};const v=$('#rpNote').value;if(v)M.rptNote[rpDay()]=v;else delete M.rptNote[rpDay()];markMeta()};
@@ -39,7 +39,7 @@ $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.rou
   const issN=r.iss.reduce((a,[k,v])=>/\(전체\)/.test(k)?a:a+(parseInt(v,10)||0),0); /* v86: '2 (01-01, 01-02)' 같은 글자 값은 빠지고, 조사 전체 값(건너뛴 임시번호)이 하루 건수에 더해졌음 */
   const span=r.who.length?hmOf(Math.min(...r.who.map(g=>g.a)))+'~'+hmOf(Math.max(...r.who.map(g=>g.b))):'';
   const sum=[['이날 입력',`<b>${n(r.D.length)}철</b>`],['입력자',`${r.who.length}명${span?' · '+span:''}`],...(r.K.length?[['대장 점검',`<b>${n(r.K.length)}철</b> · ${r.kwho.length}명`]]:[]),
-   ['끝낸 서가',`${r.doneDay.length}개${r.doneDay.length?' ('+esc(shelfRanges(r.doneDay.map(s=>s.id)))+')':''}`],['확인 필요',issN?`<b>${n(issN)}건</b>`:'없음'],
+   ['완료한 서가',`${r.doneDay.length}개${r.doneDay.length?' ('+esc(shelfRanges(r.doneDay.map(s=>s.id)))+')':''}`],['확인 필요',issN?`<b>${n(issN)}건</b>`:'없음'],
    ['전체 진도',`서가 ${r.doneAll.length} / ${r.S.length} (${pct}%) · ${isLedSurvey()?'입력·점검':'입력'} 누적 ${n(r.cum)}철 · 확정 ${n(r.ok)}철 · 상자 ${r.boxes}개`]];
   const wRow=g=>`<tr>${td(esc(g.who))}${td(n(g.n))}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}${td(actL21(g))}${td(g.rate??'')}</tr>`;
   const kRow=g=>`<tr>${td(esc(g.who))}${td(n(g.n))}${td(g['있음'])}${td(g['없음'])}${td(g['위치다름'])}${td(esc(shelfRanges(g.sh)))}${td(hmOf(g.a)+'~'+hmOf(g.b))}</tr>`;
@@ -60,8 +60,8 @@ $('#rpPrint').onclick=()=>{const r=rpData(rpDay());const pct=r.S.length?Math.rou
 $('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
   await xlsxSave(`일일보고_${fileSafe(M.name)}_${r.day}.xlsx`,[
    {name:'입력자별',title:`일일 작업 보고 ${r.day} · ${M.org||''} ${M.name}`,cols:[{name:'입력자',w:14},{name:'철 수',w:8},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8},{name:'실제 입력(분)',w:12},{name:'시간당 철',w:10}],
-    rows:r.who.map(g=>[g.who,g.n,shelfRanges(g.sh),hmOf(g.a),hmOf(g.b),g.act||'',g.rate??'']).concat([['합계',r.D.length,'끝낸 서가: '+(shelfRanges(r.doneDay.map(s=>s.id))||'없음'),'','','','']])},
-   {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:40,wrap:1}],rows:[...r.iss.map(([n,v])=>['이날 '+n,v]),[isLedSurvey()?'누적 입력·점검':'누적 입력',r.cum],['끝낸 서가',`${r.doneAll.length} / ${r.S.length}`],['확정(현재)',r.ok],['상자(현재)',r.boxes],['특이사항',r.note]]},
+    rows:r.who.map(g=>[g.who,g.n,shelfRanges(g.sh),hmOf(g.a),hmOf(g.b),g.act||'',g.rate??'']).concat([['합계',r.D.length,'완료한 서가: '+(shelfRanges(r.doneDay.map(s=>s.id))||'없음'),'','','','']])},
+   {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:40,wrap:1}],rows:[...r.iss.map(([n,v])=>['이날 '+n,v]),[isLedSurvey()?'누적 입력·점검':'누적 입력',r.cum],['완료한 서가',`${r.doneAll.length} / ${r.S.length}`],['확정(현재)',r.ok],['상자(현재)',r.boxes],['특이사항',r.note]]},
    {name:'이날 입력한 철',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'보존기간',w:9},{name:'입력자',w:10},{name:'입력 시각',w:8}],
     rows:r.D.slice().sort((a,b)=>a.at-b.at).map(x=>[x.id,x.shelf,titleV(x),x.y1??'',x.y2??'',dNow58(x.dept),tNow58(x.task),retL(x.ret),x.by||'',hmOf(x.at)])},
    ...(r.K.length?[{name:'이날 대장 점검',cols:[{name:'점검자',w:12},{name:'철 수',w:8},{name:'있음',w:8},{name:'없음',w:8},{name:'위치다름',w:9},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8}],

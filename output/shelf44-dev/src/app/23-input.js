@@ -41,7 +41,7 @@ $('#switch50').onclick=e=>{
 function context50(){
  if(!M)return;
  if(TAB==='input')$('#uxWhere').textContent=(curShelf()?'서가 '+curShelf():'서가 선택')+' · '+M.dev.name+' · '+(F.mode==='edit'?'수정 중 '+F.id:fEl('Id').value||M.cur.next||'');const info=F.mode==='edit'?F.id+' 수정':(fEl('Id').value||M.cur.next||'')+(M.cur.boxOn?' · 상자 '+(M.cur.box??'미지정'):'');
- $('#fSave').dataset.next=info;$('#dockSave27').dataset.next=info;
+ $('#fSave').dataset.next=info;$('#dockSave27').dataset.next=info;{const b=$('#kb91');if(b&&!b.hidden){b.dataset.key='';kbFill91(b)}}/* v91: 번호가 바뀌면 키보드 위 막대 글도 */
  $('#switch50 [data-pane50=tools]').textContent=M.cur.boxOn?'상자 '+(M.cur.box??'?')+' · 설정':'서가·설정'
 }
 function preview50(v){
@@ -104,6 +104,7 @@ function kb14(){
  let top=vt;
  if(!dlg)for(const e of $$('#mobile44,#status28,#t-input .numrow')){const c=getComputedStyle(e);if((c.position==='sticky'||c.position==='fixed')&&(e.offsetParent!==null||c.position==='fixed')){const b=e.getBoundingClientRect();if(b.left<r.right&&b.right>r.left&&!e.contains(a)&&b.top<=top+12&&b.bottom>top)top=b.bottom}}
  const fs=$('#fSave');let bot=!dlg&&fs&&fs.getClientRects().length&&getComputedStyle(fs).position==='fixed'?Math.min(vb,fs.getBoundingClientRect().top):vb;
+ const kbb=$('#kb91');if(!dlg&&kbb&&!kbb.hidden&&kbb.getClientRects().length)bot=Math.min(bot,kbb.getBoundingClientRect().top);/* v91: 키보드 위 막대에 입력칸이 가리지 않게 */
  if(!dlg&&root.dataset.screen==='tablet'&&document.body.classList.contains('pane32')&&a.closest('#form')){const toast=$('#toast .ts')?.getBoundingClientRect();if(toast?.height&&toast.top>top+120)bot=Math.min(bot,toast.top)}
  const ac=dlg&&$('#modalBox>.acts:last-child');if(ac&&!ac.contains(a)&&ac.offsetParent!==null)bot=Math.min(bot,ac.getBoundingClientRect().top);
  if(!dlg&&root.dataset.screen==='tablet'&&a.id==='fTitle'&&vvh>=275){
@@ -117,7 +118,7 @@ function kb14(){
  if(sc&&sc!==document.body){const sr=sc.getBoundingClientRect();const t2=Math.max(sr.top,top),b2=Math.min(sr.bottom,bot);if(r.top<t2+2||r.bottom>b2-2)sc.scrollTop+=r.top-t2-Math.max(8,(b2-t2-r.height)/3)}
  const r2=a.getBoundingClientRect();if(r2.top<top+2||r2.bottom>bot-2)scrollBy({top:r2.top-top-gap,behavior:'instant'});
 }
-function keyboard50(){kb14();if(SUG.open)placeSug82();
+function keyboard50(){kb14();if(typeof kb91==='function'){const was=$('#kb91')?.hidden;kb91();if(was!==$('#kb91')?.hidden)kb14()}/* v91 */if(SUG.open)placeSug82();
  const vv=window.visualViewport,active=document.activeElement,typing=active?.matches('#t-input input,#t-input textarea'),root=document.documentElement;
  const bottom=vv&&typing&&vv.scale<1.05?Math.max(0,innerHeight-vv.offsetTop-vv.height):0;
  root.style.setProperty('--keyboard50',Math.round(bottom)+'px');
@@ -264,7 +265,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     const twin29=it.title?(()=>{const nt=normT(it.title);let o=null;for(const x of I.values()){if(x===it||x.del||!x.title||x.dev==='LEDGER'||x.y1!==it.y1||x.y2!==it.y2||(x.vol||'')!==(it.vol||'')||normT(x.title)!==nt)continue;if(x.shelf===it.shelf)return x;o??=x}return o})():null;
     /* v35 끝낸 서가에 늦게 찾은 철을 넣음: 저장은 그대로, 적어 둔 실물 수와 입력 수가 어긋남을 알림(막지 않음, 교훈 74) */
     const sh35=M.shelves[it.shelf];if(sh35?.done&&!other&&!twin29){const n=hubData().list.find(g=>g.id===sh35.id)?.n||0;
-      toast(`${it.id} 저장 · 서가 ${sh35.id}는 ${fmtHM(sh35.done)}에 끝낸 서가입니다`+(sh35.expected!=null?` (센 실물 ${sh35.expected}철 · 입력 ${n}철)`:` (입력 ${n}철)`),'w',{label:'되돌리기',fn:()=>undoNew(it.id),more:{label:'실물 수 고치기',fn:()=>fixCount35(sh35.id)}});
+      toast(`${it.id} 저장 · 서가 ${sh35.id}는 ${fmtHM(sh35.done)}에 완료한 서가입니다`+(sh35.expected!=null?` (센 실물 ${sh35.expected}철 · 입력 ${n}철)`:` (입력 ${n}철)`),'w',{label:'되돌리기',fn:()=>undoNew(it.id),more:{label:'실물 수 고치기',fn:()=>fixCount35(sh35.id)}});
       renderList();renderBox();/* v69: 저장 뒤 상자 줄의 'N철 담음'이 안 바뀌던 것 */renderTodayCnt();focusNext();return}
     const left35=other||twin29?null:labLeft35(it.id);
     if(left35){toast(`${it.id} 저장 · ${left35}`,'w',{label:'되돌리기',fn:()=>undoNew(it.id)});renderList();renderBox();/* v69: 저장 뒤 상자 줄의 'N철 담음'이 안 바뀌던 것 */renderTodayCnt();focusNext();return}
@@ -475,7 +476,7 @@ function left36(){const e=$('#left36');if(!e)return;if(!M||isLedSurvey()){e.text
  e.textContent=n?(mine.length?`내 서가 ${n} 남음`:`남은 서가 ${n}`):(mine.length?'내 서가 다 끝냄':'서가 다 끝냄')}
 function renderShelfDone(){exp34();left36();  /* v34 라벨 확인 안내는 이 조사에서 처음 3철만(다시 열어도) */
  bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
-$('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 마감을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');
+$('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 승인을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');
   /* v21 서가를 끝낼 때 실물 철 수를 한 번 셈 (NAA 통제 합계): 작업 현황의 '실물 철 수'와 같은 칸. 건너뛸 수 있음 */
   /* v33 보지 않고 세기(블라인드 카운트): 입력한 철 수를 먼저 보이면 세지 않고 그 수를 적기 쉬움 → 수를 먼저 적게 하고, 적은 뒤에 맞춰 봄. 다르면 [다시 세기]·[이대로 끝내기] */
   let mis='',same33=false;v21=null;if(!s.done&&!READONLY){const n=hubData().list.find(g=>g.id===s.id)?.n||0;let v=s.expected!=null?String(s.expected):'';

@@ -18,7 +18,9 @@ function applyMode(){StateP.notify();uxOrder();document.body.classList.toggle('n
   $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
   layer45()}
 function layer45(){const el=$('#layer45');if(!el)return;el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
-  el.innerHTML=f?'<span><b>현장 모드</b><span class="d45"> · 서고에서 점검·입력</span></span><button type="button" class="btn s" id="layerGo45">관리 모드로</button>':'<span><b>관리 모드</b><span class="d45"> · 검토·정리·출력·도구</span></span><button type="button" class="btn s" id="layerGo45">현장 모드로</button>';
+  /* v91: [관리 모드] 표시와 [현장 모드로] 단추가 같은 모양으로 따로 있어 '지금 상태'와 '바꾸는 동작'이 구분되지 않았음 → 둘 중 하나를 고르는 부품 하나(지금 모드는 눌린 칸) */
+  const cur91=(m,t)=>'<button type="button" class="seg91 on91" aria-pressed="true" aria-current="true" title="지금 '+m+' 모드">'+m+' 모드</button>',go91=(m,id)=>'<button type="button" class="seg91" aria-pressed="false" id="layerGo45" title="'+m+' 모드로 바꾸기">'+m+' 모드</button>';
+  el.innerHTML='<span class="sr-only91">'+(f?'현장 모드 · 서고에서 점검·입력':'관리 모드 · 검토·정리·출력·도구')+'</span><span class="segs91" role="group" aria-label="모드 고르기">'+(f?go91('관리')+cur91('현장'):cur91('관리')+go91('현장'))+'</span>';
   tools13(el);$('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}
 function setLayer45(v,msg){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
   toast(msg||(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다'))}
