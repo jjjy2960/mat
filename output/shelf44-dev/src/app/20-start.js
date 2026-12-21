@@ -118,7 +118,7 @@ function renderStart(){
     <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stDev">입력자·라벨 기호 바꾸기</button></div>
     <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stRv" ${M.dev.rv?'checked':''} style="width:auto;min-height:0"> 이 기기에서 검토함 <span class="xs mut">(켜면 [시작]에 ‘검토 대기’가 보입니다. 권한이 아니라 표시입니다)</span></label>
-    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 고대비 (이 기기) <span class="xs mut">(서고 조명이 어두울 때. 글자 크기는 머리줄 [설정 ▾]의 [가 글자 …])</span></label>
+    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 테두리 굵게 (이 기기) <span class="xs mut">(입력칸·단추 테두리와 초점 표시를 굵게. 색까지 바꾸려면 머리줄 [설정 ▾]의 [화면 색]을 고대비로. 글자 크기는 머리줄 [설정 ▾]의 [가 글자 …])</span></label>
     <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>

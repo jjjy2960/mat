@@ -37,7 +37,8 @@ function e9Stats(shelf,since=0){let L=(e9Get().log||[]).filter(x=>x.s===shelf&&x
 function e9ShelfLeft(prev){if(!M||!prev||TAB!=='input')return;const o=e9Get(),since=(o.sum||{})[prev]||0,st=e9Stats(prev,since);if(st.n<3)return;
   e9Put(x=>{x.sum=Object.assign(x.sum||{},{[prev]:Date.now()})});
   const fl=e9Rows(prev).filter(r=>r.w.length).length;
-  toast(`서가 ${prev} 마침 · ${st.n}철${st.med?' · 철당 '+e9Sec(st.med)+'초':''}${fl?' · 확인할 철 '+fl:''}`,fl?'w':'',{label:'검토 표',fn:()=>e9Review(prev)})}
+  /* v96: 현장 층에서는 '철당 N초'를 빼고 확인할 철만 알림 */
+  const fd96=uiMode()==='field';toast(`서가 ${prev} 마침 · ${st.n}철${st.med&&!fd96?' · 철당 '+e9Sec(st.med)+'초':''}${fl?' · 확인할 철 '+fl:''}`,fl?'w':'',{label:'검토 표',fn:()=>e9Review(prev)})}
 
 /* ---- 3 노란 표시(저장은 막지 않음) ---- */
 var E9R=null,E9Rv=-1;
@@ -203,7 +204,7 @@ async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)re
   const st=e9Stats(shelf),nW=R.filter(r=>r.w.length).length;
   const via={form:'입력칸',line:'한 줄 입력',year:'다음 해',vol:'다음 권',tpl:'묶음',batch:'여러 철'};
   const p=modal(`<h3>서가 ${esc(shelf)} 검토</h3>
-   <p class="sm">${R.length}철 · <b class="${nW?'warn9':''}">확인할 철 ${nW}</b>${st.n?` · 이 기기 입력 ${st.n}철${st.med?' · 철당 '+e9Sec(st.med)+'초(가운데값)':''}${st.rate?' · 시간당 '+st.rate+'철':''} · 이어받은 값 고침 ${st.chg}번 · 경고 뜬 철 ${st.warn}`:''}</p>
+   <p class="sm">${R.length}철 · <b class="${nW?'warn9':''}">확인할 철 ${nW}</b>${st.n?` · 이 기기 입력 ${st.n}철${st.med&&uiMode()!=='field'?' · 철당 '+e9Sec(st.med)+'초(가운데값)':''}${st.rate&&uiMode()!=='field'?' · 시간당 '+st.rate+'철':''} · 이어받은 값 고침 ${st.chg}번 · 경고 뜬 철 ${st.warn}`:''}</p>
    ${st.n?`<p class="xs mut">입력 방법: ${Object.entries(st.via).map(([k,n])=>(via[k]||k)+' '+n+'철').join(' · ')}. 시간은 첫 글자부터 저장까지이며, 철을 집는 시간은 빠집니다.</p>`:''}
    <div class="scroll" style="max-height:55vh"><table class="t rv9"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권</th><th>부서</th><th>보존</th><th>확인</th></tr></thead><tbody>
    ${R.map(r=>`<tr data-rv9="${esc(r.x.id)}" class="${r.w.length?'w9':''}"><td><button type="button" class="row50">${esc(r.x.id)}</button></td><td class="t9">${esc(r.x.title||'')}</td><td>${esc(r.x.y1??'')}${r.x.y2&&r.x.y2!==r.x.y1?'~'+esc(r.x.y2):''}</td><td>${r.x.vol?esc(r.x.vol)+'권':''}</td><td>${esc(r.x.dept||'')}</td><td>${esc(retL(r.x.ret))}</td><td>${r.w.map(m=>`<span class="flag9">${esc(m)}</span>`).join('')}${r.i.map(m=>`<span class="flag9 i">${esc(m)}</span>`).join('')}</td></tr>`).join('')||'<tr><td colspan="7">이 서가에 철이 없습니다</td></tr>'}
