@@ -15,3 +15,8 @@ html[data-screen=tablet] #home92{display:none!important}
 html.rail15 #tabs .grp92{display:none!important}
 html[data-screen=phone] #tabs .grp92,body.field #tabs .grp92{display:none!important}
 html:root[data-skin=high] body #tabs .grp92{opacity:1;color:#fff!important;-webkit-text-fill-color:#fff;text-decoration:underline}
+/* v93: 머리글이 부모 글자색을 물려받아, 조사가 있을 때 PC 낮의 짙은 남색 줄(v76 #102c35)에서 어두운 글자(대비 1.43)로 거의 안 보였음.
+   밝은 줄에서도 투명도 .68 때문에 약 3.5:1. → 투명도 없이 줄 바탕에 맞는 색을 직접 줌 (t_v93) */
+:is(#tabs[aria-orientation=vertical],html.rail15 #tabs) .grp92{opacity:1;color:#4A6268}
+html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m #tabs .grp92{color:#B9CCCB!important;-webkit-text-fill-color:#B9CCCB}
+html[data-skin=night] body #tabs .grp92{color:#A9BDBC!important;-webkit-text-fill-color:#A9BDBC}
