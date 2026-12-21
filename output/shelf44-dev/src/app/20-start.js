@@ -38,7 +38,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
     /* v39: 대장 조사는 대장 철이 있는 칸만 셈(분모에 빈 칸이 들어가 '3 / 10칸 끝'과 '모두 끝냈습니다'가 함께 나왔음, 점검 지도와 숫자도 달랐음) */
     if(led){const by=ledIndex().by;const st=s=>{const a=by.get(s.id)||[];return a.length>0&&a.every(x=>x.chk)};const sh2=sh.filter(s=>(by.get(s.id)||[]).length);tot=sh2.length;fin=sh2.filter(st).length;nx=sh2.find(s=>!st(s))}
     else{fin=sh.filter(s=>s.done).length;nx=sh.find(s=>!s.done)}
-    C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 끝`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 끝냈습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
+    C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 완료`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 완료했습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
       act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
   for(const c of rvTodo())C.push(c);
   {const ck=checks();let n=0,my=0;const myIds=[];for(const [id,a] of ck.flags){const it=I.get(id);if(it&&!isLed(it)&&!it.del&&a.includes('need')){n++;if(it.dev===me){my++;myIds.push(id)}}}
@@ -94,8 +94,8 @@ function renderStart(){
   ${shelves.length&&isLedSurvey()&&LG()?(()=>{const by=ledIndex().by;const fin=[...by.values()].filter(a=>a.length&&a.every(x=>x.chk)).length;return `<div class="pan"><h3 style="margin-top:0">서가 점검 지도 <span class="sm mut">${fin} / ${by.size}칸 점검 끝</span></h3>
    <p class="xs mut" style="margin:0 0 6px">숫자: 점검한 철 / 대장 철 · 색이 진할수록 많이 점검함 · 초록 ✓: 그 칸 대장 철을 모두 점검 · 흐린 칸: 대장 철 없음. 칸을 누르면 [대장 점검]의 그 서가로 갑니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
    <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`})():''}
-  ${shelves.length&&!(isLedSurvey()&&LG())?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 끝</span></h3>
-   <p class="xs mut" style="margin:0 0 6px">색이 진할수록 철이 많음 · 초록 ✓: 끝낸 칸 · 파랑: 지금 칸 · 숫자: 철 수 · 이름: 배정된 입력자. 칸을 누르면 그 칸으로 입력합니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
+  ${shelves.length&&!(isLedSurvey()&&LG())?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 완료</span></h3>
+   <p class="xs mut" style="margin:0 0 6px">색이 진할수록 철이 많음 · 초록 ✓: 완료한 칸 · 파랑: 지금 칸 · 숫자: 철 수 · 이름: 배정된 입력자. 칸을 누르면 그 칸으로 입력합니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
    <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`:''}
   <div class="grid2">
    <div class="pan">

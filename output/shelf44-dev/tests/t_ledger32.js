@@ -7,8 +7,9 @@ async function load(file,pick,label){
   await pg.goto(__ENV.fileUrl(process.argv[2]));await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(500);
   for(let i=0;i<4;i++){if(!await pg.$('#modal.on'))break;const b=await pg.$$('#modalBox .acts button');await b[b.length-1].click();await pg.waitForTimeout(300)}
   await pg.evaluate(()=>document.querySelector('#tabs button[data-t=check]').click());await pg.waitForTimeout(400);
-  const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:5000}).catch(()=>null),pg.click('#ckLoad').catch(()=>{})]);
-  if(!fc){await br.close();return {err:'파일 선택창 없음'}}
+  await pg.waitForSelector('#ckLoad',{state:'visible',timeout:15000}).catch(()=>{});/* v92: 두 줄 동시 실행으로 느릴 때 단추가 늦게 떠 선택창을 놓치던 것(가끔 실패) */
+  const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:15000}).catch(()=>null),pg.click('#ckLoad',{timeout:15000}).catch(()=>{})]);
+  if(!fc){await br.close();return {err:'파일 선택창 없음',seen:[],items:null}}
   await fc.setFiles(FX+file);const seen=[],toasts=[];
   for(let i=0;i<14;i++){await pg.waitForTimeout(350);toasts.push(await pg.evaluate(()=>document.querySelector('#toast')?.innerText.replace(/\s+/g,' ')||''));if(await pg.$('#modal.on')){const t=(await pg.innerText('#modalBox')).replace(/\s+/g,' ');seen.push(t.slice(0,160));
     const bs=await pg.$$('#modalBox .acts button');let target=bs[bs.length-1];

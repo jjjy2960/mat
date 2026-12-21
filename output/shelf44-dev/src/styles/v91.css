@@ -2,17 +2,17 @@
 
 /* 1. 모드 고르기: [관리 모드][현장 모드] 둘 중 하나가 눌린 부품 하나. 눌린 칸 = 지금 모드 */
 #layer45 .sr-only91{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#layer45 .segs91{display:inline-flex;align-items:stretch;border:1px solid #9FB8B6;border-radius:10px;overflow:hidden;background:#fff}
-html:root:root body #layer45 .segs91 .seg91{margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:#3B5359!important;-webkit-text-fill-color:#3B5359;font-weight:600;padding-inline:14px;box-shadow:none!important}
-html:root:root body #layer45 .segs91 .seg91+.seg91{border-left:1px solid #9FB8B6!important}
-html:root:root body #layer45 .segs91 .seg91.on91{background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;font-weight:750;box-shadow:inset 0 -3px 0 #006359!important;cursor:default}
-html:root:root[data-skin=night] body #layer45 .segs91{background:#16262B;border-color:#3B5058}
-html:root:root[data-skin=night] body #layer45 .segs91 .seg91{color:#B9CCCB!important;-webkit-text-fill-color:#B9CCCB}
-html:root:root[data-skin=night] body #layer45 .segs91 .seg91.on91{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;box-shadow:inset 0 -3px 0 #5FB8A6!important}
-html:root:root[data-skin=high] body #layer45 .segs91{background:#fff;border:2px solid #000}
-html:root:root[data-skin=high] body #layer45 .segs91 .seg91{color:#000!important;-webkit-text-fill-color:#000}
-html:root:root[data-skin=high] body #layer45 .segs91 .seg91+.seg91{border-left:2px solid #000!important}
-html:root:root[data-skin=high] body #layer45 .segs91 .seg91.on91{background:#fff!important;box-shadow:inset 0 -4px 0 #000!important;text-decoration:underline}
+:is(#layer45,#home92) .segs91{display:inline-flex;align-items:stretch;border:1px solid #9FB8B6;border-radius:10px;overflow:hidden;background:#fff}
+html:root:root body :is(#layer45,#home92) .segs91 .seg91{margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:#3B5359!important;-webkit-text-fill-color:#3B5359;font-weight:600;padding-inline:14px;box-shadow:none!important}
+html:root:root body :is(#layer45,#home92) .segs91 .seg91+.seg91{border-left:1px solid #9FB8B6!important}
+html:root:root body :is(#layer45,#home92) .segs91 .seg91.on91{background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;font-weight:750;box-shadow:inset 0 -3px 0 #006359!important;cursor:default}
+html:root:root[data-skin=night] body :is(#layer45,#home92) .segs91{background:#16262B;border-color:#3B5058}
+html:root:root[data-skin=night] body :is(#layer45,#home92) .segs91 .seg91{color:#B9CCCB!important;-webkit-text-fill-color:#B9CCCB}
+html:root:root[data-skin=night] body :is(#layer45,#home92) .segs91 .seg91.on91{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;box-shadow:inset 0 -3px 0 #5FB8A6!important}
+html:root:root[data-skin=high] body :is(#layer45,#home92) .segs91{background:#fff;border:2px solid #000}
+html:root:root[data-skin=high] body :is(#layer45,#home92) .segs91 .seg91{color:#000!important;-webkit-text-fill-color:#000}
+html:root:root[data-skin=high] body :is(#layer45,#home92) .segs91 .seg91+.seg91{border-left:2px solid #000!important}
+html:root:root[data-skin=high] body :is(#layer45,#home92) .segs91 .seg91.on91{background:#fff!important;box-shadow:inset 0 -4px 0 #000!important;text-decoration:underline}
 /* 휴대폰 낮은 화면은 단추를 숨기던 규칙이 있음 → 그때는 지금 모드 글자만 보이게 */
 @media (max-height:560px){html[data-screen=phone] #layer45 .sr-only91{position:static;width:auto;height:auto;clip:auto}}
 

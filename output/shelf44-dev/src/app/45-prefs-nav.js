@@ -63,7 +63,7 @@ function uxOrder(){
  if(!ux.order?.length)return;
  if(!ux.order.includes('shelf')){const i=ux.order.indexOf('codes');ux.order.splice(i<0?ux.order.length:i+1,0,'shelf')}  /* v27: 옛 탭 순서에 새 [서가·칸] 탭 끼우기 */
  const nav=$('#tabs'),all=uxTabs().sort((a,b)=>(ux.order.indexOf(a.dataset.t)+1||99)-(ux.order.indexOf(b.dataset.t)+1||99));
- for(const b of all)nav.appendChild(b);const sep=$('#tabSep');if(sep)sep.style.display='none'
+ for(const b of all)nav.appendChild(b);const sep=$('#tabSep');if(sep)sep.style.display='none';if(typeof groups92==='function')groups92()
 }
 // v76 • display preferences only. Share the existing screen setting.
 $('#view76').onchange=e=>{

@@ -1,0 +1,14 @@
+/* ===== v92 2단계 A: 왼쪽 탭 단계 묶음 + [시작]·[작업 현황] 한 탭 ===== */
+
+/* [작업 현황]은 왼쪽 줄에서 빼고 시작 화면 위 두 칸 전환으로(조사가 있을 때만. 조사 전에는 [시작]만 켜짐) */
+html:root body:not(.nos45) #tabs button[data-t=hub]{display:none!important}
+#home92{display:flex;justify-content:flex-start;margin:0 0 12px}
+#home92[hidden]{display:none}
+#home92 .seg91{min-height:44px;font-size:15px;cursor:pointer}
+
+/* 묶음 머리글: 세로 왼쪽 줄(PC 관리 모드·태블릿 가로)에서만. 가로 띠·휴대폰·현장 모드에서는 숨김 */
+#tabs .grp92{display:none}
+:is(#tabs[aria-orientation=vertical],html.rail15 #tabs) .grp92{display:block;flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.04em;color:inherit;opacity:.68;padding:12px 12px 2px;pointer-events:none;user-select:none}
+html.rail15 #tabs .grp92{text-align:center;padding:10px 2px 0;font-size:11px}
+html[data-screen=phone] #tabs .grp92,body.field #tabs .grp92{display:none!important}
+html:root[data-skin=high] body #tabs .grp92{opacity:1;color:#fff!important;-webkit-text-fill-color:#fff;text-decoration:underline}

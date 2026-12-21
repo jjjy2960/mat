@@ -159,7 +159,7 @@ function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it)
  const mapq=()=>{const m=document.getElementById('stMap');if(!m)return;const n=m.querySelectorAll('.cell').length;let bar=m.previousElementSibling;
   if(n<=40){if(bar&&bar.classList.contains('mapq44'))bar.remove();return}
   if(!bar||!bar.classList.contains('mapq44')){bar=document.createElement('div');bar.className='mapq44';
-   bar.innerHTML='<input type="search" placeholder="서가 찾기 (예: 03 또는 03-05)" aria-label="서가 지도에서 서가 찾기"><label class="sm"><input type="checkbox"> 안 끝난 칸만</label><span class="xs mut"></span>';
+   bar.innerHTML='<input type="search" placeholder="서가 찾기 (예: 03 또는 03-05)" aria-label="서가 지도에서 서가 찾기"><label class="sm"><input type="checkbox"> 완료 안 한 칸만</label><span class="xs mut"></span>';
    m.before(bar);const q=bar.querySelector('input[type=search]'),c=bar.querySelector('input[type=checkbox]');q.value=mq;c.checked=mo;
    q.oninput=()=>{mq=q.value;flt()};c.onchange=()=>{mo=c.checked;flt()}}
   flt()};
