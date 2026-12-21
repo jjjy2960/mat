@@ -1,7 +1,7 @@
 /* 76 — offline typography and layout */
 @media screen{
 html body,html body :is(button,input,select,textarea,summary),html #studio38{font-family:P76,"Malgun Gothic",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
-html[data-skin=day]:root{--brand:#006359;--brand-d:#06463f;--brand-l:#d9f0eb;--ink:#142a31;--mut:#425860;--bg:#ecf2f2;--line:#c5d3d5;--line2:#dfe8e8;--ctl:#687e82;--s28:#fff;--navsel16:#b9f2e5;--teal:#006359;--edge16:#c5d3d5;--sel15:#006359;--accent:#006359;--r:11px}
+html[data-skin=day]:root{--r:11px}
 html body{letter-spacing:-.012em}
 html body :focus-visible{outline:3px solid #1849ac;outline-offset:2px}
 html[data-skin=night] body :focus-visible{outline-color:#9fdaff}
@@ -9,7 +9,7 @@ html[data-skin=day] :is(.pan,.list,#form,#uxSide,.box,#modalBox){border-color:#c
 html[data-skin=day] body :is(input:not([type=radio],[type=checkbox],[type=range],[type=color],[type=file]),textarea,select):not([aria-invalid=true]):not(:disabled){border-color:#687e82}
 html[data-skin=day] body input::placeholder{color:#52656e;opacity:1}
 html[data-skin=day] body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#1849ac!important;box-shadow:0 0 0 3px #bbd5ff!important}
-html[data-skin=day] body .btn.p:not(:disabled):not(.danger):not(.bad){background:#006359!important;border-color:#006359!important;color:white!important}
+html[data-skin=day] body .btn.p:not(:disabled):not(.danger):not(.bad){background:var(--brand)!important;border-color:var(--brand)!important;color:white!important}
 html[data-skin=day] body #modalBox{padding:24px}
 html body #modalBox .how76 li{padding:7px 0 7px 5px}
 .how76 li::marker{font-weight:800;color:var(--brand)}
@@ -52,7 +52,7 @@ html #create76 .kinds{margin:0;gap:12px}
 html #create76 .kind{display:flex;align-items:flex-start;gap:10px;padding:15px 12px;border:1px solid var(--ctl);border-radius:11px;cursor:pointer}
 html #create76 .kind b{display:block;font-size:17px;line-height:1.3}
 html #create76 .kind small{font-size:14px;line-height:1.5;display:block;margin-top:5px;color:var(--mut)}
-html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:#06463f}
+html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:var(--brand-d)}
 html #create76 input[type=radio]{width:19px;height:19px;flex:none;accent-color:var(--brand);margin:1px 0}
 html #create76 .preset51{margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 16px}
 #create76 .preset51 label{grid-column:1/-1}
@@ -95,7 +95,7 @@ html body.nos45 #hd .logo{width:27px!important}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs,#mobile44:not([hidden])){background:#102c35!important;border-color:#102c35!important;box-shadow:none!important}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button{background:transparent!important;color:#edf9f6!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px!important}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m #tabs#tabs button[data-t] svg.ti{background:none!important;stroke:currentColor!important;color:inherit!important;box-shadow:none!important;border:none!important}
-html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs:before{content:'서가전수조사';border-color:#ffffff36!important;color:#fff!important;font-size:18px;letter-spacing:-.03em;padding:10px 11px 19px}
+html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs:before{content:'서가전수조사';border-color:#ffffff36!important;color:var(--s28)!important;font-size:18px;letter-spacing:-.03em;padding:10px 11px 19px}
 html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs button{font-size:16px!important;font-weight:550}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:is([aria-selected=true],[aria-current=true]){background:#b9f2e5!important;color:#06463f!important;box-shadow:inset 4px 0 #29c9aa!important;font-weight:760}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:focus-visible{outline:3px solid #ffcf69!important;outline-offset:-3px}
@@ -103,7 +103,7 @@ html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobi
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:hover:not([aria-selected=true],[aria-current=true]){background:#30515a!important}
 html[data-skin=day] body .btn.p:not(:disabled):hover{filter:brightness(.91)}
 }
-html[data-skin=day] body #hd{border-bottom:1px solid #c5d3d5!important;box-shadow:none!important}
+html[data-skin=day] body #hd{border-bottom:1px solid var(--line)!important;box-shadow:none!important}
 html[data-screen=pc] body.has-m #hd .brand{display:none!important}
 html[data-screen=pc] body.has-m #hd #svInfo{order:0;flex:1 1 180px!important;max-width:none;gap:5px 10px;justify-content:flex-start}
 html[data-screen=pc] body.has-m #hd #svInfo>b{max-width:21em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
@@ -124,8 +124,8 @@ html[data-screen=pc] body #t-input #form #lastI32{margin:0 0 5px}
 html[data-screen=pc] body #t-input #form :is(#compare50,#numHint):not([hidden]){margin:2px 0 5px}
 html[data-screen=pc] body #t-input #form #compare50:not([hidden]){display:inline-block;margin-right:9px}
 html[data-screen=pc] body:not(.experienced13) #t-input #form #numHint:not([hidden]){display:inline-block}
-html[data-skin=day] #t-input .ibar{background:#fff!important;border-radius:12px;border:1px solid #c5d3d5!important}
-html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:#06463f;background:#e5f6f1;border:1px solid #4c7975!important}
+html[data-skin=day] #t-input .ibar{background:var(--s28)!important;border-radius:12px;border:1px solid var(--line)!important}
+html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:var(--brand-d);background:#e5f6f1;border:1px solid #4c7975!important}
 html[data-skin=day] #t-input #form:not(.edit) .numbox{background:#fff2ce!important;border:1px solid #865910!important;border-radius:11px}
 html[data-skin=day] #t-input #form:not(.edit) #fId{color:#312308;background:transparent!important}
 html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:2px solid transparent!important} /* v94: none → 투명(강제 색에서 초점 보이게) */
@@ -136,10 +136,10 @@ html body #form #fSave[data-next]:after{font-size:14px;opacity:.98}
 html body #form .fg3{gap:10px}
 html body #t-input #form #fTitle{font-size:max(18px,1.06rem);min-height:48px}
 html[data-skin=day] #t-input :is(#uxFilter,#find50){border:1px solid #687e82!important;border-radius:8px;padding:9px}
-html[data-skin=day] #t-input #uxShelfRows button[aria-current=true]{background:#d9f0eb!important;color:#06463f!important}
+html[data-skin=day] #t-input #uxShelfRows button[aria-current=true]{background:var(--brand-l)!important;color:var(--brand-d)!important}
 html[data-skin=day] #t-input :is(#pin27,#route27,#cmp27){background:#e5f6f1;color:#06463f;border-color:#d9f0eb}
 html #t-input :is(#pin27,#route27,#cmp27){font-size:14px;font-weight:650}
-html[data-skin=day] #t-input #route27{background:#06463f;color:#fff}
+html[data-skin=day] #t-input #route27{background:var(--brand-d);color:var(--s28)}
 html #t-input #form .repeat76{border-top:1px solid var(--line);margin-top:1px;padding:6px 0 1px}
 html #t-input #form .repeat76:has(#recentT[hidden]):not(:has(#quickNew:not([hidden]))){border:0;padding:0}
 html #t-input #form #quickNew button{font-size:15px;font-weight:620}
@@ -174,9 +174,9 @@ html[data-screen=pc] body.has-m #hd #svInfo{flex-basis:145px!important}
 html body #hd #guide76:before{display:none}
 html body #hd #guide76{min-width:0;font-size:13px;padding-inline:7px}
 }
-html[data-skin=high] #welcome76{background:#000!important;border:2px solid white}
+html[data-skin=high] #welcome76{background:var(--ink)!important;border:2px solid white}
 html[data-skin=high] #welcome76 *{color:white!important}
-html[data-skin=high] #welcome76 #nsJoin35{color:#000!important}
+html[data-skin=high] #welcome76 #nsJoin35{color:var(--ink)!important}
 }
 @media screen{
 html body #t-input #form .fg3 .lbl .xs{font-size:12px;color:var(--mut)}
@@ -190,21 +190,21 @@ html body #t-input #form .repeat76{margin:0;padding-top:3px}
 html body #t-input #form #lastI32{font-weight:520}
 html body #t-input #form #lastI32 b{font-weight:740}
 html[data-skin=day] body #t-hub .stats>div:first-child{background:#164449;color:#edf9f6}
-html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid #d9f0eb}
+html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid var(--brand-l)}
 html[data-skin=day] body #t-hub .mine68 :is(.who68,b){color:#06463f}
-html[data-skin=day] body #t-hub progress{accent-color:#006359}
-html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:#006359;color:white;border-radius:9px}
+html[data-skin=day] body #t-hub progress{accent-color:var(--brand)}
+html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:var(--brand);color:white;border-radius:9px}
 html body #move33 .flow33 button{font-weight:730;min-height:45px}
-html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:#06463f;border-color:#4c7975}
-html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:#fff}
+html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:var(--brand-d);border-color:#4c7975}
+html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:var(--s28)}
 html[data-skin=day] body #t-start #stTodo .tdc.w{background:#fff5df;border-color:#f0d49a}
 html body #t-tidy #tdWrap :is([data-c],#tdAll){width:21px;height:21px;min-width:21px;min-height:21px;accent-color:var(--brand);vertical-align:middle;margin:0}
 html body #t-tidy #tdWrap :is(td.ck32,th:has(#tdAll)){width:48px;min-width:48px;padding:6px;text-align:center}
 html body #t-tidy #tdWrap tr[data-id] td{height:43px;font-size:max(14px,.9rem)}
 html[data-screen=tablet] body #t-tidy #tdWrap tr[data-id] td{height:54px}
 html[data-screen=tablet] body #t-tidy #tdWrap :is([data-c],#tdAll){width:26px;height:26px}
-html[data-skin=day] body #tdWrap tr[data-id].sel td{background-color:#d9f0eb!important}
-html[data-skin=day] body #tdWrap tr[data-id].sel td.ck32{box-shadow:inset 4px 0 #006359}
+html[data-skin=day] body #tdWrap tr[data-id].sel td{background-color:var(--brand-l)!important}
+html[data-skin=day] body #tdWrap tr[data-id].sel td.ck32{box-shadow:inset 4px 0 var(--brand)}
 html body #t-tidy .pick76{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:9px 0}
 .pick76 b{color:var(--ink)}
 html body #t-tidy .pick76:before{content:"";display:block;width:13px;height:13px;border:1.5px solid var(--mut);border-radius:3px}
@@ -287,9 +287,6 @@ html.in75.rail15 body[data-tab=input]:not(.pane32) #toast .ts{max-width:min(32vw
 }
 </style>
 <style id="palette77" media="screen">
-html:root[data-skin=day]{--focus:#1849ac;--lab:#ffce64;--ok:#165f39;--warn:#8d3317}
-html:root[data-skin=night]{--bg:#10191e;--pan:#19272d;--s28:#19272d;--raise23:#25373e;--ink:#eff7f6;--mut:#c1d1d4;--line:#41565e;--line2:#34484e;--ctl:#829ca3;--brand:#116f64;--brand-d:#a4f3df;--focus:#ffd36e;--accent:#94ebd5}
-html:root[data-skin=high]{--brand:#00342e;--brand-d:#00342e;--focus:#0029a8}
 html:root[data-skin=day] body :is(input,textarea)::placeholder{color:#52656e!important}
 html:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#e8efff!important;color:#173564!important}
 html:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#5972a5!important}
@@ -304,4 +301,4 @@ html:root[data-skin=night] body #t-input #form :is(input,select,textarea):focus:
 html:root[data-skin=night] body #t-input #form:not(.edit) :is(.numbox,#fId){background-color:#3d311c!important;color:#ffe6aa!important}
 html:root[data-skin=night] body :is(#nsGo,#fSave){color:#082e2b!important;background-color:#80e6cd!important;border-color:#80e6cd!important}
 html:root[data-skin=night] body :is(#nsGo,#fSave):disabled{color:#c1d1d4!important;background-color:#34484e!important;border-color:#829ca3!important}
-html:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#dceaff!important;color:#000!important}
+html:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#dceaff!important;color:var(--ink)!important}

@@ -3,12 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-21-135">
-<title>서가전수조사 v94 · 서가 목록 작성</title>
+<meta name="app-version" content="2026-12-21-136">
+<title>서가전수조사 v95 · 서가 목록 작성</title>
 <style>
+/* v95: 색 역할 변수를 한곳에. 이전에는 같은 변수를 :root·html.hc·html[data-skin=..]·@media screen 안에서 10~15번 겹쳐 정의해,
+   화면과 인쇄의 값이 서로 달랐음(인쇄는 v76 이전 색). 값은 v94 화면에서 실제로 쓰이던 값 그대로(교훈 153). 테마별 값은 여기서만 바꿉니다. */
+:root,html[data-skin=day]{--accent:#006359;--bg:#ecf2f2;--blue:#1d56d0;--blueb:#eaf0ff;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--brand:#006359;--brand-d:#06463f;--brand-l:#d9f0eb;--cau:#7a4f00;--caub:#fff4d6;--ctl:#687e82;--edge16:#c5d3d5;--fg:#142a31;--focus:#1849ac;--hdbg16:#ffffff;--ink:#142a31;--lab:#ffce64;--labk:#3a2e00;--line:#c5d3d5;--line2:#dfe8e8;--mut:#425860;--navbar16:#006359;--navbg16:#eef3f2;--navsel16:#b9f2e5;--navtx16:#3c5054;--ok:#165f39;--okb:#e5f4eb;--pan:#fff;--s28:#fff;--sel15:#006359;--teal:#006359;--track:#dce9e8;--warn:#8d3317;--warnb:#fff0e7}
+html:not([data-skin]).calm,html[data-skin=day].calm{--pan:#f8f7ef}
+html:not([data-skin]).hc,html[data-skin=day].hc{--blue:#123fa8;--cau:#5c3b00}
+html:not([data-skin]).calm.hc,html[data-skin=day].calm.hc{--pan:#f8f7ef}
+html[data-skin=night]{--accent:#94ebd5;--bg:#10191e;--blue:#b3d4ff;--blueb:#273d60;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--brand:#116f64;--brand-d:#a4f3df;--brand-l:#1f3a35;--cau:#7a4f00;--caub:#fff4d6;--ctl:#829ca3;--fg:#e3e8ea;--focus:#ffd36e;--ink:#eff7f6;--lab:#3a3322;--labk:#f1d48b;--line:#41565e;--line2:#34484e;--mut:#c1d1d4;--ok:#8fdcab;--okb:#1d3a2a;--pan:#19272d;--raise23:#25373e;--s28:#19272d;--sel15:#72d2c0;--track:#3b464c;--warn:#f0a58a;--warnb:#3a2420}
+html[data-skin=night].hc{--cau:#5c3b00}
+html[data-skin=high]{--accent:#003d36;--bg:#ffffff;--blue:#1d56d0;--blueb:#eaf0ff;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--brand:#00342e;--brand-d:#00342e;--brand-l:#dcefeb;--cau:#7a4f00;--caub:#fff4d6;--ctl:#000000;--fg:#000000;--focus:#0029a8;--ink:#000000;--lab:#ffffff;--labk:#000000;--line:#000000;--line2:#000000;--mut:#1a1a1a;--ok:#00562a;--okb:#ffffff;--pan:#ffffff;--raise23:#ffffff;--s28:#ffffff;--sel15:#003d36;--track:#000000;--warn:#9b0000;--warnb:#ffffff}
+html[data-skin=high].hc{--blue:#123fa8;--cau:#5c3b00}
+/* v95: 종이는 늘 흰 바탕이므로, 밤·고대비로 쓰다가 인쇄해도 낮 색으로(전에는 밤 글자색이 흰 종이에 섞여 들어감) */
+@media print{html[data-skin=night],html[data-skin=high]{--accent:#006359;--bg:#ecf2f2;--blue:#1d56d0;--blueb:#eaf0ff;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--brand:#006359;--brand-d:#06463f;--brand-l:#d9f0eb;--cau:#7a4f00;--caub:#fff4d6;--ctl:#687e82;--edge16:#c5d3d5;--fg:#142a31;--focus:#1849ac;--hdbg16:#ffffff;--ink:#142a31;--lab:#ffce64;--labk:#3a2e00;--line:#c5d3d5;--line2:#dfe8e8;--mut:#425860;--navbar16:#006359;--navbg16:#eef3f2;--navsel16:#b9f2e5;--navtx16:#3c5054;--ok:#165f39;--okb:#e5f4eb;--pan:#fff;--s28:#fff;--sel15:#006359;--teal:#006359;--track:#dce9e8;--warn:#8d3317;--warnb:#fff0e7}}
 
 
-:root{--ctl:#8b949c;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--fs-1:13px;--fs-2:14px;--fs-3:15px;--fs-4:17px;--fs-5:22px;--brand:#0f5552;--brand-d:#0a3f3d;--brand-l:#e2efed;--ink:#16191d;--mut:#59616a;--line:#d5dade;--line2:#e8ebee;--bg:#eef1f2;--pan:#fff;--lab:#ffd84a;--labk:#3a2e00;--warn:#b4390c;--warnb:#fff0e7;--ok:#17703f;--okb:#e5f4eb;--blue:#1d56d0;--blueb:#eaf0ff;--r:8px}
+:root{--fs-1:13px;--fs-2:14px;--fs-3:15px;--fs-4:17px;--fs-5:22px;--r:8px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard GOV","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
@@ -516,7 +528,7 @@ body.field #tdBatch,body.field #stDangerD,body.field #stSetup,body.field #stArch
 .kbt kbd,.kbhelp kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;background:#eef0f2;border:1px solid #cfd4d9;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#3b4148}
 html.tablet #kbBtn{display:none}
 /* ==== 디자인 정리 (피그마 ‘서가 목록 작성 — 디자인 체계’의 입력칸·알림 띠·표·아이콘·고대비 규칙) ==== */
-:root{--cau:#7a4f00;--caub:#fff4d6;--focus:#1d56d0;--rowpad:6px}
+:root{--rowpad:6px}
 
 /* 1. 입력칸 상태 — 기본 · 포커스 · 오류 · 이어받음 · 비활성 */
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -571,7 +583,6 @@ html.dens-l{--rowpad:11px}
 @media(max-width:760px){#tabs button .ti{display:none}}
 
 /* 5. 큰 글자·고대비 (이 PC만) */
-html.hc{--ink:#000;--mut:#30363c;--line:#8a939b;--line2:#b9c0c6;--ctl:#4a535b;--bg:#fff;--warn:#9a2e05;--ok:#0e5a30;--blue:#123fa8;--cau:#5c3b00;--focus:#000}
 
 html.hc input[type=text],html.hc input[type=number],html.hc input:not([type]),html.hc select,html.hc textarea{border-width:2px}
 html.hc .btn{border-width:2px}
@@ -988,7 +999,6 @@ html.rail15 #layer45{min-height:48px;padding-block:1px!important;margin-top:4px!
 /* v11 색 검토: 짙은 초록 바탕 위 노란 표시 막대는 보색에 가까워 눈에 튀고 따로 놂 → 같은 계열(유사색)의 민트로 바꿈.
    고른 탭·빠른 줄 표시 막대, 탭 초점 테두리, [작업 도구] 버튼. 철에 붙이는 라벨 색(--lab, 이 기기 칩·임시번호 칸)은
    실제 라벨 종이 색과 맞춘 것이라 그대로 둠 */
-:root{--sel15:#7EEAD4}
 html:not(.tablet) #tabs button[aria-selected=true]{box-shadow:inset 4px 0 var(--sel15)}
 html:not([data-screen=phone]) #tabs button[data-t][aria-selected=true]{box-shadow:inset 0 -3px var(--sel15)}
 html[data-screen=pc] #tabs button[data-t][aria-selected=true]{box-shadow:inset 4px 0 var(--sel15)}
@@ -1090,17 +1100,16 @@ html[data-screen=pc].hd16 #hd{flex-wrap:nowrap}
    근거: Material 3 상단 바·탐색 레일은 바탕(surface)색, Polaris·Primer는 밝은 면 + 1px 선.
    어두운 띠는 무채색일 때만 쓰임. 기본 색(주간)에서만 적용하고 야간·고대비는 그대로 둠.
    위계: 머리줄 흰 면 + 아래 1px 선 / 레일·옆 탭 옅은 청록 회색 면 + 오른쪽 1px 선 / 고른 탭은 브랜드 옅은 면 + 브랜드 막대 */
-html:not([data-skin=night]):not([data-skin=high]){--hdbg16:#ffffff;--navbg16:#f4f7f6;--navtx16:#3c5054;--navsel16:#e0f3ee;--navbar16:var(--brand)}
 html:not([data-skin=night]):not([data-skin=high]) #hd{background:var(--hdbg16)!important;color:var(--ink)!important;border-bottom:1px solid var(--line);box-shadow:none}
 html:not([data-skin=night]):not([data-skin=high]) #hd :is(.btn,button.chipdev,#more16b,.gsbtn):not(#opOpen):not(.sv60){background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd :is(.btn,button.chipdev,#more16b,.gsbtn):not(#opOpen):not(.sv60):hover{background:#f1f6f5!important}
-html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt .sv60{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.bad .sv60,html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.warn .sv60{background:#FFF4D6!important;border-color:#E0B84A!important;color:#5A3E00!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt .sv60{background:var(--s28)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.bad .sv60,html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.warn .sv60{background:var(--caub)!important;border-color:#E0B84A!important;color:#5A3E00!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt small{color:var(--mut)!important}
-html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn{background:var(--brand)!important;color:#fff!important;border:1px solid var(--brand)!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn{background:var(--brand)!important;color:var(--s28)!important;border:1px solid var(--brand)!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn:hover{background:var(--brand-d)!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #layer45 b{background:var(--navsel16);border-color:#9fd6cb;color:var(--brand-d)}
-html:not([data-skin=night]):not([data-skin=high]) #hd #layer45.f45 b{background:#FFF4D6;border-color:#E0B84A;color:#5A3E00}
+html:not([data-skin=night]):not([data-skin=high]) #hd #layer45.f45 b{background:var(--caub);border-color:#E0B84A;color:#5A3E00}
 html:not([data-skin=night]):not([data-skin=high]) #hd :is(b,span,small,strong,a):not(.btn *){color:inherit}
 html:not([data-skin=night]):not([data-skin=high]) #hd svg.glyph13,html:not([data-skin=night]):not([data-skin=high]) #hd #layer45 svg.glyph13{background:none!important;stroke:currentColor!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd .btn:focus-visible{outline-color:var(--brand)}
@@ -1127,7 +1136,6 @@ html:not([data-skin=night]):not([data-skin=high]) #mobile44 :is(#task44,#move44,
 html:not([data-skin=night]):not([data-skin=high])[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background-size:17px 17px,auto}
 
 /* v15 시연판: 밝은 머리줄·레일 경계를 진하게 (흰 머리줄과 흰 카드가 붙어 보이던 문제) */
-html:not([data-skin=night]):not([data-skin=high]){--edge16:#a9bbb7;--navbg16:#eef3f2}
 html:not([data-skin=night]):not([data-skin=high]) #hd{border-bottom:1px solid var(--edge16)!important;box-shadow:0 1px 3px rgba(16,42,40,.10)!important;position:relative;z-index:5}
 html:not([data-skin=night]):not([data-skin=high]):not(.tablet) #tabs{border-right:1px solid var(--edge16)!important}
 html:not([data-skin=night]):not([data-skin=high]).rail15 :is(#tabs,#mobile44:not([hidden])){border-right:1px solid var(--edge16)!important}
@@ -1186,19 +1194,19 @@ body.nos45 #opOpen,body.nos45 #saveSt{display:none!important}
 
 /* ── v24 테마: 다크 = 청회색 슬레이트(눈부심 줄임·채도 낮춤·입력칸 테두리 3:1 이상), 고대비 = 흰 바탕 AAA(살구색 상자·노란 잔재 제거). 근거: reports/v24 다크·고대비 테마 추천.md ── */
 
-html:root[data-skin=night]{color-scheme:dark;--bg:#121619;--pan:#1b2124;--s28:#1b2124;--raise23:#242b2f;--ink:#e3e8ea;--fg:#e3e8ea;--mut:#a9b5ba;--line:#3b464c;--line2:#3b464c;--track:#3b464c;--brand:#24796c;--brand-d:#72d2c0;--brand-l:#1f3a35;--accent:#72d2c0;--focus:#f2c86b;--sel15:#72d2c0;--lab:#3a3322;--labk:#f1d48b;--warn:#f0a58a;--warnb:#3a2420;--ok:#8fdcab;--okb:#1d3a2a;--ctl:#3b464c}
+html:root[data-skin=night]{color-scheme:dark}
 html:root[data-skin=night] body{background:var(--bg);color:var(--ink)}
 html:root[data-skin=night] #main44,html:root[data-skin=night] .zone,html:root[data-skin=night] .form,html:root[data-skin=night] .card,html:root[data-skin=night] #hd{background:var(--pan)!important;color:var(--ink)}
 html:root[data-skin=night] #tabs,html:root[data-skin=night] #mobile44{background:#0e1214!important}
 html:root[data-skin=night] #tabs button,html:root[data-skin=night] #mobile44 button{color:#cfd8db!important}
-html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:#1f3a35!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 #72d2c0}
+html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:var(--brand-l)!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 #72d2c0}
 html:root[data-skin=night] input,html:root[data-skin=night] select,html:root[data-skin=night] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid #75848b!important}
 html:root[data-skin=night] input::placeholder,html:root[data-skin=night] textarea::placeholder{color:var(--mut)!important;opacity:1}
 html:root[data-skin=night] .btn,html:root[data-skin=night] button.btn{background:var(--raise23);color:var(--ink);border:1px solid var(--line)}
 html:root[data-skin=night] .btn.p,html:root[data-skin=night] #opOpen.btn,html:root[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
-html:root[data-skin=night] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid #f1d48b!important}
+html:root[data-skin=night] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--labk)!important}
 html:root[data-skin=night] .numbox *,html:root[data-skin=night] .numbox input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
-html:root[data-skin=night] .idt{background:#3a3322!important;color:#f1d48b!important;border:1px solid #f1d48b}
+html:root[data-skin=night] .idt{background:var(--lab)!important;color:var(--labk)!important;border:1px solid var(--labk)}
 html:root[data-skin=night] #issues50,html:root[data-skin=night] .notice33{background:var(--warnb)!important;color:var(--ink)!important;border:1px solid var(--warn)!important}
 html:root[data-skin=night] #issues50 button{color:var(--warn)!important}
 html:root[data-skin=night] #t-input .err23{color:var(--warn)!important}
@@ -1210,19 +1218,19 @@ html:root[data-skin=night] #studio38 button{background:var(--raise23)!important;
 html:root[data-skin=night] :focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
 html:root[data-skin=night] .cell.has{filter:saturate(.75) brightness(.9)}
 
-html:root[data-skin=high]{color-scheme:light;--bg:#ffffff;--pan:#ffffff;--s28:#ffffff;--raise23:#ffffff;--ink:#000000;--fg:#000000;--mut:#1a1a1a;--line:#000000;--line2:#000000;--track:#000000;--brand:#003d36;--brand-d:#003d36;--brand-l:#dcefeb;--accent:#003d36;--focus:#0033cc;--sel15:#003d36;--lab:#ffffff;--labk:#000000;--warn:#9b0000;--warnb:#ffffff;--ok:#00562a;--okb:#ffffff;--ctl:#000000} /* v39: 옅은 바탕 자리(--brand-l)가 진청록이라 검정 글자가 사라지던 것 → 옅은 청록(검정 17.6:1) */
+html:root[data-skin=high]{color-scheme:light} /* v39: 옅은 바탕 자리(--brand-l)가 진청록이라 검정 글자가 사라지던 것 → 옅은 청록(검정 17.6:1) */
 html:root[data-skin=high] body{background:var(--bg);color:var(--ink)}
 html:root[data-skin=high] #main44,html:root[data-skin=high] .zone,html:root[data-skin=high] .form,html:root[data-skin=high] .card,html:root[data-skin=high] #hd{background:var(--pan)!important;color:var(--ink)}
-html:root[data-skin=high] #tabs,html:root[data-skin=high] #mobile44{background:#000000!important}
-html:root[data-skin=high] #tabs button,html:root[data-skin=high] #mobile44 button{color:#ffffff!important}
-html:root[data-skin=high] #tabs button.on,html:root[data-skin=high] #tabs button[aria-current],html:root[data-skin=high] #mobile44 button.on{background:#003d36!important;color:#ffffff!important;box-shadow:inset 3px 0 0 #003d36}
-html:root[data-skin=high] input,html:root[data-skin=high] select,html:root[data-skin=high] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid #000000!important}
+html:root[data-skin=high] #tabs,html:root[data-skin=high] #mobile44{background:var(--ink)!important}
+html:root[data-skin=high] #tabs button,html:root[data-skin=high] #mobile44 button{color:var(--bg)!important}
+html:root[data-skin=high] #tabs button.on,html:root[data-skin=high] #tabs button[aria-current],html:root[data-skin=high] #mobile44 button.on{background:var(--accent)!important;color:var(--bg)!important;box-shadow:inset 3px 0 0 var(--accent)}
+html:root[data-skin=high] input,html:root[data-skin=high] select,html:root[data-skin=high] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
 html:root[data-skin=high] input::placeholder,html:root[data-skin=high] textarea::placeholder{color:#595959!important;opacity:1;font-weight:400;font-style:italic} /* v39: 예시 글이 친 값(검정 굵게)과 같아 보이던 것 → 회색 7:1·보통 굵기·기울임 */
 html:root[data-skin=high] .btn,html:root[data-skin=high] button.btn{background:var(--raise23);color:var(--ink);border:2px solid var(--line)}
-html:root[data-skin=high] .btn.p,html:root[data-skin=high] #opOpen.btn,html:root[data-skin=high] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
-html:root[data-skin=high] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid #000000!important}
+html:root[data-skin=high] .btn.p,html:root[data-skin=high] #opOpen.btn,html:root[data-skin=high] #hd #opOpen.btn{background:var(--brand)!important;color:var(--bg)!important;border-color:var(--brand)!important}
+html:root[data-skin=high] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
 html:root[data-skin=high] .numbox *,html:root[data-skin=high] .numbox input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
-html:root[data-skin=high] .idt{background:#ffffff!important;color:#000000!important;border:1px solid #000000}
+html:root[data-skin=high] .idt{background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--ink)}
 html:root[data-skin=high] #issues50,html:root[data-skin=high] .notice33{background:var(--warnb)!important;color:var(--ink)!important;border:2px solid var(--warn)!important}
 html:root[data-skin=high] #issues50 button{color:var(--warn)!important}
 html:root[data-skin=high] #t-input .err23{color:var(--warn)!important}
@@ -1238,7 +1246,7 @@ html:root[data-skin=night] #view38 svg,html:root[data-skin=night] #view38 canvas
 /* v25: 고대비 흰 머리줄 위에서 흰 글자로 남던 버튼(찾기·관리 모드·바로가기·현장 모드로·설정·기기 칩) */
 html:root[data-skin=high] #hd :is(button,.btn,#chipDev):not(#opOpen):not(#_){color:#000!important;background:#fff!important;border:2px solid #000!important;-webkit-text-fill-color:#000}
 html:root[data-skin=high] #hd :is(button,.btn,#chipDev):not(#opOpen):not(#_) :is(svg,i){color:#000!important;stroke:currentColor}
-html:root[data-skin=high] #hd #layer45:not(#_){background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
+html:root[data-skin=high] #hd #layer45:not(#_){background:var(--ink)!important;color:var(--bg)!important;-webkit-text-fill-color:var(--bg)}
 /* v25 대비 자동 검사(cscan)에서 찾은 것 */
 /* 다크: 서가 진행 지도·서가 판의 칸(흰 칸·밝은 청록 단계·밝은 파랑 지금 칸) */
 html:root[data-skin=night] .cell:not(#_){background:var(--raise23);border-color:var(--line);color:var(--ink)} /* v39: 정의 없는 --raise·--fline 때문에 칸이 투명·흰 테두리였던 것 */
@@ -1252,16 +1260,16 @@ html:root[data-skin=night] .cell:not(#_) :is(small,b,span){color:inherit}
 html:root[data-skin=night] :is(.rkrow,.note):not(#_){background:var(--pan);border-color:var(--line)}
 html:root[data-skin=night] #uxShelfRows button[aria-current=true]:not(#_){background:#1e3532;box-shadow:inset 4px 0 var(--accent,#72d2c0);color:var(--ink)}
 html:root[data-skin=night] #uxShelfRows button[aria-current=true] :is(b,small,span){color:inherit}
-html:root[data-skin=night] details.danger>summary{color:var(--warn,#f0a58a)}
+html:root[data-skin=night] details.danger>summary{color:var(--warn,var(--warn))}
 /* 고대비: 단계 번호(검정 위 검정), 고른 버튼(진한 바탕 위 진한 글자) */
 html:root[data-skin=high] :is(.stp,.steps) .n:not(#_){background:#000!important;color:#fff!important}
-html:root[data-skin=high] [aria-pressed=true]:not(#_):not(#__){background:var(--brand)!important;border-color:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
-html:root[data-skin=high] [aria-pressed=true] *:not(svg *){color:#fff!important;-webkit-text-fill-color:#fff}
+html:root[data-skin=high] [aria-pressed=true]:not(#_):not(#__){background:var(--brand)!important;border-color:var(--ink)!important;color:var(--bg)!important;-webkit-text-fill-color:var(--bg)}
+html:root[data-skin=high] [aria-pressed=true] *:not(svg *){color:var(--bg)!important;-webkit-text-fill-color:var(--bg)}
 /* 다크: 서가 도면 탭의 흰·옅은 패널(오른쪽 설정 칸, 묶음 구성, 작업 현황 띠, 서고 크기, 안내) */
 html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout39,#info40,#rack39,aside,aside details):not(#_){background:var(--pan)!important;border-color:var(--line)!important;color:var(--ink)}
 html:root[data-skin=night] #studio38 :is(#panel42,#bar43,#info40,#rack39) :is(b,small,label,p,summary,span):not(.sw){color:inherit}
 html:root[data-skin=night] #studio38 #range42{color:var(--mut)!important}
-html:root[data-skin=night] #studio38 #msg38{color:var(--warn,#f0a58a)!important}
+html:root[data-skin=night] #studio38 #msg38{color:var(--warn,var(--warn))!important}
 html:root[data-skin=night] #studio38 small{color:var(--mut)}
 html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout39,#info40,#rack39,aside) :is(label,p,small,b,span,div,summary):not(.sw):not(#_){color:var(--ink)!important}
 html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout39,#info40,#rack39,aside) :is(small,p):not(#_){color:var(--mut)!important}
@@ -1279,7 +1287,7 @@ html:root[data-skin=night] #hd :is(.sv60.warn,#saveSt.warn .sv60,#saveSt.bad .sv
 html:root[data-skin=high] #hd :is(.sv60.warn,#saveSt.warn .sv60,#saveSt.bad .sv60):not(#_){background:#fff!important;color:#5a3a00!important;border:3px solid #000!important}
 /* v25: 되돌리기 어려운 보조 동작(묶음 취소)은 왼쪽 끝으로 떼고 경고색 테두리로 — 안전한 [나중에]·주 버튼과 붙어 잘못 누르는 일 방지 (NN/g: 파괴 동작은 분리·구분) */
 #modalBox .acts .btn.danger25{margin-right:auto;background:transparent;color:var(--warn,#b42318);border:1.5px solid currentColor}
-html:root[data-skin=high] #modalBox .acts .btn.danger25{color:#9b0000!important;border:2px solid #9b0000!important;background:#fff!important}
+html:root[data-skin=high] #modalBox .acts .btn.danger25{color:var(--warn)!important;border:2px solid var(--warn)!important;background:var(--bg)!important}
 
 /* v26 보존기간 경과 명단: 요약 칩 줄·미리보기 표 */
 .exby26{display:grid;gap:6px;margin:6px 0 10px}
@@ -1438,8 +1446,8 @@ html:is(.fsL,.fsXL) :is(#toast,#toastTop) .ts>span{-webkit-line-clamp:3}
 .insights50 .eta37{align-self:center;font-size:14px;color:var(--mut,#475569);margin-left:4px}
 
 /* v39 고대비: 옅은 바탕이 된 자리에서 '고른 것'·묶음 머리줄은 굵은 검정 테두리로 구분 */
-html:root[data-skin=high] .kind:has(input:checked){border:3px solid #000}
-html:root[data-skin=high] table.t tr.grph td{color:#000;border-top:3px solid #000}
+html:root[data-skin=high] .kind:has(input:checked){border:3px solid var(--ink)}
+html:root[data-skin=high] table.t tr.grph td{color:var(--ink);border-top:3px solid var(--ink)}
 /* v39 다크: 흰 바탕(#fff)이 남아 밝은 글자가 안 보이던 부품(입력 제안·조사 종류·전체 찾기·자세히·자리 후보·점검 숫자 칸·배치도 칸·할 일 카드) */
 html:root[data-skin=night] .sug,html:root[data-skin=night] .gsi,html:root[data-skin=night] .qbtn,html:root[data-skin=night] .mr,html:root[data-skin=night] .tdc{background:var(--pan);color:var(--ink);border-color:var(--line)}
 html:root[data-skin=night] .tdc.w{background:var(--warnb)}html:root[data-skin=night] .tdc.ok{background:var(--okb)}
@@ -1452,7 +1460,7 @@ html:root[data-skin=night] .cand:hover{background:var(--raise23)}
 html:root[data-skin=night] .mr.none{color:var(--mut)}
 html:root[data-skin=night] .mr.l1{background:#1e3532}html:root[data-skin=night] .mr.l2{background:#22463f}html:root[data-skin=night] .mr.l3{background:#28594f}
 html:root[data-skin=night] .mr.done{background:var(--okb);border-color:var(--ok)}html:root[data-skin=night] .mr.ov{border-color:var(--warn)}
-html:root[data-skin=night] .mr.w1{background:#3a2420}html:root[data-skin=night] .mr.w2{background:#4a2a20}html:root[data-skin=night] .mr.w3{background:#5a3020}
+html:root[data-skin=night] .mr.w1{background:var(--warnb)}html:root[data-skin=night] .mr.w2{background:#4a2a20}html:root[data-skin=night] .mr.w3{background:#5a3020}
 /* v39 다크: 양식 미리보기 파란 줄(열마다 들어갈 값)이 진남색 바탕에 진한 글자(1.5:1) → 흰 종이처럼 옅은 파랑 바탕·진파랑 글자(7.6:1) */
 html:root[data-skin=night] .fmprev tr.src td{background:#dbe7ff!important;color:#123f9c!important;-webkit-text-fill-color:#123f9c}
 
@@ -1567,7 +1575,7 @@ html:root[data-skin=night] .chip54.st-done{background:#163a37}
 html:root[data-skin=night] .chip54.on54{background:#1d4844;border-color:#5fd0c0}
 html:root[data-skin=night] .chip54 i{background:#5fd0c0}
 html:root[data-skin=night] .find54 .loc54{background:#0f1c21;color:#e6f2f0;border-color:#35505a}
-html:root[data-skin=high] .chip54{border:2px solid #000;color:#000;background:#fff}
+html:root[data-skin=high] .chip54{border:2px solid var(--ink);color:var(--ink);background:var(--bg)}
 html:root[data-skin=high] .chip54.on54{background:#ffe066}
 @media (max-width:600px){.chip54{min-width:80px}.find54 .loc54{flex-basis:100%}}
 @media print{.map54{display:none!important}}
@@ -1623,7 +1631,7 @@ html:not([data-skin=night]) #tdBulk input::placeholder{color:#5b6664}
 /* v49 평가심의 단계 거르기: 고른 버튼이 다른 버튼과 똑같아 보였음 */
 #evBox49 [data-evf49][aria-pressed=true]{background:#0b5f57;color:#fff;border-color:#0b5f57}
 html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:#99f6e4;color:#06201d;border-color:#99f6e4}
-html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:#000;color:#fff;border:2px solid #000}
+html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
 
 /* v50: 양식 저장 줄·연속 없음 기준 고르기 — 고르기 상자가 줄 전체로 늘어나 버튼이 아래로 밀리던 것 */
 #tplLib50{padding:0 0 10px;margin:4px 0 10px;border-bottom:1px solid var(--line,rgba(127,127,127,.25))}
@@ -1661,7 +1669,7 @@ html[data-screen=phone] .preset51 select{min-width:0;flex:1 1 10em}
 html[data-screen=phone] .preset51.arch51 small{display:none}
 
 /* v53: 고대비에서 [자리 찾기 N]의 수 배지가 검정 바탕에 검정 글자였음 */
-html[data-skin=high] .cknav .cnt{background:#fff;color:#000;border:1px solid #000}
+html[data-skin=high] .cknav .cnt{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}
 
 /* v53: 태블릿 관리 모드에 [찾기]를 다시 보이게 하자 갤럭시 탭 S7+ 가로 머리줄에서 조사 이름이 17px 모자라 잘림(t_v37_tl).
    버튼 사이 간격 8→6px, 기기 칩 좌우 여백 12→8px로 줄여 이름 자리를 되찾음 */
@@ -1713,7 +1721,7 @@ html[data-screen=phone] .mine68 #goWork68{margin-left:0;flex:1 1 100%}
 input[type=radio],input[type=checkbox]{accent-color:var(--brand)}
 #move33 #apply33:disabled{background:#e6ebed;color:#4b5a63;border-color:#c9d3d8;opacity:1}
 html[data-skin=night] #move33 #apply33:disabled{background:#2a3338!important;color:#aab6bd!important;border-color:#3b474e}/* 밤 화면의 주 단추 색 규칙이 !important라 같이 붙임 */
-html[data-skin=high] #move33 #apply33:disabled{background:#222!important;color:#fff!important;border-color:#fff;border-style:dashed}
+html[data-skin=high] #move33 #apply33:disabled{background:#222!important;color:var(--bg)!important;border-color:var(--bg);border-style:dashed}
 
 /* v75: 태블릿 가로 입력 배치 (place75가 html.in75를 붙임) — [입력 설정]·[실물 대조]는 위 서가 줄, '직전 저장'은 번호 칸 안 */
 html.in75 #t-input .ibar .bar27{display:flex;flex-wrap:nowrap;gap:6px;margin:0}
@@ -1782,7 +1790,6 @@ html.tablet :is(#tabs button,.btn,.chip,#uxShelfRows button,input:not([type=chec
 html.tablet #form input{font-size:17px}
 html.tablet #hd{gap:8px}
 html.tablet #tabs button{padding-inline:13px}
-html.calm{--bg:#e4e8df;--pan:#f8f7ef;--ink:#252f2b;--mut:#505e56;--line:#cdd3ca;--brand:#35574f;--brand-d:#273f39;--lab:#ebcc81}
 html.calm :is(.form,.list,.ibar,#uxSide,.pan,#t-hub .zone,#modalBox,.t td){background-color:#f8f7ef}
 html.calm :is(input,textarea,select,.btn:not(.p):not(.gsbtn)){background-color:#fffdf5}
 html.calm #t-hub .stats div{background:#395751}
@@ -1834,7 +1841,7 @@ body[data-tab=input]:has(#dock27[hidden]) #toast{top:auto;bottom:12px}
 .bar27{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 10px}.bar27 button,#dock27 button{border:1px solid #b8d8d3;border-radius:8px;padding:8px 10px;color:#124e48;background:#eef8f5;font:inherit;font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}.bar27 button:first-child,#dockSave27{background:#135f58!important;color:white!important}.bar27 button:disabled{opacity:.55}.tablet .bar27 button{min-height:48px}#dock27:not([hidden]){position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;padding:6px;display:flex;gap:6px;border-radius:16px;background:white;box-shadow:0 4px 18px #123b3940;z-index:35}#dock27.left27{left:14px;right:auto}#dock27 button{min-height:56px;font-size:17px}#t-input:has(#dock27:not([hidden])){padding-bottom:100px}
 #t-input.fast27 .list,#t-input.fast27 #uxSide{display:none!important}#t-input.fast27 .iwrap{grid-template-columns:minmax(0,1fr)!important;max-width:820px;margin:auto}#t-input.fast27 #form{grid-column:1}#t-input.fast27 #fTitle{font-size:22px}
 .pick27{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.pick27 label,.result27{padding:12px;background:#eef6f5;color:#123f3c;border-radius:12px}.pick27 input:not([type=checkbox]){width:100%;margin-top:6px}.pick27 input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#127265}.opTiles strong{grid-column:1/-1;margin-top:6px;color:#156159;border-bottom:1px solid #c4dcd8;padding-bottom:5px}.opTiles{max-height:55vh;overflow:auto;padding:0 4px}.opTiles button{min-width:0}
-</style><style>:root{--brand:#09675f;--brand-d:#093e3e;--brand-l:#e3f3ef;--ink:#163135;--mut:#526569;--bg:#f1f5f6;--line:#cededd;--line2:#e1ebeb;--r:12px;--s28:#fff;--track:#dce9e8;--accent:#08766b;--shadow28:0 3px 12px #16363707}
+</style><style>:root{--r:12px;--shadow28:0 3px 12px #16363707}
 .ic28{display:inline-block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px;flex:none}
 #hd{background:#0a4343;gap:10px;min-height:64px}#skin28{color:white;background:#ffffff16;border-color:#ffffff55}#opOpen{white-space:nowrap}
 #status28:not([hidden]){position:sticky;top:0;z-index:28;display:flex;gap:15px;align-items:center;background:var(--s28);border-bottom:1px solid var(--line);padding:10px 20px;color:var(--mut);font-size:14px;box-shadow:var(--shadow28)}
@@ -1880,8 +1887,7 @@ body.field #people50{display:none}/* v68: 현장 모드에서는 담당자별 �
 .tools28 button:hover,.issue28:hover,#shelves28 button:hover{border-color:var(--accent);background:var(--brand-l)}
 #find28{width:100%}.tablet :is(.tools28 button,.issue28,#toolNav28 button){min-height:48px}
 @media(max-width:730px){.charts28,.tools28{grid-template-columns:1fr}#t-hub .stats{grid-template-columns:repeat(2,1fr)}#status28:not([hidden]){gap:6px;padding:9px}#status28 span:nth-child(2){display:none}.ring28{width:100px}#modal .box:has(.tools28){padding:12px}}
-html[data-skin=night]{color-scheme:dark;--ink:#eef7f7;--bg:#101e26;--mut:#bfd0d7;--pan:#192e37;--s28:#192e37;--line:#3b5861;--line2:#36535d;--track:#36535d;--brand:#116c63;--brand-d:#9ce7d6;--brand-l:#24483f;--accent:#72dfc4;--ok:#93efb0;--okb:#164431;--warn:#ffbd93;--warnb:#592e23;--blue:#b3d4ff;--blueb:#273d60;--focus:#fbd460}
-html[data-skin=high]{--ink:#000;--mut:#111;--bg:#fff;--s28:#fff;--line:#111;--line2:#111;--ctl:#000;--brand:#003e38;--accent:#004238;--focus:#002fb8;--track:#ddd}
+html[data-skin=night]{color-scheme:dark}
 html[data-skin=high] :is(input,select,button,textarea,.zone,.form,.list,.pan){border-width:2px!important;font-weight:700}html[data-skin=high] :focus-visible{outline:4px solid #ef9200!important;outline-offset:2px}
 html[data-skin=night] :is(main,.form,.list,.ibar,.pan,.zone,#uxSide,#modalBox,.drawer,.t td,.t th,.card,.dupbox,.recent,.pick27 label,.result27,.opRows article,#opWait,.quick button,.tiles button,.chips button,.bar27 button:not(:first-child),#dock27,.numhint,.gsbox,.slab,.panel){background-color:var(--s28)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] :is(input:not(#fId),textarea,select,.btn:not(.p):not(.w),.chip:not(.on),.tiles button small,.opRows,.t tr,.hint,.mut,.lbl,.numhint){background-color:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
@@ -1957,7 +1963,7 @@ body[data-tab=input]:has(#dock27[hidden]) #toast{bottom:12px}
 body[data-tab=input] #toast .ts:not(:has(button)){pointer-events:none}
 @media(max-width:959px){#t-input #uxBar strong{font-size:14px}}
 html[data-skin=night] #modalBox #toolNav28 button[aria-pressed=true]{color:#082c2b!important;background:#a7e8da!important;border-color:#a7e8da!important}
-html[data-skin=high] #modalBox #toolNav28 button[aria-pressed=true]{color:#fff!important;background:#000!important}
+html[data-skin=high] #modalBox #toolNav28 button[aria-pressed=true]{color:var(--bg)!important;background:var(--ink)!important}
 #modalBox #toolNav28 button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 </style><style>#bar32:not([hidden]),.fav32,.ctl32{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #bar32:not([hidden]){padding:7px 18px;background:var(--s28);justify-content:space-between;border-bottom:1px solid var(--line)}
@@ -2683,8 +2689,7 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 </style>
 <style>
 @media screen{
-:root{--fg:var(--ink);--accent:var(--brand);--hit13:2.75rem}
-html[data-skin=day]{--bg:#f2f5f5;--ink:#182322}
+:root{--hit13:2.75rem}
 .glyph13,#tabs button .ti{display:inline-block;width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
 .glyph13{margin-inline-end:.22em}
 :is(#shPrevB,#shNextB,.expand13) .glyph13{margin:0}
@@ -2911,7 +2916,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* 76 — offline typography and layout */
 @media screen{
 html body,html body :is(button,input,select,textarea,summary),html #studio38{font-family:P76,"Malgun Gothic",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
-html[data-skin=day]:root{--brand:#006359;--brand-d:#06463f;--brand-l:#d9f0eb;--ink:#142a31;--mut:#425860;--bg:#ecf2f2;--line:#c5d3d5;--line2:#dfe8e8;--ctl:#687e82;--s28:#fff;--navsel16:#b9f2e5;--teal:#006359;--edge16:#c5d3d5;--sel15:#006359;--accent:#006359;--r:11px}
+html[data-skin=day]:root{--r:11px}
 html body{letter-spacing:-.012em}
 html body :focus-visible{outline:3px solid #1849ac;outline-offset:2px}
 html[data-skin=night] body :focus-visible{outline-color:#9fdaff}
@@ -2919,7 +2924,7 @@ html[data-skin=day] :is(.pan,.list,#form,#uxSide,.box,#modalBox){border-color:#c
 html[data-skin=day] body :is(input:not([type=radio],[type=checkbox],[type=range],[type=color],[type=file]),textarea,select):not([aria-invalid=true]):not(:disabled){border-color:#687e82}
 html[data-skin=day] body input::placeholder{color:#52656e;opacity:1}
 html[data-skin=day] body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#1849ac!important;box-shadow:0 0 0 3px #bbd5ff!important}
-html[data-skin=day] body .btn.p:not(:disabled):not(.danger):not(.bad){background:#006359!important;border-color:#006359!important;color:white!important}
+html[data-skin=day] body .btn.p:not(:disabled):not(.danger):not(.bad){background:var(--brand)!important;border-color:var(--brand)!important;color:white!important}
 html[data-skin=day] body #modalBox{padding:24px}
 html body #modalBox .how76 li{padding:7px 0 7px 5px}
 .how76 li::marker{font-weight:800;color:var(--brand)}
@@ -2962,7 +2967,7 @@ html #create76 .kinds{margin:0;gap:12px}
 html #create76 .kind{display:flex;align-items:flex-start;gap:10px;padding:15px 12px;border:1px solid var(--ctl);border-radius:11px;cursor:pointer}
 html #create76 .kind b{display:block;font-size:17px;line-height:1.3}
 html #create76 .kind small{font-size:14px;line-height:1.5;display:block;margin-top:5px;color:var(--mut)}
-html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:#06463f}
+html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:var(--brand-d)}
 html #create76 input[type=radio]{width:19px;height:19px;flex:none;accent-color:var(--brand);margin:1px 0}
 html #create76 .preset51{margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 16px}
 #create76 .preset51 label{grid-column:1/-1}
@@ -3005,7 +3010,7 @@ html body.nos45 #hd .logo{width:27px!important}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs,#mobile44:not([hidden])){background:#102c35!important;border-color:#102c35!important;box-shadow:none!important}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button{background:transparent!important;color:#edf9f6!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px!important}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m #tabs#tabs button[data-t] svg.ti{background:none!important;stroke:currentColor!important;color:inherit!important;box-shadow:none!important;border:none!important}
-html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs:before{content:'서가전수조사';border-color:#ffffff36!important;color:#fff!important;font-size:18px;letter-spacing:-.03em;padding:10px 11px 19px}
+html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs:before{content:'서가전수조사';border-color:#ffffff36!important;color:var(--s28)!important;font-size:18px;letter-spacing:-.03em;padding:10px 11px 19px}
 html[data-skin=day][data-screen=pc] body.has-m #tabs#tabs button{font-size:16px!important;font-weight:550}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:is([aria-selected=true],[aria-current=true]){background:#b9f2e5!important;color:#06463f!important;box-shadow:inset 4px 0 #29c9aa!important;font-weight:760}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:focus-visible{outline:3px solid #ffcf69!important;outline-offset:-3px}
@@ -3013,7 +3018,7 @@ html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobi
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m :is(#tabs#tabs,#mobile44#mobile44) button:hover:not([aria-selected=true],[aria-current=true]){background:#30515a!important}
 html[data-skin=day] body .btn.p:not(:disabled):hover{filter:brightness(.91)}
 }
-html[data-skin=day] body #hd{border-bottom:1px solid #c5d3d5!important;box-shadow:none!important}
+html[data-skin=day] body #hd{border-bottom:1px solid var(--line)!important;box-shadow:none!important}
 html[data-screen=pc] body.has-m #hd .brand{display:none!important}
 html[data-screen=pc] body.has-m #hd #svInfo{order:0;flex:1 1 180px!important;max-width:none;gap:5px 10px;justify-content:flex-start}
 html[data-screen=pc] body.has-m #hd #svInfo>b{max-width:21em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
@@ -3034,8 +3039,8 @@ html[data-screen=pc] body #t-input #form #lastI32{margin:0 0 5px}
 html[data-screen=pc] body #t-input #form :is(#compare50,#numHint):not([hidden]){margin:2px 0 5px}
 html[data-screen=pc] body #t-input #form #compare50:not([hidden]){display:inline-block;margin-right:9px}
 html[data-screen=pc] body:not(.experienced13) #t-input #form #numHint:not([hidden]){display:inline-block}
-html[data-skin=day] #t-input .ibar{background:#fff!important;border-radius:12px;border:1px solid #c5d3d5!important}
-html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:#06463f;background:#e5f6f1;border:1px solid #4c7975!important}
+html[data-skin=day] #t-input .ibar{background:var(--s28)!important;border-radius:12px;border:1px solid var(--line)!important}
+html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:var(--brand-d);background:#e5f6f1;border:1px solid #4c7975!important}
 html[data-skin=day] #t-input #form:not(.edit) .numbox{background:#fff2ce!important;border:1px solid #865910!important;border-radius:11px}
 html[data-skin=day] #t-input #form:not(.edit) #fId{color:#312308;background:transparent!important}
 html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:2px solid transparent!important} /* v94: none → 투명(강제 색에서 초점 보이게) */
@@ -3046,10 +3051,10 @@ html body #form #fSave[data-next]:after{font-size:14px;opacity:.98}
 html body #form .fg3{gap:10px}
 html body #t-input #form #fTitle{font-size:max(18px,1.06rem);min-height:48px}
 html[data-skin=day] #t-input :is(#uxFilter,#find50){border:1px solid #687e82!important;border-radius:8px;padding:9px}
-html[data-skin=day] #t-input #uxShelfRows button[aria-current=true]{background:#d9f0eb!important;color:#06463f!important}
+html[data-skin=day] #t-input #uxShelfRows button[aria-current=true]{background:var(--brand-l)!important;color:var(--brand-d)!important}
 html[data-skin=day] #t-input :is(#pin27,#route27,#cmp27){background:#e5f6f1;color:#06463f;border-color:#d9f0eb}
 html #t-input :is(#pin27,#route27,#cmp27){font-size:14px;font-weight:650}
-html[data-skin=day] #t-input #route27{background:#06463f;color:#fff}
+html[data-skin=day] #t-input #route27{background:var(--brand-d);color:var(--s28)}
 html #t-input #form .repeat76{border-top:1px solid var(--line);margin-top:1px;padding:6px 0 1px}
 html #t-input #form .repeat76:has(#recentT[hidden]):not(:has(#quickNew:not([hidden]))){border:0;padding:0}
 html #t-input #form #quickNew button{font-size:15px;font-weight:620}
@@ -3084,9 +3089,9 @@ html[data-screen=pc] body.has-m #hd #svInfo{flex-basis:145px!important}
 html body #hd #guide76:before{display:none}
 html body #hd #guide76{min-width:0;font-size:13px;padding-inline:7px}
 }
-html[data-skin=high] #welcome76{background:#000!important;border:2px solid white}
+html[data-skin=high] #welcome76{background:var(--ink)!important;border:2px solid white}
 html[data-skin=high] #welcome76 *{color:white!important}
-html[data-skin=high] #welcome76 #nsJoin35{color:#000!important}
+html[data-skin=high] #welcome76 #nsJoin35{color:var(--ink)!important}
 }
 @media screen{
 html body #t-input #form .fg3 .lbl .xs{font-size:12px;color:var(--mut)}
@@ -3100,21 +3105,21 @@ html body #t-input #form .repeat76{margin:0;padding-top:3px}
 html body #t-input #form #lastI32{font-weight:520}
 html body #t-input #form #lastI32 b{font-weight:740}
 html[data-skin=day] body #t-hub .stats>div:first-child{background:#164449;color:#edf9f6}
-html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid #d9f0eb}
+html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid var(--brand-l)}
 html[data-skin=day] body #t-hub .mine68 :is(.who68,b){color:#06463f}
-html[data-skin=day] body #t-hub progress{accent-color:#006359}
-html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:#006359;color:white;border-radius:9px}
+html[data-skin=day] body #t-hub progress{accent-color:var(--brand)}
+html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:var(--brand);color:white;border-radius:9px}
 html body #move33 .flow33 button{font-weight:730;min-height:45px}
-html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:#06463f;border-color:#4c7975}
-html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:#fff}
+html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:var(--brand-d);border-color:#4c7975}
+html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:var(--s28)}
 html[data-skin=day] body #t-start #stTodo .tdc.w{background:#fff5df;border-color:#f0d49a}
 html body #t-tidy #tdWrap :is([data-c],#tdAll){width:21px;height:21px;min-width:21px;min-height:21px;accent-color:var(--brand);vertical-align:middle;margin:0}
 html body #t-tidy #tdWrap :is(td.ck32,th:has(#tdAll)){width:48px;min-width:48px;padding:6px;text-align:center}
 html body #t-tidy #tdWrap tr[data-id] td{height:43px;font-size:max(14px,.9rem)}
 html[data-screen=tablet] body #t-tidy #tdWrap tr[data-id] td{height:54px}
 html[data-screen=tablet] body #t-tidy #tdWrap :is([data-c],#tdAll){width:26px;height:26px}
-html[data-skin=day] body #tdWrap tr[data-id].sel td{background-color:#d9f0eb!important}
-html[data-skin=day] body #tdWrap tr[data-id].sel td.ck32{box-shadow:inset 4px 0 #006359}
+html[data-skin=day] body #tdWrap tr[data-id].sel td{background-color:var(--brand-l)!important}
+html[data-skin=day] body #tdWrap tr[data-id].sel td.ck32{box-shadow:inset 4px 0 var(--brand)}
 html body #t-tidy .pick76{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:9px 0}
 .pick76 b{color:var(--ink)}
 html body #t-tidy .pick76:before{content:"";display:block;width:13px;height:13px;border:1.5px solid var(--mut);border-radius:3px}
@@ -3197,9 +3202,6 @@ html.in75.rail15 body[data-tab=input]:not(.pane32) #toast .ts{max-width:min(32vw
 }
 </style>
 <style id="palette77" media="screen">
-html:root[data-skin=day]{--focus:#1849ac;--lab:#ffce64;--ok:#165f39;--warn:#8d3317}
-html:root[data-skin=night]{--bg:#10191e;--pan:#19272d;--s28:#19272d;--raise23:#25373e;--ink:#eff7f6;--mut:#c1d1d4;--line:#41565e;--line2:#34484e;--ctl:#829ca3;--brand:#116f64;--brand-d:#a4f3df;--focus:#ffd36e;--accent:#94ebd5}
-html:root[data-skin=high]{--brand:#00342e;--brand-d:#00342e;--focus:#0029a8}
 html:root[data-skin=day] body :is(input,textarea)::placeholder{color:#52656e!important}
 html:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#e8efff!important;color:#173564!important}
 html:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#5972a5!important}
@@ -3214,7 +3216,7 @@ html:root[data-skin=night] body #t-input #form :is(input,select,textarea):focus:
 html:root[data-skin=night] body #t-input #form:not(.edit) :is(.numbox,#fId){background-color:#3d311c!important;color:#ffe6aa!important}
 html:root[data-skin=night] body :is(#nsGo,#fSave){color:#082e2b!important;background-color:#80e6cd!important;border-color:#80e6cd!important}
 html:root[data-skin=night] body :is(#nsGo,#fSave):disabled{color:#c1d1d4!important;background-color:#34484e!important;border-color:#829ca3!important}
-html:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#dceaff!important;color:#000!important}
+html:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#dceaff!important;color:var(--ink)!important}
 </style><style id="type78" media="screen">
 /* Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
@@ -3749,16 +3751,16 @@ html.fsXL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:19px
    앞 판 규칙들이 !important와 높은 선택자로 겹쳐 있어, 여기서는 html:root:root 로 한 단계 높여 덮음 */
 
 /* 1. 고대비 위 띠 가운데 검은 덩어리: 위 띠가 어두웠던 때의 규칙(base.css #layer45 바탕 검정)이 흰 위 띠에 남아 있었음 */
-html:root:root[data-skin=high] body #hd#hd #layer45:not(#_):not(#__){background:transparent!important;color:#000!important;-webkit-text-fill-color:#000}
-html:root:root[data-skin=high] body #hd#hd #layer45 b{background:#fff!important;color:#000!important;border:2px solid #000!important}
+html:root:root[data-skin=high] body #hd#hd #layer45:not(#_):not(#__){background:transparent!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
+html:root:root[data-skin=high] body #hd#hd #layer45 b{background:var(--bg)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
 
 /* 2. 이어받은 값: 파랑 → 연한 청록 + 왼쪽 막대 (파랑은 '저장 파일'·'초점'에도 쓰여 뜻이 겹쳤음) */
 html:root:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#E3F2EE!important;color:#0B3B35!important}
 html:root:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#4E8F84!important}
 html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:#5FB8A6!important;color:#E6F6F2!important}
-html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:#fff!important;color:#000!important;border-color:#000!important}
+html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:var(--bg)!important;color:var(--ink)!important;border-color:var(--ink)!important}
 html:root:root body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72}
-html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 #000}
+html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 var(--ink)}
 
 /* 3. 초점(지금 입력·선택 중): 테마마다 파랑/노랑/진파랑이던 것을 노랑 3px + 안쪽 검정으로 통일 */
 html:root:root body :focus-visible{outline:3px solid #FFD23F!important;outline-offset:2px;box-shadow:0 0 0 2px #0B0C0C}
@@ -3767,16 +3769,16 @@ html:root:root[data-skin=night] body :is(input,textarea,select):focus:not([aria-
 html:root:root body #t-input #form .carried:focus:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72,0 0 0 3px #FFD23F!important}
 
 /* 4. [작업 도구]: 주 동작과 같은 채운 청록 → 보조 단추 (한 화면에 채운 강조는 저장 하나) */
-html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #opOpen.btn{background:#fff!important;color:#142A31!important;border:1px solid #8FA3A6!important}
+html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #opOpen.btn{background:var(--s28)!important;color:var(--ink)!important;border:1px solid #8FA3A6!important}
 html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:#E8F1F0!important;border:1px solid #4F656C!important}
-html:root:root[data-skin=high] body #hd#hd #opOpen.btn{background:#fff!important;color:#000!important;border:2px solid #000!important}
+html:root:root[data-skin=high] body #hd#hd #opOpen.btn{background:var(--bg)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
 
 /* 5. [작업 파일 저장]: 파란 바탕 → 흰 바탕 + 청록 테두리(알림이 있는 보조). 위험 상태(.warn)는 그대로 */
-html:root:root[data-skin=day] body #hd#hd #saveSt .sv60:not(.warn){background:#fff!important;color:#06463F!important;border:1.5px solid #006359!important}
+html:root:root[data-skin=day] body #hd#hd #saveSt .sv60:not(.warn){background:var(--s28)!important;color:var(--brand-d)!important;border:1.5px solid var(--brand)!important}
 html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid #5FB8A6!important}
 
 /* 6. 모드 표시(관리 모드·현장 모드): 민트·호박 강조 → 회색 알약 (모드는 상태이지 누를 곳이 아님) */
-html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #layer45 b{background:#EEF2F2!important;color:#142A31!important;border:1px solid #C5D3D5!important}
+html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #layer45 b{background:#EEF2F2!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:#E8F1F0!important;border:1px solid #3B5058!important}
 
 /* 7. 입력 줄 보조 단추 [입력 설정]·[실물 대조]·[길 안내]: 민트 바탕 → 다른 보조 단추와 같은 흰 바탕 */
@@ -3784,14 +3786,14 @@ html:root:root[data-skin=day] body #t-input :is(#pin27,#route27,#cmp27){backgrou
 html:root:root[data-skin=high] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#000!important;border:2px solid #000!important}
 
 /* 8. 번호표: 호박색(주의와 같은 색) → 흰 바탕 + 왼쪽 청록 막대 */
-html:root:root[data-skin=day] body #t-input #form:not(.edit) .numbox{background:#F4F7F7!important;border:1px solid #006359!important;box-shadow:inset 6px 0 0 #006359}
+html:root:root[data-skin=day] body #t-input #form:not(.edit) .numbox{background:#F4F7F7!important;border:1px solid var(--brand)!important;box-shadow:inset 6px 0 0 var(--brand)}
 html:root:root[data-skin=night] body #t-input #form:not(.edit) :is(.numbox,#fId){background-color:#1E2E33!important;color:#E6F6F2!important}
 html:root:root[data-skin=night] body #t-input #form:not(.edit) .numbox{border:1px solid #7FD8C3!important;box-shadow:inset 6px 0 0 #7FD8C3}
 
 /* 9. 주의 표시(.flag: 보존기간 미정·실물과 다름·지운 철 등): 주황빨강 → 호박색. 지우기·충돌 같은 위험은 빨강 그대로 */
-html:root:root[data-skin=day] .flag:not(.i):not(.o):not(.q):not(.pk){background:#FFF4D6;color:#7A4B00}
+html:root:root[data-skin=day] .flag:not(.i):not(.o):not(.q):not(.pk){background:var(--caub);color:#7A4B00}
 html:root:root[data-skin=night] .flag:not(.i):not(.o):not(.q):not(.pk){background:#33290F;color:#F5D27A}
-html:root:root[data-skin=high] .flag:not(.i):not(.o):not(.q):not(.pk){background:#fff;color:#6B3A00;box-shadow:inset 0 0 0 1px #6B3A00}
+html:root:root[data-skin=high] .flag:not(.i):not(.o):not(.q):not(.pk){background:var(--bg);color:#6B3A00;box-shadow:inset 0 0 0 1px #6B3A00}
 
 /* 10. 밤·고대비 왼쪽 탭 아이콘: 탭마다 7색(노랑·파랑·보라…) → 한 가지 색 (낮과 같은 규칙) */
 html:root:root:is([data-skin=night],[data-skin=high]) body :is(#tabs#tabs#tabs,#mobile44#mobile44#mobile44) button svg.ti{stroke:currentColor!important;background:none!important;background-color:transparent!important;color:inherit!important;box-shadow:none!important}
@@ -3799,9 +3801,9 @@ html:root:root:is([data-skin=night],[data-skin=high]) body :is(#tabs#tabs#tabs,#
 /* 11. "앞 철에서 이어받음" 안내 줄: 호박색 막대 → 이어받은 칸과 같은 청록 막대 (같은 뜻은 같은 색) */
 html:root:root body #t-input #form #compare50:not(#_){border-left-color:#2F7F72!important}
 html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:#5FB8A6!important}
-html:root:root[data-skin=high] body #t-input #form #compare50:not(#_){border-left-color:#000!important}
+html:root:root[data-skin=high] body #t-input #form #compare50:not(#_){border-left-color:var(--ink)!important}
 /* 12. 고대비: 위험 단추는 흰 바탕 + 빨간 테두리·글자(분홍 바탕 없앰), 안내 글(placeholder)은 기울이지 않음(한글 기울임은 읽기 어려움) */
-html:root:root[data-skin=high] body #qClear.btn{background:#fff!important;color:#9B0000!important;border:2px solid #9B0000!important}
+html:root:root[data-skin=high] body #qClear.btn{background:var(--bg)!important;color:var(--warn)!important;border:2px solid var(--warn)!important}
 html:root:root[data-skin=high] body ::placeholder{font-style:normal!important}
 </style>
 <style id="v90">
@@ -3816,14 +3818,14 @@ html:root:root[data-skin=night] #studio38 #a42[aria-pressed=true],html:root:root
 html:root:root[data-skin=night] .flow33 [aria-pressed=true]:not(#_){background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;box-shadow:inset 0 -3px 0 #5FB8A6!important;border-color:#3F6E67!important}
 html:root:root[data-skin=high] #studio38 header button[aria-pressed=true]:not(#_),
 html:root:root[data-skin=high] #studio38 #a42[aria-pressed=true],html:root:root[data-skin=high] #studio38 #b42[aria-pressed=true],
-html:root:root[data-skin=high] .flow33 [aria-pressed=true]:not(#_){background:#fff!important;color:#000!important;-webkit-text-fill-color:#000;box-shadow:inset 0 -4px 0 #000!important;border:2px solid #000!important}
+html:root:root[data-skin=high] .flow33 [aria-pressed=true]:not(#_){background:var(--bg)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);box-shadow:inset 0 -4px 0 var(--ink)!important;border:2px solid var(--ink)!important}
 /* v90 2차: 고대비는 옛 규칙이 글자를 -webkit-text-fill-color 흰색으로 칠해 흰 바탕에 흰 글자(t_contrast)였음 → 세 테마 모두 text-fill도 지정 */
 /* R4: 서가 창의 되돌리기 어려운 [반려]·[마감 해제]를 일반 단추와 떼어 왼쪽 끝에(순서·Enter 동작은 그대로) */
 #modalBox .acts:has(.dz90){flex-wrap:wrap}
 #modalBox .acts .dz90{order:-2;color:#9B1C1C!important;border-color:#D9A3A3!important;background:#fff!important}
 #modalBox .acts:has(.dz90)::before{content:"";order:-1;flex:1 0 24px}
 html[data-skin=night] #modalBox .acts .dz90{color:#FFB4AB!important;border-color:#8C4A44!important;background:transparent!important}
-html[data-skin=high] #modalBox .acts .dz90{color:#9B0000!important;border:2px solid #9B0000!important;background:#fff!important}
+html[data-skin=high] #modalBox .acts .dz90{color:var(--warn)!important;border:2px solid var(--warn)!important;background:var(--bg)!important}
 </style>
 <style id="v91">
 /* ===== v91 1단계: 현장 우선 정리 ===== */
@@ -3858,9 +3860,9 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[d
 html[data-skin=night] #kb91{background:#10201F;border-top-color:#3B5058}
 html[data-skin=night] #kb91 button{background:#16262B;border-color:#3B5058;color:#E8F1F0}
 html:root:root[data-skin=night] body #kb91 .kbs91.btn{background:#80e6cd!important;border-color:#80e6cd!important;color:#082e2b!important;-webkit-text-fill-color:#082e2b}
-html[data-skin=high] #kb91{background:#fff;border-top:2px solid #000}
-html[data-skin=high] #kb91 button{background:#fff;border:2px solid #000;color:#000;-webkit-text-fill-color:#000}
-html[data-skin=high] #kb91 .kbs91{background:#000;color:#fff;-webkit-text-fill-color:#fff}
+html[data-skin=high] #kb91{background:var(--bg);border-top:2px solid var(--ink)}
+html[data-skin=high] #kb91 button{background:var(--bg);border:2px solid var(--ink);color:var(--ink);-webkit-text-fill-color:var(--ink)}
+html[data-skin=high] #kb91 .kbs91{background:var(--ink);color:var(--bg);-webkit-text-fill-color:var(--bg)}
 /* 막대가 떠 있으면 아래쪽 알림을 그 위로 */
 html:root:root body[data-tab=input]:has(#kb91:not([hidden])) #toast#toast:not(#_){left:auto!important;right:10px!important;transform:none!important;bottom:calc(var(--keyboard50,0px) + 66px)!important;top:auto!important}
 
@@ -3887,7 +3889,7 @@ html[data-screen=tablet] #home92{display:none!important}
 /* 태블릿 세로 왼쪽 줄은 610px 높이에 탭 10개가 겨우 들어가 머리글을 넣으면 아래 탭이 밀려 나감(t_frame15) → 태블릿은 머리글 없음 */
 html.rail15 #tabs .grp92{display:none!important}
 html[data-screen=phone] #tabs .grp92,body.field #tabs .grp92{display:none!important}
-html:root[data-skin=high] body #tabs .grp92{opacity:1;color:#fff!important;-webkit-text-fill-color:#fff;text-decoration:underline}
+html:root[data-skin=high] body #tabs .grp92{opacity:1;color:var(--bg)!important;-webkit-text-fill-color:var(--bg);text-decoration:underline}
 /* v93: 머리글이 부모 글자색을 물려받아, 조사가 있을 때 PC 낮의 짙은 남색 줄(v76 #102c35)에서 어두운 글자(대비 1.43)로 거의 안 보였음.
    밝은 줄에서도 투명도 .68 때문에 약 3.5:1. → 투명도 없이 줄 바탕에 맞는 색을 직접 줌 (t_v93) */
 :is(#tabs[aria-orientation=vertical],html.rail15 #tabs) .grp92{opacity:1;color:#4A6268}
@@ -3902,7 +3904,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v94</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v95</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3933,7 +3935,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v94</div>
+   <div class="kicker76">서가전수조사　 /　 v95</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -5541,11 +5543,11 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v94';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v95';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v94';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v95';
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const content321=location.protocol==='content:';
@@ -6228,7 +6230,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v94 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v95 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -6845,7 +6847,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v94. Keep data entry and persistence in the original handlers.
+// v95. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -10443,7 +10445,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v94</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v95</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>

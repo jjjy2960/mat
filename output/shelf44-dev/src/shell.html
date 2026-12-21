@@ -6,6 +6,7 @@
 <meta name="app-version" content="@META@">
 <title>서가전수조사 @LABEL@ · 서가 목록 작성</title>
 <style>
+<!--#include styles/tokens.css-->
 <!--#include styles/base.css-->
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
@@ -60,7 +61,6 @@ html.tablet :is(#tabs button,.btn,.chip,#uxShelfRows button,input:not([type=chec
 html.tablet #form input{font-size:17px}
 html.tablet #hd{gap:8px}
 html.tablet #tabs button{padding-inline:13px}
-html.calm{--bg:#e4e8df;--pan:#f8f7ef;--ink:#252f2b;--mut:#505e56;--line:#cdd3ca;--brand:#35574f;--brand-d:#273f39;--lab:#ebcc81}
 html.calm :is(.form,.list,.ibar,#uxSide,.pan,#t-hub .zone,#modalBox,.t td){background-color:#f8f7ef}
 html.calm :is(input,textarea,select,.btn:not(.p):not(.gsbtn)){background-color:#fffdf5}
 html.calm #t-hub .stats div{background:#395751}
@@ -112,7 +112,7 @@ body[data-tab=input]:has(#dock27[hidden]) #toast{top:auto;bottom:12px}
 .bar27{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 10px}.bar27 button,#dock27 button{border:1px solid #b8d8d3;border-radius:8px;padding:8px 10px;color:#124e48;background:#eef8f5;font:inherit;font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}.bar27 button:first-child,#dockSave27{background:#135f58!important;color:white!important}.bar27 button:disabled{opacity:.55}.tablet .bar27 button{min-height:48px}#dock27:not([hidden]){position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));right:14px;padding:6px;display:flex;gap:6px;border-radius:16px;background:white;box-shadow:0 4px 18px #123b3940;z-index:35}#dock27.left27{left:14px;right:auto}#dock27 button{min-height:56px;font-size:17px}#t-input:has(#dock27:not([hidden])){padding-bottom:100px}
 #t-input.fast27 .list,#t-input.fast27 #uxSide{display:none!important}#t-input.fast27 .iwrap{grid-template-columns:minmax(0,1fr)!important;max-width:820px;margin:auto}#t-input.fast27 #form{grid-column:1}#t-input.fast27 #fTitle{font-size:22px}
 .pick27{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.pick27 label,.result27{padding:12px;background:#eef6f5;color:#123f3c;border-radius:12px}.pick27 input:not([type=checkbox]){width:100%;margin-top:6px}.pick27 input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#127265}.opTiles strong{grid-column:1/-1;margin-top:6px;color:#156159;border-bottom:1px solid #c4dcd8;padding-bottom:5px}.opTiles{max-height:55vh;overflow:auto;padding:0 4px}.opTiles button{min-width:0}
-</style><style>:root{--brand:#09675f;--brand-d:#093e3e;--brand-l:#e3f3ef;--ink:#163135;--mut:#526569;--bg:#f1f5f6;--line:#cededd;--line2:#e1ebeb;--r:12px;--s28:#fff;--track:#dce9e8;--accent:#08766b;--shadow28:0 3px 12px #16363707}
+</style><style>:root{--r:12px;--shadow28:0 3px 12px #16363707}
 .ic28{display:inline-block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px;flex:none}
 #hd{background:#0a4343;gap:10px;min-height:64px}#skin28{color:white;background:#ffffff16;border-color:#ffffff55}#opOpen{white-space:nowrap}
 #status28:not([hidden]){position:sticky;top:0;z-index:28;display:flex;gap:15px;align-items:center;background:var(--s28);border-bottom:1px solid var(--line);padding:10px 20px;color:var(--mut);font-size:14px;box-shadow:var(--shadow28)}
@@ -158,8 +158,7 @@ body.field #people50{display:none}/* v68: 현장 모드에서는 담당자별 �
 .tools28 button:hover,.issue28:hover,#shelves28 button:hover{border-color:var(--accent);background:var(--brand-l)}
 #find28{width:100%}.tablet :is(.tools28 button,.issue28,#toolNav28 button){min-height:48px}
 @media(max-width:730px){.charts28,.tools28{grid-template-columns:1fr}#t-hub .stats{grid-template-columns:repeat(2,1fr)}#status28:not([hidden]){gap:6px;padding:9px}#status28 span:nth-child(2){display:none}.ring28{width:100px}#modal .box:has(.tools28){padding:12px}}
-html[data-skin=night]{color-scheme:dark;--ink:#eef7f7;--bg:#101e26;--mut:#bfd0d7;--pan:#192e37;--s28:#192e37;--line:#3b5861;--line2:#36535d;--track:#36535d;--brand:#116c63;--brand-d:#9ce7d6;--brand-l:#24483f;--accent:#72dfc4;--ok:#93efb0;--okb:#164431;--warn:#ffbd93;--warnb:#592e23;--blue:#b3d4ff;--blueb:#273d60;--focus:#fbd460}
-html[data-skin=high]{--ink:#000;--mut:#111;--bg:#fff;--s28:#fff;--line:#111;--line2:#111;--ctl:#000;--brand:#003e38;--accent:#004238;--focus:#002fb8;--track:#ddd}
+html[data-skin=night]{color-scheme:dark}
 html[data-skin=high] :is(input,select,button,textarea,.zone,.form,.list,.pan){border-width:2px!important;font-weight:700}html[data-skin=high] :focus-visible{outline:4px solid #ef9200!important;outline-offset:2px}
 html[data-skin=night] :is(main,.form,.list,.ibar,.pan,.zone,#uxSide,#modalBox,.drawer,.t td,.t th,.card,.dupbox,.recent,.pick27 label,.result27,.opRows article,#opWait,.quick button,.tiles button,.chips button,.bar27 button:not(:first-child),#dock27,.numhint,.gsbox,.slab,.panel){background-color:var(--s28)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] :is(input:not(#fId),textarea,select,.btn:not(.p):not(.w),.chip:not(.on),.tiles button small,.opRows,.t tr,.hint,.mut,.lbl,.numhint){background-color:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important}
@@ -235,7 +234,7 @@ body[data-tab=input]:has(#dock27[hidden]) #toast{bottom:12px}
 body[data-tab=input] #toast .ts:not(:has(button)){pointer-events:none}
 @media(max-width:959px){#t-input #uxBar strong{font-size:14px}}
 html[data-skin=night] #modalBox #toolNav28 button[aria-pressed=true]{color:#082c2b!important;background:#a7e8da!important;border-color:#a7e8da!important}
-html[data-skin=high] #modalBox #toolNav28 button[aria-pressed=true]{color:#fff!important;background:#000!important}
+html[data-skin=high] #modalBox #toolNav28 button[aria-pressed=true]{color:var(--bg)!important;background:var(--ink)!important}
 #modalBox #toolNav28 button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 </style><style>#bar32:not([hidden]),.fav32,.ctl32{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #bar32:not([hidden]){padding:7px 18px;background:var(--s28);justify-content:space-between;border-bottom:1px solid var(--line)}
@@ -961,8 +960,7 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 </style>
 <style>
 @media screen{
-:root{--fg:var(--ink);--accent:var(--brand);--hit13:2.75rem}
-html[data-skin=day]{--bg:#f2f5f5;--ink:#182322}
+:root{--hit13:2.75rem}
 .glyph13,#tabs button .ti{display:inline-block;width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
 .glyph13{margin-inline-end:.22em}
 :is(#shPrevB,#shNextB,.expand13) .glyph13{margin:0}

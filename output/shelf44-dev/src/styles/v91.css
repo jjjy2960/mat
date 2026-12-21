@@ -30,9 +30,9 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[d
 html[data-skin=night] #kb91{background:#10201F;border-top-color:#3B5058}
 html[data-skin=night] #kb91 button{background:#16262B;border-color:#3B5058;color:#E8F1F0}
 html:root:root[data-skin=night] body #kb91 .kbs91.btn{background:#80e6cd!important;border-color:#80e6cd!important;color:#082e2b!important;-webkit-text-fill-color:#082e2b}
-html[data-skin=high] #kb91{background:#fff;border-top:2px solid #000}
-html[data-skin=high] #kb91 button{background:#fff;border:2px solid #000;color:#000;-webkit-text-fill-color:#000}
-html[data-skin=high] #kb91 .kbs91{background:#000;color:#fff;-webkit-text-fill-color:#fff}
+html[data-skin=high] #kb91{background:var(--bg);border-top:2px solid var(--ink)}
+html[data-skin=high] #kb91 button{background:var(--bg);border:2px solid var(--ink);color:var(--ink);-webkit-text-fill-color:var(--ink)}
+html[data-skin=high] #kb91 .kbs91{background:var(--ink);color:var(--bg);-webkit-text-fill-color:var(--bg)}
 /* 막대가 떠 있으면 아래쪽 알림을 그 위로 */
 html:root:root body[data-tab=input]:has(#kb91:not([hidden])) #toast#toast:not(#_){left:auto!important;right:10px!important;transform:none!important;bottom:calc(var(--keyboard50,0px) + 66px)!important;top:auto!important}
 
