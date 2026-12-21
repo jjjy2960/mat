@@ -41,3 +41,7 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNe
 
 /* 5. 알림 안 둘째 줄(안내를 되돌리기 알림에 합침) */
 #toast .ts .note91,#toastTop .ts .note91{display:block;font-size:.86em;opacity:.9;margin-top:2px}
+
+/* v99: 저장 알림에 붙는 둘째 줄이 알림 글자의 2줄 제한에 걸려 '…'로 잘렸음 → 둘째 줄이 있는 알림은 4줄까지 */
+#toast .ts>span:has(.note91),#toastTop .ts>span:has(.note91){-webkit-line-clamp:4;white-space:normal}
+#toast .ts .note91,#toastTop .ts .note91{white-space:normal}

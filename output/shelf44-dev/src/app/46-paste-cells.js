@@ -250,7 +250,7 @@ function bar27(){
  const p=pref27(),r=M.cur.stop27;
  /* 12-15R23: [연속 입력 화면]은 [집중 입력]과 같은 화면이라 하나로 합침. 옛 설정이 켜져 있었으면 집중 입력을 켬 */
  if(p.fast){delete M.cur.p27.fast;markMeta();if(!ux.focus){ux.focus=true;lsSet('slr-ux21',JSON.stringify(ux));uxDevice()}}
- $('#route27').textContent=[curShelf()||'서가 선택',place27()].filter(Boolean).join(' · ');
+ /* v99: 서가 번호는 바로 옆 서가 칸에 이미 보여서 [위치] 단추에는 칸·단만(같은 정보 두 번 → 한 번) */$('#route27').textContent=curShelf()?(place27()||'위치'):'서가 선택';
  $('#pin27').textContent='입력 설정 · 유지 '+(p.pins||fields27).length;
  $('#last27').textContent=r?'직전 '+r.id+' · '+r.s:'이어서 입력';$('#last27').disabled=!r;
  $('#dock27').hidden=!p.hand||TAB!=='input';$('#dock27').classList.toggle('left27',p.hand==='left');

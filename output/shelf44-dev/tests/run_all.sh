@@ -201,6 +201,7 @@ run t_v95 node t_v95.js "$F"
 run t_v96 node t_v96.js "$F"
 run t_v97 node t_v97.js "$F"
 run t_v98 node t_v98.js "$F"
+run t_v99 node t_v99.js "$F"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }
