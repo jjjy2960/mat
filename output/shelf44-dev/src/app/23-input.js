@@ -471,9 +471,13 @@ let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21
 function exp34(){if(!M||document.body.classList.contains('experienced13'))return;let n=0;const me=M.dev?.name;
   for(const it of I.values())if(!it.del&&!isLed(it)&&it.by===me&&++n>=3){document.body.classList.add('experienced13');return}}
 /* v36 C1: 서가 줄에 남은 서가 수(창고 실사 앱처럼 남은 일을 숫자로). 내 배정이 있으면 내 서가만 */
-function left36(){const e=$('#left36');if(!e)return;if(!M||isLedSurvey()){e.textContent='';return}const me=M.dev.name,S=shelfList();if(S.length<2){e.textContent='';return}
+function left36(){const e=$('#left36');if(!e)return;e.style.background='';e.style.paddingBottom='';if(!M||isLedSurvey()){e.textContent='';return}const me=M.dev.name,S=shelfList();if(S.length<2){e.textContent='';return}
  const mine=S.filter(x=>M.shelves[x.id]?.asg===me),pool=mine.length?mine:S,n=pool.filter(x=>!x.done).length;
- e.textContent=n?(mine.length?`내 서가 ${n} 남음`:`남은 서가 ${n}`):(mine.length?'내 서가 다 끝냄':'서가 다 끝냄')}
+ /* v97 진도(목표 기울기·작은 영역 가설, Koo & Fishbach 2012): 아직 하나도 못 끝냈을 때는 남은 양, 절반 전에는 해낸 양(서가 2/10 끝), 절반 뒤에는 남은 양(남은 서가 3)을 보이고, 아래에 얇은 진도 막대 */
+ const tot=pool.length,dn=tot-n,pct=Math.round(dn/tot*100),who=mine.length?'내 서가':'서가';
+ e.textContent=n?(dn&&dn*2<tot?`${who} ${dn}/${tot} 끝`:(mine.length?`내 서가 ${n} 남음`:`남은 서가 ${n}`)):(mine.length?'내 서가 다 끝냄':'서가 다 끝냄');
+ e.style.background=`linear-gradient(var(--accent),var(--accent)) left bottom/${pct}% 3px no-repeat,linear-gradient(var(--track),var(--track)) left bottom/100% 3px no-repeat`;e.style.paddingBottom='5px';
+ e.title=`서가 ${tot}곳 중 ${dn}곳 끝 (${pct}%)`}
 function renderShelfDone(){exp34();left36();  /* v34 라벨 확인 안내는 이 조사에서 처음 3철만(다시 열어도) */
  bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
 $('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 승인을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','w');
