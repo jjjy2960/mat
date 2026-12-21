@@ -8,7 +8,7 @@ base(process.argv[2],200,async({pg,tab,S})=>{
   return {vis:!!m&&m.offsetParent!==null&&r(m).width>0,chips:document.querySelectorAll('.chip54').length,legend:document.querySelector('.legend54')?.innerText.replace(/\s+/g,''),fit:v&&p?r(v).bottom<=r(p).bottom+1:false}});
  ok(a.vis,'태블릿 보기 모드에서 작업 현황 상자가 안 보임');
  ok(a.chips>1,'서가 칩 없음: '+a.chips);
- ok(/마감/.test(a.legend||'')&&/입력중/.test(a.legend||''),'범례에 마감·입력 중 없음: '+a.legend);
+ ok(/완료/.test(a.legend||'')&&/조사\s?중/.test(a.legend||''),/* v91: 상태 이름 통일(마감→완료, 입력 중→조사 중) */'범례에 완료·조사 중 없음: '+a.legend);
  ok(a.fit,'도면이 작업 영역 밖으로 밀려 잘림');
  // 서가 칩 → 그 서가 정면도
  await pg.click('.chip54:nth-child(2)');await W(500);

@@ -13,7 +13,7 @@ function toastBox32(){const main=$('#toast');let top=$('#toastTop');
   [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
 function toast(msg,kind,act){const box=toastBox32();
   /* v91: 입력 화면에서 [되돌리기] 알림이 떠 있는데 안내 알림이 오면 두 상자가 겹쳐 오른쪽 철 목록을 가렸음 → 안내는 떠 있는 알림 안의 둘째 줄로 (상자는 하나) */
-  if(!act&&kind!=='w'&&TAB==='input'){const u=[...box.querySelectorAll('.ts.act:not(.keep)')].pop();if(u){let n=u.querySelector('.note91');if(!n){n=document.createElement('small');n.className='note91';(u.querySelector('span')||u).appendChild(n)}n.textContent=msg;return}}const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
+  if(!act&&kind!=='w'&&TAB==='input'&&document.documentElement.dataset.screen!=='pc'){/* PC 넓은 화면은 지금처럼 두 개까지(t_v34) */const u=[...box.querySelectorAll('.ts.act:not(.keep)')].pop();if(u){let n=u.querySelector('.note91');if(!n){n=document.createElement('small');n.className='note91';(u.querySelector('span')||u).appendChild(n)}n.textContent=msg;return}}const d=document.createElement('div');d.className='ts'+(kind==='w'?' w':'');
   const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
   /* v55(A3): 쉬기 알림·번호 자리 수 알림(keep)이 바로 뒤 저장 알림(되돌리기)에 지워져 보이지 않던 것 → keep 알림은 다른 알림이 지우지 않고, 개수에도 세지 않음 */
   if(act){if(act.keep)d.classList.add('keep');else{if(TAB==='input')$$('.ts:not(.act):not(.w):not(.keep)',box).forEach(x=>x.remove());$$('.ts.act:not(.keep)',box).forEach(x=>x.remove())}d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};b.title='Ctrl+Z'}

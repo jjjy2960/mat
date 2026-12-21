@@ -70,7 +70,7 @@ const items=pg=>pg.evaluate(()=>[...__slr.I.values()].map(x=>({id:x.id,title:x.t
    ok(h.inCard&&!h.loose,'승인 진행 막대가 승인 서가 칸 안에 들어감');
    ok(/남은 서가 \d+곳|남은 서가를 알 수 없음/.test(h.eta),/* v42(G-5): 서가 위치를 미리 만들지 않은 조사는 '알 수 없음'이 맞음 */'남은 기간 어림 문구: '+h.eta);
    const eta=await pg.evaluate(()=>{const d=Date.now();const L=[{id:'a',s:{done:d}},{id:'b',s:{done:d}},{id:'c',s:{}},{id:'d',s:{}},{id:'e',s:{}},{id:'f',s:{}}];return eta37(L)});
-   ok(/남은 서가 4곳 · 최근 작업일 하루 2곳 마감 → 약 2 작업일/.test(eta),'어림 계산(하루 2곳, 남은 4곳 → 2 작업일): '+eta);
+   ok(/남은 서가 4곳 · 최근 작업일 하루 2곳 완료 → 약 2 작업일/.test(eta),'어림 계산(하루 2곳, 남은 4곳 → 2 작업일): '+eta);
    // 12 PC 입력 목록 번호는 한 줄
    await tab(pg,'input');await shelf(pg,'01-01');await pg.waitForTimeout(300);
    const w=await pg.evaluate(()=>{const s=document.querySelector('#listBody .row50');return s?getComputedStyle(s).whiteSpace:''});

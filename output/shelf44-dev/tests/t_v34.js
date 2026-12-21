@@ -30,7 +30,8 @@ run(process.argv[2],0,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log((
    ok(!row.st&&row.end&&row.done,'세로 화면: 서가 줄은 하나(위치 줄 숨김, [서가 완료]는 서가 줄에)');
  } else {
    await pg.evaluate(()=>{toast('첫 알림');toast('둘째 알림');toast('셋째 알림')});await pg.waitForTimeout(250);
-   ok(await pg.evaluate(()=>document.querySelectorAll('#toast .ts').length)===2,'넓은 화면: 알림은 지금처럼 두 개까지');
+   {const r=await pg.evaluate(()=>({n:document.querySelectorAll('#toast .ts').length,note:!!document.querySelector('#toast .note91'),undo:!!document.querySelector('#toast .ts.act')}));/* v91(M6): 태블릿 입력 화면은 되돌리기 알림이 떠 있으면 안내를 그 상자 안으로(상자 하나). PC는 지금처럼 두 개까지 */
+   if(scr.screen==='tablet'&&r.undo)ok(r.n===1&&r.note,'태블릿: 되돌리기 알림 안에 안내가 붙어 상자 하나 '+JSON.stringify(r));else ok(r.n===2,'넓은 화면: 알림은 지금처럼 두 개까지 '+JSON.stringify(r))}
  }
  // 4) 처음 3철만 안내 줄: 3철 저장 뒤 새로 열어도 다시 나오지 않음
  const shown0=await pg.evaluate(()=>!document.body.classList.contains('experienced13'));
