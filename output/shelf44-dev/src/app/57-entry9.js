@@ -118,8 +118,8 @@ async function e9Tpl(){if(!M)return;const T=e9TplGet();const v=formVals();
   $$('#modalBox [data-tpd]').forEach(b=>b.onclick=()=>{const old=T[+b.dataset.tpd],nm=old.name;e9TplPut(a=>a.filter(x=>x.name!==nm));b.closest('.row').remove();e9TplChips();
     toast(`입력 묶음 ‘${nm}’을 지웠습니다`,'',{label:'되돌리기',fn:()=>{e9TplPut(a=>[old,...a.filter(x=>x.name!==nm)].slice(0,20));e9TplChips()}})/* v39: 확인·되돌리기 없이 지웠음 */});
   const r=await p;if(r!=='save')return;
-  const name=($('#tp9n')?.value||'').trim().slice(0,20);if(!name)return toast('묶음 이름을 적으세요','w');
-  if(!v.dept&&!v.task&&!v.ret)return toast('부서·단위과제·보존기간 중 하나는 있어야 합니다','w');
+  const name=($('#tp9n')?.value||'').trim().slice(0,20);if(!name)return toast('묶음 이름을 적으세요','n');
+  if(!v.dept&&!v.task&&!v.ret)return toast('부서·단위과제·보존기간 중 하나는 있어야 합니다','n');
   const t={name,dept:v.dept,task:v.task,ret:v.ret,form:v.form,title:$('#tp9t')?.checked?e9StripY(v.title):''};
   e9TplPut(a=>[t,...a.filter(x=>x.name!==name)].slice(0,20));e9TplChips();toast(`입력 묶음 ‘${name}’ 저장`)}
 
@@ -154,11 +154,11 @@ async function e9LineSave(){const p=e9Parse($('#line9').value);if(!p.title&&!p.t
 function e9LineToggle(){const on=!e9Get().line;e9Put(o=>{o.line=on});e9After();if(on){$('#line9').focus()}else fEl('Title').focus()}
 
 /* ---- 6 연도 범위 × 권 ---- */
-async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast('새 입력 상태에서 사용하세요','w');
+async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast('새 입력 상태에서 사용하세요','n');
   if(!AccessQ.allow('입력'))return;
   const v=formVals(),s=curShelf(),id0=parseId(fEl('Id').value);
-  if(!s||!id0)return toast('서가와 임시번호를 확인하세요','w');if(!v.title)return toast('제목을 먼저 적으세요 (연도가 있으면 해마다 바꿔 넣습니다)','w');
-  if(!v.ret)return toast('보존기간을 먼저 고르세요','w');if(v.regNo)return toast('등록번호는 철마다 따로 넣으세요. 공통 등록번호 칸을 비워 주세요','w');
+  if(!s||!id0)return toast('서가와 임시번호를 확인하세요','n');if(!v.title)return toast('제목을 먼저 적으세요 (연도가 있으면 해마다 바꿔 넣습니다)','n');
+  if(!v.ret)return toast('보존기간을 먼저 고르세요','n');if(v.regNo)return toast('등록번호는 철마다 따로 넣으세요. 공통 등록번호 칸을 비워 주세요','w');
   if(M.ledger&&id0.code==='L')return toast('대장 기호 L은 사용할 수 없습니다','w');
   /* v38: '2015-16'·'2015~16'처럼 끝 해를 두 자리로 쓴 제목은 두 해를 함께 옮김 ('2016-16' 같은 거꾸로 된 범위 방지) */
   /* v39: '2015-03 회의록'(연도-월)도 범위로 읽어 해마다 월이 밀렸음 → 끝 두 자리가 바로 다음 해일 때만 범위, 날짜(2015-03-02)는 제외 */
@@ -199,7 +199,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   if(r){/* v38 수정: 라벨 탭이 조사·기기 기호가 바뀐 줄 알고 방금 넣은 번호 목록을 지우던 문제 → 기호 표시를 먼저 맞춰 둠 */const lc=$('#lbCode');if(lc){lc.value=M.dev.code;lc.dataset.k=M.sid+'|'+M.dev.code}$('#lbList').value=ids.join(', ');go('labels');$('#lbList').dispatchEvent(new Event('input',{bubbles:true}))}}
 
 /* ---- 10 서가 검토 표 ---- */
-async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)return toast('서가를 먼저 고르세요','w');
+async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)return toast('서가를 먼저 고르세요','n');
   const R=e9Rows(shelf).sort((a,b)=>(b.w.length-a.w.length)||(b.i.length-a.i.length)||(a.x.pos-b.x.pos));
   const st=e9Stats(shelf),nW=R.filter(r=>r.w.length).length;
   const via={form:'입력칸',line:'한 줄 입력',year:'다음 해',vol:'다음 권',tpl:'묶음',batch:'여러 철'};

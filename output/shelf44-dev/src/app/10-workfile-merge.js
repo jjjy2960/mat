@@ -13,15 +13,15 @@ async function actions49(k,id=''){
   const p=modal('<h3>이력</h3><label class="fld">임시번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">임시번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'병합 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
   const field=$('#audit23'),v=await p;if(v==='undo60')return opRows('undo');if(v)return actions49(v,field.value.trim());return
  }
- if(k==='item'){if(!id){toast('관리번호를 먼저 적으세요 (예: A-0001)','w');return actions49('history')}return showHistory(id)}  /* v39: 빈 칸으로 [철 이력]을 누르면 같은 창만 다시 떠 반응이 없어 보였음 */
+ if(k==='item'){if(!id){toast('관리번호를 먼저 적으세요 (예: A-0001)','n');return actions49('history')}return showHistory(id)}  /* v39: 빈 칸으로 [철 이력]을 누르면 같은 창만 다시 떠 반응이 없어 보였음 */
  if(k==='moves'){go('move');if(!$('[data-mode33="history"]')&&$('#simple33'))$('#simple33').click();/* v67 L10: ‘서가 통째로’ 화면이 열려 있으면 기록 단추가 없어 아무 일도 안 했음 */$('[data-mode33="history"]')?.click();return}
  if(k==='rounds')return READONLY||LOCK_LOST?toast('읽기 전용입니다','w'):rounds29();
  if(k==='backupMenu'){
   const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 작성 중인 초안은 파일에 포함되지 않습니다.</p><p><b>작업 파일</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>백업 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 파일',v:'json'},{label:'백업 ZIP',v:'zip',cls:'p'}]);
   if(v)return actions49(v);return
  }
- if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast('작업 상태를 확인하세요','w');if(k==='points')return points23();
- if(exporting49)return toast('이미 파일을 준비하고 있습니다','w');
+ if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast('작업 상태를 확인하세요','n');if(k==='points')return points23();
+ if(exporting49)return toast('이미 파일을 준비하고 있습니다','n');
  exporting49=true;
  try{if(k==='json')return await exportJson49();if(k==='zip'||k==='trial')return await package23(k==='trial')}
  catch(e){toast('저장 중 오류 · '+e.message,'w')}finally{exporting49=false}
@@ -383,7 +383,7 @@ async function importWork(files,note){if(M&&!AccessQ.allow('작업 병합'))retu
  const x=I.get(hold36.id);
  if(!x||x.del||itemKey(x)!==hold36.key||x.chk||(x.shelf||'(서가 없음)')!==hold36.s){
  const next=sqNext(hold36.id)||sqList().find(sqPred);
- CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('병합으로 대상이 바뀌어 남은 철을 다시 표시했습니다.','w')
+ CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('병합으로 대상이 바뀌어 남은 철을 다시 표시했습니다.','n')
  }
  }
  }catch(e){stopWait();toast('병합 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}

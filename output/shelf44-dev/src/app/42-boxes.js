@@ -12,7 +12,7 @@ function bxLoc(k,a,H){const b=M.boxes[k];return (b&&b.loc)||bxMode(a||[],H)}
 function bxList(){const g=bxItems(),H=held37();const keys=new Set([...g.keys(),...Object.keys(M.boxes||{}).filter(k=>!BADK.has(k)&&!planFree71(k,g)/* v71: 되돌린 자동 배정이 남긴 빈 계획 상자는 목록에서 뺌 */)]);
   return [...keys].map(k=>{const a=g.get(k)||[];const loc=bxLoc(k,a,H);const b=M.boxes[k]||{};
     return {k,a,loc,n:a.length,off:a.filter(x=>!isLed(x)&&bxStay(x,H)&&loc&&x.shelf!==loc).length,mv:(b.mv||[]).slice(-1)[0]||null,set:!!b.loc}}).sort((x,y)=>ncmp(x.k,y.k))}
-async function bxMove(nos,to){if(ro65())return; /* v85 */to=String(to||'').trim();if(!nos.length)return toast('옮길 상자를 고르세요','w');if(!to)return toast('받을 서가를 적으세요','w');{const bad=shelfBad22(to);if(bad)return toast(bad,'w')}
+async function bxMove(nos,to){if(ro65())return; /* v85 */to=String(to||'').trim();if(!nos.length)return toast('옮길 상자를 고르세요','n');if(!to)return toast('받을 서가를 적으세요','n');{const bad=shelfBad22(to);if(bad)return toast(bad,'w')}
   await snapTake('상자 옮기기 전');const g=bxItems(),t=now(),H=held37();let n=0,m=0,h=0,l67=0;/* v67 M7: 대장 철은 상자를 옮겨도 서가가 안 바뀌는데 알림에 안 나와 옮긴 줄 알기 쉬웠음 */ /* v38: 충돌·보류 철은 옮기지 않음 */
   H85=H;try{for(const k of nos){if(BADK.has(k))continue;const a=g.get(k)||[];const from=bxLoc(k,a,H);
     const b=M.boxes[k]||(M.boxes[k]={no:/^\d+$/.test(k)?+k:k,by:M.dev.name,dev:M.dev.id});

@@ -19,7 +19,7 @@ const AccessQ=(()=>{
  }
  function allow(a,retry){/* v39: retry가 있으면 [관리 모드로]를 누른 뒤 막혔던 일을 이어서 함(J-1) */
   if(a==='입력')return true;
-  const ok=admin();event(a,'',ok?'요청':'차단');if(!ok)toast('['+a+'] 작업은 관리 모드에서 할 수 있습니다','w',{label:'관리 모드로',fn:()=>{setLayer45('admin');if(admin())retry?.()}})/* v39: [작업 설정]에는 권한을 바꾸는 곳이 없었음 → 실제로 바꾸는 [관리 모드로]로 */;return ok
+  const ok=admin();event(a,'',ok?'요청':'차단');if(!ok)toast('['+a+'] 작업은 관리 모드에서 할 수 있습니다','n',{label:'관리 모드로',fn:()=>{setLayer45('admin');if(admin())retry?.()}})/* v39: [작업 설정]에는 권한을 바꾸는 곳이 없었음 → 실제로 바꾸는 [관리 모드로]로 */;return ok
  }
  document.addEventListener('click',e=>{if(session&&M&&session.key===key()&&!e.target.closest('#workQ,[data-p54=workQ]'))session.clicks++},true);
  function settings(){
@@ -42,7 +42,7 @@ const AccessQ=(()=>{
    if(running){
     /* v39: 빠진 칸이 있어도 아무 안내 없이 멈췄고, 실수 값이 틀려도 편의성 칸으로 초점이 갔음 */
     const bad=!q('rate').value?'rate':(!q('err').value||!q('err').checkValidity())?'err':'';for(const k of ['rate','err'])q(k).setAttribute('aria-invalid',String(k===bad));
-    if(bad){toast(bad==='rate'?'편의성을 1~5 가운데 고른 뒤 종료하세요':'실수 횟수를 0 이상 숫자로 적어 주세요','w');q(bad).focus();return}
+    if(bad){toast(bad==='rate'?'편의성을 1~5 가운데 고른 뒤 종료하세요':'실수 횟수를 0 이상 숫자로 적어 주세요','n');q(bad).focus();return}
     const {task,clicks,entries,start,screen}=session;
     samples.unshift({task,clicks,entries,screen,seconds:Math.round((opened-start)/100)/10,done:q('done').value==='완료',errors:+q('err').value,rating:+q('rate').value});
     put('samples',samples.slice(0,500));session=null
@@ -60,5 +60,5 @@ StateP.bind('handQ',()=>{
   Object.assign(CKS,{view:'chk',seq:true,flt:'left',cid:'',hist:[],q:''});document.body.classList.add('handQ');go('check');renderCheck();
   if(!$('#ckSeq'))document.body.classList.remove('handQ');return
  }
- toast('한 손 모드는 대장 점검에서 씁니다. 대장을 먼저 불러오세요','w')
+ toast('한 손 모드는 대장 점검에서 씁니다. 대장을 먼저 불러오세요','n')
 });

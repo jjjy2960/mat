@@ -44,9 +44,9 @@ async function archDelete(k){if(!archOk())return toast('이 브라우저에서�
   const p39=modal(`<h3>보관한 조사를 지웁니다</h3><p><b>${esc(a.name)}</b> · ${a.nl?`대장 철 ${a.nl.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${a.n.toLocaleString()}건이 보관 목록에서 사라집니다. 지우기 직전 사본은 복구 지점에 남아 [지운 조사]에서 되살릴 수 있지만, 복구 지점은 오래되면 밀려나 없어집니다.</p><label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="archT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
   /* v39: 20-start.js [이 PC에서 조사 지우기]와 같은 문제(다 적기 전 [지우기]·Enter가 알림 없이 창만 닫음) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
   {const t=$('#archT'),wb=$('#modalBox .acts button[data-i="1"]'),ok=()=>t.value.trim()==='지우기';if(t&&wb){wb.disabled=true;t.oninput=()=>{wb.disabled=!ok()};
-    t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'w')}}}
+    t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'n')}}}
   const v=await p39;
-  if(v&&$('#archT').value.trim()!=='지우기')toast("칸에 '지우기'를 적어야 지워집니다. 지우지 않았습니다",'w');
+  if(v&&$('#archT').value.trim()!=='지우기')toast("칸에 '지우기'를 적어야 지워집니다. 지우지 않았습니다",'n');
   if(!v||$('#archT').value.trim()!=='지우기')return;
   const kept=await archToSnap62(k,a);await archDropKey(k);paintArch();toast(kept?'지웠습니다. 복구 지점에 사본을 남겼습니다':'지웠습니다 (복구 지점 사본은 남기지 못했습니다)',kept?'':'w')}
 /* 지운 조사: 복구 지점은 조사를 지워도 남으므로, 지금·보관 중이 아닌 조사의 가장 새 사본에서 되살림 */

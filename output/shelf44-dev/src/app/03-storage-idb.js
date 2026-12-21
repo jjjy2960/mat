@@ -176,7 +176,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+e.message,'w');return res(false)}
   rq.onerror=()=>{toast('저장소를 열 수 없습니다','w');res(false)};
   rq.onsuccess=()=>{const d=rq.result,out={rawDump16:1,t:new Date().toISOString(),kv:{},items:[],bad:0};
-    const names=[...d.objectStoreNames].filter(n=>n==='kv'||n==='items');if(!names.length){toast('저장된 자료가 없습니다','w');return res(false)}
+    const names=[...d.objectStoreNames].filter(n=>n==='kv'||n==='items');if(!names.length){toast('저장된 자료가 없습니다','n');return res(false)}
     let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+e.message,'w');return res(false)}
     for(const n of names){const c=tx.objectStore(n).openCursor();c.onsuccess=()=>{const r=c.result;if(!r)return;try{const v=r.value;if(n==='items')out.items.push(v);else out.kv[String(r.key)]=v}catch(e){out.bad++}r.continue()}}
     tx.oncomplete=()=>{try{d.close()}catch{}let txt;try{txt=JSON.stringify(out)}catch(e){toast('원본을 글자로 바꾸지 못했습니다','w');return res(false)}

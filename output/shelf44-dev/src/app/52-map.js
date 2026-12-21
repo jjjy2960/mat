@@ -74,8 +74,8 @@ const MapP=(()=>{
   loc.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();find()}};
   if(g)box.querySelector('.go54').onclick=async()=>{
    const id=box.querySelector('.cell54').value;
-   if(root.dirty44?.()&&!root.healOnly44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');  /* v32: 자동 연결만 있으면 막지 않음 */
-   if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');
+   if(root.dirty44?.()&&!root.healOnly44?.())return toast('도면 변경을 저장한 뒤 이동하세요','n');  /* v32: 자동 연결만 있으면 막지 않음 */
+   if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','n');
    if(!root.classList.contains('embed44')){root.close();root.remove()}
    if(LG()){CKS.shelf=id;CKS.view='chk';CKS.flt='all';go('check')}else{if(await setShelf(id)===false)return;go('input')}
   }

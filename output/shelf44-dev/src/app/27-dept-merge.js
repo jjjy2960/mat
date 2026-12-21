@@ -7,7 +7,7 @@ const dSig58=()=>{if(!M)return '';const A=nmA('dept');let t=0,n=0;for(const k in
 function dUse58(){const m=new Map();for(const it of I.values()){if(it.del)continue;const v=String(it.dept||'').trim();if(!v)continue;const c=m.get(v)||{l:0,g:0};isLed(it)?c.g++:c.l++;m.set(v,c)}
   for(const d of M.codes.depts||[])if(!m.has(d))m.set(d,{l:0,g:0});return m}
 async function deptMerge58(preset){
- if(!M)return toast('조사를 먼저 시작하세요','w');
+ if(!M)return toast('조사를 먼저 시작하세요','n');
  if(READONLY||LOCK_LOST||busyImport)return toast('작업 상태를 확인하세요','w');
  if(!AccessQ.allow('부서 통합'))return;
  const use=dUse58(),dict=new Set(M.codes.depts||[]),A=nmA('dept'),sel=new Set(preset||[]);
@@ -43,7 +43,7 @@ async function deptMerge58(preset){
  if(!await done)return;
  const target=to.value.trim(),from=[...sel].filter(n=>n!==target),day=$('#d58')?.value||'',rw=$('#rw58')?.checked;
  if(!target||!from.length)return;
- if(batch)return toast('다른 일괄 작업이 끝난 뒤 다시 하세요','w');
+ if(batch)return toast('다른 일괄 작업이 끝난 뒤 다시 하세요','n');
  const before={};for(const k of [...from,target])before[k]=A[k]?{...A[k]}:null;
  const F=new Set(from),t=now();let n=0,op=null;
  if(rw){const L=listItems().filter(it=>F.has(String(it.dept||'').trim()));
@@ -91,7 +91,7 @@ function renderNames(){const G=nmAll();
     $('[data-a=merge]',el).onclick=async()=>{const ti=+$('input[type=radio]:checked',el).value;const to=g.names[ti].v;
       const from=$$('[data-mi]',el).filter(c=>c.checked).map(c=>g.names[+c.dataset.mi].v);
       const keep=$$('[data-mi]',el).filter(c=>!c.checked&&!c.disabled).map(c=>g.names[+c.dataset.mi].v);
-      if(!from.length)return toast('합칠 이름에 표시하세요','w');
+      if(!from.length)return toast('합칠 이름에 표시하세요','n');
       const k=from.reduce((s,v)=>s+(g.names.find(x=>x.v===v).n||0),0);
       const ok=await modal(`<h3>‘${esc(to)}’(으)로 합치기</h3><p class="sm">${from.map(esc).join(', ')} → <b>${esc(to)}</b> · 목록 철 ${k.toLocaleString()}철을 바꿉니다.</p><p class="xs mut">바꾸기 전에 복구 지점을 남깁니다. 앞으로 [입력]에서 이 이름을 적으면 ‘${esc(to)}’로 바뀝니다.</p>`,[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);
       if(!ok)return;const n=await nmApply(g.f,from,to,keep),sk=nmApply.skipped||[];toast(sk.includes(to)?`‘${to}’에는 부서 통합 규칙이 있어 합치지 않았습니다. [부서 통합]에서 바꾸세요`:`${n.toLocaleString()}철을 ‘${to}’(으)로 바꿨습니다`+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}은(는) 건너뜀 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()};  /* v39 */

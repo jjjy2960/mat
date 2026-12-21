@@ -79,8 +79,8 @@ function renderRS(el){if(!el||!M)return;const rs=M.rs;
      <p class="xs mut" style="margin-top:8px">한 번에 25~50자리를 권합니다. 빠짐 비율이 10%를 넘으면 다음에는 2배로 뽑습니다. 철이 많은 서가일수록 더 자주 뽑힙니다. 결과는 작업 파일에 실려 PC로 모입니다.</p>`;
     const upd=()=>{const mm=rsShelves($('#rsRack').value.trim());let n=0;for(const a of mm.values())n+=a.length;$('#rsPop').textContent=`대상 서가 ${mm.size.toLocaleString()}곳 · ${n.toLocaleString()}철`};
     $('#rsRack').addEventListener('input',upd);$$('[data-rsn]',el).forEach(b=>b.onclick=()=>{$('#rsN').value=b.dataset.rsn});
-    $('#rsGo').onclick=()=>{const rack=$('#rsRack').value.trim(),n=parseInt($('#rsN').value,10);if(!(n>0))return toast('뽑을 자리 수를 적으세요','w');
-      const seed=(now()%2147483647)>>>0;const picks=rsDraw(n,rack,seed);if(!picks.length)return toast('서가가 정해진 철이 없습니다','w');
+    $('#rsGo').onclick=()=>{const rack=$('#rsRack').value.trim(),n=parseInt($('#rsN').value,10);if(!(n>0))return toast('뽑을 자리 수를 적으세요','n');
+      const seed=(now()%2147483647)>>>0;const picks=rsDraw(n,rack,seed);if(!picks.length)return toast('서가가 정해진 철이 없습니다','n');
       M.rs={id:'RS'+rid(),t:now(),by:M.dev.name,seed,rack,picks,res:{}};markMeta();renderAudit();toast(`${picks.length}자리를 뽑았습니다`)};return}
   const s=rsStats(),R=rs.res||{};const flt=AU.rf||'all';
   const rows=rs.picks.map((p,i)=>({p,i,v:R[i]})).filter(o=>flt==='all'||(flt==='left'&&!o.v)||(flt==='miss'&&o.v&&o.v.r==='miss'));

@@ -135,9 +135,9 @@ function renderStart(){
   if($('#stDeskB')){$('#stDeskB').onclick=()=>deskOpen('backup');$('#stDeskE').onclick=()=>deskOpen('export')}
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=async()=>{const who=$('#stWho').value.trim(),raw=$('#stCode').value.trim();const code=raw.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
-    if(raw&&!code)return toast(CODE_MSG39,'w');  /* v39: 한글·숫자를 적으면 '적으세요'라고만 해 무엇이 틀렸는지 몰랐음 */
-    if(!who||!code)return toast('이름과 라벨 기호를 적으세요','w');
-    if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','w');
+    if(raw&&!code)return toast(CODE_MSG39,'n');  /* v39: 한글·숫자를 적으면 '적으세요'라고만 해 무엇이 틀렸는지 몰랐음 */
+    if(!who||!code)return toast('이름과 라벨 기호를 적으세요','n');
+    if(code==='L')return toast('라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요','n');
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
     /* v39: 겹침 경고가 바로 뒤 '바꿨습니다'에 덮여 사라졌음 → 바꾸기 전에 묻기 */
     if(other&&!await ask61(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 같은 라벨 번호가 두 번 나올 수 있습니다. 그래도 바꿀까요?`,{ok:'그래도 바꾸기',danger:true}))return;
@@ -145,15 +145,15 @@ function renderStart(){
     if(codeChanged){let mx=0;for(const k of I.keys()){const p=parseId(k);if(p&&p.code===code)mx=Math.max(mx,p.n)}M.cur.next=nextFree(code,mx+1)}/* v53 B5: 1부터 찾으면 지운 철 번호를 다시 써서 새 철이 지운 철 기록을 덮었음 */markMeta();renderHead();renderStart();toast('바꿨습니다')};
   $('#stHc').onchange=()=>hcSet($('#stHc').checked);
   $('#stRv').onchange=()=>{M.dev.rv=$('#stRv').checked;markMeta();renderStart()};
-  $('#stSv').onclick=()=>{if(!$('#stName').value.trim()){$('#stName').value=M.name;$('#stName').focus();return toast('조사 이름은 비울 수 없습니다','w')}/* v53 C1: 빈칸이면 이름은 그대로인데 '저장했습니다'가 나왔음 */M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
+  $('#stSv').onclick=()=>{if(!$('#stName').value.trim()){$('#stName').value=M.name;$('#stName').focus();return toast('조사 이름은 비울 수 없습니다','n')}/* v53 C1: 빈칸이면 이름은 그대로인데 '저장했습니다'가 나왔음 */M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
   $('#stArchGo').onclick=()=>archOk()?archStash():toast('이 브라우저에서는 조사를 보관할 수 없습니다(저장소 제한). 작업 파일을 저장한 뒤 [조사 지우기]로 비우고 새로 만드세요','w'); /* v62: 보관 못 하는 상태에서 아무 반응이 없던 것 */
   $('#stWipe').onclick=async()=>{const all37=live(),led37=all37.filter(isLed).length,own37=all37.length-led37; /* v37: 대장 조사에서 0건으로 나오던 문제 */
     const p39=modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p>${(()=>{/* v62: '저장했는지 묻습니다'라고 해 놓고 실제로는 확인하지 않았음 → 저장 안 한 변경 수를 보여 줌 */const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0));return !M.lastExport?'<p class="bad"><b>이 조사는 작업 파일로 한 번도 저장하지 않았습니다.</b> [취소]를 누르고 위 띠의 [저장]으로 작업 파일을 먼저 저장하세요.</p>':un?`<p class="bad"><b>마지막 작업 파일 저장(${esc(fmtT(M.lastExport))}) 뒤 바뀐 것이 ${un.toLocaleString()}건 있습니다.</b> 먼저 저장하세요.</p>`:''})()}<label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
     /* v39: '지우기'를 적지 않고 [지우기]를 누르거나 적은 뒤 Enter를 치면 알림 없이 창만 닫혔음(Enter는 취소로 감) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
     {const t=$('#wipeT'),wb=$('#modalBox .acts button[data-i="1"]'),ok=()=>t.value.trim()==='지우기';if(t&&wb){wb.disabled=true;t.oninput=()=>{wb.disabled=!ok()};
-      t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'w')}}}
+      t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'n')}}}
     const v=await p39;
-    if(v&&$('#wipeT').value.trim()!=='지우기')toast("칸에 '지우기'를 적어야 지워집니다. 지우지 않았습니다",'w');
+    if(v&&$('#wipeT').value.trim()!=='지우기')toast("칸에 '지우기'를 적어야 지워집니다. 지우지 않았습니다",'n');
     if(v&&$('#wipeT').value.trim()==='지우기'){if(READONLY||LOCK_LOST)return toast('다른 창에서 이어서 쓰고 있어 지우지 않았습니다','w');if(!await snapTake('조사 지우기 전',true)&&!await ask61('이 기기 안에 되살릴 사본을 만들지 못했습니다. 작업 파일을 따로 저장해 두었을 때만 계속하세요. 그래도 지울까요?',{ok:'그래도 지우기',danger:true}))return;if(READONLY||LOCK_LOST)return toast('다른 창에서 이어서 쓰고 있어 지우지 않았습니다','w');resetUi22();if(await wipeAll()===false)return;M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;renderAll();toast('지웠습니다')}};
 }
 /* v39: 라벨 기호 칸에 한글·숫자만 적었을 때 알림 */
@@ -162,7 +162,7 @@ $('#nsGo').onclick=async()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg'
   const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];
   for(const [bad,sel] of miss){const el=$(sel);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
   const empty=miss.filter(m=>m[0]);
-  if(empty.length){$(empty[0][1]).focus();if(rawC&&!code&&empty.length===1)return toast(CODE_MSG39+' (아래 A·B·C·D를 눌러도 됩니다)','w');return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'w')}
+  if(empty.length){$(empty[0][1]).focus();if(rawC&&!code&&empty.length===1)return toast(CODE_MSG39+' (아래 A·B·C·D를 눌러도 됩니다)','n');return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'n')}
   /* v62: 보관 목록에 같은 이름의 조사가 있으면 물음(새 조사 칸이 지난 값 그대로라 같은 이름 조사가 둘 생기던 것) */
   if(archOk()){const idx=await archIndex();if(idx.some(a=>a.name===name)&&!await ask61(`이 PC에 보관한 조사 중 ‘${name}’과 이름이 같은 조사가 있습니다. 그래도 새로 만들까요?`))return}
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';

@@ -90,7 +90,7 @@ function auWireForm(){const upd=()=>{const sc=auScope(),P=auPop(sc).length;$('#a
   $('#auToday').onclick=()=>{$('#auDay').value=ymdOf(now());upd()};
   const nI=$('#auN');nI.addEventListener('input',()=>{if($('#auAql').value){$('#auAql').value='';upd()}});/* 수를 직접 바꾸면 판정 기준과 맞지 않으므로 판정 안 함으로 */
   $$('[data-aupct]').forEach(b=>b.onclick=()=>{const P=auPop(auScope()).length;if($('#auAql').value){$('#auAql').value='';$('#auPlan').innerHTML=''}$('#auN').value=Math.min(P,Math.max(1,Math.ceil(P*(+b.dataset.aupct)/100)))});
-  $('#auGo').onclick=()=>{const sc=auScope(),n=parseInt($('#auN').value,10);const P=auPop(sc);if(!P.length)return toast('대상 철이 없습니다','w');if(!(n>0))return toast('뽑을 철 수를 적으세요','w');
+  $('#auGo').onclick=()=>{const sc=auScope(),n=parseInt($('#auN').value,10);const P=auPop(sc);if(!P.length)return toast('대상 철이 없습니다','n');if(!(n>0))return toast('뽑을 철 수를 적으세요','n');
     const seed=(now()%2147483647)>>>0;const ids=auDraw(n,$('#auM').value,sc,seed);
     const pl=auPlanFor(auPop(sc).length,sc);
     M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:$('#auM').value,scope:sc,ids,res:{},...(pl?{plan:pl}:{}),...($('#auMode')&&$('#auMode').value==='blind'?{mode:'blind'}:{})};markMeta();AU.flt='all';renderAudit();toast(`${ids.length}철을 뽑았습니다`)}}

@@ -52,7 +52,7 @@ function evDecorate49(R){const t=$('#exPrev table');if(!t)return;const by=new Ma
 /* 엑셀: 의견조회서(부서별 시트, 빈 의견 칸) · 심의 안건 목록(세 단계 모두) */
 const EVCOL49=[{name:'임시번호',w:10},{name:'생산부서',w:14},{name:'단위과제',w:18},{name:'기록물철 제목',w:44,wrap:1},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9}];
 const evBase49=x=>[x.id,dNow58(x.dept)||'',x.task||'',titleV(x),x.y2??x.y1??'',retL(x.ret),expiry(x)];
-async function evAsk49(L){const T=L.filter(x=>!x.evD);if(!T.length)return toast('의견조회할 철이 없습니다 (모두 의견을 받았음)','w');
+async function evAsk49(L){const T=L.filter(x=>!x.evD);if(!T.length)return toast('의견조회할 철이 없습니다 (모두 의견을 받았음)','n');
   const by=new Map();for(const x of T){const d=dNow58(x.dept)||'(부서 없음)';if(!by.has(d))by.set(d,[]);by.get(d).push(x)}
   const used=new Set(),sn=d=>{let s=String(d).replace(/[\\/?*\[\]:]/g,' ').slice(0,28)||'부서';let n=s,i=2;while(used.has(n))n=s.slice(0,25)+' '+i++;used.add(n);return n};
   const sheets=[...by].sort((a,b)=>ncmp(a[0],b[0])).map(([d,a])=>({name:sn(d),title:`보존기간 경과 기록물 의견조회 · ${d} · ${M.org||''} ${M.name}`,

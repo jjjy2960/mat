@@ -15,7 +15,7 @@ function renderTplLib50(force){const box=$('#tplLib50');if(!box||!M)return;const
     <button type="button" class="btn s" id="tlSave50">지금 열 구성 저장</button><button type="button" class="btn s" id="tlOut50">양식 파일로 내보내기</button><button type="button" class="btn s" id="tlIn50">양식 파일 불러오기</button></div>`;
   const sel=$('#tlSel50');sel.onchange=()=>{$('#tlUse50').disabled=!sel.value;$('#tlDel50').disabled=!sel.value||sel.value.startsWith('P:')};
   $('#tlUse50').onclick=()=>tplUse50(sel.value);$('#tlDel50').onclick=()=>tplDel50(sel.value);$('#tlSave50').onclick=tplSave50;$('#tlOut50').onclick=tplOut50;$('#tlIn50').onclick=tplIn50}
-function tplSave50(){const name=$('#tlName50').value.trim();if(!name){toast('양식 이름을 적어 주세요','w');$('#tlName50').focus();return}
+function tplSave50(){const name=$('#tlName50').value.trim();if(!name){toast('양식 이름을 적어 주세요','n');$('#tlName50').focus();return}
   M.tpls=M.tpls||{};const id=(tplLib().find(([,p])=>p.name===name)||[])[0]||('T'+rid());const had=!!(M.tpls[id]&&!M.tpls[id].del);
   M.tpls[id]={name,cols:tplClean50(tpl()),t:now()};markMeta();renderTplLib50();toast(`양식 ‘${name}’을 ${had?'새 열 구성으로 바꿔':''} 저장했습니다`)}
 function tplUse50(id){const p=id&&id.startsWith('P:')&&PRESET51[id.slice(2)]?{name:'기본: '+PRESET51[id.slice(2)].name,cols:presetCols51(id.slice(2))}:(M.tpls||{})[id];if(!p||p.del)return;const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);

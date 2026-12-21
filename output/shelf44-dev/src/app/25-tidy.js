@@ -91,7 +91,7 @@ $('#bkApply').onclick=async()=>{
   if(f.startsWith('x:')){const key=f.slice(2),t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(!it)continue;const x={...(it.x||{})};if(v)x[key]=v;else delete x[key];if(setF(it,'x',x,t)){markItem(id);n++}}toast(`${n}철을 바꿨습니다`);return renderTidy()}
   if(f==='ret'){v=normRet(v);if(v===null)return toast('보존기간: 1·3·5·10·30·준영구·영구·모름','w')}
   if(f==='box')v=v===''?null:(/^\d+$/.test(v)?+v:v);
-  if(f==='shelf'&&!v)return toast('서가 번호를 적으세요','w');
+  if(f==='shelf'&&!v)return toast('서가 번호를 적으세요','n');
   if(f==='shelf'){v=shelfFix32(v);const bad53=shelfBad22(v);if(bad53)return toast(bad53,'w')}  /* v53: 일괄 바꾸기의 서가는 번호 규칙을 안 봐서 범위('01-01~01-05')·한글만·'<…>'도 서가로 들어갔음 */
   const t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){if(f==='shelf')followMv37(it,v,t);markItem(id);n++}}
   if(f==='task'&&v){/* v37: 같은 이름의 단위과제가 여러 부서에 있으면 그 철 부서의 보존기간 (첫 부서 것을 모두에 넣던 문제) */
@@ -116,7 +116,7 @@ $('#bkRep').onclick=async()=>{if(READONLY)return;
  $('#rpA').oninput=prev;$('#rpB').oninput=prev;$('#rpF').onchange=prev;$$('input[name=rpS]').forEach(r=>r.onchange=prev);setTimeout(()=>$('#rpA')?.focus(),50);
  if(!await p)return;
  const a=$('#rpA')?.value??'',b=$('#rpB')?.value??'',f=fld(),fn=FNAME[f];const R=rep48(scope(),a,b,f);
- if(!R.length)return toast(a?'바뀔 철이 없습니다':'찾을 말을 적으세요','w');
+ if(!R.length)return toast(a?'바뀔 철이 없습니다':'찾을 말을 적으세요','n');
  if(!await ask61(`${fn} ${R.length.toLocaleString()}철의 ‘${a}’를 ‘${b}’(으)로 바꿉니다.\n바꾼 뒤 알림의 [되돌리기]나 [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'바꾸기'}))return;
  await snapTake(fn+' 찾아 바꾸기 전',true);const t=now();startGroup(fn+' 찾아 바꾸기 · '+a+' → '+b);const old65=[];
  try{for(const [x,nt] of R){const it=I.get(x.id);if(!it||it.del)continue;old65.push([it.id,it[f],nt]);setF(it,f,nt,t);markItem(it.id)}}finally{endGroup()}
@@ -218,7 +218,7 @@ function renderConflicts(){
       /* v39: 내용이 바뀌므로 확정은 이어받지 않고 풀어서 다시 검토하게 함 (예전엔 남은 철의 확정을 그대로 씀) */
       for(const f of FIELDS){if(f==='serial'){n[f]=clone(k[f]??null);n.ft[f]=(k.ft&&k.ft[f])||0}else{if(f==='ok')n.ok=false;n.ft[f]=t}}
       M.resolved[itemKey(k)]='drop';M.resolved[key]='keep';I.set(n.id,n);markItem(n.id)}
-    else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','w');if(I.has(p.id))return toast(I.get(p.id).del?`${p.id}는 지운 철이 쓰던 번호입니다. 다른 번호를 적으세요`:`${p.id}는 이미 있습니다`,'w'); /* v37: 지운 철의 기록을 덮어쓰던 문제 */
+    else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','n');if(I.has(p.id))return toast(I.get(p.id).del?`${p.id}는 지운 철이 쓰던 번호입니다. 다른 번호를 적으세요`:`${p.id}는 이미 있습니다`,'w'); /* v37: 지운 철의 기록을 덮어쓰던 문제 */
       const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
     M.conflicts=M.conflicts.filter(x=>itemKey(x)!==key);markMeta();ver++;renderBanner();renderTidy()})}
 /* 일련번호 */
@@ -229,7 +229,7 @@ $('#tdSerial').onclick=async()=>{const v=await modal(`<h3>일련번호 매기기
   if(!v)return;const sv=$('#srS').value.trim()||'1';if(!/^\d+$/.test(sv)||+sv<1||+sv>9999999)return toast('시작 번호는 1 이상 정수로 적으세요','w');const o=$('#srO').value,s=+sv,w=$('#srW').value;const t=now();
   const L=listItems();const T=w==='ok'?L.filter(x=>x.ok):L;
   const so={box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,cls:clsSort,...SORT_DT}[o];
-  if(!T.length){toast(w==='ok'&&L.length?`확정된 철이 없어 아무것도 바꾸지 않았습니다. 대상을 '지운 것 빼고 전부'로 바꾸거나 철을 먼저 확정하세요 (전체 ${L.length}철)`:'일련번호를 매길 철이 없습니다','w');return}
+  if(!T.length){toast(w==='ok'&&L.length?`확정된 철이 없어 아무것도 바꾸지 않았습니다. 대상을 '지운 것 빼고 전부'로 바꾸거나 철을 먼저 확정하세요 (전체 ${L.length}철)`:'일련번호를 매길 철이 없습니다','n');return}
   /* v53: 복구 지점을 창을 열 때 force 없이 떠서 다른 복구 지점을 뜬 지 5분 안이면 건너뛰었고, 묶음 기록도 없어 [일괄 실행 취소]에 안 나왔음(되돌릴 길이 없음) → 실행 직전에 반드시 뜨고 묶음으로 기록 */
   snapTake('일련번호 매기기 전',true);startGroup('일련번호 매기기');let n=s;
   try{T.sort(so);const set=new Set(T.map(x=>x.id));for(const x of T){setF(x,'serial',n++,t);markItem(x.id)}

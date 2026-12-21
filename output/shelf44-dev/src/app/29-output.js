@@ -129,7 +129,7 @@ $('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').
   const F=form();try{const {heads,rows}=formCsvRows(F,R);
   if(await csvSave(`${fileSafe(F.name)}_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'목록대장')){M.outT=now();markMeta();$('#outMsg').textContent=`${R.length.toLocaleString()}철을 ‘${F.name}’ 양식의 열 순서로 CSV 저장했습니다${$('#outSplit45')?.checked?' · CSV는 시트가 없어 부서별로 나누지 않고 한 표로 저장합니다':''}.`}}
   catch(err){toast('CSV 저장 중단 · '+err.message,'w')}};
-$('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','w');
+$('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','n');
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
   /* v32: 위치다름으로 찾은 철은 실제로 찾은 서가로 내보내고 비고에 대장 서가를 남김 (전에는 틀린 대장 서가 그대로 나가 다음 점검자가 옛 서가에서 다시 찾음) */
   const R2=R.map(it=>it.chk==='위치다름'&&it.real?{...it,shelf:it.real,note:[it.note,'대장 서가 '+(it.shelf||'')].filter(Boolean).join(' / ')}:it);
@@ -163,11 +163,11 @@ function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번
   for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yrA)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(tNow58(x.task))}</td><td>${esc(dNow58(x.dept))}</td></tr>`).join('')}</tbody></table></div></div>`)}
   return pages}
-$('#cvPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+$('#cvPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','n');return}
   /* v41: 범위 없이 상자가 많으면 먼저 물음(4,650상자를 한 번에 그려 수십 초 멈추던 문제) */
   if(!rg&&B.length>300&&!await ask61(`범위를 정하지 않아 상자 ${B.length.toLocaleString()}개의 표지를 한 번에 그립니다. 수십 초 멈출 수 있습니다. 위 범위 칸에 1-300처럼 적어 300상자씩 나눠 찍기를 권합니다.`,{ok:'전부 그리기'}))return;
   $('#cvMsg').textContent=`상자 ${B.length}개 표지`+cvCut39();  /* v39: #cvMsg 문구를 범위에 맞춤 */doPrint(coverPages(B,+$('#cvPer').value))};
-$('#blPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','w');return}
+$('#blPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','n');return}
   /* v41: 범위 없이 상자가 많으면 먼저 물음(4,650상자를 한 번에 그려 수십 초 멈추던 문제) */
   if(!rg&&B.length>300&&!await ask61(`범위를 정하지 않아 상자 ${B.length.toLocaleString()}개의 상자별 목록을 한 번에 그립니다. 수십 초 멈출 수 있습니다. 위 범위 칸에 1-300처럼 적어 300상자씩 나눠 찍기를 권합니다.`,{ok:'전부 그리기'}))return;
   const pages=listPages(B);$('#cvMsg').textContent=`상자 ${B.length}개 목록 (${pages.length}쪽)`+cvCut39();doPrint(pages.join(''))};

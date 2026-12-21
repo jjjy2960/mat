@@ -68,7 +68,7 @@ function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c
   if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
 /* v22 서가 번호로 쓸 수 있는지 (붙여넣기·상자 옮기기·자리 찾기 공통). 안 되면 이유 문장 */
 function shelfBad22(k){k=String(k||'').trim();if(!k)return '서가 번호를 적으세요';if(k.length>20)return '서가 번호는 20자 이하';if(BADK.has(k)||k==='(서가 없음)')return '쓸 수 없는 서가 번호입니다';if(/[<>&"'`~～,→\u0000-\u001f]/.test(k))return '서가 번호에 ~ , < > 따옴표는 쓸 수 없습니다 (범위가 아니라 서가 하나만)';if(!/[0-9A-Za-z]/.test(k))return '서가 번호에는 숫자나 영문이 있어야 합니다';return ''}
-function ro65(){if(READONLY||LOCK_LOST||busyImport){toast('지금은 서가를 바꿀 수 없습니다 (읽기 전용이거나 작업 파일을 합치는 중)','w');return true}return false}
+function ro65(){if(READONLY||LOCK_LOST||busyImport){toast('지금은 서가를 바꿀 수 없습니다 (읽기 전용이거나 작업 파일을 합치는 중)','n');return true}return false}
 function addShelves(list,parts=null){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);if(parts?.has(k))shSet(M.shelves[k],"parts49",parts.get(k),t);n++}markMeta();return n}
 $('#shPaste').onkeydown=e=>e.stopPropagation();
 $('#shPasteGo').onclick=()=>{if(ro65())return;const bad=[],ok=[];let tab65=0;
@@ -117,7 +117,7 @@ $('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(
   markMeta();renderRk()});
 $('#rkAdd').onclick=()=>{const R=rkState();const l=R.rows[R.rows.length-1]||{b:'0',n:6};const nb=/^\d+$/.test(String(l.b))?pad(+l.b+1,String(l.b).length):'';R.rows.push({a:nb,b:nb,face:l.face||1,n:l.n||6});markMeta();renderRk();const ins=$$('#rkRows .rkrow:last-child input');if(ins[0])ins[0].focus()};
 ['rkPa','rkSep','rkPc','rkFaces'].forEach(i=>$('#'+i).oninput=()=>{const f=rkState().fmt;f.pa=+$('#rkPa').value||0;f.sep=$('#rkSep').value;f.pc=+$('#rkPc').value||0;f.faces=$('#rkFaces').value;markMeta();rkPrev()});
-$('#rkGo').onclick=()=>{if(ro65())return;const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','w');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
+$('#rkGo').onclick=()=>{if(ro65())return;const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','n');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
 // 원래 번호를 변경하지 않는다. 새 번호는 생성 당시의 경계를 함께 보관한다.
 function parts49(id){
  const a=M?.shelves?.[id]?.parts49;
@@ -188,15 +188,15 @@ function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new S
       else{const x=B65.indexOf(m[1].trim()),y=B65.indexOf(m[2].trim());if(x<0||y<0){rackSel.bad=part;return null}for(let i=Math.min(x,y);i<=Math.max(x,y);i++)byB(B65[i]).forEach(k=>out.add(k))}}
     else{if(ks.includes(part))out.add(part);else{const hit=byB(part);if(!hit.length){rackSel.bad=part;return null}hit.forEach(k=>out.add(k))}}}
   return G.filter(g=>out.has(g[0]))}
-function assign(q,who){if(ro65())return;const G=rackSel(q);if(!G||!G.length)return toast((rackSel.bad?`'${rackSel.bad}' 서가가 없습니다. `:'')+'서가 번호를 확인하세요 (예: 01 또는 01~03)','w');const t=now();let n=0;
+function assign(q,who){if(ro65())return;const G=rackSel(q);if(!G||!G.length)return toast((rackSel.bad?`'${rackSel.bad}' 서가가 없습니다. `:'')+'서가 번호를 확인하세요 (예: 01 또는 01~03)','n');const t=now();let n=0;
   for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]=shNew(s.id,t,Object.keys(M.shelves).length));shSet(r,'asg',who||undefined,t);n++}
   markMeta();toast(who?`서가 ${G.map(g=>g[0]).join(', ')} (${n}칸)을 ${who}에게 배정했습니다`:`서가 ${G.map(g=>g[0]).join(', ')}의 배정을 지웠습니다`);renderCodes()}
-$('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입력자 이름을 적으세요','w');assign($('#asRk').value,w)};
+$('#asGo').onclick=()=>{const w=$('#asWho').value.trim();if(!w)return toast('입력자 이름을 적으세요','n');assign($('#asRk').value,w)};
 $('#asClr').onclick=()=>assign($('#asRk').value,'');
 function asWhoList(){$('#asWhoL').innerHTML=[...new Set(Object.values(M.devs||{}).map(d=>d.name).concat(M.dev.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
 function myRacks(){return rackGroups().filter(([,a])=>a.some(x=>x.s.asg===M.dev.name)).map(g=>g[0])}
 async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
- if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');const groups=new Map(rackGroups()),occupied=new Set(live().flatMap(x=>[x.shelf,x.to,x.real,x.spot].filter(Boolean))),added=new Map(),removed=[],blocked=[],same=[],done=[];
+ if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','n');const groups=new Map(rackGroups()),occupied=new Set(live().flatMap(x=>[x.shelf,x.to,x.real,x.spot].filter(Boolean))),added=new Map(),removed=[],blocked=[],same=[],done=[];
  for(const key of keys){
   const rows=groups.get(key);if(!rows?.length)continue;
   const n=typeof target==='function'?target(rows.length):target;
@@ -255,7 +255,7 @@ function bulk47(){const host=$('#shNow');if(!host)return;let bar=$('#bulk47');
   const sel=()=>$$('.rkchk47:checked',host).map(x=>x.value),cnt=()=>{const n=sel().length;$('#n47').textContent=n;$('#go47').disabled=!n;$('#all47').textContent=n===$$('.rkchk47',host).length?'선택 해제':'모두 고르기'};
   $$('.rkchk47',host).forEach(x=>x.onchange=cnt);cnt();
   $('#all47').onclick=()=>{const c=$$('.rkchk47',host),all=c.every(x=>x.checked);c.forEach(x=>x.checked=!all);cnt()};
-  $('#go47').onclick=()=>{const rs=sel(),n=+$('#to47').value;if(!rs.length)return toast('바꿀 서가를 고르세요','w');if(!Number.isInteger(n)||n<1||n>60)return toast('칸 수는 1~60 사이로 적으세요','w');
+  $('#go47').onclick=()=>{const rs=sel(),n=+$('#to47').value;if(!rs.length)return toast('바꿀 서가를 고르세요','n');if(!Number.isInteger(n)||n<1||n>60)return toast('칸 수는 1~60 사이로 적으세요','n');
    resize49(rs,n)}}
 function delShelf(k){const s=M.shelves[k];if(!s)return;shSet(s,'del',1);if(M.cur.shelf===k)M.cur.shelf='';markMeta()}
 function wireRack(el,pick,after){

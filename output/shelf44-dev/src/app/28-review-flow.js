@@ -21,7 +21,7 @@ async function rvBack(it){
    [{label:'취소',v:null},{label:'되돌리기',v:1,cls:'p'}]);  /* v39: Enter가 ‘취소’에 걸려 적은 사유가 사라지던 것. 사유가 있어야 실행되므로 Enter = 되돌리기 */
   if(!v)return false;
   const why=[...$$('#modalBox input[name=rvW]:checked').map(i=>i.value),($('#rvMm')&&$('#rvMm').value.trim())||''].filter(Boolean).join(' · ');
-  if(!why){toast('되돌리는 사유를 하나 이상 고르거나 적으세요','w');return false}
+  if(!why){toast('되돌리는 사유를 하나 이상 고르거나 적으세요','n');return false}
   const t=now();if(it.ok)setOk(it,false,t);setF(it,'rv','back',t);setF(it,'rvWhy',why,t);setF(it,'rvBy',M.dev.name,t);setF(it,'rvAt',t,t);markItem(it.id);
   toast(`${it.id} 되돌림 · ${why}`);return true}
 /* 되돌린 철을 고쳐 저장하면 입력됨으로 (입력 화면·정리 서랍에서 부름) */

@@ -60,7 +60,7 @@ function renderSort(){if(!M||!$('#soPan'))return;
   $('#soLog').innerHTML=lg.length?`<table class="t sm"><thead><tr><th>때</th><th>정렬</th><th>철</th><th>파일</th><th></th></tr></thead><tbody>${lg.map((e,i)=>`<tr><td class="nw">${esc(fmtT(e.t))}</td><td>${esc(e.name)}</td><td class="n">${e.n}</td><td class="xs">${esc(e.file)}</td><td><button class="btn s" data-relog="${i}">같은 설정으로 다시 저장</button></td></tr>`).join('')}</tbody></table>`:'<p class="sm mut">아직 없습니다.</p>';
   $$('[data-relog]').forEach(b=>b.onclick=()=>{const e=lg[+b.dataset.relog];if(!e||!e.set)return;
     /* v37: 거른 값(부서 등)이 없어졌으면 첫 값으로 바꿔 다른 부서를 내보내던 문제 */
-    {const f=e.set.flt;if(f?.k&&SK[f.k]&&!(e.set.scope==='ok'?repItems23().filter(x=>x.ok):repItems23()).some(x=>skLabel(f.k,x)===f.v))return toast(`해당하는 철이 없습니다 (${SK[f.k][0]}: ${f.v||'빈 값'}). 내보내지 않았습니다`,'w')}
+    {const f=e.set.flt;if(f?.k&&SK[f.k]&&!(e.set.scope==='ok'?repItems23().filter(x=>x.ok):repItems23()).some(x=>skLabel(f.k,x)===f.v))return toast(`해당하는 철이 없습니다 (${SK[f.k][0]}: ${f.v||'빈 값'}). 내보내지 않았습니다`,'n')}
     Object.assign(SO,clone(e.set),{id:e.id&&soPreset(e.id)?e.id:''});renderSort();soExport()});
   [0,1,2,3].forEach(i=>{$(`#soK${i}`).onchange=$(`#soD${i}`).onchange=()=>{soRead();renderSort()}});
   ['#soGroup','#soScope','#soFk','#soFv'].forEach(s=>$(s).onchange=()=>{soRead();renderSort()})}
@@ -76,15 +76,15 @@ async function soDelete(){const p=soPreset(SO.id);if(!p)return;if(!await ask61(`
 function soRefreshSelects(){soFillSelect($('#tdSort'));soFillSelect($('#outSort'))}
 /* 엑셀 시트 이름: 31자, []:*?/\ 빼기, 겹치지 않게 */
 function sheetName(s,used){let n=String(s||'(없음)').replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,28)||'(없음)';let m=n,i=2;while(used.has(m.toLowerCase()))m=n.slice(0,26)+'_'+i++;used.add(m.toLowerCase());return m}
-async function soExport(){if(!document.getElementById('soK0'))try{renderSort()}catch{};soRead();const s=clone({keys:SO.keys,group:SO.group,scope:SO.scope,flt:SO.flt});const R=soRows(s);if(!R.length){toast('해당하는 철이 없습니다','w');return}
-  const T=tpl().filter(c=>c.on);if(!T.length){toast('내보낼 칸을 하나 이상 고르세요','w');return}const cols=T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)}));
+async function soExport(){if(!document.getElementById('soK0'))try{renderSort()}catch{};soRead();const s=clone({keys:SO.keys,group:SO.group,scope:SO.scope,flt:SO.flt});const R=soRows(s);if(!R.length){toast('해당하는 철이 없습니다','n');return}
+  const T=tpl().filter(c=>c.on);if(!T.length){toast('내보낼 칸을 하나 이상 고르세요','n');return}const cols=T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)}));
   const row=x=>T.map(c=>SRC[c.k][1](x));
   const k1=s.keys[0]&&s.keys[0].k,k2=s.keys[1]&&s.keys[1].k;
   const name=(SO.id&&soPreset(SO.id)?.name)||soSetName(s);
   const fl=s.flt&&s.flt.k?` · ${SK[s.flt.k][0]}=${s.flt.v||'(빈 값)'}`:'';
   const title=`${M.name} · ${name}${fl} · ${s.scope==='ok'?'확정된 철':'전체'} ${R.length}철 · ${new Date().toLocaleDateString('ko-KR')}`;
   const sheets=[];const groups=new Map();if(k1)for(const x of R){const v=skLabel(k1,x);if(!groups.has(v))groups.set(v,[]);groups.get(v).push(x)}
-  if(s.group==='sheet'&&k1&&groups.size>200){toast(`묶음이 ${groups.size}개라 시트로 나눌 수 없습니다. ‘머리줄’로 바꿔 저장하세요`,'w');return}  /* v39: [같은 설정으로 다시 저장]도 200시트 제한을 거침 */
+  if(s.group==='sheet'&&k1&&groups.size>200){toast(`묶음이 ${groups.size}개라 시트로 나눌 수 없습니다. ‘머리줄’로 바꿔 저장하세요`,'n');return}  /* v39: [같은 설정으로 다시 저장]도 200시트 제한을 거침 */
   if(s.group==='sheet'&&k1){const used=new Set(['요약']);for(const [v,L] of groups)sheets.push({name:sheetName(v||`(${SK[k1][0]} 없음)`,used),title:`${title} — ${SK[k1][0]}: ${v||'(없음)'} ${L.length}철`,cols,rows:L.map(row)})}
   else if(s.group==='head'&&k1){const rows=[];for(const [v,L] of groups){rows.push({grp:`${SK[k1][0]}: ${v||'(없음)'} · ${L.length}철`});for(const x of L)rows.push(row(x))}sheets.push({name:'목록',title,cols,rows})}
   else sheets.push({name:'목록',title,cols,rows:R.map(row)});

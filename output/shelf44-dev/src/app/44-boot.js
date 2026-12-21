@@ -175,7 +175,7 @@ function workday(n){const d=new Date();if(n>1000000)return '범위 초과';while
 /* v39: 막힘 사유만 보이고 어디서 무엇을 할지 말하지 않았음 → 사유별 다음 할 일 */
 const NEXT39={'서가 미지정':'목록 정리에서 이 철들의 서가를 지정하세요.','실물 철 수 안 적음':'위 칸에 센 실물 철 수를 적고 [수량 저장]을 누르세요.','수량차이':'등록 수와 실물 수를 맞추세요 (누락·중복 확인 후 [수량 저장]).','미해결 충돌':'목록 정리에서 같은 칸 충돌을 먼저 처리하세요.','삭제 충돌':'목록 정리에서 삭제 충돌을 먼저 처리하세요.','점검 미완료':'대장 점검에서 이 서가의 남은 철을 점검하세요.','미발견 기록물':'관리자가 [미발견 사유]를 적어야 합니다.','반려 미처리':'반려된 철을 고친 뒤 다시 확정하세요.','미확정 철':'목록 정리 탭에서 이 서가의 철을 골라 [확정]하세요.','필수값 확인':'제목·생산연도가 비었거나 틀린 철을 고치세요.'};
 async function shelfPanel(g){
- const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','w');
+ const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','n');
  const sg=s.sign,acts=[{label:'닫기',v:null},{label:'수량 저장',v:'count',cls:'p'},{label:'입력으로',v:'input'},{label:'서가 이동',v:'move'},{label:'3D 위치',v:'map54'}];
  if(g.missing&&uiMode()!=='field')acts.push({label:'미발견 사유',v:'reason'});if(!g.block&&!['요청','승인'].includes(g.state))acts.push({label:'승인 요청',v:'요청'});
  if(uiMode()!=='field'&&g.state==='요청')acts.push({label:'관리자 승인',v:'승인'},{label:'반려',v:'반려',cls:'dz90'});
@@ -192,19 +192,19 @@ async function shelfPanel(g){
  if(!a||READONLY||LOCK_LOST)return;
  if(a==='map54')return MapP.focus(id);
  if(a==='move'||a==='input'){
- if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','w');
+ if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','n');
  
  back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');if(await setShelf(id)===false)back50=null; /* v86: 기다리지 않아 서가 고르기를 취소해도 [돌아가기]가 남았음 */return
  }
  const v=$('#expected').value,t=now(),r=M.shelves[id]??=shNew(id,t,Object.keys(M.shelves).length);
- if(a==='reason'){const memo=$('#signMemo').value.trim();if(!memo)return toast('처리 메모에 사유를 입력하세요','w');shSet(r,'exception',{memo,by:M.dev.name,t},t)}
+ if(a==='reason'){const memo=$('#signMemo').value.trim();if(!memo)return toast('처리 메모에 사유를 입력하세요','n');shSet(r,'exception',{memo,by:M.dev.name,t},t)}
  else if(a==='count'){if(!/^\d+$/.test(String(v).trim())||!Number.isSafeInteger(+v))return toast('0 이상의 실물 철 수를 숫자로만 입력하세요 (예: 24)','w');/* v53 C3: 1e3이 1000으로 저장되었음 → 숫자만 받음 */if(r.expected!==+v)invalidate(id);shSet(r,'expected',+v,t)}
  else{if(String(s.expected??'')!==v)return toast('수량을 먼저 저장하세요','w');shSet(r,'sign',{state:a,by:M.dev.name,t,note:$('#signMemo').value,sig:g.sig},t);
  shSet(r,'done',a==='승인'?t:0,t);shSet(r,'by',M.dev.name,t)}
  markMeta();await flush();hub();toast(saveErr||'서가에 반영했습니다',saveErr?'w':'')
 }
 async function showHistory(id,page=0){
- const it=I.get(id.trim())||I.get(parseId(id)?.id);if(!it)return toast('관리번호를 확인하세요','w');
+ const it=I.get(id.trim())||I.get(parseId(id)?.id);if(!it)return toast('관리번호를 확인하세요','n');
  const all=[...(it.log||[])].reverse().sort((a,b)=>b.t-a.t),L=all.slice(page*30,page*30+30),btn=[{label:'닫기',v:null}];
  if(page)btn.push({label:'이전',v:-1});if(all.length>(page+1)*30)btn.push({label:'다음',v:1});
  const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 버전에서 기록한 변경이 없습니다.'}</div></div>`,btn);

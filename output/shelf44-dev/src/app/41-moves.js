@@ -205,7 +205,7 @@ function panel34(p,d,el){
  else if(!x.moves34?.length&&!x.mvd)continue;
  data.push(x)
  }
- if(inspect&&p.restore36&&p.dest34&&!shelves.has(p.dest34)){shelves.add(p.dest34);toast('이전 도착 서가에 검수할 철이 없습니다. 서가를 다시 선택하세요.','w')}
+ if(inspect&&p.restore36&&p.dest34&&!shelves.has(p.dest34)){shelves.add(p.dest34);toast('이전 도착 서가에 검수할 철이 없습니다. 서가를 다시 선택하세요.','n')}
  else if(p.dest34!==""&&!shelves.has(p.dest34))p.dest34=shelves.has(p.to)?p.to:'';
  delete p.restore36;
  const cache=new WeakMap();
@@ -281,7 +281,7 @@ document.addEventListener('change',e=>{if(e.target.id==='result34'){$('#actualLa
 function map34(p,d,apply){
  const groups=layouts42(),map=mapGet(groups),all=new Map(groups.map(([k,a])=>[k,a.map(o=>o.s.id)])),seen=new Set([...all.values()].flat());
  const extra=[...d.places.keys()].filter(s=>s&&!seen.has(s));if(extra.length)all.set('기타 서가',extra);
- if(!all.size)return toast('서가를 먼저 등록하세요','w');
+ if(!all.size)return toast('서가를 먼저 등록하세요','n');
  const choose=s=>[...all].find(([k,a])=>a.includes(s))?.[0];
  let from=p.from,to=p.to,mode=from?'to':'from',rack=choose(mode==='to'?to:from)||choose(from)||all.keys().next().value;
  const m=modal('<h3>배치도에서 서가 선택</h3><div class="line34" id="ends34"></div><div id="floor34"><div></div></div><div class="line34"><select id="rack34" aria-label="서가 줄">'+[...all.keys()].map(k=>'<option>'+esc(k)+'</option>').join('')+'</select><span class="sm">'+(map.auto?'자동 배치':'저장한 배치도')+'</span></div><div id="cells34"></div><p class="hint33" id="tip34"></p>',[{label:'닫기',v:null},{label:'경로 적용',v:1,cls:'p'}]);
@@ -483,7 +483,7 @@ function renderMove(){
  review()
  }
  $('#rows33').onchange=e=>{const k=e.target.dataset.row33;if(k){if(e.target.checked)p.ids.add(k);else p.ids.delete(k);review()}};
- $('#bulk33').onclick=async()=>{if(filtered.length>30&&!await ask61('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?',{ok:'모두 선택'}))return;let skip67=0;filtered.forEach(x=>{if(plan&&d.blocked.has(x.id))skip67++;else p.ids.add(x.id)});/* v67 M4: 점검·충돌 확인이 필요한 철이 하나라도 섞이면 전체 선택 뒤 저장 단추가 꺼지고, 어느 철인지 알 길이 없었음 → 그런 철은 빼고 고르고 몇 철인지 알림 */if(skip67)toast('점검 결과나 충돌을 먼저 확인해야 하는 '+skip67+'철은 빼고 골랐습니다','w');rows()};
+ $('#bulk33').onclick=async()=>{if(filtered.length>30&&!await ask61('다른 페이지를 포함해 '+filtered.length+'철을 선택할까요?',{ok:'모두 선택'}))return;let skip67=0;filtered.forEach(x=>{if(plan&&d.blocked.has(x.id))skip67++;else p.ids.add(x.id)});/* v67 M4: 점검·충돌 확인이 필요한 철이 하나라도 섞이면 전체 선택 뒤 저장 단추가 꺼지고, 어느 철인지 알 길이 없었음 → 그런 철은 빼고 고르고 몇 철인지 알림 */if(skip67)toast('점검 결과나 충돌을 먼저 확인해야 하는 '+skip67+'철은 빼고 골랐습니다','n');rows()};
  let timer35;$('#q33').oninput=e=>{p.q=e.target.value;p.page=0;clearTimeout(timer35);if(all.length<2000)return rows();
  $('#bulk33').disabled=true;$('#apply33').disabled=true;if(waiting)$('#cancel33').disabled=true;
  const field=e.target;
@@ -628,7 +628,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     last={o,r};$('#mvFillGo').disabled=false;
     $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철${r.nv>r.n?` (${r.nv.toLocaleString()}권)`:''}</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}권까지${r.nv>r.n?', 여러 권인 철은 권 수만큼':''})${r.left?` · <b class="warn">${r.left}철(${r.leftV}권)은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 빈 칸 ${r.T.length-r.plan.length}`:''}</p>
      <div class="scroll" style="max-height:260px"><table class="t sm"><thead><tr><th>받을 서가</th><th>철</th><th>권</th><th>처음</th><th>끝</th></tr></thead><tbody>${r.plan.map(([s,a])=>`<tr><td class="nw"><b>${esc(s)}</b></td><td class="n">${a.length}</td><td class="n">${a.reduce((m,x)=>m+qtyOf(x),0)}</td><td>${esc(titleV(a[0]))}</td><td>${esc(titleV(a[a.length-1]))}</td></tr>`).join('')}</tbody></table></div>`};
-  $('#mvFillGo').onclick=()=>{if(!last||ro65())return;if(!same(opt(),last.o)){last=null;$('#mvFillGo').disabled=true;return toast('조건이 바뀌었습니다. [미리 보기]를 다시 누르세요','w')} /* v37: 바꾸기 전 미리 보기가 들어가던 문제 */
+  $('#mvFillGo').onclick=()=>{if(!last||ro65())return;if(!same(opt(),last.o)){last=null;$('#mvFillGo').disabled=true;return toast('조건이 바뀌었습니다. [미리 보기]를 다시 누르세요','n')} /* v37: 바꾸기 전 미리 보기가 들어가던 문제 */
     snapTake('이동 계획 전');const t=now();let n=0;withHeld85(()=>{for(const [s,a] of last.r.plan)for(const it0 of a){const it=I.get(it0.id);if(!it||it.del||held37().has(it.id)||locOf(it)===s)continue; /* v85: 미리 보기 뒤 합치기 등으로 바뀐 철은 지금 값으로 다시 봄 */record34(it,'plan',locOf(it),s,'순차 배치 계획','',t);markItem(it.id);n++}});
     toast(`${n}철을 계획에 넣었습니다${last.r.left?` (자리가 모자란 ${last.r.left}철은 빠짐)`:''}`);last=null;renderMove()};
   /* 체크 */

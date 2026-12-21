@@ -7,7 +7,7 @@ const EXP19_KEY=()=>M?'slr-exp19:'+M.sid:'';
 function expLog19(name,size){try{if(!M||/\.json$/i.test(name)&&!/작업|work|백업/i.test(name))return;const k=EXP19_KEY(),a=JSON.parse(lsGet(k)||'[]');a.unshift({n:String(name).slice(0,120),t:now(),s:size||0});lsSet(k,JSON.stringify(a.slice(0,30)))}catch(e){quiet(e)}}
 function expList19(){
   try{outScopeInfo()}catch(e){quiet(e)}/* v38: 출력 탭을 열기 전에 목록을 열면 범위 정보가 비어 멈추던 문제 */
-  const click=id=>()=>{const b=$('#'+id);if(b&&b.disabled)toast((b.title||'지금은 이 파일을 만들 수 없습니다')+' — 해당 화면에서 조건을 확인하세요','w');else if(b)b.click();else toast('이 버전에는 그 버튼이 없습니다','w')};
+  const click=id=>()=>{const b=$('#'+id);if(b&&b.disabled)toast((b.title||'지금은 이 파일을 만들 수 없습니다')+' — 해당 화면에서 조건을 확인하세요','n');else if(b)b.click();else toast('이 버전에는 그 버튼이 없습니다','n')};
   const n=v=>v==null?'':Number(v).toLocaleString()+'철';
   const out=(()=>{try{return outRows().length}catch{return 0}})(),all=I.size,led=LG(),mv=(()=>{try{return movePlanned().length}catch{return 0}})();
   const scope=(()=>{try{return outScope()}catch{return 'all'}})(),scopeT=scope==='ok'?'확정한 철만':scope==='led'?'대장과 맞춘 철만':'살아 있는 철 전부';
@@ -38,7 +38,7 @@ function pre20(){try{const L=listItems(),F=checks().flags,K=['need','dup','volga
   if(!parts.length)return '<div class="pre20 ok sm">내보내기 전 확인: 고칠 것이 없습니다 ('+L.length+'철)</div>';
   return '<div class="pre20 sm"><b>내보내기 전 확인</b> · '+esc(parts.join(' · '))+' <button type="button" class="btn s" id="pre20Go" data-f20="'+(K.find(k=>c[k]))+'">목록 정리에서 보기</button><div class="xs mut">그대로 내보내도 되지만, 제출용이면 먼저 고치는 것이 좋습니다.</div></div>'}catch(e){return ''}}
 async function exportHub19(){
-  if(!M)return toast('조사를 먼저 시작하세요','w');
+  if(!M)return toast('조사를 먼저 시작하세요','n');
   const G=expList19(),log=(()=>{try{return JSON.parse(lsGet(EXP19_KEY())||'[]')}catch{return []}})();
   const row=x=>`<tr data-k19="${x.k}"><td><b>${esc(x.name)}</b><div class="xs mut">${esc(x.d)}</div>${x.off?`<div class="xs" style="color:#B45309">${esc(x.off)}</div>`:''}</td><td class="sm" style="white-space:nowrap;text-align:right">${esc(x.c||'')}</td><td style="white-space:nowrap">`+
     (x.json?'<button class="btn s" data-p54="backup">저장</button>':x.open?`<button class="btn s" data-x19="open" ${x.off?'disabled':''}>화면 열기</button>`:`<button class="btn s p" data-x19="xl" ${x.off?'disabled':''}>엑셀</button>`+(x.csv?` <button class="btn s" data-x19="csv" ${x.off?'disabled':''}>CSV</button>`:''))+'</td></tr>';

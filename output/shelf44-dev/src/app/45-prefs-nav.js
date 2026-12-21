@@ -136,7 +136,7 @@ function uxSideDraw(){
  $('#uxPages').textContent=(uxIndex+1)+' / '+pages;$('#uxLeft').disabled=!uxIndex;$('#uxRight').disabled=uxIndex+1>=pages;
  const slice=rows.slice(uxIndex*60,uxIndex*60+60);
  $('#uxShelfRows').innerHTML=slice.map(a=>`<button aria-current="${a.id===s}"><b>${esc(a.id)}</b><small>${cache.get(a.id)||0}철 등록 · ${esc(a.asg||'미배정')}${a.done?' · 끝':''}</small></button>`).join('')||'해당 서가가 없습니다.';
- $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','w');if(!await setShelf(slice[j].id))return;if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
+ $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','n');if(!await setShelf(slice[j].id))return;if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
 }
 $('#uxFilter').oninput=$('#uxMine').onchange=()=>{uxIndex=0;uxSideDraw()};$('#uxLeft').onclick=()=>{uxIndex--;uxSideDraw()};$('#uxRight').onclick=()=>{uxIndex++;uxSideDraw()};
 function uxRemember(){
@@ -159,7 +159,7 @@ function uxRestore(){
  if(p.move36?.key&&TAB==='move'){
  const node=$$('#list34 .entry34').find(b=>{const x=I.get(b.dataset.id36);return x&&itemKey(x)===p.move36.key});
  if(node){const off=Number(p.move36.offset)||0;window.scrollBy(0,node.getBoundingClientRect().top-Math.max($('#status28').offsetHeight,Math.min(off,innerHeight*.65)));return}
- toast('이전 철이 목록에서 변경되어 현재 결과를 표시합니다.','w');return
+ toast('이전 철이 목록에서 변경되어 현재 결과를 표시합니다.','n');return
  }
  if(p.y>0)setTimeout(()=>{if(TAB===p.tab)window.scrollTo(0,p.y)},100)
 }
@@ -224,7 +224,7 @@ function uxMapDraw(){
  $('#uxAdd').onclick=()=>{const label=$('#uxMark').value.trim();if(!label||d.m.length>=60)return toast('표지 이름을 입력하세요. 최대 60개입니다.','w');const i=rid();
   /* v39: 좌표 칸이 고른 열 좌표로 미리 채워져 있어 그대로 누르면 늘 '겹칩니다'로 실패했음 → 겹치면 맨 아래 빈 줄에 놓고 알림 */
   let x=$('#uxX').valueAsNumber,y=$('#uxY').valueAsNumber,moved39=false;
-  if(coords.some(z=>overlap({x,y,w:3,l:1},z))){x=0;y=coords.reduce((v,o)=>Math.max(v,o.y+o.l),0)+1;moved39=true;if(y>200)return toast('빈 자리가 없습니다. 가로·세로 칸에 빈 자리 좌표를 넣으세요','w')}
+  if(coords.some(z=>overlap({x,y,w:3,l:1},z))){x=0;y=coords.reduce((v,o)=>Math.max(v,o.y+o.l),0)+1;moved39=true;if(y>200)return toast('빈 자리가 없습니다. 가로·세로 칸에 빈 자리 좌표를 넣으세요','n')}
   move({marker:true,i,label,k:'marker:'+i},x,y);if(moved39&&d.m.some(m=>m.i===i))toast(`그 자리에 서가가 있어 빈 자리(가로 ${x} · 세로 ${y})에 놓았습니다. 위치를 고치려면 좌표를 바꾸고 [위치 저장]을 누르세요`)}
 }
 /* v31 (W2): 입력·대장 점검 화면이 보이는 동안 태블릿 화면이 꺼지지 않게 (Screen Wake Lock, 지원하는 브라우저만. 못 쓰면 아무 일 없음) */

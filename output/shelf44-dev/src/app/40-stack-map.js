@@ -95,7 +95,7 @@ function grid42(host,items,nodes){
  })
 }
 function studio38(){
- if(!M)return toast('조사를 먼저 시작하세요','w');
+ if(!M)return toast('조사를 먼저 시작하세요','n');
  {const old=$('#studio38');if(old){if(old.classList.contains('embed44')&&TAB!=='draw')go('draw');else old.scrollIntoView?.({block:'nearest'});return}} // v13: 이미 열린 도면이 있으면 조용히 끝내지 않고 그 도면으로 보냄
  const dlg=document.createElement('dialog'),key=uxKey()+':drawing43',base=M,history=[],types=['벽','출입구','통로','책상','기둥','메모','화살표'];
  /* v32: 보기 상태면 랙을 옮기지 않음. 태블릿 가로는 [도면 설정]을 열었을 때만 옮김 */
@@ -993,7 +993,7 @@ function renderMap(){const box=$('#ckBody');const groups=layouts42(),D=mapGet(gr
   $$('[data-mr]',box).forEach(b=>drag(b,b.dataset.mr));$$('[data-mm]',box).forEach(b=>drag(b,null,D.m.find(m=>m.i===b.dataset.mm)));
   $('#mpRot').onclick=()=>{if(D.r[sel]){D.r[sel][2]=D.r[sel][2]?0:1;mapSave(D);renderMap();$('#mpRot').focus()}};
   $('#mpDel').onclick=()=>{D.m=D.m.filter(m=>'m'+m.i!==sel);MAPS.sel='';mapSave(D);renderMap()};
-  const add=()=>{const t=$('#mpTx').value.trim();if(!t){$('#mpTx').focus();return toast('표시할 이름을 적으세요 (예: 출입문)','w')}if(D.m.length>=60)return toast('배치도 표시는 60개까지입니다. 안 쓰는 표시를 지운 뒤 넣으세요','w');/* v37: 61번째부터 말없이 사라지던 문제 */const i='m'+now().toString(36)+Math.random().toString(36).slice(2,6);const y=Math.max(...D.ks.map(k=>{const r=rect(k);return r[1]+r[3]}),...D.m.map(m=>m.y+1),0)+1;D.m.push({i,x:0,y:Math.min(200,y),t});MAPS.sel='m'+i;mapSave(D);renderMap();foc('',{i});$(`#ckBody [data-mm="${CSS.escape(i)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});toast(`‘${t}’ 표시를 맨 아래에 넣었습니다. 끌어서 옮기세요`)};
+  const add=()=>{const t=$('#mpTx').value.trim();if(!t){$('#mpTx').focus();return toast('표시할 이름을 적으세요 (예: 출입문)','n')}if(D.m.length>=60)return toast('배치도 표시는 60개까지입니다. 안 쓰는 표시를 지운 뒤 넣으세요','w');/* v37: 61번째부터 말없이 사라지던 문제 */const i='m'+now().toString(36)+Math.random().toString(36).slice(2,6);const y=Math.max(...D.ks.map(k=>{const r=rect(k);return r[1]+r[3]}),...D.m.map(m=>m.y+1),0)+1;D.m.push({i,x:0,y:Math.min(200,y),t});MAPS.sel='m'+i;mapSave(D);renderMap();foc('',{i});$(`#ckBody [data-mm="${CSS.escape(i)}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});toast(`‘${t}’ 표시를 맨 아래에 넣었습니다. 끌어서 옮기세요`)};
   $('#mpAdd').onclick=add;$('#mpTx').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
   $$('[data-ln]',box).forEach(b=>b.onclick=()=>{const m=/^\s*(?:서가\s*)?(\S+?)\s*[~\-–]\s*(\S+)\s*$/.exec($('#mpRg').value);const one=k=>D.ks.find(z=>z===k||z==='랙 '+num42(+k))||D.ks.find(z=>/^\d+$/.test(z)&&/^\d+$/.test(k)&&+z===+k);const a=m?D.ks.indexOf(one(m[1])):-1,z=m?D.ks.indexOf(one(m[2])):-1;
     if(a<0||z<a){$('#mpRg').focus();return toast('서가 번호를 확인하세요 (예: 01~08)','w')}

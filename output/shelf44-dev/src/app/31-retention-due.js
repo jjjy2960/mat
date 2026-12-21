@@ -25,7 +25,7 @@ $('#exYear').oninput=exRender;$('#exWhat').onchange=exRender;if($('#exSrc'))$('#
 const EXH26=['생산부서','단위과제','기록물철 제목','생산연도(시작)','생산연도(종료)','보존기간','만료연도','구분','경과 연수','임시번호','서가','상자','출처','대장 점검','원래 부서명','평가 의견'];
 const exDept39=x=>{const o=String(x.dept||'').trim(),d=dNow58(o);return [d||'',d!==o?o:'']};
 const exLine26=({x,e,st,over})=>{const [d,o]=exDept39(x);return [d,x.task||'',titleV(x),x.y1??'',x.y2??'',retL(x.ret),e,st,st==='경과'?over:'',x.id,x.shelf||'',x.box??'',exSrc26(x),exChk26(x),o,evOpin49(x)]};/* v49: 평가 의견 칸에 단계별 의견 */
-$('#exXlsx').onclick=async()=>{const {Y,R,U}=exRows();if(!R.length&&!U.length)return toast('해당하는 철이 없습니다','w');  /* v39: 명단이 비어도 ‘계산 못 한 철’ 시트는 받을 수 있게 */
+$('#exXlsx').onclick=async()=>{const {Y,R,U}=exRows();if(!R.length&&!U.length)return toast('해당하는 철이 없습니다','n');  /* v39: 명단이 비어도 ‘계산 못 한 철’ 시트는 받을 수 있게 */
   const sum=[...exCount26(R,x=>dNow58(x.dept)).map(([k,n])=>['부서',k,n]),...exCount26(R,x=>retL(x.ret)).map(([k,n])=>['보존기간',k,n])];
   const sheets=[{name:'보존기간 경과',title:`보존기간 경과 기록물 (${Y}년 기준) · ${M.org||''} ${M.name}`,
    cols:[{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'구분',w:16},{name:'경과 연수',w:8},{name:'임시번호',w:10},{name:'서가',w:9},{name:'상자',w:7},{name:'출처',w:14},{name:'대장 점검',w:10},{name:'원래 부서명',w:14},{name:'평가 의견',w:16}],
@@ -34,7 +34,7 @@ $('#exXlsx').onclick=async()=>{const {Y,R,U}=exRows();if(!R.length&&!U.length)re
   if(!R.length)sheets.length=0;  /* v39: 해당 철이 없으면 ‘계산 못 한 철’ 시트만 */
   if(U.length)sheets.push({name:'계산 못 한 철',title:'연도나 보존기간을 몰라 만료연도를 계산하지 못한 철 (채우면 명단에 들어올 수 있음)',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'생산부서',w:14}],rows:U.map(x=>[x.id,x.shelf||'',titleV(x),x.y1??'',x.y2??'',retL(x.ret),dNow58(x.dept)||''])});
   await xlsxSave(`보존기간경과_${fileSafe(M.name)}_${Y}.xlsx`,sheets)};
-if($('#exCsv'))$('#exCsv').onclick=async()=>{const {Y,R}=exRows();if(!R.length)return toast('해당하는 철이 없습니다','w');await csvSave(`보존기간경과_${fileSafe(M.name)}_${Y}.csv`,EXH26,R.map(exLine26),'보존기간 경과 명단')};
+if($('#exCsv'))$('#exCsv').onclick=async()=>{const {Y,R}=exRows();if(!R.length)return toast('해당하는 철이 없습니다','n');await csvSave(`보존기간경과_${fileSafe(M.name)}_${Y}.csv`,EXH26,R.map(exLine26),'보존기간 경과 명단')};
 /* 다른 탭에서 바로 오기: 목록 정리·대장 점검의 [보존기간 경과 명단] */
 function goDue26(){card48='due';go('out');setTimeout(()=>{cards48();exRender();$('#exPan')?.scrollIntoView({block:'start'})},60)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ckDue26,#tdDue26')){const d=e.target.closest('details');if(d)d.open=false;goDue26()}});

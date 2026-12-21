@@ -89,7 +89,7 @@ const FIELD34=new Set(['backupMenu','zip','drafts','handoff','again','health','e
 function toolList34(){return uiMode()==='field'?TOOLS34.filter(([k])=>FIELD34.has(k)):TOOLS34}
 function runTool34(k){recent34('tool:'+k);k==='prefs'?$('#uxPrefs').click():k==='dev'?$('#chipDev').click():opRun(k)}
 function operationHome(){
- if(!M)return toast('조사를 먼저 시작하세요','w');
+ if(!M)return toast('조사를 먼저 시작하세요','n');
  tools28(toolList34());
  $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{const k=b.dataset.op;closeOps();setTimeout(()=>runTool34(k),0)})
 }
@@ -100,7 +100,7 @@ window.addEventListener('beforeunload',e=>{const safely32=mode!=='idb'||!(unsave
 
 function opRun(k){/* v39: 막힌 까닭을 한 줄로 뭉뚱그렸음 → 원인별 안내 */
  if(M&&uiMode()==='field'&&!FIELD34.has(k)&&!AccessQ.allow((TOOLS34.find(t=>t[0]===k)||[k,'작업 도구'])[1],()=>opRun(k)))return;/* v62 */
- if(!M||READONLY||LOCK_LOST||busyImport)return toast(!M?'조사를 먼저 시작하거나 불러오세요':busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 누르세요':LOCK_LOST?'다른 창에서 이 조사를 쓰고 있어 이 창은 멈췄습니다':'보기 전용으로 열려 있어 바꿀 수 없습니다','w');Promise.resolve().then(()=>(m=>m[k]?m[k]():toast('이 판에는 없는 도구입니다. [작업 도구]에서 다시 고르세요','w'))({/* v62: 없는 이름(옛 즐겨찾기 excel 등)이면 TypeError만 떴음 */
+ if(!M||READONLY||LOCK_LOST||busyImport)return toast(!M?'조사를 먼저 시작하거나 불러오세요':busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 누르세요':LOCK_LOST?'다른 창에서 이 조사를 쓰고 있어 이 창은 멈췄습니다':'보기 전용으로 열려 있어 바꿀 수 없습니다','w');Promise.resolve().then(()=>(m=>m[k]?m[k]():toast('이 판에는 없는 도구입니다. [작업 도구]에서 다시 고르세요','n'))({/* v62: 없는 이름(옛 즐겨찾기 excel 등)이면 TypeError만 떴음 */
  exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),collect:()=>collect65(),compare:()=>{/* v62: 현장 모드에서 말없이 관리 모드로 바꿨음 → 위 관리 모드 확인으로 */TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>{snapTake('전체 기준본 저장 전');return bundleExport(true)}/* v62: 기준본을 새로 잡기 전 복구 지점이 없었음 */,delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,final:()=>diagnose(true)
  })).catch(e=>{stopWait();toast(e.message,'w')})}
 function opRows(k,page=0,q=''){
@@ -133,7 +133,7 @@ async function insertOne(){
 async function zones(){
  const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */,v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 임시번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',top39+1],['Bh','끝 상자',top39+100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
  const val=k=>$('#op'+k).value.trim(),c=val('Code').toUpperCase(),s=[...new Set(val('Area').split(',').map(x=>x.trim()).filter(Boolean))],name=val('Name'),lo=+val('Lo'),hi=+val('Hi'),bl=+val('Bl'),bh=+val('Bh'),t=now();
- if(v===2){/* v62: 확인 없이 해제했고, 배정이 없는 기호도 빈 항목을 만들었음 */if(!z[c]||z[c].del)return toast(c+' 기호에는 배정된 구역이 없습니다','w');if(!await ask61(c+' 기호('+z[c].name+')의 구역 배정을 해제할까요?\n서가 '+z[c].s.length+'곳의 담당자 표시도 지웁니다.',{ok:'해제',danger:1}))return}
+ if(v===2){/* v62: 확인 없이 해제했고, 배정이 없는 기호도 빈 항목을 만들었음 */if(!z[c]||z[c].del)return toast(c+' 기호에는 배정된 구역이 없습니다','n');if(!await ask61(c+' 기호('+z[c].name+')의 구역 배정을 해제할까요?\n서가 '+z[c].s.length+'곳의 담당자 표시도 지웁니다.',{ok:'해제',danger:1}))return}
  if(!/^[A-Z]{1,2}$/.test(c)||v===1&&(!name||!s.length||s.some(k=>!M.shelves[k]?.id||M.shelves[k].del)||![lo,hi,bl,bh].every(n=>Number.isSafeInteger(n)&&n>0)||lo>hi||bl>bh||hi>9999999))return toast('기호·범위·등록된 서가를 확인하세요','w');
  if(v===1){const hit=safeEntries(z).find(([k,a])=>k!==c&&!a.del&&(a.s.some(k=>s.includes(k))||bl<=a.bh&&bh>=a.bl));/* v39: 무엇이 어느 구역과 겹치는지 알림 */
   if(hit){const [k,a]=hit,sh=a.s.filter(x=>s.includes(x));return toast(k+' 구역('+a.name+')과 '+(sh.length?'서가 '+sh.slice(0,3).join(', '):'상자 '+a.bl+'~'+a.bh)+'가 겹칩니다','w')}}
@@ -141,7 +141,7 @@ async function zones(){
  z[c]={t,s,name,lo,hi,bl,bh,del:v===2};if(v===1)for(const id of s)shSet(M.shelves[id],'asg',name,t);M.zones=z;markMeta();await refreshOps()
 }
 async function bundleExport(full){
- if(!full&&!M.base)return toast('관리자가 만든 전체 기준본으로 먼저 시작하세요','w');
+ if(!full&&!M.base)return toast('관리자가 만든 전체 기준본으로 먼저 시작하세요','n');
  if(!await modal('<h3>'+(full?'새 전체 기준본':'누적 변경분')+'</h3><p>'+(full?'새 기준번호를 발급합니다. 이전 변경분을 먼저 회수하고 모든 기기에 이 파일을 배포하세요. 작업자는 새 조사로 불러오세요.':'기준본 이후 변경된 철과 공통 설정을 포함합니다. 받는 쪽은 동일 기준본이 필요합니다.')+'</p>',[{label:'취소',v:null},{label:'파일 생성',v:1,cls:'p'}]))return;
  await flush();if(saveErr)throw Error(saveErr);
  const n=M.sequence||0;
@@ -220,7 +220,7 @@ async function handoff(){
 }
 async function excelParts(final){
  const L=live().sort((x,y)=>ncmp(locOf(x),locOf(y))||x.pos-y.pos||ncmp(x.id,y.id));
- if(!L.length)return toast('출력할 철이 없습니다','w');
+ if(!L.length)return toast('출력할 철이 없습니다','n');
  if(!await modal('<h3>'+(final?'납품용 기본 목록':'분할 Excel')+'</h3><p>삭제 제외 '+L.length+'행 · 단일 파일을 여러 시트로 분할합니다. 기관 양식은 기존 출력 탭을 이용하세요.</p><label class="fld">시트당 행 수 (100~20000)<input type="number" id="opLimit" value="10000"></label>',[{label:'닫기',v:null},{label:'Excel 저장',v:1,cls:'p'}]))return;
  const size=+$('#opLimit').value;if(!Number.isInteger(size)||size<100||size>20000)throw Error('행 수 범위 오류');
  waitUI('분할 Excel 준비');try{
@@ -265,11 +265,11 @@ async function route27(){
  const p=pref27();
  if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>칸 <input id="level27" type="number" min="1" placeholder="1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·칸은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
  const s=$('#rack27').value.trim(),n=$('#level27').value;if(!s||!shelfList().some(x=>x.id===s)||n&&(!Number.isInteger(+n)||n<1))return toast('등록된 서가와 칸 번호를 확인하세요','w');
- if(F.mode==='edit'||draftTouched&&s!==curShelf())return toast('현재 철을 먼저 저장하거나 입력을 정리하세요','w');
+ if(F.mode==='edit'||draftTouched&&s!==curShelf())return toast('현재 철을 먼저 저장하거나 입력을 정리하세요','n');
  const side=$('#side27').value.trim();if(!await setShelf(s))return;M.cur.p27={...p,side,level:n?n+'칸':''};markMeta();bar27()
 }
-async function resume27(){const r=M.cur.stop27;if(!r||F.mode==='edit'||draftTouched||!M.shelves[r.s]||M.shelves[r.s].del)return toast('현재 입력이나 서가 상태를 확인하세요','w');if(!await setShelf(r.s))return;M.cur.p27={...pref27(),side:r.side,level:r.level};markMeta();bar27();focusNext()}
-function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','w');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'칸'};markMeta();bar27()}
+async function resume27(){const r=M.cur.stop27;if(!r||F.mode==='edit'||draftTouched||!M.shelves[r.s]||M.shelves[r.s].del)return toast('현재 입력이나 서가 상태를 확인하세요','n');if(!await setShelf(r.s))return;M.cur.p27={...pref27(),side:r.side,level:r.level};markMeta();bar27();focusNext()}
+function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','n');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'칸'};markMeta();bar27()}
 function sheet27(name,cols,rows){return {name,cols:cols.map(name=>({name,w:24})),rows:rows.length?rows:[['해당 없음']]}}
 function compare27(ids,a){
  const order=new Map(a.map((x,i)=>[x.id,i])),seen=new Set(),t=[],at=[],prev=[],keep=new Set(),rows=[];
@@ -315,7 +315,7 @@ async function policy27(){
  const min=+$('#min27').value;if(!Number.isInteger(min)||min<0||min>THIS_YEAR)return toast('연도를 확인하세요','w');M.policy27={required:chosen27(),min};markMeta();toast('검사 기준 저장')
 }
 async function projects27(){
- if(!archOk())return toast('이 환경에서는 조사 보관을 사용할 수 없습니다','w');
+ if(!archOk())return toast('이 환경에서는 조사 보관을 사용할 수 없습니다','n');
  const a=(await archIndex()).filter(x=>(x.k||x.sid)!==M.sid);
  const p=modal('<h3>조사 전환</h3><p>현재 · '+esc(M.name)+' · '+I.size+'철</p><div class="opRows">'+a.map((x,i)=>'<article>'+esc(x.name)+' · '+(x.n+x.nl)+'철 '+linkBtn(i,'열기')+'</article>').join('')+'</div><p>전환 전 현재 조사를 이 기기에 보관합니다. 외부 ZIP도 저장하세요.</p>',[cancel27,yes27('보관 후 새 조사')]);
  $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>archOpen(a[+b.dataset.op].k||a[+b.dataset.op].sid),0)});if(await p)await archStash()

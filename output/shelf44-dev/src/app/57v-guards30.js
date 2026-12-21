@@ -31,10 +31,10 @@ async function joinFiles30(){if(!M)return;
 /* 2 서가 검토 창: 고른 철을 다른 서가로 */
 async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();/* v39: 입력 탭(setShelf)과 달리 번호 모양 맞춤이 없어 '9-9'가 '09-09' 대신 새 서가가 됐음 */
   {const near=shelfNear29(to),fix=near||shelfFmt35(to);if(fix&&fix!==to){toast(to+' → '+fix+' · '+(near?'서가 목록에 있는 번호로 맞췄습니다':'이 조사의 서가 번호 모양으로 맞췄습니다'));to=fix}}
-  if(!to){toast('옮길 서가 번호를 적으세요','w');return false}
+  if(!to){toast('옮길 서가 번호를 적으세요','n');return false}
   {const b=shelfBad22(to);if(b){toast(b,'w');return false}} /* v85: 여기만 번호 규칙을 안 봐서 '01-02~01-05'·'__proto__'가 서가로 들어갔음 */
-  if(to===from){toast('지금 서가와 같은 번호입니다','w');return false}
-  const L=ids.map(id=>I.get(id)).filter(x=>x&&!x.del&&x.shelf===from);if(!L.length){toast('옮길 철을 고르세요','w');return false}
+  if(to===from){toast('지금 서가와 같은 번호입니다','n');return false}
+  const L=ids.map(id=>I.get(id)).filter(x=>x&&!x.del&&x.shelf===from);if(!L.length){toast('옮길 철을 고르세요','n');return false}
   const isNew=!M.shelves[to]||M.shelves[to].del;
   if(!await ask61(`서가 ${from}의 ${L.length}철을 서가 ${to}${isNew?' (새 서가)':''}로 옮깁니다.\n[작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'옮기기'}))return false;
   if(isNew)M.shelves[to]=shNew(to,now(),Object.keys(M.shelves).length,M.shelves[to]);
