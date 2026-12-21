@@ -1188,7 +1188,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="row"><label class="fld"><span>쓰는 양식</span><select id="fmSel" style="min-width:15em;width:auto"></select></label><button class="btn" id="fmLoad">양식 엑셀 불러오기</button></div>
   </div>
   <div id="fmInfo" class="sm" style="margin:10px 0 8px"></div>
-  <div class="fmprev" id="fmPrev"></div>
+  <div class="fmprev" id="fmPrev" tabindex="0" role="region" aria-label="양식 미리보기"></div><!-- v94: 스크롤되는 미리보기를 키보드로도 움직이게 -->
   <details class="more" id="fmMapBox" style="margin-top:8px"><summary>열마다 들어갈 값 보기·고치기</summary><div id="fmMap" class="scroll" style="max-height:520px"></div></details>
  </div>
   <div class="pan">
@@ -1284,7 +1284,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   </div>
   <div class="pan">
    <h3 style="margin-top:0">미리보기 (첫 장)</h3>
-   <div class="prev" id="lbPrev"></div>
+   <div class="prev" id="lbPrev" tabindex="0" role="region" aria-label="라벨 미리보기"></div><!-- v94: 스크롤되는 미리보기를 키보드로도 -->
   </div>
  </div>
 </section>

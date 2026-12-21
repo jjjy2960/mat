@@ -48,7 +48,8 @@ main{padding:16px 18px 60px;max-width:1500px;margin:0 auto}
 .fld>span{font-size:var(--fs-1);color:var(--mut);font-weight:700}
 input[type=text],input[type=number],input:not([type]),select,textarea{border:1.5px solid var(--ctl);border-radius:8px;padding:7px 10px;min-height:44px;background:#fff;font-size:16px;width:100%}
 textarea{min-height:110px;font-size:var(--fs-2);font-family:ui-monospace,Consolas,"Malgun Gothic",monospace}
-input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #d9e4ff}
+/* v94: outline:none이면 윈도 고대비(강제 색)에서 초점이 안 보임 → 투명 테두리로 바꿔 평소 모양은 같고 고대비에서만 보이게 */
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:2px solid transparent;box-shadow:0 0 0 3px #d9e4ff}
 .note{background:#f6f8f9;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font-size:var(--fs-2)}
 .warnbox{background:var(--warnb);border:1px solid #f1c3ab;color:#6b2304;border-radius:8px;padding:10px 12px;font-size:var(--fs-2)}
 .okbox{background:var(--okb);border:1px solid #b6dcc5;color:#0f4a29;border-radius:8px;padding:10px 12px;font-size:var(--fs-2)}

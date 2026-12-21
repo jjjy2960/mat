@@ -128,7 +128,7 @@ html[data-skin=day] #t-input .ibar{background:#fff!important;border-radius:12px;
 html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:#06463f;background:#e5f6f1;border:1px solid #4c7975!important}
 html[data-skin=day] #t-input #form:not(.edit) .numbox{background:#fff2ce!important;border:1px solid #865910!important;border-radius:11px}
 html[data-skin=day] #t-input #form:not(.edit) #fId{color:#312308;background:transparent!important}
-html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:none!important}
+html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:2px solid transparent!important} /* v94: none → 투명(강제 색에서 초점 보이게) */
 html[data-skin=day] #t-input #form .lbl>span:first-child{font-size:15px;font-weight:700;color:#203b43}
 html #t-input #form #fSave{font-size:18px;line-height:1.25;min-height:56px;font-weight:730;border-radius:11px!important}
 html[data-skin=day] #t-input #form #fSave:not(:disabled){box-shadow:0 3px 7px #244eb522}

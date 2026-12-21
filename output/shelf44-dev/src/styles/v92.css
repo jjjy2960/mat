@@ -20,3 +20,6 @@ html:root[data-skin=high] body #tabs .grp92{opacity:1;color:#fff!important;-webk
 :is(#tabs[aria-orientation=vertical],html.rail15 #tabs) .grp92{opacity:1;color:#4A6268}
 html[data-skin=day]:is([data-screen=pc],.rail15) body.has-m #tabs .grp92{color:#B9CCCB!important;-webkit-text-fill-color:#B9CCCB}
 html[data-skin=night] body #tabs .grp92{color:#A9BDBC!important;-webkit-text-fill-color:#A9BDBC}
+
+/* v94: [목록 정리] 고르기 칸을 줄·맨 위 모두 44px 이상 누를 자리로 (t_v94_tl) */
+html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
