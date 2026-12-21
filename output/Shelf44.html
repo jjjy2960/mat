@@ -3876,12 +3876,15 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNe
 html:root body:not(.nos45) #tabs button[data-t=hub]{display:none!important}
 #home92{display:flex;justify-content:flex-start;margin:0 0 12px}
 #home92[hidden]{display:none}
+/* 태블릿은 위 [태블릿 · 빠른 작업] 줄에 [현황]이 있고 세로 화면은 자리가 좁음(t_frame16) → 두 칸 전환 없음 */
+html[data-screen=tablet] #home92{display:none!important}
 #home92 .seg91{min-height:44px;font-size:15px;cursor:pointer}
 
 /* 묶음 머리글: 세로 왼쪽 줄(PC 관리 모드·태블릿 가로)에서만. 가로 띠·휴대폰·현장 모드에서는 숨김 */
 #tabs .grp92{display:none}
 :is(#tabs[aria-orientation=vertical],html.rail15 #tabs) .grp92{display:block;flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.04em;color:inherit;opacity:.68;padding:12px 12px 2px;pointer-events:none;user-select:none}
-html.rail15 #tabs .grp92{text-align:center;padding:10px 2px 0;font-size:11px}
+/* 태블릿 세로 왼쪽 줄은 610px 높이에 탭 10개가 겨우 들어가 머리글을 넣으면 아래 탭이 밀려 나감(t_frame15) → 태블릿은 머리글 없음 */
+html.rail15 #tabs .grp92{display:none!important}
 html[data-screen=phone] #tabs .grp92,body.field #tabs .grp92{display:none!important}
 html:root[data-skin=high] body #tabs .grp92{opacity:1;color:#fff!important;-webkit-text-fill-color:#fff;text-decoration:underline}
 </style></head>
