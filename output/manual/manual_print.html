@@ -127,7 +127,7 @@ td .who,.tip .new,.warn .new{font-size:inherit}
 
 <!-- 1 표지 -->
 <section class="pg" id="p1">
- <div class="kicker">사용 설명서 · 수정본 12-15R79 (v74)</div>
+ <div class="kicker">사용 설명서 · v87</div>
  <h1>서가 목록 작성<br>프로그램 사용 설명서</h1>
  <p class="lead">서고의 기록물철을 태블릿으로 하나씩 입력하고, 하루 작업이 끝나면 PC에서 합쳐 기관 양식의 목록대장 엑셀 파일로 만듭니다. 대장(명단)이 있는 서고에서는 철마다 '있음'과 '없음'을 눌러 실물과 대조합니다.</p>
  <div class="facts">
@@ -185,7 +185,7 @@ td .who,.tip .new,.warn .new{font-size:inherit}
    <h3><span class="who w-tb">현장 태블릿</span>참여하기</h3>
    <ol class="step">
     <li>참여 파일을 태블릿으로 옮깁니다(USB, 메신저, 공유 폴더 등).</li>
-    <li>프로그램을 열고 <span class="tab">[시작]</span> → <span class="btn">받은 참여 파일로 시작</span>에서 해당 파일을 선택합니다.</li>
+    <li>프로그램을 열고 <span class="tab">[시작]</span> → 왼쪽 <b>받은 파일로 참여하기</b>의 <span class="btn">참여·작업 파일 열기</span>를 누르고 해당 파일을 선택합니다.</li>
     <li>화면 상단에 <b>이 기기 A · 이름</b>이 표시되면 준비가 끝난 것입니다.</li>
    </ol>
   </div>
@@ -273,7 +273,7 @@ td .who,.tip .new,.warn .new{font-size:inherit}
   <div>
    <h3><span class="who w-tb">태블릿</span>작업 파일 저장</h3>
    <ol class="step">
-    <li>화면 상단의 <span class="btn">작업 파일 저장</span>을 누릅니다. 상단에 '저장 안 함 · 바뀐 것 N건'이 표시되면 아직 저장하지 않은 변경 사항이 있다는 뜻입니다.</li>
+    <li>화면 상단의 <span class="btn">작업 파일 저장</span>을 누릅니다. 단추 아래에 '내보내기 전 · 바뀐 것 N건'이 표시되면 아직 저장하지 않은 변경 사항이 있다는 뜻입니다.</li>
     <li>저장된 파일을 PC로 보냅니다.</li>
    </ol>
    <h3><span class="who w-pc">PC</span>합치기</h3>
@@ -388,26 +388,28 @@ td .who,.tip .new,.warn .new{font-size:inherit}
   <tr><td>서가·칸</td><td>서가 번호 생성(처음 값 A~J, 숫자 서가도 가능), 칸 수, 실물 철 수, 담당자 배정</td><td>관리자</td></tr>
   <tr><td>임시라벨 출력</td><td>철에 붙일 번호 라벨 인쇄</td><td>관리자</td></tr>
   <tr><td>입력</td><td>철 입력 (3쪽)</td><td>현장</td></tr>
-  <tr><td>대장 점검</td><td>대장과 실물 대조, 지난 점검과 비교 (4쪽)</td><td>현장</td></tr>
   <tr><td>목록 정리</td><td>검토·확정, 번호 중복, 중복 의심 항목, 제목 찾아 바꾸기 등 일괄 작업</td><td>관리자</td></tr>
+  <tr><td>출력</td><td>엑셀·인쇄물 (6~7쪽)</td><td>관리자</td></tr>
+  <tr><td>대장 점검</td><td>대장과 실물 대조, 지난 점검과 비교 (4쪽)</td><td>현장</td></tr>
   <tr><td>서가 이동</td><td>① 지금 있는 서가 → ② 옮길 철 → ③ 옮길 서가 순서로 계획 저장, 옮긴 뒤 완료 표시, 보존상자 단위 옮기기</td><td>관리자</td></tr>
   <tr><td>서가 도면</td><td>서가 배치도(평면·정면도)와 3D 도면, 그림 저장(PNG·SVG)</td><td>관리자</td></tr>
-  <tr><td>출력</td><td>엑셀·인쇄물 (6~7쪽)</td><td>관리자</td></tr>
  </tbody></table>
  <div class="split even" style="margin-top:5mm">
   <div>
    <h3>현장 모드와 관리 모드</h3>
-   <p>화면 상단에서 전환합니다. 현장 모드에서는 입력·이동·찾기 기능만 표시하여 실수로 삭제하거나 합치는 일을 방지합니다. 관리 기능을 누르면 알림에 나타나는 <span class="btn">관리 모드로</span>를 눌러 바로 전환할 수 있습니다.</p>
+   <p>화면 위의 <span class="btn">현장 모드로</span> · <span class="btn">관리 모드로</span>로 전환합니다. 현장 모드에서는 왼쪽 줄에 입력·이동·찾기·메뉴만 표시하여 실수로 삭제하거나 합치는 일을 방지합니다. 관리 기능을 누르면 알림에 나타나는 <span class="btn">관리 모드로</span>를 눌러 바로 전환할 수 있습니다.</p>
    <h3>되돌리기</h3>
    <p>저장·삭제·이동 직후에는 알림의 <span class="btn">되돌리기</span>(PC에서는 Ctrl+Z)를 누릅니다. 여러 철을 한꺼번에 변경한 작업은 <span class="btn">일괄 실행 취소</span>로, 더 이전 상태로 돌아가려면 <span class="tab">[작업 도구]</span> → 복구 지점을 사용합니다.</p>
   </div>
   <div>
    <h3>화면 설정 [설정 ▾]</h3>
    <ul>
-    <li><b>화면 색:</b> 기본 · 다크(어두운 서고) · 고대비(흰 바탕·굵은 글자)</li>
-    <li><b>글자 크기:</b> 보통 · 크게 · 아주 크게</li>
-    <li><b>화면 틀:</b> PC · 태블릿 · 휴대폰 (자동 선택되며 직접 변경 가능)</li>
+    <li><b>화면 색:</b> 기본 · 다크(어두운 서고) · 고대비(흰 바탕·굵은 글자). 누를 때마다 바뀝니다.</li>
+    <li><b>가 글자:</b> 보통 · 크게 · 아주 크게. 누를 때마다 바뀌며, 왼쪽 탭 이름도 함께 커집니다.</li>
+    <li><b>PC · 화면 설정</b>(태블릿에서는 태블릿 · 화면 설정): 화면 방식(자동 선택 · PC · 태블릿 · 모바일)을 고릅니다.</li>
+    <li><b>기기 점검:</b> 이 기기의 저장 공간·브라우저 상태와 최근 오류 기록을 봅니다.</li>
    </ul>
+   <p class="xs">화면 위 <span class="btn">사용법</span>을 누르면 지금 보고 있는 화면의 사용법이 열립니다.</p>
    <h3>PC 단축키</h3>
    <p><span class="nw">Ctrl+K 철 찾기</span> · <span class="nw">F1 단축키 목록</span> · <span class="nw">입력 칸에서 Enter 다음 칸</span></p>
   </div>
@@ -433,7 +435,7 @@ td .who,.tip .new,.warn .new{font-size:inherit}
   <dt>버전이 다르다는 안내와 함께 읽기 전용으로 열립니다.</dt>
   <dd>최신 버전에서 저장한 자료를 이전 버전으로 연 경우입니다. 모든 기기를 같은 최신 버전으로 맞춰 주세요.</dd>
   <dt>태블릿을 교체하려고 합니다.</dt>
-  <dd>기존 태블릿에서 작업 파일을 저장한 뒤 새 태블릿의 <span class="btn">받은 참여 파일·작업 파일로 시작</span>으로 엽니다. 라벨 기호는 그대로 유지됩니다.</dd>
+  <dd>기존 태블릿에서 작업 파일을 저장한 뒤 새 태블릿의 <span class="tab">[시작]</span> → <span class="btn">참여·작업 파일 열기</span>로 엽니다. 라벨 기호는 그대로 유지됩니다.</dd>
  </dl>
  <div class="band" style="position:absolute;left:18mm;right:18mm;bottom:22mm;margin:0;border-radius:1.4mm;padding:4mm 5mm">
   <h3 style="margin:0 0 2mm">자료를 안전하게 지키는 세 가지 수칙</h3>

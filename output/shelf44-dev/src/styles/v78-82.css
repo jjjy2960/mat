@@ -426,3 +426,7 @@ html.fsL.rail15 #tabs button[data-t],html.fsL.rail15 #mobile44:not([hidden]) but
 html.fsXL.rail15 #tabs button[data-t],html.fsXL.rail15 #mobile44:not([hidden]) button{font-size:16px!important}
 html.fsL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:18px!important}
 html.fsXL[data-skin][data-screen=pc] body.has-m #tabs#tabs button{font-size:19px!important}
+
+/* v87: [설정 ▾] 메뉴(#more16p)가 머리줄(#hd, z 5) 안에 있어, [입력] 탭의 고정 저장 줄(.numrow, z 22)이 메뉴 왼쪽 아래를 덮었음.
+   메뉴가 열린 동안만 머리줄을 위 층으로 올림(닫으면 원래 층 5). */
+#hd:has(#more16p:not([hidden])){z-index:60}

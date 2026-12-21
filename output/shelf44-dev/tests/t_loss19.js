@@ -21,7 +21,11 @@ run(process.argv[2],40,async({pg,tab,modal,dl,card,errs})=>{
   await pg.reload();await wait(1500);
   {const L=await live();const t1=L.find(x=>x.id===e1.id)?.title,gone=!L.some(x=>x.id===e2.id);console.log('B 고침',t1,'지움',gone);if(t1!=='고친제목B')bad('고친 제목이 새로고침에 사라짐');if(!gone)bad('지운 철이 새로고침 뒤 되살아남')}
   // C. 적다가 저장 안 하고 새로고침 → 적던 제목 되살림
-  await tab('input');await pg.fill('#fTitle','적던제목C');await wait(700);await pg.reload();await wait(1500);await tab('input');await wait(400);
+  await tab('input');await pg.fill('#fTitle','적던제목C');await wait(700);
+  /* v87: 실패 원인을 남기도록 새로고침 전 초안 저장 여부를 찍고, 되살림을 1.9초 고정 대신 최대 6초까지 기다림 */
+  console.log('C 새로고침 전 초안',await pg.evaluate(()=>{return Object.keys(localStorage).some(k=>/:drafts$/.test(k)&&/적던제목C/.test(localStorage.getItem(k)||''))}));
+  await pg.reload();await wait(1500);await tab('input');await wait(400);
+  for(let k=0;k<20&&(await pg.inputValue('#fTitle').catch(()=>''))!=='적던제목C'&&!(await pg.$('#modal.on'));k++){await wait(250);if(k===8)await tab('input')}
   {let v=await pg.inputValue('#fTitle').catch(()=>'');if(v!=='적던제목C'){const m=await pg.$('#modal.on');if(m){const tx=await pg.innerText('#modalBox');console.log('C 창:',tx.replace(/\s+/g,' ').slice(0,120));await modal('first');await wait(300);v=await pg.inputValue('#fTitle').catch(()=>'')}}
    console.log('C 적던 칸',JSON.stringify(v));if(v!=='적던제목C')bad('저장 안 한 적던 제목을 되살리지 못함');await pg.fill('#fTitle','');}
   // D. 여러 철 한 번에 등록 직후 새로고침

@@ -4,7 +4,10 @@
 var frame15Timer=0;
 function frame15(){
  const root=document.documentElement,bar=document.getElementById('bar32');
- const on=root.dataset.screen==='tablet'&&root.dataset.layout13==='wide';
+ const m=document.getElementById('mobile44');
+ /* v87: PC 현장 모드에서도 빠른 줄(입력·이동·찾기·메뉴)을 왼쪽 세로줄로. 전에는 위쪽 띠라 관리 모드의 왼쪽 [입력]이 현장 모드에서 사라진 것처럼 보였음 */
+ const pcField=root.dataset.screen==='pc'&&!!m&&!m.hidden&&getComputedStyle(m).display!=='none';
+ const on=root.dataset.screen==='tablet'&&root.dataset.layout13==='wide'||pcField;
  root.classList.toggle('rail15',on);
  if(!on||!bar)return;
  let w=0;for(const c of bar.children){if(c.offsetParent!==null)w+=c.getBoundingClientRect().width+8}

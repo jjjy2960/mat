@@ -185,6 +185,9 @@ run t_v75b node t_v75b.js "$F"   # v75: 서가가 여러 곳일 때 태블릿 �
 DEV="Galaxy Tab S7+ landscape" run t_v83 node t_v83.js "$F"   # v83: 조합 끝 신호 없는 Enter 저장·실제 조합 중 막기·머리줄 조사 이름 두 줄
 run t_v85 node t_v85.js "$F"   # v85: 전체 코드 리뷰 — 자동 저장 변경 표시·날짜 제목·권별 점검결과·상자 연도 범위·옮겨 온 철 계획
 run t_v86 node t_v86.js "$F"   # v86: 작업 파일 메모·상자 정원, 이동 이력 연결, 글자 크기 탭, 대장 날짜 칸, 지난 점검 비교(고친 제목)
+run t_v87 node t_v87.js "$F"   # v87: [설정 ▾] 메뉴가 입력 탭 고정 저장 줄에 가려짐(PC)
+DEV="Galaxy Tab S7+ landscape" run t_v87_tl node t_v87.js "$F"   # 같은 것, 탭 S7+ 가로(고치기 전 실패 확인)
+run t_v87b node t_v87b.js "$F"   # v87: PC 현장 모드에서도 [입력]·이동·찾기·메뉴를 왼쪽 세로줄로
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }
