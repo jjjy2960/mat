@@ -128,7 +128,7 @@ function kcPaint(scroll){const R=kcRows();if(!R.length)return;let r=R.find(x=>x.
 function kcMove(d){const R=kcRows();if(!R.length)return;let i=R.findIndex(x=>x.dataset.id===TD.kc);
   i=d==='home'?0:d==='end'?R.length-1:(i<0?(d>0?0:R.length-1):Math.max(0,Math.min(R.length-1,i+d)));TD.kc=R[i].dataset.id;kcPaint(true)}
 async function kcDelete(){const it=TD.kc&&I.get(TD.kc);if(!it||it.del)return;
-  const v=await modal(`<h3>${esc(it.id)}을 지울까요?</h3><p>${esc(it.title||'제목 없음')} · 서가 ${esc(it.shelf)}</p><p class="sm mut">지운 철은 [목록 정리] ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'지우기',v:1,cls:'w'},{label:'그만두기',v:null}]);
+  const v=await modal(`<h3>${esc(it.id)}을 지울까요?</h3><p>${esc(it.title||'제목 없음')} · 서가 ${esc(it.shelf)}</p><p class="sm mut">지운 철은 [목록 정리] ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null},{label:'지우기',v:1,cls:'w'}]/* v90: 취소를 왼쪽에(다른 창 76곳과 같게), 이름 통일 */);
   if(!v)return;setF(it,'del',true);markItem(it.id);const R=kcRows();const i=R.findIndex(x=>x.dataset.id===it.id);renderTidy();
   const R2=kcRows();const nx=R2.find(x=>x.dataset.id===(R[i+1]||R[i-1]||{}).dataset?.id);TD.kc=nx?nx.dataset.id:null;kcPaint(true);toast(`${it.id}을 지웠습니다`)}
 

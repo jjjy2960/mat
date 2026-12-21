@@ -167,7 +167,7 @@ function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=id;const d=$('#dra
     if(adv===true){const nx=R2[j+1]||(j<0?R2[Math.min(i,R2.length-1)]:null);if(nx&&nx.id!==id)openDrawer(nx.id);else closeDrawer()}else if(adv===false)openDrawer(id);
     return true};
   const snap=()=>$$('input,select',d).map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');const snap0=snap();
-  const ask=async()=>{if(snap()===snap0){closeDrawer();return true}const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(it.id)}에서 고친 칸이 있습니다.</p>`,[{label:'저장하고 닫기',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
+  const ask=async()=>{if(snap()===snap0){closeDrawer();return true}const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(it.id)}에서 고친 칸이 있습니다.</p>`,[{label:'계속 고치기',v:null},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'저장하고 닫기',v:'s',cls:'p'}]/* v90: 순서 통일 */);
     if(v==='s'){if(save(null)){closeDrawer();return true}return false}else if(v==='d'){closeDrawer();return true}else{const f=$('input',d);f&&f.focus();return false}};
   d.dirty22=()=>d.classList.contains('on')&&snap()!==snap0;d.ask22=ask;
   $('#dSave').onclick=()=>save(true);$('#dwX').onclick=ask;
@@ -176,7 +176,7 @@ function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=id;const d=$('#dra
   if($('#dPrev'))$('#dPrev').onclick=()=>{if(save(null))openDrawer(R[i-1].id)};
   if($('#dNext'))$('#dNext').onclick=()=>{if(save(null))openDrawer(R[i+1].id)};
   /* v39: [지우기]도 한 번 묻고, 고친 칸이 있으면 저장할지 함께 물음 (예전엔 확인 없이 지우고 고친 칸은 말없이 버림) */
-  if($('#dDel'))$('#dDel').onclick=async()=>{if(d.dirty22()){const v=await modal(`<h3>${esc(it.id)}를 지웁니다</h3><p>고친 칸이 있습니다. ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'저장하고 지우기',v:'s',cls:'p'},{label:'버리고 지우기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);if(!v){const f=$('input',d);f&&f.focus();return}if(v==='s'){const sv=save(undefined);if(!sv)return}}
+  if($('#dDel'))$('#dDel').onclick=async()=>{if(d.dirty22()){const v=await modal(`<h3>${esc(it.id)}를 지웁니다</h3><p>고친 칸이 있습니다. ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'계속 고치기',v:null},{label:'버리고 지우기',v:'d',cls:'w'},{label:'저장하고 지우기',v:'s',cls:'p'}]/* v90: 순서 통일 */);if(!v){const f=$('input',d);f&&f.focus();return}if(v==='s'){const sv=save(undefined);if(!sv)return}}
     else if(!await ask61(`${it.id}를 지웁니다\n‘지운 철’에서 되살릴 수 있습니다`,{ok:'지우기',danger:true}))return;
     setF(it,'del',true);markItem(id);renderTidy();closeDrawer()};
   if($('#dUndel'))$('#dUndel').onclick=()=>{setF(it,'del',false);markItem(id);renderTidy();openDrawer(id)};

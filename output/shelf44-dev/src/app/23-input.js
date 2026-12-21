@@ -305,7 +305,7 @@ async function openEditAsk22(id){if(F.mode==='edit'&&F.id!==id&&formSnap()!==F.s
   if(F.mode==='new'&&ux.resume===false&&(draftTouched||fEl('Title').value.trim())&&!await ask61('입력 중인 새 철을 버리고 다른 철을 열까요?',{ok:'버리고 열기'}))return false;openEdit(id);return true}
 function openEdit(id){if(draftTouched&&F.mode==='new'&&ux.resume!==false)rememberDraft();pane50('write');const it=I.get(id);if(!it)return;if(it.shelf&&it.shelf!==M.cur.shelf){/* v39: 복귀를 꺼 두면 rememberDraft가 늘 실패해, [버리고 열기]를 골라도 다른 서가 철이 열리지 않았음 → 복귀가 꺼져 있으면 버리기로 이미 정한 것 */if(draftTouched&&ux.resume!==false&&rememberDraft()!==true)return toast('입력 중인 철을 먼저 저장하세요','w');if(ux.resume===false)draftTouched=false;const back=M.cur.shelf,bp71={side:pref27().side||'',level:pref27().level||''};/* v71: 다른 서가 철을 고치고 돌아오면 적어 둔 면·칸이 지워졌음(서가를 바꾸면 비우는 규칙 때문) → 돌아올 때 되살림 */commitShelf13(it.shelf);const keep=F.back32,keepP=F.backP71;setForm(it,'edit');F.back32=keep||back;F.backP71=keep?keepP:bp71}else setForm(it,'edit');F.carried={};renderList();F.snap=formSnap();F.orig38={id:F.id,v:formVals()};fEl('Title').focus();fEl('Title').select()}
 async function editEsc(){if(F.snap!==undefined&&formSnap()===F.snap)return cancelEdit();
-  const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(F.id||'')}에서 고친 칸이 있습니다.</p>`,[{label:'저장',v:'s',cls:'p'},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'계속 고치기',v:null}]);
+  const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(F.id||'')}에서 고친 칸이 있습니다.</p>`,[{label:'계속 고치기',v:null},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'저장',v:'s',cls:'p'}]/* v90: 머무는 단추 왼쪽, 실행 오른쪽 */);
   if(v==='s')saveForm();else if(v==='d')cancelEdit();else fEl('Title').focus()}
 function cancelEdit(){const b=F.back32,bp71=F.backP71;clearDraft('edit',F.id);const x=I.get(lastNew);carry27(x&&!x.del?x:{});F.back32=b;F.backP71=bp71;renderList();renderBox();renderTodayCnt();/* v70 */back32();restoreNew22();focusNext()}
 /* v32: 다른 서가의 철을 고치러 갔다가 저장·취소하면 원래 입력하던 서가로 돌아감 (전에는 옛 서가에 남아 다음 새 철이 그 서가로 들어감) */
@@ -446,7 +446,7 @@ function nextShelf34(cur){const me=M.dev.name,S=shelfList().filter(x=>!x.done&&x
   return null}
 /* v35 끝낸 서가의 실물 철 수만 다시 적기 (서가는 끝낸 그대로) */
 async function fixCount35(sid){const s=M.shelves[sid];if(!s)return;v21=null;
-  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${s.expected??''}"></label>`,[{label:'그만두기',v:null},{label:'적기',v:'ok',cls:'p'}]);
+  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${s.expected??''}"></label>`,[{label:'취소',v:null},{label:'적기',v:'ok',cls:'p'}]);
   if(r!=='ok')return;const v=String(v21??$('#cnt21')?.value??'').trim();v21=null;const c=+v;if(v===''||!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');
   const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t);markMeta()}
   const n=hubData().list.find(g=>g.id===sid)?.n||0;toast(c===n?`서가 ${sid} · 실물과 입력 수가 맞습니다 (${c}철)`:`서가 ${sid} · 실물 ${c}철 · 입력 ${n}철 (${c>n?c-n+'철 덜 입력':n-c+'철 더 입력'})`,c===n?'':'w')}

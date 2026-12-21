@@ -112,7 +112,7 @@ function box68(){const g=bxItems();if(!g.size)return '';let n=0;for(const a of g
 function hub(){
  if(!M)return;const {list,actual,people,done,total,unknown,ledger}=hubData(),approved=list.filter(g=>g.state==='승인').length;
  const pct=unknown||!total?'<span class="sm mut" style="font-weight:500">'+(ledger?'—':(unknown?'서가 '+unknown.toLocaleString()+'곳 실물 수 안 적음':'—'))+'</span>':(done/total*100).toFixed(1)+'%',fmt=n=>n.toLocaleString();
- hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','현황 새로 고침')}${hb('allHistory49','이력')}</div>
+ hubEl.innerHTML=`<div class="zone"><div class="row"><h2>작업 현황</h2>${hb('hRefresh','새로 고침')/* v90: [시작]의 [화면 새로 고침]과 이름이 달랐음 → 둘 다 [새로 고침] */}${hb('allHistory49','이력')}</div>
  <div class="hint">이 기기와 마지막으로 합친 자료 기준 · ${esc(M.name)} · ${esc(M.dev.name)} · ${fmtHM(now())}</div>
  ${mine68(list,actual,ledger)}
  <div class="stats">${[[ledger?'점검한 대장 철':'등록한 철',fmt(done)],[ledger?'대장 전체':'센 실물 철 (서가 완료 때 적은 수)',fmt(total)],[ledger?'점검률':'수량 대비 등록률',pct],['승인 서가',approved+' / '+list.length]].map(([k,v],i)=>i===3?'<div class="apv37">'+k+'<b>'+v+'</b><progress aria-label="승인한 서가 비율" max="'+(list.length||1)+'" value="'+approved+'"></progress></div>':'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
@@ -175,8 +175,8 @@ async function shelfPanel(g){
  const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','w');
  const sg=s.sign,acts=[{label:'닫기',v:null},{label:'수량 저장',v:'count',cls:'p'},{label:'입력으로',v:'input'},{label:'서가 이동',v:'move'},{label:'3D 위치',v:'map54'}];
  if(g.missing&&uiMode()!=='field')acts.push({label:'미발견 사유',v:'reason'});if(!g.block&&!['요청','승인'].includes(g.state))acts.push({label:'마감 요청',v:'요청'});
- if(uiMode()!=='field'&&g.state==='요청')acts.push({label:'관리자 승인',v:'승인'},{label:'반려',v:'반려'});
- if(sg&&sg.state!=='해제'&&(uiMode()!=='field'||g.state!=='승인'))acts.push({label:'마감 해제',v:'해제'});
+ if(uiMode()!=='field'&&g.state==='요청')acts.push({label:'관리자 승인',v:'승인'},{label:'반려',v:'반려',cls:'dz90'});
+ if(sg&&sg.state!=='해제'&&(uiMode()!=='field'||g.state!=='승인'))acts.push({label:'마감 해제',v:'해제',cls:'dz90'})/* v90: 되돌리기 어려운 [반려]·[마감 해제]가 일반 단추 사이에 붙어 있었음 → dz90으로 왼쪽에 떼어 둠(순서·Enter는 그대로) */;
  const dialog=modal(`<h3>${esc(id)} · ${esc(g.state)}</h3><p>배정 ${esc(s.asg||'없음')} · 등록 ${g.n}철 / ${g.q}권 · 미점검 ${g.left} · 미발견 ${g.missing} · 충돌 ${g.issues}</p>
  <label class="fld">실물 철 수<input type="number" id="expected" min="0" value="${esc(s.expected??'')}"></label><p id="hDiff"></p>
  <p>${esc(g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>${g.block&&NEXT39[g.block]?'<p class="sm">'+esc(NEXT39[g.block])+' 이 일을 마치면 [마감 요청]이 나타납니다.</p>':''}

@@ -169,7 +169,7 @@ function draw32(){
  update44();$('#help321').hidden=!content321||!M;/* v39: 조사가 없을 때만 보여, 가리키는 [화면 새로 고침](아래 bar32, 조사가 있어야 그림)이 없었음(L-17) → 조사가 있을 때 보임 */if(!M)return;
  const key=[identity32,isPhone,mode44(),simple,scope,TAB,fav32().join(','),prefs32.hand].join('|');if(barKey32===key)return;barKey32=key;
  const favs=fav32().filter(k=>!((simple||mode44()==='tablet')&&['input','move','find','check','hub'].includes(k)));  /* 12-15R13 태블릿은 위 탭·메뉴줄에 같은 버튼이 있음 */  /* 12-15R8 현장 모드는 위 메뉴줄에 같은 버튼이 있음 */
- host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 즐겨찾기</button><button id="safe321" type="button" title="현재 화면 새로 고침 · 파일 다시 열지 않음" aria-label="화면 새로 고침">'+icon13("refresh")+' 화면 새로 고침</button><button id="end32">마감 점검</button></div>';
+ host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 즐겨찾기</button><button id="safe321" type="button" title="현재 화면 새로 고침 · 파일 다시 열지 않음" aria-label="새로 고침">'+icon13("refresh")+' 새로 고침</button><button id="end32">마감 점검</button></div>';
   $('#safe321').onclick=refresh321;$('#edit32').onclick=settings32;$('#end32').onclick=finish32;
  $$('[data-fav32]',host).forEach(b=>b.onclick=()=>{
  const k=b.dataset.fav32;
@@ -370,7 +370,7 @@ async function finish32(initial=0){
  const chk=LG()?ledStats(ledIndex().L):null,report=audit37();
  const flags=[bad?'저장 확인 필요 · '+(saveErr||'저장소 확인'):'기기 저장 확인',external?'현재 자료 내보내기 요청됨 · 파일 확인 필요':'최신 전체 백업 확인 필요','초안 '+draft+'건 · 충돌 '+conflicts+'건',...(chk?['대장 점검 '+chk.done.toLocaleString()+' / '+chk.n.toLocaleString()+'철']:[])];
  let open=null;
- const pending=modal(body37(report,flags)+'<small>초안은 백업에 포함되지 않습니다. 저장 파일을 확인하세요.</small>',[{label:'돌아가기',v:null},...(draft?[{label:'초안',v:'drafts'}]:[]),...(conflicts?[{label:'충돌',v:'compare'}]:[]),{label:'전체 진단',v:'health'},...(chk&&zipOk30()?[{label:'점검표 Excel',v:'compact'}]:[]),{label:'백업 ZIP',v:'zip'},{label:'전체 JSON',v:'save',cls:'p'}]);
+ const pending=modal(body37(report,flags)+'<small>초안은 백업에 포함되지 않습니다. 저장 파일을 확인하세요.</small>',[{label:'닫기',v:null},...(draft?[{label:'초안',v:'drafts'}]:[]),...(conflicts?[{label:'충돌',v:'compare'}]:[]),{label:'전체 진단',v:'health'},...(chk&&zipOk30()?[{label:'점검표 Excel',v:'compact'}]:[]),{label:'백업 ZIP',v:'zip'},{label:'전체 JSON',v:'save',cls:'p'}]);
  mount37(report,initial===1?1:0,(k,x)=>{open=[k,x];$('#modalBox .acts button[data-i="0"]').click()});
  const action=await pending;
  if(open)return jump37(...open);
