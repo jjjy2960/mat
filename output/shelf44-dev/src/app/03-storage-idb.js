@@ -129,7 +129,7 @@ const dirty38=new Set();function dirtyAdd38(k){if(M&&!dirty38.has(k)){dirty38.ad
 /* v85: M.dirty는 '바뀐 철 수'라 같은 철을 다시 고치면 늘지 않음 → 자동 저장 파일·백업이 고친 내용을 안 씀. 바뀔 때마다 느는 셈값 따로 둠 */
 let chg85=0;function chgKey85(){return (M&&M.sid||'')+':'+chg85}
 function markMeta(){if(sim)return;chg85++;metaEpoch53++;pendMeta.v=true;metaUns=true;dirtyAdd38('#meta');schedule()}
-function markItem(id,batch53=false){if(sim){sim.add(id);return}CK=null;const a=I.get(id);if(a&&M){versionItem(a);invalidate(a.shelf);if(a.real)invalidate(a.real);if(a.to)invalidate(a.to)} pendItems.add(id);unsaved.add(id);dirtyAdd38(id);chg85++;ver++;if(batch53!==true)schedule()}
+function markItem(id,batch53=false){if(sim){sim.add(id);return}CK=null;const a=I.get(id);if(a&&M){versionItem(a);if(noInv88.get(id)!==a.shelf+'|'+(a.real||'')){invalidate(a.shelf);if(a.real)invalidate(a.real);if(a.to)invalidate(a.to)}}/* v88: 이동 계획만 바꾼 철은 서가 승인을 풀지 않음 */ pendItems.add(id);unsaved.add(id);dirtyAdd38(id);chg85++;ver++;if(batch53!==true)schedule()}
 function schedule(){RecoveryP.queue();clearTimeout(barTimer28);barTimer28=setTimeout(status28,240);clearTimeout(flushT);
   /* v19: 빠르게 연달아 저장하면 120ms 타이머가 계속 밀려 디스크에 한 번도 안 쓰인 채 새로고침·탭 종료를 맞던 문제 →
      저장 지연을 40ms로 줄이고, 첫 변경 뒤 200ms가 지나면 더 미루지 않고 바로 씀, 그리고 비상 기록(localStorage)도 1초에 한 번은 미리 써 둠 */

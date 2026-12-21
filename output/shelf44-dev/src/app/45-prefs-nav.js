@@ -228,8 +228,8 @@ function uxMapDraw(){
   move({marker:true,i,label,k:'marker:'+i},x,y);if(moved39&&d.m.some(m=>m.i===i))toast(`그 자리에 서가가 있어 빈 자리(가로 ${x} · 세로 ${y})에 놓았습니다. 위치를 고치려면 좌표를 바꾸고 [위치 저장]을 누르세요`)}
 }
 /* v31 (W2): 입력·대장 점검 화면이 보이는 동안 태블릿 화면이 꺼지지 않게 (Screen Wake Lock, 지원하는 브라우저만. 못 쓰면 아무 일 없음) */
-let wake31=null;
+let wake31=null,wakeBusy88=false;
 async function wake31Sync(){const want=document.visibilityState==='visible'&&['input','check'].includes(document.body.dataset.tab);
- try{if(want&&!wake31&&navigator.wakeLock){wake31=await navigator.wakeLock.request('screen');wake31.addEventListener('release',()=>{wake31=null})}else if(!want&&wake31){const w=wake31;wake31=null;await w.release()}}catch(e){wake31=null}}
+ try{if(want&&!wake31&&!wakeBusy88&&navigator.wakeLock){wakeBusy88=true;/* v88: 빠르게 두 번 불리면 둘 다 요청해 화면 켜 둠 하나가 풀리지 않고 남았음 */try{wake31=await navigator.wakeLock.request('screen')}finally{wakeBusy88=false}wake31.addEventListener('release',()=>{wake31=null});if(!(document.visibilityState==='visible'&&['input','check'].includes(document.body.dataset.tab))){const w=wake31;wake31=null;await w.release()}}else if(!want&&wake31){const w=wake31;wake31=null;await w.release()}}catch(e){wake31=null}}
 document.addEventListener('visibilitychange',wake31Sync);
 new MutationObserver(wake31Sync).observe(document.body,{attributes:true,attributeFilter:['data-tab']});

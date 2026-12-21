@@ -21,13 +21,22 @@ run(process.argv[2],40,async({pg,tab,modal,dl,card,errs})=>{
   await pg.reload();await wait(1500);
   {const L=await live();const t1=L.find(x=>x.id===e1.id)?.title,gone=!L.some(x=>x.id===e2.id);console.log('B 고침',t1,'지움',gone);if(t1!=='고친제목B')bad('고친 제목이 새로고침에 사라짐');if(!gone)bad('지운 철이 새로고침 뒤 되살아남')}
   // C. 적다가 저장 안 하고 새로고침 → 적던 제목 되살림
-  await tab('input');await pg.fill('#fTitle','적던제목C');await wait(700);
-  /* v87: 실패 원인을 남기도록 새로고침 전 초안 저장 여부를 찍고, 되살림을 1.9초 고정 대신 최대 6초까지 기다림 */
-  console.log('C 새로고침 전 초안',await pg.evaluate(()=>{return Object.keys(localStorage).some(k=>/:drafts$/.test(k)&&/적던제목C/.test(localStorage.getItem(k)||''))}));
-  await pg.reload();await wait(1500);await tab('input');await wait(400);
-  for(let k=0;k<20&&(await pg.inputValue('#fTitle').catch(()=>''))!=='적던제목C'&&!(await pg.$('#modal.on'));k++){await wait(250);if(k===8)await tab('input')}
-  {let v=await pg.inputValue('#fTitle').catch(()=>'');if(v!=='적던제목C'){const m=await pg.$('#modal.on');if(m){const tx=await pg.innerText('#modalBox');console.log('C 창:',tx.replace(/\s+/g,' ').slice(0,120));await modal('first');await wait(300);v=await pg.inputValue('#fTitle').catch(()=>'')}}
-   console.log('C 적던 칸',JSON.stringify(v));if(v!=='적던제목C')bad('저장 안 한 적던 제목을 되살리지 못함');await pg.fill('#fTitle','');}
+  /* v88: 시험용 headless 브라우저는 부하가 크면 새로고침 사이에 localStorage 쓰기를 잃음(값 하나만 쓰는 빈 페이지로도 재현, 2.7초 기다려도 같음 — 앱과 무관).
+     그래서 새로고침 뒤 저장소에 초안이 남아 있는지 먼저 보고: 남았는데 못 되살리면 실패, 브라우저가 잃었으면 최대 3번 다시 함 */
+  const hasDraft=()=>pg.evaluate(()=>Object.keys(localStorage).some(k=>/:drafts$/.test(k)&&/적던제목C/.test(localStorage.getItem(k)||'')));
+  let v='',kept=false;
+  for(let att=1;att<=3;att++){
+   await tab('input');await pg.fill('#fTitle','적던제목C');await wait(700);
+   console.log('C 새로고침 전 초안',await hasDraft());
+   await pg.reload();await wait(1500);
+   kept=await hasDraft().catch(()=>false);
+   await tab('input');await wait(400);
+   for(let k=0;k<20&&(await pg.inputValue('#fTitle').catch(()=>''))!=='적던제목C'&&!(await pg.$('#modal.on'));k++){await wait(250);if(k===8)await tab('input')}
+   v=await pg.inputValue('#fTitle').catch(()=>'');if(v!=='적던제목C'){const m=await pg.$('#modal.on');if(m){const tx=await pg.innerText('#modalBox');console.log('C 창:',tx.replace(/\s+/g,' ').slice(0,120));await modal('first');await wait(300);v=await pg.inputValue('#fTitle').catch(()=>'')}}
+   if(v==='적던제목C'||kept)break;
+   console.log('C 브라우저가 새로고침 사이 저장소 쓰기를 잃음(앱 무관) · 다시',att)
+  }
+  console.log('C 적던 칸',JSON.stringify(v),'새로고침 뒤 초안',kept);if(v!=='적던제목C')bad(kept?'저장 안 한 적던 제목을 되살리지 못함':'브라우저가 3번 모두 초안 저장을 잃어 되살리기를 확인하지 못함');await pg.fill('#fTitle','');
   // D. 여러 철 한 번에 등록 직후 새로고침
   {const n0=(await live()).length;await tab('input');
    await pg.fill('#inShelf','09-02');await pg.press('#inShelf','Enter');await wait(150);

@@ -188,6 +188,8 @@ run t_v86 node t_v86.js "$F"   # v86: 작업 파일 메모·상자 정원, 이�
 run t_v87 node t_v87.js "$F"   # v87: [설정 ▾] 메뉴가 입력 탭 고정 저장 줄에 가려짐(PC)
 DEV="Galaxy Tab S7+ landscape" run t_v87_tl node t_v87.js "$F"   # 같은 것, 탭 S7+ 가로(고치기 전 실패 확인)
 run t_v87b node t_v87b.js "$F"   # v87: PC 현장 모드에서도 [입력]·이동·찾기·메뉴를 왼쪽 세로줄로
+run t_v88 node t_v88.js "$F"   # v88: 리뷰 남은 항목 2차(승인 유지·계획 끝냄·숨은 선택·서랍·지운 철·제목 비교·보관본)
+run t_v88b node t_v88b.js "$F"   # v88: 한 창 잠금 실패 알림·화면 켜 둠 한 번만
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

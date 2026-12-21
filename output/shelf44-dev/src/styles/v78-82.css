@@ -217,7 +217,6 @@ html:root[data-screen=tablet] body.has-m.pane32 #t-input #form .fg{row-gap:10px}
  html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar #inShelf{width:6em!important;min-width:6em!important}
  html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar{padding-inline:6px;gap:6px!important}
  html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar :is(.grp,#bar27){gap:6px}
- html:root[data-screen=tablet].rail15 body.has-m #t-input .ibar :is(#shPick,#shDone,#pin27,#cmp27,#route27,#boxToggle){padding-inline:6px!important}
  html:root[data-screen=tablet].rail15 body.has-m #t-input #form{padding-inline:9px}
  html:root[data-screen=tablet].rail15 body.has-m #t-input #form #retChips{column-gap:6px!important}
  html:root[data-screen=tablet].rail15 body.has-m #t-input #form #fRet{width:4.75em!important}

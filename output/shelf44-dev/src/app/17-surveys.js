@@ -28,6 +28,7 @@ async function archOpen(k){if(!archOk())return;
   let d;try{d=JSON.parse(await idbGetText('arch:'+k))}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
   if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 최신 버전(${d.meta.appVer})으로 보관한 조사입니다. 최신 버전으로 여세요.`,'w');
+  if(fmtOf(d.meta)>FMT)return toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');try{validRows23(d.items)}catch(e){return toast('보관한 조사의 자료가 손상돼 열지 않았습니다. 지금 조사는 그대로입니다','w')} /* v88: 지금 조사를 보관하고 지운 뒤에야 열 수 없음을 알아 열린 조사가 없는 채로 남았음 → 먼저 확인 */
   if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
     if(!v)return;if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
     if(await archLeave()===false)return}
@@ -54,6 +55,7 @@ async function lostSnaps(idx){if(mode!=='idb'||!DB)return [];const S=await snapI
 async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)return;
   let d;try{const raw=await idbGetText(k);if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
+  if(fmtOf(d.meta)>FMT)return toast('더 최신 버전의 자료 형식이라 되살리지 않았습니다. 최신 버전으로 여세요','w');/* v88: archOpen과 같은 순서 문제 */
   const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 복구 지점(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
   if(!v)return;
   if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');if(await archLeave()===false)return}

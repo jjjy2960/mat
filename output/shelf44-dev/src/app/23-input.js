@@ -273,6 +273,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     focusNext();
   }else{
     const it=I.get(F.id);if(!it)return;const idp0=F.id;
+    if(it.del){/* v88: 고치는 사이 합치기로 지워진 철에 저장하면 '고쳤습니다'라고 나오지만 철은 지운 채로 남았음 → 묻고 되살림 */if(!await ask61(`${it.id}는 고치는 사이 다른 기기에서 지워졌습니다.\n되살리고 고친 내용을 저장할까요?`,{ok:'되살리고 저장'}))return;setF(it,'del',false,now())}
     if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}는 다른 철이 씁니다`,'w');return}
       /* v56(B4): 다른 서가 초안이 쓰는 번호로 바꿀 수 있었음 */if(reserved13().has(idp.id))return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */

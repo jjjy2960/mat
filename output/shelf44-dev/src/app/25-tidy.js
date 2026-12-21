@@ -82,7 +82,10 @@ function renderBulk(){const n=TD.sel.size;{const s=$('#bkField'),cur=s.value;con
 $('#tdSearch').oninput=()=>{TD.q=$('#tdSearch').value;TD.page=0;renderTidy()};
 $('#tdSort').onchange=()=>{TD.sort=$('#tdSort').value;renderTidy()};
 $('#bkNone').onclick=()=>{TD.sel.clear();renderTidy()};
-$('#bkApply').onclick=()=>{snapTake('일괄 바꾸기 전');const f=$('#bkField').value;let v=$('#bkVal').value.trim();
+$('#bkApply').onclick=async()=>{
+  {const vis=new Set(tdRows().map(x=>x.id)),hid=[...TD.sel].filter(id=>!vis.has(id));/* v88: 검색으로 숨은 철도 고른 채로 남아 함께 바뀌었음 → 알리고 보이는 철만 */
+   if(hid.length){if(!await ask61(`고른 ${TD.sel.size}철 중 ${hid.length}철은 지금 검색·보기 조건 때문에 화면에 안 보입니다.\n안 보이는 철은 빼고 보이는 ${TD.sel.size-hid.length}철만 바꿉니다.`,{ok:'보이는 철만 바꾸기'}))return;for(const id of hid)TD.sel.delete(id);if(!TD.sel.size)return renderTidy()}}
+  snapTake('일괄 바꾸기 전');const f=$('#bkField').value;let v=$('#bkVal').value.trim();
   if(f.startsWith('x:')){const key=f.slice(2),t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(!it)continue;const x={...(it.x||{})};if(v)x[key]=v;else delete x[key];if(setF(it,'x',x,t)){markItem(id);n++}}toast(`${n}철을 바꿨습니다`);return renderTidy()}
   if(f==='ret'){v=normRet(v);if(v===null)return toast('보존기간: 1·3·5·10·30·준영구·영구·모름','w')}
   if(f==='box')v=v===''?null:(/^\d+$/.test(v)?+v:v);
@@ -120,7 +123,7 @@ $('#tdRep65').onclick=()=>{$('#tdBatch')?.removeAttribute('open');$('#bkRep').cl
 $('#bkUnok').onclick=()=>{const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'ok',false,t);markItem(id)}}renderTidy()};
 $('#bkDel').onclick=async()=>{const v=await modal(`<h3>${TD.sel.size}철을 지웁니다</h3><p class="sm">‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'del',true,t);markItem(id)}}TD.sel.clear();renderTidy()};
 /* 줄 고치기 서랍 */
-function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#drawer');
+function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=id;const d=$('#drawer');
   const R=tdRows();const i=R.findIndex(x=>x.id===id);
   d.innerHTML=`<div class="row" style="justify-content:space-between"><h3><span class="idt" style="font-size:17px">${esc(it.id)}</span> ${it.del?'<span class="flag">지운 철</span>':''}</h3><button class="btn s" id="dwX">닫기</button></div>
   <p class="xs mut">${esc(it.by)} · ${fmtT(it.at)} 입력 · 서가 ${esc(it.shelf)}</p>
@@ -143,14 +146,19 @@ function openDrawer(id){const it=I.get(id);if(!it)return;TD.cur=id;const d=$('#d
   <p class="xs mut" style="margin-top:8px">Enter: 저장하고 다음 줄 · Esc: 닫기</p>`;
   d.classList.add('on');
   sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=$('#dDept').value.trim();return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||t.dept===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
-  const save=adv=>{const t=now();const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
+  const readV88=()=>{const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim(),r=normRet($('#dRet').value),b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();
+    const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
+    {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{if(dx0_88&&i.value===dx0_88[i.dataset.dx])return;/* v88: 안 고친 추가 칸은 지금 값 그대로 */const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
+    return v};
+  let dx0_88=null;
+  const v0_88=readV88();dx0_88=Object.fromEntries($$('[data-dx]',d).map(i=>[i.dataset.dx,i.value]));/* v88: 열 때 보인 값. 저장할 때 바꾼 칸만 씀 — 전에는 모든 칸을 열 때 값으로 다시 써서, 그 사이 합친 다른 기기 값을 덮어씀 */
+  const save=adv=>{it=I.get(id)||it;/* v88: 합치기로 철 객체가 바뀌었으면 새 것에 씀 */const t=now();const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
     if((y1&&!yOk(parseY(y1)))||(y2&&!yOk(parseY(y2)))){toast('연도를 확인하세요 (모르면 미상)','w');return false}
     {const a=parseY(y1),z=y2?parseY(y2):a;if(typeof a==='number'&&typeof z==='number'&&a>z){toast('시작 연도가 종료 연도보다 늦습니다','w');return false}} /* v85: [입력]은 막는데 서랍 저장은 2015~2010도 받았음 */
     {const sv=$('#dShelf').value.trim();if(sv&&sv!==it.shelf){const b=shelfBad22(shelfFix32(sv));if(b){toast(b,'w');return false}}} /* v85: 서랍에서 '01-01~01-05' 같은 값이 서가로 저장됐음 */
     const b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();if(s&&!/^\d+$/.test(s)){toast('일련번호는 숫자만 적으세요','w');return false}
-    const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
-    {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
-    const sh38=it.shelf;let ch=false;for(const k of Object.keys(v))ch=setF(it,k,v[k],t)||ch;if(it.shelf!==sh38)followMv37(it,it.shelf,t);
+    const v=readV88(),v088=v0_88;
+    const sh38=it.shelf;let ch=false;for(const k of Object.keys(v))if(k==='x'||JSON.stringify(v[k])!==JSON.stringify(v088[k]))ch=setF(it,k,v[k],t)||ch;if(it.shelf!==sh38)followMv37(it,it.shelf,t);
     const ok=$('#dOk').checked;if(ok!==it.ok||(ok&&ch)){setOk(it,ok,t+1);ch=true}
     if(ok&&it.rv){setF(it,'rv','',t+1);ch=true}else if(ch&&rvFixed(it,t+1))ch=true;
     if(ch)markItem(it.id);

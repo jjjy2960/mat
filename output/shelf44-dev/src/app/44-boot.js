@@ -17,16 +17,17 @@ let lockRes=null,lockGot=false;
 /* v37: 잠금을 한 번 빼앗긴 창은 메모리 자료가 옛것이므로 저절로 되살리지 않음 ([다시 쓰기]로 새로 불러와야 함) */
 function lockHold(){if(LOCK_LOST)return;lockGot=true;LOCK_LOST=false;dupTab(false);if(lockRes){lockRes(true);lockRes=null}return new Promise(()=>{})}
 function lockLost(e){if(lockGot&&e&&e.name==='AbortError'){LOCK_LOST=true;dupTab(true,true)}}
+let noLock88=false;
 function tabLock(){return new Promise(res=>{if(!navigator.locks||!navigator.locks.request)return res(true);
   lockRes=res;
   const tryOnce=n=>navigator.locks.request(LOCK,{ifAvailable:true},lk=>{if(lk)return lockHold();
       if(n>0){setTimeout(()=>tryOnce(n-1),300);return}
       dupTab(true);navigator.locks.request(LOCK,lockHold).catch(lockLost)})
-    .catch(e=>{if(lockGot)lockLost(e);else if(lockRes){lockRes(true);lockRes=null}});
+    .catch(e=>{if(lockGot)lockLost(e);else if(lockRes){noLock88=true;lockRes(true);lockRes=null}});/* v88: 잠금 요청이 실패하면 말없이 보호 없이 열렸음 → 알림 */
   tryOnce(performance.getEntriesByType('navigation')[0]?.type==='reload'?10:4)})}
 async function boot(){
   if(content321)$('#help321').hidden=false;if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
-  await tabLock();
+  await tabLock();if(noLock88)setTimeout(()=>toast('이 브라우저에서는 \'한 창에서만 열기\' 보호가 작동하지 않습니다. 같은 조사를 두 창(탭)에서 열지 마세요.','w'),1500);
   const ok=await dbOpen();
   if(ok)await uiPrefsLoad();
  let lite=false;try{lite=sessionStorage.getItem('lite29')==='1';sessionStorage.removeItem('lite29')}catch{}
@@ -64,7 +65,7 @@ function hubData(){
  const led=isLed(it),found=!led||['있음','위치다름'].includes(it.chk),a=get(it.shelf||''),b=get(locOf(it)||'');
  if(led&&!it.chk)a.left++;if(led&&it.chk==='없음')a.missing++;
  if(found){b.n++;b.q+=qtyOf(it)}
- for(const g of a===b?[a]:[a,b]){g.items.push(it);if(hits.has(it.id))g.issues++;g.at=Math.max(g.at,it.at||0,...Object.values(it.ft||{}))}
+ for(const g of a===b?[a]:[a,b]){g.items.push(it);if(hits.has(it.id))g.issues++;g.at=Math.max(g.at,it.at||0,...Object.values(it.ft||{}));g.at88=Math.max(g.at88||0,it.at||0,...Object.entries(it.ft||{}).filter(e=>!MOVEF88.has(e[0])).map(e=>e[1]))}
  if(!led||it.chk){const user=(led?it.cBy:it.by)||'미상',z=actual.get(user)||[0,0,0];z[led?1:0]++;if((led?it.cAt:it.at)>=dayStart())z[2]++;actual.set(user,z)}
  if(ledger&&!led)continue;
  if(!ledger&&!a.id&&!b.id)continue;/* v53 B1: 서가 없는 철은 등록률 분자에서도 뺌(분모인 실물 수는 실제 서가만 셈) */
@@ -77,8 +78,9 @@ function hubData(){
  const {s,n}=g,ex=s.expected,sg=s.sign;
  if(!ledger){if(ex==null){if(g.id)unknown++}/* v53 B1: 서가 없는 철 묶음('')도 '실물 수 안 적음'으로 세어 등록률·완료 예상이 영영 막혔고 칩 숫자와 달랐음. 그 묶음은 '서가 미지정' 카드로 따로 보임 */else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
  g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 안 적음':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
- g.sig=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?x.log.filter(h=>!String(h.by||'').startsWith('병합')).length:0),0) /* v85: 합칠 때 받는 쪽에만 생기는 '병합' 기록까지 세면 다른 기기의 승인이 재검토로 풀림 */,g.items.map(x=>x.id).sort().join(',')]);
- g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig&&sg.sig!==JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')])||g.block?'재검토':sg.state) /* v85: 앞 판 방식으로 만든 승인 표시도 그대로 인정 */:g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
+ g.sig85=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?x.log.filter(h=>!String(h.by||'').startsWith('병합')).length:0),0) /* v85: 합칠 때 받는 쪽에만 생기는 '병합' 기록까지 세면 다른 기기의 승인이 재검토로 풀림 */,g.items.map(x=>x.id).sort().join(',')]);
+ g.sig=JSON.stringify([n,g.q,g.at88||0,ex,g.items.reduce((a,x)=>a+(x.log?x.log.filter(h=>!String(h.by||'').startsWith('병합')&&!MOVEF88.has(h.f)).length:0),0),g.items.map(x=>x.id).sort().join(',')]);/* v88: 이동 계획(옮길 서가·이동 기록)만 바뀐 것은 철 내용이 그대로이므로 승인 표시를 풀지 않음. 전에는 계획을 세우거나 취소하면 승인한 서가가 재검토로 바뀜 */
+ g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig&&sg.sig!==g.sig85&&sg.sig!==JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')])||g.block?'재검토':sg.state) /* v85: 앞 판 방식으로 만든 승인 표시도 그대로 인정 */:g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
  }
  return {list,actual,people,done,total,unknown,ledger}
 }

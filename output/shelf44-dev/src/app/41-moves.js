@@ -88,8 +88,11 @@ function union34(x,y){
  if(changed)x.moves34=[...known.values()];
  return changed
 }
+/* v88: 이동 계획 칸. 계획을 세우거나 취소하는 것은 철 내용을 바꾸지 않으므로 서가 승인을 풀지 않음 */
+const MOVEF88=new Set(['to','mvd','mvBy','mvFrom','leg34','moves34']),noInv88=new Map();
 function record34(x,action,from,to,method,note='',t=now()){
  const last=current34(x),ref=last?.id||null;
+ if(action==='plan'||action==='cancel'){noInv88.set(x.id,x.shelf+'|'+(x.real||''));queueMicrotask(()=>noInv88.delete(x.id))}
  if(action==='plan'){
  if(x.to&&!x.mvd&&x.to!==to)push34(x,'cancel',from,x.to,method,{note:'목적지 변경'},t);
  push34(x,'plan',from,to,method,{note,ref},t);
@@ -652,4 +655,4 @@ async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvF
 
 /* v37: 상자 옮기기·서가 옮기기·일괄 서가 바꾸기처럼 이동 기록 밖에서 서가를 바꿀 때, 이미 끝난 이동의 목적지(to)도 따라가게 함
    (그대로 두면 마감 점검이 '경로 확인'으로 잡고 검토 화면에 옛 목적지 서가에 있다고 나옴) */
-function followMv37(x,sh,t){if(x&&x.mvd&&x.to&&x.to!==sh)setF(x,'to',sh,t)}
+function followMv37(x,sh,t){if(x&&x.mvd&&x.to&&x.to!==sh)setF(x,'to',sh,t);else if(x&&!isLed(x)&&!x.mvd&&x.to&&x.to===x.shelf){record34(x,'cancel',sh,x.to,'서가 바꿈','',t);noInv88.delete(x.id)}} /* v88: 계획의 받을 서가로 철을 직접 옮기면(서가 검토의 철 옮기기·목록 정리 일괄 바꾸기) 보낼 곳=받을 곳인 계획이 남아 완료도 못 했음 → 상자 옮기기(v85)처럼 계획을 끝냄 */

@@ -13,7 +13,8 @@ function blockScreen(html,acts){let o=$('#blockScr');if(!o){o=document.createEle
 let SNAP_MAX=CFG.snap.max;
 function snapFit(bytes){if(!(bytes>0))return;SNAP_MAX=Math.max(CFG.snap.min,Math.min(CFG.snap.max,Math.floor(CFG.snap.budgetMB*1048576/bytes)))}
 let snapIdx=null, snapLastT=0;
-async function snapIndex(){if(snapIdx)return snapIdx;snapIdx=(await idbGet('snapIdx'))||[];const z=snapIdx.find(x=>x.sid===M?.sid&&x.sz);if(z)snapFit(z.sz);return snapIdx}
+let snapIdxP88=null;
+async function snapIndex(){if(snapIdx)return snapIdx;/* v88: 처음 두 번 동시에 불리면 각자 목록을 읽어 나중 것이 앞 것의 사본 기록을 덮어씀 → 읽는 중인 약속을 함께 씀 */const p=snapIdxP88||(snapIdxP88=idbGet('snapIdx').finally(()=>{snapIdxP88=null}));const v=await p;if(snapIdx)return snapIdx;snapIdx=v||[];const z=snapIdx.find(x=>x.sid===M?.sid&&x.sz);if(z)snapFit(z.sz);return snapIdx}
 /* v16: 12개를 넘기면 오래된 것부터 버리되, 다른 조사의 가장 새 사본 1개와 '조사 지우기 전' 사본(최근 5개)은 지킴.
    (병합 때 파일마다 사본을 만들어 지운 조사의 유일한 사본이 밀려나던 문제) 지킬 것이 많아도 SNAP_MAX+8개에서 멈춤 */
 function snapPrune(idx){const keep=new Set(),seen=new Set();let wiped=0;if(idx[0])keep.add(idx[0]); /* v37: 보관할 것이 많으면 방금 만든 사본이 바로 버려지던 문제 */
