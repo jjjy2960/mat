@@ -1,5 +1,5 @@
 const __ENV=require('./env.js');// 12-15e 두 층 구조: 처음 질문, 띠 표시, 층 전환, 현장 층에서 숨기는 것, 메뉴, 새로고침 후 유지
-const goMode=async(pg)=>{if(!(await pg.evaluate(()=>!!document.querySelector('#layerGo45')?.getClientRects().length))){await pg.click('#more16b');await pg.waitForTimeout(300)}await pg.click('#layerGo45')};/* v100: 태블릿·PC는 모드 바꾸기 단추가 [설정 ▾] 안 */
+const goMode=async(pg)=>{if(await pg.evaluate(()=>document.documentElement.dataset.screen==='phone')){await pg.click('#menu44');await pg.waitForTimeout(400);await pg.click('#sheet44 [data-btn44=chipMode]');return}/* v109: 휴대폰은 띠 없이 [현장 메뉴] 안 */if(!(await pg.evaluate(()=>!!document.querySelector('#layerGo45')?.getClientRects().length))){await pg.click('#more16b');await pg.waitForTimeout(300)}await pg.click('#layerGo45')};/* v100: 태블릿·PC는 모드 바꾸기 단추가 [설정 ▾] 안 */
 const {chromium,devices}=require('playwright');
 (async()=>{const F=process.argv[2];const br=await chromium.launch();const bad=m=>console.log('  Error: '+m);
  for(const dev of ['PC','Galaxy Tab S4','iPhone 13']){
@@ -16,10 +16,10 @@ const {chromium,devices}=require('playwright');
   const f=await pg.evaluate(()=>({mode:localStorage.getItem('slr-mode'),band:document.querySelector('#layer45')?.textContent||'',bandVis:!!document.querySelector('#layer45')?.getClientRects().length,
     tab:document.body.dataset.tab,simple:document.body.classList.contains('simple32'),op:!!document.querySelector('#opOpen')?.getClientRects().length,
     old:['simple32','uxFocus','focus36','chipMode'].filter(i=>document.getElementById(i)?.getClientRects().length),nav:!document.querySelector('#mobile44').hidden,
-    bh:(()=>{const g=document.querySelector('#layerGo45'),pop=document.querySelector('#more16p');const open=pop&&pop.contains(g)&&pop.hidden;if(open)pop.hidden=false;const h=Math.round(g.getBoundingClientRect().height);if(open)pop.hidden=true;return h})(),scr:document.documentElement.dataset.screen}));
+    bh:(()=>{const g=document.querySelector('#layerGo45'),pop=document.querySelector('#more16p');const open=pop&&pop.contains(g)&&pop.hidden;if(open)pop.hidden=false;const h=Math.round(g.getBoundingClientRect().height);if(open)pop.hidden=true;return h})(),scr:document.documentElement.dataset.screen,menu:document.querySelector('#menu44').innerText.trim()}));
   console.log(dev,'현장 층',JSON.stringify(f));
-  if(f.mode!=='field')bad('현장 층 저장 안 됨');if(!f.band.includes('현장 모드')||!f.bandVis)bad('현장 층 띠 안 보임');if(f.op)bad('현장 층에서 작업 도구 보임');
-  if(f.old.length)bad('예전 모드 단추가 보임 '+f.old);if(!f.nav)bad('현장 층 아래 막대 없음');if(f.bh<(f.scr==='pc'?36:44))bad('층 단추가 너무 작음 '+f.bh+'px') /* v83: v79부터 PC(마우스)는 38px, 터치 기기만 44px 이상 */;if(f.tab!=='check')bad('현장 층 시작 탭이 점검이 아님');
+  if(f.mode!=='field')bad('현장 층 저장 안 됨');if(!f.band.includes('현장 모드')||!(f.scr==='phone'?!f.bandVis&&f.menu==='현장 메뉴':f.bandVis))bad('현장 층 띠 안 보임');if(f.op)bad('현장 층에서 작업 도구 보임');
+  if(f.old.length)bad('예전 모드 단추가 보임 '+f.old);if(!f.nav)bad('현장 층 아래 막대 없음');if(f.scr!=='phone'&&f.bh<(f.scr==='pc'?36:44))bad('층 단추가 너무 작음 '+f.bh+'px') /* v83: v79부터 PC(마우스)는 38px, 터치 기기만 44px 이상 */;if(f.tab!=='check')bad('현장 층 시작 탭이 점검이 아님');
   await pg.click('#menu44');await pg.waitForTimeout(400);
   const m=await pg.evaluate(()=>({tabs:[...document.querySelectorAll('[data-page44]')].map(b=>b.dataset.page44),tools:[...document.querySelectorAll('[data-btn44]')].map(b=>b.textContent.trim())}));
   console.log('  현장 층 메뉴',JSON.stringify(m));if(m.tabs.some(t=>['tidy','out','codes'].includes(t)))bad('현장 층 메뉴에 관리 탭');if(m.tools.includes('전체 도구'))bad('현장 층 메뉴에 전체 도구');

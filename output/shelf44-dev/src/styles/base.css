@@ -1698,7 +1698,7 @@ html[data-screen=phone] .mine68 #goWork68{margin-left:0;flex:1 1 100%}
 input[type=radio],input[type=checkbox]{accent-color:var(--brand)}
 #move33 #apply33:disabled{background:#e6ebed;color:#4b5a63;border-color:#c9d3d8;opacity:1}
 html[data-skin=night] #move33 #apply33:disabled{background:#2a3338!important;color:#aab6bd!important;border-color:#3b474e}/* 밤 화면의 주 단추 색 규칙이 !important라 같이 붙임 */
-html[data-skin=high] #move33 #apply33:disabled{background:#222!important;color:var(--bg)!important;border-color:var(--bg);border-style:dashed}
+html[data-skin=high] #move33 #apply33:disabled{background:#fff!important;color:#444!important;border-color:#444;border-style:dashed}/* v110: 검게 채워져 누를 수 있는 단추로 보였음 */
 
 /* v75: 태블릿 가로 입력 배치 (place75가 html.in75를 붙임) — [입력 설정]·[실물 대조]는 위 서가 줄, '직전 저장'은 번호 칸 안 */
 html.in75 #t-input .ibar .bar27{display:flex;flex-wrap:nowrap;gap:6px;margin:0}
@@ -1759,3 +1759,24 @@ html[data-screen=phone] #banner [data-a=save]{flex:none;min-height:44px;padding:
 html:root:root body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;border-color:#006359!important;font-weight:750;box-shadow:inset 0 -3px 0 #006359!important}
 html:root:root[data-skin=night] body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;border-color:#5FB8A6!important;box-shadow:inset 0 -3px 0 #5FB8A6!important}
 html:root:root[data-skin=high] body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff;border-color:#000!important;box-shadow:none!important}
+
+/* v110 밤 대장 점검: 고른 [있음]·[없음]·[위치다름…]이 고르지 않은 것과 똑같았음(고른 색은 낮에만 있었음). :not(#_)은 shell.html 밤 공통 단추 규칙이 :is(#fId)로 id만큼 세기 때문 */
+html:root:root[data-skin=night] body .cktab .ckb button:not(#_)[data-r][aria-pressed=true]{color:#fff!important;-webkit-text-fill-color:#fff;font-weight:740}
+html:root:root[data-skin=night] body .cktab .ckb button:not(#_)[data-r="있음"][aria-pressed=true]{background:#1F7A4A!important;border-color:#7FD6A6!important}
+html:root:root[data-skin=night] body .cktab .ckb button:not(#_)[data-r="없음"][aria-pressed=true]{background:#A8364B!important;border-color:#F2A3B0!important}
+html:root:root[data-skin=night] body .cktab .ckb button:not(#_)[data-r="위치다름"][aria-pressed=true]{background:#8A5312!important;border-color:#F0C27A!important}
+/* v110 밤: 저장 안내 띠가 화면에서 가장 밝아 어두운 서고에서 눈이 부심 → 머리줄 [작업 파일 저장]과 같은 어두운 노랑 */
+html:root:root[data-skin=night] body #banner .banner:not(.err){background:#3A3322;color:#FFE3A0;border-left-color:#E0A93B}
+html:root:root[data-skin=night] body #banner .banner:not(.err)::before{background:#E0A93B;color:#241A00}
+/* v110 밤: 내용이 짧은 탭에서 아래쪽 바탕색이 갈라져 보임 */
+html:root:root[data-skin=night] body{background:var(--s28)}
+/* v110 밤·고대비: 머리줄 [이 기기]의 라벨 색 점이 바탕에 묻힘 */
+html[data-skin=night] #hd button.chipdev::before{background:#FFCE64}
+html[data-skin=high] #hd button.chipdev::before{background:#000}
+/* v110 밤: 휴대폰 [입력]의 등록 구분·기록물 종류, [서가·칸]의 칸 수도 같은 까닭으로 고른 것이 안 보였음 → 대장 점검 보기 고르기와 같은 고른 색 */
+html:root:root[data-skin=night] body .chip:not(#_)[aria-pressed=true]{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;border-color:#5FB8A6!important;box-shadow:inset 0 -3px 0 #5FB8A6!important}
+/* v110 밤: 휴대폰 [입력] 위 세 칸 단추와 한 철씩 점검의 [없음]·[위치다름…]이 낮 색 그대로라 눈부심 → 뜻(빨강·주황)은 글자와 테두리로 남기고 바탕은 어둡게 */
+html:root:root[data-skin=night] body #switch50{background:#10191E!important}
+html:root:root[data-skin=night] body #switch50 button:not([aria-pressed=true]):not(.on){color:#C1D1D4!important;-webkit-text-fill-color:#C1D1D4}
+html:root:root[data-skin=night] body #ckSeq .sqbtns [data-sr="없음"]{background:#3B2023!important;color:#FFB9AE!important;-webkit-text-fill-color:#FFB9AE;border-color:#B5645A!important}
+html:root:root[data-skin=night] body #ckSeq .sqbtns [data-sr="위치다름"]{background:#3A2E17!important;color:#FFD58A!important;-webkit-text-fill-color:#FFD58A;border-color:#A8823F!important}

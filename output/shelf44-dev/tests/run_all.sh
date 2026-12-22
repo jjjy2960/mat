@@ -221,6 +221,9 @@ run t_v108_pc node t_v108.js "$F"
 DEV="iPhone 13" run t_v108_phone node t_v108.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v109 node t_v109.js "$F"   # v109 휴대폰 위쪽 줄이기, 대장 점검 고른 보기 색
 DEV="iPhone 13" run t_v109_phone node t_v109.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v110 node t_v110.js "$F"   # v110 밤·고대비에서 고른 점검 결과 보임
+DEV="iPhone 13" run t_v110_phone node t_v110.js "$F"
+run t_v110_pc node t_v110.js "$F"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

@@ -153,7 +153,7 @@ html[data-skin=day] .cktab .ckb button[data-r][aria-pressed=true]{color:white!im
 html[data-skin=day] .cktab .ckb button[data-r="있음"][aria-pressed=true]{background:#176339!important}
 html[data-skin=day] .cktab .ckb button[data-r="없음"][aria-pressed=true]{background:#a12439!important}
 html[data-skin=day] .cktab .ckb button[data-r="위치다름"][aria-pressed=true]{background:#824609!important}
-html[data-skin=day] .cktab .ckb button[data-r][aria-pressed=true]:before{content:"✓ ";font-weight:830}
+.cktab .ckb button[data-r][aria-pressed=true]:before{content:"✓ ";font-weight:830}
 html[data-screen=tablet] body .cktab .ckb button[data-r]{min-height:48px;min-width:62px;padding:6px 10px;font-size:16px}
 html[data-screen=pc] body .cktab .ckb button[data-r]{min-height:42px}
 html[data-skin=day] body #t-hub{--ink:#142a31;--teal:#006359}
