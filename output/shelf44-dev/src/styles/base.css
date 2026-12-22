@@ -989,7 +989,7 @@ html.rail15 #mobile44:not([hidden]) button[aria-current=true]{box-shadow:inset 3
 #hd #opOpen,#hd #opOpen.btn{background:#CCFBF1;color:#0B3A36}
 #tabs button[aria-selected=true]{border-bottom-color:var(--sel15)}
 #mobile44 button:focus-visible{outline-color:#E6FFFA}
-html[data-skin=night] #hd #opOpen.btn{background:#99F6E4!important}
+html[data-skin=night] #hd #opOpen.btn{background:var(--mint-n)!important}
 
 /* v11 작동 애니메이션 (NN/g: 작은 반응 ~100ms, 창 같은 큰 변화 200~300ms, 짧을수록 좋음 / Material: 들어올 때 감속 곡선).
    움직임은 '무엇이 바뀌었나'를 알려 줄 때만 쓰고, 기기 설정 '동작 줄이기'를 켜면 모두 끔. 도면 창(#studio38)·작업 중 창(#opWait)은 제외 */
@@ -1048,7 +1048,7 @@ html.rail15 #t-input .iwrap:has(>#uxBar){grid-template-rows:auto auto auto 1fr}
 #form .numbox,.numbox{background:#fff;border:2px solid #d9c57a;box-shadow:inset 8px 0 var(--lab)}
 #form .numbox #fId{color:var(--ink)}
 html[data-skin=night] .numbox{background:#132a2c;border-color:#8a7a3a}
-html[data-skin=night] .numbox #fId{color:#fff}
+html[data-skin=night] .numbox #fId{color:var(--ink-n0)}
 
 /* ===== v12 고치면 좋은 것 5~9 ===== */
 /* 5. 세로 탭 줄: 아이콘+글자(가로 레일과 같은 모양), 뒤 3개도 같은 진하기 */
@@ -1142,7 +1142,7 @@ html[data-skin=night] :is(button.c46,#conf46,button.k48,#tdFilters button):is([a
 html[data-skin=night] .numbox input#fId:not(#_){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
 html[data-skin=night] .numhint:not(#_){background:transparent!important;color:#bcd4d9!important}
 html[data-skin=night] .dens button:not(#_){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:#fff!important}
+html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:var(--ink-n0)!important}
 html:not(.research16) .research16{display:none!important}
 
 /* v18: 복구 지점(되돌리기)은 저장 버튼과 헷갈리지 않게 되돌림(기록) 아이콘 */
@@ -1179,11 +1179,11 @@ html:root[data-skin=night] body{background:var(--bg);color:var(--ink)}
 html:root[data-skin=night] #main44,html:root[data-skin=night] .zone,html:root[data-skin=night] .form,html:root[data-skin=night] .card,html:root[data-skin=night] #hd{background:var(--pan)!important;color:var(--ink)}
 html:root[data-skin=night] #tabs,html:root[data-skin=night] #mobile44{background:#0e1214!important}
 html:root[data-skin=night] #tabs button,html:root[data-skin=night] #mobile44 button{color:#cfd8db!important}
-html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:var(--brand-l)!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 #72d2c0}
+html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:var(--brand-l)!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 var(--teal-n)}
 html:root[data-skin=night] input,html:root[data-skin=night] select,html:root[data-skin=night] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid #75848b!important}
 html:root[data-skin=night] input::placeholder,html:root[data-skin=night] textarea::placeholder{color:var(--mut)!important;opacity:1}
 html:root[data-skin=night] .btn,html:root[data-skin=night] button.btn{background:var(--raise23);color:var(--ink);border:1px solid var(--line)}
-html:root[data-skin=night] .btn.p,html:root[data-skin=night] #opOpen.btn,html:root[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
+html:root[data-skin=night] .btn.p,html:root[data-skin=night] #opOpen.btn,html:root[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:var(--ink-n0)!important;border-color:var(--brand)!important}
 html:root[data-skin=night] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--labk)!important}
 html:root[data-skin=night] .numbox *,html:root[data-skin=night] .numbox input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
 html:root[data-skin=night] .idt{background:var(--lab)!important;color:var(--labk)!important;border:1px solid var(--labk)}
@@ -1230,7 +1230,7 @@ html:root[data-skin=high] #hd #layer45:not(#_){background:var(--ink)!important;c
 /* v25 대비 자동 검사(cscan)에서 찾은 것 */
 /* 다크: 서가 진행 지도·서가 판의 칸(흰 칸·밝은 청록 단계·밝은 파랑 지금 칸) */
 html:root[data-skin=night] .cell:not(#_){background:var(--raise23);border-color:var(--line);color:var(--ink)} /* v39: 정의 없는 --raise·--fline 때문에 칸이 투명·흰 테두리였던 것 */
-html:root[data-skin=night] .cell.has.lv1:not(#_){background:#1e3532}
+html:root[data-skin=night] .cell.has.lv1:not(#_){background:var(--surf-n2)}
 html:root[data-skin=night] .cell.has.lv2:not(#_){background:#22463f}
 html:root[data-skin=night] .cell.has.lv3:not(#_){background:#28594f}
 html:root[data-skin=night] .cell.has.lv4:not(#_){background:#2f6c60}
@@ -1238,7 +1238,7 @@ html:root[data-skin=night] :is(.cell.done,.cell.has.done):not(#_){background:#1d
 html:root[data-skin=night] :is(.cell.now,.cell.has.now,.cell.done.now):not(#_){background:#24508f;border-color:#8fb4ff;color:#fff}
 html:root[data-skin=night] .cell:not(#_) :is(small,b,span){color:inherit}
 html:root[data-skin=night] :is(.rkrow,.note):not(#_){background:var(--pan);border-color:var(--line)}
-html:root[data-skin=night] #uxShelfRows button[aria-current=true]:not(#_){background:#1e3532;box-shadow:inset 4px 0 var(--accent,#72d2c0);color:var(--ink)}
+html:root[data-skin=night] #uxShelfRows button[aria-current=true]:not(#_){background:var(--surf-n2);box-shadow:inset 4px 0 var(--accent,var(--sel15));color:var(--ink)}
 html:root[data-skin=night] #uxShelfRows button[aria-current=true] :is(b,small,span){color:inherit}
 html:root[data-skin=night] details.danger>summary{color:var(--warn,var(--warn))}
 /* 고대비: 단계 번호(검정 위 검정), 고른 버튼(진한 바탕 위 진한 글자) */
@@ -1256,8 +1256,8 @@ html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout
 html:root[data-skin=night] #studio38 :is(#panel42,#room44,#layout39,#info40,aside details)>summary:not(#_){color:var(--accent,#72d2c0)!important}
 html:root[data-skin=night] #studio38 :is(#hint42,#loc40,.map54,details,section):not(#_){background:var(--pan)!important;border-color:var(--line)!important;color:var(--ink)}
 html:root[data-skin=night] #studio38 :is(#hint42,#loc40,details,section) :is(p,small):not(#_){color:var(--mut)!important}
-html:root[data-skin=night] #studio38 #state40:not(#_){color:var(--accent,#72d2c0)!important}
-html:root[data-skin=night] #studio38 summary:not(#_){color:var(--accent,#72d2c0)!important}
+html:root[data-skin=night] #studio38 #state40:not(#_){color:var(--accent,var(--teal-n))!important}
+html:root[data-skin=night] #studio38 summary:not(#_){color:var(--accent,var(--teal-n))!important}
 /* v25: PC 1280~1490px에서 머리줄이 한 줄을 넘쳐 왼쪽으로 밀리고 버튼이 겹치던 것 → 두 줄로 접고 버튼 글자는 한 줄 유지 */
 #hd :is(button,.btn,.brand16,#layer45 b){white-space:nowrap}
 @media (max-width:1490px){html[data-screen=pc].hd16 #hd{flex-wrap:wrap;row-gap:8px}}
@@ -1438,7 +1438,7 @@ html:root[data-skin=night] .kind,html:root[data-skin=night] .cand,html:root[data
 html:root[data-skin=night] .kind:has(input:checked),html:root[data-skin=night] .cand.g-a,html:root[data-skin=night] .cmk button[aria-pressed=true]{background:var(--brand-l);border-color:var(--brand-d)}
 html:root[data-skin=night] .cand:hover{background:var(--raise23)}
 html:root[data-skin=night] .mr.none{color:var(--mut)}
-html:root[data-skin=night] .mr.l1{background:#1e3532}html:root[data-skin=night] .mr.l2{background:#22463f}html:root[data-skin=night] .mr.l3{background:#28594f}
+html:root[data-skin=night] .mr.l1{background:var(--surf-n2)}html:root[data-skin=night] .mr.l2{background:#22463f}html:root[data-skin=night] .mr.l3{background:#28594f}
 html:root[data-skin=night] .mr.done{background:var(--okb);border-color:var(--ok)}html:root[data-skin=night] .mr.ov{border-color:var(--warn)}
 html:root[data-skin=night] .mr.w1{background:var(--warnb)}html:root[data-skin=night] .mr.w2{background:#4a2a20}html:root[data-skin=night] .mr.w3{background:#5a3020}
 /* v39 다크: 양식 미리보기 파란 줄(열마다 들어갈 값)이 진남색 바탕에 진한 글자(1.5:1) → 흰 종이처럼 옅은 파랑 바탕·진파랑 글자(7.6:1) */
@@ -1610,7 +1610,7 @@ html:not([data-skin=night]) #tdBulk input::placeholder{color:#5b6664}
 
 /* v49 평가심의 단계 거르기: 고른 버튼이 다른 버튼과 똑같아 보였음 */
 #evBox49 [data-evf49][aria-pressed=true]{background:#0b5f57;color:#fff;border-color:#0b5f57}
-html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:#99f6e4;color:#06201d;border-color:#99f6e4}
+html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:var(--mint-n);color:#06201d;border-color:var(--mint-n)}
 html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
 
 /* v50: 양식 저장 줄·연속 없음 기준 고르기 — 고르기 상자가 줄 전체로 늘어나 버튼이 아래로 밀리던 것 */

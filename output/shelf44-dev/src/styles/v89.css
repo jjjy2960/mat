@@ -10,7 +10,7 @@ html:root:root[data-skin=high] body #hd#hd #layer45 b{background:var(--bg)!impor
 /* 2. 이어받은 값: 파랑 → 연한 청록 + 왼쪽 막대 (파랑은 '저장 파일'·'초점'에도 쓰여 뜻이 겹쳤음) */
 html:root:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#E3F2EE!important;color:#0B3B35!important}
 html:root:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#4E8F84!important}
-html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:#5FB8A6!important;color:#E6F6F2!important}
+html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:var(--focus-n)!important;color:#E6F6F2!important}
 html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:var(--bg)!important;color:var(--ink)!important;border-color:var(--ink)!important}
 html:root:root body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72}
 html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 var(--ink)}
@@ -23,16 +23,16 @@ html:root:root body #t-input #form .carried:focus:not([aria-invalid=true]){box-s
 
 /* 4. [작업 도구]: 주 동작과 같은 채운 청록 → 보조 단추 (한 화면에 채운 강조는 저장 하나) */
 html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #opOpen.btn{background:var(--s28)!important;color:var(--ink)!important;border:1px solid #8FA3A6!important}
-html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:#E8F1F0!important;border:1px solid #4F656C!important}
+html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:var(--ink-n2)!important;border:1px solid #4F656C!important}
 html:root:root[data-skin=high] body #hd#hd #opOpen.btn{background:var(--bg)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
 
 /* 5. [작업 파일 저장]: 파란 바탕 → 흰 바탕 + 청록 테두리(알림이 있는 보조). 위험 상태(.warn)는 그대로 */
 html:root:root[data-skin=day] body #hd#hd #saveSt .sv60:not(.warn){background:var(--s28)!important;color:var(--brand-d)!important;border:1.5px solid var(--brand)!important}
-html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid #5FB8A6!important}
+html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid var(--focus-n)!important}
 
 /* 6. 모드 표시(관리 모드·현장 모드): 민트·호박 강조 → 회색 알약 (모드는 상태이지 누를 곳이 아님) */
 html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #layer45 b{background:#EEF2F2!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:#E8F1F0!important;border:1px solid #3B5058!important}
+html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:var(--ink-n2)!important;border:1px solid var(--line-n2)!important}
 
 /* 7. 입력 줄 보조 단추 [입력 설정]·[실물 대조]·[길 안내]: 민트 바탕 → 다른 보조 단추와 같은 흰 바탕 */
 html:root:root[data-skin=day] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#142A31!important;border-color:#8FA3A6!important}
@@ -53,7 +53,7 @@ html:root:root:is([data-skin=night],[data-skin=high]) body :is(#tabs#tabs#tabs,#
 
 /* 11. "앞 철에서 이어받음" 안내 줄: 호박색 막대 → 이어받은 칸과 같은 청록 막대 (같은 뜻은 같은 색) */
 html:root:root body #t-input #form #compare50:not(#_){border-left-color:#2F7F72!important}
-html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:#5FB8A6!important}
+html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:var(--focus-n)!important}
 html:root:root[data-skin=high] body #t-input #form #compare50:not(#_){border-left-color:var(--ink)!important}
 /* 12. 고대비: 위험 단추는 흰 바탕 + 빨간 테두리·글자(분홍 바탕 없앰), 안내 글(placeholder)은 기울이지 않음(한글 기울임은 읽기 어려움) */
 html:root:root[data-skin=high] body #qClear.btn{background:var(--bg)!important;color:var(--warn)!important;border:2px solid var(--warn)!important}

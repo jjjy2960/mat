@@ -27,8 +27,8 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[d
 #kb91 .kbl91{flex:none;font-size:13px;color:#4A6268;margin-left:6px}
 #kb91 .kbr91.on91{background:#DDF1EC;border-color:#006359;font-weight:750}
 #kb91 .kbs91{margin-left:auto;background:#006359;border-color:#006359;color:#fff;font-weight:750;padding-inline:16px}
-html[data-skin=night] #kb91{background:#10201F;border-top-color:#3B5058}
-html[data-skin=night] #kb91 button{background:#16262B;border-color:#3B5058;color:#E8F1F0}
+html[data-skin=night] #kb91{background:#10201F;border-top-color:var(--line-n2)}
+html[data-skin=night] #kb91 button{background:#16262B;border-color:var(--line-n2);color:var(--ink-n2)}
 html:root:root[data-skin=night] body #kb91 .kbs91.btn{background:#80e6cd!important;border-color:#80e6cd!important;color:#082e2b!important;-webkit-text-fill-color:#082e2b}
 html[data-skin=high] #kb91{background:var(--bg);border-top:2px solid var(--ink)}
 html[data-skin=high] #kb91 button{background:var(--bg);border:2px solid var(--ink);color:var(--ink);-webkit-text-fill-color:var(--ink)}
@@ -50,9 +50,9 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNe
 #more16p #layerGo45{font-weight:700;border-bottom:2px solid var(--line,#d0d7de)}
 html.hd16 #hd #layer45 .cur100{cursor:pointer}
 /* v100: 밤 화면에서 [설정 ▾] 메뉴가 흰 바탕에 밝은 글자(--ink가 밤에는 밝은 색)라 거의 안 보였음 → 밤에는 어두운 바탕 */
-html:root[data-skin=night] body #hd #more16p{background:#16262B;border:1px solid #3B5058}
-html:root[data-skin=night] body #hd #more16p .btn{background:#1C2F35!important;color:#E8F1F0!important;-webkit-text-fill-color:#E8F1F0;border-color:#3B5058!important}
-html:root[data-skin=night] body #hd #more16p .btn svg{stroke:#E8F1F0!important}
-html:root[data-skin=night] body #hd #more16p #layerGo45{border-bottom:2px solid #5FB8A6!important}
+html:root[data-skin=night] body #hd #more16p{background:#16262B;border:1px solid var(--line-n2)}
+html:root[data-skin=night] body #hd #more16p .btn{background:#1C2F35!important;color:var(--ink-n2)!important;-webkit-text-fill-color:var(--ink-n2);border-color:var(--line-n2)!important}
+html:root[data-skin=night] body #hd #more16p .btn svg{stroke:var(--ink-n2)!important}
+html:root[data-skin=night] body #hd #more16p #layerGo45{border-bottom:2px solid var(--focus-n)!important}
 /* v100: 밤 화면에서 [위치]만 예전 채운 초록으로 남아 '눌린 상태'처럼 보였음(낮·고대비는 v89에서 이웃 단추와 맞췄으나 밤이 빠짐) → 이웃 단추 [입력 설정]·[실물 대조]와 같게 */
-html:root:root[data-skin=night] body #t-input #route27{background:#19272D!important;color:#E8F1F0!important;-webkit-text-fill-color:#E8F1F0;border-color:#3B5058!important}
+html:root:root[data-skin=night] body #t-input #route27{background:var(--s28)!important;color:var(--ink-n2)!important;-webkit-text-fill-color:var(--ink-n2);border-color:var(--line-n2)!important}

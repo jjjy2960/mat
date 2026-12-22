@@ -52,7 +52,7 @@ html #create76 .kinds{margin:0;gap:12px}
 html #create76 .kind{display:flex;align-items:flex-start;gap:10px;padding:15px 12px;border:1px solid var(--ctl);border-radius:11px;cursor:pointer}
 html #create76 .kind b{display:block;font-size:17px;line-height:1.3}
 html #create76 .kind small{font-size:14px;line-height:1.5;display:block;margin-top:5px;color:var(--mut)}
-html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:var(--brand-d)}
+html[data-skin=day] #create76 .kind:has(:checked){background:var(--tint-d)!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:var(--brand-d)}
 html #create76 input[type=radio]{width:19px;height:19px;flex:none;accent-color:var(--brand);margin:1px 0}
 html #create76 .preset51{margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 16px}
 #create76 .preset51 label{grid-column:1/-1}
@@ -125,7 +125,7 @@ html[data-screen=pc] body #t-input #form :is(#compare50,#numHint):not([hidden]){
 html[data-screen=pc] body #t-input #form #compare50:not([hidden]){display:inline-block;margin-right:9px}
 html[data-screen=pc] body:not(.experienced13) #t-input #form #numHint:not([hidden]){display:inline-block}
 html[data-skin=day] #t-input .ibar{background:var(--s28)!important;border-radius:12px;border:1px solid var(--line)!important}
-html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:var(--brand-d);background:#e5f6f1;border:1px solid #4c7975!important}
+html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:var(--brand-d);background:var(--tint-d);border:1px solid #4c7975!important}
 html[data-skin=day] #t-input #form:not(.edit) .numbox{background:#fff2ce!important;border:1px solid #865910!important;border-radius:11px}
 html[data-skin=day] #t-input #form:not(.edit) #fId{color:#312308;background:transparent!important}
 html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:2px solid transparent!important} /* v94: none → 투명(강제 색에서 초점 보이게) */
@@ -190,12 +190,12 @@ html body #t-input #form .repeat76{margin:0;padding-top:3px}
 html body #t-input #form #lastI32{font-weight:520}
 html body #t-input #form #lastI32 b{font-weight:740}
 html[data-skin=day] body #t-hub .stats>div:first-child{background:#164449;color:#edf9f6}
-html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid var(--brand-l)}
+html[data-skin=day] body #t-hub .mine68{background:var(--tint-d);border:1px solid var(--brand-l)}
 html[data-skin=day] body #t-hub .mine68 :is(.who68,b){color:#06463f}
 html[data-skin=day] body #t-hub progress{accent-color:var(--brand)}
 html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:var(--brand);color:white;border-radius:9px}
 html body #move33 .flow33 button{font-weight:730;min-height:45px}
-html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:var(--brand-d);border-color:#4c7975}
+html[data-skin=day] body #t-start .steps .now button{background:var(--tint-d);color:var(--brand-d);border-color:#4c7975}
 html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:var(--s28)}
 html[data-skin=day] body #t-start #stTodo .tdc.w{background:#fff5df;border-color:#f0d49a}
 html body #t-tidy #tdWrap :is([data-c],#tdAll){width:21px;height:21px;min-width:21px;min-height:21px;accent-color:var(--brand);vertical-align:middle;margin:0}

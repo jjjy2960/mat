@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-22-141">
-<title>서가전수조사 v100 · 서가 목록 작성</title>
+<meta name="app-version" content="2026-12-22-142">
+<title>서가전수조사 v101 · 서가 목록 작성</title>
 <style>
 /* v95: 색 역할 변수를 한곳에. 이전에는 같은 변수를 :root·html.hc·html[data-skin=..]·@media screen 안에서 10~15번 겹쳐 정의해,
    화면과 인쇄의 값이 서로 달랐음(인쇄는 v76 이전 색). 값은 v94 화면에서 실제로 쓰이던 값 그대로(교훈 153). 테마별 값은 여기서만 바꿉니다. */
@@ -18,6 +18,9 @@ html[data-skin=high]{--accent:#003d36;--bg:#ffffff;--blue:#1d56d0;--blueb:#eaf0f
 html[data-skin=high].hc{--blue:#123fa8;--cau:#5c3b00}
 /* v95: 종이는 늘 흰 바탕이므로, 밤·고대비로 쓰다가 인쇄해도 낮 색으로(전에는 밤 글자색이 흰 종이에 섞여 들어감) */
 @media print{html[data-skin=night],html[data-skin=high]{--accent:#006359;--bg:#ecf2f2;--blue:#1d56d0;--blueb:#eaf0ff;--box:#9a6b2c;--boxb:#f3ead9;--boxk:#5d3d12;--brand:#006359;--brand-d:#06463f;--brand-l:#d9f0eb;--cau:#7a4f00;--caub:#fff4d6;--ctl:#687e82;--edge16:#c5d3d5;--fg:#142a31;--focus:#1849ac;--hdbg16:#ffffff;--ink:#142a31;--lab:#ffce64;--labk:#3a2e00;--line:#c5d3d5;--line2:#dfe8e8;--mut:#425860;--navbar16:#006359;--navbg16:#eef3f2;--navsel16:#b9f2e5;--navtx16:#3c5054;--ok:#165f39;--okb:#e5f4eb;--pan:#fff;--s28:#fff;--sel15:#006359;--teal:#006359;--track:#dce9e8;--warn:#8d3317;--warnb:#fff0e7}}
+/* v101 B1-2: 밤·낮 전용 규칙에서 3번 이상 같은 값으로 적혀 있던 숫자 색에 이름을 붙임(값은 그대로) */
+html[data-skin=night]{--ink-n2:#e8f1f0;--ink-n0:#ffffff;--line-n2:#3b5058;--focus-n:#5fb8a6;--mint-n:#99f6e4;--teal-n:#72d2c0;--surf-n2:#1e3532}
+:root,html[data-skin=day]{--tint-d:#e5f6f1}
 
 
 :root{--fs-1:13px;--fs-2:14px;--fs-3:15px;--fs-4:17px;--fs-5:22px;--r:8px}
@@ -1009,7 +1012,7 @@ html.rail15 #mobile44:not([hidden]) button[aria-current=true]{box-shadow:inset 3
 #hd #opOpen,#hd #opOpen.btn{background:#CCFBF1;color:#0B3A36}
 #tabs button[aria-selected=true]{border-bottom-color:var(--sel15)}
 #mobile44 button:focus-visible{outline-color:#E6FFFA}
-html[data-skin=night] #hd #opOpen.btn{background:#99F6E4!important}
+html[data-skin=night] #hd #opOpen.btn{background:var(--mint-n)!important}
 
 /* v11 작동 애니메이션 (NN/g: 작은 반응 ~100ms, 창 같은 큰 변화 200~300ms, 짧을수록 좋음 / Material: 들어올 때 감속 곡선).
    움직임은 '무엇이 바뀌었나'를 알려 줄 때만 쓰고, 기기 설정 '동작 줄이기'를 켜면 모두 끔. 도면 창(#studio38)·작업 중 창(#opWait)은 제외 */
@@ -1068,7 +1071,7 @@ html.rail15 #t-input .iwrap:has(>#uxBar){grid-template-rows:auto auto auto 1fr}
 #form .numbox,.numbox{background:#fff;border:2px solid #d9c57a;box-shadow:inset 8px 0 var(--lab)}
 #form .numbox #fId{color:var(--ink)}
 html[data-skin=night] .numbox{background:#132a2c;border-color:#8a7a3a}
-html[data-skin=night] .numbox #fId{color:#fff}
+html[data-skin=night] .numbox #fId{color:var(--ink-n0)}
 
 /* ===== v12 고치면 좋은 것 5~9 ===== */
 /* 5. 세로 탭 줄: 아이콘+글자(가로 레일과 같은 모양), 뒤 3개도 같은 진하기 */
@@ -1162,7 +1165,7 @@ html[data-skin=night] :is(button.c46,#conf46,button.k48,#tdFilters button):is([a
 html[data-skin=night] .numbox input#fId:not(#_){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
 html[data-skin=night] .numhint:not(#_){background:transparent!important;color:#bcd4d9!important}
 html[data-skin=night] .dens button:not(#_){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:#fff!important}
+html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:var(--ink-n0)!important}
 html:not(.research16) .research16{display:none!important}
 
 /* v18: 복구 지점(되돌리기)은 저장 버튼과 헷갈리지 않게 되돌림(기록) 아이콘 */
@@ -1199,11 +1202,11 @@ html:root[data-skin=night] body{background:var(--bg);color:var(--ink)}
 html:root[data-skin=night] #main44,html:root[data-skin=night] .zone,html:root[data-skin=night] .form,html:root[data-skin=night] .card,html:root[data-skin=night] #hd{background:var(--pan)!important;color:var(--ink)}
 html:root[data-skin=night] #tabs,html:root[data-skin=night] #mobile44{background:#0e1214!important}
 html:root[data-skin=night] #tabs button,html:root[data-skin=night] #mobile44 button{color:#cfd8db!important}
-html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:var(--brand-l)!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 #72d2c0}
+html:root[data-skin=night] #tabs button.on,html:root[data-skin=night] #tabs button[aria-current],html:root[data-skin=night] #mobile44 button.on{background:var(--brand-l)!important;color:#cfd8db!important;box-shadow:inset 3px 0 0 var(--teal-n)}
 html:root[data-skin=night] input,html:root[data-skin=night] select,html:root[data-skin=night] textarea{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid #75848b!important}
 html:root[data-skin=night] input::placeholder,html:root[data-skin=night] textarea::placeholder{color:var(--mut)!important;opacity:1}
 html:root[data-skin=night] .btn,html:root[data-skin=night] button.btn{background:var(--raise23);color:var(--ink);border:1px solid var(--line)}
-html:root[data-skin=night] .btn.p,html:root[data-skin=night] #opOpen.btn,html:root[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:#ffffff!important;border-color:var(--brand)!important}
+html:root[data-skin=night] .btn.p,html:root[data-skin=night] #opOpen.btn,html:root[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:var(--ink-n0)!important;border-color:var(--brand)!important}
 html:root[data-skin=night] .numbox{background:var(--raise23)!important;color:var(--ink)!important;border:1px solid var(--labk)!important}
 html:root[data-skin=night] .numbox *,html:root[data-skin=night] .numbox input{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)}
 html:root[data-skin=night] .idt{background:var(--lab)!important;color:var(--labk)!important;border:1px solid var(--labk)}
@@ -1250,7 +1253,7 @@ html:root[data-skin=high] #hd #layer45:not(#_){background:var(--ink)!important;c
 /* v25 대비 자동 검사(cscan)에서 찾은 것 */
 /* 다크: 서가 진행 지도·서가 판의 칸(흰 칸·밝은 청록 단계·밝은 파랑 지금 칸) */
 html:root[data-skin=night] .cell:not(#_){background:var(--raise23);border-color:var(--line);color:var(--ink)} /* v39: 정의 없는 --raise·--fline 때문에 칸이 투명·흰 테두리였던 것 */
-html:root[data-skin=night] .cell.has.lv1:not(#_){background:#1e3532}
+html:root[data-skin=night] .cell.has.lv1:not(#_){background:var(--surf-n2)}
 html:root[data-skin=night] .cell.has.lv2:not(#_){background:#22463f}
 html:root[data-skin=night] .cell.has.lv3:not(#_){background:#28594f}
 html:root[data-skin=night] .cell.has.lv4:not(#_){background:#2f6c60}
@@ -1258,7 +1261,7 @@ html:root[data-skin=night] :is(.cell.done,.cell.has.done):not(#_){background:#1d
 html:root[data-skin=night] :is(.cell.now,.cell.has.now,.cell.done.now):not(#_){background:#24508f;border-color:#8fb4ff;color:#fff}
 html:root[data-skin=night] .cell:not(#_) :is(small,b,span){color:inherit}
 html:root[data-skin=night] :is(.rkrow,.note):not(#_){background:var(--pan);border-color:var(--line)}
-html:root[data-skin=night] #uxShelfRows button[aria-current=true]:not(#_){background:#1e3532;box-shadow:inset 4px 0 var(--accent,#72d2c0);color:var(--ink)}
+html:root[data-skin=night] #uxShelfRows button[aria-current=true]:not(#_){background:var(--surf-n2);box-shadow:inset 4px 0 var(--accent,var(--sel15));color:var(--ink)}
 html:root[data-skin=night] #uxShelfRows button[aria-current=true] :is(b,small,span){color:inherit}
 html:root[data-skin=night] details.danger>summary{color:var(--warn,var(--warn))}
 /* 고대비: 단계 번호(검정 위 검정), 고른 버튼(진한 바탕 위 진한 글자) */
@@ -1276,8 +1279,8 @@ html:root[data-skin=night] #studio38 :is(#read39,#panel42,#bar43,#room44,#layout
 html:root[data-skin=night] #studio38 :is(#panel42,#room44,#layout39,#info40,aside details)>summary:not(#_){color:var(--accent,#72d2c0)!important}
 html:root[data-skin=night] #studio38 :is(#hint42,#loc40,.map54,details,section):not(#_){background:var(--pan)!important;border-color:var(--line)!important;color:var(--ink)}
 html:root[data-skin=night] #studio38 :is(#hint42,#loc40,details,section) :is(p,small):not(#_){color:var(--mut)!important}
-html:root[data-skin=night] #studio38 #state40:not(#_){color:var(--accent,#72d2c0)!important}
-html:root[data-skin=night] #studio38 summary:not(#_){color:var(--accent,#72d2c0)!important}
+html:root[data-skin=night] #studio38 #state40:not(#_){color:var(--accent,var(--teal-n))!important}
+html:root[data-skin=night] #studio38 summary:not(#_){color:var(--accent,var(--teal-n))!important}
 /* v25: PC 1280~1490px에서 머리줄이 한 줄을 넘쳐 왼쪽으로 밀리고 버튼이 겹치던 것 → 두 줄로 접고 버튼 글자는 한 줄 유지 */
 #hd :is(button,.btn,.brand16,#layer45 b){white-space:nowrap}
 @media (max-width:1490px){html[data-screen=pc].hd16 #hd{flex-wrap:wrap;row-gap:8px}}
@@ -1458,7 +1461,7 @@ html:root[data-skin=night] .kind,html:root[data-skin=night] .cand,html:root[data
 html:root[data-skin=night] .kind:has(input:checked),html:root[data-skin=night] .cand.g-a,html:root[data-skin=night] .cmk button[aria-pressed=true]{background:var(--brand-l);border-color:var(--brand-d)}
 html:root[data-skin=night] .cand:hover{background:var(--raise23)}
 html:root[data-skin=night] .mr.none{color:var(--mut)}
-html:root[data-skin=night] .mr.l1{background:#1e3532}html:root[data-skin=night] .mr.l2{background:#22463f}html:root[data-skin=night] .mr.l3{background:#28594f}
+html:root[data-skin=night] .mr.l1{background:var(--surf-n2)}html:root[data-skin=night] .mr.l2{background:#22463f}html:root[data-skin=night] .mr.l3{background:#28594f}
 html:root[data-skin=night] .mr.done{background:var(--okb);border-color:var(--ok)}html:root[data-skin=night] .mr.ov{border-color:var(--warn)}
 html:root[data-skin=night] .mr.w1{background:var(--warnb)}html:root[data-skin=night] .mr.w2{background:#4a2a20}html:root[data-skin=night] .mr.w3{background:#5a3020}
 /* v39 다크: 양식 미리보기 파란 줄(열마다 들어갈 값)이 진남색 바탕에 진한 글자(1.5:1) → 흰 종이처럼 옅은 파랑 바탕·진파랑 글자(7.6:1) */
@@ -1630,7 +1633,7 @@ html:not([data-skin=night]) #tdBulk input::placeholder{color:#5b6664}
 
 /* v49 평가심의 단계 거르기: 고른 버튼이 다른 버튼과 똑같아 보였음 */
 #evBox49 [data-evf49][aria-pressed=true]{background:#0b5f57;color:#fff;border-color:#0b5f57}
-html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:#99f6e4;color:#06201d;border-color:#99f6e4}
+html[data-skin=night] #evBox49 [data-evf49][aria-pressed=true]{background:var(--mint-n);color:#06201d;border-color:var(--mint-n)}
 html[data-skin=high] #evBox49 [data-evf49][aria-pressed=true]{background:var(--ink);color:var(--bg);border:2px solid var(--ink)}
 
 /* v50: 양식 저장 줄·연속 없음 기준 고르기 — 고르기 상자가 줄 전체로 늘어나 버튼이 아래로 밀리던 것 */
@@ -1896,11 +1899,11 @@ html[data-skin=night] :is(#hd,#tabs){background:#092f32}html[data-skin=night] :i
 html[data-skin=night] #t-hub{--ink:#eef7f7;--teal:#87e3cf}
 html[data-skin=high] #t-hub{--ink:#000}
 html[data-skin=night] :is(#hd .btn,#t-hub .tiles button,.box h3,#tabs button,#uxWhere,.chips button,.drawer h3,.drawer label,.opRows article,.opRows p){color:#eef7f7!important}
-html[data-skin=night] #hd #opOpen{color:#213127!important}html[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:#fff!important}
+html[data-skin=night] #hd #opOpen{color:#213127!important}html[data-skin=night] #hd #opOpen.btn{background:var(--brand)!important;color:var(--ink-n0)!important}
 html[data-skin=night] :is(.t td,.t th,.t td span,.t td b,.pan h2,.form label,.form .lbl span,.list h3,.list .head,.list .row,#uxSide summary,.t td small){color:#e5eff0!important}
 html[data-skin=night] :is(.hint,.mut,.lbl){background:transparent!important;color:#bcd4d9!important}
 html[data-skin=night] input::placeholder{color:#99aeb4}
-html[data-skin=night] .btn[aria-pressed=true]{background:#10675d!important;color:#fff!important}
+html[data-skin=night] .btn[aria-pressed=true]{background:#10675d!important;color:var(--ink-n0)!important}
 #status28{font-variant-numeric:tabular-nums}#t-hub .stats>div:first-child b{color:white!important}
 @media(max-width:480px){#status28 progress{display:none}.split28{gap:5%}.split28>div+div{min-width:105px}#t-hub .zone,.charts28 section,#dash28>section{padding:12px}}
 #hd .sv:not(:empty){flex:1 1 270px;max-width:100%;min-width:min(250px,100%);overflow-wrap:anywhere}
@@ -2078,7 +2081,7 @@ body.phone32 #bar32 .ctl32{gap:4px}
 body.phone32 #bar32 .ctl32 button{font-size:14px;padding:5px 6px;flex:1 1 auto;min-height:44px}
 @media(max-width:370px){body.phone32 #bar32 .ctl32 button{font-size:13px;padding-inline:4px}}
 #help321{background:var(--brand-l);color:var(--ink);padding:8px 12px;font-size:14px}
-html[data-skin=night] #help321{background:#163f40;color:#fff}
+html[data-skin=night] #help321{background:#163f40;color:var(--ink-n0)}
 @media print{#help321{display:none!important}}
 </style><style>#move33{max-width:1220px;margin:auto;--m33:var(--accent);--bg33:var(--s28,#fff)}
 #move33 .mHead33,.flow33,.find33,.suggest33,#page33,.actions33,.path33{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -2967,7 +2970,7 @@ html #create76 .kinds{margin:0;gap:12px}
 html #create76 .kind{display:flex;align-items:flex-start;gap:10px;padding:15px 12px;border:1px solid var(--ctl);border-radius:11px;cursor:pointer}
 html #create76 .kind b{display:block;font-size:17px;line-height:1.3}
 html #create76 .kind small{font-size:14px;line-height:1.5;display:block;margin-top:5px;color:var(--mut)}
-html[data-skin=day] #create76 .kind:has(:checked){background:#e5f6f1!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:var(--brand-d)}
+html[data-skin=day] #create76 .kind:has(:checked){background:var(--tint-d)!important;border-color:#005e55!important;box-shadow:inset 0 0 0 1px #005e55;color:var(--brand-d)}
 html #create76 input[type=radio]{width:19px;height:19px;flex:none;accent-color:var(--brand);margin:1px 0}
 html #create76 .preset51{margin:0 0 12px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 16px}
 #create76 .preset51 label{grid-column:1/-1}
@@ -3040,7 +3043,7 @@ html[data-screen=pc] body #t-input #form :is(#compare50,#numHint):not([hidden]){
 html[data-screen=pc] body #t-input #form #compare50:not([hidden]){display:inline-block;margin-right:9px}
 html[data-screen=pc] body:not(.experienced13) #t-input #form #numHint:not([hidden]){display:inline-block}
 html[data-skin=day] #t-input .ibar{background:var(--s28)!important;border-radius:12px;border:1px solid var(--line)!important}
-html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:var(--brand-d);background:#e5f6f1;border:1px solid #4c7975!important}
+html[data-skin=day] #t-input #inShelf{font-size:18px;font-weight:730;color:var(--brand-d);background:var(--tint-d);border:1px solid #4c7975!important}
 html[data-skin=day] #t-input #form:not(.edit) .numbox{background:#fff2ce!important;border:1px solid #865910!important;border-radius:11px}
 html[data-skin=day] #t-input #form:not(.edit) #fId{color:#312308;background:transparent!important}
 html[data-skin=day] #t-input #form #fTitle:focus:not([aria-invalid=true]){outline:2px solid transparent!important} /* v94: none → 투명(강제 색에서 초점 보이게) */
@@ -3105,12 +3108,12 @@ html body #t-input #form .repeat76{margin:0;padding-top:3px}
 html body #t-input #form #lastI32{font-weight:520}
 html body #t-input #form #lastI32 b{font-weight:740}
 html[data-skin=day] body #t-hub .stats>div:first-child{background:#164449;color:#edf9f6}
-html[data-skin=day] body #t-hub .mine68{background:#e5f6f1;border:1px solid var(--brand-l)}
+html[data-skin=day] body #t-hub .mine68{background:var(--tint-d);border:1px solid var(--brand-l)}
 html[data-skin=day] body #t-hub .mine68 :is(.who68,b){color:#06463f}
 html[data-skin=day] body #t-hub progress{accent-color:var(--brand)}
 html[data-skin=day] body #move33 .flow33 button[aria-pressed=true]{background:var(--brand);color:white;border-radius:9px}
 html body #move33 .flow33 button{font-weight:730;min-height:45px}
-html[data-skin=day] body #t-start .steps .now button{background:#e5f6f1;color:var(--brand-d);border-color:#4c7975}
+html[data-skin=day] body #t-start .steps .now button{background:var(--tint-d);color:var(--brand-d);border-color:#4c7975}
 html[data-skin=day] body #t-start .steps .ok .n{background:#176339;color:var(--s28)}
 html[data-skin=day] body #t-start #stTodo .tdc.w{background:#fff5df;border-color:#f0d49a}
 html body #t-tidy #tdWrap :is([data-c],#tdAll){width:21px;height:21px;min-width:21px;min-height:21px;accent-color:var(--brand);vertical-align:middle;margin:0}
@@ -3757,7 +3760,7 @@ html:root:root[data-skin=high] body #hd#hd #layer45 b{background:var(--bg)!impor
 /* 2. 이어받은 값: 파랑 → 연한 청록 + 왼쪽 막대 (파랑은 '저장 파일'·'초점'에도 쓰여 뜻이 겹쳤음) */
 html:root:root[data-skin=day] body #t-input #form :is(input,select,textarea).carried:not([aria-invalid=true]){background-color:#E3F2EE!important;color:#0B3B35!important}
 html:root:root[data-skin=day] body #t-input #form .carried:not(:focus):not([aria-invalid=true]){border-color:#4E8F84!important}
-html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:#5FB8A6!important;color:#E6F6F2!important}
+html:root:root[data-skin=night] body #t-input #form .carried:not([aria-invalid=true]){background-color:#1D3634!important;border-color:var(--focus-n)!important;color:#E6F6F2!important}
 html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){background-color:var(--bg)!important;color:var(--ink)!important;border-color:var(--ink)!important}
 html:root:root body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72}
 html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 var(--ink)}
@@ -3770,16 +3773,16 @@ html:root:root body #t-input #form .carried:focus:not([aria-invalid=true]){box-s
 
 /* 4. [작업 도구]: 주 동작과 같은 채운 청록 → 보조 단추 (한 화면에 채운 강조는 저장 하나) */
 html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #opOpen.btn{background:var(--s28)!important;color:var(--ink)!important;border:1px solid #8FA3A6!important}
-html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:#E8F1F0!important;border:1px solid #4F656C!important}
+html:root:root[data-skin=night] body #hd#hd #opOpen.btn{background:transparent!important;color:var(--ink-n2)!important;border:1px solid #4F656C!important}
 html:root:root[data-skin=high] body #hd#hd #opOpen.btn{background:var(--bg)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
 
 /* 5. [작업 파일 저장]: 파란 바탕 → 흰 바탕 + 청록 테두리(알림이 있는 보조). 위험 상태(.warn)는 그대로 */
 html:root:root[data-skin=day] body #hd#hd #saveSt .sv60:not(.warn){background:var(--s28)!important;color:var(--brand-d)!important;border:1.5px solid var(--brand)!important}
-html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid #5FB8A6!important}
+html:root:root[data-skin=night] body #hd#hd #saveSt .sv60:not(.warn){background:transparent!important;color:#9FE3D2!important;border:1.5px solid var(--focus-n)!important}
 
 /* 6. 모드 표시(관리 모드·현장 모드): 민트·호박 강조 → 회색 알약 (모드는 상태이지 누를 곳이 아님) */
 html:root:root:not([data-skin=night]):not([data-skin=high]) body #hd#hd #layer45 b{background:#EEF2F2!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:#E8F1F0!important;border:1px solid #3B5058!important}
+html:root:root[data-skin=night] body #hd#hd #layer45 b{background:#22333A!important;color:var(--ink-n2)!important;border:1px solid var(--line-n2)!important}
 
 /* 7. 입력 줄 보조 단추 [입력 설정]·[실물 대조]·[길 안내]: 민트 바탕 → 다른 보조 단추와 같은 흰 바탕 */
 html:root:root[data-skin=day] body #t-input :is(#pin27,#route27,#cmp27){background:#fff!important;color:#142A31!important;border-color:#8FA3A6!important}
@@ -3800,7 +3803,7 @@ html:root:root:is([data-skin=night],[data-skin=high]) body :is(#tabs#tabs#tabs,#
 
 /* 11. "앞 철에서 이어받음" 안내 줄: 호박색 막대 → 이어받은 칸과 같은 청록 막대 (같은 뜻은 같은 색) */
 html:root:root body #t-input #form #compare50:not(#_){border-left-color:#2F7F72!important}
-html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:#5FB8A6!important}
+html:root:root[data-skin=night] body #t-input #form #compare50:not(#_){border-left-color:var(--focus-n)!important}
 html:root:root[data-skin=high] body #t-input #form #compare50:not(#_){border-left-color:var(--ink)!important}
 /* 12. 고대비: 위험 단추는 흰 바탕 + 빨간 테두리·글자(분홍 바탕 없앰), 안내 글(placeholder)은 기울이지 않음(한글 기울임은 읽기 어려움) */
 html:root:root[data-skin=high] body #qClear.btn{background:var(--bg)!important;color:var(--warn)!important;border:2px solid var(--warn)!important}
@@ -3815,7 +3818,7 @@ html:root:root #studio38 #a42[aria-pressed=true],html:root:root #studio38 #b42[a
 html:root:root .flow33 [aria-pressed=true]:not(#_){background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;font-weight:700;box-shadow:inset 0 -3px 0 #006359!important;border-color:#8FC9BE!important}
 html:root:root[data-skin=night] #studio38 header button[aria-pressed=true]:not(#_),
 html:root:root[data-skin=night] #studio38 #a42[aria-pressed=true],html:root:root[data-skin=night] #studio38 #b42[aria-pressed=true],
-html:root:root[data-skin=night] .flow33 [aria-pressed=true]:not(#_){background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;box-shadow:inset 0 -3px 0 #5FB8A6!important;border-color:#3F6E67!important}
+html:root:root[data-skin=night] .flow33 [aria-pressed=true]:not(#_){background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;box-shadow:inset 0 -3px 0 var(--focus-n)!important;border-color:#3F6E67!important}
 html:root:root[data-skin=high] #studio38 header button[aria-pressed=true]:not(#_),
 html:root:root[data-skin=high] #studio38 #a42[aria-pressed=true],html:root:root[data-skin=high] #studio38 #b42[aria-pressed=true],
 html:root:root[data-skin=high] .flow33 [aria-pressed=true]:not(#_){background:var(--bg)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);box-shadow:inset 0 -4px 0 var(--ink)!important;border:2px solid var(--ink)!important}
@@ -3857,8 +3860,8 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #fSave[d
 #kb91 .kbl91{flex:none;font-size:13px;color:#4A6268;margin-left:6px}
 #kb91 .kbr91.on91{background:#DDF1EC;border-color:#006359;font-weight:750}
 #kb91 .kbs91{margin-left:auto;background:#006359;border-color:#006359;color:#fff;font-weight:750;padding-inline:16px}
-html[data-skin=night] #kb91{background:#10201F;border-top-color:#3B5058}
-html[data-skin=night] #kb91 button{background:#16262B;border-color:#3B5058;color:#E8F1F0}
+html[data-skin=night] #kb91{background:#10201F;border-top-color:var(--line-n2)}
+html[data-skin=night] #kb91 button{background:#16262B;border-color:var(--line-n2);color:var(--ink-n2)}
 html:root:root[data-skin=night] body #kb91 .kbs91.btn{background:#80e6cd!important;border-color:#80e6cd!important;color:#082e2b!important;-webkit-text-fill-color:#082e2b}
 html[data-skin=high] #kb91{background:var(--bg);border-top:2px solid var(--ink)}
 html[data-skin=high] #kb91 button{background:var(--bg);border:2px solid var(--ink);color:var(--ink);-webkit-text-fill-color:var(--ink)}
@@ -3880,12 +3883,12 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNe
 #more16p #layerGo45{font-weight:700;border-bottom:2px solid var(--line,#d0d7de)}
 html.hd16 #hd #layer45 .cur100{cursor:pointer}
 /* v100: 밤 화면에서 [설정 ▾] 메뉴가 흰 바탕에 밝은 글자(--ink가 밤에는 밝은 색)라 거의 안 보였음 → 밤에는 어두운 바탕 */
-html:root[data-skin=night] body #hd #more16p{background:#16262B;border:1px solid #3B5058}
-html:root[data-skin=night] body #hd #more16p .btn{background:#1C2F35!important;color:#E8F1F0!important;-webkit-text-fill-color:#E8F1F0;border-color:#3B5058!important}
-html:root[data-skin=night] body #hd #more16p .btn svg{stroke:#E8F1F0!important}
-html:root[data-skin=night] body #hd #more16p #layerGo45{border-bottom:2px solid #5FB8A6!important}
+html:root[data-skin=night] body #hd #more16p{background:#16262B;border:1px solid var(--line-n2)}
+html:root[data-skin=night] body #hd #more16p .btn{background:#1C2F35!important;color:var(--ink-n2)!important;-webkit-text-fill-color:var(--ink-n2);border-color:var(--line-n2)!important}
+html:root[data-skin=night] body #hd #more16p .btn svg{stroke:var(--ink-n2)!important}
+html:root[data-skin=night] body #hd #more16p #layerGo45{border-bottom:2px solid var(--focus-n)!important}
 /* v100: 밤 화면에서 [위치]만 예전 채운 초록으로 남아 '눌린 상태'처럼 보였음(낮·고대비는 v89에서 이웃 단추와 맞췄으나 밤이 빠짐) → 이웃 단추 [입력 설정]·[실물 대조]와 같게 */
-html:root:root[data-skin=night] body #t-input #route27{background:#19272D!important;color:#E8F1F0!important;-webkit-text-fill-color:#E8F1F0;border-color:#3B5058!important}
+html:root:root[data-skin=night] body #t-input #route27{background:var(--s28)!important;color:var(--ink-n2)!important;-webkit-text-fill-color:var(--ink-n2);border-color:var(--line-n2)!important}
 </style>
 <style id="v92">
 /* ===== v92 2단계 A: 왼쪽 탭 단계 묶음 + [시작]·[작업 현황] 한 탭 ===== */
@@ -3919,7 +3922,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v100</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v101</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3950,7 +3953,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v100</div>
+   <div class="kicker76">서가전수조사　 /　 v101</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -5560,11 +5563,11 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v100';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v101';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v100';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v101';
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const content321=location.protocol==='content:';
@@ -6255,7 +6258,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v100 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v101 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -6872,7 +6875,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v100. Keep data entry and persistence in the original handlers.
+// v101. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -10477,7 +10480,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v100</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v101</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
