@@ -69,7 +69,7 @@ function savePages30(meta,map,cancellable){
  if(cancellable&&(jobCancel||LOCK_LOST))throw Error('저장 중단');
  let until=Math.min(j+32,jobs.length);
  for(;j<until;j++){const a=jobs[j];pack30(st,a,route);n+=a.length;if(a.length>1)blocks++}
- if(cancellable)waitUI('병합 저장 · 완료 전 취소 가능',n,map.size);
+ if(cancellable)waitUI('합쳐서 저장하는 중 · 완료 전 취소 가능',n,map.size);
  if(j<jobs.length){st.getKey('~').onsuccess=step;return}
  if(n!==map.size)throw Error('건수 검증 실패');
  kv.put(meta,'meta');kv.get('meta').onsuccess=e=>{if(e.target.result?.commit!==meta.commit)abort('버전 오류')};

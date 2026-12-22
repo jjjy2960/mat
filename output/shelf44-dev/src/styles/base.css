@@ -1718,3 +1718,15 @@ html.in75 #form #compare50:not([hidden]),html.in75 #form #numHint:not([hidden]){
 /* v75: 터치 PC(폭 1280 이상)에서 위 빠른 메뉴 줄(#mobile44, 약 59px)이 화면 위에 붙는데, 번호·저장 줄은 그 높이를 빼고 붙어
    [저장하고 다음 철] 가운데를 메뉴의 [이동]이 덮었음(1280×460 재현). 상태 줄은 이미 56px 아래로 내렸으므로 번호 줄도 그만큼 내림 */
 html[data-screen=pc]:not(.rail15) body:has(#mobile44:not([hidden])) #t-input .numrow{top:calc(var(--offset31,0px) + 59px)!important}
+
+/* v104 (1) 서가 지도 찾기 칸·보고서 날짜 칸만 브라우저 기본 모양이었음(기본 규칙에 search·date가 빠짐) */
+.mapq44 input[type=search],#rpDate{border:1.5px solid var(--ctl);border-radius:8px;padding:7px 10px;min-height:44px;background:var(--s28,#fff);color:var(--ink);font:inherit;font-size:16px}
+/* v104 (2) 키보드 위 막대(#kb91)가 떠 있으면 같은 저장 단추가 둘이었음 → 위쪽은 숨기고 그 자리에 지금 서가 번호 */
+#kbShelf104{display:none}
+html:root[data-screen=tablet] body.has-m:has(#kb91:not([hidden])) #t-input #form .numrow #fSave#fSave{display:none!important}
+html:root[data-screen=tablet] body.has-m:has(#kb91:not([hidden])) #kbShelf104{display:flex;align-items:center;flex:0 1 auto;min-width:0;padding:0 14px;min-height:48px;font-size:20px;font-weight:750;color:var(--brand-d);background:var(--brand-l);border-radius:10px;white-space:nowrap;order:-1}
+#kbShelf104::before{content:"서가";font-size:14px;font-weight:600;margin-right:8px}
+#kb91 .kbs91{position:sticky;right:0}
+/* v104 (3) 밤·고대비에서 막대의 '보존' 글자가 바탕과 비슷해 안 보였고, 등록 목록의 찾기 칸은 모서리·여백이 빠져 옛 모양이었음 */
+html:root:is([data-skin=night],[data-skin=high]) #kb91 .kbl91{color:var(--ink)}
+html:root:is([data-skin=night],[data-skin=high]) body #t-input .filter50 input[type=search]{border-radius:8px;padding:7px 10px}

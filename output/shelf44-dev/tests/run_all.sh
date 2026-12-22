@@ -208,6 +208,9 @@ run t_v102 node t_v102.js "$F"   # 모드 바꾸기 안내가 실제 단추 위�
 DEV="iPhone 13" run t_v102_phone node t_v102.js "$F"
 run t_v103 node t_v103.js "$F"   # 안내대로 모드 바꾸기(방향·도면 탭), 저장 단추 자리, 내보내기 모음 간격
 DEV="iPhone 13" run t_v103_phone node t_v103.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v104 node t_v104.js "$F"   # v104 전문가 평가: 라벨 단계·저장 문구·키보드 막대·새 조사 알림·합치기 낱말·번호 예시
+run t_v104_pc node t_v104.js "$F"
+DEV="iPhone 13" run t_v104_phone node t_v104.js "$F"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

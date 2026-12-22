@@ -577,7 +577,7 @@ function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.val
   $('#todayCnt').textContent=`오늘 이 기기 ${mine.length}철${rate}`}
 function renderInput(){if(!M)return;bar27();pane50('write');renderRecentT();
   paintFormLabels();
-  $('#inShelf').value=M.cur.shelf||'';
+  $('#inShelf').value=M.cur.shelf||'';$('#inShelf').placeholder=egShelf('예: 01-01');
   if(!M.cur.next||!parseId(M.cur.next))M.cur.next=nextFree(M.dev.code,1);
   else{const p=parseId(M.cur.next);const nf=nextFree(p.code,p.n);if(nf!==M.cur.next){M.cur.next=nf;markMeta();if(F.mode!=='edit')fEl('Id').value=nf}}
   if(F.mode!=='edit'&&!fEl('Id').value){setForm({id:M.cur.next},'new')}
@@ -632,5 +632,5 @@ document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||uiBusy()||document
 
 
 /* v40 처음 쓰는 작업자: 빈 목록 안내를 한 문장 대신 순서 3단계로. 지금 할 단계를 굵게 */
-function steps40(cur){const S=['서가에 붙은 번호를 위 <b>서가</b> 칸에 적거나 고르기 <span class="nw40">(예: 01-01)</span>','철 하나를 꺼내 <b>제목</b>·생산연도 적기 (모르면 [연도 모름])','철에 붙인 라벨 번호가 화면 번호와 같은지 보고 <b>[저장하고 다음 철]</b>'];
+function steps40(cur){const S=['서가에 붙은 번호를 위 <b>서가</b> 칸에 적거나 고르기 <span class="nw40">('+egShelf('예: 01-01')+')</span>','철 하나를 꺼내 <b>제목</b>·생산연도 적기 (모르면 [연도 모름])','철에 붙인 라벨 번호가 화면 번호와 같은지 보고 <b>[저장하고 다음 철]</b>'];
  return '<ol class="steps40">'+S.map((t,i)=>`<li${i+1===cur?' class="on" aria-current="step"':i+1<cur?' class="done"':''}><span>${t}</span></li>`).join('')+'</ol>'}

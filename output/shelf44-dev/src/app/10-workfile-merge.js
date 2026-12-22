@@ -10,7 +10,7 @@ async function actions49(k,id=''){
  if(!M||busyImport)return toast('조사 상태를 확인하세요','w');
  if(k==='history'){
   const ops=uiMode()!=='field'&&(M.batches||[]).length;
-  const p=modal('<h3>이력</h3><label class="fld">임시번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">임시번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'병합 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
+  const p=modal('<h3>이력</h3><label class="fld">임시번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">임시번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'합치기 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
   const field=$('#audit23'),v=await p;if(v==='undo60')return opRows('undo');if(v)return actions49(v,field.value.trim());return
  }
  if(k==='item'){if(!id){toast('관리번호를 먼저 적으세요 (예: A-0001)','n');return actions49('history')}return showHistory(id)}  /* v39: 빈 칸으로 [철 이력]을 누르면 같은 창만 다시 떠 반응이 없어 보였음 */
@@ -199,13 +199,13 @@ const MergeGuard53=(()=>{
  function capture(){return {meta:M,items:I,revision:ver,sequence:M.sequence,commit:M.commit,epoch:metaEpoch53}}
  function unchanged(g){
   if(g&&(g.meta!==M||g.items!==I||g.revision!==ver||g.sequence!==M.sequence||g.commit!==M.commit||g.epoch!==metaEpoch53))
-   throw Error('계산 중 원본이 바뀌었습니다. 다시 병합하세요.')
+   throw Error('계산 중 원본이 바뀌었습니다. 다시 합치세요.')
  }
  function validate(s){
   unchanged(s.guard);
   if(!s.guard)return;
-  if(s.items.size!==I.size+s.rep.add+(s.rep.gone23||0))throw Error('병합 전후 철 수 불일치');
-  for(const id of s.ids)if(s.items.get(id)?.id!==id)throw Error('병합 대상 번호 불일치');
+  if(s.items.size!==I.size+s.rep.add+(s.rep.gone23||0))throw Error('합치기 전후 철 수 불일치');
+  for(const id of s.ids)if(s.items.get(id)?.id!==id)throw Error('합칠 대상 번호 불일치');
   for(const id of I.keys())if(!s.items.has(id))throw Error('기존 철 누락 · '+id)
  }
  function review(s,deleted){
@@ -219,7 +219,7 @@ const MergeGuard53=(()=>{
   if(!fields.length&&!collisions.length&&!changes.length&&!deleted)return '';
   const rows=changes.concat(collisions.map(x=>[x.id,'번호 충돌',x.title]),fields.map(c=>[c.id,FNAME[c.f]||c.f,'대안 '+fcV(c.f,c.mine)+' / 적용 예정 '+fcV(c.f,c.theirs)]));
   const hint='삭제 전환 '+deleted+' · 삭제 보류 '+changes.filter(r=>r[1]==='삭제 보류').length+' · 새 항목 충돌 '+fields.length+' · 새 번호 충돌 '+collisions.length;
-  return '<div class="warnbox"><b>병합 전 확인</b><p>'+hint+'</p><div style="max-height:23vh;overflow:auto;overflow-wrap:anywhere">'+rows.slice(0,60).map(r=>'<p>'+r.map(t=>esc(String(t??'').slice(0,180))).join(' · ')+'</p>').join('')+'</div><p>최대 60건 표시 · 보류된 철은 목록 정리에서 결정하세요.</p><button type="button" id="risk53" class="btn s">전체 검토 목록 저장</button> <button type="button" class="btn s" id="pre53">병합 전 작업 저장</button><p><label><input id="ack53" type="checkbox"> 삭제·충돌 내역을 확인했습니다</label></p></div>'
+  return '<div class="warnbox"><b>합치기 전 확인</b><p>'+hint+'</p><div style="max-height:23vh;overflow:auto;overflow-wrap:anywhere">'+rows.slice(0,60).map(r=>'<p>'+r.map(t=>esc(String(t??'').slice(0,180))).join(' · ')+'</p>').join('')+'</div><p>최대 60건 표시 · 보류된 철은 목록 정리에서 결정하세요.</p><button type="button" id="risk53" class="btn s">전체 검토 목록 저장</button> <button type="button" class="btn s" id="pre53">합치기 전 작업 저장</button><p><label><input id="ack53" type="checkbox"> 삭제·충돌 내역을 확인했습니다</label></p></div>'
  }
  function bind(s){
   const ack=$('#ack53');if(!ack)return;
@@ -246,7 +246,7 @@ async function prepareStage(w){
  const pool=pool30();meta.sequence??=0;run(()=>mergeMeta(w));
  const chunk50=mode44()==='phone'?400:mode44()==='tablet'?800:1500;
  for(let j=0;j<w.items.length;j+=chunk50){
- waitUI('병합 계산',j,w.items.length);await delayFrame();if(jobCancel)throw Error('사용자 취소');
+ waitUI('합치는 중',j,w.items.length);await delayFrame();if(jobCancel)throw Error('사용자 취소');
  run(()=>{for(const a of w.items.slice(j,j+chunk50)){
  if(!parseId(a.id)||seen.has(a.id))throw Error('유효하지 않거나 중복된 번호 '+a.id);seen.add(a.id);
  let dst=meta.resolved[itemKey(a)];
@@ -286,7 +286,7 @@ async function previewStage(stage,name){
  {/* v63: 두 기기가 같은 상자 번호를 따로 만들었으면 합친 뒤 한 상자로 섞였는데 알리지 않았음 */const bx=Object.entries(meta.boxes||{}).filter(([k,b])=>{const c=M.boxes&&M.boxes[k];return b&&c&&b.dev&&c.dev&&b.dev!==c.dev}).map(([k])=>k);
  if(bx.length)tips29.push('<b>같은 상자 번호를 두 기기가 따로 만들었습니다:</b> '+bx.slice(0,8).map(esc).join(', ')+(bx.length>8?' 외 '+(bx.length-8)+'개':'')+'. 합치면 한 상자로 보입니다. 실제 상자를 확인하고 한쪽 철을 다른 번호로 옮기세요. 앞으로는 새 상자 번호에 기기 기호가 붙습니다(A-001).')}
  for(const g of moved33(stage).slice(0,6))tips29.push('<b>옮긴 서가에 새 철이 들어옵니다:</b> 이 기기에서 서가 '+esc(g.from)+(g.to?'의 철을 '+esc(g.to)+'로 옮겼는데':'를 지웠는데')+', '+esc(g.who||'상대 기기')+'가 '+esc(g.from)+'에 '+g.ids.length+'철을 넣었습니다. '+(g.to?'합친 뒤 [서가 '+esc(g.to)+'로 옮기기]를 누르면 맞출 수 있습니다.':'합친 뒤 [목록 정리]에서 서가를 고쳐 주세요.'));
- const result=modal('<h3>병합 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'병합 적용',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
+ const result=modal('<h3>합치기 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
 }
 async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로 철을 지우지 않음 */
  
@@ -376,17 +376,17 @@ function otherSurvey35(w){const codes=o=>new Set(Object.values(o?.devs||{}).map(
     (same.length?'<p class="sm"><b>라벨 기호 '+same.map(esc).join(', ')+'가 두 조사에 모두 있습니다.</b> 합치면 겹친 임시번호는 새 번호를 받으므로, 바뀐 철의 라벨을 다시 붙여야 합니다.</p>':'<p class="sm">라벨 기호는 겹치지 않아 임시번호는 그대로입니다.</p>')+
     '<p class="xs mut">다음부터는 한 기기에서 조사를 만들고 [작업 도구]의 기기별 참여 파일로 다른 기기를 시작하세요.</p>';
   return '<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>'}
-async function importWork(files,note){if(M&&!AccessQ.allow('작업 병합'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
+async function importWork(files,note){if(M&&!AccessQ.allow('작업 파일 합치기'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
  const hold36=prior36&&!prior36.chk?{id:prior36.id,key:itemKey(prior36),sid:M.sid,s:CKS.shelf}:null;
  busyImport=true;try{await receive(files,note);
  if(hold36&&M?.sid===hold36.sid&&TAB==='check'&&CKS.seq&&CKS.view==='chk'&&CKS.flt==='left'&&CKS.cid===hold36.id&&CKS.shelf===hold36.s){
  const x=I.get(hold36.id);
  if(!x||x.del||itemKey(x)!==hold36.key||x.chk||(x.shelf||'(서가 없음)')!==hold36.s){
  const next=sqNext(hold36.id)||sqList().find(sqPred);
- CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('병합으로 대상이 바뀌어 남은 철을 다시 표시했습니다.','n')
+ CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('합치기로 대상이 바뀌어 남은 철을 다시 표시했습니다.','n')
  }
  }
- }catch(e){stopWait();toast('병합 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
+ }catch(e){stopWait();toast('합치기 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
 /* v39: [저장소 원본 꺼내기] 파일(rawDump16)을 작업 파일 모양으로 바꿔 받음. 전에는 '작업 파일이 아닙니다'로 막혀 꺼낸 자료를 되살릴 길이 없었음.
    묶음(~)은 풀어서 철로 넣고, 풀지 못한 묶음은 빼고 알림 */
 function rawWork39(w,rep,name){
@@ -431,7 +431,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
      if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
      if(w.delta)(meta.applied??={})[w.delta.id]=now();
      const applied37=!first&&stamp37(stage,batch37,String(w.from?.name||'작업자 미상'));
-     const mv33=first?[]:moved33(stage);await commitStage(stage);(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('병합 완료','',r.add+' 신규 / '+r.chg+' 수정');
+     const mv33=first?[]:moved33(stage);await commitStage(stage);(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('합치기 완료','',r.add+' 신규 / '+r.chg+' 수정');
      if(applied37)changed37=applied37.key===batch37?1:0;
      rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
     }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}

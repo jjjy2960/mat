@@ -76,6 +76,8 @@ $('#shPasteGo').onclick=()=>{if(ro65())return;const bad=[],ok=[];let tab65=0;
   for(let r of $('#shPaste').value.split(/\r\n|\r|\n/)){r=r.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-');if(r.includes('\t')){r=r.split('\t').find(x=>x.trim())||'';tab65++}const k=r.trim();if(!k)continue;if(shelfBad22(k))bad.push(k);else ok.push(k)}
   const n=addShelves(ok);$('#shPaste').value=bad.join('\n');toast(`서가 ${n}개를 추가했습니다`+(tab65?` · 엑셀 여러 열 ${tab65}줄은 첫 칸만 썼습니다`:'')+(bad.length?` · ${bad.length}줄은 서가 번호 모양이 아니라 빼고 칸에 남겼습니다 (한 줄에 서가 하나, 20자 이하, ~ 쉼표 따옴표 없이. 범위는 위의 [서가·칸 만들기]를 쓰세요)`:''),bad.length?'w':'');renderCodes()};
 /* 서가 목록 + 다른 PC에서 합쳐 온 철에만 있는 서가 */
+/* v104: 서가 번호 예시를 이 조사에 맞춤. 서가가 아직 없거나 지금(없으면 첫) 서가가 글자로 시작하면 01→A로 바꿈([서가·칸] 처음 값이 A~J) */
+function egShelf(t){const f=M&&(M.cur?.shelf||Object.keys(M.shelves||{})[0]);return f&&/^\d/.test(f)?t:t.replace(/(?<!-)\b0(\d)\b/g,(m,d)=>String.fromCharCode(64+ +d))}
 const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const have=new Set(out.map(s=>s.id));for(const it of I.values()){if(!it.del&&it.shelf&&!have.has(it.shelf)){have.add(it.shelf);out.push({id:it.shelf,t:0,done:0,virt:1})}}return out.sort((a,b)=>ncmp(a.id,b.id))};
 /* ---- 서가·칸 만들기: 서가(한 면)마다 칸 수 ---- */
 function rkState(){if(!M.rk)M.rk={rows:[{a:'A',b:'J',face:1,n:6}]/* v59: 처음 값을 알파벳 서가로(A-01은 엑셀·휴대폰에서 날짜로 바뀌지 않음). 현장 번호가 숫자면 01~10으로 고쳐 씀 */,fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
@@ -159,7 +161,7 @@ function rackGrid(pick){const cnt=new Map();for(const it of live())if(!isLed(it)
  const mapq=()=>{const m=document.getElementById('stMap');if(!m)return;const n=m.querySelectorAll('.cell').length;let bar=m.previousElementSibling;
   if(n<=40){if(bar&&bar.classList.contains('mapq44'))bar.remove();return}
   if(!bar||!bar.classList.contains('mapq44')){bar=document.createElement('div');bar.className='mapq44';
-   bar.innerHTML='<input type="search" placeholder="서가 찾기 (예: 03 또는 03-05)" aria-label="서가 지도에서 서가 찾기"><label class="sm"><input type="checkbox"> 완료 안 한 칸만</label><span class="xs mut"></span>';
+   bar.innerHTML='<input type="search" placeholder="서가 찾기 ('+egShelf('예: 03 또는 03-05')+')" aria-label="서가 지도에서 서가 찾기"><label class="sm"><input type="checkbox"> 완료 안 한 칸만</label><span class="xs mut"></span>';
    m.before(bar);const q=bar.querySelector('input[type=search]'),c=bar.querySelector('input[type=checkbox]');q.value=mq;c.checked=mo;
    q.oninput=()=>{mq=q.value;flt()};c.onchange=()=>{mo=c.checked;flt()}}
   flt()};

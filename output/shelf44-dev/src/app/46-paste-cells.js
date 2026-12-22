@@ -78,12 +78,12 @@ const closeOps=()=>$('#modalBox .acts button')?.click();
 async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 /* v34 작업 도구 목록·별칭을 [찾기](Ctrl+K)에서도 같이 씀 */
-const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록·평가 (작업 이력·변경분 분할 저장·사용성 평가)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단 · 납품 전 검사'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 병합'],['joinfiles','기기별 참여 파일 만들기'],['collect','작업 파일 회수 현황'],['handoff','인수인계'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록·평가 (작업 이력·변경분 분할 저장·사용성 평가)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단 · 납품 전 검사'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','중간 삽입'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','작업 파일 합치기'],['joinfiles','기기별 참여 파일 만들기'],['collect','작업 파일 회수 현황'],['handoff','인수인계'],['compare','충돌 전후 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
 /* v44: 작업 도구에서 다른 입구와 겹치는 것을 정리.
    ZIP 시험 복원 → [저장·백업 안내 및 실행] 창에 같은 버튼이 있어 목록에서 뺌(기능 그대로).
    분할 Excel(일반) → [내보내기 모음]의 전체 작업목록이 1만 줄마다 시트를 나눠 같은 일을 해서 삭제(납품용 분할은 납품 전 검사에 그대로).
    결과보고서 → 이미 [출력] 탭에만 보였고 찾기 목록에서도 뺌(내보내기 모음 별칭으로 찾힘). 무작위 표본검수 → 이름을 v43 [검수] 카드에 맞춤 */
-const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 엑셀 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 불러오기',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장 사용성 평가',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 엑셀 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 병합 불러오기',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
 /* v62: 현장 모드에서도 관리용 도구(기준본 저장·병합·구역 배정 등)가 모두 보이고 눌렸음 → 현장용만 보이고, 나머지는 관리 모드 확인 */
 const FIELD34=new Set(['backupMenu','zip','drafts','handoff','again','health','exports','qa','plan','changes','points']);
 function toolList34(){return uiMode()==='field'?TOOLS34.filter(([k])=>FIELD34.has(k)):TOOLS34}
@@ -311,7 +311,7 @@ function anomalies27(a,similar=true){
  }return rows
 }
 async function policy27(){
- const p=rules27();if(!await modal('<h3>기관별 검사 기준</h3><p>'+esc(M.org||M.name)+' · 현재 조사에 적용</p><div class="pick27">'+entries27(['title','y1','dept','task','ret','form'],p.required||[])+'</div><label>생산연도 하한 <input id="min27" type="number" placeholder="제한 없음" value="'+esc(p.min||'')+'"></label><p class="sm">선택한 필수값 누락과 하한 미달은 납품 전 검사에 포함합니다. 기존 작업에는 병합으로 기준을 덮어쓰지 않습니다.</p>',[cancel27,yes27('기준 저장')]))return;
+ const p=rules27();if(!await modal('<h3>기관별 검사 기준</h3><p>'+esc(M.org||M.name)+' · 현재 조사에 적용</p><div class="pick27">'+entries27(['title','y1','dept','task','ret','form'],p.required||[])+'</div><label>생산연도 하한 <input id="min27" type="number" placeholder="제한 없음" value="'+esc(p.min||'')+'"></label><p class="sm">선택한 필수값 누락과 하한 미달은 납품 전 검사에 포함합니다. 기존 작업에는 합치기로 기준을 덮어쓰지 않습니다.</p>',[cancel27,yes27('기준 저장')]))return;
  const min=+$('#min27').value;if(!Number.isInteger(min)||min<0||min>THIS_YEAR)return toast('연도를 확인하세요','w');M.policy27={required:chosen27(),min};markMeta();toast('검사 기준 저장')
 }
 async function projects27(){
@@ -403,7 +403,7 @@ function tools28(options){
  const order=(field?[0,3,1,2,4]:[0,1,2,3,4]).filter(i=>(groups[i][2]+' '+groups[i][3]).split(' ').some(id=>names.has(id)));/* v62: 현장 모드에서 도구가 하나도 없는 칸(여러 기기 합치기·설정)의 이름 단추가 남았음 */
  modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+
  '<div id="toolNav28">'+[-1,...order].map(i=>'<button class="btn s" data-group="'+i+'" aria-pressed="'+(i===-1)+'">'+(i===-1?'전체':groups[i][0])+'</button>').join('')+'</div>'+
- '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다. 엑셀·보고서·표본 검수는 [출력] 탭에 있습니다.</p><p class="hint">변경분은 동일한 전체 기준본을 사용하는 기기에서 병합하세요.</p>',[{label:'닫기',v:null}]);
+ '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다. 엑셀·보고서·표본 검수는 [출력] 탭에 있습니다.</p><p class="hint">[변경분 저장] 파일은 같은 [전체 기준본]을 받은 기기끼리만 합칠 수 있습니다.</p>',[{label:'닫기',v:null}]);
  const search=$('#find28'),quick=$('#hot31'),list=$('.tools28'),buttons=new Map();
  for(const [id,label] of options){const btn=document.createElement('button');btn.dataset.op=id;btn.innerHTML=esc(label)+ico28('next');buttons.set(id,btn)}
  let group=-1;
@@ -498,7 +498,7 @@ async function collect65(){const R=collectRows65(),bad=R.filter(r=>!r.me&&r.st!=
  const v=await modal('<h3>작업 파일 회수 현황</h3><p>'+(R.length<2?'아직 이 조사에 다른 기기가 없습니다. 기기별 참여 파일을 나눠 준 뒤 그 기기의 작업 파일을 받아 합치면 여기에 나옵니다.':'기기 '+R.length+'대 · 확인할 기기 <b>'+bad.length+'</b>대')+'</p>'
   +'<div class="tablewrap"><table><thead><tr><th>기호</th><th>작업자</th><th>상태</th><th>마지막으로 받은 때</th><th>받은 파일 저장 시각</th><th>이 기기에 있는 그 기기 철</th></tr></thead><tbody>'
   +R.map(r=>'<tr'+(r.st!=='받음'&&!r.me?' class="warn"':'')+'><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.st)+'</td><td>'+(r.me?'-':r.l?esc(fmtT(r.l)):'-')+'</td><td>'+(r.me?'-':r.r?esc(fmtT(r.r)):'-')+'</td><td>'+r.n.toLocaleString()+'철</td></tr>').join('')+'</tbody></table></div>'
-  +'<p class="sm">변경분 파일로만 받은 기기는 [병합 회차] 기록에 따로 남아 여기서는 "아직 안 받음"으로 보일 수 있습니다. 받은 파일 저장 시각이 오래됐으면 그 기기에서 작업 파일을 새로 저장해 받으세요.</p>',
+  +'<p class="sm">변경분 파일로만 받은 기기는 [합치기 이력] 기록에 따로 남아 여기서는 "아직 안 받음"으로 보일 수 있습니다. 받은 파일 저장 시각이 오래됐으면 그 기기에서 작업 파일을 새로 저장해 받으세요.</p>',
   [{label:'닫기',v:null},...(R.length>1?[{label:'엑셀로 저장',v:1}]:[]),{label:'작업 파일 합치기',v:2,cls:'p'}]);
  if(v===1)await hlpXlsx('회수현황',[{name:'회수 현황',cols:['기호','작업자','상태','마지막으로 받은 때','받은 파일 저장 시각','그 기기 철 수'].map(name=>({name,w:18})),rows:R.map(r=>[r.code,r.name,r.st,r.me?'':r.l?fmtT(r.l):'',r.me?'':r.r?fmtT(r.r):'',r.n])}]);
  if(v===2)opRun('import')}
@@ -507,6 +507,6 @@ async function rounds29(){
  const snaps=(await snapIndex()).filter(x=>x.sid===M.sid&&x.why.startsWith('병합 전'));
  const unseen=safeEntries(M.zones||{}).filter(([k,z])=>!z.del&&k!==M.dev.code&&!Object.entries(M.rounds29||{}).some(([id,a])=>JSON.parse(id)[0]===M.base&&a.code===k)).map(([k,z])=>k+' · '+z.name);
  if(unseen.length)rows.push('<p>현재 기준본에서 회차가 확인되지 않은 배정자 · '+esc(unseen.join(', '))+'</p>')
- const p=modal('<h3>병합 이력 및 복구</h3><p>내 누적 변경분 발행 '+(M.round29||0)+'회</p>'+rows.join('')+'<p class="sm">수신한 회차 사이의 공백만 확인합니다. 누적본에 포함된 이전 변경도 있습니다.</p><h4>병합 직전으로 전체 복구</h4><p>해당 회차 이후 수정도 함께 되돌립니다. 현재 자료는 복구 직전에 보관합니다.</p><div class="opRows">'+snaps.map((s,i)=>'<article>'+esc(fmtT(s.t)+' · '+s.why)+' '+linkBtn(i,'복구')+'</article>').join('')+'</div>',[cancel27]);
+ const p=modal('<h3>합치기 이력 및 복구</h3><p>내 누적 변경분 발행 '+(M.round29||0)+'회</p>'+rows.join('')+'<p class="sm">수신한 회차 사이의 공백만 확인합니다. 누적본에 포함된 이전 변경도 있습니다.</p><h4>합치기 직전으로 전체 복구</h4><p>해당 회차 이후 수정도 함께 되돌립니다. 현재 자료는 복구 직전에 보관합니다.</p><div class="opRows">'+snaps.map((s,i)=>'<article>'+esc(fmtT(s.t)+' · '+s.why)+' '+linkBtn(i,'복구')+'</article>').join('')+'</div>',[cancel27]);
  $$('#modalBox [data-op]').forEach(b=>b.onclick=()=>{closeOps();setTimeout(()=>snapRestore(snaps[+b.dataset.op].k),0)});await p
 }

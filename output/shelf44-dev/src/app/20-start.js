@@ -13,10 +13,10 @@ function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledSta
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>`}
 function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
   const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','shelf',shelves.length>0,shelves.length?shelves.length+'개':''],
-    ['임시라벨 출력','labels',lab||L.length>0,''],['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
+    ['임시라벨 출력','labels',lab,!lab&&L.length?'출력 기록 없음':'',!lab&&L.length>0]/* v104: 라벨을 한 장도 안 뽑아도 철을 저장하면 ✓가 되어, 바로 아래 '아직 출력하지 않았습니다'와 서로 어긋났음. 뽑은 기록이 없으면 건너뛴 단계(점선)로 */,['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
-  let nx=S.findIndex(x=>!x[2]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
-  return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
+  let nx=S.findIndex(x=>!x[2]&&!x[4]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;
+  return `<ol class="steps">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    ${prep35()}
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 /* v35 A5: 처음 가는 날 확인 두 줄 — 이 기기 라벨을 몇 번까지 찍었나, 기기마다 기호가 다른가 (새 칸 없이 있는 자료만 읽음) */
@@ -50,7 +50,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
   if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
   let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
-  if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 저장 안 함',s:'퇴근 전에 USB나 공유 폴더에 저장하세요',btn:'작업 파일 저장'/* v90: [지금 저장]은 위 띠 [작업 파일 저장]과 같은 일인데 이름이 달랐음. 할 일 단추는 채움 없이(btn s): [시작]에 주 단추가 5개였음 */,lv:'w',act:saveWork});
+  if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 파일로 저장 안 함',s:savedHere()?'입력은 이 기기에 저장되어 있습니다. 기기 고장에 대비해 퇴근 전에 USB나 공유 폴더에도 저장하세요':'퇴근 전에 USB나 공유 폴더에 저장하세요'/* v104: '오늘 저장 안 함'만 보여 입력한 자료가 사라지는 줄 알기 쉬웠음 */,btn:'작업 파일 저장'/* v90: [지금 저장]은 위 띠 [작업 파일 저장]과 같은 일인데 이름이 달랐음. 할 일 단추는 채움 없이(btn s): [시작]에 주 단추가 5개였음 */,lv:'w',act:saveWork});
   return {C,inN,ckN}}
 function todoHtml(){const {C,inN,ckN}=todoCards();
   if(!C.length&&!inN&&!ckN)return '<div id="stTodo" hidden></div>';  /* v26: 할 일도 오늘 실적도 없으면 빈 카드를 그리지 않음 */
@@ -74,7 +74,7 @@ function renderStart(){
   $('#startHome').innerHTML=`${todoHtml()}
   <div class="pan">
    <h2>${esc(M.name)}</h2>
-   <p class="mut sm">${esc(M.org||'')} · 만든 날 ${fmtT(M.created).slice(0,10)} · 이 기기 라벨 기호 <b>${esc(M.dev.code)}</b> (${esc(M.dev.name)})</p>
+   <p class="mut sm">${M.org?esc(M.org)+' · ':''}만든 날 ${fmtT(M.created).slice(0,10)} · 이 기기 라벨 기호 <b>${esc(M.dev.code)}</b> (${esc(M.dev.name)})</p>
    ${isLedSurvey()?(()=>{const G=LG();const a=G?ledStats(ledIndex().L):{n:0,done:0,ok:0,no:0,mv:0,qd:0,qx:0};return `<div class="kpis">
     <div class="kpi"><b>${pctS(a.done,a.n)}%</b><span>점검 진행 (${a.done.toLocaleString()} / ${a.n.toLocaleString()}철)</span></div>
     <div class="kpi"><b>${a.ok.toLocaleString()}</b><span>있음</span></div>
@@ -131,7 +131,7 @@ function renderStart(){
   $('#stSave').onclick=saveWork;paintArch();todoWire();
   dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
   $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
-  $('#stImport').onclick=async()=>{/* v39: 현장 모드에서는 파일을 고른 뒤에야 막혔음(J-1) → 고르기 전에 [관리 모드로] 안내, 누르면 이어서 파일 고르기 */if(M&&!AccessQ.admin()){AccessQ.allow('작업 병합',()=>$('#stImport')?.click());return}const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
+  $('#stImport').onclick=async()=>{/* v39: 현장 모드에서는 파일을 고른 뒤에야 막혔음(J-1) → 고르기 전에 [관리 모드로] 안내, 누르면 이어서 파일 고르기 */if(M&&!AccessQ.admin()){AccessQ.allow('작업 파일 합치기',()=>$('#stImport')?.click());return}const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
   if($('#stDeskB')){$('#stDeskB').onclick=()=>deskOpen('backup');$('#stDeskE').onclick=()=>deskOpen('export')}
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=async()=>{const who=$('#stWho').value.trim(),raw=$('#stCode').value.trim();const code=raw.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
@@ -162,7 +162,8 @@ $('#nsGo').onclick=async()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg'
   const miss=[[!name,'#nsName','조사 이름'],[!who,'#nsWho','입력자 이름'],[!code||code==='L','#nsCode','라벨 기호']];
   for(const [bad,sel] of miss){const el=$(sel);if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')}
   const empty=miss.filter(m=>m[0]);
-  if(empty.length){$(empty[0][1]).focus();if(rawC&&!code&&empty.length===1)return toast(CODE_MSG39+' (아래 A·B·C·D를 눌러도 됩니다)','n');return toast(code==='L'&&empty.length===1?'라벨 기호 L은 대장 철 번호에 쓰므로 다른 글자를 고르세요':'빨간 칸을 채우세요: '+empty.map(m=>m[2]).join(', '),'n')}
+  /* v104: 빠진 칸마다 바로 아래 빨간 안내가 나오는데, 같은 말을 하는 알림이 [이 조사 만들기]를 덮었음 → 알림을 없앰 */
+  if(empty.length){$(empty[0][1]).focus();return}
   /* v62: 보관 목록에 같은 이름의 조사가 있으면 물음(새 조사 칸이 지난 값 그대로라 같은 이름 조사가 둘 생기던 것) */
   if(archOk()){const idx=await archIndex();if(idx.some(a=>a.name===name)&&!await ask61(`이 PC에 보관한 조사 중 ‘${name}’과 이름이 같은 조사가 있습니다. 그래도 새로 만들까요?`))return}
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';

@@ -7,7 +7,7 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
   const st=()=>pg.evaluate(()=>{const b=document.querySelector('#saveSt .sv60');const r=b?.getBoundingClientRect();return {t:b?.innerText||'',warn:b?.classList.contains('warn'),vis:!!r&&r.width>0,dev:document.querySelector('#saveSt .dev60')?.innerText||'',banner:document.querySelector('#banner')?.innerText.replace(/\s+/g,' ')||''}});
   let a=await st();console.log('before',JSON.stringify(a));
   if(!phone){
-    /* v83: v82부터 '작업 파일 저장 / 내보내기 전 · 바뀐 것 N건' */ if(!/작업 파일 저장 안 함|작업 파일 저장\s*내보내기 전/.test(a.t))bad('저장 전 표시: '+a.t);
+    /* v83: v82부터 '작업 파일 저장 / 내보내기 전 · 바뀐 것 N건' */ if(!/작업 파일 저장 안 함|작업 파일 저장\s*(이 )?기기에 저장됨 · 파일은 아직/ /* v104 문구 */.test(a.t))bad('저장 전 표시: '+a.t);
     if(!/이 기기/.test(a.dev))bad('브라우저 저장 보조 글씨 없음');
     if(/작업 파일을 아직/.test(a.banner))bad('PC에서 노란 띠 저장 안내가 겹침');
     const f=await dl(()=>pg.click('#saveSt .sv60'));

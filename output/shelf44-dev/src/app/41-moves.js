@@ -594,10 +594,10 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
    <div class="grid2">
     <div class="pan"><h3 style="margin-top:0">계획 ① 서가 통째로</h3>
      <p class="xs mut" style="margin:0 0 6px">한 줄에 하나: <b>보낼 서가 &gt; 받을 서가</b>. 범위도 됩니다(칸 수가 같아야 함).</p>
-     <textarea id="mvPairs" rows="4" placeholder="01-04 > 05-01&#10;01-05~01-08 > 05-02~05-05">${esc(MV.pairs||'')}</textarea>
+     <textarea id="mvPairs" rows="4" placeholder="${egShelf('01-04 > 05-01&#10;01-05~01-08 > 05-02~05-05')}">${esc(MV.pairs||'')}</textarea>
      <div class="row" style="margin-top:6px"><button class="btn p" id="mvPairGo">계획에 넣기</button></div><div id="mvPairMsg" class="sm" style="margin-top:6px"></div></div>
     <div class="pan"><h3 style="margin-top:0">계획 ② 골라서 차례로 채우기</h3>
-     <div class="grid2"><label class="fld"><span>옮길 철이 있는 서가 (비우면 전체)</span><input id="mvFrom" placeholder="예: 01-01~03-08 또는 01" value="${esc(MV.f||'')}"></label>
+     <div class="grid2"><label class="fld"><span>옮길 철이 있는 서가 (비우면 전체)</span><input id="mvFrom" placeholder="${egShelf('예: 01-01~03-08 또는 01')}" value="${esc(MV.f||'')}"></label>
       <label class="fld"><span>순서</span><select id="mvSort"><option value="shelf">지금 서가 순서 그대로</option><option value="dts">부서 → 단위과제 → 보존기간 → 종료연도</option>${soOptions()}</select></label></div>
      <div class="grid2"><label class="fld"><span>이것만 (걸러내기)</span><select id="mvFk"><option value="">(걸러내지 않음)</option>${['dept','task','ret','y2',...(LG()?['chk']:[])].map(k=>`<option value="${k}" ${fk===k?'selected':''}>${SK[k][0]}</option>`).join('')}</select></label><label class="fld"><span>값</span><select id="mvFv"></select></label></div>
      <div class="grid2"><label class="fld"><span>받을 서가</span><input id="mvTo" placeholder="예: 05-01~05-12" value="${esc(MV.t||'')}"></label><label class="fld"><span>한 칸에 권 수</span><input id="mvCap" inputmode="numeric" value="${esc(MV.c||'40')}"></label></div>
