@@ -41,12 +41,12 @@ const MOCK=()=>{/* file:// 에서는 브라우저 안 폴더(OPFS)를 못 써서
   const st=await S(()=>document.querySelector('#stSetup')?.parentElement?.innerText||document.body.innerText);
   ok(/30분/.test(st),'시작 화면에 30분 백업 상태가 안 보임');
  });
- // 2) 태블릿: 작업 파일을 한 번도 안 보냈고 바뀐 것이 30개 넘으면 위 띠에 '작업 파일 저장·보내기'
+ // 2) 태블릿: 작업 파일을 한 번도 안 보냈고 바뀐 것이 30개 넘으면 머리줄 [작업 파일 저장]이 경고색(v111)
  await base(F,40,async({pg,S})=>{
   await S(()=>{const M=__slr.M;M.dirty=(M.dirtyAtExport||0)+40;M.lastExport=0;renderBanner()});await pg.waitForTimeout(400);
-  const t=await S(()=>[...document.querySelectorAll('[data-a=save]')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()));
+  const t=await S(()=>[...document.querySelectorAll('#saveSt .sv60.warn')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()));
   console.log('  태블릿 위 띠',JSON.stringify(t));
-  ok(t.includes('작업 파일 저장·보내기'),'태블릿 위 띠에 작업 파일 보내기 알림 없음');
+  /* v111: 태블릿은 띠 대신 머리줄 단추가 경고색 */ok(t.length===1&&/40건/.test(t[0]),'태블릿 머리줄 저장 단추에 경고 없음');
  },'Galaxy Tab S7+ landscape');
  // 3) 휴대폰 도면 보기 화면: 옛 '서가명 또는 번호' 찾기는 숨김, 새 찾기와 배율 막대는 보임
  await base(F,20,async({pg,tab,S})=>{

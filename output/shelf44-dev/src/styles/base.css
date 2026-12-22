@@ -714,7 +714,6 @@ body.field #opOpen{display:none!important}
 .c46 b{font-size:22px;line-height:1.1}
 .c46 span{font-size:13px;color:var(--mut,#556)}
 .c46[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
-.c46:disabled{opacity:.5;cursor:default}
 .c46.l46 span:after{content:" ›"}
 
 /* 12-15i 양식·서가 칸 수 한꺼번에 고치기 */
@@ -1082,7 +1081,7 @@ html:not([data-skin=night]):not([data-skin=high]) #hd{background:var(--hdbg16)!i
 html:not([data-skin=night]):not([data-skin=high]) #hd :is(.btn,button.chipdev,#more16b,.gsbtn):not(#opOpen):not(.sv60){background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd :is(.btn,button.chipdev,#more16b,.gsbtn):not(#opOpen):not(.sv60):hover{background:#f1f6f5!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt .sv60{background:var(--s28)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
-html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.bad .sv60,html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.warn .sv60{background:var(--caub)!important;border-color:#E0B84A!important;color:#5A3E00!important}
+html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt.bad .sv60,html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt .sv60.warn{/* v111: 경고 표시(warn)는 단추에 붙는데 규칙은 바깥 칸을 봐서 낮 화면에서 노랗게 바뀌지 않았음 */background:var(--caub)!important;border-color:#E0B84A!important;color:#5A3E00!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #saveSt small{color:var(--mut)!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn{background:var(--brand)!important;color:var(--s28)!important;border:1px solid var(--brand)!important}
 html:not([data-skin=night]):not([data-skin=high]) #hd #opOpen.btn:hover{background:var(--brand-d)!important}
@@ -1322,11 +1321,8 @@ html:root[data-skin=night] .fmprev,html:root[data-skin=night] .fmprev :is(td,th,
 html:root[data-skin=night] #studio38 button[aria-pressed=true],html:root[data-skin=night] #studio38 .solid38{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
 
 /* v31 디자인 규칙(README 3-1-1) — 작업 현황 '처리할 일': 0인 칸은 상자 없이 뒤로 물러나고(뒤쪽 순서), 할 일이 있는 칸만 상자와 굵은 숫자로 앞에 */
-#board46 .c46:disabled{order:1;background:none!important;border-color:transparent!important;box-shadow:none!important;min-height:44px;opacity:.6}
-#board46 .c46:disabled b{font-weight:500}
-#board46 .c46:not(:disabled) b{font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums}
-#board46 .c46:not(:disabled){border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
-html[data-skin=high] #board46 .c46:disabled{opacity:1;color:#333}
+#board46 .c46 b{font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums}
+#board46 .c46{border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
 /* v31 움직임: 의미 있는 상태 변화에만, 한 가지 감속 곡선. 움직임 줄이기 설정이면 하지 않음 */
 @media (prefers-reduced-motion:no-preference){
  :root{--ease31:cubic-bezier(.16,1,.3,1)}
@@ -1780,3 +1776,14 @@ html:root:root[data-skin=night] body #switch50{background:#10191E!important}
 html:root:root[data-skin=night] body #switch50 button:not([aria-pressed=true]):not(.on){color:#C1D1D4!important;-webkit-text-fill-color:#C1D1D4}
 html:root:root[data-skin=night] body #ckSeq .sqbtns [data-sr="없음"]{background:#3B2023!important;color:#FFB9AE!important;-webkit-text-fill-color:#FFB9AE;border-color:#B5645A!important}
 html:root:root[data-skin=night] body #ckSeq .sqbtns [data-sr="위치다름"]{background:#3A2E17!important;color:#FFD58A!important;-webkit-text-fill-color:#FFD58A;border-color:#A8823F!important}
+
+/* v111: 0건인 일은 이름만 한 줄로 */
+.zero46{margin:8px 2px 0;font-size:var(--fs-2);color:var(--ink)}
+/* v111: 머리줄 조사 이름은 누르면 전체를 보여 줌 */
+#svName111{cursor:pointer}#svName111:focus-visible{outline:3px solid #277ad0;outline-offset:2px}
+/* v111: 휴대폰 관리 모드의 한 철씩 점검은 위 막대(176px)와 합계(80px)에 밀려 점검할 철이 아래 단추에 가렸음
+   → 합계는 빼고(작업 현황에 있음), 서가 고르기 말고는 [더 보기]로 접음. 상자 담기가 켜져 있으면 상자 번호는 계속 보임 */
+#ckMore111{display:none}
+body.phone32:not(.simple32) #ckBody.seqon #ckMore111{display:inline-flex;flex:none}
+body.phone32 #ckBody.seqon .cktop .ckhead{display:none}
+body.phone32 #ckBody.seqon .ckbar:not(.open111)>.grp:not(:first-child):not(:has(#ckPackNo)){display:none}

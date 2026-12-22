@@ -299,8 +299,8 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
      <div class="kpi${all.qd?'':' hide'}"><b>${all.qd.toLocaleString()}</b><span>여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}</span></div>
     </div>
     <div class="ckpbar" aria-hidden="true"><i></i></div></div></div>
-   <div class="ibar ckbar">
-    <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가">◀</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가">▶</button></div>
+   <div class="ibar ckbar${CKS.more111?' open111':''}">
+    <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가">◀</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가">▶</button><button type="button" class="btn s" id="ckMore111" aria-expanded="${!!CKS.more111}">더 보기</button></div>
     <div class="grp"><button type="button" class="btn s${CKS.seq?' p':''}" id="ckSeqBtn" aria-pressed="${!!CKS.seq}" title="한 철씩 크게 보며 숫자 키 1·2·3으로 점검">${CKS.seq?'목록으로 보기':'한 철씩 점검<span class="kk"> (1·2·3 키)</span>'}</button></div>
     <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·위치다름·다름·여러 권']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
     ${packBar()}
@@ -349,6 +349,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
   $('#ckNew').onclick=async()=>{if(s==='(서가 없음)')return toast('서가가 정해지지 않은 보기입니다. 서가를 먼저 고르세요','n');if(await setShelf(s))go('input')};
   $('#ckXlsx').onclick=ledXlsx;
+  $('#ckMore111').onclick=()=>{CKS.more111=!CKS.more111;$('#ckMore111').setAttribute('aria-expanded',String(CKS.more111));$('#ckBody .ckbar').classList.toggle('open111',CKS.more111)};
   $('#ckSeqBtn').onclick=()=>{CKS.seq=!CKS.seq;if(CKS.seq){if(CKS.flt==='all')CKS.flt='left';CKS.cid='';CKS.hist=[]}renderCheck();if(CKS.seq)goCard32()};
   box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else progress32()}
 

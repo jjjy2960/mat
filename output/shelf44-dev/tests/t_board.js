@@ -6,12 +6,12 @@ run(process.argv[2],+process.env.N||300,async({pg,tab,modal,dl,card})=>{
   await tab('hub');await pg.waitForTimeout(400);
   const info=()=>pg.evaluate(()=>{const h=document.querySelector('#t-hub');const vis=e=>e.getClientRects().length>0;
     const help=[...h.querySelectorAll('p.hint')].filter(vis).map(p=>p.textContent).join('').length;
-    return {chips:[...h.querySelectorAll('.c46')].map(b=>b.querySelector('span').textContent+'='+b.querySelector('b').textContent+(b.disabled?'(off)':'')),
+    return {zero:(h.querySelector('.zero46')?.textContent||'').split('·').filter(x=>x.trim()).length,chips:[...h.querySelectorAll('.c46')].map(b=>b.querySelector('span').textContent+'='+b.querySelector('b').textContent+(b.disabled?'(off)':'')),
       tiles:h.querySelectorAll('#hTiles button').length,page:document.querySelector('#hPage')?.textContent,head:document.querySelector('#hTilesH')?.textContent,
       all:!document.querySelector('#hAll46')?.hidden,dash:!!document.querySelector('#dash28'),help,
       people:document.querySelector('#hPeople46')?.open,screens:Math.round(h.scrollHeight/innerHeight*10)/10}});
   const a=await info();console.log('목록 조사 현황',JSON.stringify(a));
-  if(a.dash)bad('예전 서가 승인 현황(중복 목록)이 남음');if(a.chips.length<5)bad('처리할 일 숫자 부족');if(a.people)bad('배정자별 진척이 처음부터 펼쳐짐');
+  if(a.dash)bad('예전 서가 승인 현황(중복 목록)이 남음');if(a.chips.length+a.zero<5)bad('처리할 일 숫자 부족');if(a.chips.some(x=>/=0/.test(x)))bad('0건인 칸이 남음');if(a.people)bad('배정자별 진척이 처음부터 펼쳐짐');
   if(a.help>200)bad('도움말 글이 밖에 '+a.help+'자');
   const unk=+(a.chips.find(x=>x.startsWith('실물 수 안 적음'))||'=0').split('=')[1].replace(/\D/g,'');
   await pg.click('.c46[data-f46=unk]');await pg.waitForTimeout(400);const b=await info();console.log('실물 수 안 적음 누름',JSON.stringify({tiles:b.tiles,page:b.page,head:b.head,all:b.all}));

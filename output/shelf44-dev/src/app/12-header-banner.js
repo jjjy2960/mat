@@ -29,8 +29,10 @@ function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#sv
   if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · @LABEL@';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
-  s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
+  s.innerHTML=`<b id="svName111" role="button" tabindex="0" title="${esc(M.name)}">${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
   const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · @LABEL@';
+  /* v111: 긴 조사 이름은 머리줄에서 잘리는데 끝까지 볼 방법이 없었음 */
+  const nm=$('#svName111');nm.onclick=()=>modal(`<h3>조사 이름</h3><p style="overflow-wrap:anywhere">${esc(M.name)}</p>${M.org?`<p class="sm mut">${esc(M.org)}</p>`:''}`,[{label:'닫기'}]);nm.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nm.click()}};
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const content321=location.protocol==='content:';
@@ -48,8 +50,8 @@ function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
   try{sv60()}catch{}
   /* v44: 이 알림이 휴대폰에서만 떠서, 현장 주 기기인 태블릿은 하루 종일 작업 파일을 안 보내도 위 띠가 조용했음 → 터치 기기(휴대폰·태블릿) 모두. 태블릿엔 USB가 없어 '관리 PC로 보내기'로 안내 */
-  const touch44=document.documentElement.dataset.screen!=='pc';
-  if(touch44&&unsaved>CFG.reminder.unsaved&&(!M.lastExport||hrs>CFG.reminder.hours)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 보내지 않았습니다.`:'작업 파일을 아직 한 번도 보내지 않았습니다.'}<span class="bt109"> 저장해서 관리 PC로 보내 두세요.</span></span><button class="btn s p" data-a="save">작업 파일 저장·보내기</button>`);
+  const phone111=document.documentElement.dataset.screen==='phone';/* v111: 태블릿은 머리줄 [작업 파일 저장]이 같은 말을 하고 노랗게 바뀌므로 띠를 뺌. 휴대폰은 머리줄 단추가 없어 띠를 그대로 씀 */
+  if(phone111&&unsaved>CFG.reminder.unsaved&&(!M.lastExport||hrs>CFG.reminder.hours)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 보내지 않았습니다.`:'작업 파일을 아직 한 번도 보내지 않았습니다.'}<span class="bt109"> 저장해서 관리 PC로 보내 두세요.</span></span><button class="btn s p" data-a="save">작업 파일 저장·보내기</button>`);
   if(DESK&&deskErr)parts.push(`<span>자동 백업 폴더에 쓰지 못했습니다: ${esc(deskErr)}</span>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);

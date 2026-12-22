@@ -142,13 +142,16 @@ function hub(){
   const rows=Object.keys(P46).map(k=>[k,N46[k],list.filter(P46[k]).length]);
   const ext=ledger?[['left','미점검 대장 철',led.filter(a=>!a.chk).length],['없음','없음',led.filter(a=>a.chk==='없음').length],['위치다름','위치다름',led.filter(a=>a.chk==='위치다름').length]]:[];
   const conf=(M.fconf||[]).length;
+  /* v111: 0건인 칸이 절반이라 자리를 차지하고 하나가 다음 줄로 밀렸음 → 0건은 이름만 한 줄로 */
+  const all111=[...rows.map(([k,l,n])=>[l,n,'data-f46="'+k+'" aria-pressed="'+(f46===k)+'"','']),...ext.map(([k,l,n])=>[l,n,'data-st46="'+k+'" title="대장 정렬에서 보기"',' l46'])];
+  if(uiMode()!=='field')all111.push(['같은 칸 충돌',conf,'id="conf46" title="목록 정리에서 보기"',' l46']);
+  const none111=all111.filter(x=>!x[1]).map(x=>x[0]);
   $('#board46').innerHTML='<h3 class="h46">처리할 일</h3><div class="chips46" role="group" aria-label="처리할 일">'+
-   rows.map(([k,l,n])=>'<button type="button" class="c46" data-f46="'+k+'" aria-pressed="'+(f46===k)+'"'+(n?'':' disabled')+'><b>'+n.toLocaleString()+'</b><span>'+l+'</span></button>').join('')+
-   ext.map(([k,l,n])=>'<button type="button" class="c46 l46" data-st46="'+k+'"'+(n?'':' disabled')+' title="대장 정렬에서 보기"><b>'+n.toLocaleString()+'</b><span>'+l+'</span></button>').join('')+
-   '<button type="button" class="c46 l46" id="conf46"'+(conf?'':' disabled')+(uiMode()==='field'?' hidden':'')+' title="목록 정리에서 보기"><b>'+conf+'</b><span>같은 칸 충돌</span></button></div>';
+   all111.filter(x=>x[1]).map(([l,n,at,c])=>'<button type="button" class="c46'+c+'" '+at+'><b>'+n.toLocaleString()+'</b><span>'+l+'</span></button>').join('')+
+   '</div>'+(none111.length?'<p class="zero46">0건: '+none111.join(' · ')+'</p>':'');
   $$('#board46 [data-f46]').forEach(b=>b.onclick=()=>{const k=b.dataset.f46;f46=f46===k?'':k;$('#hState').value='';$('#hFind').value='';page=0;draw();board46();$('#hTilesH').tabIndex=-1;$('#hTilesH').focus({preventScroll:true});$('#hTilesH').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
   $$('#board46 [data-st46]').forEach(b=>b.onclick=()=>{back50={sid:M.sid,label:b.querySelector('span').textContent};CKS.view='sort';S44.st=b.dataset.st46;S44.open=null;S44.q='';S44.diff=S44.only=false;S44.limit=80;go('check');renderCheck()});
-  $('#conf46').onclick=()=>{back50={sid:M.sid,label:'같은 칸 충돌'};TD.filter='fconf';go('tidy')};
+  if($('#conf46'))$('#conf46').onclick=()=>{back50={sid:M.sid,label:'같은 칸 충돌'};TD.filter='fconf';go('tidy')};
   $('#hTilesH').textContent='서가별 수량과 상태'+(f46?' · '+N46[f46]+'만':'');$('#hAll46').hidden=!f46&&!$('#hFind').value&&!$('#hState').value&&!page;
  }
  function draw(){const q=$('#hFind').value.trim().toLowerCase(),st=$('#hState').value,L=list.filter(g=>(!st||g.state===st)&&(!f46||P46[f46](g))&&(g.id+' '+(g.s.asg||'')).toLowerCase().includes(q));

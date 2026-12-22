@@ -13,9 +13,9 @@ run(process.argv[2],3,async({pg,tab,S})=>{const bad=[],need=(c,m)=>{if(!c)bad.pu
  // 큰 문제 1: [시작]의 저장 안내 겹침
  const seen=()=>S(()=>({band:[...document.querySelectorAll('#banner [data-a=save]')].filter(b=>b.getClientRects().length).length,card:[...document.querySelectorAll('#stTodo [data-k=save]')].filter(b=>b.getClientRects().length).length,scr:document.documentElement.dataset.screen}));
  await S(()=>{__slr.M.dirty=(__slr.M.dirtyAtExport||0)+603;__slr.M.lastExport=0;setLayer45('admin')});await tab('start');await S(()=>renderBanner());await w();let r=await seen();need(r.card===1&&r.band===0,'[시작] 저장 안내 겹침 '+JSON.stringify(r));
- await tab('check');await S(()=>renderBanner());await w();r=await seen();if(r.scr!=='pc')need(r.band===1,'다른 탭에서 저장 띠가 사라짐');
+ await tab('check');await S(()=>renderBanner());await w();r=await seen();need(r.band===(r.scr==='phone'?1:0),'다른 탭의 저장 띠 '+r.band)/* v111: 띠는 휴대폰만 */;
  // 오늘 할 일에 저장 카드가 없으면 [시작]에서도 띠가 나와야 함
- await S(()=>{for(const x of __slr.I.values()){x.at=1;x.chkAt=1}});await tab('start');await S(()=>{renderStart();renderBanner()});await w();r=await seen();if(r.scr!=='pc'&&!r.card)need(r.band===1,'저장 안내가 하나도 없음');
+ await S(()=>{for(const x of __slr.I.values()){x.at=1;x.chkAt=1}});await tab('start');await S(()=>{renderStart();renderBanner()});await w();r=await seen();if(r.scr==='phone'&&!r.card)need(r.band===1,'저장 안내가 하나도 없음');
  // 큰 문제 2: 태블릿 [대장 점검] 첫 화면의 철 수(사용자 태블릿 크기와 1120폭)
  if(r.scr==='tablet')for(const [W,H] of [[1325,660],[1120,700]]){await pg.setViewportSize({width:W,height:H});await tab('check');await S(()=>{renderBanner();scrollTo(0,0)});await w(600);
   const q=await S(()=>{const V=[...document.querySelectorAll('#ckBody tr.ckr')].map(e=>e.getBoundingClientRect()),b=document.querySelector('#ckBody .ckbar').getBoundingClientRect();return {top:Math.round(V[0].top),n:V.filter(x=>x.bottom<=innerHeight).length,bar:Math.round(b.height),over:document.documentElement.scrollWidth>innerWidth+1}});console.log(W,JSON.stringify(q));need(q.top<=H*.55&&q.n>=3&&q.bar<80&&!q.over,W+'폭 첫 화면 '+JSON.stringify(q));await pg.screenshot({path:__dirname+'/out/v108_ck'+W+'.png',scale:'css'})}

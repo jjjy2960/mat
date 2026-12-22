@@ -24,8 +24,8 @@ const mock=eval('('+MOCK.replace(/^const MOCK=/,'').replace(/;$/,'')+')');
  });
  await base(F,10,async({pg,S})=>{
   await S(()=>{const M=__slr.M;M.dirty=(M.dirtyAtExport||0)+8;M.lastExport=0;renderBanner()});await pg.waitForTimeout(400);
-  const t=await S(()=>[...document.querySelectorAll('[data-a=save]')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()));
-  ok(t.includes('작업 파일 저장·보내기'),'알림 기준 5로 바꿨는데 바뀐 것 8개에서 알림 없음');
+  const t=await S(()=>[...document.querySelectorAll('#saveSt .sv60.warn')].filter(b=>b.offsetParent).map(b=>b.textContent.trim()));
+  ok(t.length===1,'알림 기준 5로 바꿨는데 바뀐 것 8개에서 알림 없음');
  },'Galaxy Tab S7+ landscape');
  console.log(bad.length?'결과: 실패 '+bad.length:'t_v46 모두 통과');
 })();

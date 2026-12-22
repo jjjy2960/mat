@@ -645,12 +645,14 @@ function studio38(){
  if(active)out.push(poly(top,'none','#ea8b18',3));out.push('</g>')
  }
  if(elevation&&israck(hit())){
+ /* v111: 화면에서는 표제란·범례를 빼고 서가 부분만 크게, 글자도 크게(칸의 철 수가 5px쯤이었음). 저장·인쇄(edit=false)는 그대로 */
+ const fs=(n,m)=>edit?m:n;if(edit)out[0]=out[0].replace('width="1440" height="1000" viewBox="0 0 1440 1000"','width="1332" height="655" viewBox="54 130 1332 655"');
  const o=hit(),s=spec(o),sc=Math.min(1020/s.length,536/s.height),ww=s.length*sc,hh=s.height*sc,X=(1440-ww)/2,Y=785-hh,bw=ww/s.bays,base=s.base*sc,step=(hh-base)/s.levels;
  const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
  const hi54=[]; /* v43: 찾은 칸 테두리는 이웃 칸에 가려지지 않게 맨 나중에 그림 */
- out.pop();out.push(text(720,172,o.t+'   /   '+brief39(s),28),text(720,207,(face40===1?'A면':'B면')+(o.cols42?'   ·   '+(doc.plan42.rev?'아래':'위')+'부터 01칸   ·   회색은 미등록':doc.rows41?'   ·   진한 번호는 연결됨 / 회색은 미등록   ·   mm':'   ·   칸 번호는 아래부터 표시   ·   mm'),18,'#466779'),box(X,Y,ww,hh,'#294558'));
+ out.pop();out.push(text(720,172,o.t+'   /   '+brief39(s),28),text(720,207,(face40===1?'A면':'B면')+(o.cols42?'   ·   '+(doc.plan42.rev?'아래':'위')+'부터 01칸   ·   회색은 미등록':doc.rows41?'   ·   진한 번호는 연결됨 / 회색은 미등록   ·   mm':'   ·   칸 번호는 아래부터 표시   ·   mm'),fs(18,24),'#466779'),box(X,Y,ww,hh,'#294558'));
  for(let b=0;b<s.bays;b++){
- out.push(text(X+(b+.5)*bw,Y-14,o.cols42?(o.cols42[face40-1][b]?o.cols42[face40-1][b]+'열':'—'):(b+1)+'련',Math.min(21,bw*.29)));
+ out.push(text(X+(b+.5)*bw,Y-14,o.cols42?(o.cols42[face40-1][b]?o.cols42[face40-1][b]+'열':'—'):(b+1)+'련',Math.min(fs(21,28),bw*fs(.29,.36))));
  for(let l=0;l<s.levels;l++){
  const x=X+b*bw,y=Y+l*step;
  out.push(box(x+3,y+3,bw-6,step-6,'#c9d8e1'),box(x+3,y+3,bw-6,step*.14,'#96abba'),box(x,y+step-4,bw,4,'#738a97'));
@@ -660,17 +662,17 @@ function studio38(){
  if(tag){
  const live=code&&byCell.get(code)===o.t;
  if(live)out.push(box(x+4,y+step*.16,bw-8,step*.78,MapP.cell(code)));
- if(live&&MapP.n(code)&&bw>=60&&step>=34)out.push(text(x+bw-7,y+step*.34,MapP.n(code)+'철',Math.min(14,step*.26),'#14394b','end',600)); /* v43: 칸마다 철 수 */
+ const cnt=live&&bw>=60&&step>=34&&MapP.n(code)?MapP.n(code)+'철':'';if(cnt)out.push(edit?text(x+bw-7,y+step*.66,cnt,Math.min(28,step*.32,bw*.28/(cnt.length*.56+.44)),'#14394b','end',600):text(x+bw-7,y+step*.34,cnt,Math.min(14,step*.26),'#14394b','end',600)); /* v43: 칸마다 철 수 */
  if(code&&code===MapP.hi())hi54.push('<rect class="hi54" x="'+(x+2)+'" y="'+(y+2)+'" width="'+(bw-4)+'" height="'+(step-4)+'" fill="none" stroke="#c2410c" stroke-width="5" rx="5"/>');
- out.push(text(x+bw*.5,y+step*.68,tag,Math.min(step*.43,bw*.85/tag.length*1.42,34),live?'#075953':'#617584'))
+ out.push(text(x+bw*(edit&&cnt?.36:.5),y+step*.68,tag,edit&&cnt?Math.min(step*.43,bw*.55/(tag.length*.53),34):Math.min(step*.43,bw*.85/tag.length*1.42,34),live?'#075953':'#617584'))
  }
  if(edit&&(!o.cols42||col42))out.push(pick40(sel,face40,b+1,s.levels-l,x,y,bw,step));
- if(!b)out.push(text(X-14,y+step*.6,o.cols42?num42(sn42)+"칸":(row41&&row41<=99&&row41<o.start41+doc.rows41.levels?pad41(row41)+'줄':(s.levels-l)+'칸'),Math.min(17,step*.59),'#285160','end'))
+ if(!b)out.push(text(X-14,y+step*.6,o.cols42?num42(sn42)+"칸":(row41&&row41<=99&&row41<o.start41+doc.rows41.levels?pad41(row41)+'줄':(s.levels-l)+'칸'),Math.min(fs(17,27),step*.59),'#285160','end'))
  }
  out.push(box(X+b*bw,Y,4,hh-base,'#849cab'))
  }
  out.push(...hi54);
- out.push(box(X,Y,ww,5,'#047667'),box(X,Y+hh-base,ww,base,'#264657'),text(X+ww+22,Y+hh/2,'높이 '+s.height,19,'#235164','start'),text(720,831,'←　전체 길이 '+s.length+'　→',22),text(720,878,'깊이 '+s.depth+' mm　 /　첫 선반 '+s.base+' mm　 /　전체 '+cells57(o,s)+'칸',20))
+ out.push(box(X,Y,ww,5,'#047667'),box(X,Y+hh-base,ww,base,'#264657'),text(X+ww+22,Y+hh/2,'높이 '+s.height,fs(19,26),'#235164','start'),text(720,831,'←　전체 길이 '+s.length+'　→',fs(22,26)),text(720,878,'깊이 '+s.depth+' mm　 /　첫 선반 '+s.base+' mm　 /　전체 '+cells57(o,s)+'칸',fs(20,26)))
  }else{
  for(const o of a)if(israck(o)&&o.spec.drive)for(const t of [.12,.88]){
  const d=o.across?o.x+o.w*t:o.y+o.h*t;
