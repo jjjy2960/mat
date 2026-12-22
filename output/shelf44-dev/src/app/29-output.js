@@ -132,9 +132,11 @@ $('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').
 $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','n');
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
   /* v32: 위치다름으로 찾은 철은 실제로 찾은 서가로 내보내고 비고에 대장 서가를 남김 (전에는 틀린 대장 서가 그대로 나가 다음 점검자가 옛 서가에서 다시 찾음) */
-  const R2=R.map(it=>it.chk==='위치다름'&&it.real?{...it,shelf:it.real,note:[it.note,'대장 서가 '+(it.shelf||'')].filter(Boolean).join(' / ')}:it);
+  /* v115: [서가 이동]으로 옮긴 철도 옛 서가로 나갔음 → 지금 있는 서가(locOf) */
+  const mv115=it=>isLed(it)&&it.chk!=='없음'&&!!locOf(it)&&locOf(it)!==(it.shelf||''),moved115=new Set(R.filter(mv115).map(it=>it.id));
+  const R2=R.map(it=>moved115.has(it.id)?{...it,shelf:locOf(it),note:[it.note,'대장 서가 '+(it.shelf||'')].filter(Boolean).join(' / ')}:it);
   /* v38: 대장 양식 칸은 원래 대장 값(lr)을 그대로 쓰므로, 위치다름 철의 서가·비고는 위에서 고친 값으로 덮어 씀 */
-  const base38=ledCell61(false),cell=(c,it,ctx,st)=>it.chk==='위치다름'&&it.real&&(c.src==='shelf'||c.src==='note')?(it[c.src]||null):base38(c,it,ctx,st);
+  const base38=ledCell61(false),cell=(c,it,ctx,st)=>moved115.has(it.id)&&(c.src==='shelf'||c.src==='note')?(it[c.src]||null):base38(c,it,ctx,st);
   await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R2,{ledger:true,cell});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
 /* v39: ‘20-10’처럼 거꾸로 적어도 받고, 2000개를 넘는 범위는 잘랐다고 알림 (예전엔 말없이 빈 범위·2000개) */
 function boxRange(){boxRange.cut=false;const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){let a=+m[1],z=+m[2];if(a>z)[a,z]=[z,a];if(z-a>=2000)boxRange.cut=true;for(let i=a;i<=z&&i-a<2000;i++)set.add(String(i))}else if(p)set.add(/^\d+$/.test(p)?String(+p):p)}return set}

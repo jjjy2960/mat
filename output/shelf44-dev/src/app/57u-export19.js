@@ -24,7 +24,8 @@ function expList19(){
    ['보고',[
     {k:'report',name:'결과보고서 (7종 · 1만 줄이 넘는 표는 시트가 나뉨)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all),off:!all&&'철이 없습니다',xl:()=>opRun('report')},
     {k:'daily',name:'일일보고',d:'[출력 > 보고서]에서 고른 날짜 ('+rpDay()+')',c:'',xl:click('rpXlsx')},
-    (()=>{let n=null;try{n=exRows().R.length}catch{}return {k:'retain',name:'보존기간 경과 명단 (평가·폐기 검토)',d:'[출력]에서 고른 기준 연도',c:n==null?'':n+'건',off:n===0?'기준 연도에 경과한 철이 없습니다':'',xl:click('exXlsx')}})(),
+    (()=>{let n=null,f='';try{const o=exOut114();n=o.R.length;f=o.f}catch{}return {k:'retain',name:'보존기간 경과 명단 (평가·폐기 검토)',d:'[출력]에서 고른 기준 연도'+(f?` · 지금 ‘${f}’ 단계만 거른 상태`:'')/* v115: 파일은 거른 철만인데 철 수는 전체로 보였음 */,c:n==null?'':n+'건',off:n===0?(f?`‘${f}’ 단계인 철이 없습니다`:'기준 연도에 경과한 철이 없습니다'):'',xl:click('exXlsx')}})(),
+    (()=>{let L=[];try{L=exRows().R.map(r=>r.x).filter(x=>x.evC==='폐기')}catch(e){quiet(e)}return {k:'drop',name:'폐기 목록',d:'평가심의에서 ‘폐기’로 정한 철 ([출력]에서 고른 기준 연도). 결재용 목록과 서가별 꺼내기',c:n(L.length),off:!L.length&&'심의 결과가 ‘폐기’인 철이 없습니다 ([출력 > 보존기간 경과])',xl:()=>evDrop115(L)}})(),
     {k:'audit',name:'표본 검수 결과',d:'무작위 표본 대조 결과',c:M.au?n((M.au.ids||[]).length):'',off:!M.au&&'표본 검수를 먼저 하세요 ([출력 > 검수])',xl:()=>auXlsx()}]],
    ['이동',[
     {k:'move',name:'이동 목록 (지시서)',d:'옮길 자리를 정한 철',c:n(mv),off:!mv&&'옮길 자리를 정한 철이 없습니다',xl:()=>moveXlsx()}]],

@@ -98,5 +98,5 @@ function herePan(s){if(!placeLeft().length||s==='(서가 없음)')return '';cons
    ${B.length?`<h4>비슷한 철이 모여 있는 후보 (${B.length})</h4><ul class="sm hlist">${B.map(li).join('')}</ul>`:''}</div>`}
 function hereWire(s){$$('#ckHere [data-hi]').forEach(b=>b.onclick=()=>{hereIt(I.get(b.dataset.hi),s);renderCheck()});
   if($('#ckHereAll'))$('#ckHereAll').onclick=async()=>{const A=placeLeft().filter(x=>x.spot===s);const v=await modal(`<h3>${A.length}철을 모두 서가 ${esc(s)}에 있음으로</h3><p class="sm">실물을 하나하나 본 뒤에만 쓰세요. 결과는 ‘위치다름 · 실제 ${esc(s)}’로 적힙니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 여기 있음',v:1}]);if(!v)return;
-    await snapTake('서가 없는 철 모두 있음 전',true);for(const x of A)setChk(x,'위치다름',s);renderCheck();toast(`${A.length}철을 서가 ${s}에 있음으로 했습니다`)}}
+    if(!await snapAsk115('서가 없는 철 모두 있음 전'))return;for(const x of A)setChk(x,'위치다름',s);renderCheck();toast(`${A.length}철을 서가 ${s}에 있음으로 했습니다`)}}
 

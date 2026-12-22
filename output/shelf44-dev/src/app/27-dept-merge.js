@@ -47,7 +47,7 @@ async function deptMerge58(preset){
  const before={};for(const k of [...from,target])before[k]=A[k]?{...A[k]}:null;
  const F=new Set(from),t=now();let n=0,op=null;
  if(rw){const L=listItems().filter(it=>F.has(String(it.dept||'').trim()));
-  if(L.length){await snapTake('부서 통합 전',true);startGroup('부서 통합 · '+from.join(', ').slice(0,40)+' → '+target);
+  if(L.length){if(!await snapAsk115('부서 통합 전'))return;startGroup('부서 통합 · '+from.join(', ').slice(0,40)+' → '+target);
    try{for(const it of L){if(setF(it,'dept',target,t)){markItem(it.id);n++}}}finally{endGroup()}
    op=M.batches?.[0]?.name?.startsWith('부서 통합')?M.batches[0]:null}}
  for(const v of from)A[v]={to:target,t,m:1,d:day};

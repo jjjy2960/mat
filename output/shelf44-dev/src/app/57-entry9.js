@@ -177,6 +177,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   if(!await p)return;const R=val();if(!R)return toast('연도와 권 수를 확인하세요','w');
   const held=reserved13(),dup=R.find(r=>I.get(r.id)&&!I.get(r.id).del||held.has(r.id));if(dup)return toast(dup.id+(I.get(dup.id)?.del?' 번호는 지운 철이 쓰던 번호입니다':held.has(dup.id)?' 번호는 다른 서가 초안이 쓰고 있습니다':' 번호가 이미 있습니다')+'. 시작 번호를 바꾸세요','w');
   if(R.some(r=>r.id&&parseId(r.id)?.n>9999999))return toast('번호 범위를 넘습니다','w');
+  if(M.shelves[s]?.sign?.state==='승인'&&!await ask61('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?',{ok:'저장하고 재검토로'}))return;/* v115: 한 철씩 저장할 때와 같게 물음 */
   if(!await zoneOK(id0,s,M.cur.boxOn?M.cur.box:null,R.length))return;
   clearDraft('new',id0.id);const t=now(),group=rid();
   for(const r of R){const a=blankItem(r.id);Object.assign(a,clone(v),{title:r.title,y1:r.y1,y2:r.y2,vol:r.vol,shelf:s,batch:group,place27:place27()});if(M.cur.boxOn)a.box=M.cur.box;

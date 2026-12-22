@@ -235,6 +235,8 @@ run t_v112_pc node t_v112.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v113 node t_v113.js "$F" "Galaxy Tab S7+ landscape"   # v113 합치기 못 본 고침·빠른 시계, 배치도 초안·겹침·확대, 점검→입력 서가, 모두 있음 상자, 숨은 철, 평가 의견 덮기
 run t_v114 node t_v114.js "$F"   # v114 연속 입력 연도·권 규칙, 상자 되돌림, 거른 명단 내보내기, 합계 겹침, 없음 철 옮김 막기, 나쁜 작업 파일
 DEV="Galaxy Tab S7+ landscape" run t_v114_tab node t_v114.js "$F" "Galaxy Tab S7+ landscape"
+run t_v115 node t_v115.js "$F"   # v115 폐기 목록·의견 지우기, 의견 엑셀 제목 확인, 기준표·메모 합집합, 남은 도면 열기, 복구 지점 물음, 옮긴 철 위치, 밤 화면
+DEV="Galaxy Tab S7+ landscape" run t_v115_tab node t_v115.js "$F" "Galaxy Tab S7+ landscape"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

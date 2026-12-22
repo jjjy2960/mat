@@ -21,15 +21,16 @@ function evRender49(R){const box=$('#evBox49');if(!box)return;if(!R.length){box.
   box.innerHTML=`<h3 style="margin:14px 0 6px">평가심의 진행 <span class="xs mut">시행령 제43조: 생산부서 의견조회 → 전문요원 심사 → 평가심의회 심의 → 재책정·폐기·보류</span></h3>
    <div class="row sm" role="group" aria-label="평가 단계로 거르기">${chip('','전체')}${EVS49.slice(0,3).map(s=>chip(s,s)).join('')}${EV49.evC.map(v=>chip('결과:'+v,v)).join('')}</div>
    ${admin?`<div class="row sm" style="margin-top:8px"><span>고른 <b id="evN49">${sel.length.toLocaleString()}</b>철 · <b>${EVN49[nk]}</b>:</span>${EV49[nk].map(v=>`<button type="button" class="btn s" data-evset49="${nk}|${esc(v)}" ${sel.length?'':'disabled'}>${esc(v)}</button>`).join('')}
-    <button type="button" class="btn s" id="evAll49">거른 철 모두 고르기 (${L.filter(evMatch49).length.toLocaleString()}철)</button><button type="button" class="btn s" id="evNone49" ${sel.length?'':'disabled'}>고르기 해제</button></div>`:''}
-   <div class="row sm" style="margin-top:8px"><button type="button" class="btn" id="evAsk49">생산부서 의견조회서 엑셀 (부서별 시트)</button><button type="button" class="btn" id="evAgenda49">심의 안건 목록 엑셀</button>${admin?`<button type="button" class="btn" id="evImp49">의견 적은 엑셀 불러오기</button>`:''}
+    <button type="button" class="btn s" id="evAll49">거른 철 모두 고르기 (${L.filter(evMatch49).length.toLocaleString()}철)</button><button type="button" class="btn s" id="evNone49" ${sel.length?'':'disabled'}>고르기 해제</button>${sel.some(x=>x.evD||x.evP||x.evC)?`<button type="button" class="btn s" id="evClr115">마지막 의견 지우기</button>`:''}</div>`:''}
+   <div class="row sm" style="margin-top:8px"><button type="button" class="btn" id="evAsk49">생산부서 의견조회서 엑셀 (부서별 시트)</button><button type="button" class="btn" id="evAgenda49">심의 안건 목록 엑셀</button>${cnt.get('결과:폐기')?`<button type="button" class="btn" id="evDrop115">폐기 목록 엑셀 (${cnt.get('결과:폐기').toLocaleString()}철)</button>`:''}${admin?`<button type="button" class="btn" id="evImp49">의견 적은 엑셀 불러오기</button>`:''}
     ${admin&&L.some(x=>x.evC==='재책정'&&x.evRet&&x.evRet!==x.ret)?`<button type="button" class="btn" id="evApply49">재책정 보존기간을 철에 반영 (${L.filter(x=>x.evC==='재책정'&&x.evRet&&x.evRet!==x.ret).length}철)</button>`:''}</div>
-   <p class="xs mut" style="margin-top:6px">이 앱은 철을 지우지 않습니다. 심의 결과 ‘폐기’는 명단에 표시만 하고, 실제 폐기는 기관 절차(폐기 목록 결재·집행 기록)로 합니다.</p>`;
+   <p class="xs mut" style="margin-top:6px">이 앱은 철을 지우지 않습니다. 심의 결과 ‘폐기’는 명단에 표시만 하고, 실제 폐기는 기관 절차(폐기 목록 결재·집행 기록)로 합니다. [폐기 목록 엑셀]의 칸은 기관 서식에 맞춰 고쳐 쓰세요.</p>`;
   $$('[data-evf49]',box).forEach(b=>b.onclick=()=>{EVF49=b.dataset.evf49;exRender()});
   $$('[data-evset49]',box).forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.evset49.split('|');evSet49(sel,k,v)});
   if($('#evAll49'))$('#evAll49').onclick=()=>{L.filter(evMatch49).forEach(x=>EVSEL49.add(x.id));exRender()};
   if($('#evNone49'))$('#evNone49').onclick=()=>{EVSEL49.clear();exRender()};
   $('#evAsk49').onclick=()=>evAsk49(L);$('#evAgenda49').onclick=()=>evAgenda49(L.filter(evMatch49));/* v114: 안건도 거른 철만 */
+  if($('#evDrop115'))$('#evDrop115').onclick=()=>evDrop115(L.filter(x=>x.evC==='폐기'));if($('#evClr115'))$('#evClr115').onclick=()=>evClear115(sel);
   if($('#evImp49'))$('#evImp49').onclick=()=>evImport49(L);
   if($('#evApply49'))$('#evApply49').onclick=()=>evApply49(L)}
 async function evSet49(sel,k,v){if(!sel.length)return;
@@ -72,21 +73,45 @@ async function evAgenda49(L){if(!L.length)return toast('거른 조건에 맞는 
 async function evImport49(L){const fs=await pickFiles('.xlsx,.xls',false);if(!fs.length)return;
   let wb;try{wb=XLSX.read(await readBuf(fs[0]),{type:'array'})}catch(e){quiet(e);return toast('엑셀 파일을 열지 못했습니다','w')}
   const by=new Map(L.map(x=>[x.id,x])),HD={'생산부서 의견':'evD','전문요원 심사':'evP','심의 결과':'evC','재책정 보존기간':'evRet','사유':'evNote'};
-  const ch=[];let bad=0,miss=0;
+  const ch=[],off115=[];let bad=0,miss=0;
+  /* v115: 임시번호만 보고 넣어, 합치면서 번호가 바뀐 뒤에 돌려받은 파일은 다른 철에 의견이 들어갔음 → 제목이 다르면 같은 제목이 하나뿐인 철에 넣고, 없으면 넣지 않음 */
+  const tk115=v=>String(v??'').replace(/\s+/g,''),byT115=new Map();for(const x of L){const k=tk115(titleV(x));byT115.set(k,byT115.has(k)?null:x)}
   for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
-    const hi=A.findIndex(r=>r.some(c=>String(c).trim()==='임시번호'));if(hi<0)continue;const H=A[hi].map(c=>String(c).trim()),ci=H.indexOf('임시번호');
-    for(const r of A.slice(hi+1)){const id=String(r[ci]||'').trim();if(!id)continue;const x=by.get(id);if(!x){miss++;continue}
+    const hi=A.findIndex(r=>r.some(c=>String(c).trim()==='임시번호'));if(hi<0)continue;const H=A[hi].map(c=>String(c).trim()),ci=H.indexOf('임시번호'),ti=H.indexOf('기록물철 제목');
+    for(const r of A.slice(hi+1)){const id=String(r[ci]||'').trim();if(!id)continue;let x=by.get(id);
+      if(ti>=0&&tk115(r[ti])&&(!x||tk115(titleV(x))!==tk115(r[ti]))){const y=byT115.get(tk115(r[ti]));if(x&&!y&&Object.keys(HD).some(h=>String(r[H.indexOf(h)]??'').trim()))off115.push(id);x=x&&!y?null:y;if(!x){if(!by.has(id))miss++;continue}}
+      if(!x){miss++;continue}
       const rc53=[];let rb53=0;  /* v53: 의견 값이 허용 값이 아니라 안 넣은 줄인데 사유만 들어가고, 알림의 철 수에도 세었음 → 그 줄의 사유는 넣지 않음 */
       for(const [h,k] of Object.entries(HD)){const j=H.indexOf(h);if(j<0)continue;let v=String(r[j]??'').trim();if(!v)continue;
         if(k==='evRet'){const m=normRet(v);if(!m||m==='모름'){bad++;rb53++;continue}v=m}
         else if(EV49[k]&&!EV49[k].includes(v)){bad++;rb53++;continue}
         if(x[k]!==v)rc53.push([x,k,v])}
       for(const c of rc53)if(!(rb53&&c[1]==='evNote'))ch.push(c)}}
-  if(!ch.length)return toast(`넣을 의견이 없습니다${bad?` · 허용 값이 아닌 칸 ${bad}개`:''}${miss?` · 명단에 없는 임시번호 ${miss}개`:''}`,'w');
+  if(!ch.length)return toast(`넣을 의견이 없습니다${bad?` · 허용 값이 아닌 칸 ${bad}개`:''}${miss?` · 명단에 없는 임시번호 ${miss}개`:''}${off115.length?` · 제목이 달라 넣지 않은 철 ${off115.length}개 (${off115.slice(0,3).join(', ')}${off115.length>3?' …':''})`:''}`,'w');
   const n=new Set(ch.map(c=>c[0].id)).size;
-  if(!await ask61(`${n}철에 의견 ${ch.length}칸을 넣습니다${bad?`\n허용 값이 아닌 칸 ${bad}개는 넣지 않습니다(${EV49.evD.join('·')} / ${EV49.evC.join('·')})`:''}${miss?`\n명단에 없는 임시번호 ${miss}개는 건너뜁니다`:''}`,{ok:'넣기'}))return;
+  if(!await ask61(`${n}철에 의견 ${ch.length}칸을 넣습니다${bad?`\n허용 값이 아닌 칸 ${bad}개는 넣지 않습니다(${EV49.evD.join('·')} / ${EV49.evC.join('·')})`:''}${miss?`\n명단에 없는 임시번호 ${miss}개는 건너뜁니다`:''}${off115.length?`\n파일의 제목이 지금 목록과 달라 ${off115.length}철은 넣지 않습니다 (${off115.slice(0,5).join(', ')}${off115.length>5?' …':''}). 화면에서 직접 적으세요`:''}`,{ok:'넣기'}))return;
   snapTake('평가 의견 불러오기 전');const t=now();startGroup('평가 의견 불러오기');try{for(const [x,k,v] of ch){setF(x,k,v,t);markItem(x.id)}}finally{endGroup()}
   toast(`${n}철에 의견을 넣었습니다`);exRender()}
+/* v115: 잘못 적은 의견을 화면에서 지울 방법이 없었음 → 고른 철마다 가장 나중 단계 하나만 지움. 재책정을 이미 보존기간에 반영한 철은 의견만 지우면 근거가 사라지므로 건너뜀 */
+async function evClear115(sel){const done=x=>x.evC==='재책정'&&x.evRet&&x.evRet===x.ret,T=sel.filter(x=>(x.evD||x.evP||x.evC)&&!done(x)),kept=sel.filter(done).length;if(!T.length)return toast(kept?'재책정을 이미 보존기간에 반영한 철이라 의견을 지우지 않았습니다':'지울 의견이 없습니다','n');const top=x=>EVK49.filter(k=>x[k]).pop();
+  const c=new Map();for(const x of T){const k=EVN49[top(x)];c.set(k,(c.get(k)||0)+1)}
+  if(!await ask61(`고른 철에서 가장 나중에 적은 의견을 지웁니다\n${[...c].map(([k,n])=>`${k} ${n}철`).join(' · ')}\n앞 단계 의견은 남습니다.${kept?` 재책정을 이미 반영한 ${kept}철은 그대로 둡니다.`:''} 지운 뒤 [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다`,{ok:'지우기'}))return;
+  const t=now();startGroup('평가 의견 지우기');try{for(const x of T){const k=top(x);setF(x,k,'',t);if(k!=='evD'&&x.evRet&&!(k==='evC'&&x.evP==='재책정'))setF(x,'evRet','',t);if(x.evNote&&!x.evD&&!x.evP&&!x.evC)setF(x,'evNote','',t);markItem(x.id)}}finally{endGroup()}
+  toast(`${T.length}철의 마지막 의견을 지웠습니다`);EVSEL49.clear();exRender()}
+/* v115 폐기 목록: 심의 결과가 '폐기'인 철만. 결재용(부서 순)과 서가에서 꺼낼 때 보는 시트(지금 있는 서가 순) */
+async function evDrop115(L){if(!L.length)return toast('심의 결과가 폐기인 철이 없습니다','n');
+  const no=L.filter(x=>x.chk==='없음'),where=x=>x.chk==='없음'?'실물 없음':locOf(x)||'',box=x=>hasPack(x)?String(packOf(x)):'',num=x=>isLed(x)?x.lsn??'':x.id;
+  if(no.length&&!await ask61(`폐기로 정한 ${L.length}철 가운데 ${no.length}철은 점검에서 ‘없음’입니다.\n목록에는 넣고 서가 칸에 ‘실물 없음’으로 적습니다. 폐기 전에 소재를 확인하세요`,{ok:'목록 만들기'}))return;
+  const D=[...L].sort(SORT_DT.dept),W=[...L].sort((a,b)=>(a.chk==='없음')-(b.chk==='없음')||ncmp(where(a),where(b))||ncmp(box(a),box(b))||(a.pos||0)-(b.pos||0));
+  const cnt=f=>{const m=new Map();for(const x of L){const k=f(x)||'(빈칸)';m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>ncmp(a[0],b[0]))};
+  await xlsxSave(`폐기목록_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,[
+   {name:'폐기 목록',title:`폐기 기록물 목록 · ${M.org||''} ${M.name} · ${L.length}철 (${qtyAll115(L)}권) · ${ymd()}`,
+    cols:[{name:'번호',w:6},{name:'생산부서',w:14},{name:'단위과제',w:18},{name:'기록물철 제목',w:44,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'권수',w:6},{name:'생산부서 의견',w:11},{name:'전문요원 심사',w:11},{name:'심의 결과',w:9},{name:'사유',w:26,wrap:1},{name:'연번·임시번호',w:12},{name:'폐기일',w:11},{name:'확인',w:9}],
+    rows:D.map((x,i)=>[i+1,dNow58(x.dept)||'',x.task||'',titleV(x),x.y1??'',x.y2??x.y1??'',retL(x.ret),expiry(x),qtyOf(x),x.evD||'',x.evP||'',x.evC,x.evNote||'',num(x),'',''])},
+   {name:'서가별 꺼내기',title:`서가에서 꺼낼 순서 · ${L.length}철`,cols:[{name:'서가',w:11},{name:'상자',w:9},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(종료)',w:9},{name:'권수',w:6},{name:'꺼냄',w:8}],
+    rows:W.map(x=>[where(x),box(x),num(x),titleV(x),x.y2??x.y1??'',qtyOf(x),''])},
+   {name:'요약',title:'부서별·보존기간별 철 수',cols:[{name:'나눔',w:10},{name:'이름',w:24},{name:'철 수',w:9}],rows:[...cnt(x=>dNow58(x.dept)).map(([k,n])=>['부서',k,n]),...cnt(x=>retL(x.ret)).map(([k,n])=>['보존기간',k,n]),['합계','',L.length]]}])}
+const qtyAll115=L=>L.reduce((m,x)=>m+qtyOf(x),0);
 async function evApply49(L){const T=L.filter(x=>x.evC==='재책정'&&x.evRet&&x.evRet!==x.ret);if(!T.length)return;
   if(!await ask61(`심의에서 재책정한 보존기간을 ${T.length}철의 보존기간 칸에 넣습니다\n원래 보존기간은 사유 칸 앞에 ‘원래 ○년’으로 남깁니다`,{ok:'반영'}))return;
   snapTake('재책정 반영 전');const t=now();startGroup('보존기간 재책정 반영');

@@ -121,7 +121,7 @@ $('#bkRep').onclick=async()=>{if(READONLY)return;
  const a=$('#rpA')?.value??'',b=$('#rpB')?.value??'',f=fld(),fn=FNAME[f];const R=rep48(scope(),a,b,f);
  if(!R.length)return toast(a?'바뀔 철이 없습니다':'찾을 말을 적으세요','n');
  if(!await ask61(`${fn} ${R.length.toLocaleString()}철의 ‘${a}’를 ‘${b}’(으)로 바꿉니다.\n바꾼 뒤 알림의 [되돌리기]나 [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'바꾸기'}))return;
- await snapTake(fn+' 찾아 바꾸기 전',true);const t=now();startGroup(fn+' 찾아 바꾸기 · '+a+' → '+b);const old65=[];
+ if(!await snapAsk115(fn+' 찾아 바꾸기 전'))return;const t=now();startGroup(fn+' 찾아 바꾸기 · '+a+' → '+b);const old65=[];
  try{for(const [x,nt] of R){const it=I.get(x.id);if(!it||it.del)continue;old65.push([it.id,it[f],nt]);setF(it,f,nt,t);markItem(it.id)}}finally{endGroup()}
  renderTidy();toast(fn+' '+old65.length.toLocaleString()+'철을 바꿨습니다','',{label:'되돌리기',fn:()=>{const t2=now();startGroup(fn+' 찾아 바꾸기 되돌리기');let n=0;try{for(const [id,ov,nv] of old65){const it=I.get(id);if(!it||it.del||String(it[f]??'')!==String(nv))continue;setF(it,f,ov,t2);markItem(id);n++}}finally{endGroup()}renderTidy();toast(n+'철을 되돌렸습니다'+(n<old65.length?' · 그 뒤 다시 고친 '+(old65.length-n)+'철은 두었습니다':''))}})};
 $('#tdRep65').onclick=()=>{$('#tdBatch')?.removeAttribute('open');$('#bkRep').click()};
@@ -234,7 +234,7 @@ $('#tdSerial').onclick=async()=>{const v=await modal(`<h3>일련번호 매기기
   const so={box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,cls:clsSort,...SORT_DT}[o];
   if(!T.length){toast(w==='ok'&&L.length?`확정된 철이 없어 아무것도 바꾸지 않았습니다. 대상을 '지운 것 빼고 전부'로 바꾸거나 철을 먼저 확정하세요 (전체 ${L.length}철)`:'일련번호를 매길 철이 없습니다','n');return}
   /* v53: 복구 지점을 창을 열 때 force 없이 떠서 다른 복구 지점을 뜬 지 5분 안이면 건너뛰었고, 묶음 기록도 없어 [일괄 실행 취소]에 안 나왔음(되돌릴 길이 없음) → 실행 직전에 반드시 뜨고 묶음으로 기록 */
-  snapTake('일련번호 매기기 전',true);startGroup('일련번호 매기기');let n=s;
+  if(!await snapAsk115('일련번호 매기기 전'))return;startGroup('일련번호 매기기');let n=s;
   try{T.sort(so);const set=new Set(T.map(x=>x.id));for(const x of T){setF(x,'serial',n++,t);markItem(x.id)}
   for(const x of L)if(!set.has(x.id)&&x.serial!=null){setF(x,'serial',null,t);markItem(x.id)}}finally{endGroup()}
   toast(`${T.length}철에 일련번호 ${s}~${n-1}을 매겼습니다`);TD.sort='serial';renderTidy()};
@@ -264,7 +264,7 @@ $('#tdBoxPlan').onclick=async()=>{const nb=listItems().filter(x=>x.box==null||x.
   if(!v)return;const cap=Math.max(1,+$('#bpC').value||12),st=+$('#bpS').value||maxBox()+1,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;if(!Number.isInteger(st)||st<1||st>9999999)return toast('첫 상자 번호를 1~9999999 숫자로 적으세요','w');M.boxCap=cap;markMeta();
   const T=listItems().filter(x=>(x.box==null||x.box==='')&&(!onlyOk||x.ok)).sort(clsSort);
   let b=st-1,cnt=cap,key=null,b0=null,bn=0;const t=now();
-  snapTake('상자 자동 배정 전',true);startGroup('상자 자동 배정');try{  /* v53: 일련번호 매기기와 같은 까닭 */
+  if(!await snapAsk115('상자 자동 배정 전'))return;startGroup('상자 자동 배정');try{  /* v53: 일련번호 매기기와 같은 까닭 */
   /* v37: 철이 담겼거나 놓인 서가를 적은 상자 번호는 건너뜀 (있던 상자에 섞이고 위치 기록이 지워지던 문제) */
   const busy=new Set();for(const x of I.values())if(!x.del&&hasPack(x))busy.add(String(packOf(x)));for(const [k,v] of Object.entries(M.boxes))if(v&&(v.loc||!v.plan))busy.add(k);
   for(const x of T){const k=[x.ret,x.y2||x.y1,byT?x.task:'',byD?x.dept:''].join('|');if(k!==key||cnt>=cap){do b++;while(busy.has(String(b)));b0??=b;bn++;cnt=0;key=k;M.boxes[b]={no:b,t,by:M.dev.name,dev:M.dev.id,plan:1}}{const keepOk=x.ok&&!okChanged(x);setF(x,'box',b,t);if(keepOk)x.ft.ok=t;markItem(x.id)}  /* v32: 상자 자동 배정은 관리자가 일부러 하는 일이라 확정한 철을 '확정 뒤 바뀜'으로 만들지 않음 */

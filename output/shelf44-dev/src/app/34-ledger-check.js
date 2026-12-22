@@ -240,10 +240,11 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
  /* 권마다 번호: 2권째부터 이 기기의 다음 임시번호로 철을 따로 만들어 둠 (제목·연도·부서·보존기간 복사, ledOf=대장 철) */
 const volsOf=it=>[...I.values()].filter(x=>!x.del&&x.ledOf===it.id).sort((a,b)=>(parseInt(a.vol,10)||0)-(parseInt(b.vol,10)||0));
 function volSync(it,n){const t=now(),V=volsOf(it),made=[],gone=[];
+  const held115=new Set(Object.values(drafts()).filter(x=>x.mode==='new').map(x=>parseId(x.id)?.id||x.id));/* v115: 입력 화면에 적다 둔 초안의 번호를 권별 번호로 써서 두 철이 같은 번호를 두고 다퉜음 */
   for(const v of V){const k=parseInt(v.vol,10)||0;if(n<=1||k>n||k<2){setF(v,'del',true,t);markItem(v.id);gone.push(v.id)}}
   if(n>1){const have=new Set(V.map(v=>parseInt(v.vol,10)||0).filter(k=>k>=2&&k<=n));
     for(let k=2;k<=n;k++){if(have.has(k))continue;
-      const p0=parseId(M.cur.next);const id=nextFree(M.dev.code,p0&&p0.code===M.dev.code?p0.n:1);const p=parseId(id);
+      const p0=parseId(M.cur.next);const id=nextFree(M.dev.code,p0&&p0.code===M.dev.code?p0.n:1,held115);const p=parseId(id);
       const v=blankItem(id);Object.assign(v,{ledOf:it.id,shelf:it.chk==='위치다름'&&it.real?it.real:(it.shelf||''),title:it.title||'',y1:it.y1??null,y2:it.y2??null,dept:it.dept||'',task:it.task||'',ret:it.ret||'',vol:String(k),
         note:`대장 연번 ${it.lsn??''}의 ${k}권째 (모두 ${n}권)`,box:it.pack??null});
       v.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));I.set(id,v);markItem(id);made.push(id);M.cur.next=nextFree(M.dev.code,p.n+1)}
@@ -495,7 +496,9 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
   const PK=live().filter(hasPack).sort((a,b)=>ncmp(String(packOf(a)),String(packOf(b)))||ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0));const pkN=new Set(PK.map(x=>String(packOf(x)))).size;
   /* v60: 정수점검ㆍ상태검사서 — 공공기록물법 시행규칙 별지 제7호 서식의 열 이름·순서. 대장 철 + 대장외 발견 철 */
   const act60=x=>!isLed(x)?'대장외 발견 (등록 필요)':x.chk==='없음'?'없음 (소재 확인 필요)':x.chk==='위치다름'?`위치다름 → ${x.real||''}`:x.chk?'':'점검 안 함';
-  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',isLed(x)&&x.chk==='위치다름'&&x.real?x.real:x.shelf,isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'보존상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
+  /* v115: 옮긴 철이 대장 시트에는 옮긴 곳, 다른 시트에는 옛 서가로 나갔음 → 같은 선택(옮긴 철은 옮긴 곳으로)을 따름 */
+  const at115=x=>moved?locOf(x):isLed(x)&&x.chk==='위치다름'&&x.real?x.real:x.shelf;
+  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',at115(x),isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'보존상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
   const sheets=[
    {name:'정수점검서(별지7호)',title:`${M.org?M.org+' · ':''}정수점검ㆍ상태검사서 (공공기록물 관리에 관한 법률 시행규칙 별지 제7호 서식) · ${ymd()}`,cols:[{name:'시스템번호',w:14},{name:'관리번호',w:12},{name:'철 제목',w:46,wrap:1},{name:'기록물 유형',w:11},{name:'소장 위치',w:11},{name:'보존 상자번호',w:11},{name:'육안 상태점검',w:18,wrap:1},{name:'점검목록 조치사항',w:24,wrap:1},{name:'비고',w:26,wrap:1}],rows:s7},
    {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()}) · ${round66()}`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
@@ -509,7 +512,7 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
    {name:'권수 차이',title:`실물이 여러 권인 철 ${qd.length}철 · 대장보다 ${qx}권 많음 (대장 한 줄 = 1권)`,cols:[{name:'서가번호',w:10},{name:'연번',w:8},{name:'원본 행',w:8},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'대장 권수',w:9},{name:'실물 권수',w:9},{name:'차이(권)',w:9},{name:'점검결과',w:10},{name:'점검자',w:9},{name:'권별 임시번호',w:22,wrap:1},{name:'비고',w:26,wrap:1}],
     rows:qd.map(x=>[x.shelf,x.lsn??'',x.pos,titleV(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),1,qtyOf(x),qtyOf(x)-1,x.chk==='위치다름'?`위치다름 ${x.real||''}`:x.chk||'',x.cBy||'',volsOf(x).map(v=>`${v.id}(${v.vol}권째)`).join(', '),x.note||''])},
    ...(PK.length?[{name:'상자',title:`상자 ${pkN}개 · ${PK.length}철 (상자 번호 순)`,cols:[{name:'상자',w:8},{name:'구분',w:8},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'서가번호',w:10},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'점검결과',w:10}],
-    rows:PK.map(x=>[packOf(x),isLed(x)?'대장':x.ledOf?'권별':'대장외',isLed(x)?x.lsn??'':x.id,titleV(x),isLed(x)&&x.chk==='위치다름'?x.real||x.shelf:x.shelf,x.y2||x.y1||'',retL(x.ret),isLed(x)?x.chk||'':''])}]:[]),
+    rows:PK.map(x=>[packOf(x),isLed(x)?'대장':x.ledOf?'권별':'대장외',isLed(x)?x.lsn??'':x.id,titleV(x),at115(x),x.y2||x.y1||'',retL(x.ret),isLed(x)?x.chk||'':''])}]:[]),
    {name:'자동검사',title:`자동검사 ${auto.length}철 · 보존기간 경과 / 영구기록물관리기관 이관 대상(30년 이상, 종료연도+10년 지남) / 중복 의심`,cols:[{name:'자동검사',w:30,wrap:1},{name:'서가번호',w:10},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'부서명',w:18},{name:'생산연도(종료)',w:10},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'점검결과',w:10}],
     rows:auto.map(([x,a])=>[a.join(', '),x.shelf,isLed(x)?x.lsn??'':x.id,titleV(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),expiry(x),TS.chk[1](x)])}];
   xlsxAddSheets(wb,sheets);

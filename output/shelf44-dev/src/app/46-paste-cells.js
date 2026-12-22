@@ -205,10 +205,10 @@ async function diagnose(final){
  if(v===1)await hlpXlsx('검사표',[{name:'검사',cols:['사유','번호','서가','상세'].map(name=>({name,w:25})),rows:units.length?units:[['통과','','','']]}]);
  if(v===2)await excelParts(true);
  if(v===3){if(!await ask61(`미확정 철 ${okL.length.toLocaleString()}철을 모두 확정합니다.\n보완 필요·연도 이상인 철은 빼고 확정합니다. [작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'확정'}))continue;
-  await snapTake('납품 전 일괄 확정 전',true);const t=now();startGroup('납품 전 일괄 확정');let n=0;try{for(const x of okL){const it=I.get(x.id);if(!it||it.del||it.ok)continue;setOk(it,true,t);markItem(it.id);n++}}finally{endGroup()}
+  if(!await snapAsk115('납품 전 일괄 확정 전'))continue;const t=now();startGroup('납품 전 일괄 확정');let n=0;try{for(const x of okL){const it=I.get(x.id);if(!it||it.del||it.ok)continue;setOk(it,true,t);markItem(it.id);n++}}finally{endGroup()}
   /* v85: 여기서 모든 서가를 invalidate 하면 손대지 않은 승인 서가까지 재검토로 풀림 — 바뀐 철의 서가는 markItem이 이미 처리 */markMeta();renderAll();toast(n.toLocaleString()+'철을 확정했습니다');continue}
  if(v===4){if(!await ask61(`수량이 맞고 막힘이 없는 서가 ${sgL.length.toLocaleString()}곳을 모두 승인합니다.\n되돌리려면 그 서가 카드에서 [승인 해제]를 누르세요.`,{ok:'승인'}))continue;
-  await snapTake('납품 전 일괄 승인 전',true);const t=now(),fresh=new Map(signCand48(hubData()).map(g=>[g.id,g]));let n=0;
+  if(!await snapAsk115('납품 전 일괄 승인 전'))continue;const t=now(),fresh=new Map(signCand48(hubData()).map(g=>[g.id,g]));let n=0;
   for(const g0 of sgL){const g=fresh.get(g0.id);if(!g)continue;const r=M.shelves[g.id]??=shNew(g.id,t,Object.keys(M.shelves).length);
    shSet(r,'sign',{state:'승인',by:M.dev.name,t,note:'납품 전 일괄 승인',sig:g.sig},t);shSet(r,'done',t,t);shSet(r,'by',M.dev.name,t);n++}
   markMeta();renderAll();toast('서가 '+n.toLocaleString()+'곳을 승인했습니다');continue}

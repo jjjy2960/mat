@@ -35,6 +35,8 @@ function snapTake(why,force){
     const drop=snapPrune(idx);if(!await idbPut('snapIdx',idx)){snapIdx=null;return false}
     if(drop.length){try{const tx=DB.transaction('kv','readwrite');const st=tx.objectStore('kv');drop.forEach(d=>st.delete(d.k))}catch(e){quiet(e)}}
     return true})()}
+/* v115: 큰 작업 앞의 복구 지점을 만들지 못해도(저장 공간 부족 등) 말없이 진행했음 → 묻고, 취소하면 아무것도 바꾸지 않음. 복구 지점을 쓰지 않는 저장 방식에서는 묻지 않음 */
+async function snapAsk115(why){return !snapOk()||await snapTake(why,true)||await ask61('복구 지점을 만들지 못했습니다 (저장 공간이 모자라면 생깁니다).\n이대로 하면 이 작업 전으로 통째로 되돌릴 수 없습니다. 작업 파일을 먼저 저장하기를 권합니다.',{ok:'복구 지점 없이 계속',danger:1})}
 /* 하루 첫 실행: 오늘 사본이 없으면 하나 */
 async function snapDaily(){if(!snapOk())return;const idx=await snapIndex();const d0=dayStart();
   if(!idx.some(s=>s.t>=d0&&s.sid===M.sid))await snapTake('하루 시작',true)}

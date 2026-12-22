@@ -173,7 +173,9 @@ html[data-skin=night] #hd #opOpen{color:#213127!important}html[data-skin=night] 
 html[data-skin=night] :is(.t td,.t th,.t td span,.t td b,.pan h2,.form label,.form .lbl span,.list h3,.list .head,.list .row,#uxSide summary,.t td small){color:#e5eff0!important}
 html[data-skin=night] :is(.hint,.mut,.lbl){background:transparent!important;color:#bcd4d9!important}
 html[data-skin=night] input::placeholder{color:#99aeb4}
-html[data-skin=night] .btn[aria-pressed=true]{background:#10675d!important;color:var(--ink-n0)!important}
+/* v115: 아래 규칙이 단추 바탕색 규칙(:is 안의 #fId 때문에 우선순위가 높음)에 밀려, 밤 모드에서 고른 단추가 다른 단추와 똑같이 보였음 */
+html[data-skin=night] .btn:not(#_)[aria-pressed=true]{background:#10675d!important;color:var(--ink-n0)!important}
+html[data-skin=night] .t tr:not(#_):not([class]):has(>td.idt){background:var(--s28)!important}/* v115: 번호 칸 오른쪽에 검은 얼룩 */
 #status28{font-variant-numeric:tabular-nums}#t-hub .stats>div:first-child b{color:white!important}
 @media(max-width:480px){#status28 progress{display:none}.split28{gap:5%}.split28>div+div{min-width:105px}#t-hub .zone,.charts28 section,#dash28>section{padding:12px}}
 #hd .sv:not(:empty){flex:1 1 270px;max-width:100%;min-width:min(250px,100%);overflow-wrap:anywhere}

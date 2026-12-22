@@ -293,7 +293,7 @@ async function previewStage(stage,name){
  {/* v63: 두 기기가 같은 상자 번호를 따로 만들었으면 합친 뒤 한 상자로 섞였는데 알리지 않았음 */const bx=Object.entries(meta.boxes||{}).filter(([k,b])=>{const c=M.boxes&&M.boxes[k];return b&&c&&b.dev&&c.dev&&b.dev!==c.dev}).map(([k])=>k);
  if(bx.length)tips29.push('<b>같은 상자 번호를 두 기기가 따로 만들었습니다:</b> '+bx.slice(0,8).map(esc).join(', ')+(bx.length>8?' 외 '+(bx.length-8)+'개':'')+'. 합치면 한 상자로 보입니다. 실제 상자를 확인하고 한쪽 철을 다른 번호로 옮기세요. 앞으로는 새 상자 번호에 기기 기호가 붙습니다(A-001).')}
  for(const g of moved33(stage).slice(0,6))tips29.push('<b>옮긴 서가에 새 철이 들어옵니다:</b> 이 기기에서 서가 '+esc(g.from)+(g.to?'의 철을 '+esc(g.to)+'로 옮겼는데':'를 지웠는데')+', '+esc(g.who||'상대 기기')+'가 '+esc(g.from)+'에 '+g.ids.length+'철을 넣었습니다. '+(g.to?'합친 뒤 [서가 '+esc(g.to)+'로 옮기기]를 누르면 맞출 수 있습니다.':'합친 뒤 [목록 정리]에서 서가를 고쳐 주세요.'));
- const result=modal('<h3>합치기 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 이 기기 도면 초안은 남습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
+ const result=modal('<h3>합치기 미리보기</h3>'+(tips29.length?'<div class="warnbox" id="tips29">'+tips29.map(t=>'<p>'+t+'</p>').join('')+'</div>':'')+MergeGuard53.review(stage,del)+((meta.draw44?.t||0)!==(M.draw44?.t||0)?'<p class="sm"><b>서고 도면</b>이 가져올 파일의 것으로 바뀝니다 ('+esc(fmtT(meta.draw44.t))+' 저장본). 지금 도면은 이 기기에 남고, [서가 도면]의 [이 기기에 남은 도면 열기]로 다시 열 수 있습니다.</p>':'')+'<b>'+esc(name)+'</b><p>'+esc(ctx.notice||'')+'</p><p>신규 '+rep.add+' · 수정 '+rep.chg+' · 동일 '+rep.same+' · 신규 번호 충돌 '+rep.conf+' · 기존 충돌 재확인 '+(rep.prior50||0)+'</p><p>삭제 전환 '+del+' · 검토할 칸 '+ctx.n+' · 전체 미해결 '+meta.fconf.length+'</p>'+(()=>{const N={shelves:'서가 목록',map:'배치도',au:'입력자 기록',zones:'구역',codes:'기준표',forms:'양식',boxes:'상자'},k=Object.keys(N).filter(k=>!same(M[k],meta[k]));return k.length?'<p>함께 바뀌는 설정: '+k.map(x=>N[x]).join(', ')+'</p>':''})()+(rep.gone23?'<p class="sm">상대 기기에서 만들었다가 지운 철 '+rep.gone23+'건은 지운 기록으로만 받습니다.</p>':'')+'<div class="scroll" style="max-height:34vh;overflow-wrap:anywhere">'+rows.join('')+'</div><p>최대 40건 표시 · 저장이 끝나기 전까지 취소할 수 있습니다.</p>',[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);MergeGuard53.bind(stage);return result
 }
 async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로 철을 지우지 않음 */
  
@@ -345,17 +345,23 @@ function mergeItem(inc,rep){
   markMeta()}
 const BADK=new Set(['__proto__','constructor','prototype']);
 const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k])=>!BADK.has(k));
+/* v115: 기준표를 통째로 바꿔, 두 사람이 따로 더한 부서·단위과제 가운데 한쪽이 사라졌음 → 둘을 합침. 같은 항목은 나중 기준표의 값(비었으면 다른 쪽 값).
+   한쪽이 [지우고 바꾸기](r)를 상대의 마지막 고침보다 나중에 했으면 지운 것이 되살아나지 않게 그쪽만 씀 */
+function codesMerge115(a,b){const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a,b];if(!(o.depts.length||o.tasks.length)||(n.r||0)>(o.t||0))return n;
+  const key=t=>(t.dept||'')+'|'+t.name,T=new Map(o.tasks.map(t=>[key(t),t]));for(const t of n.tasks){const p=T.get(key(t));T.set(key(t),{...t,code:t.code||p?.code||'',ret:t.ret||p?.ret||''})}
+  return {depts:[...new Set([...n.depts,...o.depts])].sort(ncmp),tasks:[...T.values()].sort((x,y)=>ncmp(x.dept,y.dept)||ncmp(x.name,y.name)),t:n.t||0,...(n.r||o.r?{r:Math.max(n.r||0,o.r||0)}:{})}}
+/* v115: 같은 날 두 기기에 적은 하루 보고 메모는 한쪽이 버려졌음 → 없는 줄만 뒤에 붙임 */
+function noteMerge115(a,b){if(!a)return b;const has=new Set(a.split('\n').map(s=>s.trim())),add=b.split('\n').filter(s=>s.trim()&&!has.has(s.trim()));return add.length?a+'\n'+add.join('\n'):a}
 function mergeMeta(w){
  if(!M.policy27&&M.sid===w.sid&&Array.isArray(w.policy27?.required))M.policy27={required:w.policy27.required.filter(k=>Object.hasOwn(col27,k)),min:Number(w.policy27.min)||0};
-  /* 기준표: 더 나중 것 */
-  if(w.codes&&(w.codes.t||0)>(M.codes.t||0)&&Array.isArray(w.codes.tasks)&&Array.isArray(w.codes.depts)){M.codes=clone(w.codes);CK=null} /* v85: 모양이 깨진 기준표를 받으면 모든 화면 검사가 멈췄음 */
+  if(w.codes&&Array.isArray(w.codes.tasks)&&Array.isArray(w.codes.depts)){const c=codesMerge115(M.codes,w.codes);if(!same(c,M.codes)){M.codes=clone(c);CK=null}} /* v85: 모양이 깨진 기준표를 받으면 모든 화면 검사가 멈췄음 */
   for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
   for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
   for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
   if(w.tpl&&(w.tplT||0)>(M.tplT||0)){M.tpl=clone(w.tpl);M.tplT=w.tplT}
   /* v86: 하루 보고 메모·서가 만들기·라벨 맞춤·상자 정원이 작업 파일에 빠져 다른 PC에서 백업을 되살리면 사라졌음. 이 기기에 없을 때만 받음(라벨 맞춤은 기기마다 다를 수 있음) */
-  for(const [d,v] of safeEntries(w.rptNote))if(typeof v==='string'&&v&&!(M.rptNote||{})[d])(M.rptNote??={})[d]=v.slice(0,4000);
+  for(const [d,v] of safeEntries(w.rptNote))if(typeof v==='string'&&v)(M.rptNote??={})[d]=noteMerge115(M.rptNote[d]||'',v).slice(0,4000);
   if(!M.rk&&w.rk&&typeof w.rk==='object'&&Array.isArray(w.rk.rows))M.rk=clone(w.rk);
   if(!M.lbl&&w.lbl&&typeof w.lbl==='object')M.lbl=clone(w.lbl);
   if(!M.boxCap&&Number(w.boxCap)>0)M.boxCap=Math.min(999,Math.floor(+w.boxCap));
@@ -368,7 +374,7 @@ function mergeMeta(w){
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
   /* v19 서고 도면: 작업 파일에 함께 담고, 더 늦게 저장한 쪽을 씀 */
-  if(M.sid===w.sid&&w.draw44&&typeof w.draw44==='object'&&w.draw44.d&&typeof w.draw44.d==='object'&&Array.isArray(w.draw44.d.objects)&&(w.draw44.t||0)>((M.draw44&&M.draw44.t)||0))M.draw44=clone(w.draw44);
+  if(M.sid===w.sid&&w.draw44&&typeof w.draw44==='object'&&w.draw44.d&&typeof w.draw44.d==='object'&&Array.isArray(w.draw44.d.objects)&&(w.draw44.t||0)>((M.draw44&&M.draw44.t)||0)){keepDraw115();M.draw44=clone(w.draw44)}
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   extraMeta(w);
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;

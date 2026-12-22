@@ -38,11 +38,11 @@ function takeCodes(rows){
     if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
       const k=d+'|'+t,o=tasks.get(k);/* v66 B3: 덧붙일 때 빈 코드·보존기간이 이미 있던 값을 지웠음 → 새 값이 비면 있던 값을 둠 */
       tasks.set(k,{dept:d,name:t,code:(iC>=0?String(r[iC]||'').trim():'')||(o&&o.code)||'',ret:ret||(o&&o.ret)||''});nt++}}
-  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now()};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
+  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now(),...(rep?{r:now()}:M.codes.r?{r:M.codes.r}:{})};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
   let sug39=null;const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)&&!shelfBad22(x)))];/* v39: 서가 번호로 쓸 수 없는 값(~ , 따옴표 등)은 빼고 제안 */if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)sug39={msg:`이 파일에 서가번호 ${ss.length}개가 있습니다`,label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}}}
   if(rep)$('#cdReplace').checked=false;
   /* v39: 알림 버튼은 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
-  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=Object.assign(old39,{t:now()})/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
+  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=Object.assign(old39,{t:now(),r:now()})/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
   else if(sug39)setTimeout(()=>toast(sug39.msg,'',{label:sug39.label,fn:sug39.fn}),50)
   return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}${fill?`, 부서 칸이 비어 위 줄 부서로 채운 줄 ${fill}`:''}).`}
 $('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};

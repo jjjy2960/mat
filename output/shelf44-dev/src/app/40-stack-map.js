@@ -61,6 +61,8 @@ function plan42(ids,bays=5,faces=2,rev=false,manual=''){
 /* v20 서고 도면 고르기: 작업 파일 도면(M.draw44)이 기본. 이 기기 초안이 더 늦게 저장됐거나(읽기 전용·다른 창 잠금 때) 작업 파일 도면이 깨졌으면 이 기기 것 */
 function pick44(local,key,ok){const w=M?.draw44,f=ok||(p=>p&&typeof p==='object'&&Array.isArray(p.objects)),lt=+lsGet(key+':t')||0,lg=local!=null&&f(local);
   if(w&&w.d&&f(w.d)&&!(lg&&lt>(w.t||0)))return w.d;return lg?local:(w?.d??local??null)}
+/* v115: 합치면 더 늦게 저장한 도면으로 바뀌는데, 바뀌기 전 도면을 다시 열 길이 없었음 → 이 기기에 남겨 두고(keepDraw115) 서가 도면에서 엶 */
+function keepDraw115(){const w=M?.draw44,k=uxKey()+':drawing43';if(!w?.d||READONLY||(+lsGet(k+':t')||0)>(w.t||0))return;try{localStorage.setItem(k,JSON.stringify(w.d));localStorage.setItem(k+':t',String(w.t||1))}catch(e){quiet(e)}}
 function layouts42(){
  const g=rackGroups(),ids=g.flatMap(([,a])=>a.map(v=>v.s.id));
  const d=pick44(uxRead(uxKey()+':drawing43',uxRead(uxKey()+':drawing42',null)),uxKey()+':drawing43');
@@ -429,7 +431,7 @@ function studio38(){
 <small>위치 및 크기 · mm</small><div class="line38">${['가로 위치','세로 위치','너비','깊이'].map((t,i)=>'<label>'+t+'<input inputmode="numeric" type="number" id="n38'+i+'" min="'+(i<2?0:1)+'" max="100000"></label>').join('')}</div>
  <div class="line38" id="nudge44" aria-label="선택 대상 옮기기 (평면 기준)"><button data-n44="0,-1" aria-label="위로(세로 −)">↑</button><button data-n44="0,1" aria-label="아래로(세로 ＋)">↓</button><button data-n44="-1,0" aria-label="왼쪽으로(가로 −)">←</button><button data-n44="1,0" aria-label="오른쪽으로(가로 ＋)">→</button><select id="step44" aria-label="한 번에 옮길 거리"><option value="100">100mm</option><option value="500" selected>500mm</option><option value="1000">1m</option></select></div><small class="xs">평면·3D에서 랙을 끌어 옮기거나, 도면을 누른 뒤 키보드 화살표로 옮깁니다(Shift: 1m · R 회전 · D 복제).</small><div class="line38"><button id="rot38">90° 회전</button><button id="dup38">복제</button><button id="del38">삭제</button></div><button id="apply38">서가 좌표만 실제 배치도에 반영</button>
  <small>도면은 이 기기의 별도 초안입니다. 다른 기기에서는 도면 파일(JSON)을 불러오세요. 좌표를 반영해도 서류의 배치 기록은 바뀌지 않습니다.</small>
- <div class="line38"><button id="json38">도면 파일(JSON)</button><button id="load38">불러오기</button></div><input hidden type="file" accept=".json" id="file38"></aside></div>
+ <div class="line38"><button id="json38">도면 파일(JSON)</button><button id="load38">불러오기</button><button id="mine115" hidden>이 기기에 남은 도면 열기</button></div><input hidden type="file" accept=".json" id="file38"></aside></div>
  <footer><button class="solid38" id="png38">그림 저장(PNG)</button><button id="svg38">도면 그림 저장(SVG)</button><button id="print38">인쇄 / PDF</button><button id="drawSave38">초안 저장</button></footer>`;
  dlg.survey54=M.sid;dlg.version54=ver;
  dlg.update54=()=>{if(drag||M?.sid!==dlg.survey54)return;
@@ -952,6 +954,9 @@ function studio38(){
  const name=()=> '서고도면_'+(name112()?fileSafe112(name112())+'_':'')+(elevation?'정면':solo?'상세':iso?'3D':'평면')+'_'+stamp();
  el('json').onclick=()=>download(new Blob([JSON.stringify({schema:doc.plan42?'shelf-drawing/6':doc.rows41?'shelf-drawing/4':'shelf-drawing/3',survey40:M.sid,doc})],{type:'application/json'}),name()+'.json');
  el('load').onclick=()=>el('file').click();
+ {const b=dlg.querySelector('#mine115'),k=key+':t',L=()=>{const d=uxRead(key,null);return d&&M?.draw44?.d&&(+lsGet(k)||0)<(M.draw44.t||0)&&good(d)&&!same(d,M.draw44.d)?d:null};b.hidden=!L();
+  b.onclick=async()=>{const d=L();if(!d)return b.hidden=true;if(!await ask61('이 기기에 남은 도면('+(+lsGet(k)>1?fmtT(+lsGet(k)):'시각 모름')+' 저장)을 엽니다.\n[초안 저장]을 눌러야 작업 파일의 도면이 이것으로 바뀝니다.',{ok:'열기'}))return;
+   edit(()=>{doc=clone(d);sel=doc.objects.length?0:-1;area112='';solo=iso=elevation=false;zoom=1})}}
  el('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  try{if(file.size>6000000)throw Error();const p=JSON.parse(await file.text());if(!['shelf-drawing/1','shelf-drawing/2','shelf-drawing/3','shelf-drawing/4','shelf-drawing/5','shelf-drawing/6'].includes(p.schema)||!good(p.doc))throw Error();
  if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!await ask61('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?',{ok:'그래도 불러오기'})){e.target.value='';return}

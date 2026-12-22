@@ -51,7 +51,7 @@ function nmAll(){const ak=JSON.stringify(M.alias||{});if(NMC&&NMCv===ver&&NMCa==
 async function nmApply(f,from,to,keep){nmApply.skipped=[];if(!from.length&&!keep.length)return 0;
   /* v39: 부서 통합 규칙(m)이 있는 이름은 여기서 덮어쓰지 않음 (예전엔 확인 없이 통합 규칙을 지움). 고칠 때는 [부서 통합]에서 */
   const A0=nmA(f),mg=v=>!!(A0[v]&&A0[v].m&&A0[v].to!==v),mgTo=mg(to);if(mgTo&&from.length){nmApply.skipped=[to];return 0}nmApply.skipped=[...from,...keep].filter(mg);from=from.filter(v=>!mg(v));keep=keep.filter(v=>!mg(v));if(!from.length&&!keep.length)return 0;
-  await snapTake('이름 합치기 전',true);const t=now(),A=nmA(f);let n=0;
+  if(!await snapAsk115('이름 합치기 전'))return 0;const t=now(),A=nmA(f);let n=0;
   const F=new Set(from);
   for(const it of listItems()){const v=String(it[f]||'').trim();if(F.has(v)&&v!==to){setF(it,f,to,t);markItem(it.id);n++}}
   for(const v of from)if(v!==to)A[v]={to,t};

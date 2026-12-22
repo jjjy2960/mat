@@ -12,8 +12,8 @@ const exSrc26=x=>isLed(x)?'대장':(isLedSurvey()?'새로 입력(대장외)':'�
 const exChk26=x=>isLed(x)?(x.chk||'미점검'):'';
 function exCount26(R,f){const m=new Map();for(const r of R){const k=f(r.x)||'(빈칸)';m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])}
 function exRender(){if(!M)return;if(!$('#exYear').value)$('#exYear').value=THIS_YEAR;const led=isLedSurvey();if($('#exSrcL'))$('#exSrcL').classList.toggle('hide',!led);const {Y,R,skip}=exRows();
-  const past=R.filter(r=>r.st==='경과').length;
-  $('#exSum').innerHTML=`${Y}년 기준 <b>${R.length.toLocaleString()}철</b>${R.length!==past?` <span class="mut">(이미 경과 ${past.toLocaleString()} · 곧 끝남 ${(R.length-past).toLocaleString()})</span>`:''}${skip?` <span class="mut">· 연도·보존기간을 몰라 계산 못 한 철 ${skip.toLocaleString()} (엑셀 '계산 못 한 철' 시트)</span>`:''}`;
+  const past=R.filter(r=>r.st==='경과').length,re115=R.filter(r=>r.st.startsWith('재책정 반영')).length;/* v115: 이미 재책정한 철이 '곧 끝남'에 들어갔음 */
+  $('#exSum').innerHTML=`${Y}년 기준 <b>${R.length.toLocaleString()}철</b>${R.length!==past?` <span class="mut">(이미 경과 ${past.toLocaleString()} · 곧 끝남 ${(R.length-past-re115).toLocaleString()}${re115?` · 재책정함 ${re115.toLocaleString()}`:''})</span>`:''}${skip?` <span class="mut">· 연도·보존기간을 몰라 계산 못 한 철 ${skip.toLocaleString()} (엑셀 '계산 못 한 철' 시트)</span>`:''}`;
   const by=$('#exBy'),pv=$('#exPrev');if(!by||!pv)return;
   evRender49(R);/* v49 평가심의 진행 */
   $('#exXlsx').textContent=EVF49?`거른 ${R.filter(r=>evMatch49(r.x)).length.toLocaleString()}철 엑셀`:'경과 명단 엑셀';

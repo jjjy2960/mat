@@ -42,8 +42,8 @@ const Room112=(()=>{
  const floorNo=f=>{const m=/(\d+)/.exec(f),n=m?+m[1]:1;return /지하|^B/i.test(f)?-n:n};
  const floors=rooms=>[...new Set(rooms.map(r=>r.f))].sort((a,b)=>floorNo(a)-floorNo(b)||a.localeCompare(b));
  /* 층마다 아래로 따로 두어 다른 층의 방이 겹치지 않게 함. 방 안의 것도 같이 옮김. cur 층이 옮겨진 거리를 돌려줌 */
- function arrange(d,fp,cur){const own=new Map();for(const o of d.objects){if(parked(o))continue;const r=roomOf(d.rooms112,mm(o,fp));if(r)own.set(o,r.id)}
-  let y=U,move=[0,0];for(const f of floors(d.rooms112)){const rs=d.rooms112.filter(r=>r.f===f),bs=rs.map(r=>box(r.p)),x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),h=Math.max(...bs.map(b=>b.y+b.h))-y0,dx=U-x0,dy=y-y0;
+ function arrange(d,fp,cur){const own=new Map(),out115=Object.create(null);for(const o of d.objects){if(parked(o))continue;const r=roomOf(d.rooms112,mm(o,fp));if(r)own.set(o,r.id);else{/* v115: 방 밖에 둔 기둥·메모가 제자리에 남아 다른 층에 섞였음 → 가장 가까운 방의 층을 따라감 */const b=mm(o,fp),far=q=>Math.hypot(Math.max(q.x-b.x-b.w,b.x-q.x-q.w,0),Math.max(q.y-b.y-b.h,b.y-q.y-q.h,0));let n=null,m=Infinity;for(const q of d.rooms112){const e=far(box(q.p));if(e<m){m=e;n=q}}if(n){own.set(o,n.id);(out115[n.f]??=[]).push(b)}}}
+  let y=U,move=[0,0];for(const f of floors(d.rooms112)){const rs=d.rooms112.filter(r=>r.f===f),bs=[...rs.map(r=>box(r.p)),...(out115[f]||[])],x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),h=Math.max(...bs.map(b=>b.y+b.h))-y0,dx=Math.round(U-x0),dy=Math.round(y-y0);
    if(dx||dy){const ids=new Set(rs.map(r=>r.id));for(const r of rs){r.p=r.p.map(q=>[q[0]+dx,q[1]+dy]);r.d=r.d.map(z=>({...z,x:z.x+dx,y:z.y+dy}))}for(const [o,id] of own)if(ids.has(id)){o.x+=dx/U;o.y+=dy/U}}
    if(f===cur)move=[dx,dy];y+=h+GAP}return move}
  /* 문 앞 90cm는 비움 */
