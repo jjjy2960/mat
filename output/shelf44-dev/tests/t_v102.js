@@ -1,9 +1,9 @@
-// v102 모드 바꾸기 안내가 실제 단추 위치와 맞는지: 처음 모드를 고르는 창과 [사용법] 창. 태블릿·PC는 [설정 ▾] 안, 휴대폰은 위 띠
+// v102 모드 바꾸기 안내가 실제 단추 위치와 맞는지: 처음 모드를 고르는 창과 [사용법] 창. 태블릿·PC는 [설정 ▾] 안, 휴대폰은 [메뉴] 안(v103)
 const run=require('./base.js');const F=process.argv[2],DEV=process.env.DEV||'Galaxy Tab S7+ landscape';
 run(F,1,async({pg,tab,S})=>{
   const bad=[],w=t=>pg.waitForTimeout(t||500);
   const where=await S(()=>{const b=document.querySelector('#layerGo45');return b?(b.closest('#more16p')?'설정':b.closest('#layer45')?'띠':'기타'):'없음'});
-  const want=where==='설정'?/\[설정 ▾\] 맨 위/:/맨 위로 올리면 나오는 모드 단추/;
+  const want=where==='설정'?/\[설정 ▾\] 맨 위/:/\[메뉴\] 아래쪽의 \[현장 모드로\]/;
   const open=()=>S(()=>[...document.querySelectorAll('.mode76,.how76')].filter(e=>e.getClientRects().length).map(e=>e.innerText).join(' '));
   const shot=n=>pg.screenshot({path:require('path').join(__dirname,'out','v102_'+n+'_'+DEV.replace(/\W+/g,'')+'.png')});
   /* 모드를 아직 안 고른 기기로 다시 여는 상황(진짜 경로): 자료는 그대로, 모드 기록만 없음 */

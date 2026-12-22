@@ -1418,7 +1418,8 @@ html:is(.fsL,.fsXL) :is(#toast,#toastTop) .ts>span{-webkit-line-clamp:3}
    1) 태블릿 머리줄: 오른쪽에 빈자리가 있는데 조사 이름이 230px에서 잘려 "2027 본청…"으로 보였음 → 넓은 태블릿에서는 360px까지
    2) 입력 탭 오른쪽 목록: PC에서 번호 칸이 좁아 "A-/0001"로 갈라짐 → 번호는 한 줄
    3) 목록 검색칸 글자 13px → 16px(현장 장갑·노안, 다른 입력칸과 같은 크기) */
-@media (min-width:1000px){html[data-screen=tablet] #hd #svInfo{max-width:360px}}
+@media (min-width:1000px){html[data-screen=tablet] #hd #svInfo{max-width:none}} /* v103: 360px로 막혀 현장 모드(단추가 적음)에서 오른쪽이 비고 [작업 파일 저장]이 모드마다 다른 자리에 있었음 → 남는 폭을 다 써서 저장 단추를 늘 오른쪽 끝에 */
+#t-out .exp19bar{margin-bottom:10px} /* v103: [내보내기 모음]이 아래 카드에 붙어 있었음 */
 #listBody .row50{white-space:nowrap}
 #find50{font-size:16px}
 #find50::placeholder{font-size:15px}
