@@ -237,6 +237,10 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
   /* v56(B3): 상자 담기가 켜져 있는데 상자 번호를 지우면 말없이 상자 없는 철로 저장되던 것 → 알리고 멈춤 */
   if(F.mode==='new'&&M.cur.boxOn&&M.cur.box==null)return fieldErr($('#boxNo'),'상자 담기가 켜져 있는데 상자 번호가 비었습니다. 번호를 적거나 상자 담기를 끄세요');
   if(F.mode==='new'&&!await drift42(v))return;/* v42: 서가 밀림 감지 질문 */
+  /* v114: [같은 철 다음 권]을 누른 뒤 다른 철로 고쳐 저장해도 앞 철 권호가 바뀌었음 → 권호를 비웠으면 앞 철을 그대로 두고, 제목이 다르면 물음 */
+  if(F.mode==='new'&&F.volPlan){const q=parseVol(v.vol),b0=I.get(F.volPlan[0][0]);if(!q||!b0||b0.del)F.volPlan=null;
+   else if(normT(v.title)!==normT(b0.title)){const a=await modal(`<h3>앞 철과 제목이 다릅니다</h3><p>앞 철: ${esc(b0.title||'제목 없음')}${b0.vol?' · '+esc(b0.vol):''}<br>이번 철: ${esc(v.title)} · ${esc(v.vol)}</p><p class="sm">다른 철이면 앞 철은 그대로 두고 이번 철의 권호를 비웁니다. 같은 묶음이면 앞 철의 권호를 ${esc(F.volPlan[0][1])}로 바꿉니다.</p>`,[{label:'계속 입력',v:null},{label:'같은 묶음으로 저장',v:2},{label:'다른 철로 저장',v:1,cls:'p'}]);
+    if(!a){fEl('Title').focus();return}if(a===1){v.vol='';F.volPlan=null}}}
   if(reserved13().has(idp.id)&&F.mode==='new')return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');if(!await zoneOK(idp,curShelf(),M.cur.boxOn?M.cur.box:null))return;const t=now();
   if(F.mode==='new'){
     F.w9=checkForm().length;
@@ -315,15 +319,15 @@ function back32(){const b=F.back32,bp=F.backP71;F.back32=null;F.backP71=null;if(
 function restoreNew22(){try{const a=Object.values(drafts()).filter(d=>d.mode==='new'&&d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];const it=a&&I.get(a.id);if(a&&!(it&&!it.del))recoverDraft(a)}catch{}}
 const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
 function yearPlus(){if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 쓰세요','n');if(fEl('Title').value.trim()&&!F.carried?.title&&F.via!=='vol'&&F.via!=='year')return toast('제목 칸에 입력 중인 내용이 있습니다. 저장하거나 칸을 비운 뒤 쓰세요','n');const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','n');
-  const dy=1;let t=base.title;
-  const ys=[base.y1,base.y2].filter(y=>yNum(y)).map(String);let done=false;
-  if(ys.length)t=t.replace(new RegExp([...new Set(ys)].join('|'),'g'),m=>{done=true;return String(+m+dy)});
-  if(!done){t=t.replace(/(1[5-9]|20)\d{2}/,m=>String(+m+dy))}
+  const dy=1,t=shiftYears114(base.title,base.y1,base.y2,dy);
   setForm({id:M.cur.next,title:t,y1:yNum(base.y1)?base.y1+dy:base.y1,y2:yNum(base.y2)?base.y2+dy:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x},'new');F.xc=true;setXVals(F.xv);
   F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='year';draftTouched=true;scheduleDraft13();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);checkForm()}
 function nextVol(){if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 쓰세요','n');if(fEl('Title').value.trim()&&!F.carried?.title&&F.via!=='vol'&&F.via!=='year')return toast('제목 칸에 입력 중인 내용이 있습니다. 저장하거나 칸을 비운 뒤 쓰세요','n');const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','n');
   let pv=parseVol(base.vol);const undo=[];
-  const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf&&(x.dept||'')===(base.dept||'')&&(x.task||'')===(base.task||'')); /* v37: 부서·단위과제·전체 권수가 다른 철은 다른 묶음 */
+  /* v114: 한 묶음이 다음 서가로 이어지면 앞 서가의 권은 전체 권수가 안 바뀌어 1/2, 2/3, 3/3이 됐음 → 같은 서가에 없는 권 번호는 다른 서가에 하나만 있을 때 같은 묶음으로 봄 */
+  const all114=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&(x.dept||'')===(base.dept||'')&&(x.task||'')===(base.task||'')),here114=all114.filter(x=>x.shelf===base.shelf),
+   k114=x=>{const q=parseVol(x.vol);return pv&&q&&q.n===pv.n?q.k:0},hk114=new Set([k114(base),...here114.map(k114)]),far114=all114.filter(x=>x.shelf!==base.shelf&&k114(x)&&!hk114.has(k114(x))),
+   sib=[...here114,...far114.filter(x=>far114.filter(y=>k114(y)===k114(x)).length===1)]; /* v37: 부서·단위과제·전체 권수가 다른 철은 다른 묶음 */
   let vol;
   const bv=String(base.vol||'').trim();
   /* v37: "2"·"제2권"처럼 k/n이 아닌 권호는 앞 철을 고치지 않음 (숫자만이면 다음 수) */
@@ -449,7 +453,7 @@ function nextShelf34(cur){const me=M.dev.name,S=shelfList().filter(x=>!x.done&&x
   return null}
 /* v35 끝낸 서가의 실물 철 수만 다시 적기 (서가는 끝낸 그대로) */
 async function fixCount35(sid){const s=M.shelves[sid];if(!s)return;v21=null;
-  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${s.expected??''}"></label>`,[{label:'취소',v:null},{label:'적기',v:'ok',cls:'p'}]);
+  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${esc(s.expected??'')}"></label>`,[{label:'취소',v:null},{label:'적기',v:'ok',cls:'p'}]);
   if(r!=='ok')return;const v=String(v21??$('#cnt21')?.value??'').trim();v21=null;const c=+v;if(v===''||!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');
   const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t);markMeta()}
   const n=hubData().list.find(g=>g.id===sid)?.n||0;toast(c===n?`서가 ${sid} · 실물과 입력 수가 맞습니다 (${c}철)`:`서가 ${sid} · 실물 ${c}철 · 입력 ${n}철 (${c>n?c-n+'철 덜 입력':n-c+'철 더 입력'})`,c===n?'':'w')}

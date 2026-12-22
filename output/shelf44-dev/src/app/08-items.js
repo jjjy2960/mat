@@ -29,4 +29,19 @@ const yOk=y=>y==null||y===''||y==='미상'||(Number.isInteger(+y)&&+y>=YMIN&&+y<
 const yy2=s=>{s=String(s??'').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
 const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
 const yNum=y=>typeof y==='number'?y:0;
+/* v114: 제목 속 연도를 d해 옮기는 규칙 하나. [같은 제목 다음 해]와 [여러 철 한 번에]가 규칙이 서로 달라
+   '2000-3호'·'1500가구'가 바뀌거나 '2014 귀속'(2015년 생산)이 2015로 덮였음.
+   - 생산연도와 같은 연도를 옮김. 없으면 생산연도와 1년 차이인 첫 연도(귀속·학년도). 생산연도를 모르면 제목 맨 앞 연도
+   - '2015-12호' 같은 번호와 '1500가구'처럼 세는 말이 바로 붙은 수는 연도로 보지 않음
+   - '2014~2015'·'2015-16'은 두 해를 함께 옮김 */
+function shiftYears114(title,y1,y2,d){
+ const s=String(title||''),a=yNum(y1)||yNum(y2),b=yNum(y2)||a,isY=v=>/^(1[5-9]|20)\d\d$/.test(v),T=[];
+ s.replace(/(\d+)(?:(\s*년?\s*[-~～]\s*)(\d{4}|\d{2})(?!\d))?/g,(m,p,sep,q,at)=>{
+  const rest=s.slice(at+m.length),tail=s.slice(at+p.length);
+  if(!isY(p)||/\d[,.]$/.test(s.slice(0,at))||/^(\s*[-–]\s*\d{1,4}\s*)?(호|번|차|가구|세대|명|건|개|권|원|천|만|억|매|쪽|필지|톤|㎡|%)(?![가-힣])/.test(tail))return m;
+  const two=q&&q.length===2&&(+q===(+p+1)%100||b>a&&+q===b%100)&&!/^\s*[-./]\d/.test(rest),end=q&&isY(q)?+q:two?+p+((+q-(+p%100)+100)%100):0;
+  T.push({at,y:+p,end,len:end?m.length:p.length,out:()=>(+p+d)+(end?sep+(two?String(end+d).slice(-2):end+d):'')});return m});
+ let L=T.filter(t=>a&&(t.y===a||t.y===b||t.end&&(t.end===a||t.end===b)));
+ if(!L.length)L=T.filter(t=>a?Math.abs(t.y-a)<=1:tYear(s)?.[0]===t.y).slice(0,1);
+ return L.reduceRight((r,t)=>r.slice(0,t.at)+t.out()+r.slice(t.at+t.len),s)}
 

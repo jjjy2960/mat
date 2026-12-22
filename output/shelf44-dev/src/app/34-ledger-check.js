@@ -214,14 +214,18 @@ async function packPrint(){
   else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'상자'}).join(''));
   toast(`상자 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
+const PK114=new Map();/* v114: [없음]으로 빠진 상자 번호를 10분 동안 기억 */
 const CKS={view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',hist:[]};
 function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&fast32(it),pc0=it.chk||'',pr0=it.real||'',pk0=it.pack;
   if(res&&it.chk===res&&(res!=='위치다름'||real===undefined||(real||'')===(it.real||'')))res='';
   setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);/* v71: 옮김을 마친 대장 철의 점검을 풀어도 옮김 기록은 그대로라 '점검 안 했는데 옮김 완료'로 보임 → 풀 때 알림(기록은 지우지 않음) */if(!res&&pc0&&it.mvd&&it.to)toast(`${it.id} 점검을 풀었습니다. ${it.to}(으)로 옮긴 기록은 남습니다`,'w');setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
   let pkCh=false;/* v61: ft.pack===t 비교는 시계가 앞선 기기의 기록이 있으면 틀림 → setF가 알려 준 '바뀜'으로 */
-  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
-  else if(it.pack!=null&&it.pack!==''){pkCh=setF(it,'pack',null,t);setF(it,'pkBy','',t)}
+  /* v114: [없음]을 잘못 누르고 [있음]으로 고치면 원래 상자가 아니라 지금 상자(담기를 껐으면 빈칸)로 바뀌었음 → 방금 빠진 상자로 되돌림 */
+  const old114=PK114.get(it.id);if(pc0==='없음'&&res!=='없음'&&old114&&old114.sid===M.sid&&t-old114.t<6e5&&(it.pack==null||it.pack==='')){PK114.delete(it.id);pkCh=setF(it,'pack',old114.p,t);setF(it,'pkBy',old114.by,t);
+   if(res&&M.cur.boxOn&&M.cur.box!=null&&String(M.cur.box)!==String(old114.p)){const nb=M.cur.box;toast(`원래 담았던 상자 ${old114.p}(으)로 되돌렸습니다`,'',{label:`상자 ${nb}에 담기`,fn:()=>{if(ro65())return;setPack(it,nb);if(TAB==='check')renderCheck()}})}}
+  else if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
+  else if(it.pack!=null&&it.pack!==''){if(res==='없음')PK114.set(it.id,{p:it.pack,by:it.pkBy||'',t,sid:M.sid});pkCh=setF(it,'pack',null,t);setF(it,'pkBy','',t)}
   if(pkCh)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
   /* v22: 같은 버튼을 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
   if(it.qty&&res==='없음'){const q0=it.qty;setF(it,'qty',null,t);const g=volSync(it,1).gone;
@@ -325,7 +329,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
     </div>
    </div>
    <div class="pan"><h3 style="margin-top:0">점검 결과 엑셀</h3>
-    <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}<br>${esc(round66())}</p>
+    <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${esc(M.ledger.n.toLocaleString())}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}<br>${esc(round66())}</p>
     <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수·점검 보존상자)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 권수 차이, 자동검사.</p>
     <div class="row"><button class="btn p" id="ckXlsx">점검 결과 엑셀 저장</button>${live().some(x=>x.mvd||previous34(x))?`<label class="sm"><input type="checkbox" id="ckMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>`:''}</div></div>`;
   ckNavWire(box);hereWire(s);

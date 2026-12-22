@@ -8,7 +8,9 @@ function sumStats52(meta,items){const Y=new Date().getFullYear();const s={n:0,nl
   s.shelves=sh.size;s.preset=meta&&meta.preset||'';s.kind=meta&&meta.kind||'';return s}
 const SUM52_COLS=[['name','조사',30],['kind','종류',12],['n','입력한 철',10],['ok','확정',8],['nl','대장 철',10],['chk','대장 점검',10],['have','있음',8],['move','위치다름',9],['miss','없음',8],['due','보존기간 경과',12],['shelves','서가',8],['t','마지막',16]];
 async function sumRows52(){const rows=[];if(M){const s=sumStats52(M,[...I.values()]);rows.push({cur:1,name:M.name,t:now(),...s})}
-  if(archOk())for(const a of await archIndex())rows.push({k:a.k||a.sid,name:a.name,t:a.t,...(a.s52||{n:a.n,nl:a.nl,kind:a.kind,old:1})});return rows}
+  /* v114: 보관한 조사의 작업 파일을 다시 열면 지금 조사와 보관본이 함께 더해져 두 배가 됐음 → 같은 조사는 지금 것(없으면 가장 최근 보관본) 하나만 */
+  const seen=new Set(M?[M.sid]:[]);let dup=0;
+  if(archOk())for(const a of await archIndex()){if(seen.has(a.sid)){dup++;continue}seen.add(a.sid);rows.push({k:a.k||a.sid,name:a.name,t:a.t,...(a.s52||{n:a.n,nl:a.nl,kind:a.kind,old:1})})}rows.dup=dup;return rows}
 function sumKind52(r){return (r.kind==='ledger'?'대장 점검':'목록 만들기')+(r.preset&&r.preset!=='archive'&&PRESET51[r.preset]?' · '+PRESET51[r.preset].name.replace(/ \(.*\)/,''):'')}
 function sumCell52(r,k){if(k==='name')return r.name+(r.cur?' (지금 조사)':'');if(k==='kind')return sumKind52(r);if(k==='t')return fmtT(r.t);const v=r[k];return v==null?'':v}
 async function paintSum52(){const box=$('#sum52');if(!box)return;const R=await sumRows52();if(R.length<2){box.classList.add('hide');box.innerHTML='';return}box.classList.remove('hide');
@@ -18,6 +20,7 @@ async function paintSum52(){const box=$('#sum52');if(!box)return;const R=await s
    <div class="sum52k"><div><b>${tot.n.toLocaleString()}</b><span>입력한 철</span></div><div><b>${tot.nl.toLocaleString()}</b><span>대장 철${tot.nl?' · 점검 '+pct(tot.chk,tot.nl):''}</span></div><div><b>${tot.miss.toLocaleString()}</b><span>대장에 있는데 없음</span></div><div><b>${tot.due.toLocaleString()}</b><span>보존기간 경과</span></div></div>
    <div class="scroll"><table class="t sum52t"><thead><tr>${SUM52_COLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr class="${r.cur?'cur52':''}">${SUM52_COLS.map(([k])=>`<td class="${['name','kind','t'].includes(k)?'':'n'}">${k==='name'?esc(r.name)+(r.cur?' <span class="tag52">지금</span>':''):r.old&&!['name','kind','t','n','nl'].includes(k)?'<span class="mut">?</span>':esc(String(typeof sumCell52(r,k)==='number'?sumCell52(r,k).toLocaleString():sumCell52(r,k)))}</td>`).join('')}</tr>`).join('')}
     <tr class="tot52"><td><b>합계</b></td><td></td>${SUM52_COLS.slice(2,-1).map(([k])=>`<td class="n"><b>${tot[k].toLocaleString()}</b></td>`).join('')}<td></td></tr></tbody></table></div>
+   ${R.dup?`<p class="sm mut">같은 조사의 다른 보관본 ${R.dup}개는 두 번 세지 않도록 뺐습니다.</p>`:''}
    ${old?`<p class="sm mut">‘?’는 v52 전에 보관한 조사라 자세한 숫자가 없습니다. [보관본 다시 세기]를 누르면 한 번 읽어 채웁니다(자료는 바뀌지 않음).</p>`:''}
    <div class="row"><button type="button" class="btn s" id="sumX52">합계 엑셀</button>${old?'<button type="button" class="btn s" id="sumRe52">보관본 다시 세기</button>':''}</div>`;
   $('#sumX52').onclick=()=>sumXlsx52(R,tot);if($('#sumRe52'))$('#sumRe52').onclick=sumRecount52}

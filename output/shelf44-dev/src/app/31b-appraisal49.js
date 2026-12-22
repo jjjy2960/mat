@@ -29,7 +29,7 @@ function evRender49(R){const box=$('#evBox49');if(!box)return;if(!R.length){box.
   $$('[data-evset49]',box).forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.evset49.split('|');evSet49(sel,k,v)});
   if($('#evAll49'))$('#evAll49').onclick=()=>{L.filter(evMatch49).forEach(x=>EVSEL49.add(x.id));exRender()};
   if($('#evNone49'))$('#evNone49').onclick=()=>{EVSEL49.clear();exRender()};
-  $('#evAsk49').onclick=()=>evAsk49(L);$('#evAgenda49').onclick=()=>evAgenda49(L);
+  $('#evAsk49').onclick=()=>evAsk49(L);$('#evAgenda49').onclick=()=>evAgenda49(L.filter(evMatch49));/* v114: 안건도 거른 철만 */
   if($('#evImp49'))$('#evImp49').onclick=()=>evImport49(L);
   if($('#evApply49'))$('#evApply49').onclick=()=>evApply49(L)}
 async function evSet49(sel,k,v){if(!sel.length)return;
@@ -63,7 +63,7 @@ async function evAsk49(L){const T=L.filter(x=>!x.evD);if(!T.length)return toast(
     cols:[...EVCOL49,{name:'생산부서 의견',w:12},{name:'사유',w:30,wrap:1}],rows:a.map(x=>[...evBase49(x),'',''])}));
   sheets.unshift({name:'안내',title:'생산부서 의견조회 안내',cols:[{name:'내용',w:90,wrap:1}],rows:[[`‘생산부서 의견’ 칸에 ${EV49.evD.join(' · ')} 중 하나를 적어 돌려주세요.`],['‘계속 보존’·‘보류’이면 사유를 적어 주세요.'],['임시번호 칸은 고치지 마세요. 돌려받은 파일은 [출력] → 보존기간 경과 명단 → [의견 적은 엑셀 불러오기]로 넣습니다.']]});
   await xlsxSave(`의견조회서_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,sheets)}
-async function evAgenda49(L){if(!L.length)return;
+async function evAgenda49(L){if(!L.length)return toast('거른 조건에 맞는 철이 없습니다','n');
   await xlsxSave(`평가심의안건_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,[{name:'심의 안건',title:`기록물평가심의 안건 목록 · ${M.org||''} ${M.name} · ${L.length}철`,
     cols:[...EVCOL49,{name:'생산부서 의견',w:12},{name:'전문요원 심사',w:12},{name:'심의 결과',w:10},{name:'재책정 보존기간',w:10},{name:'사유',w:30,wrap:1}],
     rows:L.map(x=>[...evBase49(x),x.evD||'',x.evP||'',x.evC||'',x.evRet?retL(x.evRet):'',x.evNote||''])},

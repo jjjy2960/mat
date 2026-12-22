@@ -45,7 +45,7 @@ function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind='보존
   $('#bxTo').oninput=e=>BX.to=e.target.value;
   $('#bxAll').onchange=()=>{show.forEach(b=>$('#bxAll').checked?BX.sel.add(b.k):BX.sel.delete(b.k));bxRender()};
   /* v39: 확인 없이 옮겼고, 거르기로 안 보이는 고른 상자까지 옮겼음 → 상자·철 수·안 보이는 상자 수를 묻고 옮김 */
-  $('#bxGo').onclick=async()=>{const L=[...BX.sel],to=$('#bxTo').value.trim();if(!L.length||!to||shelfBad22(to))return bxMove(L,to);
+  $('#bxGo').onclick=async()=>{const L=[...BX.sel],to=BX.to=$('#bxTo').value=shelfFix32($('#bxTo').value);/* v114: '1-2'가 01-02로 맞춰지지 않고 새 서가가 됐음 */if(!L.length||!to||shelfBad22(to))return bxMove(L,to);
     const hid=L.filter(k=>!show.some(b=>b.k===k)).length,n=L.reduce((m,k)=>m+((all.find(b=>b.k===k)||{a:[]}).a.filter(x=>!isLed(x)&&x.shelf!==to).length),0);
     if(!await modal(`<h3>상자 ${L.length}개를 ${esc(to)}(으)로 옮길까요?</h3><p class="sm">${n?`안의 철 ${n}건의 서가가 바뀝니다`:'상자 위치만 바뀝니다'}${hid?` · <b class="warnmsg">거르기로 안 보이는 상자 ${hid}개 포함</b>`:''}. 옮기기 전에 복구 지점을 남깁니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'옮기기',v:1}]))return;
     bxMove(L,to)};

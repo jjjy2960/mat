@@ -194,6 +194,8 @@ run t_v89 node t_v89.js "$F"   # v89: 색 정리 A안(고대비 검은 띠·이�
 run t_v90 node t_v90.js "$F"   # v90: 단추 통일 A안(시작 채운 단추 하나·할 일 저장 이름·고른 상태 표시·고친 것 창 순서)
 run t_v91 node t_v91.js "$F"   # v91: 현장 우선 1단계(모드 두 칸·키보드 위 빠른 줄·저장 단추 번호 먼저·알림 한 개·비우기 떼기)·상태 이름 통일
 run t_v92 node t_v92.js "$F"   # v92: 2단계 A(왼쪽 탭 단계 묶음 머리글·[시작]과 [작업 현황] 한 탭·엑셀 상태 열 새 이름)
+}
+lane_c(){
 run t_v93 node t_v93.js "$F"
 run t_v94 node t_v94.js "$F"
 run t_v94_tl node t_v94_tl.js "$F"
@@ -231,15 +233,16 @@ DEV="Galaxy Tab S7+ landscape" run t_v112 node t_v112.js "$F"   # v112 배치도
 DEV="iPhone 13" run t_v112_phone node t_v112.js "$F"
 run t_v112_pc node t_v112.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v113 node t_v113.js "$F" "Galaxy Tab S7+ landscape"   # v113 합치기 못 본 고침·빠른 시계, 배치도 초안·겹침·확대, 점검→입력 서가, 모두 있음 상자, 숨은 철, 평가 의견 덮기
+run t_v114 node t_v114.js "$F"   # v114 연속 입력 연도·권 규칙, 상자 되돌림, 거른 명단 내보내기, 합계 겹침, 없음 철 옮김 막기, 나쁜 작업 파일
+DEV="Galaxy Tab S7+ landscape" run t_v114_tab node t_v114.js "$F" "Galaxy Tab S7+ landscape"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }
-# v86: 두 줄 동시 실행(4코어 기준 약 절반 시간). 느린 PC는 JOBS=1 로 차례대로. 같은 시험 파일은 한 줄에만 둠(내려받기 이름 겹침 방지)
-if [ "${JOBS:-2}" = 1 ]; then lane_a; lane_b; else
-  lane_a >out/lane_a.txt 2>&1 & pa=$!
-  lane_b >out/lane_b.txt 2>&1 & pb=$!
-  wait $pa; wait $pb; cat out/lane_a.txt out/lane_b.txt
-  grep -q "^실패" out/lane_a.txt out/lane_b.txt && fail=1
+# v86: 나누어 동시 실행. v114: 세 줄(4코어에서 브라우저 셋이 같이 돌아도 괜찮은 것을 확인). 느린 PC는 JOBS=1 로 차례대로. 같은 시험 파일은 한 줄에만 둠(내려받기 이름 겹침 방지)
+if [ "${JOBS:-3}" = 1 ]; then lane_a; lane_b; lane_c; else
+  for x in a b c; do lane_$x >out/lane_$x.txt 2>&1 & done
+  wait; cat out/lane_[abc].txt
+  grep -q "^실패" out/lane_[abc].txt && fail=1
 fi
 echo; [ $fail = 0 ] && echo "모두 통과" || echo "실패한 항목의 로그를 확인하세요"
 exit $fail

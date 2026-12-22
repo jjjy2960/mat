@@ -72,7 +72,7 @@ function lblRange(init){const code=lbCode22();const g=lblGeom();const per=(g.col
   const ids=lblIds(),why=lblWhy39(ids);
   $('#lbRangeMsg').innerHTML=(why?`<span style="color:var(--warn)">${esc(why)}</span>`+(ids.length?'<br>':''):'')+(ids.length?`<b>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}</b> · ${ids.length}장 라벨 · A4 ${Math.ceil((ids.length+(+$('#lbSkip').value||1)-1)/per)}장${done?` · 기호 ${esc(code)}는 ${esc(fmtId(code,done))}까지 찍었습니다`:''}`:'');
   const lg=Object.entries(M.labels).flatMap(([k,v])=>(v.log||[]).map(x=>({...x,code:k}))).sort((a,b)=>b.at-a.at).slice(0,12);
-  $('#lbLog').innerHTML=lg.length?lg.map(x=>`<div>${fmtT(x.at)} · ${esc(x.from)} ~ ${esc(x.to)} (${x.n}장) ${x.re?'· 다시 찍기':''} · ${esc(x.by||'')}</div>`).join(''):'<span class="mut">아직 없습니다</span>'}
+  $('#lbLog').innerHTML=lg.length?lg.map(x=>`<div>${fmtT(x.at)} · ${esc(x.from)} ~ ${esc(x.to)} (${esc(x.n)}장) ${x.re?'· 다시 찍기':''} · ${esc(x.by||'')}</div>`).join(''):'<span class="mut">아직 없습니다</span>'}
 function lblPreview(){const ids=lblIds();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const html=lblPages(ids.slice(0,per),$('#lbFrame').checked);const pv=$('#lbPrev');pv.innerHTML=html||'<p style="color:#fff">미리보기 없음</p>';
   const pg=$('.pg',pv);if(pg){const sc=Math.min(1,(pv.clientWidth-24)/(210*3.78));pg.style.transform=`scale(${sc})`;pg.style.marginBottom=`${-(297*3.78)*(1-sc)}px`}}

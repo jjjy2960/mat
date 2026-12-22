@@ -1,5 +1,5 @@
 /* ===================== 출력 ===================== */
-const SRC={org:['기관구분',it=>M.org||''],dept:['생산부서',it=>dNow58(it.dept)],box:['상자(묶음)번호',it=>it.box??''],serial:['일련번호',it=>it.serial??''],reg:['등록여부',it=>it.reg||'미등록'],regNo:['등록번호',it=>it.regNo],
+const SRC={org:['기관구분',it=>M.org||''],dept:['생산부서',it=>dNow58(it.dept)],/* v114: 대장 철의 상자·일련번호(연번)가 빈칸으로 나갔음 */box:['상자(묶음)번호',it=>bxKey(it)??''],serial:['일련번호',it=>(isLed(it)?it.lsn:it.serial)??''],reg:['등록여부',it=>it.reg||'미등록'],regNo:['등록번호',it=>it.regNo],
   y1:['생산연도(시작)',it=>it.y1??''],y2:['생산연도(종료)',it=>it.y2??''],ret:['보존기간',it=>retL(it.ret)],task:['단위과제',it=>tNow58(it.task)],title:['기록물철 제목',it=>titleV(it)],exp:['보존기간 만료연도',it=>expiry(it)],
   opinion:['처리과 의견',it=>it.opinion],note:['비고',it=>[it.note,(it.cond||[]).join('·'),`임시번호 ${it.id}`].filter(Boolean).join(' / ')],
   id:['임시번호',it=>it.id],shelf:['서가',it=>it.shelf],vol:['권호',it=>it.vol],form:['형태',it=>it.form],cond:['상태',it=>(it.cond||[]).join(', ')]};
@@ -98,11 +98,11 @@ function xlsxAddSheets(wb,sheets){
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
 $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
   const T=tpl().filter(c=>c.on),X66=xOn66();if(!T.length&&!X66.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
-  const noSerial=R.filter(x=>x.serial==null).length,noBox=R.filter(x=>x.box==null||x.box==='').length;
+  const noSerial=R.filter(x=>SRC.serial[1](x)==='').length,noBox=R.filter(x=>SRC.box[1](x)==='').length;
   const nums=new Set(['serial','y1','y2','exp']);
   await xlsxSave(`이관목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
    {name:'이관목록',cols:[...T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),...X66.map(c=>({name:c.nice||c.key,w:10}))],rows:R.map(it=>[...T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}),...X66.map(c=>{const v=(it.x&&it.x[c.key])??(c.def||'');/* v65: '0012' 같은 앞자리 0이 숫자로 바뀌며 지워졌음 → 0으로 시작하는 값은 글자 그대로 */return /^(0|[1-9]\d{0,8})$/.test(String(v))?+v:v})])},
-   {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
+   {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R,bxKey,x=>isLed(x)?packSer(x):x.serial).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
   $('#outMsg').innerHTML=`${R.length}철을 저장했습니다.${noSerial?` <span style="color:var(--warn)">일련번호 없는 철 ${noSerial}개</span>`:''}${noBox?` <span style="color:var(--warn)">상자 없는 철 ${noBox}개</span>`:''}`};
 /* key: 상자 번호를 읽는 함수 (포장 박스는 packOf), ser: 일련번호 (대장 철은 연번 lsn) */
 function boxSummary(R,key=x=>x.box,ser=x=>x.serial){const g=new Map();for(const it of R){const bv=key(it);if(bv==null||bv==='')continue;const k=String(bv);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(it)}

@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-23-154">
-<title>서가전수조사 v113 · 서가 목록 작성</title>
+<!-- v114: 이 파일은 밖으로 아무것도 보내지 않습니다. 연결·밖의 그림·양식 보내기를 막아 둡니다 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src blob: data:; img-src data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="app-version" content="2026-12-24-155">
+<title>서가전수조사 v114 · 서가 목록 작성</title>
 <style>
 /* v95: 색 역할 변수를 한곳에. 이전에는 같은 변수를 :root·html.hc·html[data-skin=..]·@media screen 안에서 10~15번 겹쳐 정의해,
    화면과 인쇄의 값이 서로 달랐음(인쇄는 v76 이전 색). 값은 v94 화면에서 실제로 쓰이던 값 그대로(교훈 153). 테마별 값은 여기서만 바꿉니다. */
@@ -4022,7 +4024,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="input44" hidden>입력</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v113</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v114</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -4053,7 +4055,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v113</div>
+   <div class="kicker76">서가전수조사　 /　 v114</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -5110,6 +5112,21 @@ const yOk=y=>y==null||y===''||y==='미상'||(Number.isInteger(+y)&&+y>=YMIN&&+y<
 const yy2=s=>{s=String(s??'').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
 const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
 const yNum=y=>typeof y==='number'?y:0;
+/* v114: 제목 속 연도를 d해 옮기는 규칙 하나. [같은 제목 다음 해]와 [여러 철 한 번에]가 규칙이 서로 달라
+   '2000-3호'·'1500가구'가 바뀌거나 '2014 귀속'(2015년 생산)이 2015로 덮였음.
+   - 생산연도와 같은 연도를 옮김. 없으면 생산연도와 1년 차이인 첫 연도(귀속·학년도). 생산연도를 모르면 제목 맨 앞 연도
+   - '2015-12호' 같은 번호와 '1500가구'처럼 세는 말이 바로 붙은 수는 연도로 보지 않음
+   - '2014~2015'·'2015-16'은 두 해를 함께 옮김 */
+function shiftYears114(title,y1,y2,d){
+ const s=String(title||''),a=yNum(y1)||yNum(y2),b=yNum(y2)||a,isY=v=>/^(1[5-9]|20)\d\d$/.test(v),T=[];
+ s.replace(/(\d+)(?:(\s*년?\s*[-~～]\s*)(\d{4}|\d{2})(?!\d))?/g,(m,p,sep,q,at)=>{
+  const rest=s.slice(at+m.length),tail=s.slice(at+p.length);
+  if(!isY(p)||/\d[,.]$/.test(s.slice(0,at))||/^(\s*[-–]\s*\d{1,4}\s*)?(호|번|차|가구|세대|명|건|개|권|원|천|만|억|매|쪽|필지|톤|㎡|%)(?![가-힣])/.test(tail))return m;
+  const two=q&&q.length===2&&(+q===(+p+1)%100||b>a&&+q===b%100)&&!/^\s*[-./]\d/.test(rest),end=q&&isY(q)?+q:two?+p+((+q-(+p%100)+100)%100):0;
+  T.push({at,y:+p,end,len:end?m.length:p.length,out:()=>(+p+d)+(end?sep+(two?String(end+d).slice(-2):end+d):'')});return m});
+ let L=T.filter(t=>a&&(t.y===a||t.y===b||t.end&&(t.end===a||t.end===b)));
+ if(!L.length)L=T.filter(t=>a?Math.abs(t.y-a)<=1:tYear(s)?.[0]===t.y).slice(0,1);
+ return L.reduceRight((r,t)=>r.slice(0,t.at)+t.out()+r.slice(t.at+t.len),s)}
 
 /* ---------------- 조사 만들기·불러오기 ---------------- */
 function newMeta(name,org,code,who){return {schema:'slr/1',fmt:FMT,sid:'S'+rid(),name,org,created:now(),
@@ -5674,11 +5691,11 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v113';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v114';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b id="svName111" role="button" tabindex="0" title="${esc(M.name)}">${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v113';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v114';
   /* v111: 긴 조사 이름은 머리줄에서 잘리는데 끝까지 볼 방법이 없었음 */
   const nm=$('#svName111');nm.onclick=()=>modal(`<h3>조사 이름</h3><p style="overflow-wrap:anywhere">${esc(M.name)}</p>${M.org?`<p class="sm mut">${esc(M.org)}</p>`:''}`,[{label:'닫기'}]);nm.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nm.click()}};
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
@@ -5995,7 +6012,9 @@ function sumStats52(meta,items){const Y=new Date().getFullYear();const s={n:0,nl
   s.shelves=sh.size;s.preset=meta&&meta.preset||'';s.kind=meta&&meta.kind||'';return s}
 const SUM52_COLS=[['name','조사',30],['kind','종류',12],['n','입력한 철',10],['ok','확정',8],['nl','대장 철',10],['chk','대장 점검',10],['have','있음',8],['move','위치다름',9],['miss','없음',8],['due','보존기간 경과',12],['shelves','서가',8],['t','마지막',16]];
 async function sumRows52(){const rows=[];if(M){const s=sumStats52(M,[...I.values()]);rows.push({cur:1,name:M.name,t:now(),...s})}
-  if(archOk())for(const a of await archIndex())rows.push({k:a.k||a.sid,name:a.name,t:a.t,...(a.s52||{n:a.n,nl:a.nl,kind:a.kind,old:1})});return rows}
+  /* v114: 보관한 조사의 작업 파일을 다시 열면 지금 조사와 보관본이 함께 더해져 두 배가 됐음 → 같은 조사는 지금 것(없으면 가장 최근 보관본) 하나만 */
+  const seen=new Set(M?[M.sid]:[]);let dup=0;
+  if(archOk())for(const a of await archIndex()){if(seen.has(a.sid)){dup++;continue}seen.add(a.sid);rows.push({k:a.k||a.sid,name:a.name,t:a.t,...(a.s52||{n:a.n,nl:a.nl,kind:a.kind,old:1})})}rows.dup=dup;return rows}
 function sumKind52(r){return (r.kind==='ledger'?'대장 점검':'목록 만들기')+(r.preset&&r.preset!=='archive'&&PRESET51[r.preset]?' · '+PRESET51[r.preset].name.replace(/ \(.*\)/,''):'')}
 function sumCell52(r,k){if(k==='name')return r.name+(r.cur?' (지금 조사)':'');if(k==='kind')return sumKind52(r);if(k==='t')return fmtT(r.t);const v=r[k];return v==null?'':v}
 async function paintSum52(){const box=$('#sum52');if(!box)return;const R=await sumRows52();if(R.length<2){box.classList.add('hide');box.innerHTML='';return}box.classList.remove('hide');
@@ -6005,6 +6024,7 @@ async function paintSum52(){const box=$('#sum52');if(!box)return;const R=await s
    <div class="sum52k"><div><b>${tot.n.toLocaleString()}</b><span>입력한 철</span></div><div><b>${tot.nl.toLocaleString()}</b><span>대장 철${tot.nl?' · 점검 '+pct(tot.chk,tot.nl):''}</span></div><div><b>${tot.miss.toLocaleString()}</b><span>대장에 있는데 없음</span></div><div><b>${tot.due.toLocaleString()}</b><span>보존기간 경과</span></div></div>
    <div class="scroll"><table class="t sum52t"><thead><tr>${SUM52_COLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr class="${r.cur?'cur52':''}">${SUM52_COLS.map(([k])=>`<td class="${['name','kind','t'].includes(k)?'':'n'}">${k==='name'?esc(r.name)+(r.cur?' <span class="tag52">지금</span>':''):r.old&&!['name','kind','t','n','nl'].includes(k)?'<span class="mut">?</span>':esc(String(typeof sumCell52(r,k)==='number'?sumCell52(r,k).toLocaleString():sumCell52(r,k)))}</td>`).join('')}</tr>`).join('')}
     <tr class="tot52"><td><b>합계</b></td><td></td>${SUM52_COLS.slice(2,-1).map(([k])=>`<td class="n"><b>${tot[k].toLocaleString()}</b></td>`).join('')}<td></td></tr></tbody></table></div>
+   ${R.dup?`<p class="sm mut">같은 조사의 다른 보관본 ${R.dup}개는 두 번 세지 않도록 뺐습니다.</p>`:''}
    ${old?`<p class="sm mut">‘?’는 v52 전에 보관한 조사라 자세한 숫자가 없습니다. [보관본 다시 세기]를 누르면 한 번 읽어 채웁니다(자료는 바뀌지 않음).</p>`:''}
    <div class="row"><button type="button" class="btn s" id="sumX52">합계 엑셀</button>${old?'<button type="button" class="btn s" id="sumRe52">보관본 다시 세기</button>':''}</div>`;
   $('#sumX52').onclick=()=>sumXlsx52(R,tot);if($('#sumRe52'))$('#sumRe52').onclick=sumRecount52}
@@ -6373,7 +6393,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v113 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v114 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -6786,7 +6806,7 @@ function lblRange(init){const code=lbCode22();const g=lblGeom();const per=(g.col
   const ids=lblIds(),why=lblWhy39(ids);
   $('#lbRangeMsg').innerHTML=(why?`<span style="color:var(--warn)">${esc(why)}</span>`+(ids.length?'<br>':''):'')+(ids.length?`<b>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}</b> · ${ids.length}장 라벨 · A4 ${Math.ceil((ids.length+(+$('#lbSkip').value||1)-1)/per)}장${done?` · 기호 ${esc(code)}는 ${esc(fmtId(code,done))}까지 찍었습니다`:''}`:'');
   const lg=Object.entries(M.labels).flatMap(([k,v])=>(v.log||[]).map(x=>({...x,code:k}))).sort((a,b)=>b.at-a.at).slice(0,12);
-  $('#lbLog').innerHTML=lg.length?lg.map(x=>`<div>${fmtT(x.at)} · ${esc(x.from)} ~ ${esc(x.to)} (${x.n}장) ${x.re?'· 다시 찍기':''} · ${esc(x.by||'')}</div>`).join(''):'<span class="mut">아직 없습니다</span>'}
+  $('#lbLog').innerHTML=lg.length?lg.map(x=>`<div>${fmtT(x.at)} · ${esc(x.from)} ~ ${esc(x.to)} (${esc(x.n)}장) ${x.re?'· 다시 찍기':''} · ${esc(x.by||'')}</div>`).join(''):'<span class="mut">아직 없습니다</span>'}
 function lblPreview(){const ids=lblIds();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const html=lblPages(ids.slice(0,per),$('#lbFrame').checked);const pv=$('#lbPrev');pv.innerHTML=html||'<p style="color:#fff">미리보기 없음</p>';
   const pg=$('.pg',pv);if(pg){const sc=Math.min(1,(pv.clientWidth-24)/(210*3.78));pg.style.transform=`scale(${sc})`;pg.style.marginBottom=`${-(297*3.78)*(1-sc)}px`}}
@@ -6993,7 +7013,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v113. Keep data entry and persistence in the original handlers.
+// v114. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -7082,6 +7102,10 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
   /* v56(B3): 상자 담기가 켜져 있는데 상자 번호를 지우면 말없이 상자 없는 철로 저장되던 것 → 알리고 멈춤 */
   if(F.mode==='new'&&M.cur.boxOn&&M.cur.box==null)return fieldErr($('#boxNo'),'상자 담기가 켜져 있는데 상자 번호가 비었습니다. 번호를 적거나 상자 담기를 끄세요');
   if(F.mode==='new'&&!await drift42(v))return;/* v42: 서가 밀림 감지 질문 */
+  /* v114: [같은 철 다음 권]을 누른 뒤 다른 철로 고쳐 저장해도 앞 철 권호가 바뀌었음 → 권호를 비웠으면 앞 철을 그대로 두고, 제목이 다르면 물음 */
+  if(F.mode==='new'&&F.volPlan){const q=parseVol(v.vol),b0=I.get(F.volPlan[0][0]);if(!q||!b0||b0.del)F.volPlan=null;
+   else if(normT(v.title)!==normT(b0.title)){const a=await modal(`<h3>앞 철과 제목이 다릅니다</h3><p>앞 철: ${esc(b0.title||'제목 없음')}${b0.vol?' · '+esc(b0.vol):''}<br>이번 철: ${esc(v.title)} · ${esc(v.vol)}</p><p class="sm">다른 철이면 앞 철은 그대로 두고 이번 철의 권호를 비웁니다. 같은 묶음이면 앞 철의 권호를 ${esc(F.volPlan[0][1])}로 바꿉니다.</p>`,[{label:'계속 입력',v:null},{label:'같은 묶음으로 저장',v:2},{label:'다른 철로 저장',v:1,cls:'p'}]);
+    if(!a){fEl('Title').focus();return}if(a===1){v.vol='';F.volPlan=null}}}
   if(reserved13().has(idp.id)&&F.mode==='new')return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');if(!await zoneOK(idp,curShelf(),M.cur.boxOn?M.cur.box:null))return;const t=now();
   if(F.mode==='new'){
     F.w9=checkForm().length;
@@ -7160,15 +7184,15 @@ function back32(){const b=F.back32,bp=F.backP71;F.back32=null;F.backP71=null;if(
 function restoreNew22(){try{const a=Object.values(drafts()).filter(d=>d.mode==='new'&&d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];const it=a&&I.get(a.id);if(a&&!(it&&!it.del))recoverDraft(a)}catch{}}
 const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
 function yearPlus(){if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 쓰세요','n');if(fEl('Title').value.trim()&&!F.carried?.title&&F.via!=='vol'&&F.via!=='year')return toast('제목 칸에 입력 중인 내용이 있습니다. 저장하거나 칸을 비운 뒤 쓰세요','n');const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','n');
-  const dy=1;let t=base.title;
-  const ys=[base.y1,base.y2].filter(y=>yNum(y)).map(String);let done=false;
-  if(ys.length)t=t.replace(new RegExp([...new Set(ys)].join('|'),'g'),m=>{done=true;return String(+m+dy)});
-  if(!done){t=t.replace(/(1[5-9]|20)\d{2}/,m=>String(+m+dy))}
+  const dy=1,t=shiftYears114(base.title,base.y1,base.y2,dy);
   setForm({id:M.cur.next,title:t,y1:yNum(base.y1)?base.y1+dy:base.y1,y2:yNum(base.y2)?base.y2+dy:base.y2,dept:base.dept,task:base.task,ret:base.ret,form:base.form,x:base.x},'new');F.xc=true;setXVals(F.xv);
   F.carried={y1:1,y2:1,dept:1,task:1,ret:1};paintCarried();e9Snap();F.via='year';draftTouched=true;scheduleDraft13();fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);checkForm()}
 function nextVol(){if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소한 뒤 쓰세요','n');if(fEl('Title').value.trim()&&!F.carried?.title&&F.via!=='vol'&&F.via!=='year')return toast('제목 칸에 입력 중인 내용이 있습니다. 저장하거나 칸을 비운 뒤 쓰세요','n');const base=lastNew&&I.get(lastNew);if(!base||base.del)return toast('바로 앞에 저장한 철이 없습니다','n');
   let pv=parseVol(base.vol);const undo=[];
-  const sib=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&x.shelf===base.shelf&&(x.dept||'')===(base.dept||'')&&(x.task||'')===(base.task||'')); /* v37: 부서·단위과제·전체 권수가 다른 철은 다른 묶음 */
+  /* v114: 한 묶음이 다음 서가로 이어지면 앞 서가의 권은 전체 권수가 안 바뀌어 1/2, 2/3, 3/3이 됐음 → 같은 서가에 없는 권 번호는 다른 서가에 하나만 있을 때 같은 묶음으로 봄 */
+  const all114=live().filter(x=>x.id!==base.id&&normT(x.title)===normT(base.title)&&(x.y2||x.y1)===(base.y2||base.y1)&&(x.dept||'')===(base.dept||'')&&(x.task||'')===(base.task||'')),here114=all114.filter(x=>x.shelf===base.shelf),
+   k114=x=>{const q=parseVol(x.vol);return pv&&q&&q.n===pv.n?q.k:0},hk114=new Set([k114(base),...here114.map(k114)]),far114=all114.filter(x=>x.shelf!==base.shelf&&k114(x)&&!hk114.has(k114(x))),
+   sib=[...here114,...far114.filter(x=>far114.filter(y=>k114(y)===k114(x)).length===1)]; /* v37: 부서·단위과제·전체 권수가 다른 철은 다른 묶음 */
   let vol;
   const bv=String(base.vol||'').trim();
   /* v37: "2"·"제2권"처럼 k/n이 아닌 권호는 앞 철을 고치지 않음 (숫자만이면 다음 수) */
@@ -7294,7 +7318,7 @@ function nextShelf34(cur){const me=M.dev.name,S=shelfList().filter(x=>!x.done&&x
   return null}
 /* v35 끝낸 서가의 실물 철 수만 다시 적기 (서가는 끝낸 그대로) */
 async function fixCount35(sid){const s=M.shelves[sid];if(!s)return;v21=null;
-  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${s.expected??''}"></label>`,[{label:'취소',v:null},{label:'적기',v:'ok',cls:'p'}]);
+  const r=await modal(`<h3>서가 ${esc(sid)} 실물 철 수</h3><p class="sm">서가를 다시 보고 센 실물 철 수를 적으세요.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" inputmode="numeric" autocomplete="off" value="${esc(s.expected??'')}"></label>`,[{label:'취소',v:null},{label:'적기',v:'ok',cls:'p'}]);
   if(r!=='ok')return;const v=String(v21??$('#cnt21')?.value??'').trim();v21=null;const c=+v;if(v===''||!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');
   const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t);markMeta()}
   const n=hubData().list.find(g=>g.id===sid)?.n||0;toast(c===n?`서가 ${sid} · 실물과 입력 수가 맞습니다 (${c}철)`:`서가 ${sid} · 실물 ${c}철 · 입력 ${n}철 (${c>n?c-n+'철 덜 입력':n-c+'철 더 입력'})`,c===n?'':'w')}
@@ -8044,7 +8068,7 @@ document.addEventListener('keydown',e=>{if(TAB!=='tidy'||TD.filter!=='rvq'||!M)r
   if(e.target.matches&&e.target.matches('input,select,textarea'))return;
   const m={'1':'#rvOk','2':'#rvBack','3':'#rvEdit','ArrowRight':'#rvSkip'}[e.key];if(!m)return;const b=$(m);if(b){e.preventDefault();b.click()}});
 /* ===================== 출력 ===================== */
-const SRC={org:['기관구분',it=>M.org||''],dept:['생산부서',it=>dNow58(it.dept)],box:['상자(묶음)번호',it=>it.box??''],serial:['일련번호',it=>it.serial??''],reg:['등록여부',it=>it.reg||'미등록'],regNo:['등록번호',it=>it.regNo],
+const SRC={org:['기관구분',it=>M.org||''],dept:['생산부서',it=>dNow58(it.dept)],/* v114: 대장 철의 상자·일련번호(연번)가 빈칸으로 나갔음 */box:['상자(묶음)번호',it=>bxKey(it)??''],serial:['일련번호',it=>(isLed(it)?it.lsn:it.serial)??''],reg:['등록여부',it=>it.reg||'미등록'],regNo:['등록번호',it=>it.regNo],
   y1:['생산연도(시작)',it=>it.y1??''],y2:['생산연도(종료)',it=>it.y2??''],ret:['보존기간',it=>retL(it.ret)],task:['단위과제',it=>tNow58(it.task)],title:['기록물철 제목',it=>titleV(it)],exp:['보존기간 만료연도',it=>expiry(it)],
   opinion:['처리과 의견',it=>it.opinion],note:['비고',it=>[it.note,(it.cond||[]).join('·'),`임시번호 ${it.id}`].filter(Boolean).join(' / ')],
   id:['임시번호',it=>it.id],shelf:['서가',it=>it.shelf],vol:['권호',it=>it.vol],form:['형태',it=>it.form],cond:['상태',it=>(it.cond||[]).join(', ')]};
@@ -8143,11 +8167,11 @@ function xlsxAddSheets(wb,sheets){
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
 $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
   const T=tpl().filter(c=>c.on),X66=xOn66();if(!T.length&&!X66.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
-  const noSerial=R.filter(x=>x.serial==null).length,noBox=R.filter(x=>x.box==null||x.box==='').length;
+  const noSerial=R.filter(x=>SRC.serial[1](x)==='').length,noBox=R.filter(x=>SRC.box[1](x)==='').length;
   const nums=new Set(['serial','y1','y2','exp']);
   await xlsxSave(`이관목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
    {name:'이관목록',cols:[...T.map(c=>({name:c.name,w:WID[c.k]||12,wrap:['title','note','task'].includes(c.k)})),...X66.map(c=>({name:c.nice||c.key,w:10}))],rows:R.map(it=>[...T.map(c=>{const v=SRC[c.k][1](it);return nums.has(c.k)&&v!==''&&v!=null&&!isNaN(+v)?+v:v}),...X66.map(c=>{const v=(it.x&&it.x[c.key])??(c.def||'');/* v65: '0012' 같은 앞자리 0이 숫자로 바뀌며 지워졌음 → 0으로 시작하는 값은 글자 그대로 */return /^(0|[1-9]\d{0,8})$/.test(String(v))?+v:v})])},
-   {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
+   {name:'상자별 집계',cols:[{name:'상자번호',w:10},{name:'철 수',w:8},{name:'생산연도(종료) 범위',w:18},{name:'보존기간',w:14},{name:'단위과제',w:30,wrap:1},{name:'생산부서',w:20,wrap:1},{name:'일련번호 범위',w:14}],rows:boxSummary(R,bxKey,x=>isLed(x)?packSer(x):x.serial).map(b=>[b.no,b.n,b.yr,b.ret,b.task,b.dept,b.ser])}]);
   $('#outMsg').innerHTML=`${R.length}철을 저장했습니다.${noSerial?` <span style="color:var(--warn)">일련번호 없는 철 ${noSerial}개</span>`:''}${noBox?` <span style="color:var(--warn)">상자 없는 철 ${noBox}개</span>`:''}`};
 /* key: 상자 번호를 읽는 함수 (포장 박스는 packOf), ser: 일련번호 (대장 철은 연번 lsn) */
 function boxSummary(R,key=x=>x.box,ser=x=>x.serial){const g=new Map();for(const it of R){const bv=key(it);if(bv==null||bv==='')continue;const k=String(bv);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(it)}
@@ -8382,6 +8406,7 @@ function exRender(){if(!M)return;if(!$('#exYear').value)$('#exYear').value=THIS_
   $('#exSum').innerHTML=`${Y}년 기준 <b>${R.length.toLocaleString()}철</b>${R.length!==past?` <span class="mut">(이미 경과 ${past.toLocaleString()} · 곧 끝남 ${(R.length-past).toLocaleString()})</span>`:''}${skip?` <span class="mut">· 연도·보존기간을 몰라 계산 못 한 철 ${skip.toLocaleString()} (엑셀 '계산 못 한 철' 시트)</span>`:''}`;
   const by=$('#exBy'),pv=$('#exPrev');if(!by||!pv)return;
   evRender49(R);/* v49 평가심의 진행 */
+  $('#exXlsx').textContent=EVF49?`거른 ${R.filter(r=>evMatch49(r.x)).length.toLocaleString()}철 엑셀`:'경과 명단 엑셀';
   if(!R.length){by.innerHTML='';pv.innerHTML='<p class="sm mut">해당하는 철이 없습니다.'+(skip?' 연도·보존기간을 채우면 명단에 들어올 수 있습니다. [엑셀]로 채울 철 목록(‘계산 못 한 철’ 시트)을 받으세요.':'')+'</p>';return}  /* v39 */
   const chips=(t,a)=>`<div class="exrow26"><span class="mut">${t}</span>${a.slice(0,8).map(([k,n])=>`<span class="chip">${esc(k)} <b>${n.toLocaleString()}</b></span>`).join('')}${a.length>8?`<span class="mut">외 ${a.length-8}</span>`:''}</div>`;
   by.innerHTML=chips('보존기간별',exCount26(R,x=>retL(x.ret)))+chips('부서별',exCount26(R,x=>dNow58(x.dept)));  /* v39: 부서 통합·이름 사전을 따라 셈 (정렬과 같게) */
@@ -8391,16 +8416,18 @@ $('#exYear').oninput=exRender;$('#exWhat').onchange=exRender;if($('#exSrc'))$('#
 const EXH26=['생산부서','단위과제','기록물철 제목','생산연도(시작)','생산연도(종료)','보존기간','만료연도','구분','경과 연수','임시번호','서가','상자','출처','대장 점검','원래 부서명','평가 의견'];
 const exDept39=x=>{const o=String(x.dept||'').trim(),d=dNow58(o);return [d||'',d!==o?o:'']};
 const exLine26=({x,e,st,over})=>{const [d,o]=exDept39(x);return [d,x.task||'',titleV(x),x.y1??'',x.y2??'',retL(x.ret),e,st,st==='경과'?over:'',x.id,x.shelf||'',x.box??'',exSrc26(x),exChk26(x),o,evOpin49(x)]};/* v49: 평가 의견 칸에 단계별 의견 */
-$('#exXlsx').onclick=async()=>{const {Y,R,U}=exRows();if(!R.length&&!U.length)return toast('해당하는 철이 없습니다','n');  /* v39: 명단이 비어도 ‘계산 못 한 철’ 시트는 받을 수 있게 */
+/* v114: 화면에서 평가 단계로 걸러도 파일에는 전부 나갔음 → 파일도 거른 철만, 파일 이름과 제목에 거른 것을 적음 */
+const exOut114=()=>{const o=exRows(),f=EVF49.replace('결과:','');return f?{...o,R:o.R.filter(r=>evMatch49(r.x)),U:[],f}:{...o,f:''}};
+$('#exXlsx').onclick=async()=>{const {Y,R,U,f}=exOut114();if(!R.length&&!U.length)return toast('해당하는 철이 없습니다','n');  /* v39: 명단이 비어도 ‘계산 못 한 철’ 시트는 받을 수 있게 */
   const sum=[...exCount26(R,x=>dNow58(x.dept)).map(([k,n])=>['부서',k,n]),...exCount26(R,x=>retL(x.ret)).map(([k,n])=>['보존기간',k,n])];
-  const sheets=[{name:'보존기간 경과',title:`보존기간 경과 기록물 (${Y}년 기준) · ${M.org||''} ${M.name}`,
+  const sheets=[{name:'보존기간 경과',title:`보존기간 경과 기록물 (${Y}년 기준${f?' · '+f:''}) · ${M.org||''} ${M.name}`,
    cols:[{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'구분',w:16},{name:'경과 연수',w:8},{name:'임시번호',w:10},{name:'서가',w:9},{name:'상자',w:7},{name:'출처',w:14},{name:'대장 점검',w:10},{name:'원래 부서명',w:14},{name:'평가 의견',w:16}],
    rows:R.map(exLine26)},
    {name:'요약',title:`부서별·보존기간별 철 수 (${Y}년 기준)`,cols:[{name:'나눔',w:10},{name:'이름',w:24},{name:'철 수',w:9}],rows:sum}];
   if(!R.length)sheets.length=0;  /* v39: 해당 철이 없으면 ‘계산 못 한 철’ 시트만 */
   if(U.length)sheets.push({name:'계산 못 한 철',title:'연도나 보존기간을 몰라 만료연도를 계산하지 못한 철 (채우면 명단에 들어올 수 있음)',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'생산부서',w:14}],rows:U.map(x=>[x.id,x.shelf||'',titleV(x),x.y1??'',x.y2??'',retL(x.ret),dNow58(x.dept)||''])});
-  await xlsxSave(`보존기간경과_${fileSafe(M.name)}_${Y}.xlsx`,sheets)};
-if($('#exCsv'))$('#exCsv').onclick=async()=>{const {Y,R}=exRows();if(!R.length)return toast('해당하는 철이 없습니다','n');await csvSave(`보존기간경과_${fileSafe(M.name)}_${Y}.csv`,EXH26,R.map(exLine26),'보존기간 경과 명단')};
+  await xlsxSave(`보존기간경과_${f?fileSafe(f)+'_':''}${fileSafe(M.name)}_${Y}.xlsx`,sheets)};
+if($('#exCsv'))$('#exCsv').onclick=async()=>{const {Y,R,f}=exOut114();if(!R.length)return toast('해당하는 철이 없습니다','n');await csvSave(`보존기간경과_${f?fileSafe(f)+'_':''}${fileSafe(M.name)}_${Y}.csv`,EXH26,R.map(exLine26),'보존기간 경과 명단')};
 /* 다른 탭에서 바로 오기: 목록 정리·대장 점검의 [보존기간 경과 명단] */
 function goDue26(){card48='due';go('out');setTimeout(()=>{cards48();exRender();$('#exPan')?.scrollIntoView({block:'start'})},60)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ckDue26,#tdDue26')){const d=e.target.closest('details');if(d)d.open=false;goDue26()}});
@@ -8435,7 +8462,7 @@ function evRender49(R){const box=$('#evBox49');if(!box)return;if(!R.length){box.
   $$('[data-evset49]',box).forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.evset49.split('|');evSet49(sel,k,v)});
   if($('#evAll49'))$('#evAll49').onclick=()=>{L.filter(evMatch49).forEach(x=>EVSEL49.add(x.id));exRender()};
   if($('#evNone49'))$('#evNone49').onclick=()=>{EVSEL49.clear();exRender()};
-  $('#evAsk49').onclick=()=>evAsk49(L);$('#evAgenda49').onclick=()=>evAgenda49(L);
+  $('#evAsk49').onclick=()=>evAsk49(L);$('#evAgenda49').onclick=()=>evAgenda49(L.filter(evMatch49));/* v114: 안건도 거른 철만 */
   if($('#evImp49'))$('#evImp49').onclick=()=>evImport49(L);
   if($('#evApply49'))$('#evApply49').onclick=()=>evApply49(L)}
 async function evSet49(sel,k,v){if(!sel.length)return;
@@ -8469,7 +8496,7 @@ async function evAsk49(L){const T=L.filter(x=>!x.evD);if(!T.length)return toast(
     cols:[...EVCOL49,{name:'생산부서 의견',w:12},{name:'사유',w:30,wrap:1}],rows:a.map(x=>[...evBase49(x),'',''])}));
   sheets.unshift({name:'안내',title:'생산부서 의견조회 안내',cols:[{name:'내용',w:90,wrap:1}],rows:[[`‘생산부서 의견’ 칸에 ${EV49.evD.join(' · ')} 중 하나를 적어 돌려주세요.`],['‘계속 보존’·‘보류’이면 사유를 적어 주세요.'],['임시번호 칸은 고치지 마세요. 돌려받은 파일은 [출력] → 보존기간 경과 명단 → [의견 적은 엑셀 불러오기]로 넣습니다.']]});
   await xlsxSave(`의견조회서_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,sheets)}
-async function evAgenda49(L){if(!L.length)return;
+async function evAgenda49(L){if(!L.length)return toast('거른 조건에 맞는 철이 없습니다','n');
   await xlsxSave(`평가심의안건_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,[{name:'심의 안건',title:`기록물평가심의 안건 목록 · ${M.org||''} ${M.name} · ${L.length}철`,
     cols:[...EVCOL49,{name:'생산부서 의견',w:12},{name:'전문요원 심사',w:12},{name:'심의 결과',w:10},{name:'재책정 보존기간',w:10},{name:'사유',w:30,wrap:1}],
     rows:L.map(x=>[...evBase49(x),x.evD||'',x.evP||'',x.evC||'',x.evRet?retL(x.evRet):'',x.evNote||''])},
@@ -9057,14 +9084,18 @@ async function packPrint(){
   else doPrint(listPages(B,{ser:packSer,serName:'연번',idc:['구분·번호',x=>isLed(x)?'대장':(x.ledOf?'권별 ':'대장외 ')+x.id],ttl:'상자'}).join(''));
   toast(`상자 ${B.length}개 ${v==='cv'?'표지':'목록'}`)}
 /* ---- 점검 화면 ---- */
+const PK114=new Map();/* v114: [없음]으로 빠진 상자 번호를 10분 동안 기억 */
 const CKS={view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',hist:[]};
 function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&fast32(it),pc0=it.chk||'',pr0=it.real||'',pk0=it.pack;
   if(res&&it.chk===res&&(res!=='위치다름'||real===undefined||(real||'')===(it.real||'')))res='';
   setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);/* v71: 옮김을 마친 대장 철의 점검을 풀어도 옮김 기록은 그대로라 '점검 안 했는데 옮김 완료'로 보임 → 풀 때 알림(기록은 지우지 않음) */if(!res&&pc0&&it.mvd&&it.to)toast(`${it.id} 점검을 풀었습니다. ${it.to}(으)로 옮긴 기록은 남습니다`,'w');setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
   let pkCh=false;/* v61: ft.pack===t 비교는 시계가 앞선 기기의 기록이 있으면 틀림 → setF가 알려 준 '바뀜'으로 */
-  if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
-  else if(it.pack!=null&&it.pack!==''){pkCh=setF(it,'pack',null,t);setF(it,'pkBy','',t)}
+  /* v114: [없음]을 잘못 누르고 [있음]으로 고치면 원래 상자가 아니라 지금 상자(담기를 껐으면 빈칸)로 바뀌었음 → 방금 빠진 상자로 되돌림 */
+  const old114=PK114.get(it.id);if(pc0==='없음'&&res!=='없음'&&old114&&old114.sid===M.sid&&t-old114.t<6e5&&(it.pack==null||it.pack==='')){PK114.delete(it.id);pkCh=setF(it,'pack',old114.p,t);setF(it,'pkBy',old114.by,t);
+   if(res&&M.cur.boxOn&&M.cur.box!=null&&String(M.cur.box)!==String(old114.p)){const nb=M.cur.box;toast(`원래 담았던 상자 ${old114.p}(으)로 되돌렸습니다`,'',{label:`상자 ${nb}에 담기`,fn:()=>{if(ro65())return;setPack(it,nb);if(TAB==='check')renderCheck()}})}}
+  else if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
+  else if(it.pack!=null&&it.pack!==''){if(res==='없음')PK114.set(it.id,{p:it.pack,by:it.pkBy||'',t,sid:M.sid});pkCh=setF(it,'pack',null,t);setF(it,'pkBy','',t)}
   if(pkCh)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
   /* v22: 같은 버튼을 한 번 더 눌러 결과만 푼 경우(res==='')에는 권수·권별 철을 지우지 않음(이미 임시번호 라벨을 붙였을 수 있음). '없음'일 때만 지움 */
   if(it.qty&&res==='없음'){const q0=it.qty;setF(it,'qty',null,t);const g=volSync(it,1).gone;
@@ -9168,7 +9199,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
     </div>
    </div>
    <div class="pan"><h3 style="margin-top:0">점검 결과 엑셀</h3>
-    <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${M.ledger.n.toLocaleString()}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}<br>${esc(round66())}</p>
+    <p class="xs mut" style="margin:0 0 6px">대장: ${esc(M.ledger.file)} · ${esc(M.ledger.n.toLocaleString())}철 · ${M.ledger.use<0?'결과 칸을 오른쪽 끝에 붙임':(M.ledger.cont?'지난 결과에 이어서':'새로 점검')} · 불러온 때 ${fmtT(M.ledger.at)} ${esc(M.ledger.by||'')}<br>${esc(round66())}</p>
     <p class="sm">대장 원래 칸은 그대로 두고 결과 칸(점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수·점검 보존상자)만 채운 대장에, 대장외 철을 아래에 붙입니다. 함께 들어가는 시트: 보존기간별 현황, 서가별 현황, 불일치 목록, 대장외 발견, 실물과 다른 칸, 권수 차이, 자동검사.</p>
     <div class="row"><button class="btn p" id="ckXlsx">점검 결과 엑셀 저장</button>${live().some(x=>x.mvd||previous34(x))?`<label class="sm"><input type="checkbox" id="ckMoved" checked> 옮긴 철은 서가번호를 옮긴 곳으로</label>`:''}</div></div>`;
   ckNavWire(box);hereWire(s);
@@ -10608,7 +10639,7 @@ function studio38(){
  const wait112=o=>!!o&&Room112.parked(o),lim112=()=>doc.rooms112?.length?8000:200,fileSafe112=t=>t.replace(/[^\p{L}\p{N}-]+/gu,'');let area112='',seen112=-1;
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="draw112">배치도 그리기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v113</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="draw112">배치도 그리기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v114</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -12135,11 +12166,12 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     $('#mvP').onclick=()=>{const i=froms.indexOf(MV.from);if(i>0)pick(froms[i-1])};$('#mvN').onclick=()=>{const i=froms.indexOf(MV.from);if(i<froms.length-1)pick(froms[i+1])};
     $$('[data-mf]',box).forEach(b=>b.onclick=()=>{MV.flt=b.dataset.mf;renderMove()});
     $$('tr[data-id]',box).forEach(tr=>{const it=I.get(tr.dataset.id);$('[data-mv]',tr).onclick=()=>{if(ro65())return;setMoved(it,!it.mvd);renderMove()};$('[data-un]',tr).onclick=()=>{if(ro65())return;record34(it,'cancel',locOf(it),it.to,'고급 계획');markItem(it.id);renderMove()}});
-    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v||ro65())return;snapTake('모두 옮김 전',true);/* v67 M6: 한꺼번에 바꾸는데 복원 지점도, 읽기 전용 확인도 없었음 */let n=0;withHeld85(()=>{for(const it of L)if(setMoved(it,true)!==false)n++});renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
+    $('#mvAll').onclick=async()=>{const L=cur.filter(x=>!x.mvd);const v=await modal(`<h3>서가 ${esc(MV.from)}의 ${L.length}철을 모두 옮김으로</h3><p class="sm">실제로 다 옮긴 뒤에만 누르세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'모두 옮김',v:1}]);if(!v||ro65())return;snapTake('모두 옮김 전',true);/* v67 M6: 한꺼번에 바꾸는데 복원 지점도, 읽기 전용 확인도 없었음 */let n=0;withHeld85(()=>{for(const it of L)if(setMoved(it,true)!==false)n++});renderMove();toast(`${n}철을 옮김으로 했습니다`+(n<L.length?` · 점검 ‘없음’·충돌·보류 ${L.length-n}철은 그대로 둠`:''),n<L.length?'w':'')}}
   $('#mvXlsx').onclick=moveXlsx;bxRender();
   $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v||ro65())return;snapTake('계획 모두 지우기 전',true);/* v67 M6 */const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
 /* v22: 고급 흐름도 간단 흐름(stage33)처럼 대장 철의 권별 철을 함께 옮김 */
 function setMoved(it,on,how68){if(held37().has(it.id)){toast(`${it.id} 점검 결과 또는 충돌을 먼저 확인하세요`,'w');return false}
+ if(on&&isLed(it)&&it.chk==='없음'){/* v114: 실물이 없는 철도 옮김으로 처리돼 위치가 바뀌었음 */toast(`${it.id}은(는) 점검에서 ‘없음’인 철이라 옮김으로 하지 않았습니다`,'w');return false}
  const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,how68||'이동 지시서','',t);markItem(it.id);
  if(isLed(it))for(const v of volsOf(it)){const want=on?to:from;if(want&&v.shelf!==want){push34(v,on?'move':'undo',v.shelf,want,'권별 이동 · '+it.id,{},t);setF(v,'shelf',want,t);markItem(v.id)}}}
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||a.pos-b.pos);if(!P.length)return;
@@ -12202,7 +12234,7 @@ function bxRender(){const box=$('#mvBody');if(!box||!M)return;const kind='보존
   $('#bxTo').oninput=e=>BX.to=e.target.value;
   $('#bxAll').onchange=()=>{show.forEach(b=>$('#bxAll').checked?BX.sel.add(b.k):BX.sel.delete(b.k));bxRender()};
   /* v39: 확인 없이 옮겼고, 거르기로 안 보이는 고른 상자까지 옮겼음 → 상자·철 수·안 보이는 상자 수를 묻고 옮김 */
-  $('#bxGo').onclick=async()=>{const L=[...BX.sel],to=$('#bxTo').value.trim();if(!L.length||!to||shelfBad22(to))return bxMove(L,to);
+  $('#bxGo').onclick=async()=>{const L=[...BX.sel],to=BX.to=$('#bxTo').value=shelfFix32($('#bxTo').value);/* v114: '1-2'가 01-02로 맞춰지지 않고 새 서가가 됐음 */if(!L.length||!to||shelfBad22(to))return bxMove(L,to);
     const hid=L.filter(k=>!show.some(b=>b.k===k)).length,n=L.reduce((m,k)=>m+((all.find(b=>b.k===k)||{a:[]}).a.filter(x=>!isLed(x)&&x.shelf!==to).length),0);
     if(!await modal(`<h3>상자 ${L.length}개를 ${esc(to)}(으)로 옮길까요?</h3><p class="sm">${n?`안의 철 ${n}건의 서가가 바뀝니다`:'상자 위치만 바뀝니다'}${hid?` · <b class="warnmsg">거르기로 안 보이는 상자 ${hid}개 포함</b>`:''}. 옮기기 전에 복구 지점을 남깁니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'옮기기',v:1}]))return;
     bxMove(L,to)};
@@ -14446,24 +14478,19 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
   if(!s||!id0)return toast('서가와 임시번호를 확인하세요','n');if(!v.title)return toast('제목을 먼저 적으세요 (연도가 있으면 해마다 바꿔 넣습니다)','n');
   if(!v.ret)return toast('보존기간을 먼저 고르세요','n');if(v.regNo)return toast('등록번호는 철마다 따로 넣으세요. 공통 등록번호 칸을 비워 주세요','w');
   if(M.ledger&&id0.code==='L')return toast('대장 기호 L은 사용할 수 없습니다','w');
-  /* v38: '2015-16'·'2015~16'처럼 끝 해를 두 자리로 쓴 제목은 두 해를 함께 옮김 ('2016-16' 같은 거꾸로 된 범위 방지) */
-  /* v39: '2015-03 회의록'(연도-월)도 범위로 읽어 해마다 월이 밀렸음 → 끝 두 자리가 바로 다음 해일 때만 범위, 날짜(2015-03-02)는 제외 */
-  const sr38=(m=>m&&+m[4]===(+m[2]+1)%100&&!/^\s*[-./]\d/.test(v.title.slice(m[0].length))?m:null)(/^(\s*[‘'"(\[]?)((?:1[5-9]|20)\d{2})(\s*년?\s*[-~～]\s*)(\d{2})(?!\d)/.exec(v.title||''));
-  const short38=y=>{const d=y-(+sr38[2]);return sr38[1]+y+sr38[3]+String((+sr38[4]+d+100)%100).padStart(2,'0')+v.title.slice(sr38[0].length)};
-  const ty=sr38?[+sr38[2],+sr38[2]]:tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:''/* v71: 연도가 비었거나 ‘미상’이면 올해를 채워 넣었음 → 비워 두고, 비운 채 등록하면 연도 없이(입력 칸 값 그대로) 권만 만듦 */);
+  const ty=tYear(v.title),y0=yNum(v.y1)?v.y1:(ty?ty[0]:''/* v71: 연도가 비었거나 ‘미상’이면 올해를 채워 넣었음 → 비워 두고, 비운 채 등록하면 연도 없이(입력 칸 값 그대로) 권만 만듦 */);
+  const title114=y=>y0===''?v.title:shiftYears114(v.title,y0,v.y2,y-y0),moves114=title114(+y0+1)!==v.title;/* v114: 제목 연도 규칙은 [같은 제목 다음 해]와 같음 */
   const keepY2=yNum(v.y2)&&yNum(v.y1)&&yNum(v.y2)>yNum(v.y1);
   /* 12-15R23: [묶음 등록]을 합침 — 첫 권 번호(예: 3/5부터)와, 한 해만 고르면 입력 칸의 연도 범위(예: 2015~2019)를 그대로 씀 */
   const rows=(a,b,n,s0=1)=>{const out=[];if(a===null&&b===null){if(!(n>=1&&n<=50&&Number.isInteger(n)&&Number.isInteger(s0)&&s0>=1&&s0<=n))return null;for(let k=s0;k<=n;k++)out.push({title:v.title,y1:v.y1,y2:v.y2,vol:n>1?k+'/'+n:''});return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))}if(!(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&b-a<=60&&n>=1&&n<=50&&Number.isInteger(s0)&&s0>=1&&s0<=n&&yOk(a)&&yOk(b)))return null;
-    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=sr38&&!keep?short38(y):ty&&!keep?v.title.replace(String(ty[0]),'\u0001').replace(ty[1]!==ty[0]?String(ty[1]):'\u0000',String(y+ty[1]-ty[0])/* v70: 2014~2015가 2014~2014로 됐음 → 간격 유지 */).replace('\u0001',String(y)):v.title;
+    for(let y=a;y<=b;y++)for(let k=s0;k<=n;k++){const keep=a===b&&keepY2&&yNum(v.y1)===y;/* v31: 입력 칸 연도 범위를 그대로 쓰면 제목도 그대로(2015~2019 → 2015~2015 방지) */const t=keep?v.title:title114(y);
       out.push({title:t,y1:keep?v.y1:y,y2:keep?v.y2:y,vol:n>1?k+'/'+n:''})}
     if(out.length>500)return null;return out.map((r,j)=>Object.assign(r,{id:fmtId(id0.code,id0.n+j)}))};
-  const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${sr38?`제목의 두 해(${esc(sr38[2]+sr38[3].trim()+sr38[4])})를 함께 해마다 바꿔 넣습니다.`:ty?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>
+  const p=modal(`<h3>여러 철 한 번에</h3><p class="sm">${esc(s)} · ${esc(v.dept||'부서 없음')} · ${esc(retL(v.ret))} · ${esc(id0.id)}부터. ${moves114?'제목의 연도를 해마다 바꿔 넣습니다.':'제목은 그대로 두고 연도만 바꿉니다.'}</p>
    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="fld">첫 해<input id="b9a" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">끝 해<input id="b9b" inputmode="numeric" maxlength="4" value="${y0}"></label><label class="fld">해마다 권 수<input id="b9n" inputmode="numeric" maxlength="2" value="1"></label><label class="fld">첫 권<input id="b9s" inputmode="numeric" maxlength="2" value="1"></label></div><p class="sm mut">같은 제목 여러 권은 첫 해=끝 해로 두고 권 수만 바꾸세요. 일부만 있으면 첫 권을 바꿉니다(예: 5권 중 3권부터).</p>
    <div id="b9p" class="scroll" style="max-height:38vh;margin-top:8px"></div>`,[{label:'취소',v:null},{label:'등록',v:1,cls:'p'}]);
   const val=()=>{const A=$('#b9a').value.trim(),B=$('#b9b').value.trim();if(!A&&!B)return rows(null,null,+$('#b9n').value,+($('#b9s').value||1));return rows(+yy2(A||B),+yy2(B||A),+$('#b9n').value,+($('#b9s').value||1))};
-  /* v39: 연도가 제목 뒤에 있으면('예산서 2015년') 해마다 바뀌지 않는데 알리지 않았음 → 미리보기에 경고 */
-  const yIn39=!ty&&/^\d{4}$/.test(String(y0))&&new RegExp('(^|\\D)'+y0+'(?!\\d)').test(v.title);
-  const paint=()=>{const R=val();$('#b9p').innerHTML=(R&&yIn39&&R.some(r=>String(r.y1)!==String(y0))?`<p class="inline-warn">제목의 ${y0}은 해마다 바뀌지 않고 그대로 남습니다. 제목의 연도를 맨 앞으로 옮기거나 빼세요.</p>`:'')+(!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50), 첫 권(권 수 이하)을 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})${!$('#b9a').value.trim()&&!$('#b9b').value.trim()?` · <b class="warnmsg">${yNum(v.y1)?'연도는 입력 칸 값 그대로':'연도 없음 — 생산연도는 '+(v.y1?esc(String(v.y1)):'빈칸')+'으로 들어갑니다'}</b>`:''}</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${esc(String(r.y1??""))}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`)};
+  const paint=()=>{const R=val();$('#b9p').innerHTML=(!R?'<p class="inline-warn">연도(첫 해 ≤ 끝 해, 60년 안)와 권 수(1~50), 첫 권(권 수 이하)을 확인하세요. 한 번에 500철까지입니다.</p>':`<p class="sm"><b>${R.length}철</b>을 만듭니다 (${R[0].id} ~ ${R[R.length-1].id})${!$('#b9a').value.trim()&&!$('#b9b').value.trim()?` · <b class="warnmsg">${yNum(v.y1)?'연도는 입력 칸 값 그대로':'연도 없음 — 생산연도는 '+(v.y1?esc(String(v.y1)):'빈칸')+'으로 들어갑니다'}</b>`:''}</p><table class="t"><thead><tr><th>번호</th><th>제목</th><th>연도</th><th>권호</th></tr></thead><tbody>${R.slice(0,60).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.title)}</td><td>${esc(String(r.y1??""))}</td><td>${esc(r.vol)}</td></tr>`).join('')}${R.length>60?`<tr><td colspan="4">… ${R.length-60}철 더</td></tr>`:''}</tbody></table>`)};
   ['b9a','b9b','b9n','b9s'].forEach(i=>$('#'+i).addEventListener('input',paint));paint();
   if(!await p)return;const R=val();if(!R)return toast('연도와 권 수를 확인하세요','w');
   const held=reserved13(),dup=R.find(r=>I.get(r.id)&&!I.get(r.id).del||held.has(r.id));if(dup)return toast(dup.id+(I.get(dup.id)?.del?' 번호는 지운 철이 쓰던 번호입니다':held.has(dup.id)?' 번호는 다른 서가 초안이 쓰고 있습니다':' 번호가 이미 있습니다')+'. 시작 번호를 바꾸세요','w');
