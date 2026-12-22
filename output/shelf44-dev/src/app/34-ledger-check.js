@@ -276,7 +276,7 @@ function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const pv=prevRe
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ckBody [data-mo]');if(!b)return;const x=b.nextElementSibling;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));if(!x.hidden)x.firstElementChild.focus({preventScroll:true})});
 function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();enter32();const box=$('#ckBody');
   if(!LG()){box.innerHTML=`<div class="pan"><h2 style="margin-top:0">대장 점검 (명단이 있는 전수조사)</h2>${emptyArt('아직 불러온 대장이 없습니다','아래 [대장 엑셀 불러오기]로 시작하세요.')}
-    <p class="sm">보존문서기록대장 같은 <b>명단 엑셀</b>을 불러와, 서가마다 철을 눈으로 보며 <b>있음 · 없음 · 다른 곳(위치다름)</b>을 누릅니다. 명단에 없는 철은 [입력]에서 새로 입력하고 임시라벨을 붙이면 ‘대장외’로 모입니다.</p>
+    <p class="sm">보존문서기록대장 같은 <b>명단 엑셀</b>을 불러와, 서가마다 철을 눈으로 보며 <b>있음 · 없음 · 위치다름</b>을 누릅니다. 명단에 없는 철은 [입력]에서 새로 입력하고 임시라벨을 붙이면 ‘대장외’로 모입니다.</p>
     <ol class="sm"><li>[대장 엑셀 불러오기] — 머리글·열을 알아보고, 이미 ‘전수조사 결과’ 칸에 결과가 있으면 이어서 할지 새로 할지 고릅니다.</li><li>서가를 고르고 철마다 결과를 누릅니다. 명단에 없는데 서가에 있는 철은 아래 ‘이 서가에 있는데 목록에 없는 철’에서 찾거나 새로 입력합니다.</li><li>[점검 결과 엑셀]: 대장 원래 칸은 그대로 두고 결과 칸만 채운 대장 + 서가별·보존기간별 현황, 불일치·대장외 목록.</li></ol>
     <div class="row"><button class="btn p" id="ckLoad">대장 엑셀 불러오기 (.xlsx · .xls)</button></div>
     <p class="xs mut" style="margin-top:8px">여러 PC: 한 PC에서 불러와 작업 파일로 나눠 주면 같은 대장으로 함께 점검하고, 합치면 결과가 모입니다. 대장 줄 번호(L-행 번호)는 어느 PC에서나 같습니다.</p></div>`;
@@ -289,7 +289,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   const shown=CKS.seq?[]:list.filter(x=>CKS.flt==='all'||(CKS.flt==='left'&&!x.chk)||(CKS.flt==='bad'&&(x.chk==='없음'||x.chk==='위치다름'||qtyOf(x)>1||ledDiff(x).length)));
   const here=(X.here.get(s)||[]);const exts=(X.ext.get(s)||[]);
   const opt=S.map(x=>{const a=ledStats(X.by.get(x)||[]);const e=(X.ext.get(x)||[]).length;return `<option value="${esc(x)}" ${x===s?'selected':''}>${esc(x)} · ${a.done}/${a.n}${a.n&&a.done===a.n?' ✓':''}${e?` · 대장외 ${e}`:''}</option>`}).join('');
-  box.innerHTML=`${ckNav()}<div class="ckhead" style="--p:${all.n?all.done/all.n*100:0}%">
+  box.innerHTML=`<div class="cktop">${ckNav()}<div class="ckhead" style="--p:${all.n?all.done/all.n*100:0}%">
     <div class="kpis">
      <div class="kpi"><b>${pctS(all.done,all.n)}%</b><span>진행 (${all.done.toLocaleString()} / ${all.n.toLocaleString()}철)</span></div>
      <div class="kpi"><b>${all.ok.toLocaleString()}</b><span>있음</span></div>
@@ -298,18 +298,18 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
      <div class="kpi"><b>${ext.toLocaleString()}</b><span>대장외</span></div>
      <div class="kpi${all.qd?'':' hide'}"><b>${all.qd.toLocaleString()}</b><span>여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}</span></div>
     </div>
-    <div class="ckpbar" aria-hidden="true"><i></i></div></div>
+    <div class="ckpbar" aria-hidden="true"><i></i></div></div></div>
    <div class="ibar ckbar">
     <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가">◀</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가">▶</button></div>
     <div class="grp"><button type="button" class="btn s${CKS.seq?' p':''}" id="ckSeqBtn" aria-pressed="${!!CKS.seq}" title="한 철씩 크게 보며 숫자 키 1·2·3으로 점검">${CKS.seq?'목록으로 보기':'한 철씩 점검<span class="kk"> (1·2·3 키)</span>'}</button></div>
     <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·위치다름·다름·여러 권']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
     ${packBar()}
-    <div class="grp" style="margin-left:auto"><button type="button" class="btn s" id="ckDue26" title="대장 철과 새로 입력한 철 가운데 보존기간이 지난 철 명단을 [출력]에서 엽니다">보존기간 경과 명단</button><span class="sm" id="ckSum"><b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}</span></div>
    </div>
    ${CKS.seq?`<div class="pan ckseq" id="ckSeq" aria-live="polite"></div>`:`<div class="pan">
     ${list.length?`<table class="t cktab"><thead><tr><th>연번</th><th>대장의 기록물철 (서가 ${esc(s)})</th><th>결과</th></tr></thead><tbody>${shown.map(x=>ckRow(x,ck)).join('')||`<tr><td colspan="3" class="sm mut">이 보기에 맞는 철이 없습니다.</td></tr>`}</tbody></table>
     <div class="row" style="margin-top:8px"><button class="btn" id="ckAllOk" ${list.some(x=>!x.chk)?'':'disabled'}>남은 ${list.filter(x=>!x.chk).length}철 모두 있음</button><span class="xs mut">하나하나 본 뒤에만 누르세요.</span></div>`:`<p class="sm mut">대장에 서가 ${esc(s)}의 철이 없습니다.</p>`}
    </div>`}
+   <div class="ckend"><button type="button" class="btn s" id="ckDue26" title="대장 철과 새로 입력한 철 가운데 보존기간이 지난 철 명단을 [출력]에서 엽니다">보존기간 경과 명단</button><span class="sm" id="ckSum"><b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}</span></div>
    ${herePan(s)}
    <div class="grid2">
     <div class="pan"><h3 style="margin-top:0">이 서가에 있는데 목록에 없는 철</h3>

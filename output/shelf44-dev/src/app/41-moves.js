@@ -321,7 +321,7 @@ function focus36(){
  document.body.classList.toggle('field36',!!(active&&uiMode()==='field'));update44();
  if(!active||$('#tools36'))return;
  const head=document.createElement('div');head.id='tools36';
- head.innerHTML='<button class="btn" id="refresh36">갱신</button><button class="btn" id="save36">마감 점검</button>';
+ head.innerHTML='<button class="btn" id="refresh36">새로 고침</button><button class="btn" id="save36">마감 점검</button>';
  host.prepend(head);
  $('#refresh36').onclick=refresh321;$('#save36').onclick=finish32
 }

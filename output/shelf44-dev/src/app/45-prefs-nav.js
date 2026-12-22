@@ -36,6 +36,8 @@ function update44(){
  $('#view44').textContent=names44[d]+' ▾';
  const k=M?(isLedSurvey()?'check':'input'):'start';
  const b=$('#task44');b.dataset.page=k;b.textContent=M?(k==='check'?'점검':'입력'):'시작';b.setAttribute('aria-current',String(TAB===k));
+ /* v108: 대장이 있는 조사는 첫 단추가 [점검]이라 [입력]이 왼쪽 줄에 없었음 */
+ $('#input44').hidden=k!=='check';$('#input44').setAttribute('aria-current',String(TAB==='input'));
  $('#find44').hidden=!M;$('#move44').hidden=!M;$('#move44').setAttribute('aria-current',String(TAB==='move'));
  $('#menu44').hidden=!M;
 }
@@ -44,6 +46,7 @@ function jump44(k){
  window.scrollTo({top:0,behavior:'instant'})
 }
 $('#task44').onclick=e=>jump44(e.currentTarget.dataset.page);
+$('#input44').onclick=()=>jump44('input');
 $('#move44').onclick=()=>jump44('move');
 $('#find44').onclick=()=>$('#gsBtn').click();
 $('#view44').onclick=()=>$('#uxPrefs').click();

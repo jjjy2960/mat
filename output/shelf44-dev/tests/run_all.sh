@@ -217,6 +217,9 @@ run t_v106_pc node t_v106.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v107 node t_v107.js "$F"   # v107 겹치는 지름길 정리: 없앤 단추마다 새 길이 실제로 열리는지
 run t_v107_pc node t_v107.js "$F"
 DEV="iPhone 13" run t_v107_phone node t_v107.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v108 node t_v108.js "$F"   # v108 현장 모드 왼쪽 줄 [입력](대장 있는 조사·없는 조사)
+run t_v108_pc node t_v108.js "$F"
+DEV="iPhone 13" run t_v108_phone node t_v108.js "$F"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

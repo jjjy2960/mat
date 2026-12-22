@@ -82,8 +82,8 @@ html:root[data-screen=pc] body #tabs#tabs button[data-t]{gap:10px}
 html:root[data-screen=pc] body #t-input .filter50{padding-inline:8px;gap:6px}
 html:root[data-screen=pc] body #t-input .filter50 input{min-width:70px}
 html:root[data-screen=tablet] body #mobile44#mobile44:not([hidden]){gap:6px}
-html:root[data-screen=tablet] body #mobile44#mobile44 :is(#task44,#move44,#find44,#menu44):before{background-size:22px 22px,auto!important;width:32px!important;height:28px!important;border-radius:9px!important}
-html:root[data-screen=tablet] body #mobile44#mobile44 :is(#task44,#move44,#find44,#menu44){gap:4px}
+html:root[data-screen=tablet] body #mobile44#mobile44 :is(#task44,#input44,#move44,#find44,#menu44):before{background-size:22px 22px,auto!important;width:32px!important;height:28px!important;border-radius:9px!important}
+html:root[data-screen=tablet] body #mobile44#mobile44 :is(#task44,#input44,#move44,#find44,#menu44){gap:4px}
 html:root[data-screen=tablet] body #t-input :is(.ibar .grp,.bar27,#uxBar){gap:8px}
 html:root[data-screen=tablet] body #t-input :is(#route27,#pin27,#cmp27,#boxToggle,#shDone,#shPick,#lastI32),html:root[data-screen=tablet] body #hd :is(#more16b,#layerGo45,#opOpen,#gsBtn,#guide76),html:root[data-screen=tablet] body #t-input #form #more9 button.btn{min-height:48px!important;min-width:48px}
 html:root[data-screen=tablet] body #t-input #form #fSave{min-height:60px!important}

@@ -24,7 +24,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
   const it=CKS.cid==='#end'?null:sqCur();
   const pos=it?L.indexOf(it)+1:L.length;const left=L.filter(x=>!x.chk).length;
   const head=`${document.body.classList.contains('handQ')?'<button class="btn" data-p54="exitHandQ">한 손 모드 닫기</button>':''}<button type="button" class="preview32"  id="lastC32" hidden></button><div class="row sqhead"><span class="sm"><b>서가 ${esc(CKS.shelf)}</b> · ${pos} / ${L.length}째 · 남은 ${left}철</span>
-    <span class="xs mut" style="margin-left:auto">키: <kbd>1</kbd> 있음 <kbd>2</kbd> 없음 <kbd>3</kbd> 다른 곳 <kbd>4</kbd> 권수 <kbd>5</kbd> 메모 <kbd>←</kbd> 앞 철 <kbd>→</kbd> 건너뛰기</span></div>`;
+    <span class="xs mut" style="margin-left:auto">키: <kbd>1</kbd> 있음 <kbd>2</kbd> 없음 <kbd>3</kbd> 위치다름 <kbd>4</kbd> 권수 <kbd>5</kbd> 메모 <kbd>←</kbd> 앞 철 <kbd>→</kbd> 건너뛰기</span></div>`;
   if(!it){const S=ledIndex().shelves;const i=S.indexOf(CKS.shelf);const nx=S.slice(i+1).find(s=>(ledIndex().by.get(s)||[]).some(x=>!x.chk))||S[i+1]||'';
     box.innerHTML=head+`<div class="sqcard done"><div class="sqt">${left?`이 보기에서 볼 철을 다 봤습니다`:`서가 ${esc(CKS.shelf)} 점검 끝`}</div>
       <p class="sm">있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}${left?` · <b>아직 ${left}철 남음</b>`:''}</p>
@@ -44,7 +44,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
    <div class="sqbtns" role="group" aria-label="점검 결과 입력">
     <button type="button" class="btn big ck-ok" data-sr="있음" aria-pressed="${r==='있음'}">있음 <kbd>1</kbd></button>
     <button type="button" class="btn big ck-no" data-sr="없음" aria-pressed="${r==='없음'}">없음 <kbd>2</kbd></button>
-    <button type="button" class="btn big ck-mv" data-sr="위치다름" aria-pressed="${r==='위치다름'}">다른 곳… <kbd>3</kbd></button>
+    <button type="button" class="btn big ck-mv" data-sr="위치다름" aria-pressed="${r==='위치다름'}">위치다름… <kbd>3</kbd></button>
     <button type="button" class="btn" data-sq="q">권수 <kbd>4</kbd></button>
     <button type="button" class="btn" data-sq="m">메모 <kbd>5</kbd></button></div>
    <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>${mode44()!=='pc'&&!document.body.classList.contains('handQ')?'<button type="button" class="btn s" data-p54="handQ">한 손 모드</button>':''/* v107: [시작]의 빠른 작업 줄에만 있던 입구를 쓰는 곳으로 옮김 */}

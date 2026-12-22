@@ -99,6 +99,7 @@ function kb14(){
  maxH14[key]=Math.max(maxH14[key]||0,innerHeight);
  const vvh=Math.min(innerHeight,window.visualViewport?.height||innerHeight),open=text&&vvh<maxH14[key]*0.78;
  root.classList.toggle('kb14',open);
+ root.style.setProperty('--kbh108',(open&&(window.visualViewport?.scale||1)<1.05?Math.round(Math.max(0,innerHeight-vvh)):0)+'px');/* v108: 키보드가 덮는 높이. 창을 먼저 줄여야 아래에서 창 안 칸을 보이는 곳으로 옮길 수 있음. 화면이 줄어드는 방식이면 0 */
  if(!text||!a.isConnected||a.offsetParent===null)return;
  const r=a.getBoundingClientRect(),dlg=a.closest('dialog[open],#modal.on'),vt=window.visualViewport?.offsetTop||0,vb=vt+vvh;
  let top=vt;

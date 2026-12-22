@@ -940,17 +940,17 @@ html[data-screen=pc] #tabs button[data-t][aria-selected=true]{box-shadow:inset 4
 :root{--m15-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237DD3FC' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'/%3E%3C/svg%3E");--m15d-find:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5'/%3E%3C/svg%3E")}
 :root{--m15-menu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E2E8F0' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");--m15d-menu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")}
 :root{--m15-start:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FDE68A' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M10 21v-6h4v6'/%3E%3C/svg%3E");--m15d-start:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2B28' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M10 21v-6h4v6'/%3E%3C/svg%3E")}
-#task44{--m15:var(--m15-input);--m15d:var(--m15d-input);--h15:#5EEAD4}
+#task44,#input44{--m15:var(--m15-input);--m15d:var(--m15d-input);--h15:#5EEAD4}
 #move44{--m15:var(--m15-move);--m15d:var(--m15d-move);--h15:#FCA5A5}
 #find44{--m15:var(--m15-find);--m15d:var(--m15d-find);--h15:#7DD3FC}
 #menu44{--m15:var(--m15-menu);--m15d:var(--m15d-menu);--h15:#E2E8F0}
 #task44[data-page=check]{--m15:var(--m15-check);--m15d:var(--m15d-check);--h15:#BEF264}
 #task44[data-page=start]{--m15:var(--m15-start);--m15d:var(--m15d-start);--h15:#FDE68A}
-#mobile44 :is(#task44,#move44,#find44,#menu44){display:inline-flex;align-items:center;justify-content:center;gap:8px}
-#mobile44 :is(#task44,#move44,#find44,#menu44)::before{content:"";flex:none;width:28px;height:28px;border-radius:8px;background:var(--m15) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 17%,transparent)}
-#mobile44 :is(#task44,#move44,#find44,#menu44)[aria-current=true]::before{background:var(--m15d) center/18px 18px no-repeat,var(--h15)}
-html[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44){flex-direction:column;gap:2px;font-size:12.5px;padding-block:3px}
-html[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44)::before{width:26px;height:24px;border-radius:8px;background-size:17px 17px,auto}
+#mobile44 :is(#task44,#input44,#move44,#find44,#menu44){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#mobile44 :is(#task44,#input44,#move44,#find44,#menu44)::before{content:"";flex:none;width:28px;height:28px;border-radius:8px;background:var(--m15) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 17%,transparent)}
+#mobile44 :is(#task44,#input44,#move44,#find44,#menu44)[aria-current=true]::before{background:var(--m15d) center/18px 18px no-repeat,var(--h15)}
+html[data-screen=phone] #mobile44 :is(#task44,#input44,#move44,#find44,#menu44){flex-direction:column;gap:2px;font-size:12.5px;padding-block:3px}
+html[data-screen=phone] #mobile44 :is(#task44,#input44,#move44,#find44,#menu44)::before{width:26px;height:24px;border-radius:8px;background-size:17px 17px,auto}
 
 /* v11(12-15R16) 화면 틀 · 태블릿 가로(html.rail15, 57s-frame15.js가 붙임). 피그마 "Shelf44 화면 틀 비교" 제안안.
    근거: 넓은 화면은 위 탭 대신 왼쪽 내비게이션 레일(Material 3 적응형 내비게이션: medium·expanded 폭은 rail),
@@ -965,7 +965,7 @@ html.rail15 #tabs button[data-t][aria-selected=true]{background:#14675f;box-shad
 html.rail15 #tabSep{display:block;width:56%;height:1px;margin:3px auto;background:#ffffff33;flex:none}
 html.rail15 #mobile44:not([hidden]) button{flex:0 0 auto!important;flex-direction:column;gap:4px;width:100%;min-height:64px;padding:6px 2px;font-size:12.5px;border-radius:12px;box-shadow:none}
 html.rail15 #mobile44:not([hidden]) button[aria-current=true]{box-shadow:inset 3px 0 #ffcd67}
-html.rail15 #mobile44:not([hidden]) :is(#task44,#move44,#find44,#menu44)::before{width:36px;height:28px;border-radius:16px}
+html.rail15 #mobile44:not([hidden]) :is(#task44,#input44,#move44,#find44,#menu44)::before{width:36px;height:28px;border-radius:16px}
 html.rail15 #mobile44 #view44{min-height:44px;font-size:11.5px;opacity:.85}
 html.rail15 #mobile44 #menu44{margin-top:auto;border:0}
 html.rail15 #status28{top:0!important}
@@ -1110,8 +1110,8 @@ html:not([data-skin=night]):not([data-skin=high]):not(.tablet) #tabs:before{colo
 html:not([data-skin=night]):not([data-skin=high]) #mobile44 #menu44{--h15:#64748B;border:1px solid var(--line)!important}
 html:not([data-skin=night]):not([data-skin=high]).rail15 #mobile44 #menu44{border:0!important}
 /* 밝은 줄에서는 아이콘을 진한 선(고른 상태와 같은 그림)으로, 바탕은 분류 색을 옅게 */
-html:not([data-skin=night]):not([data-skin=high]) #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background:var(--m15d) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 38%,#fff)}
-html:not([data-skin=night]):not([data-skin=high])[data-screen=phone] #mobile44 :is(#task44,#move44,#find44,#menu44):not([aria-current=true])::before{background-size:17px 17px,auto}
+html:not([data-skin=night]):not([data-skin=high]) #mobile44 :is(#task44,#input44,#move44,#find44,#menu44):not([aria-current=true])::before{background:var(--m15d) center/18px 18px no-repeat,color-mix(in srgb,var(--h15) 38%,#fff)}
+html:not([data-skin=night]):not([data-skin=high])[data-screen=phone] #mobile44 :is(#task44,#input44,#move44,#find44,#menu44):not([aria-current=true])::before{background-size:17px 17px,auto}
 
 /* v15 시연판: 밝은 머리줄·레일 경계를 진하게 (흰 머리줄과 흰 카드가 붙어 보이던 문제) */
 html:not([data-skin=night]):not([data-skin=high]) #hd{border-bottom:1px solid var(--edge16)!important;box-shadow:0 1px 3px rgba(16,42,40,.10)!important;position:relative;z-index:5}
@@ -1736,3 +1736,21 @@ html:root:not(#_)[data-skin=high][data-screen=tablet] body #hd #full106#full106#
 
 /* v107 한 철씩 점검: 아래에 고정된 단추 줄이 왼쪽 탭 줄(88px) 밑으로 들어가 [없음]의 왼쪽이 가려졌음 */
 html.rail15.tablet body:not(.handQ) #ckBody#ckBody #ckSeq .sqbtns{left:88px}
+
+/* v108 [시작]에서 파일 저장 안내가 머리줄·노란 띠·오늘 할 일에 세 번 나왔음 → 오늘 할 일에 있으면 띠는 숨김(없으면 띠가 나옴) */
+body[data-tab=start]:has(#stTodo [data-k=save]) #banner .banner:has([data-a=save]){display:none}
+/* v108 대장 점검: 위쪽 줄이 화면의 약 2/3라 철이 2~3개만 보였음 → 보기 줄과 전체 진행을 한 줄로, 서가 합계·보존기간 경과 명단은 목록 아래로 */
+.ckend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 2px 12px}
+@media(max-width:600px){.ckend{display:none}}
+@media(min-width:821px){
+ .cktop{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+ .cktop .cknav{border-bottom:0;margin:0;min-width:0}
+ #ckBody .cktop .ckhead{margin:4px 2px 4px auto;padding:0}
+ .cktop .ckpbar{display:none}
+}
+html[data-screen=tablet] .ckbar .kk{display:none}
+html[data-screen=tablet][data-layout13=wide] #banner .banner:has([data-a=save]){padding-block:4px;margin-bottom:8px}
+
+/* v108 전체 화면에서는 키보드가 화면 위에 덮이므로 창을 키보드 위 높이에 맞춤 */
+html.kb14 #modal{height:calc(100dvh - var(--kbh108,0px))}
+html.kb14 #modal #modalBox{max-height:calc(100dvh - var(--kbh108,0px) - 16px)}
