@@ -204,6 +204,8 @@ run t_v98 node t_v98.js "$F"
 run t_v99 node t_v99.js "$F"
 run t_v100 node t_v100.js "$F"
 run t_v101 node t_v101.js "$F"   # 글자 대비 전수(낮·밤·고대비 × 관리·현장 × 모든 탭·메뉴·창)
+run t_v102 node t_v102.js "$F"   # 모드 바꾸기 안내가 실제 단추 위치와 맞는지(태블릿)
+DEV="iPhone 13" run t_v102_phone node t_v102.js "$F"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

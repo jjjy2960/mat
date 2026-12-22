@@ -87,7 +87,7 @@ $('#guide76').onclick=()=>{
  out:['출력과 납품','[작업 도구]의 [납품 전 검사]에서 미확정과 누락을 점검합니다.','목적에 맞는 파일을 저장한 뒤 실제 파일을 열어 열 이름과 건수를 확인합니다.']
  };
  const [h,...lines]=steps[TAB]||steps.start;
- modal('<div class="how76"><h3>'+h+'</h3><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol><p><b>작업을 마칠 때</b><br>입력 중인 철을 먼저 등록한 뒤 작업 파일을 저장합니다. 다운로드 폴더에서 최신 JSON 파일을 확인하세요.</p></div>',[{label:'닫기',v:1,cls:'p'}]);
+ modal('<div class="how76"><h3>'+h+'</h3><ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol><p><b>현장·관리 모드 바꾸기</b><br>'+modeHow102()+'</p><p><b>작업을 마칠 때</b><br>입력 중인 철을 먼저 등록한 뒤 작업 파일을 저장합니다. 다운로드 폴더에서 최신 JSON 파일을 확인하세요.</p></div>',[{label:'닫기',v:1,cls:'p'}]);
 };
 // Place repeat controls after the main metadata in wide layouts.
 // Move the original nodes to preserve keyboard shortcuts and listener identity.
