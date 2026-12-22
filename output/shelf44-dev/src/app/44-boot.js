@@ -29,7 +29,7 @@ function tabLock(){return new Promise(res=>{if(!navigator.locks||!navigator.lock
 const ST91={'미작업':'조사 전','배정':'배정됨','점검중':'조사 중','작업 끝':'완료','수량차이':'수량 차이','요청':'승인 요청'};
 function stName91(st){return ST91[st]||st}
 async function boot(){
-  if(content321)$('#help321').hidden=false;if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
+  if(content321&&TAB==='start')$('#help321').hidden=false;if(OFF_LAUNCHER)$('#banner').innerHTML=offLauncherMsg();
   await tabLock();if(noLock88)setTimeout(()=>toast('이 브라우저에서는 \'한 창에서만 열기\' 보호가 작동하지 않습니다. 같은 조사를 두 창(탭)에서 열지 마세요.','w'),1500);
   const ok=await dbOpen();
   if(ok)await uiPrefsLoad();

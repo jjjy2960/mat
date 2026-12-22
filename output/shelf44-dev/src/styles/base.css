@@ -628,7 +628,7 @@ html.tablet .tidy table.t td{padding-top:var(--rowpad);padding-bottom:var(--rowp
 .cktab td.ckb .ck-m{min-height:44px;min-width:0;border-color:transparent;background:none;color:var(--mut)}.cktab td.ckb .ck-m:hover{background:#f4f6f7;color:var(--ink)}
 .ckx{margin-top:2px;text-align:right}.ckx[hidden]{display:none}
 .cktab tr.ckr td{padding-top:6px;padding-bottom:6px;vertical-align:middle}.cktab tr.ckr td.ckb .btn{margin-bottom:0}.cktab td.n{width:1%;white-space:nowrap}
-@media(min-width:821px){#ckBody .ckbar{position:sticky;top:0;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.07)}.cktab th{position:static}}
+@media(min-width:821px){#ckBody .ckbar{position:sticky;top:var(--offset31,0px)/* v105: 맨 위(0)에 붙어 도구 줄 윗부분이 상태 줄(#status28, 42px) 뒤로 가려졌음 */;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.07)}.cktab th{position:static}}
 @media(max-width:820px){.cktab tr.ckr td.ckb{display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:6px}.cktab tr.ckr td.ckb .btn{margin:0;min-width:0}.cktab tr.ckr td.ckb .ck-pk{grid-column:1/-1;order:3}.cktab tr.ckr td.ckb .ckx{grid-column:1/-1;order:4;display:flex;gap:6px;margin:0}.cktab tr.ckr td.ckb .ckx[hidden]{display:none}.cktab tr.ckr td.ckb .ckx .btn{flex:1;min-height:44px}}
 @media(max-width:600px){
  #ckBody .ckhead{gap:4px 12px}.ckpbar{flex-basis:100%;order:3}
@@ -1664,7 +1664,7 @@ html[data-screen=tablet] body #hd :is(#layer45 .tools13,#layerGo45,#opOpen,#gsBt
 #move33 .flow33{margin-bottom:10px}
 #move33 .card33{padding:14px}
 #move33 #map34{width:100%;margin-top:8px}
-#move33 .actions33{position:sticky;bottom:6px;z-index:2;background:var(--bg33);padding:8px 0 2px;margin-top:8px;border-top:1px solid var(--line)}
+#move33 .actions33{position:sticky;bottom:0/* v105: 6px 띄워 아래로 '0철 · 0권 선택' 글이 잘려 비쳤음 */;z-index:2;background:var(--bg33);padding:8px 0;margin-top:8px;border-top:1px solid var(--line)}
 #move33 .actions33 #apply33{flex:1;min-height:56px;font-size:17px}
 #move33 details.cap67{margin-top:8px}
 #move33 details.cap67 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:14px}

@@ -21,8 +21,8 @@ run(process.argv[2],30,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  // 입력 칸 전부
  for(const [l,s,t] of [['제목','#fTitle','키보드 시험 회의록'],['생산연도 시작','#fY1',''],['생산연도 종료','#fY2',''],['권호','#fVol',''],['부서','#fDept','행정실'],['단위과제','#fTask',''],['보존기간','#fRet','']])
    await check(l,s,t?{type:t}:{});
- await kb(true);const sv=await seen('#fSave');ok(!sv.err&&sv.cover.length===0&&sv.bot<=sv.vh,'키보드 열린 채 [저장하고 다음 철] 보임 '+JSON.stringify(sv));
- await pg.fill('#fY1','2016');await pg.fill('#fRet','5');await pg.tap('#fSave');await w(500);
+ await kb(true);const SV=await pg.evaluate(()=>document.querySelector('#kb91')&&!document.querySelector('#kb91').hidden)?'#kb91 .kbs91':'#fSave';/* v104: 막대가 뜨면 저장 단추는 막대에 하나 */const sv=await seen(SV);ok(!sv.err&&sv.cover.length===0&&sv.bot<=sv.vh,'키보드 열린 채 [저장하고 다음 철] 보임 '+JSON.stringify(sv));
+ await pg.fill('#fY1','2016');await pg.fill('#fRet','5');await pg.tap(SV);await w(500);
  ok(await pg.evaluate(()=>[...window.__slr.I.values()].some(x=>x.title==='키보드 시험 회의록'&&String(x.ret)==='5')),'키보드 열린 채 저장 단추로 저장');
  const ae=await pg.evaluate(()=>document.activeElement?.id);ok(ae==='fTitle','저장 뒤 제목 칸에 초점 ('+ae+')');
  const st=await seen('#fTitle');ok(st.cover.length===0,'저장 뒤 제목 칸이 가려지지 않음 '+JSON.stringify(st));

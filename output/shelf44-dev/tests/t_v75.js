@@ -37,7 +37,7 @@ run(process.argv[2],1,async({pg,S,tab,dl,toast})=>{const w=n=>pg.waitForTimeout(
   const d=q.locator('dialog[open] button').filter({hasText:'서고에서 점검'});if(await d.count())await d.first().click();await q.waitForTimeout(400);
   await q.fill('#inShelf','A');await q.press('#inShelf','Tab');await q.fill('#fTitle','2024년 시설 점검 계획');await q.fill('#fY1','2024');await q.click('#fSave');await q.waitForTimeout(500);
   const hits=[];for(const [W,H] of [[1194,800],[1194,450],[1279,800],[1280,800],[1280,460]]){await q.setViewportSize({width:W,height:H});await q.waitForTimeout(350);await q.focus('#fTitle');await q.waitForTimeout(500);
-   hits.push(W+'x'+H+':'+await q.evaluate(()=>{const r=document.querySelector('#fSave').getBoundingClientRect();return [[.5,.5],[.1,.2],[.9,.8]].map(([a,b])=>{const t=document.elementFromPoint(r.x+r.width*a,r.y+r.height*b);return t&&t.closest('#fSave')?'ok':(t?.id||'밖')}).join(',')}))}
+   hits.push(W+'x'+H+':'+await q.evaluate(()=>{const k=document.querySelector('#kb91'),sel=k&&!k.hidden?'#kb91 .kbs91':'#fSave'/* v104: 막대가 뜨면 저장 단추는 막대에 하나 */,r=document.querySelector(sel).getBoundingClientRect();return [[.5,.5],[.1,.2],[.9,.8]].map(([a,b])=>{const t=document.elementFromPoint(r.x+r.width*a,r.y+r.height*b);return t&&t.closest(sel)?'ok':(t?.id||'밖')}).join(',')}))}
   await c.close();ok(hits.every(h=>/:ok,ok,ok$/.test(h)),'터치 PC: 저장 단추를 덮는 것 없음 '+hits.join(' '))}
  // 6. 옛 ‘포장박스’ 칸이 있는 대장: 새 기기에서 불러오기
  {const {c,q}=await fresh(true,{width:1440,height:900});await q.click('#nsGo');await q.waitForTimeout(600);

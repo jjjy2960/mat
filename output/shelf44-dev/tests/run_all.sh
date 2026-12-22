@@ -211,6 +211,7 @@ DEV="iPhone 13" run t_v103_phone node t_v103.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v104 node t_v104.js "$F"   # v104 전문가 평가: 라벨 단계·저장 문구·키보드 막대·새 조사 알림·합치기 낱말·번호 예시
 run t_v104_pc node t_v104.js "$F"
 DEV="iPhone 13" run t_v104_phone node t_v104.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v105 node t_v105.js "$F"   # v105 실제 태블릿 크기(1325폭): 대장 점검 도구 줄·서가 이동 저장 줄·안내 줄·저장 문구
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

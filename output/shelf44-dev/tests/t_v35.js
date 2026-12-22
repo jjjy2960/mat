@@ -30,7 +30,7 @@ const cur=pg=>pg.evaluate(()=>__slr.M.cur.shelf);
   const inv=await pg.evaluate(()=>['nsName','nsWho','nsCode'].map(i=>document.getElementById(i).getAttribute('aria-invalid')));
   ok(inv.every(v=>v==='true'),'빈 칸 셋을 한 번에 빨갛게 '+JSON.stringify(inv));
   ok(await pg.evaluate(()=>document.activeElement?.id)==='nsName','첫 빈 칸(조사 이름)으로 커서');
-  ok((await toastT(pg)).includes('조사 이름, 입력자 이름, 라벨 기호'),'알림에 빈 칸 이름을 모두: '+(await toastT(pg)).slice(0,80));
+  /* v104: 단추를 덮던 알림 대신 빈 칸마다 바로 아래 안내 */{const n=await pg.evaluate(()=>[...document.querySelectorAll('.bad76')].filter(e=>e.getClientRects().length).map(e=>e.textContent));ok(n.length===3&&/조사 이름/.test(n[0])&&/입력자/.test(n[1])&&/영문/.test(n[2]),'빈 칸마다 바로 아래 안내: '+n.join(' / '))}
   await pg.fill('#nsName','첫서가');await pg.fill('#nsWho','김');
   ok(await pg.evaluate(()=>document.getElementById('nsName').getAttribute('aria-invalid'))===null,'채운 칸은 빨간 표시가 사라짐');
   await pg.click('#startNew [data-c35="B"]');
