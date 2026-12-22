@@ -69,17 +69,20 @@ const Room112=(()=>{
   let floor='',sel=null,mode='',end=true,V={s:.05,x:0,y:0},live=null,guides=[],fill=null,ghost=[],shape='rect',changed=false;
   const R=()=>D.rooms112,here=()=>R().filter(r=>r.f===floor),room=id=>R().find(r=>r.id===id),cur=()=>sel?.room?room(sel.room):null;
   const racks=()=>D.objects.filter(o=>o.k==='서가'),waiting=()=>{const w=new Set(D.objects.filter(parked));return [...order(D).filter(o=>w.has(o)),...[...w].filter(o=>!order(D).includes(o))]};
-  const inRoom=r=>D.objects.filter(o=>!parked(o)&&roomOf([r],mm(o,fp)));
+  /* v113: 두 방이 겹친 자리의 서가는 어느 방 것인지 알 수 없음 → 한 방을 지우거나 옮길 때 딸려 가지 않게 뺌 */
+  const inRoom=r=>D.objects.filter(o=>!parked(o)&&roomOf([r],mm(o,fp))&&!R().some(z=>z!==r&&z.f===r.f&&roomOf([z],mm(o,fp)))),clashes=()=>{const L=R();let n=0;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)if(L[i].f===L[j].f&&overlap(L[i].p,L[j].p))n++;return n};
   const stray=()=>R().length?racks().filter(o=>!parked(o)&&!roomOf(R(),mm(o,fp))):[];
   const snap=()=>JSON.stringify({r:D.rooms112,o:D.objects,b:D.room44});
   const load=s=>{const v=JSON.parse(s);D.rooms112=v.r;D.objects=v.o;if(v.b)D.room44=v.b;else delete D.room44};
-  function commit(fn){const before=snap(),keep=sel;if(fn()===false){load(before);return false}const m=R().length?arrange(D,fp,floor):[0,0];
+  function commit(fn){const before=snap(),keep=sel,c0=clashes();if(fn()===false){load(before);return false}
+   /* v113: 방이 겹치면 겹친 자리의 서가가 어느 방 것인지 섞여, 한 방을 지울 때 다른 방 서가까지 빠졌음 → 겹치게 놓이면 제자리로 */
+   if(clashes()>c0){load(before);sel=keep;msg('다른 방과 겹쳐서 제자리로 돌려놓았습니다. 빈 곳에 놓거나 옆 방을 먼저 옮기세요.');draw();return false}const m=R().length?arrange(D,fp,floor):[0,0];
    /* 벽 가까이에서 돌리거나 끌면 0보다 작은 자리가 되어 저장이 막히므로 안으로 맞춤 */
    for(const o of D.objects)if(!parked(o)){o.x=Math.max(0,o.x);o.y=Math.max(0,o.y)}
    if(!okRooms(R())||R().some(r=>{const b=box(r.p);return b.x+b.w>4e6||b.y+b.h>4e6})){load(before);msg('방이 너무 멀리 떨어집니다. 가까이 놓으세요.');draw();return false}
-   V.x-=m[0]*V.s;V.y-=m[1]*V.s;if(snap()===before)return true;undo.push(before);if(undo.length>60)undo.shift();redo.length=0;changed=true;if(keep===sel)check();draw();return true}
+   V.x-=m[0]*V.s;V.y-=m[1]*V.s;if(snap()===before)return true;undo.push(before);if(undo.length>60)undo.shift();redo.length=0;changed=true;stash();if(keep===sel)check();draw();return true}
   function check(){if(sel?.room&&!room(sel.room)||sel?.obj!=null&&!D.objects[sel.obj]||sel?.wall!=null&&sel.wall>=cur().p.length||sel?.door!=null&&!cur().d[sel.door])sel=null;if(!floors(R()).includes(floor)){floor=floors(R())[0]||'';fit()}}
-  function step(from,to){if(!from.length)return;to.push(snap());load(from.pop());stop();check();draw()}
+  function step(from,to){if(!from.length)return;to.push(snap());load(from.pop());stash();stop();check();draw()}
   const stop=()=>{mode='';fill=null;ghost=[]};
   const put=r=>{const i=R().findIndex(x=>x.id===r.id);R()[i]=r};
   const nid=()=>'r'+now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -164,6 +167,8 @@ const Room112=(()=>{
   function resize(r,next){if(!next){msg('이 크기로는 방 모양이 꼬입니다. 다른 쪽이 움직이게 하거나 값을 바꿔 보세요.');return false}put(next);if(sel?.wall>=next.p.length)sel={room:r.id};return true}
   function turnRoom(r,f){const c=inRoom(r),B=box(r.p),m=c.map(o=>[o,mm(o,fp)]);r.p=f.p(r.p.map(v=>[v[0]-B.x,v[1]-B.y]),B).map(v=>[v[0]+B.x,v[1]+B.y]);r.d=r.d.map(z=>{const [x,y]=f.q(z.x-B.x,z.y-B.y,B);return {...z,x:x+B.x,y:y+B.y}});
    for(const [o,b] of m){const [x,y]=f.q(b.x+b.w/2-B.x,b.y+b.h/2-B.y,B);if(f.turn)[o.w,o.h]=[o.h,o.w];const s=mm(o,fp);o.x=(x+B.x-s.w/2)/U;o.y=(y+B.y-s.h/2)/U}}
+  /* v113: [완료 · 저장] 전에 앱이 닫히거나 새로 고침되면 그린 것이 모두 사라졌음 → 바꿀 때마다 이 기기에 적어 두고, 다시 열 때 이어 그림. exitRisk32가 changed112로 닫기 전에 물음 */
+  const stash=()=>ctx.draft?.({rooms112:D.rooms112,objects:D.objects,...(D.room44?{room44:D.room44}:{})});dlg.changed112=()=>changed;if(ctx.resumed)changed=true;
   const act={
    undo:()=>step(undo,redo),redo:()=>step(redo,undo),
    fit:()=>{fit();draw()},in:()=>zoom(1.35),out:()=>zoom(1/1.35),
@@ -187,10 +192,10 @@ const Room112=(()=>{
    clearroom:()=>commit(()=>{for(const o of inRoom(cur()))if(o.k==='서가'&&!o.dup44)park(o,D.objects.indexOf(o));const gone=new Set(inRoom(cur()).filter(o=>o.dup44));D.objects=D.objects.filter(o=>!gone.has(o))}),
    delroom:()=>{const r=cur(),n=r.n;commit(()=>{const c=new Set(inRoom(r));for(const o of c)if(o.k==='서가'&&!o.dup44)park(o,D.objects.indexOf(o));D.objects=D.objects.filter(o=>!c.has(o)||o.k==='서가'&&!o.dup44);D.rooms112=R().filter(x=>x!==r);sel=null;if(!here().length)floor=floors(R())[0]||''});fit();draw();msg(n+' 방을 지웠습니다. 서가는 ‘아직 놓지 않은 서가’로 돌아갔습니다. [되돌리기]로 살릴 수 있습니다.')},
    gather:()=>commit(()=>{for(const o of stray())park(o,D.objects.indexOf(o))}),
-   cancel:()=>shut(),done:()=>{if(!R().length)return msg('방이 없습니다. 방을 하나 이상 놓거나 [취소]로 닫으세요.');ctx.done(D);dlg.close();dlg.remove()}
+   cancel:()=>shut(),done:()=>{if(!R().length)return msg('방이 없습니다. 방을 하나 이상 놓거나 [취소]로 닫으세요.');ctx.draft?.(null);ctx.done(D);dlg.close();dlg.remove()}
   };
   function dent(out){const r=cur();commit(()=>{const v=notch(r,sel.wall,out);if(!v){msg('이 벽에는 '+(out?'내밀':'들일')+' 자리가 없습니다.');return false}put(v.r);sel={room:r.id,wall:v.i}})}
-  async function shut(){if(changed&&!await ask61('그린 배치도를 저장하지 않고 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;dlg.close();dlg.remove()}
+  async function shut(){if(changed&&!await ask61('그린 배치도를 저장하지 않고 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;ctx.draft?.(null);dlg.close();dlg.remove()}
   function zoom(k,cx,cy){const b=svg.getBoundingClientRect();cx??=b.width/2;cy??=b.height/2;const s=Math.min(1,Math.max(.004,V.s*k)),f=s/V.s;V={s,x:cx-(cx-V.x)*f,y:cy-(cy-V.y)*f};paint()}
   let raf=0;const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dlg.isConnected)svg.innerHTML=picture()})};
   dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.a){msg('');act[d.a]()}
@@ -221,9 +226,11 @@ const Room112=(()=>{
    if(o!=null)return {kind:'obj',sel:{room:roomOf(R(),mm(D.objects[+o],fp))?.id||null,obj:+o}};if(n)return {kind:'room',sel:{room:n}};if(r)return {kind:'floor',sel:{room:r}};return {kind:'',sel:null}};
   const same=(a,b)=>a&&b&&a.room===b.room&&a.wall===b.wall&&a.door===b.door&&a.obj===b.obj;
   svg.addEventListener('pointerdown',e=>{if(e.button)return;svg.focus({preventScroll:true});try{svg.setPointerCapture(e.pointerId)}catch{}const p=at(e);pts.set(e.pointerId,p);
-   if(pts.size===2){g=null;live=null;guides=[];if(fill)fill.drag=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],V:{...V}};paint();return}if(pts.size>2)return;
+   if(pts.size===2){if(g?.op==='fill'&&g.moved)undraw(g);g=null;live=null;guides=[];const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],V:{...V}};paint();return}if(pts.size>2)return;
    const h=pick(e.target),touch=e.pointerType==='touch';let op='pan';if(fill&&roomOf([cur()],{x:W(...p)[0],y:W(...p)[1],w:0,h:0}))op='fill';else if(!fill&&(h.kind==='obj'||h.kind==='wall'&&!h.dim||h.kind==='door'||h.kind==='room')&&(!touch||same(h.sel,sel)))op=h.kind;
-   g={p,h,op,V:{...V},w:W(...p),moved:false,far:touch?10:4}});
+   g={p,h,op,V:{...V},w:W(...p),moved:false,far:touch?10:4,was:fill?.drawn}});
+  /* v113: 채울 자리를 끌다가 두 손가락으로 확대하면 끌던 작은 자리가 남아, 안내는 N개인데 0개가 놓였음 → 끌기 전 자리로 */
+  const undraw=a=>{fill.drawn=a.was;preview()};
   svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=at(e);pts.set(e.pointerId,p);
    if(pinch&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],s=Math.min(1,Math.max(.004,pinch.V.s*d/Math.max(20,pinch.d))),f=s/pinch.V.s;V={s,x:m[0]-(pinch.m[0]-pinch.V.x)*f,y:m[1]-(pinch.m[1]-pinch.V.y)*f};paint();return}
    if(!g)return;if(!g.moved){if(Math.hypot(p[0]-g.p[0],p[1]-g.p[1])<g.far)return;g.moved=true;if(!['pan','fill'].includes(g.op)){sel=g.h.sel;panel()}}
@@ -239,7 +246,7 @@ const Room112=(()=>{
   function magnet(o,b,dx,dy,tol){const r=here().find(v=>inside(v.p,b.x+b.w/2+dx,b.y+b.h/2+dy)),X=[],Y=[];if(r)for(const c of r.p){X.push([c[0],0],[c[0],1]);Y.push([c[1],0],[c[1],1])}
    for(const p of D.objects){if(p===o||parked(p)||['메모','화살표'].includes(p.k))continue;const c=mm(p,fp);if(r&&!inside(r.p,c.x+c.w/2,c.y+c.h/2))continue;X.push([c.x,0],[c.x+c.w,1],[c.x+c.w,0],[c.x,1],[c.x+c.w+900,0],[c.x-900,1]);Y.push([c.y,0],[c.y+c.h,1],[c.y+c.h,0],[c.y,1],[c.y+c.h+900,0],[c.y-900,1])}
    const go=(L,p,w,d,k)=>{let best=null;for(const [v,far] of L){const t=v-(far?p+w:p);if(Math.abs(t-d)<tol&&(!best||Math.abs(t-d)<Math.abs(best[0]-d)))best=[t,v]}if(best){guides.push({[k]:best[1]});return best[0]}return Math.round((p+d)/50)*50-p};return [go(X,b.x,b.w,dx,'x'),go(Y,b.y,b.h,dy,'y')]}
-  const finish=e=>{if(!pts.delete(e.pointerId))return;if(pinch){if(!pts.size)pinch=null;return}const a=g;g=null;live=null;guides=[];if(!a)return;if(e.type==='pointercancel'){draw();return}
+  const finish=e=>{if(!pts.delete(e.pointerId))return;if(pinch){if(!pts.size)pinch=null;return}const a=g;g=null;live=null;guides=[];if(!a)return;if(e.type==='pointercancel'){if(a.op==='fill'&&a.moved&&fill)undraw(a);draw();return}
    if(!a.moved){if(fill)return;sel=a.h.sel;draw();if(a.h.dim)setTimeout(()=>{const i=q('[data-i=len]');i?.focus();i?.select()},0);return}
    if(a.op==='fill'){if(fill.drawn.w<500||fill.drawn.h<500)fill.drawn=null;preview();draw()}
    else if(a.op==='wall'){if(a.d&&a.next)commit(()=>{const r=cur();put(a.next);if(a.next.p.length!==r.p.length)sel={room:r.id}});msg('');draw()}

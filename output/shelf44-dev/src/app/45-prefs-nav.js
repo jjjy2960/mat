@@ -41,7 +41,9 @@ function update44(){
  $('#find44').hidden=!M;$('#move44').hidden=!M;$('#move44').setAttribute('aria-current',String(TAB==='move'));
  $('#menu44').hidden=!M;$('#menu44').textContent=(d!=='phone'?'':uiMode()==='field'?'현장 ':'관리 ')+'메뉴';/* v109: 휴대폰은 모드 띠를 없애고 지금 모드를 여기에 */
 }
-function jump44(k){
+async function jump44(k){
+ /* v113: 대장 점검에서 왼쪽 [입력]으로 가면 예전 입력 서가가 그대로여서 대장에 없는 철이 다른 서가에 저장됐음 → 점검하던 서가로 맞춤([대장에 없는 철 입력] 단추와 같게) */
+ if(k==='input'&&TAB==='check'&&CKS.shelf&&CKS.shelf!=='(서가 없음)'&&M&&!READONLY&&!await setShelf(CKS.shelf))return;
  if(k!==TAB)go(k);
  window.scrollTo({top:0,behavior:'instant'})
 }

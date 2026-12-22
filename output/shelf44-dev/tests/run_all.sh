@@ -17,7 +17,7 @@ run(){ # 이름, 명령...
   node to.js $lim "$@" >"$log" 2>&1; local rc=$?   # v38: GNU timeout 대신 node(맥·윈도 공통)
   if grep -q "^RETRY:" "$log"; then cp "$log" "$log.retry1"; node to.js $lim "$@" >"$log" 2>&1; rc=$?; fi  # 브라우저 환경 문제로 표시한 시험만 한 번 더
   # v38: 종료 코드가 0이 아니거나(시간 초과 124·강제 종료 137 포함) 기록이 비면 실패로 셈
-  if [ "$rc" -ne 0 ] || [ ! -s "$log" ] || grep -qE "command not found|^TIMEOUT:|^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
+  if [ "$rc" -ne 0 ] || [ ! -s "$log" ] || grep -qE "command not found|^TIMEOUT:|^RETRY:|SCRIPT ERROR|Error:|TimeoutError|triggerUncaughtException|→ 오류|errs \[.+\]|errors \[ *'|오류 \[.+\]|\"errs\":\[\"|^ *BAD |^실패 [0-9]" "$log"; then echo "실패  $name  (out/$name.log)"; fail=1; else echo "통과  $name  $((SECONDS-t0))s"; fi
 }
 lane_a(){
 # 도면(서가 도면 탭)
@@ -230,6 +230,7 @@ run t_v111_pc node t_v111.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v112 node t_v112.js "$F"   # v112 배치도 그리기(방 여러 개·층, 길이, 문·기둥, 서가 채우기, 방별 보기·인쇄, 새로고침)
 DEV="iPhone 13" run t_v112_phone node t_v112.js "$F"
 run t_v112_pc node t_v112.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v113 node t_v113.js "$F" "Galaxy Tab S7+ landscape"   # v113 합치기 못 본 고침·빠른 시계, 배치도 초안·겹침·확대, 점검→입력 서가, 모두 있음 상자, 숨은 철, 평가 의견 덮기
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

@@ -33,6 +33,10 @@ function evRender49(R){const box=$('#evBox49');if(!box)return;if(!R.length){box.
   if($('#evImp49'))$('#evImp49').onclick=()=>evImport49(L);
   if($('#evApply49'))$('#evApply49').onclick=()=>evApply49(L)}
 async function evSet49(sel,k,v){if(!sel.length)return;
+  /* v113: 단계는 '고른 철 중 가장 앞 단계'로 정해지므로, 이미 의견을 적은 철이 섞이면 말없이 덮였음 → 물음 */
+  const had=sel.filter(x=>x[k]&&x[k]!==v),blank=sel.filter(x=>!x[k]);
+  if(had.length){const r=await modal(`<h3>이미 의견이 적힌 철이 ${had.length}철 있습니다</h3><p>고른 ${sel.length}철 가운데 <b>${had.length}철</b>의 ‘${esc(EVN49[k])}’ 칸에 이미 다른 의견(${esc([...new Set(had.map(x=>x[k]))].join(' · '))})이 적혀 있습니다. ‘${esc(v)}’를 어디에 적을지 고르세요.</p>`,[{label:'취소',v:null},...(blank.length?[{label:`비어 있는 ${blank.length}철에만 적기`,v:1,cls:'p'}]:[]),{label:`적힌 ${had.length}철도 바꾸기`,v:2}]);
+    if(!r)return;if(r===1)sel=blank}
   let note='',ret2='';
   if(v==='재책정'||v==='보류'||v==='계속 보존'){const r=await modal(`<h3>${esc(EVN49[k])}: ${esc(v)} · ${sel.length}철</h3>
      ${v==='재책정'?`<label class="fld"><span>새 보존기간</span><select id="evR49">${RET.filter(x=>x!=='모름').map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}

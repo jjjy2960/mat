@@ -66,12 +66,19 @@ function joinIssues(w){
  for(const c of [...(M.fconf||[]),...(w.fconf||[])])if(c&&typeof c.f==='string'&&(FIELDS.includes(c.f)||custom(c.f))&&!M.settled[issueKey(c)])all.set(issueKey(c),c);
  M.fconf=[...all.values()]
 }
+/* v113: 보낸 기기가 내 고침을 못 본 채 같은 칸을 고쳤으면 충돌. 전에는 '지난번 받은 뒤에 내가 고쳤나'만 봐서, 고친 뒤 태블릿 파일을 한 번 더 합치면 그다음 태블릿 값이 말없이 덮었음.
+   보낸 쪽 이력에 그 칸을 고친 기록이 있는데 내 값이 고치기 전후 어디에도 없으면 못 본 것. 이력이 없으면 판단하지 않음(앞 방식 그대로) */
+const plain113=(v,G)=>G?JSON.stringify(G.filter(k=>!FC_SKIP.has(k)).map(k=>v?.[k]||null)):JSON.stringify(v==null||v===''?null:v);
+function unseen113(inc,f,old,G){const L=(inc.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f));if(!L.length)return false;
+ const mine=plain113(old,G);return G?mine!==plain113(grpValue(inc,G),G)&&!L.some(h=>plain113(h.bundle,G)===mine):!L.some(h=>plain113(h.b)===mine||plain113(h.v)===mine)}
+/* 보낸 쪽이 지난번 파일 뒤에 고친 것인가. 시계가 빨랐던 파일(f)에서 이미 받은 미래 시각의 값은 새 고침이 아님 */
+const fresh113=t=>t>MCTX.prev.r&&!(t>now()&&t<=(MCTX.prev.f||0));
 function mergeFields(cur,inc){
  let ch=false;cur.ft??={};const primary=I.get(cur.id)===cur;ch=combine(cur,inc,primary);if(union34(cur,inc))ch=true;
  if(inc.log?.length){const ids=new Set((cur.log||[]).map(h=>h.uid));for(const h of inc.log)if(!ids.has(h.uid)){(cur.log??=[]).push(h);ids.add(h.uid);ch=true}}
  function one(f,v,ti,tc){
  const old=fieldVal(cur,f),diff=!same(old,v),logic=clock29(cur,inc,f,old,v),win=logic?logic.win:ti>tc||(ti===tc&&ti>0&&JSON.stringify(v??null)>JSON.stringify(old??null));
- if(logic?.change)ch=true;if(!logic&&primary&&MCTX&&diff&&ti&&tc&&!FC_SKIP.has(f)&&(!MCTX.prev||ti>MCTX.prev.r&&tc>MCTX.prev.l)){
+ if(logic?.change)ch=true;if(!logic&&primary&&MCTX&&diff&&ti&&tc&&!FC_SKIP.has(f)&&(!MCTX.prev||fresh113(ti)&&(tc>MCTX.prev.l||unseen113(inc,f,old)))){
  problem(cur,f,clone((win?old:v)??null),clone((win?v:old)??null),win?tc:ti)}
  if(!win||!diff&&ti===tc)return;
  if(primary&&diff)hist(cur,f,v,now(),'병합 · '+(MCTX?.who||inc.by||''));
@@ -121,7 +128,7 @@ function combine(a,b,primary){
  const x=Math.max(...G.map(k=>ta[k]||0)),y=Math.max(...G.map(k=>tb[k]||0));
  if(!y)continue;
  const old=grpValue(a,G),val=grpValue(b,G),logic=clock29(a,b,G[0],old,val,G),win=logic?logic.win:y>x||y===x&&stable(val)>stable(old);
- if(logic?.change)changed=true;if(!logic&&x&&primary&&!same(old,val)&&(!MCTX?.prev||x>MCTX.prev.l&&y>MCTX.prev.r))problem(a,G[0],win?old:val,win?val:old,win?x:y,G);
+ if(logic?.change)changed=true;if(!logic&&x&&primary&&!same(old,val)&&(!MCTX?.prev||fresh113(y)&&(x>MCTX.prev.l||unseen113(b,G[0],old,G))))problem(a,G[0],win?old:val,win?val:old,win?x:y,G);
  if(!win)continue;
  for(const f of G){if(primary&&!same(a[f],val[f])){hist(a,f,val[f],now(),'병합 · '+(MCTX?.who||''));let h=a.log?.at(-1);if(h)h.bundle=old}
  a[f]=val[f];ta[f]=tb[f]||0}changed=true
@@ -428,7 +435,9 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
      if(!first&&!snap41&&!(snap41=await snapTake('병합 전 · '+(files.length>1?f.name+' 외 '+(files.length-1)+'개':f.name)+' · '+seq,true))&&!await ask61('사본을 만들지 못했습니다. 외부 백업이 있을 때만 계속하세요.',{ok:'사본 없이 계속',danger:1})){rep.files.push(f.name+' · 취소');continue}
      if(LOCK_LOST||READONLY)throw Error('쓰기 권한 없음');if(first&&stage.meta.base)stage.meta.baselineSeq=stage.meta.sequence;
      const {meta,rep:r,ctx}=stage,fid=w.from?.id;
-     if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};if(!meta.sync[fid]||w.at>meta.sync[fid].r)meta.sync[fid]={r:w.at||0,l:now()}}
+     if(fid&&!BADK.has(fid)&&!w.delta){meta.sync??={};const s=meta.sync[fid],lim=now()+CLOCK_TOL,fast=w.at>lim,r=fast?now():w.at||0;
+      /* v113: 시계가 빠른 기기의 미래 시각을 그대로 기억하면 시계를 고친 뒤 파일을 '이미 합친 것'으로 건너뛰었음 → 기준(r)은 지금까지로, 그 파일 시각은 f에 따로 */
+      if(!s||r>s.r||s.r>lim)meta.sync[fid]={r,l:now(),...(fast?{f:w.at}:s?.f||s?.r>lim?{f:s.f||s.r}:{})}}
      if(w.delta)(meta.applied??={})[w.delta.id]=now();
      const applied37=!first&&stamp37(stage,batch37,String(w.from?.name||'작업자 미상'));
      const mv33=first?[]:moved33(stage);await commitStage(stage);(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('합치기 완료','',r.add+' 신규 / '+r.chg+' 수정');

@@ -25,10 +25,10 @@ async function dirMerge(change){
     const fid=x.fid;
     if(x.sid!==M.sid){other++;continue}
     if(fid&&fid===M.dev.id){own++;continue}
-    const k=fid||x.n,c=best.get(k);
+    const k=(fid||x.n)+(x.at>now()+CLOCK_TOL?'|f':'')/* v113: 시계가 빨랐던 파일이 고친 뒤 파일을 밀어내지 않게 따로 고름 */,c=best.get(k);
     if(!c||x.at>c.at){if(c)old++;best.set(k,x)}else old++}
   const go=[];
-  for(const x of best.values()){const s=M.sync&&x.fid&&M.sync[x.fid];if(s&&x.at<=(s.r||0)){done++;continue}go.push({name:x.n,_fh:x.fh})}
+  for(const x of best.values()){const s=M.sync&&x.fid&&M.sync[x.fid];if(s){const fut=s.r>now()+CLOCK_TOL;if(x.at<=(fut?0:s.r||0)||x.at>now()+CLOCK_TOL&&x.at<=(s.f||(fut?s.r:0))){done++;continue}}go.push({name:x.n,_fh:x.fh})}
   const note=`폴더 ‘${h.name}’: 작업 파일 ${L.length}개 · 합칠 것 ${go.length} · 이미 합친 것 ${done} · 이 PC 것 ${own}${old?` · 같은 PC의 옛 파일 ${old}`:''}${other?` · 다른 조사 ${other}`:''}${bad?` · 읽을 수 없음 ${bad}`:''}`;
   M.dirT=now();markMeta();
   if(!go.length){await modal(`<h3>새로 합칠 파일이 없습니다</h3><p class="sm">${esc(note)}</p><p class="sm mut">다른 PC가 자동 저장 파일을 이 폴더에 두었는지, 그 PC에서 최근에 저장됐는지 확인하세요.</p>`,[{label:'확인',v:1,cls:'p'}]);renderStart();await offer44();return}

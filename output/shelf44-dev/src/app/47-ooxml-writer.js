@@ -417,6 +417,7 @@ async function fastLedger32(){
 function exitRisk32(){
  if(!M||READONLY||LOCK_LOST)return false;
  if(STORE_BAD||saveErr||mode!=='idb'&&pendItems.size)return true;
+  if(document.getElementById('room112')?.changed112?.())return true;/* v113 */
   {const sd=document.getElementById('studio38');if(sd&&sd.dirty44?.()&&!sd.healOnly44?.())return true}/* v57(A4): 저장 안 한 도면 편집이 창을 닫을 때 말없이 사라지던 것 */
  if(draftTouched){
  if(rememberDraft()!==true)return true; /* v37: 초안 저장이 실패하면 닫기 전에 물음 */
