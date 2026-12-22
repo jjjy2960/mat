@@ -45,3 +45,14 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body #t-input #form #quickNe
 /* v99: 저장 알림에 붙는 둘째 줄이 알림 글자의 2줄 제한에 걸려 '…'로 잘렸음 → 둘째 줄이 있는 알림은 4줄까지 */
 #toast .ts>span:has(.note91),#toastTop .ts>span:has(.note91){-webkit-line-clamp:4;white-space:normal}
 #toast .ts .note91,#toastTop .ts .note91{white-space:normal}
+
+/* v100: 설정 메뉴 안 모드 바꾸기 단추는 맨 위, 아래 줄로 나머지와 나눔 */
+#more16p #layerGo45{font-weight:700;border-bottom:2px solid var(--line,#d0d7de)}
+html.hd16 #hd #layer45 .cur100{cursor:pointer}
+/* v100: 밤 화면에서 [설정 ▾] 메뉴가 흰 바탕에 밝은 글자(--ink가 밤에는 밝은 색)라 거의 안 보였음 → 밤에는 어두운 바탕 */
+html:root[data-skin=night] body #hd #more16p{background:#16262B;border:1px solid #3B5058}
+html:root[data-skin=night] body #hd #more16p .btn{background:#1C2F35!important;color:#E8F1F0!important;-webkit-text-fill-color:#E8F1F0;border-color:#3B5058!important}
+html:root[data-skin=night] body #hd #more16p .btn svg{stroke:#E8F1F0!important}
+html:root[data-skin=night] body #hd #more16p #layerGo45{border-bottom:2px solid #5FB8A6!important}
+/* v100: 밤 화면에서 [위치]만 예전 채운 초록으로 남아 '눌린 상태'처럼 보였음(낮·고대비는 v89에서 이웃 단추와 맞췄으나 밤이 빠짐) → 이웃 단추 [입력 설정]·[실물 대조]와 같게 */
+html:root:root[data-skin=night] body #t-input #route27{background:#19272D!important;color:#E8F1F0!important;-webkit-text-fill-color:#E8F1F0;border-color:#3B5058!important}

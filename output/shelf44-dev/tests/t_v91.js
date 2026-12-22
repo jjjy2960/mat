@@ -2,8 +2,9 @@
 const run=require('./base.js');
 run(process.argv[2],8,async({pg,tab,S})=>{const ng=[];const ok=(c,m)=>{if(!c){ng.push(m);console.log('Error: '+m)}else console.log('ok '+m)};const w=t=>pg.waitForTimeout(t||400);
  // 1. 모드: 지금 모드(눌린 칸)와 바꾸는 단추가 한 부품 안에
- const seg=await S(()=>{const g=document.querySelector('#layer45 [role=group]');return g?{n:g.querySelectorAll('button').length,on:g.querySelector('[aria-pressed=true]')?.innerText.trim(),go:!!g.querySelector('#layerGo45')}:null});
- ok(seg&&seg.n===2&&seg.on==='관리 모드'&&seg.go,'모드 고르기 부품 하나 '+JSON.stringify(seg));
+ /* v100: 머리줄에는 지금 모드 이름만, 바꾸는 단추는 [설정 ▾] 안(휴대폰은 띠 안) */
+ const seg=await S(()=>{const c=document.querySelector('#layer45 .cur100'),g=document.querySelector('#layerGo45');return {on:c?.innerText.trim(),go:g?.innerText.trim(),where:g?.closest('#more16p')?'설정':g?.closest('#layer45')?'띠':'없음',hd:document.documentElement.classList.contains('hd16')}});
+ ok(seg.on==='관리 모드'&&seg.go==='현장 모드로 바꾸기'&&seg.where===(seg.hd?'설정':'띠'),'지금 모드 이름과 바꾸기 단추 '+JSON.stringify(seg));
  // 2. 작업 현황 낱말
  await tab('hub');await w(700);const hub=await S(()=>document.querySelector('#t-hub').innerText);
  ok(!/마감한 서가|승인 서가\b|끝낸 서가/.test(hub)&&/완료한 서가/.test(hub),'작업 현황 서가 상태 낱말 통일');

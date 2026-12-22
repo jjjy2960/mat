@@ -18,6 +18,7 @@ function frame16(){const root=document.documentElement,hd=document.getElementByI
  const kb=document.getElementById('kbBtn');if(kb&&pop16){if(tab&&kb.parentElement!==pop16)pop16.appendChild(kb)}
  const ux=document.getElementById('uxPrefs'),sk=document.getElementById('skin28'),fs=document.getElementById('fs36'),pop=more16.querySelector('#more16p');
  if(tab){if(more16.parentElement!==hd)hd.insertBefore(more16,document.getElementById('saveSt'));for(const b of [ux,sk,fs])if(b&&b.parentElement!==pop)pop.appendChild(b)}
+ if(typeof place100==='function')place100()/* v100: 화면 크기가 바뀌어 머리줄 정리가 켜지거나 꺼질 때 모드 바꾸기 단추 자리도 맞춤 */
  else{for(const b of [ux,sk,fs])if(b&&b.parentElement!==hd)hd.insertBefore(b,document.getElementById('saveSt'));if(more16.parentElement)more16.remove()}
  // 가로 입력: 집중 입력 버튼 줄을 오른쪽 보조 칸 위로
  const bar=document.getElementById('uxBar'),side=document.getElementById('uxSide'),home=document.getElementById('t-input'),ib=home&&home.querySelector('.ibar');

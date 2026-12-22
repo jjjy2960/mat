@@ -18,10 +18,18 @@ function applyMode(){StateP.notify();uxOrder();document.body.classList.toggle('n
   $$('#tabs button').forEach(b=>b.classList.toggle('fhide',f&&!FIELD_TABS[k].includes(b.dataset.t)));$('#tabSep')?.classList.toggle('fhide',f);
   layer45();if(typeof groups92==='function')groups92()/* v92: 단계 묶음 머리글 */}
 function layer45(){const el=$('#layer45');if(!el)return;el.hidden=!M;if(!M)return;const f=uiMode()==='field';el.className=f?'f45':'a45';
-  /* v91: [관리 모드] 표시와 [현장 모드로] 단추가 같은 모양으로 따로 있어 '지금 상태'와 '바꾸는 동작'이 구분되지 않았음 → 둘 중 하나를 고르는 부품 하나(지금 모드는 눌린 칸) */
-  const cur91=(m,t)=>'<button type="button" class="seg91 on91" aria-pressed="true" aria-current="true" title="지금 '+m+' 모드">'+m+' 모드</button>',go91=(m,id)=>'<button type="button" class="seg91" aria-pressed="false" id="layerGo45" title="'+m+' 모드로 바꾸기">'+m+' 모드</button>';
-  el.innerHTML='<span class="sr-only91">'+(f?'현장 모드 · 서고에서 점검·입력':'관리 모드 · 검토·정리·출력·도구')+'</span><span class="segs91" role="group" aria-label="모드 고르기">'+(f?go91('관리')+cur91('현장'):cur91('관리')+go91('현장'))+'</span>';
-  tools13(el);$('#layerGo45').onclick=()=>setLayer45(f?'admin':'field')}
+  /* v100: 머리줄에 늘 보이던 모드 바꾸기 단추를 손이 스치다 눌러 모드가 바뀌는 일이 있었음(모드 오류) → 머리줄에는 지금 모드 이름만, 바꾸는 단추는 [설정 ▾] 안.
+     설정 메뉴가 없는 휴대폰은 띠 안에 그대로 둠 */
+  const m=f?'현장':'관리',o=f?'관리':'현장';
+  el.innerHTML='<span class="sr-only91">'+(f?'현장 모드 · 서고에서 점검·입력':'관리 모드 · 검토·정리·출력·도구')+'</span><b class="cur100" title="지금 '+m+' 모드 · 바꾸려면 [설정 ▾]">'+m+' 모드</b>';
+  tools13(el);
+  /* v100: 이름표가 단추처럼 보여 눌러 보는 사람이 있음 → 누르면 [설정 ▾]를 열어 바꾸는 곳을 보여 줌(바로 바뀌지는 않음) */
+  const lb=$('.cur100',el);if(lb)lb.onclick=()=>{const mb=$('#more16b');if(mb&&mb.getClientRects().length&&$('#more16p')?.hidden){setTimeout(()=>mb.click(),0)}};
+  let b=$('#layerGo45');if(!b){b=document.createElement('button');b.type='button';b.id='layerGo45'}
+  b.className='btn go100';b.textContent=o+' 모드로 바꾸기';b.title=o+' 모드로 바꾸기';b.onclick=()=>setLayer45(f?'admin':'field');
+  place100(b)}
+function place100(nb){const b=nb||$('#layerGo45'),pop=$('#more16p'),el=$('#layer45');if(!b||!el)return;
+  if(document.documentElement.classList.contains('hd16')&&pop){if(pop.firstChild!==b)pop.prepend(b)}else if(b.parentElement!==el)el.appendChild(b)}
 function setLayer45(v,msg){if(setUiMode(v)===false)return;ux.focus=false;barKey32='';const k=isLedSurvey()?'ledger':'list';if(v==='field'&&!FIELD_TABS[k].includes(TAB))go(isLedSurvey()?'check':'input');uxDevice();draw32();window.scrollTo(0,0);
   toast(msg||(v==='field'?'현장 모드: 점검·입력에 필요한 것만 보입니다. 되돌릴 수 없는 관리 기능은 숨겼습니다':'관리 모드: 모든 탭과 작업 도구가 보입니다'))}
 /* v35 A7: 조사를 만든 직후 알림은 모드를 고른 뒤, 고른 모드에 보이는 탭만 가리켜 두 줄 안에 */
