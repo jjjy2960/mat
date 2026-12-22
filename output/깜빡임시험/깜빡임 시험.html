@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"><title>깜빡임 시험</title>
+<style>body{margin:0;padding:20px;background:#eaf1f0;color:#12302d;font:18px/1.6 system-ui,sans-serif}h1{font-size:24px;margin:0 0 8px}.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}button{min-height:60px;padding:8px 20px;font:inherit;font-weight:700;border:2px solid #006359;border-radius:12px;background:#fff;color:#12302d}button[aria-pressed=true]{background:#006359;color:#fff}input{display:block;width:100%;box-sizing:border-box;min-height:56px;font:inherit;padding:8px 14px;border:2px solid #006359;border-radius:12px;background:#fff;color:#12302d}#log{white-space:pre-wrap;font-size:15px;background:#fff;border-radius:12px;padding:12px;margin-top:16px}</style></head><body>
+<h1>깜빡임 시험</h1>
+<p>1~4번을 하나씩 누르고, 아래 칸을 눌러 키보드를 올렸다가 내려 주세요. 검게 깜빡이지 않는 번호가 있는지 봅니다.</p>
+<div class="row"><button data-n="1">1번</button><button data-n="2">2번</button><button data-n="3">3번</button><button data-n="4">4번</button><button data-n="0">끝내기</button></div>
+<input id="t" placeholder="여기를 눌러 키보드를 올리세요">
+<div id="log"></div>
+<script>
+var vp=document.querySelector('meta[name=viewport]'),log=document.getElementById('log'),lines=[],cur=0,t0=0;
+var MODE={1:['hide','resizes-content'],2:['show','resizes-content'],3:['hide','resizes-visual'],4:['show','resizes-visual']};
+function say(s){lines.unshift(((performance.now()-t0)/1000).toFixed(2)+'초  '+s);lines=lines.slice(0,14);log.textContent='지금 '+(cur?cur+'번':'시험 전')+' · 화면 '+innerWidth+'×'+innerHeight+' · 전체 화면 '+(document.fullscreenElement?'켬':'끔')+'\n'+lines.join('\n')+'\n'+navigator.userAgent}
+async function go(n){t0=performance.now();lines=[];
+ try{if(document.fullscreenElement)await document.exitFullscreen();
+  cur=n;vp.content='width=device-width, initial-scale=1, interactive-widget='+(n?MODE[n][1]:'resizes-content');
+  if(n)await document.documentElement.requestFullscreen({navigationUI:MODE[n][0]})}
+ catch(e){say('전체 화면을 켜지 못함: '+e.message+' (같은 번호를 한 번 더 눌러 주세요)')}
+ document.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===n&&n>0))});say(n?n+'번 켬':'끝')}
+document.querySelectorAll('button').forEach(function(b){b.onclick=function(){go(+b.dataset.n)}});
+var t=document.getElementById('t');t.onfocus=function(){say('칸을 누름')};t.onblur=function(){say('칸에서 나감')};
+addEventListener('resize',function(){say('화면 크기 바뀜 '+innerWidth+'×'+innerHeight)});
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){say('보이는 높이 '+Math.round(visualViewport.height))});
+document.addEventListener('fullscreenchange',function(){say('전체 화면 '+(document.fullscreenElement?'켜짐':'꺼짐'))});
+document.addEventListener('visibilitychange',function(){say('화면 '+(document.hidden?'가려짐':'다시 보임'))});
+say('준비');
+</script></body></html>
