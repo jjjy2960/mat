@@ -1730,3 +1730,10 @@ html:root[data-screen=tablet] body.has-m:has(#kb91:not([hidden])) #kbShelf104{di
 /* v104 (3) 밤·고대비에서 막대의 '보존' 글자가 바탕과 비슷해 안 보였고, 등록 목록의 찾기 칸은 모서리·여백이 빠져 옛 모양이었음 */
 html:root:is([data-skin=night],[data-skin=high]) #kb91 .kbl91{color:var(--ink)}
 html:root:is([data-skin=night],[data-skin=high]) body #t-input .filter50 input[type=search]{border-radius:8px;padding:7px 10px}
+
+/* v106 [전체 화면]: 켜면 고른 상태 색. 1120폭에서도 머리줄이 한 줄로 남게 두 줄 글자로 좁힘 */
+html:root:not(#_)[data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
+html:root:not(#_)[data-skin=night][data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:#99F6E4!important;color:#0B3A36!important}
+html:root:not(#_)[data-skin=high][data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
+@media(max-width:1200px){html:root[data-screen=tablet] body #hd #full106{white-space:normal;width:3.6em;min-width:48px;padding:0 4px;line-height:1.2;word-break:keep-all}
+ html:root[data-screen=tablet] body.has-m #hd#hd #saveSt .svq60{display:none}}/* '이 기기에'→'기기에': 다섯 자리 건수에서도 [찾기]와 겹치지 않게 */
