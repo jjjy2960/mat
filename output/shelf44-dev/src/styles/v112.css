@@ -1,0 +1,38 @@
+/* v112 배치도 그리기: 도면은 왼쪽 전체, 설정은 오른쪽 한 칸. 도면 바탕은 종이처럼 늘 흰색 */
+#room112{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg)}
+#room112[open]{display:flex;flex-direction:column}
+#room112>header{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pan);border-bottom:1px solid var(--ctl)}
+#room112>header>b{font-size:17px;white-space:nowrap}
+#room112 .grow112{flex:1}
+#room112 .floors112{display:flex;gap:6px;overflow-x:auto;min-width:0}
+#room112 .body112{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#room112 .stage112{position:relative;min-width:0;min-height:0;background:#f3f7f9}
+#room112 svg[role=img]{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-3px}
+#room112 .tools112{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+#room112 aside{overflow-y:auto;padding:12px;background:var(--pan);border-left:1px solid var(--ctl);display:flex;flex-direction:column;gap:10px}
+#room112 aside>*{margin:0;flex:none}
+#room112 h3{margin:0;font-size:16px}
+#room112 aside label{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}
+#room112 aside label.check112{flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:14px}
+#room112 .check112 input{width:22px;height:22px}
+#room112 aside :is(input:not([type=checkbox]),select){width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+#room112 .pair112{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+#room112 .row112,#room112 .chips112{display:flex;flex-wrap:wrap;gap:6px}
+#room112 .row112>*{flex:1 1 auto}
+#room112 :is(.btn,.chip){min-height:44px;min-width:44px}
+#room112 .shapes112{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#room112 .shapes112 .btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px}
+#room112 .shapes112 .btn[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-3px}
+#room112 .step112{display:grid;grid-template-columns:1fr 44px 78px 44px;gap:6px;align-items:center;font-size:13px}
+#room112 .step112 input{text-align:center;padding-inline:4px}
+#room112 .step112 input::-webkit-inner-spin-button{display:none}
+#room112 .list112{display:grid;gap:6px}
+#room112 .wait112{border-top:1px solid var(--ctl);padding-top:10px;display:grid;gap:6px}
+#room112 .warn112{border:2px solid #b33621;border-radius:8px;padding:8px}
+#room112 .note112{border-left:4px solid var(--accent);padding:4px 10px}
+#room112 .msg112{margin:0;min-height:30px;padding:5px 12px;font-size:14px;background:var(--pan);border-top:1px solid var(--ctl)}
+@media (max-width:760px){#room112 .body112{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+ #room112 aside{border-left:0;border-top:1px solid var(--ctl)}#room112>header{flex-wrap:wrap;gap:6px}#room112>header>b{display:none}#room112>header .btn{padding-inline:10px}#room112 .floors112{order:9;flex-basis:100%}#room112 .floors112:empty{display:none}}
+/* 방이 있는 도면에서는 네모 한 칸짜리 옛 공간 입력·줄 정렬·처음대로를 숨김(배치도 그리기가 대신함) */
+#studio38.rooms112 :is(#room44,#layout39,#reset38){display:none!important}
+#studio38 #area112{flex:1 1 120px;min-width:0;max-width:260px;min-height:40px}

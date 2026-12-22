@@ -155,11 +155,12 @@ function studio38(){
  if(ids.has(id))o.links40[[f+1,b+1,p.rev?l:levels-l+1].join('/')]=id
  }
  }));
+  if(!old&&next.rooms112?.length)Room112.park(o,j);
   if(old?.map44&&same57){o.map44=clone(old.map44);map44(o,p.rev)}else if(old?.map44)drop57+=Object.keys(old.map44).length;
  racks.push(o)
  }
  const orig=new Set(original.objects.map(o=>o.t)),rest=[...original.objects.filter(o=>israck(o)&&!taken.has(o.t)).map(o=>clone(before.get(o.t)||o)),...base.objects.filter(o=>israck(o)&&!taken.has(o.t)&&!orig.has(o.t)&&!o.cols42/* v37: 앞서 만든 묶음이 겹쳐 남아 저장이 안 되던 문제 */).map(clone)];
- next.objects=[...racks,...rest,...next.objects.filter(o=>!israck(o))];delete next.rows41;next.plan42=p;return next
+ if(next.rooms112?.length)rest.forEach((o,i)=>{if(!before.has(o.t))Room112.park(o,racks.length+i)});next.objects=[...racks,...rest,...next.objects.filter(o=>!israck(o))];delete next.rows41;next.plan42=p;return next
  }
  function valid42(p){
  if(p.plan42===undefined)return !p.objects.some(o=>o.cols42);
@@ -356,14 +357,14 @@ function studio38(){
  const label39=s=>(s.drive?'이동':'고정')+(s.faces===2?'복식':'단식');
  const brief39=s=>label39(s)+' · '+s.bays+'련 '+s.levels+'칸';
  const collides=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1e-6&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1e-6;
- function analyze39(a){
+ function analyze39(a,a0){
  const clash=new Set(),solid=a.filter(o=>['서가','벽','책상','기둥','출입구','통로'].includes(o.k)).sort((a,b)=>a.x-b.x);
  aisles=[];
  for(let i=0;i<solid.length;i++){
  const f=solid[i];for(let j=i+1;j<solid.length&&solid[j].x<f.x+f.w;j++){
  const b=solid[j];if((israck(f)||israck(b))&&collides(f,b)){clash.add(f);clash.add(b)}
  }}
- const a0=a[sel];if(israck(a0)){
+ if(israck(a0)){
  for(const sign of [-1,1]){
  let neighbor=null,dist=Infinity;
  for(const b of solid){
@@ -408,11 +409,12 @@ function studio38(){
  $r('solo').onclick=()=>{solo=!solo;iso=true;elevation=false;draw()};
  $r('front').onclick=()=>{solo=false;iso=false;elevation=true;draw()};
  }
- const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
+ const good=p=>p&&typeof p.title==='string'&&Array.isArray(p.objects)&&p.objects.length<=Math.max(5000,names.size+500)&&p.objects.every(o=>o&&[...types,'서가'].includes(o.k)&&typeof o.t==='string'&&o.t.length<=300&&[o.x,o.y,o.w,o.h].every(Number.isFinite)&&(!o.spec||valid39(o.spec))&&o.x>=0&&o.y>=0&&o.x<10000&&o.y<10000&&o.w>=0.002&&o.h>=0.002&&o.w<=200&&o.h<=200&&(o.k!=='서가'||o.w+o.h===5&&Math.min(o.w,o.h)===2))&&check40(p)&&valid41(p)&&valid42(p)&&Room112.okRooms(p.rooms112)&&(!p.room44||[p.room44.w,p.room44.h].every(v=>Number.isFinite(v)&&v>=1000&&v<=100000));
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
+ const wait112=o=>!!o&&Room112.parked(o),lim112=()=>doc.rooms112?.length?8000:200,fileSafe112=t=>t.replace(/[^\p{L}\p{N}-]+/gu,'');let area112='',seen112=-1;
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">@LABEL@</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="draw112">배치도 그리기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">@LABEL@</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -560,8 +562,10 @@ function studio38(){
  [sel,face40,bay40,level40]=t.dataset.slot40.split(',').map(Number);draw();inspect40()}
  }
  function art(edit){
- const complete=doc.objects.map(footprint),isolated=solo&&iso&&israck(hit());
- const a=isolated?[{...complete[sel],x:.5,y:.5}]:complete;let W=isolated?1:10,H=isolated?1:7;
+ const isolated=solo&&iso&&israck(hit()),{rooms,ox,oy,hide}=scope112();
+ const complete=doc.objects.map(o=>{const q=footprint(o);return ox||oy?{...q,x:q.x-ox,y:q.y-oy}:q}),at112=new Map(complete.map((o,i)=>[o,i]));
+ const a=isolated?[{...complete[sel],x:.5,y:.5}]:hide.size?complete.filter((o,i)=>!hide.has(i)):complete;let W=isolated||rooms.length?1:10,H=isolated||rooms.length?1:7;
+ if(!isolated)for(const r of rooms){const b=Room112.box(r.p);W=Math.max(W,(b.x+b.w)/500-ox+1);H=Math.max(H,(b.y+b.h)/500-oy+1)}
  for(const o of a){W=Math.max(W,o.x+o.w+1);H=Math.max(H,o.y+o.h+1)}
  const R44=!isolated&&doc.room44?[doc.room44.w/500,doc.room44.h/500]:null;if(R44){W=Math.max(W,R44[0]);H=Math.max(H,R44[1])}
  const rot=(x,y)=>!iso||!angle?[x,y]:angle===1?[H-y,x]:angle===2?[W-x,H-y]:[y,W-x];
@@ -577,10 +581,12 @@ function studio38(){
  text(55,47,'ARCHIVE    /    '+(elevation?'FRONT':iso?'AXONOMETRIC':'PLAN'),17,'#09766b','start'),text(55,93,doc.title,Math.min(34,1080/Math.max(1,doc.title.length)),'#0b3344','start'),text(1385,88,elevation?'정면도':iso?(isolated?'상세도  ':'입체도  ')+angle*90+'°':'평면도',24,'#06766b','end'),
  '<g transform="translate(108 22) scale(.85)">',
  poly(corners.map(([x,y])=>[dx+x*scale,dy+y*scale]),'#f3f7f9','#91abb9',2)];
+ if(edit&&!elevation)out[0]=out[0].replace('width="1440" height="1000" viewBox="0 0 1440 1000"','width="1332" height="655" viewBox="54 130 1332 655"');
  if(!elevation&&!iso&&scale>12)for(let axis=0;axis<2;axis++)for(let i=1;i<(axis?H:W);i++){const p=axis?pos(0,i):pos(i,0),q=axis?pos(W,i):pos(i,H);out.push('<path stroke="#dbe5eb" stroke-width="1" d="M'+p+'L'+q+'"/>')}
- const clash=analyze39(complete);
+ const clash=analyze39(complete.filter((o,i)=>!wait112(doc.objects[i])),complete[sel]);
  over=!!clash.size;
- rout44=R44?complete.filter(o=>israck(o)&&(o.x<0||o.y<0||o.x+o.w>R44[0]+1e-6||o.y+o.h>R44[1]+1e-6)):[];for(const o of rout44)clash.add(o);
+ rout44=R44?complete.filter(o=>israck(o)&&(o.x<0||o.y<0||o.x+o.w>R44[0]+1e-6||o.y+o.h>R44[1]+1e-6)):doc.rooms112?.length?complete.filter((o,i)=>israck(o)&&!wait112(doc.objects[i])&&!doc.rooms112.some(r=>Room112.holds(r.p,Room112.mm(doc.objects[i],footprint)))):[];for(const o of rout44)clash.add(o);
+ if(rooms.length&&!elevation&&!isolated)out.push(...roomArt112(rooms,ox,oy,pos,poly,text));
  if(R44&&!elevation){const wall=[[0,0],[R44[0],0],[R44[0],R44[1]],[0,R44[1]]].map(p=>pos(...p));
   for(let i=2;i<R44[0];i+=2){out.push('<path stroke="#c9d8e0" stroke-width="1" d="M'+pos(i,0)+'L'+pos(i,R44[1])+'"/>')}
   for(let i=2;i<R44[1];i+=2){out.push('<path stroke="#c9d8e0" stroke-width="1" d="M'+pos(0,i)+'L'+pos(R44[0],i)+'"/>')}
@@ -679,7 +685,7 @@ function studio38(){
  const seg=v=>o.across?pos(d,v):pos(v,d),u=o.across?o.y:o.x,w=o.across?o.h:o.w;
  out.push('<path d="M'+seg(u-.32)+'L'+seg(u+w+.32)+'" stroke="#8497a7" stroke-width="3"/>')
  }
- const list=a.map((o,i)=>({o,i,depth:pt(o.x+o.w/2,o.y+o.h/2)[1],floor:['통로','화살표','출입구'].includes(o.k)}));
+ const list=a.map((o,i)=>({o,i:isolated?i:at112.get(o),depth:pt(o.x+o.w/2,o.y+o.h/2)[1],floor:['통로','화살표','출입구'].includes(o.k)}));
  function order43(L){
  if(!iso||L.length>400)return L.sort((a,b)=>b.floor-a.floor||(iso?a.depth-b.depth:0));
  const box=L.map(({o})=>{const c=[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]].map(p=>rot(...p)),u=c.map(p=>p[0]),v=c.map(p=>p[1]);return [Math.min(...u),Math.max(...u),Math.min(...v),Math.max(...v)]});
@@ -714,6 +720,8 @@ function studio38(){
  out.push('</g>')
  }
  }
+ if(rooms.length&&!elevation&&!isolated)for(const r of rooms){const v=[...r.p].sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0],[x,y]=pos(v[0]/500-ox,v[1]/500-oy),b=Room112.box(r.p),t=r.n+(rooms.length>1?'  '+(b.w/1000).toFixed(1)+'×'+(b.h/1000).toFixed(1)+'m':''),n=[...t].reduce((s,c)=>s+(c.charCodeAt(0)>255?17:9.5),0)+16;
+  out.push('<g pointer-events="none"><rect x="'+(x-2)+'" y="'+(y-31)+'" width="'+n+'" height="26" rx="5" fill="#fff" fill-opacity=".92" stroke="#36505e"/>',text(x+6,y-12,t,17,'#14394b','start',700),'</g>')}
  if(!iso&&!elevation&&scale>6&&a.length<600){
  const rs=a.filter(israck),used=new Set();
  for(const o of rs){
@@ -753,12 +761,13 @@ function studio38(){
  out.push(text(72,951,over&&!elevation&&!isolated?'배치 겹침 확인 필요 · 단위 mm':'계획도 · 축척 없음 · 단위 mm',16,over?'#993517':'#455f70','start'));
  const field=(x,y,k,v,width)=>out.push(text(x,y,k,14,'#557183','start'),fit40(x+62,y,v,width-70));
  out.push('<path d="M595 829V966 M1048 829V966 M595 874H1386 M595 919H1386" stroke="#b2c8cf"/>');
- field(610,858,'도면명',doc.title,432);field(610,903,'기관',rep.org||M.name||'—',432);field(610,949,'도면번호',no,432);
+ field(610,858,'도면명',doc.title+name112(),432);field(610,903,'기관',rep.org||M.name||'—',432);field(610,949,'도면번호',no,432);
  field(1064,858,'구분',kind,319);field(1064,903,'작성자',rep.author||'—',319);field(1064,949,'출력일',day,319);
  out.push('</svg>');
  return out.join('')
  }
  function draw(){
+ if(area112&&sel!==seen112&&israck(hit())&&!elevation&&scope112().hide.has(sel)){const r=Room112.roomOf(doc.rooms112,Room112.mm(hit(),footprint));area112=r?'r:'+r.id:''}seen112=sel;
  index41();
  const q=id=>dlg.querySelector('#'+id+'42'),o42=hit();
  q('panel').hidden=!first42;
@@ -787,7 +796,7 @@ function studio38(){
  el('obj').innerHTML=doc.objects.map((o,i)=>'<option value="'+i+'">'+xml(o.k+' · '+o.t)+'</option>').join('');
  el('obj').value=sel;const o=hit(),fixed=o?.k==='서가';
  el('text').value=o?.t||'';el('text').disabled=!o||fixed||o.k==='화살표';
- keys.forEach((k,i)=>{const f=el('n38'+i);f.value=o?Math.round(500*(fixed?footprint(o):o)[k]):'';f.disabled=!o||i>1&&fixed});
+ keys.forEach((k,i)=>{const f=el('n38'+i);f.value=o?Math.round(500*(fixed?footprint(o):o)[k]):'';f.disabled=!o||i>1&&fixed||wait112(o)});
  el('del').disabled=!o||fixed&&!o.dup44;el('rot').disabled=!o;for(const k of ['rotq44','dup44','dup'])el(k).disabled=!o||elevation;el('text').disabled=!o||fixed&&!o.dup44||o.k==='화살표';
  el('apply').hidden=!!doc.rows41;
  el('apply').disabled=!!doc.rows41||over||READONLY||LOCK_LOST||!names.size;
@@ -795,8 +804,28 @@ function studio38(){
  sync43();for(const k of ['faces','bays'])$r(k).disabled=!!o?.cols42;
  $r('all').disabled=false;
  el('reset').textContent=doc.plan42?'서가 묶음 배치 처음대로':'현재 배치 불러오기';
- room44();msg((notice43?notice43+' ':'')+(rout44.length?'서고 공간 밖 랙 '+rout44.length+'개('+rout44.slice(0,3).map(o=>o.t).join(', ')+'). ':'')+(over?'서가와 다른 요소가 겹칩니다. ':'')+(dirty?'편집 중 · 초안 저장 필요':saved&&!lost43?'저장된 초안 사용 중':'현재 배치 기반 · 도면 초안'))
+ tools112();room44();const w112=group39().filter(wait112).length;msg((notice43?notice43+' ':'')+(w112?'아직 놓지 않은 서가 '+w112+'개. ':'')+(rout44.length?'서고 공간 밖 랙 '+rout44.length+'개('+rout44.slice(0,3).map(o=>o.t).join(', ')+'). ':'')+(over?'서가와 다른 요소가 겹칩니다. ':'')+(dirty?'편집 중 · 초안 저장 필요':saved&&!lost43?'저장된 초안 사용 중':'현재 배치 기반 · 도면 초안'))
  }
+ /* v112: 방. 보기에서 고른 층·방만 그리고, 그리기는 40b-room-draw.js */
+ function scope112(){const R=doc.rooms112||[],hide=new Set();if(area112&&!R.some(r=>area112==='f:'+r.f||area112==='r:'+r.id))area112='';
+  const rooms=area112?R.filter(r=>area112==='f:'+r.f||area112==='r:'+r.id):R;let ox=0,oy=0;
+  if(area112){const B=rooms.map(r=>Room112.box(r.p));ox=Math.min(...B.map(b=>b.x))/500-1;oy=Math.min(...B.map(b=>b.y))/500-1}
+  doc.objects.forEach((o,i)=>{if(wait112(o)||area112&&!rooms.includes(Room112.roomOf(R,Room112.mm(o,footprint))))hide.add(i)});return {rooms,ox,oy,hide}}
+ function roomArt112(rooms,ox,oy,pos,poly,text){const out=[],P=(x,y)=>pos(x/500-ox,y/500-oy);
+  for(const r of rooms){out.push(poly(r.p.map(q=>P(...q)),'rgba(255,255,255,.6)','#36505e',5));
+   for(const z of r.d){const e=Room112.near(r,z.x,z.y).e,h=z.w/2,a=e.h?P(z.x-h,z.y):P(z.x,z.y-h),b=e.h?P(z.x+h,z.y):P(z.x,z.y+h);out.push('<path d="M'+a+'L'+b+'" stroke="#fff" stroke-width="8"/><path d="M'+a+'L'+b+'" stroke="#c98a1b" stroke-width="4"/>')}
+   if(rooms.length===1&&!iso)for(let i=0;i<r.p.length;i++){const e=Room112.edge(r.p,i),a=P(...e.a),b=P(...e.b);if(Math.hypot(b[0]-a[0],b[1]-a[1])<70)continue;const x=(a[0]+b[0])/2+(e.h?0:e.dy>0?22:-10),y=(a[1]+b[1])/2+(e.h?(e.dx>0?-10:22):0);out.push(text(x,y,Math.round(e.len).toLocaleString(),16,'#36505e').replace('<text ','<text transform="rotate('+(e.h?0:-90)+' '+x+' '+y+')" '))}}
+  return out}
+ function name112(){const r=(doc.rooms112||[]).find(r=>area112==='r:'+r.id);return elevation?'':r?' · '+r.n:area112?' · '+area112.slice(2):''}
+ function tools112(){const R=doc.rooms112||[],F=Room112.floors(R),s=dlg.querySelector('#area112');dlg.classList.toggle('rooms112',!!R.length);dlg.querySelector('#draw112').disabled=READONLY||LOCK_LOST;s.hidden=R.length<2;if(s.hidden)return;
+  const by=new Map();for(const [id,k] of byCell){if(!by.has(k))by.set(k,[0,0]);const g=by.get(k);g[1]++;if(M.shelves?.[id]?.done)g[0]++}
+  const sum=rs=>{let n=0,d=0,c=0;for(const o of doc.objects)if(israck(o)&&!wait112(o)&&rs.includes(Room112.roomOf(R,Room112.mm(o,footprint)))){n++;const g=by.get(o.t);if(g){d+=g[0];c+=g[1]}}return '서가 '+n+(c?' · 완료 '+d+'/'+c+'칸':'')};
+  s.innerHTML='<option value="">전체 · 방 '+R.length+'개</option>'+F.map(f=>(F.length>1?'<option value="'+xml('f:'+f)+'">'+xml(f)+' 전체 · '+sum(R.filter(r=>r.f===f))+'</option>':'')+R.filter(r=>r.f===f).map(r=>'<option value="r:'+r.id+'">'+(F.length>1?'　':'')+xml(r.n)+' · '+sum([r])+'</option>').join('')).join('');s.value=area112}
+ dlg.querySelector('#area112').onchange=e=>{area112=e.target.value;elevation=false;solo=false;seen112=sel;draw()};
+ dlg.querySelector('#draw112').onclick=()=>{const d=clone(doc);d.rooms112??=[];
+  /* 도면을 만든 뒤 등록한 서가도 [구성 적용]을 따로 누르지 않아도 목록에 나오게 */
+  if(!d.rows41){const have=new Set(d.objects.filter(israck).flatMap(o=>[o.t,...(o.cols42||[]).flat()]));for(const o of initial().objects)if(israck(o)&&!have.has(o.t)){d.objects.push(o);if(d.rooms112.length)Room112.park(o,d.objects.length)}}
+  Room112.open({doc:d,footprint,spec,profile,order:x=>x.objects.filter(israck),done:v=>{edit(()=>{doc=v;sel=doc.objects.length?Math.min(Math.max(sel,0),doc.objects.length-1):-1;area112='';elevation=solo=iso=false;zoom=1});el('drawSave').click();if(!dlg.isConnected)renderDraw44()}})};
  function remember(){history.push(clone(doc));if(history.length>25)history.shift();dirty=true;heal32=false}
  function edit(fn){remember();fn();draw()}
  el('obj').onchange=e=>{sel=+e.target.value;draw()};
@@ -804,17 +833,17 @@ function studio38(){
  el('text').onchange=e=>{const o=hit(),v=e.target.value.trim()||o?.k;/* v39: 복제 랙을 기존 랙 이름으로 바꿔도 받아 [초안 저장]이 막연히 실패했음 */
   if(israck(o)&&doc.objects.some(z=>z!==o&&israck(z)&&z.t===v)){e.target.value=o.t;return msg(v+' 이름의 서가가 이미 있습니다. 다른 이름을 쓰세요.')}
   edit(()=>hit().t=v)};
- keys.forEach((k,i)=>el('n38'+i).onchange=e=>edit(()=>hit()[k]=mint(e.target.value,i<2?0:1,100000)/500));
+ keys.forEach((k,i)=>el('n38'+i).onchange=e=>edit(()=>hit()[k]=mint(e.target.value,i<2?0:1,i<2?lim112()*500:100000)/500));
  el('add').onclick=()=>edit(()=>{
  const k=el('kind').value,[w,h]=({벽:[6,1],통로:[5,1],출입구:[3,1],기둥:[1,1],메모:[4,1],책상:[3,2],화살표:[2,1]})[k];
- sel=doc.objects.push({k,t:k,x:1,y:Math.min(200,doc.objects.reduce((m,o)=>Math.max(m,o.y+footprint(o).h),0)+1),w,h})-1
+ const r=scope112().rooms[0],b=r&&Room112.box(r.p);sel=doc.objects.push({k,t:k,x:b?(b.x+b.w/2)/500-w/2:1,y:b?(b.y+b.h/2)/500-h/2:Math.min(200,doc.objects.reduce((m,o)=>Math.max(m,o.y+footprint(o).h),0)+1),w,h})-1
  });
  el('del').onclick=()=>edit(()=>{doc.objects.splice(sel,1);sel=doc.objects.length-1});
- const rot44=()=>{const o=hit();if(!o||elevation)return;edit(()=>{const a=footprint(o),cx=o.x+a.w/2,cy=o.y+a.h/2;[o.w,o.h]=[o.h,o.w];o.dir=((o.dir||0)+1)%4;const b=footprint(o);
-  o.x=Math.min(200,Math.max(0,Math.round((cx-b.w/2)*10)/10));o.y=Math.min(200,Math.max(0,Math.round((cy-b.h/2)*10)/10))})};
- const dup44=()=>{const o=hit();if(!o||elevation)return;const used=new Set(doc.objects.map(v=>v.t));let n=1,t;do{t=String(o.t).slice(0,280)+' 복제'+(n>1?' '+n:'');n++}while(used.has(t));
+ const rot44=()=>{const o=hit();if(!o||elevation||wait112(o))return;edit(()=>{const a=footprint(o),cx=o.x+a.w/2,cy=o.y+a.h/2;[o.w,o.h]=[o.h,o.w];o.dir=((o.dir||0)+1)%4;const b=footprint(o);
+  o.x=Math.min(lim112(),Math.max(0,Math.round((cx-b.w/2)*10)/10));o.y=Math.min(lim112(),Math.max(0,Math.round((cy-b.h/2)*10)/10))})};
+ const dup44=()=>{const o=hit();if(!o||elevation||wait112(o))return;const used=new Set(doc.objects.map(v=>v.t));let n=1,t;do{t=String(o.t).slice(0,280)+' 복제'+(n>1?' '+n:'');n++}while(used.has(t));
   const a=footprint(o),c=clone(o);delete c.cols42;delete c.links40;c.t=t;if(israck(o))c.dup44=1;
-  const right=o.x+a.w+(israck(o)?1.6:.4);if(right+a.w<=200){c.x=Math.round(right*10)/10;c.y=o.y}else{c.x=o.x;c.y=Math.min(200,Math.round((o.y+a.h+1.6)*10)/10)}
+  const right=o.x+a.w+(israck(o)?1.6:.4);if(right+a.w<=lim112()){c.x=Math.round(right*10)/10;c.y=o.y}else{c.x=o.x;c.y=Math.min(lim112(),Math.round((o.y+a.h+1.6)*10)/10)}
   edit(()=>{sel=doc.objects.push(c)-1});msg(t+'를 만들었습니다'+(israck(o)?' · 복제한 서가 묶음은 서가 번호와 연결되지 않은 계획용 랙입니다(삭제 가능).':'')+(over?' 다른 요소와 겹쳐 [반영]이 꺼졌습니다. 옮기세요.':''))/* v39: draw()의 겹침 안내를 덮어써 [반영]이 왜 꺼졌는지 안 보였음 */};
  el('rot').onclick=rot44;el('rotq44').onclick=rot44;el('dup').onclick=dup44;el('dup44').onclick=dup44;
  el('undo').onclick=()=>{ctl42('panel').open=false;doc=history.pop();if(!history.length)notice43='';sel=Math.min(sel,doc.objects.length-1);dirty=true;draw()};
@@ -860,7 +889,7 @@ function studio38(){
   view.querySelector('.foundQ')?.scrollIntoView({block:'center',inline:'center'})
  };
 
- const k44=()=>.85*view.firstChild.getBoundingClientRect().width/1440;
+ const k44=()=>.85*view.firstChild.getBoundingClientRect().width/view.firstChild.viewBox.baseVal.width;
  const fromScreen44=(cx,cy)=>{let du,dv;if(iso){const X=cx/scale,Y=cy/scale,a=X/.866,b=Y/.5;du=(a+b)/2;dv=(b-a)/2}else{du=cx/scale;dv=cy/scale}
   if(!iso||!angle)return [du,dv];return angle===1?[dv,-du]:angle===2?[-du,-dv]:[-dv,du]};
  const toScreen44=(dx,dy)=>{let du=dx,dv=dy;if(iso&&angle)[du,dv]=angle===1?[-dy,dx]:angle===2?[-dx,-dy]:[dy,-dx];return iso?[(du-dv)*.866*scale,(du+dv)*.5*scale]:[du*scale,dv*scale]};
@@ -873,7 +902,7 @@ function studio38(){
  view.onpointermove=e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
  const cx=e.clientX-d.x,cy=e.clientY-d.y;if(!d.moved&&Math.hypot(cx,cy)<6)return;if(!d.moved){d.moved=true;try{view.setPointerCapture(d.id)}catch(err){quiet(err)}}
  const [fx,fy]=fromScreen44(cx/d.k,cy/d.k);
- d.dx=Math.min(200,Math.max(0,Math.round(10*(d.bx+fx))/10))-d.bx;d.dy=Math.min(200,Math.max(0,Math.round(10*(d.by+fy))/10))-d.by;
+ d.dx=Math.min(lim112(),Math.max(0,Math.round(10*(d.bx+fx))/10))-d.bx;d.dy=Math.min(lim112(),Math.max(0,Math.round(10*(d.by+fy))/10))-d.by;
  const [sx,sy]=toScreen44(d.dx,d.dy);d.g.setAttribute('transform','translate('+sx+' '+sy+')');
  if(!d.tip){d.tip=1;msg('끌어서 옮기는 중 · 놓으면 적용됩니다 (실행 취소 가능)')}};
  view.onpointerup=e=>{const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
@@ -881,7 +910,7 @@ function studio38(){
  if(d.slot){if(d.touch)d.slot.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}sel=d.i;draw()};
  view.addEventListener('touchstart',e=>{if(!viewLock32()&&!elevation&&!(iso&&solo)&&e.touches.length===1&&e.target.closest&&e.target.closest('[data-obj]'))e.preventDefault()},{passive:false});
  view.addEventListener('click',e=>{if(supp44){supp44=false;e.stopImmediatePropagation();e.preventDefault()}},true);
- const nudge44=(ax,ay,mm)=>{const o=hit();if(!o||elevation)return;const st=(mm||+el('step44').value||500)/500;edit(()=>{o.x=Math.min(200,Math.max(0,Math.round((o.x+ax*st)*10)/10));o.y=Math.min(200,Math.max(0,Math.round((o.y+ay*st)*10)/10))})};
+ const nudge44=(ax,ay,mm)=>{const o=hit();if(!o||elevation||wait112(o))return;const st=(mm||+el('step44').value||500)/500;edit(()=>{o.x=Math.min(lim112(),Math.max(0,Math.round((o.x+ax*st)*10)/10));o.y=Math.min(lim112(),Math.max(0,Math.round((o.y+ay*st)*10)/10))})};
  el('nudge44').onclick=e=>{const b=e.target.closest('[data-n44]');if(!b)return;const [ax,ay]=b.dataset.n44.split(',').map(Number);nudge44(ax,ay)};
  view.tabIndex=0;view.setAttribute('aria-label','도면 보기 · 화살표 키로 선택한 대상을 옮깁니다');
  view.onkeydown=e=>{if(viewLock32())return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!elevation){if(e.key==='r'||e.key==='R'){e.preventDefault();rot44();return}if(e.key==='d'||e.key==='D'){e.preventDefault();dup44();return}}const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m||elevation)return;e.preventDefault();nudge44(m[0],m[1],e.shiftKey?1000:0)};
@@ -908,7 +937,7 @@ function studio38(){
  if(M!==base||LOCK_LOST||busyImport||READONLY||over||lock33)return msg('작업 상태를 확인하세요.');
  /* v39: [복제]로 만든 계획용 랙(dup44)까지 세어 수가 안 맞아 반영이 막혔음 → 계획용 랙은 반영에서 뺌 */
  const plan44=doc.objects.filter(o=>o.k==='서가'&&o.dup44).length;
- const d=mapGet(doc.plan42?group39().filter(o=>!o.dup44).map(o=>[o.t,[]]):rackGroups()),racks=doc.objects.filter(o=>o.k==='서가'&&!o.dup44),by=new Map(racks.map(o=>[o.t,o]));
+ const d=mapGet(doc.plan42?group39().filter(o=>!o.dup44).map(o=>[o.t,[]]):rackGroups()),racks=doc.objects.filter(o=>o.k==='서가'&&!o.dup44),by=new Map(racks.map(o=>[o.t,o]));const w112=racks.filter(wait112).length;if(w112)return msg('아직 놓지 않은 서가가 '+w112+'개 있어 반영하지 않았습니다. [배치도 그리기]에서 놓은 뒤 다시 누르세요.');
  if(d.ks.length!==racks.length||d.ks.some(k=>!by.has(k))||racks.some(o=>o.x>200||o.y>200))return msg('서가 이름·수 또는 좌표 범위가 맞지 않습니다. 현재 배치를 불러오세요.');
  const cells=new Set();
  for(const o of racks)for(let x=0;x<o.w;x++)for(let y=0;y<o.h;y++){const k=[Math.round(o.x)+x,Math.round(o.y)+y].join();if(cells.has(k))return msg('간편 배치도 격자로 환산하면 겹칩니다. 정밀 도면은 JSON으로 저장하세요.');cells.add(k)}
@@ -916,7 +945,7 @@ function studio38(){
  for(const k of d.ks){const o=by.get(k);d.r[k]=[Math.round(o.x),Math.round(o.y),o.w===3?1:0]}
  mapSave(d);try{await flush();msg(saveErr||STORE_BAD||metaUns?'저장 상태를 확인하세요.':'기존 배치도에 서가 좌표 반영 완료'+(plan44?' · 계획용 랙 '+plan44+'개는 반영하지 않았습니다.':''))}catch{msg('좌표 저장 오류 · 작업 파일을 확인하세요.')}
  };
- const name=()=> '서고도면_'+(elevation?'정면':solo?'상세':iso?'3D':'평면')+'_'+stamp();
+ const name=()=> '서고도면_'+(name112()?fileSafe112(name112())+'_':'')+(elevation?'정면':solo?'상세':iso?'3D':'평면')+'_'+stamp();
  el('json').onclick=()=>download(new Blob([JSON.stringify({schema:doc.plan42?'shelf-drawing/6':doc.rows41?'shelf-drawing/4':'shelf-drawing/3',survey40:M.sid,doc})],{type:'application/json'}),name()+'.json');
  el('load').onclick=()=>el('file').click();
  el('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
@@ -932,10 +961,13 @@ function studio38(){
  const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)throw Error();await download(b,name()+'.png')
  }catch{msg('PNG 변환 실패 · SVG로 저장하세요.')}finally{URL.revokeObjectURL(url)}
  };
- el('print').onclick=()=>{
+ el('print').onclick=async()=>{
+ let pages=[art(false)];const R=doc.rooms112||[];
+ if(R.length>1&&!elevation&&!(iso&&solo)){const F=Room112.floors(R),v=await modal('<h3>어떻게 인쇄할까요?</h3><p>방 '+R.length+'개'+(F.length>1?', '+F.length+'개 층':'')+'가 있습니다.</p>',[{label:'취소',v:null},{label:'지금 보이는 대로 한 장',v:1},...(F.length>1?[{label:'층마다 한 장',v:2}]:[]),{label:'방마다 한 장',v:3,cls:'p'}]);if(!v)return;
+  if(v>1){const keep=area112;pages=(v===2?F.map(f=>'f:'+f):R.map(r=>'r:'+r.id)).map(k=>{area112=k;return art(false)});area112=keep;draw()}}
  const frame=document.createElement('iframe');frame.style.cssText='position:fixed;width:1px;height:1px;left:-9999px';dlg.append(frame);
  frame.onload=()=>{const w=frame.contentWindow;w.onafterprint=()=>setTimeout(()=>frame.remove(),200);w.focus();w.print()};
- frame.srcdoc='<!doctype html><meta charset="utf-8"><title>서고 배치도</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0}svg{width:100%;height:auto;max-height:192mm}</style>'+art(false)
+ frame.srcdoc='<!doctype html><meta charset="utf-8"><title>서고 배치도</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0}svg{display:block;width:100%;height:auto;max-height:192mm;break-after:page}svg:last-child{break-after:auto}</style>'+pages.join('')
  };
  async function close(){if(dirty&&!await ask61('저장하지 않은 도면 편집을 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;dlg.close();dlg.remove();if(TAB==='check'&&CKS.view==='map')renderMap()}
  dlg.oncancel=e=>{e.preventDefault();close()};el('exit').onclick=close;

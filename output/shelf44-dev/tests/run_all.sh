@@ -227,6 +227,9 @@ run t_v110_pc node t_v110.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v111 node t_v111.js "$F"   # v111 태블릿 저장 안내 하나·휴대폰 점검 접기·0건 한 줄·긴 이름·정면도 글자
 DEV="iPhone 13" run t_v111_phone node t_v111.js "$F"
 run t_v111_pc node t_v111.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v112 node t_v112.js "$F"   # v112 배치도 그리기(방 여러 개·층, 길이, 문·기둥, 서가 채우기, 방별 보기·인쇄, 새로고침)
+DEV="iPhone 13" run t_v112_phone node t_v112.js "$F"
+run t_v112_pc node t_v112.js "$F"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }
