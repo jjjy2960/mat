@@ -23,17 +23,5 @@ run(process.argv[2],3,async({pg,tab,S})=>{const bad=[],need=(c,m)=>{if(!c)bad.pu
  // 큰 문제 3: 같은 일은 같은 이름
  await S(()=>setLayer45('field'));await tab('check');await w();if(!await S(()=>!!document.querySelector('#ckSeq')))await pg.click('#ckSeqBtn');await w();const T=await S(()=>document.querySelector('#ckSeq').innerText+(document.querySelector('#ckSeq [data-sr="위치다름"]')?.innerText||''));need(/위치다름…/.test(T)&&/새로 고침/.test(T)&&!/다른 곳|갱신/.test(T),'한 철씩 점검 단추 이름 '+T.slice(0,80).replace(/\n/g,'|'));
  await pg.screenshot({path:__dirname+'/out/v108_seq_'+r.scr+'.png',scale:'css'});
- // 전체 화면에서 키보드를 내릴 때 검게 깜빡임(사용자 태블릿): 전체 화면일 때만 키보드가 화면 크기를 바꾸지 않고 덮음. 덮인 높이는 visualViewport를 흉내내서 봄
- if(r.scr==='tablet'&&await S(()=>!!document.querySelector('#full106'))){await pg.setViewportSize({width:1325,height:756});await S(()=>setLayer45('admin'));await tab('input');await w();
-  const vp=()=>S(()=>document.querySelector('meta[name=viewport]').content);need(/resizes-content/.test(await vp()),'평소 키보드 방식 '+await vp());
-  await pg.tap('#full106');await w(700);if(await S(()=>!!document.fullscreenElement)){need(/resizes-visual/.test(await vp()),'전체 화면 키보드 방식 '+await vp());
-   await S(()=>{const d=Object.getOwnPropertyDescriptor(VisualViewport.prototype,'height');window.__k=0;Object.defineProperty(visualViewport,'height',{configurable:true,get(){return d.get.call(this)-window.__k}})});
-   const kb=async n=>{await S(n=>{window.__k=n;visualViewport.dispatchEvent(new Event('resize'))},n);await w(500)};
-   await pg.tap('#fTitle');await kb(360);let k=await S(()=>{const H=innerHeight-360,f=document.querySelector('#fTitle').getBoundingClientRect(),b=document.querySelector('#kb91');return {H,b:b.hidden?null:Math.round(b.getBoundingClientRect().bottom),f:Math.round(f.bottom),ft:Math.round(f.top),bt:Math.round(b.getBoundingClientRect().top)}});need(k.b!==null&&Math.abs(k.b-k.H)<3&&k.f<=k.bt&&k.ft>=0,'덮는 키보드 위 막대·제목 칸 '+JSON.stringify(k));
-   await S(()=>document.activeElement.blur());await kb(0);need(await S(()=>document.querySelector('#kb91').hidden&&!document.documentElement.classList.contains('kb14')),'키보드를 내린 뒤 원래대로 안 돌아옴');
-   // 창 안 칸
-   await S(()=>{modal('<h3>시험 창</h3>'+'<p>줄</p>'.repeat(30)+'<input id="t108">',[{label:'닫기',v:1}])});await w();await pg.tap('#t108');await kb(360);k=await S(()=>{const H=innerHeight-360,q=e=>Math.round(document.querySelector(e).getBoundingClientRect().bottom);return {H,칸:q('#t108'),단추:q('#modalBox .acts')}});need(k.칸<=k.H&&k.단추<=k.H+1,'창이 키보드에 가림 '+JSON.stringify(k));
-   await S(()=>document.activeElement.blur());await kb(0);await pg.click('#modalBox .acts button');await w();
-   await S(()=>document.exitFullscreen());await w(600);need(/resizes-content/.test(await vp()),'전체 화면을 끈 뒤 '+await vp())}else console.log('전체 화면이 안 켜져 건너뜀')}
  console.log(bad.length?'Error: '+bad.join(' / '):'통과 t_v108');
 },DEV);

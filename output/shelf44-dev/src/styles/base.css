@@ -1727,11 +1727,8 @@ html:root[data-screen=tablet] body.has-m:has(#kb91:not([hidden])) #kbShelf104{di
 html:root:is([data-skin=night],[data-skin=high]) #kb91 .kbl91{color:var(--ink)}
 html:root:is([data-skin=night],[data-skin=high]) body #t-input .filter50 input[type=search]{border-radius:8px;padding:7px 10px}
 
-/* v106 [전체 화면]: 켜면 고른 상태 색. 1120폭에서도 머리줄이 한 줄로 남게 두 줄 글자로 좁힘 */
-html:root:not(#_)[data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important}
-html:root:not(#_)[data-skin=night][data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:#99F6E4!important;color:#0B3A36!important}
-html:root:not(#_)[data-skin=high][data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
-@media(max-width:1200px){html:root[data-screen=tablet] body #hd #full106{white-space:normal;width:3.6em;min-width:48px;padding:0 4px;line-height:1.2;word-break:keep-all}
+/* v106 1120폭에서도 머리줄이 한 줄로 남게 */
+@media(max-width:1200px){
  html:root[data-screen=tablet] body.has-m #hd#hd #saveSt .svq60{display:none}}/* '이 기기에'→'기기에': 다섯 자리 건수에서도 [찾기]와 겹치지 않게 */
 
 /* v107 한 철씩 점검: 아래에 고정된 단추 줄이 왼쪽 탭 줄(88px) 밑으로 들어가 [없음]의 왼쪽이 가려졌음 */
@@ -1751,6 +1748,14 @@ body[data-tab=start]:has(#stTodo [data-k=save]) #banner .banner:has([data-a=save
 html[data-screen=tablet] .ckbar .kk{display:none}
 html[data-screen=tablet][data-layout13=wide] #banner .banner:has([data-a=save]){padding-block:4px;margin-bottom:8px}
 
-/* v108 전체 화면에서는 키보드가 화면 위에 덮이므로 창을 키보드 위 높이에 맞춤 */
-html.kb14 #modal{height:calc(100dvh - var(--kbh108,0px))}
-html.kb14 #modal #modalBox{max-height:calc(100dvh - var(--kbh108,0px) - 16px)}
+/* v109 휴대폰: 위쪽 안내가 화면의 절반 안팎이었음 → 모드 띠는 [현장 메뉴]·[관리 메뉴] 안으로, 저장 안내는 한 줄, 새로 고침·마감 점검 줄은 [시작]에만([메뉴]에도 있음) */
+html[data-screen=phone] #layer45:not(#_){display:none!important}
+html[data-screen=phone] body:not([data-tab=start]) #bar32:not(#_){display:none!important}
+html[data-screen=phone] body:is([data-tab=start],[data-tab=hub],[data-tab=out],[data-tab=tidy]) #status28:not(#_){display:none!important}
+html[data-screen=phone] #banner .banner:has([data-a=save]){flex-wrap:nowrap;gap:8px;padding:4px 6px 4px 10px;margin-bottom:8px;font-size:13px;line-height:1.35}
+html[data-screen=phone] #banner .banner:has([data-a=save])::before,html[data-screen=phone] #banner .bt109{display:none}
+html[data-screen=phone] #banner [data-a=save]{flex:none;min-height:44px;padding:4px 10px;font-size:13px}
+/* v109 대장 점검 보기 고르기: 낮에는 주 단추와 같은 진한 초록, 밤에는 고르지 않은 것과 거의 같았음 → 화면 위 두 칸 전환과 같은 고른 색 */
+html:root:root body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;border-color:#006359!important;font-weight:750;box-shadow:inset 0 -3px 0 #006359!important}
+html:root:root[data-skin=night] body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;border-color:#5FB8A6!important;box-shadow:inset 0 -3px 0 #5FB8A6!important}
+html:root:root[data-skin=high] body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff;border-color:#000!important;box-shadow:none!important}

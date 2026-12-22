@@ -1,5 +1,5 @@
 // v23 모드 잠금(PIN) 제거: 작업 설정에 PIN 칸이 없고, 현장↔관리 모드가 PIN 없이 오가며, 예전 잠금 값이 남아 있어도 묻지 않음
-const goMode=async(pg)=>{if(!(await pg.evaluate(()=>!!document.querySelector('#layerGo45')?.getClientRects().length))){await pg.click('#more16b');await pg.waitForTimeout(300)}await pg.click('#layerGo45')};/* v100: 태블릿·PC는 모드 바꾸기 단추가 [설정 ▾] 안 */
+const goMode=async(pg)=>{if(await pg.evaluate(()=>document.documentElement.dataset.screen==='phone')){await pg.click('#menu44');await pg.waitForTimeout(400);await pg.click('#sheet44 [data-btn44=chipMode]');return}if(!(await pg.evaluate(()=>!!document.querySelector('#layerGo45')?.getClientRects().length))){await pg.click('#more16b');await pg.waitForTimeout(300)}await pg.click('#layerGo45')};/* v100: 태블릿·PC는 모드 바꾸기 단추가 [설정 ▾] 안 */
 const run=require('./base.js');
 run(process.argv[2],20,async({pg,toast})=>{
   const bad=m=>console.log('Error: '+m);

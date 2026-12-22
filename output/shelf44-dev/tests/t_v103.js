@@ -5,7 +5,7 @@ run(F,1,async({pg,tab,S})=>{const bad=[],w=t=>pg.waitForTimeout(t||350),v=pg.vie
    for(const t of ['input','draw']){await tab(t);await w();await S(()=>document.querySelector('#guide76').click());await w();
     const how=await S(()=>document.querySelector('.how76')?.innerText||'');await pg.keyboard.press('Escape');await w();const m0=await S(()=>uiMode()),at=(rot?'돌림':'기본')+' '+t;
     try{if(/\[설정 ▾\] 맨 위/.test(how)){await pg.click('#more16b',{timeout:2000});await w(200);await pg.click('#layerGo45',{timeout:2000})}
-     else if(/\[메뉴\] 아래쪽/.test(how)){await pg.click('#menu44',{timeout:2000});await w();await pg.click('#sheet44 [data-btn44=chipMode]',{timeout:2000})}
+     else if(/메뉴\] 아래쪽/.test(how)){await pg.click('#menu44',{timeout:2000});await w();await pg.click('#sheet44 [data-btn44=chipMode]',{timeout:2000})}
      else{await S(()=>window.scrollTo(0,0));await pg.click('#layerGo45',{timeout:1500})}}catch(e){bad.push(at+': 안내대로 했는데 모드 단추를 못 누름');continue}
     await w(500);if(await S(()=>uiMode())===m0)bad.push(at+': 모드가 안 바뀜');await S(()=>setLayer45('admin'));await w()}}
   await pg.setViewportSize(v);await w(500);

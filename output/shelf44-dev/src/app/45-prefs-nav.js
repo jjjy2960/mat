@@ -39,7 +39,7 @@ function update44(){
  /* v108: 대장이 있는 조사는 첫 단추가 [점검]이라 [입력]이 왼쪽 줄에 없었음 */
  $('#input44').hidden=k!=='check';$('#input44').setAttribute('aria-current',String(TAB==='input'));
  $('#find44').hidden=!M;$('#move44').hidden=!M;$('#move44').setAttribute('aria-current',String(TAB==='move'));
- $('#menu44').hidden=!M;
+ $('#menu44').hidden=!M;$('#menu44').textContent=(d!=='phone'?'':uiMode()==='field'?'현장 ':'관리 ')+'메뉴';/* v109: 휴대폰은 모드 띠를 없애고 지금 모드를 여기에 */
 }
 function jump44(k){
  if(k!==TAB)go(k);
@@ -55,14 +55,14 @@ $('#menu44').onclick=async()=>{
  const tabs=uxTabs().filter(b=>!b.classList.contains('fhide'));
  /* v99: 현장 모드는 왼쪽 레일에 [입력]·[이동]·[찾기]가 늘 있어 즐겨찾기에 같은 단추를 또 두지 않음(같은 곳 입구 3개 → 1개) */
  const favs99=fav32().filter(k=>!(uiMode()==='field'&&['input','move','find'].includes(k)));
- const p=modal('<div id="sheet44"><h3>작업 메뉴</h3><p class="sm">'+esc(M.name)+' · '+esc(M.dev.name)+'</p>'+(favs99.length?'<h4>즐겨찾기</h4><div class="links44">'+favs99.map(k=>'<button class="btn" data-favorite44="'+k+'">'+esc(choices32[k])+'</button>').join('')+'</div>':'')+'<h4>전체 메뉴</h4><div class="links44">'+tabs.map(b=>'<button class="btn" data-page44="'+b.dataset.t+'" '+(b.dataset.t===TAB?'aria-current="page"':'')+'>'+esc(b.textContent.trim())+'</button>').join('')+'</div><h4>작업 도구</h4><div class="links44">'+[['studio44','도면 · 3D'],['uxGoMap','서고 배치도'],['opOpen',uiMode()==='field'?'작업 도구 (현장용)':'전체 도구'],/* v62: 현장 모드에서 인수인계·재조사·초안 관리로 갈 입구가 없었음 */['chipDev','작업자 설정'],['uxPrefs','화면 설정'],['edit32','왼손·오른손'],['skin28','색상 전환'],['end32','마감 점검'],['chipMode',uiMode()==='field'?'관리 모드로':'현장 모드로'],['safe321','화면 새로 고침']].map(([id,name])=>'<button class="btn" data-btn44="'+id+'">'+name+'</button>').join('')+'</div></div>',[{label:'닫기',v:null}]);
+ const p=modal('<div id="sheet44"><h3>작업 메뉴</h3><p class="sm">'+esc(M.name)+' · '+esc(M.dev.name)+'</p>'+(favs99.length?'<h4>즐겨찾기</h4><div class="links44">'+favs99.map(k=>'<button class="btn" data-favorite44="'+k+'">'+esc(choices32[k])+'</button>').join('')+'</div>':'')+'<h4>전체 메뉴</h4><div class="links44">'+tabs.map(b=>'<button class="btn" data-page44="'+b.dataset.t+'" '+(b.dataset.t===TAB?'aria-current="page"':'')+'>'+esc(b.textContent.trim())+'</button>').join('')+'</div><h4>작업 도구</h4><div class="links44">'+[['studio44','도면 · 3D'],['uxGoMap','서고 배치도'],['opOpen',uiMode()==='field'?'작업 도구 (현장용)':'전체 도구'],/* v62: 현장 모드에서 인수인계·재조사·초안 관리로 갈 입구가 없었음 */['chipDev','작업자 설정'],['uxPrefs','화면 설정'],['edit32','왼손·오른손'],['skin28','색상 전환'],['end32','마감 점검'],['chipMode',uiMode()==='field'?'관리 모드로':'현장 모드로'],['safe321','화면 새로 고침'],['diag109','기기 점검']].map(([id,name])=>'<button class="btn" data-btn44="'+id+'">'+name+'</button>').join('')+'</div></div>',[{label:'닫기',v:null}]);
  let chosen=null;
  $('#sheet44').onclick=e=>{const b=e.target.closest('button');if(!b)return;chosen=b.dataset;$('#modalBox .acts button').click()};
  await p;
  if(!chosen){$('#menu44').focus({preventScroll:true});return}
  if(chosen.btn44==='studio44'){go('draw');return}
  if(chosen.favorite44){const fb=$('#bar32 [data-fav32="'+chosen.favorite44+'"]');if(fb){fb.click();return}const k=chosen.favorite44;if(k==='find'){$('#gsBtn')?.click();return}jump44(k);return}
- if(chosen.page44)jump44(chosen.page44);else if(chosen.btn44==='chipMode')setLayer45(uiMode()==='field'?'admin':'field');else $('#'+chosen.btn44)?.click()
+ if(chosen.page44)jump44(chosen.page44);else if(chosen.btn44==='diag109')diagnostic13();else if(chosen.btn44==='chipMode')setLayer45(uiMode()==='field'?'admin':'field');else $('#'+chosen.btn44)?.click()
 };
 function uxOrder(){
  if(!ux.order?.length)return;

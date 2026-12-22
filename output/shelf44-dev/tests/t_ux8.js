@@ -13,7 +13,7 @@ run(process.argv[2],40,async({pg,tab})=>{
  for(const t of ['input','hub','input']){await tab(t);await pg.waitForTimeout(300);a=await q();console.log(dev,'field',t,JSON.stringify(a));
   ok(!a.quick,'빠른 작업 줄·[바로가기] 없음('+t+')');
   if(a.nav)ok(!a.fav.some(k=>['input','move','find','check'].includes(k)),'위 메뉴줄과 같은 즐겨찾기 없음');
-  if(a.screen==='phone')ok(a.band>0&&a.band<=60,'휴대폰 모드 띠 한 줄('+a.band+'px)');}
+  if(a.screen==='phone')ok(!a.band&&await pg.evaluate(()=>document.querySelector('#menu44').innerText.trim())==='현장 메뉴','휴대폰: 모드 띠 대신 [현장 메뉴](v109)');}
  // 같은 상태로 다시 그려도 숨김 유지(R8 첫 시도에서 빈 줄로 다시 나타난 문제)
  await pg.evaluate(()=>{window.dispatchEvent(new Event('resize'))});await pg.waitForTimeout(400);a=await q();
  ok(!a.quick,'다시 그려도 빠른 작업 줄 없음');
