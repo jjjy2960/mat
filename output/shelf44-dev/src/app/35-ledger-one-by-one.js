@@ -47,7 +47,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
     <button type="button" class="btn big ck-mv" data-sr="위치다름" aria-pressed="${r==='위치다름'}">다른 곳… <kbd>3</kbd></button>
     <button type="button" class="btn" data-sq="q">권수 <kbd>4</kbd></button>
     <button type="button" class="btn" data-sq="m">메모 <kbd>5</kbd></button></div>
-   <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>
+   <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>${mode44()!=='pc'&&!document.body.classList.contains('handQ')?'<button type="button" class="btn s" data-p54="handQ">한 손 모드</button>':''/* v107: [시작]의 빠른 작업 줄에만 있던 입구를 쓰는 곳으로 옮김 */}
     <span class="xs mut">다음: ${nx?esc(Array.from(titleV(nx)||'').slice(0,40).join(''))||'(제목 없음)':'이 서가 끝'}</span></div>${compare44(L,pos)}`;
   $$('[data-sr]',box).forEach(b=>b.onclick=()=>sqSet(b.dataset.sr));
   $('[data-sq=q]',box).onclick=async()=>{if(await ckQty(it)){ckHeadOnly();sqPaint()}};

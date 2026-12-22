@@ -53,7 +53,7 @@ const AccessQ=(()=>{
  StateP.bind('workQ',settings);
  return {event,allow,admin}
 })();
-StateP.bind('exitHandQ',()=>document.body.classList.remove('handQ'));
+StateP.bind('exitHandQ',()=>{document.body.classList.remove('handQ');sqPaint()/* v107: 다시 그리지 않아 [한 손 모드 닫기]가 남았음 */});
 StateP.listen(s=>{if(s.tab!=='check')document.body.classList.remove('handQ')});
 StateP.bind('handQ',()=>{
  if(LG()){

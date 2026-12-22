@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<meta name="app-version" content="2026-12-22-147">
-<title>서가전수조사 v106 · 서가 목록 작성</title>
+<meta name="app-version" content="2026-12-22-148">
+<title>서가전수조사 v107 · 서가 목록 작성</title>
 <style>
 /* v95: 색 역할 변수를 한곳에. 이전에는 같은 변수를 :root·html.hc·html[data-skin=..]·@media screen 안에서 10~15번 겹쳐 정의해,
    화면과 인쇄의 값이 서로 달랐음(인쇄는 v76 이전 색). 값은 v94 화면에서 실제로 쓰이던 값 그대로(교훈 153). 테마별 값은 여기서만 바꿉니다. */
@@ -787,7 +787,6 @@ html[data-screen=phone] dialog.ask61 kbd{display:none}
 html[data-screen=phone] #layer45{flex-wrap:nowrap;padding:4px 6px 4px 12px;margin:0 0 6px;font-size:14px}
 html[data-screen=phone] #layer45 .d45{display:none}
 html[data-screen=phone] #layer45 .btn{flex:none}
-#quick54[hidden]{display:none!important}
 
 /* 12-15R8 제목 바로 아래: 최근 제목 칩, 다음 해·다음 권 */
 #recentT{margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1056,9 +1055,8 @@ html.hd16 #hd #layer45 svg.glyph13{background:#ffffff1f!important;stroke:#fff!im
 #hd #more16p #skin28::before{content:"화면 색 · ";font-weight:400}
 html.hd16 #saveSt .dev60{display:none}
 /* 3. 즐겨찾기 줄은 시작 탭에서만(다른 탭은 [도구]로 펼침), 서가 줄은 서가를 다루는 탭에서만 */
-html.hd16 body:not([data-tab=start]):not(.extras13) #bar32{display:none!important}
+html.hd16 body:not([data-tab=start]) #bar32{display:none!important}
 html.hd16 body:not([data-tab=check]):not([data-tab=move]):not([data-tab=draw]):not([data-tab=input]) #status28{display:none!important}
-html.hd16 body:not(.simple32) #layer45 .tools13{display:inline-flex;align-items:center}
 /* 2. 가로 입력: 집중 입력 버튼 줄을 오른쪽 칸 위로 */
 html.rail15 body[data-tab=input] #t-input .iwrap>#uxBar:not(#x){grid-column:2;grid-row:1;margin:0 0 8px!important;width:auto;justify-content:stretch;gap:6px;flex-wrap:nowrap;position:static}
 html.rail15 #t-input .iwrap>#uxBar strong{display:none}
@@ -1145,7 +1143,7 @@ html:not([data-skin=night]):not([data-skin=high]).rail15 :is(#tabs,#mobile44:not
 html:not([data-skin=night]):not([data-skin=high]) #mobile44{border-bottom:1px solid var(--edge16)!important}
 html:not([data-skin=night]):not([data-skin=high])[data-layout13=portrait] #tabs{border-bottom:1px solid var(--edge16)!important}
 /* v15: 태블릿 세로 머리줄이 두 줄로 넘치던 문제 — 짧은 표기로 한 줄에 맞춤 */
-html[data-layout13=portrait] #hd :is(.cd60,.svp60,.svq60,.tools13 .lb60){display:none}
+html[data-layout13=portrait] #hd :is(.cd60,.svp60,.svq60){display:none}
 html[data-layout13=portrait] #hd{gap:6px}
 /* v15: 밝은 탭 줄 오른쪽 끝 검은 그림자(가로 넘침 표시) → 바탕색으로 흐려지게 */
 html:not([data-skin=night]):not([data-skin=high]) #tabs:after{box-shadow:0 0 12px 8px var(--navbg16)}
@@ -1155,8 +1153,6 @@ html:not([data-skin=night]):not([data-skin=high]) #tabs:after{box-shadow:0 0 12p
    검은 바탕을 칠했음(카드 안 글자 뒤 검은 띠). :not(#_)로 우선순위를 올려 원래 뜻(투명 바탕)대로 */
 html[data-skin=night] :is(.hint,.mut,.lbl):not(#_){background:transparent!important}
 /* v16 밤 화면: 시작 화면 빠른 작업 판이 밝은 바탕으로 남던 문제 */
-html[data-skin=night] #quick54{background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html[data-skin=night] #quick54 b{color:var(--ink)!important}
 /* v16 밤 화면: 흰 바탕으로 남아 글자가 안 보이던 판·카드(종이 미리보기·도면은 일부러 흰색 유지) */
 html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,#tdWrap,table.summary13,button.k48,.menupop,#t-input table.t){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,button.k48,.menupop) :is(b,span,small,strong,div,button){color:inherit}
@@ -1679,7 +1675,7 @@ html[data-skin=high] .cknav .cnt{background:var(--bg);color:var(--ink);border:1p
    버튼 사이 간격 8→6px, 기기 칩 좌우 여백 12→8px로 줄여 이름 자리를 되찾음 */
 html[data-screen=tablet] body #hd{gap:6px}
 html[data-screen=tablet] #hd #chipDev{padding-inline:8px}
-html[data-screen=tablet] body #hd :is(#layer45 .tools13,#layerGo45,#opOpen,#gsBtn){padding-inline:8px}
+html[data-screen=tablet] body #hd :is(#layerGo45,#opOpen,#gsBtn){padding-inline:8px}
 
 /* v67 서가 이동: 저장 단추를 카드 아래에 붙여 두어 목록을 끝까지 내리지 않아도 보이게, 보조 기능은 아래 한 줄로 */
 #move33 .mHead33{margin:2px 0 8px}
@@ -1760,6 +1756,9 @@ html:root:not(#_)[data-skin=night][data-screen=tablet] body #hd #full106#full106
 html:root:not(#_)[data-skin=high][data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
 @media(max-width:1200px){html:root[data-screen=tablet] body #hd #full106{white-space:normal;width:3.6em;min-width:48px;padding:0 4px;line-height:1.2;word-break:keep-all}
  html:root[data-screen=tablet] body.has-m #hd#hd #saveSt .svq60{display:none}}/* '이 기기에'→'기기에': 다섯 자리 건수에서도 [찾기]와 겹치지 않게 */
+
+/* v107 한 철씩 점검: 아래에 고정된 단추 줄이 왼쪽 탭 줄(88px) 밑으로 들어가 [없음]의 왼쪽이 가려졌음 */
+html.rail15.tablet body:not(.handQ) #ckBody#ckBody #ckSeq .sqbtns{left:88px}
 </style>
 <style>#t-hub{--ink:#16354a;--teal:#086859;color:var(--ink);padding:12px 0;overflow-wrap:anywhere}
 #t-hub .zone{background:#fff;border:1px solid #ccdbe2;border-radius:16px;padding:16px;margin-bottom:14px}
@@ -2677,20 +2676,17 @@ body.phone32 .sort44 .near51 select{width:100%;font-size:14px}
 </style>
 
 <style>
-#quick54:not([hidden]),#recover54:not([hidden]),.pactions54,.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-#quick54,.map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
-#quick54 b{margin-right:auto;font-size:13px}#quick54 .btn{background:white;color:#134744;border-color:#b7d0cd}
+#recover54:not([hidden]),.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
 #recover54{background:#fff0d6;color:#7c3e08;position:sticky;top:0;z-index:30}
 .line54{display:block;overflow-wrap:anywhere;border-bottom:1px solid #aac9c3;padding:10px 2px}
 #pairs53 label small{display:block;overflow-wrap:anywhere}.map54 select{min-width:0;max-width:100%;flex:1 1 150px}
 .legend54{font-size:13px;line-height:1.9;margin-bottom:6px}.legend54 i{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 1px 0 7px}
 #print54{margin:auto;width:min(98vw,1060px);height:94dvh;max-height:96dvh;border:0;border-radius:16px;padding:16px;box-sizing:border-box;color:#173754;background:#f5faf9}
 #print54[open]{display:flex;flex-direction:column;gap:8px}#print54::backdrop{background:#15343ea8}#print54 b{margin-right:auto}#print54 select{max-width:100%}#sheet54{background:white;width:100%;flex:1;min-height:180px;border:1px solid #c0d4d1;border-radius:12px;box-sizing:border-box}
-html[data-screen=tablet] #quick54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html[data-screen=tablet] #quick54 .btn,.pactions54 button{min-height:48px;flex:1 1 125px}
-html[data-screen=phone] #quick54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}
-html[data-screen=phone] #quick54 .btn{font-size:14px;white-space:normal;padding:5px;min-height:44px}
+
 html[data-screen=phone] #print54{padding:9px}html[data-screen=phone] #print54 button{min-height:44px}
-@media print{#quick54,#recover54,.map54{display:none!important}}
+@media print{#recover54,.map54{display:none!important}}
 </style>
 <style>
 .panelQ{box-sizing:border-box;border:1px solid #bccfd2;border-radius:16px;padding:16px;margin:auto;width:min(95vw,660px);max-height:91dvh;overflow:auto;color:#183746;background:white;box-shadow:0 14px 70px #092f4355;font-size:15px;line-height:1.55}
@@ -2724,13 +2720,12 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 .r13dlg button,.expand13,#layer45 button,#studio38 button{min-width:var(--hit13);min-height:var(--hit13)}
 :is(.r13dlg,#layer45,#tabs,#form,#studio38) button:focus-visible{outline:3px solid #338cff;outline-offset:-3px}
 button:active:not(:disabled){filter:brightness(.91)}
-#inputTools13,.expand13,.detail13,#mapTools13,.tools13,body.experienced13 #form:not(.edit) #numHint{display:none}
+#inputTools13,.expand13,.detail13,#mapTools13,body.experienced13 #form:not(.edit) #numHint{display:none}
 #saveSt .dev60{font-size:.8rem}
 #saveSt .sv60{display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
 #layer45>span:first-child{margin-right:auto}
 #layer45{gap:.4rem}
-body:not(.simple32):is([data-tab=input],[data-tab=draw]) #layer45 .tools13{display:inline-flex;align-items:center}
-html:not([data-screen=phone]) body:not(.extras13):is([data-tab=input],[data-tab=draw]) #bar32{display:none!important}
+html:not([data-screen=phone]) body:is([data-tab=input],[data-tab=draw]) #bar32{display:none!important}
 html[data-screen=pc] #form #last27{display:none}
 html[data-screen=pc] #t-input #uxBar{padding:.2rem .5rem;margin-bottom:.25rem}
 html[data-screen=pc] body[data-tab=input] #status28{display:none}
@@ -2808,7 +2803,6 @@ html[data-layout13=wide] body.simple32 #t-input #form{margin-top:0}
 html[data-layout13=wide] #studio38.embed44 header b{white-space:nowrap}
 html[data-layout13=wide] #studio38.embed44 header button{white-space:nowrap;padding-inline:.54rem}
 html[data-layout13=wide] #studio38.embed44 footer button{padding-inline:.65rem}
-html[data-screen=phone] body #layer45 .tools13{display:none}
 html[data-screen=phone] body[data-tab=input] #bar32 .ctl32{display:flex}
 html[data-screen=phone] #bar32 .glyph13{display:none}
 @media(max-width:950px){
@@ -2822,8 +2816,6 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
 /* v31 '장부' 정리: 굵기 3단계(제목 700 · 버튼 600 · 본문 400), 상자 안의 상자 줄이기, 숫자 자리 맞춤, 12px 미만 글자 없앰 */
 body{font-variant-numeric:tabular-nums}
 .btn:not(.p),#bar32 button,#layer45 button{font-weight:600}
-#quick54{background:none!important;border:0!important;padding:0!important;margin:4px 0 12px!important}
-#quick54 .btn{background:var(--pan,#fff)!important}
 .cell small{font-size:12px!important}
 /* v34 저장 알림 한 줄: 휴대폰·태블릿 세로 입력 화면은 [저장하고 다음 철]이 아래에 고정됨(bottom 8px, 높이 56px).
    알림을 그 버튼 바로 위 한 줄로 붙이고(하나만), 글자 부분은 터치가 통과해 아래 입력 칸을 누를 수 있게. 키보드가 열리면 아래 kb14 규칙이 이김 */
@@ -3917,8 +3909,7 @@ html:root:root[data-skin=night] body #t-input #route27{background:var(--s28)!imp
 html:root body:not(.nos45) #tabs button[data-t=hub]{display:none!important}
 #home92{display:flex;justify-content:flex-start;margin:0 0 12px}
 #home92[hidden]{display:none}
-/* 태블릿은 위 [태블릿 · 빠른 작업] 줄에 [현황]이 있고 세로 화면은 자리가 좁음(t_frame16) → 두 칸 전환 없음 */
-html[data-screen=tablet] #home92{display:none!important}
+/* v107: 빠른 작업 줄([현황]이 있던 곳)을 없애서 태블릿에도 두 칸 전환을 보임 */
 #home92 .seg91{min-height:44px;font-size:15px;cursor:pointer}
 
 /* 묶음 머리글: 세로 왼쪽 줄(PC 관리 모드·태블릿 가로)에서만. 가로 띠·휴대폰·현장 모드에서는 숨김 */
@@ -3942,7 +3933,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v106</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v107</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -3964,7 +3955,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 </nav>
 <div id="help321" hidden><!-- v39: 없는 버튼(↻ 갱신)를 가리키던 것 --><!-- v39: 조사가 있을 때만 보이게 바뀜(47-ooxml-writer.js) -->화면을 다시 보려면 Chrome의 새로고침 대신 이 화면의 <b>새로 고침</b>을 누르세요. 작업을 마치면 <b>작업 파일 저장</b>을 누르세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
 <div id="layer45" hidden></div><button type="button" class="btn s" id="return50" hidden></button>
-<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
+<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="banner"></div>
 
 <div id="home92" hidden></div><!-- v92: [시작 | 작업 현황] 두 칸 전환 -->
 <section class="tab" id="t-hub"></section>
@@ -3973,7 +3964,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v106</div>
+   <div class="kicker76">서가전수조사　 /　 v107</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -5585,11 +5576,11 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v106';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v107';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b>${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v106';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v107';
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
 /* 설치판: 바로가기(전용 프로필)로 열지 않으면 다른 저장소가 열려 입력이 따로 쌓이므로 알립니다. */
 const content321=location.protocol==='content:';
@@ -6282,7 +6273,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v106 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v107 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
@@ -6902,7 +6893,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v106. Keep data entry and persistence in the original handlers.
+// v107. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -9305,7 +9296,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
     <button type="button" class="btn big ck-mv" data-sr="위치다름" aria-pressed="${r==='위치다름'}">다른 곳… <kbd>3</kbd></button>
     <button type="button" class="btn" data-sq="q">권수 <kbd>4</kbd></button>
     <button type="button" class="btn" data-sq="m">메모 <kbd>5</kbd></button></div>
-   <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>
+   <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>${mode44()!=='pc'&&!document.body.classList.contains('handQ')?'<button type="button" class="btn s" data-p54="handQ">한 손 모드</button>':''/* v107: [시작]의 빠른 작업 줄에만 있던 입구를 쓰는 곳으로 옮김 */}
     <span class="xs mut">다음: ${nx?esc(Array.from(titleV(nx)||'').slice(0,40).join(''))||'(제목 없음)':'이 서가 끝'}</span></div>${compare44(L,pos)}`;
   $$('[data-sr]',box).forEach(b=>b.onclick=()=>sqSet(b.dataset.sr));
   $('[data-sq=q]',box).onclick=async()=>{if(await ckQty(it)){ckHeadOnly();sqPaint()}};
@@ -10507,7 +10498,7 @@ function studio38(){
  const saved=clone(pick44(uxRead(key,uxRead(uxKey()+":drawing42",null)??uxRead(uxKey()+':drawing41',uxRead(uxKey()+':drawing40',uxRead(uxKey()+':drawing39',uxRead(uxKey()+':drawing38',null))))),key,good)); /* v37: 저장 안 한 편집이 작업 파일 도면에 바로 남던 문제 → 베껴서 고침 */const lost43=saved!=null&&!good(saved);if(lost43)try{localStorage.setItem(key+':unread',JSON.stringify(saved))}catch{}
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v106</span><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v107</span><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -13138,7 +13129,7 @@ function sync32(){
  recent32=lsGet(id+':last32')||'';lastCheck32=lsGet(id+':check32')||'';barKey32='';auto32=''
 }
 const SAFE45=['find','check','input','move','hub','map','save','zip'];
-const fav32=()=>{const d=M&&!isLedSurvey()?['find','input','move','zip']:['find','check','input','zip'];let a=Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):d;if(M&&uiMode()==='field'){a=a.filter(x=>SAFE45.includes(x));if(!a.length)a=d}return a};
+const fav32=()=>{const d=['zip'];/* v107: 처음 값의 철 찾기·입력·서가 이동은 왼쪽 탭·머리줄과 같은 단추였음. 직접 고른 것은 그대로 */let a=Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):d;if(M&&uiMode()==='field'){a=a.filter(x=>SAFE45.includes(x));if(!a.length)a=d}return a};
 const light32=()=>uiMode()==='field';
 function set32(values){Object.assign(prefs32,values);lsSet(identity32+':layout32',JSON.stringify(prefs32));barKey32='';draw32()}
 function count32(label){
@@ -13516,34 +13507,6 @@ const TermsP=(()=>{
  }
  return {feedback,key,scope,manage,record,commit,skipped,hash,rank,analyze}
 })();
-const WorkP=(()=>{
- const host=$('#quick54'),btn=(a,t)=>'<button type="button" class="btn s" data-p54="'+a+'">'+t+'</button>';
- let sig;
- StateP.listen(s=>{
-  if(!s.sid){host.hidden=true;sig=null;return}  /* 12-15R8 숨김은 아래에서 정함(같은 상태로 다시 불려도 숨김이 풀리지 않게) */
-  const id=[s.sid,s.mode,s.tab,s.role,!!LG()].join('|');if(sig===id)return;sig=id;
-  const field=s.role==='field',led=!!LG(),phone=s.mode==='phone',tablet=s.mode==='tablet';
-  const main=led?['check','점검 계속']:['input','철 입력'];
-  /* 12-15R8 겹치는 버튼 빼기: 한 손 모드는 대장 점검 전용(목록 조사에서는 빈 점검 탭으로 감), 3D 도면은 [서가 도면] 탭과 같음,
-     PC 관리 모드는 왼쪽 탭에 입력·현황이 있음. 휴대폰·태블릿 입력 화면에서는 입력칸이 먼저 보이도록 줄 자체를 숨김(메뉴에 같은 것이 있음) */
-  const pcSide=s.mode==='pc'&&!field;
-  const items=[...(led?[['handQ','한 손 모드']]:[]),...(pcSide?[]:[main,['hub','현황']]),...(led?[['sort','대장 정렬']]:[]),...(!field?[['history','이력'],['preview','보고서']]:[]),['workQ','작업 기록·평가'/* v39: 권한·모드를 바꾸는 곳으로 오해되던 이름(J-1) → 실제 내용 */],['safety','저장·복구']].filter(([a])=>a!==s.tab);
-  if(pcSide||s.tab==='input'||s.tab==='draw'||(tablet||s.mode==='pc')&&s.tab!=='start'){  /* v26: PC 관리 모드는 머리줄 [작업 도구]·즐겨찾기 줄과 같은 버튼이라 줄 자체를 없앰(시작 화면에 바로가기 줄이 셋이던 것) */ /* v13: PC도 머리줄 [작업 도구]와 겹치는 바로가기 줄은 시작 화면에만 */  /* 12-15R13 태블릿은 위 메뉴줄(입력·이동·찾기·메뉴)과 겹쳐 시작 화면에만 둠 */host.hidden=true;host.innerHTML='';host.more=[];return}
-  host.hidden=false;
-  const count=phone?2:tablet?4:items.length;
-  const row=items.map(a=>btn(...a));
-  host.innerHTML=(phone?'':'<b>'+names44[s.mode]+' · '+(tablet?'빠른 작업':'작업 바로가기')+'</b>')+row.slice(0,count).join('')+(count<row.length?btn('extras','더보기'):'');
-  host.more=items.slice(count)
- });
- StateP.bind('extras',()=>{modal('<h3>빠른 작업</h3><div class="pactions54">'+host.more.map(a=>btn(...a)).join('')+'</div>',[{label:'닫기',v:null}]);$('.pactions54').onclick=e=>{if(e.target.closest('button'))$('#modalBox .acts button').click()}});
- for(const t of ['hub','input','check','draw','sort'])StateP.bind(t,()=>{
-  if(t==='sort'){CKS.view='sort';go('check')}else{if(t==='check')CKS.view='chk';go(t)}
-  if(t==='draw')$('#iso38')?.click();
-  if(t==='input')$('#fTitle')?.focus();else $('#main44').scrollIntoView({block:'start'})
- });
- StateP.bind('history',()=>actions49('history'));
- return {btn}
-})();
 const UndoP=(()=>{
  const valid=r=>{const it=I.get(r.id);return !!(r.rev&&it?.revision?.id===r.rev&&(!r.after||Object.entries(r.after).every(([k,v])=>JSON.stringify(it[k]??null)===JSON.stringify(v))))};
  async function compare(op){
@@ -13744,7 +13707,7 @@ const AccessQ=(()=>{
  StateP.bind('workQ',settings);
  return {event,allow,admin}
 })();
-StateP.bind('exitHandQ',()=>document.body.classList.remove('handQ'));
+StateP.bind('exitHandQ',()=>{document.body.classList.remove('handQ');sqPaint()/* v107: 다시 그리지 않아 [한 손 모드 닫기]가 남았음 */});
 StateP.listen(s=>{if(s.tab!=='check')document.body.classList.remove('handQ')});
 StateP.bind('handQ',()=>{
  if(LG()){
@@ -14164,13 +14127,9 @@ async function diagnostic13(){
 }
 function tools13(el){
  const diag=document.createElement('button');diag.className='btn s diag13';diag.innerHTML=icon13('chart')+' 진단';diag.onclick=diagnostic13;
- const more=document.createElement('button');more.className='btn s tools13';more.innerHTML=icon13('tool')+'<span class="lb60"> 바로가기</span>';more.setAttribute('aria-label','바로가기');more.title='자주 쓰는 버튼 줄 보이기·숨기기';more.setAttribute('aria-controls','bar32');
- more.setAttribute('aria-expanded',String(document.body.classList.contains('extras13')));
- more.onclick=()=>more.setAttribute('aria-expanded',String(document.body.classList.toggle('extras13')));
- el.insertBefore(diag,el.lastElementChild);el.insertBefore(more,diag)
+ el.insertBefore(diag,el.lastElementChild)
 }
 function sync13(t){
- document.body.classList.remove('extras13');$('.tools13')?.setAttribute('aria-expanded','false');
  for(const b of $$('#tabs [data-t]')){
   const k=b.dataset.t,p=$('#t-'+k);b.tabIndex=k===t?0:-1;
   if(p){if(!b.id)b.id='nav13-'+k;b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id)}

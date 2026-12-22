@@ -925,20 +925,17 @@ body.phone32 .sort44 .near51 select{width:100%;font-size:14px}
 </style>
 
 <style>
-#quick54:not([hidden]),#recover54:not([hidden]),.pactions54,.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-#quick54,.map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
-#quick54 b{margin-right:auto;font-size:13px}#quick54 .btn{background:white;color:#134744;border-color:#b7d0cd}
+#recover54:not([hidden]),.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
 #recover54{background:#fff0d6;color:#7c3e08;position:sticky;top:0;z-index:30}
 .line54{display:block;overflow-wrap:anywhere;border-bottom:1px solid #aac9c3;padding:10px 2px}
 #pairs53 label small{display:block;overflow-wrap:anywhere}.map54 select{min-width:0;max-width:100%;flex:1 1 150px}
 .legend54{font-size:13px;line-height:1.9;margin-bottom:6px}.legend54 i{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 1px 0 7px}
 #print54{margin:auto;width:min(98vw,1060px);height:94dvh;max-height:96dvh;border:0;border-radius:16px;padding:16px;box-sizing:border-box;color:#173754;background:#f5faf9}
 #print54[open]{display:flex;flex-direction:column;gap:8px}#print54::backdrop{background:#15343ea8}#print54 b{margin-right:auto}#print54 select{max-width:100%}#sheet54{background:white;width:100%;flex:1;min-height:180px;border:1px solid #c0d4d1;border-radius:12px;box-sizing:border-box}
-html[data-screen=tablet] #quick54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html[data-screen=tablet] #quick54 .btn,.pactions54 button{min-height:48px;flex:1 1 125px}
-html[data-screen=phone] #quick54:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}
-html[data-screen=phone] #quick54 .btn{font-size:14px;white-space:normal;padding:5px;min-height:44px}
+
 html[data-screen=phone] #print54{padding:9px}html[data-screen=phone] #print54 button{min-height:44px}
-@media print{#quick54,#recover54,.map54{display:none!important}}
+@media print{#recover54,.map54{display:none!important}}
 </style>
 <style>
 .panelQ{box-sizing:border-box;border:1px solid #bccfd2;border-radius:16px;padding:16px;margin:auto;width:min(95vw,660px);max-height:91dvh;overflow:auto;color:#183746;background:white;box-shadow:0 14px 70px #092f4355;font-size:15px;line-height:1.55}
@@ -972,13 +969,12 @@ body.handQ #ckSeq{position:fixed;inset:0;z-index:90;overflow:auto;background:whi
 .r13dlg button,.expand13,#layer45 button,#studio38 button{min-width:var(--hit13);min-height:var(--hit13)}
 :is(.r13dlg,#layer45,#tabs,#form,#studio38) button:focus-visible{outline:3px solid #338cff;outline-offset:-3px}
 button:active:not(:disabled){filter:brightness(.91)}
-#inputTools13,.expand13,.detail13,#mapTools13,.tools13,body.experienced13 #form:not(.edit) #numHint{display:none}
+#inputTools13,.expand13,.detail13,#mapTools13,body.experienced13 #form:not(.edit) #numHint{display:none}
 #saveSt .dev60{font-size:.8rem}
 #saveSt .sv60{display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
 #layer45>span:first-child{margin-right:auto}
 #layer45{gap:.4rem}
-body:not(.simple32):is([data-tab=input],[data-tab=draw]) #layer45 .tools13{display:inline-flex;align-items:center}
-html:not([data-screen=phone]) body:not(.extras13):is([data-tab=input],[data-tab=draw]) #bar32{display:none!important}
+html:not([data-screen=phone]) body:is([data-tab=input],[data-tab=draw]) #bar32{display:none!important}
 html[data-screen=pc] #form #last27{display:none}
 html[data-screen=pc] #t-input #uxBar{padding:.2rem .5rem;margin-bottom:.25rem}
 html[data-screen=pc] body[data-tab=input] #status28{display:none}
@@ -1056,7 +1052,6 @@ html[data-layout13=wide] body.simple32 #t-input #form{margin-top:0}
 html[data-layout13=wide] #studio38.embed44 header b{white-space:nowrap}
 html[data-layout13=wide] #studio38.embed44 header button{white-space:nowrap;padding-inline:.54rem}
 html[data-layout13=wide] #studio38.embed44 footer button{padding-inline:.65rem}
-html[data-screen=phone] body #layer45 .tools13{display:none}
 html[data-screen=phone] body[data-tab=input] #bar32 .ctl32{display:flex}
 html[data-screen=phone] #bar32 .glyph13{display:none}
 @media(max-width:950px){
@@ -1070,8 +1065,6 @@ html[data-screen=phone] #bar32 .glyph13{display:none}
 /* v31 '장부' 정리: 굵기 3단계(제목 700 · 버튼 600 · 본문 400), 상자 안의 상자 줄이기, 숫자 자리 맞춤, 12px 미만 글자 없앰 */
 body{font-variant-numeric:tabular-nums}
 .btn:not(.p),#bar32 button,#layer45 button{font-weight:600}
-#quick54{background:none!important;border:0!important;padding:0!important;margin:4px 0 12px!important}
-#quick54 .btn{background:var(--pan,#fff)!important}
 .cell small{font-size:12px!important}
 /* v34 저장 알림 한 줄: 휴대폰·태블릿 세로 입력 화면은 [저장하고 다음 철]이 아래에 고정됨(bottom 8px, 높이 56px).
    알림을 그 버튼 바로 위 한 줄로 붙이고(하나만), 글자 부분은 터치가 통과해 아래 입력 칸을 누를 수 있게. 키보드가 열리면 아래 kb14 규칙이 이김 */
@@ -1132,7 +1125,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 </nav>
 <div id="help321" hidden><!-- v39: 없는 버튼(↻ 갱신)를 가리키던 것 --><!-- v39: 조사가 있을 때만 보이게 바뀜(47-ooxml-writer.js) -->화면을 다시 보려면 Chrome의 새로고침 대신 이 화면의 <b>새로 고침</b>을 누르세요. 작업을 마치면 <b>작업 파일 저장</b>을 누르세요.</div><div id="bar32" hidden></div><div id="status28" hidden></div><main id="main44" tabindex="-1">
 <div id="layer45" hidden></div><button type="button" class="btn s" id="return50" hidden></button>
-<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="quick54" aria-label="작업 바로가기" hidden></div><div id="banner"></div>
+<div id="recover54" hidden role="alert"><span></span><button class="btn s" data-p54="retry">다시 저장</button><button class="btn s" data-p54="backup">긴급 저장 (작업 파일)</button></div><div id="banner"></div>
 
 <div id="home92" hidden></div><!-- v92: [시작 | 작업 현황] 두 칸 전환 -->
 <section class="tab" id="t-hub"></section>
@@ -1551,7 +1544,6 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
 <!--#include app/46-paste-cells.js-->
 <!--#include app/47-ooxml-writer.js-->
 <!--#include app/48-terms.js-->
-<!--#include app/49-work-panel.js-->
 <!--#include app/50-undo.js-->
 <!--#include app/51-reports.js-->
 <!--#include app/52-map.js-->

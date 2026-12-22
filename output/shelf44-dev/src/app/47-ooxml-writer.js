@@ -124,7 +124,7 @@ function sync32(){
  recent32=lsGet(id+':last32')||'';lastCheck32=lsGet(id+':check32')||'';barKey32='';auto32=''
 }
 const SAFE45=['find','check','input','move','hub','map','save','zip'];
-const fav32=()=>{const d=M&&!isLedSurvey()?['find','input','move','zip']:['find','check','input','zip'];let a=Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):d;if(M&&uiMode()==='field'){a=a.filter(x=>SAFE45.includes(x));if(!a.length)a=d}return a};
+const fav32=()=>{const d=['zip'];/* v107: 처음 값의 철 찾기·입력·서가 이동은 왼쪽 탭·머리줄과 같은 단추였음. 직접 고른 것은 그대로 */let a=Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):d;if(M&&uiMode()==='field'){a=a.filter(x=>SAFE45.includes(x));if(!a.length)a=d}return a};
 const light32=()=>uiMode()==='field';
 function set32(values){Object.assign(prefs32,values);lsSet(identity32+':layout32',JSON.stringify(prefs32));barKey32='';draw32()}
 function count32(label){

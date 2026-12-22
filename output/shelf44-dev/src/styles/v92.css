@@ -4,8 +4,7 @@
 html:root body:not(.nos45) #tabs button[data-t=hub]{display:none!important}
 #home92{display:flex;justify-content:flex-start;margin:0 0 12px}
 #home92[hidden]{display:none}
-/* 태블릿은 위 [태블릿 · 빠른 작업] 줄에 [현황]이 있고 세로 화면은 자리가 좁음(t_frame16) → 두 칸 전환 없음 */
-html[data-screen=tablet] #home92{display:none!important}
+/* v107: 빠른 작업 줄([현황]이 있던 곳)을 없애서 태블릿에도 두 칸 전환을 보임 */
 #home92 .seg91{min-height:44px;font-size:15px;cursor:pointer}
 
 /* 묶음 머리글: 세로 왼쪽 줄(PC 관리 모드·태블릿 가로)에서만. 가로 띠·휴대폰·현장 모드에서는 숨김 */

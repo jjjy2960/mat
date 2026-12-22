@@ -764,7 +764,6 @@ html[data-screen=phone] dialog.ask61 kbd{display:none}
 html[data-screen=phone] #layer45{flex-wrap:nowrap;padding:4px 6px 4px 12px;margin:0 0 6px;font-size:14px}
 html[data-screen=phone] #layer45 .d45{display:none}
 html[data-screen=phone] #layer45 .btn{flex:none}
-#quick54[hidden]{display:none!important}
 
 /* 12-15R8 제목 바로 아래: 최근 제목 칩, 다음 해·다음 권 */
 #recentT{margin-top:6px;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1033,9 +1032,8 @@ html.hd16 #hd #layer45 svg.glyph13{background:#ffffff1f!important;stroke:#fff!im
 #hd #more16p #skin28::before{content:"화면 색 · ";font-weight:400}
 html.hd16 #saveSt .dev60{display:none}
 /* 3. 즐겨찾기 줄은 시작 탭에서만(다른 탭은 [도구]로 펼침), 서가 줄은 서가를 다루는 탭에서만 */
-html.hd16 body:not([data-tab=start]):not(.extras13) #bar32{display:none!important}
+html.hd16 body:not([data-tab=start]) #bar32{display:none!important}
 html.hd16 body:not([data-tab=check]):not([data-tab=move]):not([data-tab=draw]):not([data-tab=input]) #status28{display:none!important}
-html.hd16 body:not(.simple32) #layer45 .tools13{display:inline-flex;align-items:center}
 /* 2. 가로 입력: 집중 입력 버튼 줄을 오른쪽 칸 위로 */
 html.rail15 body[data-tab=input] #t-input .iwrap>#uxBar:not(#x){grid-column:2;grid-row:1;margin:0 0 8px!important;width:auto;justify-content:stretch;gap:6px;flex-wrap:nowrap;position:static}
 html.rail15 #t-input .iwrap>#uxBar strong{display:none}
@@ -1122,7 +1120,7 @@ html:not([data-skin=night]):not([data-skin=high]).rail15 :is(#tabs,#mobile44:not
 html:not([data-skin=night]):not([data-skin=high]) #mobile44{border-bottom:1px solid var(--edge16)!important}
 html:not([data-skin=night]):not([data-skin=high])[data-layout13=portrait] #tabs{border-bottom:1px solid var(--edge16)!important}
 /* v15: 태블릿 세로 머리줄이 두 줄로 넘치던 문제 — 짧은 표기로 한 줄에 맞춤 */
-html[data-layout13=portrait] #hd :is(.cd60,.svp60,.svq60,.tools13 .lb60){display:none}
+html[data-layout13=portrait] #hd :is(.cd60,.svp60,.svq60){display:none}
 html[data-layout13=portrait] #hd{gap:6px}
 /* v15: 밝은 탭 줄 오른쪽 끝 검은 그림자(가로 넘침 표시) → 바탕색으로 흐려지게 */
 html:not([data-skin=night]):not([data-skin=high]) #tabs:after{box-shadow:0 0 12px 8px var(--navbg16)}
@@ -1132,8 +1130,6 @@ html:not([data-skin=night]):not([data-skin=high]) #tabs:after{box-shadow:0 0 12p
    검은 바탕을 칠했음(카드 안 글자 뒤 검은 띠). :not(#_)로 우선순위를 올려 원래 뜻(투명 바탕)대로 */
 html[data-skin=night] :is(.hint,.mut,.lbl):not(#_){background:transparent!important}
 /* v16 밤 화면: 시작 화면 빠른 작업 판이 밝은 바탕으로 남던 문제 */
-html[data-skin=night] #quick54{background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html[data-skin=night] #quick54 b{color:var(--ink)!important}
 /* v16 밤 화면: 흰 바탕으로 남아 글자가 안 보이던 판·카드(종이 미리보기·도면은 일부러 흰색 유지) */
 html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,#tdWrap,table.summary13,button.k48,.menupop,#t-input table.t){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] :is(.kpi,button.c46,#conf46,#tdFilters,button.k48,.menupop) :is(b,span,small,strong,div,button){color:inherit}
@@ -1656,7 +1652,7 @@ html[data-skin=high] .cknav .cnt{background:var(--bg);color:var(--ink);border:1p
    버튼 사이 간격 8→6px, 기기 칩 좌우 여백 12→8px로 줄여 이름 자리를 되찾음 */
 html[data-screen=tablet] body #hd{gap:6px}
 html[data-screen=tablet] #hd #chipDev{padding-inline:8px}
-html[data-screen=tablet] body #hd :is(#layer45 .tools13,#layerGo45,#opOpen,#gsBtn){padding-inline:8px}
+html[data-screen=tablet] body #hd :is(#layerGo45,#opOpen,#gsBtn){padding-inline:8px}
 
 /* v67 서가 이동: 저장 단추를 카드 아래에 붙여 두어 목록을 끝까지 내리지 않아도 보이게, 보조 기능은 아래 한 줄로 */
 #move33 .mHead33{margin:2px 0 8px}
@@ -1737,3 +1733,6 @@ html:root:not(#_)[data-skin=night][data-screen=tablet] body #hd #full106#full106
 html:root:not(#_)[data-skin=high][data-screen=tablet] body #hd #full106#full106#full106#full106[aria-pressed=true]{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff}
 @media(max-width:1200px){html:root[data-screen=tablet] body #hd #full106{white-space:normal;width:3.6em;min-width:48px;padding:0 4px;line-height:1.2;word-break:keep-all}
  html:root[data-screen=tablet] body.has-m #hd#hd #saveSt .svq60{display:none}}/* '이 기기에'→'기기에': 다섯 자리 건수에서도 [찾기]와 겹치지 않게 */
+
+/* v107 한 철씩 점검: 아래에 고정된 단추 줄이 왼쪽 탭 줄(88px) 밑으로 들어가 [없음]의 왼쪽이 가려졌음 */
+html.rail15.tablet body:not(.handQ) #ckBody#ckBody #ckSeq .sqbtns{left:88px}

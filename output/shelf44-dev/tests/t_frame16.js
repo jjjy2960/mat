@@ -1,7 +1,7 @@
 // v12(12-15R17) 태블릿 위 띠 정리: 모드 칩은 머리줄 안, 내용이 위에서 일찍 시작, 설정은 [설정 ▾] 안에서 닿음, 줄 표시 규칙, 세로 탭 아이콘
 const run=require('./base.js');let ng=0;const ok=(c,m,x)=>{console.log((c?'ok ':'NG ')+m+(x?' '+JSON.stringify(x):''));if(!c)ng++};
 run(process.argv[2],20,async({pg,tab})=>{const w=t=>pg.waitForTimeout(t||400);
- const top=()=>pg.evaluate(()=>{scrollTo(0,0);const s=document.querySelector('.tab.on');let t=1e9;for(const c of s.children){const b=c.getBoundingClientRect();if(b.height&&getComputedStyle(c).position!=='fixed')t=Math.min(t,b.top)}return Math.round(t)});
+ const top=()=>pg.evaluate(()=>{scrollTo(0,0);const s=document.querySelector('.tab.on');let t=1e9;for(const c of [document.querySelector('#home92'),...s.children].filter(Boolean)/* v107: 태블릿에도 있는 [시작|작업 현황] 전환부터 내용 */){const b=c.getBoundingClientRect();if(b.height&&getComputedStyle(c).position!=='fixed')t=Math.min(t,b.top)}return Math.round(t)});
  const vis=s=>pg.evaluate(s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'},s);
  const portrait=(await pg.evaluate(()=>document.documentElement.dataset.layout13))==='portrait';
  for(const L of ['admin','field']){await pg.evaluate(L=>setLayer45(L),L);await w();

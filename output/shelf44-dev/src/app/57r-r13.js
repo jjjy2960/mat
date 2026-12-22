@@ -14,13 +14,9 @@ async function diagnostic13(){
 }
 function tools13(el){
  const diag=document.createElement('button');diag.className='btn s diag13';diag.innerHTML=icon13('chart')+' 진단';diag.onclick=diagnostic13;
- const more=document.createElement('button');more.className='btn s tools13';more.innerHTML=icon13('tool')+'<span class="lb60"> 바로가기</span>';more.setAttribute('aria-label','바로가기');more.title='자주 쓰는 버튼 줄 보이기·숨기기';more.setAttribute('aria-controls','bar32');
- more.setAttribute('aria-expanded',String(document.body.classList.contains('extras13')));
- more.onclick=()=>more.setAttribute('aria-expanded',String(document.body.classList.toggle('extras13')));
- el.insertBefore(diag,el.lastElementChild);el.insertBefore(more,diag)
+ el.insertBefore(diag,el.lastElementChild)
 }
 function sync13(t){
- document.body.classList.remove('extras13');$('.tools13')?.setAttribute('aria-expanded','false');
  for(const b of $$('#tabs [data-t]')){
   const k=b.dataset.t,p=$('#t-'+k);b.tabIndex=k===t?0:-1;
   if(p){if(!b.id)b.id='nav13-'+k;b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id)}

@@ -56,7 +56,7 @@ run(process.argv[2],+process.env.N||60,async({pg,tab,errs})=>{
     if(t==='out'){const ks=await pg.evaluate(()=>[...document.querySelectorAll('[data-k48]')].map(b=>b.dataset.k48));
       for(const k of ks){await calm();await tab('out');await pg.evaluate(k=>document.querySelector('[data-k48="'+k+'"]')?.click(),k);await pg.waitForTimeout(400);await pg.evaluate(()=>document.querySelectorAll('#t-out details').forEach(d=>d.open=true));await press('관리/out 카드 '+k,'#t-out')}}}
   // 2) 도구 줄(즐겨찾기)과 머리줄
-  await tab('hub');await pg.evaluate(()=>document.body.classList.add('extras13'));await pg.waitForTimeout(300);await press('도구 줄','#bar32');
+  await tab('start');/* v107: 즐겨찾기 줄은 [시작]에만 */await pg.waitForTimeout(300);await press('도구 줄','#bar32');
   await press('머리줄','#hd');
   // 3) 작업 도구 창: 항목마다 다시 열어 누르고, 뜬 창 안의 단추도 한 겹 눌러 봄
   await calm();await pg.evaluate(()=>document.getElementById('opOpen')?.click());await pg.waitForTimeout(400);

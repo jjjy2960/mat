@@ -31,8 +31,8 @@ run(process.argv[2],30,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
   const ov=!(u.right<=f.left+1||u.left>=f.right-1||u.bottom<=f.top+1||u.top>=f.bottom-1);return {inHd:!!ly.closest('#hd'),ov,rail:document.documentElement.classList.contains('rail15'),u:[u.left,u.top].map(Math.round),f:[f.left,f.right,f.top].map(Math.round)}});
  ok(row.inHd&&!row.ov,'가로 입력: 모드 칩은 머리줄 안, 집중 입력 단추 줄은 입력 칸과 겹치지 않음 '+JSON.stringify(row));
  const sv=await pg.evaluate(()=>document.querySelector('#saveSt button').getBoundingClientRect().height);ok(sv>=44,'작업 파일 저장 단추 높이 '+sv);
- await tab('move');await w(400);ok(!(await vis('#quick54')),'이동 탭: 빠른 작업 줄 없음');
- await tab('start');await w(400);ok(await vis('#quick54'),'시작 탭: 빠른 작업 줄 있음');
+ await tab('move');await w(400);ok(!(await vis('#home92')),'이동 탭: 두 칸 전환 없음');
+ await tab('start');await w(400);ok(await vis('#home92')&&!(await vis('#quick54')),'시작 탭: 두 칸 전환 있음, 빠른 작업 줄 없음(v107)');
  await pg.evaluate(()=>setLayer45('admin'));await w();await tab('tidy');await w(500);
  const favs=await pg.$$eval('#bar32 [data-fav32]',a=>a.map(x=>x.dataset.fav32));ok(!favs.some(k=>['input','move','find','check','hub'].includes(k)),'관리 모드: 위 탭과 겹치는 즐겨찾기 없음 '+favs);
  const dens=await pg.evaluate(()=>[...document.querySelectorAll('#t-tidy .dens button')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().height));ok(dens.length&&dens.every(h=>h>=44),'줄 높이 단추 44px 이상 '+dens);
