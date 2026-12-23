@@ -21,7 +21,8 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
     /* v44: 조건을 휴대폰 전용에서 터치 기기(휴대폰·태블릿, screen!=='pc')로 넓힘 */
     /* v47: 전에는 코드 글자를 찾아 확인해서 이름만 바꿔도 실패했음 → 실제 동작(위 띠에 저장·보내기 단추가 뜨는지)으로 확인 */
     {const t=await S(()=>{const M=__slr.M;M.dirty=(M.dirtyAtExport||0)+40;M.lastExport=0;renderBanner();return [...document.querySelectorAll('[data-a=save]')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())});
-     if(!t.includes('작업 파일 저장·보내기'))bad('휴대폰 위 띠에 작업 파일 저장·보내기 안내 없음: '+JSON.stringify(t));}
+     /* v118: 띠 전체가 단추라 글에 '아직 안 보냄 · N건'이 함께 들어감 */
+     if(!t.some(x=>x.includes('작업 파일 저장·보내기')))bad('휴대폰 위 띠에 작업 파일 저장·보내기 안내 없음: '+JSON.stringify(t));}
   }
   // 이력: 한 창으로
   if(!phone){
