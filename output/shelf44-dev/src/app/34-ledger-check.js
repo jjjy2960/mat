@@ -294,7 +294,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   if(!CKS.shelf||!S.includes(CKS.shelf)){const c=M.cur.shelf&&S.includes(M.cur.shelf)?M.cur.shelf:(S.find(s=>(X.by.get(s)||[]).some(x=>!x.chk))||S[0]||'');CKS.shelf=c}
   const s=CKS.shelf;const all=ledStats(X.L);const ext=live().filter(x=>!isLed(x)&&!x.ledOf).length;
   const list=(X.by.get(s)||[]);const st=ledStats(list);
-  const shown=CKS.seq?[]:list.filter(x=>CKS.flt==='all'||(CKS.flt==='left'&&!x.chk)||(CKS.flt==='bad'&&(x.chk==='없음'||x.chk==='위치다름'||qtyOf(x)>1||ledDiff(x).length)));
+  const shown=CKS.seq?[]:list.filter(sqPred);
   const here=(X.here.get(s)||[]);const exts=(X.ext.get(s)||[]);
   const opt=S.map(x=>{const a=ledStats(X.by.get(x)||[]);const e=(X.ext.get(x)||[]).length;return `<option value="${esc(x)}" ${x===s?'selected':''}>${esc(x)} · ${a.done}/${a.n}${a.n&&a.done===a.n?' ✓':''}${e?` · 대장외 ${e}`:''}</option>`}).join('');
   box.innerHTML=`<div class="cktop">${ckNav()}<div class="ckhead" style="--p:${all.n?all.done/all.n*100:0}%">
@@ -354,7 +354,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   if($('#ckPackNo'))$('#ckPackNo').onchange=()=>{const v=$('#ckPackNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderCheck()};
   if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk),bx=M.cur.boxOn&&M.cur.box!=null?L.filter(x=>x.pack==null||x.pack==='').length:0;/* v113: 상자 담기가 켜져 있으면 말없이 모두 지금 상자에 들어갔음 → 물음 */const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>${bx?`<p><b>지금 상자 ${esc(M.cur.box)}에 담는 중입니다.</b> 이 철들도 상자 ${esc(M.cur.box)}에 넣을까요?</p>`:''}`,[{label:'취소',v:null,cls:'p'},...(bx?[{label:'있음으로만 적기',v:1},{label:`있음 + 상자 ${M.cur.box}에 넣기`,v:2}]:[{label:'모두 있음',v:1}])]);if(!v)return;const on=M.cur.boxOn;/* v61: 한꺼번에 바꾸므로 일괄 작업 기록으로 묶어 되돌릴 수 있게 */startGroup(`대장 점검 모두 있음 · 서가 ${s} ${L.length}철`);if(v===1)M.cur.boxOn=false;try{for(const it of L)setChk(it,'있음')}finally{M.cur.boxOn=on;endGroup()}renderCheck();
     /* v118: 되돌리는 창이 [작업 도구] 안에만 있어 현장 모드에서는 잘못 눌러도 되돌릴 수 없었음 → 알림에 [되돌리기] */
-    const op=M.batches?.[0],sid=M.sid,n=L.length;toast(`서가 ${s} ${n}철을 있음으로 했습니다${v===2?` · 상자 ${M.cur.box}에 ${bx}철을 넣었습니다`:''}`,'',{label:'되돌리기',fn:()=>{if(!op||M?.sid!==sid||READONLY)return;const k=UndoP.all(op);if(TAB==='check')renderCheck();toast(`서가 ${s} ${k}철을 점검 전으로 되돌렸습니다${k<n?` · 그 뒤에 고친 ${n-k}철은 그대로 둠`:''}`)}})};
+    const op=M.batches?.[0],sid=M.sid,n=L.length;toast(`서가 ${s} ${n}철을 있음으로 했습니다${v===2?` · 상자 ${M.cur.box}에 ${bx}철을 넣었습니다`:''}`,'',{label:'되돌리기',fn:()=>{if(!op||M?.sid!==sid||READONLY)return;const k=UndoP.all(op).filter(r=>isLed(I.get(r.id))).length,q=$('#ckQ')?.value;if(TAB==='check'){renderCheck();if(q&&$('#ckQ'))$('#ckQ').value=q}else if(TAB!=='input')renderAll();/* v119: 권별 철까지 세어 수가 틀렸고, 다른 탭에서는 숫자가 그대로였음 */toast(`서가 ${s} ${k}철을 점검 전으로 되돌렸습니다${k<n?` · 그 뒤에 고친 ${n-k}철은 그대로 둠`:''}`)}})};
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
   if(CKS.q)ckFind();
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
@@ -380,7 +380,7 @@ function ckEnd117(){const e=$('#ckEnd117');if(!e)return;const X=ledIndex(),L=X.b
   e.hidden=!done;if(a)a.hidden=done;if(!done)return;
   const nx=nextLed117(CKS.shelf),b=$('#ckNext117');b.hidden=!nx;b.textContent=`다음 서가 ${nx} ▶`;
   e.firstElementChild.innerHTML=[L.length?`<b>서가 ${esc(CKS.shelf)} 점검 끝</b>`:'',nx?'':X.L.every(x=>x.chk)?'대장 철을 모두 점검했습니다':'남은 서가는 다른 입력자 배정입니다'].filter(Boolean).join(' · ');
-  b.onclick=()=>{CKS.shelf=nx;CKS.q='';CKS.cid='';CKS.hist=[];renderCheck();window.scrollTo({top:0})}}
+  b.onclick=()=>{CKS.shelf=nx;if(CKS.flt==='bad')CKS.flt='all';/* v119: 빈 목록에 [모두 있음]만 보였음 */CKS.q='';CKS.cid='';CKS.hist=[];renderCheck();window.scrollTo({top:0})}}
 function ckHeadOnly(){progress32();const X=ledIndex();const s=CKS.shelf;const st=ledStats(X.by.get(s)||[]);const all=ledStats(X.L);
   const k=$$('#ckBody .ckhead .kpi b');if(k.length>=4){$('#ckBody .ckhead').style.setProperty('--p',(all.n?all.done/all.n*100:0)+'%');if(k[5])k[5].parentElement.classList.toggle('hide',!all.qd);k[0].textContent=pctS(all.done,all.n)+'%';k[0].nextElementSibling.textContent=`전체 ${all.done.toLocaleString()}/${all.n.toLocaleString()}철`;k[1].textContent=all.ok.toLocaleString();k[2].textContent=all.no.toLocaleString();k[3].textContent=all.mv.toLocaleString();if(k[5]){k[5].textContent=all.qd.toLocaleString();k[5].nextElementSibling.textContent=`여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}`}}
   const sm=$('#ckSum');if(sm)sm.innerHTML=`<b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}`;

@@ -22,15 +22,18 @@ const UndoP=(()=>{
   restore(op,chosen);await refreshOps()
  }
  /* v118: 비교 창 없이 알림의 [되돌리기]에서도 쓰도록 되돌리는 부분만 나눔. 그 뒤에 고친 철은 건드리지 않음 */
- function restore(op,chosen){
+ function restore(op,chosen,old){
   const rows=op.rows,restored=new Set();startGroup('복원 · '+op.name.slice(-34));
   try{for(const r of chosen){
     if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,clone(v));
+    /* v119: 되돌린 빈칸에 ‘지금’ 시각이 찍혀, 합칠 때 다른 사람이 먼저 점검한 결과를 지웠음 → 아직 내보낸 파일이 없으면 고친 시각도 원래대로 */
+    const p=old?.get(a.id);if(p){a.ft={...p.ft};if(p.clock29)a.clock29=p.clock29;else delete a.clock29}
     markItem(a.id,true);restored.add(r)
    }
-   op.rows=rows.filter(r=>!restored.has(r));if(!op.rows.length)M.batches=M.batches.filter(x=>x.id!==op.id);markMeta()
+   op.rows=rows.filter(r=>!restored.has(r));{const m=M.batches.find(x=>x.id===op.id);if(m)m.rows=op.rows/* 합치면 M이 새 객체라 기록이 줄지 않았음 */}if(!op.rows.length)M.batches=M.batches.filter(x=>x.id!==op.id);markMeta()
   }finally{endGroup()}
-  return restored.size
+  return [...restored]
  }
- return {compare,all:op=>restore(op,op.rows.filter(valid))}
+ /* 대장 철을 그대로 두면 그 철의 권별 철도 그대로 둠(전에는 권별 철만 상자에서 빠졌음) */
+ return {compare,all:op=>{const kept=new Set(op.rows.filter(r=>!valid(r)).map(r=>r.id));return restore(op,op.rows.filter(r=>valid(r)&&!kept.has(I.get(r.id)?.ledOf)),fresh119?.id===op.id?fresh119.m:null)}}
 })();

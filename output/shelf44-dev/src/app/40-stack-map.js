@@ -828,10 +828,13 @@ function studio38(){
   /* v113: [완료 · 저장] 전에 닫힌 배치도 이어 그리기 */
   {let w=null;try{w=JSON.parse(lsGet(dk)||'null')}catch(e){quiet(e)}
    if(w?.d?.rooms112?.length&&good({...d,...w.d})){const v=await modal('<h3>그리던 배치도가 있습니다</h3><p>'+fmtT(w.t)+'에 저장하지 않고 닫힌 배치도입니다. 방 '+w.d.rooms112.length+'개가 있습니다.</p>'+((M.draw44?.t||0)>w.t?'<p class="inline-warn">그 뒤에 저장된 도면이 있습니다. 이어 그려서 저장하면 그 도면 대신 이 배치도가 남습니다.</p>':''),[{label:'취소',v:null},{label:'버리고 저장된 도면 열기',v:1,cls:'w'},{label:'이어 그리기',v:2,cls:'p'}]);
-    if(!v)return;if(v===2){delete d.room44;Object.assign(d,w.d);resumed=true}else try{localStorage.removeItem(dk)}catch(e){quiet(e)}}}
+    if(!v)return;if(v===2){delete d.room44;Object.assign(d,w.d);resumed=true}else try{localStorage.removeItem(dk)}catch(e){quiet(e)}}
+   /* v119: 맞지 않는 초안을 말없이 버렸음 → 알리고, 새로 고치기 전에는 지우지 않음 */
+   else if(w?.d?.rooms112?.length&&!await modal('<h3>그리던 배치도를 이어 그릴 수 없습니다</h3><p>'+fmtT(w.t)+'에 저장하지 않고 닫힌 배치도가 지금 서가 구성과 맞지 않습니다. 저장된 도면을 열어 새로 그리면 그리던 배치도는 지워집니다.</p>',[{label:'취소',v:null},{label:'저장된 도면 열기',v:1,cls:'p'}]))return}
   /* 도면을 만든 뒤 등록한 서가도 [구성 적용]을 따로 누르지 않아도 목록에 나오게 */
   if(!d.rows41){const have=new Set(d.objects.filter(israck).flatMap(o=>[o.t,...(o.cols42||[]).flat()]));for(const o of initial().objects)if(israck(o)&&!have.has(o.t)){d.objects.push(o);if(d.rooms112.length)Room112.park(o,d.objects.length)}}
-  Room112.open({doc:d,resumed,draft:v=>{try{v?localStorage.setItem(dk,JSON.stringify({t:now(),d:v})):localStorage.removeItem(dk)}catch(e){quiet(e)}},footprint,spec,profile,order:x=>x.objects.filter(israck),done:v=>{edit(()=>{doc=v;sel=doc.objects.length?Math.min(Math.max(sel,0),doc.objects.length-1):-1;area112='';elevation=solo=iso=false;zoom=1});el('drawSave').click();if(!dlg.isConnected)renderDraw44()}})};
+  const reg=new Set(initial().objects.filter(israck).map(o=>o.t));
+  Room112.open({doc:d,resumed,gone:o=>israck(o)&&!o.dup44&&!d.rows41&&![o.t,...(o.cols42||[]).flat()].some(t=>reg.has(t)),draft:v=>{try{v?localStorage.setItem(dk,JSON.stringify({t:now(),d:v})):localStorage.removeItem(dk)}catch(e){quiet(e)}},footprint,spec,profile,order:x=>x.objects.filter(israck),done:v=>{edit(()=>{doc=v;sel=doc.objects.length?Math.min(Math.max(sel,0),doc.objects.length-1):-1;area112='';elevation=solo=iso=false;zoom=1});el('drawSave').click();const ok=!dirty;if(!dlg.isConnected)renderDraw44();return ok}})};
  function remember(){history.push(clone(doc));if(history.length>25)history.shift();dirty=true;heal32=false}
  function edit(fn){remember();fn();draw()}
  el('obj').onchange=e=>{sel=+e.target.value;draw()};

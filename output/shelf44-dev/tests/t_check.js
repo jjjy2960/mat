@@ -15,7 +15,7 @@ run(process.argv[2],300,async({pg,tab,modal,toast,dl,card})=>{
   console.log('점검 화면 단추:',(await pg.evaluate(()=>[...document.querySelectorAll('#t-check button')].filter(b=>b.getClientRects().length).map(b=>(b.id?'#'+b.id:'')+'「'+b.textContent.trim().replace(/\s+/g,' ').slice(0,12)+'」').slice(0,40).join(' '))));
   const chk=()=>pg.evaluate(()=>{const a=[...window.__slr.I.values()].filter(x=>x.lr||x.lsn);const c={};for(const x of a)c[x.chk||'미점검']=(c[x.chk||'미점검']||0)+1;return JSON.stringify(c)});
   console.log('점검 전',await chk());
-  const btn=async(t,n=0)=>{const b=(await pg.$$('#t-check button:has-text("'+t+'")')).filter(Boolean);if(b[n]){await b[n].click();await pg.waitForTimeout(250);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('  ',t,'모달:',m.slice(0,160))}}else console.log('  단추 없음',t)};
+  const btn=async(t,n=0)=>{const b=(await pg.$$('#t-check tr.ckr button:has-text("'+t+'")')).filter(Boolean);if(b[n]){await b[n].click();await pg.waitForTimeout(250);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('  ',t,'모달:',m.slice(0,160))}}else console.log('  단추 없음',t)};
   await btn('있음',0);await btn('없음',0);console.log('있음·없음 후',await chk(),'알림',(await toast()).slice(0,60));
   await btn('위치다름',0);console.log('위치다름 후',await chk());
   const all=await pg.$('#ckAllOk');if(all){console.log('모두 있음 단추:',await all.innerText());await all.click();await pg.waitForTimeout(300);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('   모두있음 모달:',m.slice(0,160))}}

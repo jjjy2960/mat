@@ -44,7 +44,9 @@ const Room112=(()=>{
  const floorNo=f=>{const m=/(\d+)/.exec(f),n=m?+m[1]:1;return /지하|^B/i.test(f)?-n:n};
  const floors=rooms=>[...new Set(rooms.map(r=>r.f))].sort((a,b)=>floorNo(a)-floorNo(b)||a.localeCompare(b));
  /* 층마다 아래로 따로 두어 다른 층의 방이 겹치지 않게 함. 방 안의 것도 같이 옮김. cur 층이 옮겨진 거리를 돌려줌 */
- function arrange(d,fp,cur){const own=new Map(),out115=Object.create(null);for(const o of d.objects){if(parked(o))continue;const r=roomOf(d.rooms112,mm(o,fp));if(r)own.set(o,r.id);else{/* v115: 방 밖에 둔 기둥·메모가 제자리에 남아 다른 층에 섞였음 → 가장 가까운 방의 층을 따라감 */const b=mm(o,fp),far=q=>Math.hypot(Math.max(q.x-b.x-b.w,b.x-q.x-q.w,0),Math.max(q.y-b.y-b.h,b.y-q.y-q.h,0));let n=null,m=Infinity;for(const q of d.rooms112){const e=far(box(q.p));if(e<m){m=e;n=q}}if(n){own.set(o,n.id);(out115[n.f]??=[]).push(b)}}}
+ function arrange(d,fp,cur,at){const own=new Map(),out115=Object.create(null);for(const o of d.objects){if(parked(o))continue;
+   /* v119: 층들은 좌표로만 떨어져 있어, 한 층의 방을 키우면 잠깐 겹친 자리에서 다른 층 서가가 이 방 것이 되었음 → at(o)가 알려 준 층의 방만 봄 */
+   const fl=at?.(o),mine=d.rooms112.filter(q=>q.f===fl),rs=mine.length?mine:d.rooms112,r=roomOf(rs,mm(o,fp));if(r)own.set(o,r.id);else{/* v115: 방 밖에 둔 기둥·메모가 제자리에 남아 다른 층에 섞였음 → 가장 가까운 방의 층을 따라감 */const b=mm(o,fp),far=q=>Math.hypot(Math.max(q.x-b.x-b.w,b.x-q.x-q.w,0),Math.max(q.y-b.y-b.h,b.y-q.y-q.h,0));let n=null,m=Infinity;for(const q of rs){const e=far(box(q.p));if(e<m){m=e;n=q}}if(n){own.set(o,n.id);(out115[n.f]??=[]).push(b)}}}
   let y=U,move=[0,0];for(const f of floors(d.rooms112)){const rs=d.rooms112.filter(r=>r.f===f),bs=[...rs.map(r=>box(r.p)),...(out115[f]||[])],x0=Math.min(...bs.map(b=>b.x)),y0=Math.min(...bs.map(b=>b.y)),h=Math.max(...bs.map(b=>b.y+b.h))-y0,dx=Math.round(U-x0),dy=Math.round(y-y0);
    if(dx||dy){const ids=new Set(rs.map(r=>r.id));for(const r of rs){r.p=r.p.map(q=>[q[0]+dx,q[1]+dy]);r.d=r.d.map(z=>({...z,x:z.x+dx,y:z.y+dy}))}for(const [o,id] of own)if(ids.has(id)){o.x+=dx/U;o.y+=dy/U}}
    if(f===cur)move=[dx,dy];y+=h+GAP}return move}
@@ -73,18 +75,21 @@ const Room112=(()=>{
   const racks=()=>D.objects.filter(o=>o.k==='서가'),waiting=()=>{const w=new Set(D.objects.filter(parked));return [...order(D).filter(o=>w.has(o)),...[...w].filter(o=>!order(D).includes(o))]};
   /* v113: 두 방이 겹친 자리의 서가는 어느 방 것인지 알 수 없음 → 한 방을 지우거나 옮길 때 딸려 가지 않게 뺌 */
   const inRoom=r=>D.objects.filter(o=>!parked(o)&&roomOf([r],mm(o,fp))&&!R().some(z=>z!==r&&z.f===r.f&&roomOf([z],mm(o,fp)))),clashes=()=>{const L=R();let n=0;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)if(L[i].f===L[j].f&&overlap(L[i].p,L[j].p))n++;return n};
+  /* 물건이 지금 속한 방(없으면 가장 가까운 방의 층) */
+  const homeOf=o=>{const b=mm(o,fp),r=roomOf(R(),b);if(r)return {id:r.id,f:r.f};let n=null,m=Infinity;for(const v of R()){const q=box(v.p),e=Math.hypot(Math.max(q.x-b.x-b.w,b.x-q.x-q.w,0),Math.max(q.y-b.y-b.h,b.y-q.y-q.h,0));if(e<m){m=e;n=v}}return n&&{f:n.f}};
   const stray=()=>R().length?racks().filter(o=>!parked(o)&&!roomOf(R(),mm(o,fp))):[];
   const snap=()=>JSON.stringify({r:D.rooms112,o:D.objects,b:D.room44});
   const load=s=>{const v=JSON.parse(s);D.rooms112=v.r;D.objects=v.o;if(v.b)D.room44=v.b;else delete D.room44};
-  function commit(fn){const before=snap(),keep=sel,c0=clashes();if(fn()===false){load(before);return false}
+  function commit(fn){const before=snap(),keep=sel,was=floor,c0=clashes(),home=new Map(D.objects.filter(o=>!parked(o)).map(o=>[o,homeOf(o)])),back=()=>{load(before);sel=keep;floor=was};if(fn()===false){back();return false}
    /* v113: 방이 겹치면 겹친 자리의 서가가 어느 방 것인지 섞여, 한 방을 지울 때 다른 방 서가까지 빠졌음 → 겹치게 놓이면 제자리로 */
-   if(clashes()>c0){load(before);sel=keep;msg('다른 방과 겹쳐서 제자리로 돌려놓았습니다. 빈 곳에 놓거나 옆 방을 먼저 옮기세요.');draw();return false}const m=R().length?arrange(D,fp,floor):[0,0];
+   if(clashes()>c0){back();msg('다른 방과 겹쳐서 제자리로 돌려놓았습니다. 빈 곳에 놓거나 옆 방을 먼저 옮기세요.');draw();return false}const m=R().length?arrange(D,fp,floor,o=>{if(!home.has(o))return floor;const h=home.get(o);return (h?.id&&room(h.id)||h)?.f}):[0,0];
    /* 벽 가까이에서 돌리거나 끌면 0보다 작은 자리가 되어 저장이 막히므로 안으로 맞춤 */
    for(const o of D.objects)if(!parked(o)){o.x=Math.max(0,o.x);o.y=Math.max(0,o.y)}
-   if(!okRooms(R())||R().some(r=>{const b=box(r.p);return b.x+b.w>4e6||b.y+b.h>4e6})){load(before);msg('방이 너무 멀리 떨어집니다. 가까이 놓으세요.');draw();return false}
-   V.x-=m[0]*V.s;V.y-=m[1]*V.s;if(snap()===before)return true;undo.push(before);if(undo.length>60)undo.shift();redo.length=0;changed=true;stash();if(keep===sel)check();draw();return true}
-  function check(){if(sel?.room&&!room(sel.room)||sel?.obj!=null&&!D.objects[sel.obj]||sel?.wall!=null&&sel.wall>=cur().p.length||sel?.door!=null&&!cur().d[sel.door])sel=null;if(!floors(R()).includes(floor)){floor=floors(R())[0]||'';fit()}}
-  function step(from,to){if(!from.length)return;to.push(snap());load(from.pop());stash();stop();check();draw()}
+   if(!okRooms(R())||R().some(r=>{const b=box(r.p);return b.x+b.w>4e6||b.y+b.h>4e6})){const many=R().length>60;back();msg(many?'방은 60개까지 놓을 수 있습니다.':'방이 너무 멀리 떨어집니다. 가까이 놓으세요.');draw();return false}
+   V.x-=m[0]*V.s;V.y-=m[1]*V.s;if(snap()===before)return true;undo.push({s:before,sel:keep,floor:was,m});if(undo.length>60)undo.shift();redo.length=0;changed=true;stash();if(keep===sel)check();draw();return true}
+  function check(){if(sel?.room&&!room(sel.room)||sel?.obj!=null&&!D.objects[sel.obj]||sel?.wall!=null&&sel.wall>=cur().p.length||sel?.door!=null&&!cur().d[sel.door])sel=room(sel.room)?{room:sel.room}:null;/* v119: 되돌리면 방 고름까지 풀렸음 */if(!floors(R()).includes(floor)){floor=floors(R())[0]||'';fit()}}
+  /* v119: 되돌리면 고른 것의 번호가 다른 기둥·벽을 가리켜 엉뚱한 것이 지워졌음 → 고른 것과 층도 그때로 */
+  function step(from,to,k){if(!from.length)return;const v=from.pop(),f=floor;to.push({s:snap(),sel,floor,m:v.m});load(v.s);sel=v.sel;floor=v.floor;V.x+=k*v.m[0]*V.s;V.y+=k*v.m[1]*V.s;stash();stop();check();if(floor!==f)fit();aim();draw()}
   const stop=()=>{mode='';fill=null;ghost=[]};
   /* v119: 벽을 새로 고를 때마다 오른쪽(아래쪽) 끝이 움직이게. 전에는 도는 방향을 따라가 아래 벽은 왼쪽이 움직였고, 앞 벽에서 고른 쪽이 남았음 */
   const aim=()=>{if(sel?.wall!=null){const e=edge(cur().p,sel.wall);end=(e.h?e.dx:e.dy)>0}};
@@ -121,8 +126,8 @@ const Room112=(()=>{
     const b=box(r.p),spot=label(r),[x0,y0]=S(...spot),t=(on?'✥ ':'')+r.n,w=[...t].reduce((s,c)=>s+(c.charCodeAt(0)>255?13:8),0)+18;
     /* v119: 이름표가 구석의 서가를 가렸음 → 위쪽 벽이 넉넉하고 그 위에 다른 방이 없으면 벽 바깥에 */
     const top=edge(r.p,near(r,spot[0]+60,spot[1]).i),free=top.h&&top.len*V.s>w*2+50&&!rooms.some(o=>o!==r&&hits(box(o.p),{x:spot[0],y:spot[1]-44/V.s,w:w/V.s,h:40/V.s})),x=x0-(free?9:0),y=y0-(free?42:0);if(b.w*V.s>30)out.push('<g data-name="'+r.id+'" style="cursor:'+(on?'move':'pointer')+'"><rect x="'+(x+7)+'" y="'+(y+7)+'" width="'+Math.max(w,44)+'" height="28" rx="7" fill="'+(on?'#0b6b60':'#eaf2f0')+'" stroke="#0b6b60"/>'+T(x+16,y+26,t,13,on?'#fff':'#0b4f47','start','font-weight="700"')+'</g>')}
-   const laid=[];for(const {r,i,e,act} of dims.filter(d=>d.act||d.e.len*V.s>34).sort((a,b)=>b.act-a.act||b.e.len-a.e.len)){const a=S(...e.a),b=S(...e.b),t=asM(e.len)+' m',w=t.length*8.4+16,x=(a[0]+b[0])/2+e.dy*(w/2+9),y=(a[1]+b[1])/2-e.dx*20;
-    const q={x:x-w/2,y:y-12,w,h:24};if(laid.some(z=>hits(z,q)))continue;laid.push(q);
+   const laid=[];for(const {r,i,e,act} of dims.filter(d=>d.act||d.e.len*V.s>34).sort((a,b)=>b.act-a.act||b.e.len-a.e.len)){const a=S(...e.a),b=S(...e.b),t=asM(e.len)+' m',w=t.length*8.4+16;let x=(a[0]+b[0])/2+e.dy*(w/2+9),y=(a[1]+b[1])/2-e.dx*20;
+    /* v119: 벽 바깥 자리가 다른 숫자와 겹치면 벽 안쪽에 */const spot2=[[x,y],[x-e.dy*(w+18),y+e.dx*40]].find(([a,b])=>!laid.some(z=>hits(z,{x:a-w/2,y:b-12,w,h:24})));if(!spot2)continue;[x,y]=spot2;const q={x:x-w/2,y:y-12,w,h:24};laid.push(q);
     out.push('<g data-dim="'+r.id+':'+i+'" style="cursor:pointer"><rect x="'+(x-Math.max(w,44)/2)+'" y="'+(y-18)+'" width="'+Math.max(w,44)+'" height="36" fill="transparent"/><rect x="'+q.x+'" y="'+q.y+'" width="'+w+'" height="24" rx="6" fill="'+(act?'#0b6b60':'#fff')+'" stroke="#0b6b60"/>'+T(x,y+5,t,14,act?'#fff':'#0b4f47','middle','font-weight="700"')+'</g>')}
    for(const b of ghost){const [x,y]=S(b.x,b.y);out.push('<rect x="'+x+'" y="'+y+'" width="'+b.w*V.s+'" height="'+b.h*V.s+'" fill="#0b6b60" fill-opacity=".28" stroke="#0b6b60" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>')}
    if(fill?.area&&fill.drawn){const a=fill.area,[x,y]=S(a.x,a.y);out.push('<rect x="'+x+'" y="'+y+'" width="'+a.w*V.s+'" height="'+a.h*V.s+'" fill="none" stroke="#ea8b18" stroke-width="2" stroke-dasharray="8 5" pointer-events="none"/>')}
@@ -146,9 +151,14 @@ const Room112=(()=>{
   const read=()=>{const p=q('[data-read]');if(!p)return;const w=q('[data-i=nw]')?[span('nw',1000),span('nh',1000)]:[span('len',MIN)];p.textContent=w.includes(null)?'숫자로 적으세요. 12.8은 12.8 m, 12800은 12,800 mm로 읽습니다.':w.length>1?'가로 '+asM(w[0])+' m, 세로 '+asM(w[1])+' m로 그립니다.':asM(w[0])+' m ('+num(w[0])+' mm)'};
   /* v119: 그리는 순서. 누르면 그 일로 바로 감 */
   const steps=r=>{const o=sel?.obj!=null?D.objects[sel.obj]:null,at=mode==='new'||!r?0:fill||o?.k==='서가'?3:mode==='door'||sel.door!=null||o?2:sel.wall!=null?1:0;return '<div class="steps112" role="group" aria-label="그리는 순서">'+[['up','방'],['walls','벽 길이'],['pickdoor','문·기둥'],['fill','서가']].map(([a,t],i)=>'<button type="button" class="btn" data-a="'+a+'"'+(at===i?' aria-current="step"':'')+(r&&mode!=='new'?'':' disabled')+'><b>'+(i+1)+'</b>'+t+'</button>').join('')+'</div>'};
+  const FLOORS='<datalist id="floors112">'+['지하 2층','지하 1층','1층','2층','3층','4층'].map(f=>'<option value="'+f+'">').join('')+'</datalist>';
   const Bt=(a,t,c='',x='')=>'<button type="button" class="btn '+c+'" data-a="'+a+'" '+x+'>'+t+'</button>';
-  function panel(){const r=cur(),w=waiting(),lost=stray(),h=r||!R().length?[steps(r)]:[];
-   if(mode==='new'||!R().length){h.push('<h3>방 모양 고르기</h3><div class="shapes112" role="group" aria-label="방 모양">'+[['rect','네모'],['L','ㄱ자'],['U','ㄷ자'],['T','ㅜ자']].map(([k,t])=>'<button type="button" class="btn" data-shape="'+k+'" aria-pressed="'+(shape===k)+'">'+icon(k)+t+'</button>').join('')+'</div><div class="pair112">'+F('가로','nw',dlg.dataset.nw??'10',LEN)+F('세로','nh',dlg.dataset.nh??'8',LEN)+'</div>'+READ+'<div class="pair112">'+F('방 이름','nn',dlg.dataset.nn||'제'+(R().length+1)+'서고','maxlength="40"')+F('층','nf',dlg.dataset.nf||floor||'1층','maxlength="20" list="floors112"')+'</div><datalist id="floors112">'+['지하 2층','지하 1층','1층','2층','3층','4층'].map(f=>'<option value="'+f+'">').join('')+'</datalist>'
+  /* v119: 칸을 고치고 바로 단추를 누르면, 누르는 사이 옆 칸이 다시 그려져 그 누름이 사라졌음 → 누름이 끝난 뒤에 그림 */
+  let press=0,late=false;const calm=()=>{press=0;if(late&&dlg.isConnected)panel()};
+  dlg.addEventListener('pointerdown',e=>{const a=document.activeElement;clearTimeout(press);press=e.target.closest('button')&&a!==e.target&&side.contains(a)&&a.matches('input,select')?-1:0},true);
+  for(const t of ['pointerup','pointercancel'])dlg.addEventListener(t,()=>{if(press===-1)press=setTimeout(calm,400)},true);
+  function panel(){if(press){late=true;return}late=false;const r=cur(),w=waiting(),lost=stray(),h=r||!R().length?[steps(r)]:[];
+   if(mode==='new'||!R().length){h.push('<h3>방 모양 고르기</h3><div class="shapes112" role="group" aria-label="방 모양">'+[['rect','네모'],['L','ㄱ자'],['U','ㄷ자'],['T','ㅜ자']].map(([k,t])=>'<button type="button" class="btn" data-shape="'+k+'" aria-pressed="'+(shape===k)+'">'+icon(k)+t+'</button>').join('')+'</div><div class="pair112">'+F('가로','nw',dlg.dataset.nw??'10',LEN)+F('세로','nh',dlg.dataset.nh??'8',LEN)+'</div>'+READ+'<div class="pair112">'+F('방 이름','nn',dlg.dataset.nn||'제'+(R().length+1)+'서고','maxlength="40"')+F('층','nf',dlg.dataset.nf||floor||'1층','maxlength="20" list="floors112"')+'</div>'+FLOORS+''
      +(!R().length&&racks().some(o=>!parked(o))?'<hr>'+Bt('wrap','지금 서가 배치를 둘러싸는 방 만들기')+'<p class="sm mut">도면에서 서가 자리를 이미 맞춰 두었을 때 씁니다. 모양을 골라 새로 놓으면 서가는 ‘아직 놓지 않은 서가’로 옮겨집니다.</p>':'')+'<div class="foot112"><p class="sm mut">대강 적어도 됩니다. 놓은 뒤 벽마다 고칩니다.</p><div class="row112">'+(R().length?Bt('stop','닫기'):'')+Bt('make','이 방 놓기','p')+'</div></div>')}
    else if(mode==='door')h.push('<h3>문·기둥</h3><p>그림에서 <b>문이 있는 벽</b>을 누르세요. 누른 자리에 문이 달립니다.</p><div class="row112">'+Bt('column','기둥 놓기')+Bt('up','그만')+'</div>');
    else if(fill){const n=waiting().length;h.push('<h3>'+esc(r.n)+' · 서가 채우기</h3><p class="sm">'+(fill.drawn?'주황 점선 안에만 채웁니다.':'방 전체에 채웁니다.')+' 방 안을 끌면 그만큼만 채웁니다.</p><div class="row112" role="group" aria-label="서가 방향">'+[['h','가로로 길게'],['v','세로로 길게']].map(([k,t])=>'<button type="button" class="chip" data-dir="'+k+'" aria-pressed="'+(fill.dir===k)+'">'+t+'</button>').join('')+'</div>'
@@ -159,8 +169,8 @@ const Room112=(()=>{
      +'<p class="sm mut">기둥, 문 앞 90cm, 벽은 비켜서 놓습니다. 국가기록원 기준(NAK 11:2025)의 권장 통로는 서가 사이 700~1,000mm, 중앙 통로 1,500~2,000mm입니다.'+(fill.aisle<700||fill.main<1500?' <b>지금 값은 권고보다 좁습니다.</b>':'')+'</p><div class="foot112"><p class="note112" role="status"><b>'+ghost.length+'개</b>가 들어갑니다'+(fill.miss>0?'. '+fill.miss+'개는 자리가 모자랍니다':'')+(fill.first?'<br><span class="sm">'+esc(fill.first)+'</span>':'')+'</p><div class="row112">'+Bt('stop','취소')+Bt('place','이대로 놓기','p',ghost.length?'':'disabled')+'</div></div>')}
    else if(sel?.wall!=null){const e=edge(r.p,sel.wall),side=k=>{const a=e.h?(k?e.dx:-e.dx):(k?e.dy:-e.dy);return e.h?(a>0?'오른쪽':'왼쪽'):(a>0?'아래쪽':'위쪽')};h.push('<h3>벽 길이</h3><div class="pair112">'+F('길이','len',asM(e.len),LEN)+Bt('setlen','적용','p')+'</div>'+READ+'<div class="row112" role="group" aria-label="움직일 쪽">'+((e.h?e.dx:e.dy)>0?[0,1]:[1,0]).map(k=>'<button type="button" class="chip" data-end="'+k+'" aria-pressed="'+(end===!!k)+'">'+side(k)+'이 움직임</button>').join('')+'</div><p class="sm mut">주황 점선 벽이 움직입니다. 고른 벽은 끌어서 옮길 수도 있습니다.</p>'+Bt('nextwall','다음 벽 ▶')+'<div class="row112">'+Bt('door','문 달기')+Bt('dent','안으로 들이기')+Bt('bump','밖으로 내기')+'</div>'+Bt('up','방 전체 보기'))}
    else if(sel?.door!=null){const z=r.d[sel.door];h.push('<h3>문</h3>'+F('너비 mm','dw',z.w,NUM)+'<p class="sm mut">문을 끌면 벽을 따라 움직이고 다른 벽으로도 옮겨집니다.</p><div class="row112">'+Bt('deldoor','문 지우기')+Bt('up','방 전체 보기')+'</div>')}
-   else if(sel?.obj!=null){const o=D.objects[sel.obj],b=mm(o,fp),rack=o.k==='서가';h.push('<h3>'+esc(o.t)+(o.dup44?' <span class="sm mut">계획용</span>':'')+'</h3>'+(rack?'<p class="sm">'+spec(o).bays+'련 '+spec(o).levels+'칸 · '+num(b.w)+' × '+num(b.h)+' mm</p>':'<div class="pair112">'+F('가로 mm','ow',b.w,NUM)+F('세로 mm','oh',b.h,NUM)+'</div>')+'<p class="sm mut">끌어서 옮깁니다. 벽과 옆 서가에 줄이 맞으면 붙습니다. 화살표 키는 50mm씩 움직입니다.</p><div class="row112">'+(rack?Bt('turn','90° 돌리기')+(o.dup44?Bt('delobj','지우기'):Bt('unplace','방에서 빼기')):Bt('copyobj','복제')+Bt('delobj','지우기'))+'</div>')}
-   else if(r){const c=inRoom(r),rk=c.filter(o=>o.k==='서가');h.push('<h3>방</h3><div class="pair112">'+F('방 이름','rn',r.n,'maxlength="40"')+F('층','rf',r.f,'maxlength="20" list="floors112"')+'</div><datalist id="floors112">'+['지하 2층','지하 1층','1층','2층','3층','4층'].map(f=>'<option value="'+f+'">').join('')+'</datalist><p class="sm">넓이 '+(area(r.p)/1e6).toFixed(1)+'㎡ · 서가 '+rk.length+'개 · 문 '+r.d.length+'개</p>'+Bt('fill','서가 채우기','p')+'<div class="row112">'+Bt('pickdoor','문 달기')+Bt('column','기둥 놓기')+Bt('rotroom','90° 돌리기')+Bt('fliproom','좌우 뒤집기')+Bt('copyroom','방 복제')+(rk.length?Bt('clearroom','서가 모두 빼기'):'')+Bt('delroom','방 지우기')+'</div><p class="sm mut">벽이나 숫자를 누르면 길이를 고칩니다. 초록 이름표를 끌면 방이 안의 것과 함께 움직이고, 옆 방에 가까이 대면 붙습니다.</p>')}
+   else if(sel?.obj!=null){const o=D.objects[sel.obj],b=mm(o,fp),rack=o.k==='서가',gone=ctx.gone?.(o);h.push('<h3>'+esc(o.t)+(o.dup44?' <span class="sm mut">계획용</span>':'')+'</h3>'+(gone?'<div class="warn112"><b>[서가·칸]에 없는 서가입니다.</b> 이름을 바꾸거나 지운 서가이면 [지우기]를 누르세요.</div>':'')+(rack?'<p class="sm">'+spec(o).bays+'련 '+spec(o).levels+'칸 · '+num(b.w)+' × '+num(b.h)+' mm</p>':'<div class="pair112">'+F('가로 mm','ow',b.w,NUM)+F('세로 mm','oh',b.h,NUM)+'</div>')+'<p class="sm mut">끌어서 옮깁니다. 벽과 옆 서가에 줄이 맞으면 붙습니다. 화살표 키는 50mm씩 움직입니다.</p><div class="row112">'+(rack?Bt('turn','90° 돌리기')+(o.dup44?'':Bt('unplace','방에서 빼기'))+(o.dup44||gone?Bt('delobj','지우기'):''):Bt('copyobj','복제')+Bt('delobj','지우기'))+'</div>')}
+   else if(r){const c=inRoom(r),rk=c.filter(o=>o.k==='서가');h.push('<h3>방</h3><div class="pair112">'+F('방 이름','rn',r.n,'maxlength="40"')+F('층','rf',r.f,'maxlength="20" list="floors112"')+'</div>'+FLOORS+'<p class="sm">넓이 '+(area(r.p)/1e6).toFixed(1)+'㎡ · 서가 '+rk.length+'개 · 문 '+r.d.length+'개</p>'+Bt('fill','서가 채우기','p')+'<div class="row112">'+Bt('pickdoor','문 달기')+Bt('column','기둥 놓기')+Bt('rotroom','90° 돌리기')+Bt('fliproom','좌우 뒤집기')+Bt('copyroom','방 복제')+(rk.length?Bt('clearroom','서가 모두 빼기'):'')+Bt('delroom','방 지우기')+'</div><p class="sm mut">벽이나 숫자를 누르면 길이를 고칩니다. 초록 이름표를 끌면 방이 안의 것과 함께 움직이고, 옆 방에 가까이 대면 붙습니다.</p>')}
    else h.push('<h3>'+esc(floor)+' · 방 '+here().length+'개</h3><p class="sm">방 이름을 눌러 고르세요.</p><div class="list112">'+here().map(x=>'<button type="button" class="btn" data-room="'+x.id+'">'+esc(x.n)+' · 서가 '+inRoom(x).filter(o=>o.k==='서가').length+'개</button>').join('')+'</div>');
    if(R().length&&!fill&&!mode){const hr=here(),dup=hr.filter(a=>hr.some(b=>b!==a&&overlap(a.p,b.p)));if(dup.length)h.push('<div class="warn112"><b>방이 서로 겹칩니다</b> '+dup.map(x=>esc(x.n)).join(', ')+'<br><span class="sm">초록 이름표를 끌어 떼어 놓으세요.</span></div>');if(lost.length)h.push('<div class="warn112"><b>방 밖에 있는 서가 '+lost.length+'개</b> '+Bt('gather','아직 놓지 않은 서가로','s')+'</div>');
     h.push('<section class="wait112"><h3>아직 놓지 않은 서가 '+w.length+'개</h3>'+(w.length?'<p class="sm mut">누르면 '+(r?'이 방':'고른 방')+'의 빈자리에 놓입니다.</p><div class="chips112">'+w.slice(0,120).map(o=>'<button type="button" class="chip sm" data-put="'+D.objects.indexOf(o)+'"'+(r?'':' disabled')+'>'+esc(o.t)+'</button>').join('')+(w.length>120?'<span class="sm">외 '+(w.length-120)+'개</span>':'')+'</div>':'<p class="sm mut">모두 놓았습니다.</p>')+'</section>')}
@@ -169,11 +179,13 @@ const Room112=(()=>{
   const LIM={n:[1,1000],aisle:[0,5000],main:[0,8000],per:[1,20],bays:[1,16]};
   function preview(){const r=cur();if(!r)return stop();const w=waiting(),B=box(r.p);
    const list=w.slice(0,fill.n).map(o=>({o,...spec(o)}));if(fill.plan)while(list.length<fill.n){const s={...profile(1),bays:fill.bays,length:fill.bays*900};list.push({s,...s})}
-   const two=list.some(x=>x.faces===2&&!x.drive)?fill.aisle:100,[px,py]=fill.dir==='h'?[100,two]:[two,100];fill.area=fill.drawn||{x:B.x+px,y:B.y+py,w:B.w-px*2,h:B.h-py*2};fill.list=list;ghost=plan(r,blocks(r),list,{area:fill.area,dir:fill.dir,aisle:fill.aisle,main:fill.main,per:fill.per,right:fill.corner[0]==='1',down:fill.corner[1]==='1'});fill.miss=list.length-ghost.length;
+   const two=list.some(x=>x.faces===2&&!x.drive)?fill.aisle:100,[px,py]=fill.dir==='h'?[100,two]:[two,100];fill.area=fill.drawn||{x:B.x+px,y:B.y+py,w:B.w-px*2,h:B.h-py*2};fill.list=list;ghost=plan(r,blocks(r,fill.aisle),list,{area:fill.area,dir:fill.dir,aisle:fill.aisle,main:fill.main,per:fill.per,right:fill.corner[0]==='1',down:fill.corner[1]==='1'});fill.miss=list.length-ghost.length;
    const names=list.slice(0,ghost.length).filter(x=>x.o).map(x=>x.o.t);fill.first=names.length?names[0]+(names.length>1?' → '+names[names.length-1]+' 순서로 놓습니다':'')+(ghost.length>names.length?' · 계획용 '+(ghost.length-names.length)+'개':''):''}
-  const blocks=(r,skip)=>[...inRoom(r).filter(o=>o!==skip&&!['메모','화살표'].includes(o.k)).map(o=>mm(o,fp)),...r.d.map(z=>doorway(r,z))];
+  /* v119: 먼저 놓은 서가 옆에도 통로(gap)를 둠(전에는 두 번에 나눠 채우면 맞붙었음). 붙어 있는 옆방에 단 문 앞도 비움 */
+  const blocks=(r,gap=0)=>[...inRoom(r).filter(o=>!['메모','화살표'].includes(o.k)).map(o=>{const b=mm(o,fp),g=o.k==='서가'?gap:0;return {x:b.x-g,y:b.y-g,w:b.w+g*2,h:b.h+g*2}}),
+   ...R().filter(v=>v.f===r.f).flatMap(v=>v.d.filter(z=>v===r||near(r,z.x,z.y).d<=300).map(z=>doorway(r,v===r?z:{...z,...stick(r,z)})))];
   const seat=(o,b)=>{const s=spec(o),flat=Math.abs(b.w-s.length)<1&&b.w!==b.h||b.w>b.h&&Math.abs(b.h-s.depth)<1;o.w=flat?3:2;o.h=flat?2:3;o.x=b.x/U;o.y=b.y/U};
-  const name2=(base,used)=>{let t=base,i=2;while(used.has(t))t=base+' '+i++;return t};
+  const name2=(base,used)=>{let t=base,i=2;while(used.has(t))t=base.slice(0,36)+' '+i++;return t};
   function add(p,n,f){const same=R().filter(r=>r.f===f).map(r=>box(r.p)),loose=same.length?[]:D.objects.filter(o=>!parked(o)&&!roomOf(R(),mm(o,fp))).map(o=>mm(o,fp)),all=[...same,...loose],X=all.length?Math.max(...all.map(b=>b.x+b.w))+1000:U,Y=same.length?Math.min(...same.map(b=>b.y)):R().length?Math.max(...R().map(r=>{const b=box(r.p);return b.y+b.h}))+GAP:U;
    const r={id:nid(),n:name2(n,new Set(R().map(x=>x.n))),f,p:p.map(v=>[v[0]+X,v[1]+Y]),d:[]};R().push(r);floor=f;sel={room:r.id};return r}
   const val=a=>q('[data-i="'+a+'"]')?.value.trim()??'';
@@ -181,14 +193,16 @@ const Room112=(()=>{
   function turnRoom(r,f){const c=inRoom(r),B=box(r.p),m=c.map(o=>[o,mm(o,fp)]);r.p=f.p(r.p.map(v=>[v[0]-B.x,v[1]-B.y]),B).map(v=>[v[0]+B.x,v[1]+B.y]);r.d=r.d.map(z=>{const [x,y]=f.q(z.x-B.x,z.y-B.y,B);return {...z,x:x+B.x,y:y+B.y}});
    for(const [o,b] of m){const [x,y]=f.q(b.x+b.w/2-B.x,b.y+b.h/2-B.y,B);if(f.turn)[o.w,o.h]=[o.h,o.w];const s=mm(o,fp);o.x=(x+B.x-s.w/2)/U;o.y=(y+B.y-s.h/2)/U}}
   /* v113: [완료 · 저장] 전에 앱이 닫히거나 새로 고침되면 그린 것이 모두 사라졌음 → 바꿀 때마다 이 기기에 적어 두고, 다시 열 때 이어 그림. exitRisk32가 changed112로 닫기 전에 물음 */
-  const stash=()=>ctx.draft?.({rooms112:D.rooms112,objects:D.objects,...(D.room44?{room44:D.room44}:{})});dlg.changed112=()=>changed;if(ctx.resumed)changed=true;
+  const stash=()=>ctx.draft?.({rooms112:D.rooms112,objects:D.objects,...(D.room44?{room44:D.room44}:{}),...(D.plan42?{plan42:D.plan42}:{})});dlg.changed112=()=>changed;if(ctx.resumed)changed=true;
+  /* 등록 서가는 ‘아직 놓지 않은 서가’로, 계획용 서가와 기둥은 지움 */
+  const empty=L=>{const c=new Set(L.filter(o=>o.k!=='서가'||o.dup44));for(const o of L)if(!c.has(o))park(o,D.objects.indexOf(o));D.objects=D.objects.filter(o=>!c.has(o))};
   const act={
-   undo:()=>step(undo,redo),redo:()=>step(redo,undo),
+   undo:()=>step(undo,redo,1),redo:()=>step(redo,undo,-1),
    fit:()=>{fit();draw()},in:()=>zoom(1.35),out:()=>zoom(1/1.35),
    new:()=>{stop();mode='new';for(const k of ['nw','nh','nn','nf'])delete dlg.dataset[k];panel()},stop:()=>{stop();draw()},up:()=>{stop();sel={room:sel.room};draw()},
    walls:()=>{stop();sel={room:sel.room,wall:0};aim();draw()},pickdoor:()=>{stop();mode='door';sel={room:sel.room};draw()},
    nextwall:()=>{if(act.setlen()===false)return;const r=cur();sel={room:r.id,wall:((sel.wall??-1)+1)%r.p.length};aim();draw();const i=q('[data-i=len]');i.focus({preventScroll:true});i.select()},
-   make:()=>{const w=span('nw',1000),h=span('nh',1000);if(w==null||h==null)return msg('가로와 세로를 1 m에서 100 m 사이로 적으세요. 예: 12.8');const n=val('nn')||'서고',f=val('nf')||'1층';for(const k of ['nw','nh','nn','nf'])delete dlg.dataset[k];commit(()=>{if(!R().length){D.objects.forEach((o,i)=>{if(o.k==='서가')park(o,i)});delete D.room44}add(SH[shape](w,h),n,f)});stop();fit();draw();msg('방을 놓았습니다. 벽이나 숫자를 누르면 길이를 고칩니다.')},
+   make:()=>{const w=span('nw',1000),h=span('nh',1000);if(w==null||h==null)return msg('가로와 세로를 1 m에서 100 m 사이로 적으세요. 예: 12.8');const n=val('nn')||'서고',f=val('nf')||'1층';if(!commit(()=>{if(!R().length){D.objects.forEach((o,i)=>{if(o.k==='서가')park(o,i)});delete D.room44}add(SH[shape](w,h),n,f)}))return;for(const k of ['nw','nh','nn','nf'])delete dlg.dataset[k];stop();fit();draw();msg('방을 놓았습니다. 벽이나 숫자를 누르면 길이를 고칩니다.')},
    wrap:()=>{commit(()=>{const b=D.objects.filter(o=>!parked(o)).map(o=>mm(o,fp)),B=D.room44?{x:0,y:0,w:D.room44.w,h:D.room44.h}:(()=>{const x=Math.min(...b.map(v=>v.x))-U,y=Math.min(...b.map(v=>v.y))-U;return {x,y,w:Math.max(...b.map(v=>v.x+v.w))+U-x,h:Math.max(...b.map(v=>v.y+v.h))+U-y}})();delete D.room44;floor=val('nf')||'1층';const r={id:nid(),n:val('nn')||'제1서고',f:floor,p:tidy(SH.rect(B.w,B.h).map(v=>[v[0]+B.x,v[1]+B.y])),d:[]};R().push(r);sel={room:r.id}});stop();fit();draw()},
    setlen:()=>{const r=cur(),n=span('len',MIN);if(n==null){msg('벽 길이를 0.1 m에서 100 m 사이로 적으세요. 예: 12.8');return false}
     const done=commit(()=>resize(r,setLen(r,sel.wall,n,end)||setLen(r,sel.wall,n,!end)));
@@ -200,40 +214,45 @@ const Room112=(()=>{
    turn:()=>commit(()=>{const o=D.objects[sel.obj],b=mm(o,fp);[o.w,o.h]=[o.h,o.w];const c=mm(o,fp);o.x=(b.x+b.w/2-c.w/2)/U;o.y=(b.y+b.h/2-c.h/2)/U}),
    unplace:()=>commit(()=>{park(D.objects[sel.obj],sel.obj);sel=sel.room?{room:sel.room}:null}),
    delobj:()=>commit(()=>{D.objects.splice(sel.obj,1);sel=sel.room?{room:sel.room}:null}),
-   copyobj:()=>commit(()=>{const o=clone(D.objects[sel.obj]);o.x+=o.w+1;sel={room:sel.room,obj:D.objects.push(o)-1}}),
+   copyobj:()=>commit(()=>{const o=clone(D.objects[sel.obj]),r=cur();o.x+=o.w+1;if(r&&!roomOf([r],mm(o,fp))){msg('오른쪽에 놓을 자리가 없습니다. 왼쪽으로 옮긴 뒤 복제하세요.');return false}sel={room:sel.room,obj:D.objects.push(o)-1}}),
    fill:()=>{const w=waiting().length,none=!w;fill={dir:'h',n:w||10,aisle:900,main:1500,per:5,corner:'00',plan:none,bays:6,drawn:null};mode='fill';fit(cur());preview();const h=ghost.length;fill.dir='v';preview();if(ghost.length<=h){fill.dir='h';preview()}draw()},
    place:()=>{const r=cur(),g=ghost,list=fill.list;commit(()=>{const used=new Set(racks().map(o=>o.t));let k=1;g.forEach((b,i)=>{let o=list[i].o;if(!o){while(used.has('계획 '+num42(k)))k++;const t='계획 '+num42(k);used.add(t);o={k:'서가',t,x:0,y:0,w:2,h:3,spec:list[i].s,dup44:1};D.objects.push(o)}seat(o,b)})});stop();sel={room:r.id};draw();msg(g.length+'개를 놓았습니다. 고칠 서가는 눌러서 고른 뒤 끌어 옮기세요.')},
    rotroom:()=>commit(()=>{turnRoom(cur(),{turn:1,p:(p,B)=>p.map(v=>[B.h-v[1],v[0]]),q:(x,y,B)=>[B.h-y,x]})}),
    fliproom:()=>commit(()=>{turnRoom(cur(),{p:(p,B)=>p.map(v=>[B.w-v[0],v[1]]).reverse(),q:(x,y,B)=>[B.w-x,y]})}),
-   copyroom:()=>{commit(()=>{const r=cur(),B=box(r.p),kept=inRoom(r).filter(o=>o.k!=='서가').map(clone),c=add(r.p.map(v=>[v[0]-B.x,v[1]-B.y]),r.n,r.f),N=box(c.p),dx=N.x-B.x,dy=N.y-B.y;c.d=r.d.map(z=>({...z,x:z.x+dx,y:z.y+dy}));for(const o of kept){o.x+=dx/U;o.y+=dy/U;D.objects.push(o)}});fit();draw();msg('모양, 문, 기둥을 복제했습니다. 서가는 복제하지 않습니다.')},
-   clearroom:()=>commit(()=>{for(const o of inRoom(cur()))if(o.k==='서가'&&!o.dup44)park(o,D.objects.indexOf(o));const gone=new Set(inRoom(cur()).filter(o=>o.dup44));D.objects=D.objects.filter(o=>!gone.has(o))}),
-   delroom:()=>{const r=cur(),n=r.n;commit(()=>{const c=new Set(inRoom(r));for(const o of c)if(o.k==='서가'&&!o.dup44)park(o,D.objects.indexOf(o));D.objects=D.objects.filter(o=>!c.has(o)||o.k==='서가'&&!o.dup44);D.rooms112=R().filter(x=>x!==r);sel=null;if(!here().length)floor=floors(R())[0]||''});fit();draw();msg(n+' 방을 지웠습니다. 서가는 ‘아직 놓지 않은 서가’로 돌아갔습니다. [되돌리기]로 살릴 수 있습니다.')},
+   copyroom:()=>{if(!commit(()=>{const r=cur(),B=box(r.p),kept=inRoom(r).filter(o=>o.k!=='서가').map(clone),c=add(r.p.map(v=>[v[0]-B.x,v[1]-B.y]),r.n,r.f),N=box(c.p),dx=N.x-B.x,dy=N.y-B.y;c.d=r.d.map(z=>({...z,x:z.x+dx,y:z.y+dy}));for(const o of kept){o.x+=dx/U;o.y+=dy/U;D.objects.push(o)}}))return;fit();draw();msg('모양, 문, 기둥을 복제했습니다. 서가는 복제하지 않습니다.')},
+   clearroom:()=>commit(()=>empty(inRoom(cur()).filter(o=>o.k==='서가'))),
+   delroom:()=>{const r=cur(),n=r.n;commit(()=>{empty(inRoom(r));D.rooms112=R().filter(x=>x!==r);sel=null;if(!here().length)floor=floors(R())[0]||''});fit();draw();msg(n+' 방을 지웠습니다. 서가는 ‘아직 놓지 않은 서가’로 돌아갔습니다. [되돌리기]로 살릴 수 있습니다.')},
    gather:()=>commit(()=>{for(const o of stray())park(o,D.objects.indexOf(o))}),
-   cancel:()=>shut(),done:()=>{if(!R().length)return msg('방이 없습니다. 방을 하나 이상 놓거나 [취소]로 닫으세요.');ctx.draft?.(null);ctx.done(D);dlg.close();dlg.remove()}
+   cancel:()=>shut(),done:()=>{if(!R().length)return msg('방이 없습니다. 방을 하나 이상 놓거나 [취소]로 닫으세요.');if(ctx.done(clone(D))===false)return msg('저장하지 못했습니다. 그린 것은 이 기기에 남아 있습니다. 저장 공간을 확인하고 다시 누르세요.');ctx.draft?.(null);bye()}
   };
+  /* v119: 방 밖으로 끌면 다른 층 방으로 들어가 화면에서 사라졌음 → 서가·기둥은 이 층의 방 안에만 놓임 */
+  function nudge(dx,dy){let out=false;commit(()=>{const o=D.objects[sel.obj],was=roomOf(here(),mm(o,fp));o.x=Math.max(0,o.x+dx/U);o.y=Math.max(0,o.y+dy/U);const r=roomOf(here(),mm(o,fp));if(was&&!r&&!['메모','화살표'].includes(o.k)){out=true;return false}sel={...sel,room:r?.id||null}});if(out){draw();msg('방 밖에는 놓을 수 없어 제자리로 돌려놓았습니다.')}}
   function dent(out){const r=cur();commit(()=>{const v=notch(r,sel.wall,out);if(!v){msg('이 벽에는 '+(out?'내밀':'들일')+' 자리가 없습니다.');return false}put(v.r);sel={room:r.id,wall:v.i};aim()})}
-  async function shut(){if(changed&&!await ask61('그린 배치도를 저장하지 않고 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;ctx.draft?.(null);dlg.close();dlg.remove()}
+  /* v119: Esc를 잇달아 누르면 브라우저가 창을 억지로 닫아, 닫힌 창이 남고 저장 안 함 경고가 계속 떴음 → 다시 엶 */
+  let ending=false;const bye=()=>{ending=true;dlg.close();dlg.remove()};dlg.onclose=()=>{if(!ending&&dlg.isConnected){document.querySelectorAll('dialog.ask61[open]').forEach(d=>d.close());dlg.showModal();draw()}};
+  async function shut(){if(changed&&!await ask61('그린 배치도를 저장하지 않고 닫을까요?',{ok:'저장하지 않고 닫기',danger:1}))return;if(changed)ctx.draft?.(null);bye()}
   function zoom(k,cx,cy){const b=svg.getBoundingClientRect();cx??=b.width/2;cy??=b.height/2;const s=Math.min(1,Math.max(.004,V.s*k)),f=s/V.s;V={s,x:cx-(cx-V.x)*f,y:cy-(cy-V.y)*f};paint()}
   let raf=0;const paint=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(dlg.isConnected)svg.innerHTML=picture()})};
-  dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.a){msg('');act[d.a]()}
+  dlg.addEventListener('click',e=>{clearTimeout(press);press=0;const b=e.target.closest('button');if(!b){if(late)panel();return}const d=b.dataset;if(d.a){msg('');act[d.a]()}
    else if(d.floor!=null){stop();floor=d.floor;sel=null;fit();draw()}
    else if(d.shape){shape=d.shape;panel()}
    else if(d.room){sel={room:d.room};draw()}
    else if(d.end){end=d.end==='1';draw()}
    else if(d.dir){fill.dir=d.dir;preview();draw()}
    else if(d.step){const [k,v]=d.step.split(':');set(k,fill[k]+ +v);}
-   else if(d.put){const r=cur(),o=D.objects[+d.put],B=box(r.p),s=spec(o);let b=null;for(const dir of B.h>B.w*1.6?['v','h']:['h','v']){b=plan(r,blocks(r),[s],{area:{x:B.x+300,y:B.y+300,w:B.w-600,h:B.h-600},dir,aisle:900,main:1500,per:5})[0];if(b)break}if(!b)return msg(o.t+'을(를) 놓을 빈자리가 없습니다.');commit(()=>{seat(o,b);sel={room:r.id,obj:+d.put}})}});
+   else if(d.put){const r=cur(),o=D.objects[+d.put],B=box(r.p),s=spec(o);let b=null,tight=false;for(const gap of [900,0]){for(const dir of B.h>B.w*1.6?['v','h']:['h','v']){b=plan(r,blocks(r,gap),[s],{area:{x:B.x+300,y:B.y+300,w:B.w-600,h:B.h-600},dir,aisle:900,main:1500,per:5})[0];if(b)break}if(b){tight=!gap;break}}if(!b)return msg(o.t+'을(를) 놓을 빈자리가 없습니다.');commit(()=>{seat(o,b);sel={room:r.id,obj:+d.put}});if(tight)msg('자리가 좁아 옆 서가와 통로 90cm를 두지 못했습니다. 끌어서 맞추세요.')}if(late)panel()});
   function set(k,v){const [lo,hi]=LIM[k];fill[k]=mint(v,lo,k==='n'&&!fill.plan?Math.max(1,waiting().length):hi);preview();draw()}
   side.addEventListener('input',e=>{const k=e.target.dataset.i;if(['nw','nh','nn','nf'].includes(k))dlg.dataset[k]=e.target.value;read()});
+  const bad=()=>{msg('0보다 큰 숫자로 적으세요.');draw()};
   side.addEventListener('change',e=>{const k=e.target.dataset.i,v=e.target.value.trim(),r=cur();
    if(fill&&LIM[k])set(k,v);else if(k==='corner'){fill.corner=v;preview();draw()}else if(k==='plan'){fill.plan=e.target.checked;if(!fill.plan)fill.n=Math.min(fill.n,Math.max(1,waiting().length));preview();draw()}
    else if(k==='rn')commit(()=>{r.n=v||r.n});
    else if(k==='rf'){if(v&&v!==r.f){commit(()=>{const c=inRoom(r),B=box(r.p),same=R().filter(x=>x.f===v).map(x=>box(x.p)),X=same.length?Math.max(...same.map(b=>b.x+b.w))+1000:U,Y=same.length?Math.min(...same.map(b=>b.y)):Math.max(...R().map(x=>{const b=box(x.p);return b.y+b.h}))+GAP,dx=X-B.x,dy=Y-B.y;for(const o of c){o.x+=dx/U;o.y+=dy/U}r.p=r.p.map(q=>[q[0]+dx,q[1]+dy]);r.d=r.d.map(z=>({...z,x:z.x+dx,y:z.y+dy}));r.f=v;floor=v});fit();draw()}}
-   else if(k==='dw')commit(()=>{const z=stick(r,{...r.d[sel.door],w:mint(v,300,10000)});if(!z)return false;r.d[sel.door]=z});
-   else if(k==='ow'||k==='oh')commit(()=>{D.objects[sel.obj][k==='ow'?'w':'h']=mint(v,50,50000)/U})});
+   else if(k==='dw'){if(!(+v>0))return bad();commit(()=>{const z=stick(r,{...r.d[sel.door],w:mint(v,300,10000)});if(!z)return false;r.d[sel.door]=z})}
+   else if(k==='ow'||k==='oh'){if(!(+v>0))return bad();commit(()=>{D.objects[sel.obj][k==='ow'?'w':'h']=mint(v,50,50000)/U})}});
   dlg.addEventListener('keydown',e=>{e.stopPropagation();const inp=e.target.matches('input,select');if(e.key==='Enter'&&e.target.dataset?.i==='len'){e.preventDefault();act.setlen();return}if(inp)return;
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act[e.shiftKey?'redo':'undo']();return}
-   if(sel?.obj!=null&&e.target===svg){const m={ArrowLeft:[-50,0],ArrowRight:[50,0],ArrowUp:[0,-50],ArrowDown:[0,50]}[e.key];if(m){e.preventDefault();commit(()=>{const o=D.objects[sel.obj];o.x=Math.max(0,o.x+m[0]/U);o.y=Math.max(0,o.y+m[1]/U)})}else if(e.key==='Delete'){e.preventDefault();const o=D.objects[sel.obj];act[o.k==='서가'&&!o.dup44?'unplace':'delobj']()}}});
+   if(sel?.obj!=null&&e.target===svg){const m={ArrowLeft:[-50,0],ArrowRight:[50,0],ArrowUp:[0,-50],ArrowDown:[0,50]}[e.key];if(m){e.preventDefault();nudge(...m)}else if(e.key==='Delete'){e.preventDefault();const o=D.objects[sel.obj];act[o.k==='서가'&&!o.dup44?'unplace':'delobj']()}}});
   dlg.oncancel=e=>{e.preventDefault();if(fill||mode&&R().length){act.stop()}else shut()};
   /* ---- 손가락·마우스 ---- 두 손가락은 언제나 화면 옮기기·확대이고 하던 끌기는 취소. 손가락은 먼저 눌러 고른 것만 끌림(실수로 밀리지 않게) */
   const pts=new Map();let g=null,pinch=null;
@@ -255,7 +274,7 @@ const Room112=(()=>{
    if(g.op==='pan'){V={s:V.s,x:g.V.x+p[0]-g.p[0],y:g.V.y+p[1]-g.p[1]}}
    else if(g.op==='fill'){const B=box(cur().p),c=(v,lo,hi)=>Math.round(Math.min(hi,Math.max(lo,v))/50)*50,x0=c(Math.min(w[0],g.w[0]),B.x,B.x+B.w),x1=c(Math.max(w[0],g.w[0]),B.x,B.x+B.w),y0=c(Math.min(w[1],g.w[1]),B.y,B.y+B.h),y1=c(Math.max(w[1],g.w[1]),B.y,B.y+B.h);fill.drawn={x:x0,y:y0,w:x1-x0,h:y1-y0};if(!(g.t>performance.now()-60)){preview();g.t=performance.now()}}
    else if(g.op==='wall'){const r=cur(),e2=edge(r.p,sel.wall),k=e2.h?1:0;let d=k?dy:dx;const v=e2.a[k]+d;let to=Math.round(v/100)*100;for(const o of here())for(const c of o.p)if(!(o===r&&(c===e2.a||c===e2.b))&&Math.abs(c[k]-v)<tol){to=c[k];guides=[k?{y:to}:{x:to}]}g.d=to-e2.a[k];const n=g.d?shift(r,sel.wall,g.d):r;if(n)g.next=n;live={room:n&&n.p.length===r.p.length?n:g.next||r};msg('벽 길이를 바꾸는 중 · '+(g.d>0?'+':'')+num(g.d)+' mm')}
-   else if(g.op==='door'){const z=cur().d[sel.door];let best=null;for(const o of here()){const n=near(o,w[0],w[1]);if(!best||n.d<best.d)best={d:n.d,o}}const s=stick(best.o,{x:w[0],y:w[1],w:z.w});if(s){g.door={id:best.o.id,z:{...s,w:z.w<=s.w?z.w:s.w}};const r=cur();live={room:best.o.id===r.id?{...r,d:r.d.map((v,i)=>i===sel.door?g.door.z:v)}:{...r,d:r.d.map((v,i)=>i===sel.door?g.door.z:v)}}}}
+   else if(g.op==='door'){const z=cur().d[sel.door];let best=null;for(const o of here()){const n=near(o,w[0],w[1]);if(!best||n.d<best.d)best={d:n.d,o}}const s=stick(best.o,{x:w[0],y:w[1],w:z.w});if(s){g.door={id:best.o.id,z:{...s,w:z.w<=s.w?z.w:s.w}};const r=cur();live={room:{...r,d:r.d.map((v,i)=>i===sel.door?g.door.z:v)}}}}
    else if(g.op==='obj'){const o=D.objects[sel.obj],b=mm(o,fp);[g.dx,g.dy]=magnet(o,b,dx,dy,tol);live={objs:new Set([o]),dx:g.dx,dy:g.dy}}
    else if(g.op==='room'){const r=cur();let X=null,Y=null;for(const o of here())if(o!==r){for(const a of r.p)for(const c of o.p){const x=c[0]-a[0],y=c[1]-a[1];if(Math.abs(x-dx)<tol&&(X==null||Math.abs(x-dx)<Math.abs(X-dx)))X=x;if(Math.abs(y-dy)<tol&&(Y==null||Math.abs(y-dy)<Math.abs(Y-dy)))Y=y}}g.dx=X??Math.round(dx/100)*100;g.dy=Y??Math.round(dy/100)*100;g.objs??=new Set(inRoom(r));live={room:{...r,p:r.p.map(v=>[v[0]+g.dx,v[1]+g.dy]),d:r.d.map(z=>({...z,x:z.x+g.dx,y:z.y+g.dy}))},objs:g.objs,dx:g.dx,dy:g.dy}}
    paint()});
@@ -271,7 +290,7 @@ const Room112=(()=>{
    if(a.op==='fill'){if(fill.drawn.w<500||fill.drawn.h<500)fill.drawn=null;preview();draw()}
    else if(a.op==='wall'){if(a.d&&a.next)commit(()=>{const r=cur();put(a.next);if(a.next.p.length!==r.p.length)sel={room:r.id}});msg('');draw()}
    else if(a.op==='door'&&a.door)commit(()=>{const r=cur();r.d.splice(sel.door,1);const t=room(a.door.id);t.d.push(a.door.z);sel={room:t.id,door:t.d.length-1}});
-   else if(a.op==='obj'&&(a.dx||a.dy))commit(()=>{const o=D.objects[sel.obj];o.x=Math.max(0,o.x+a.dx/U);o.y=Math.max(0,o.y+a.dy/U);sel={...sel,room:roomOf(R(),mm(o,fp))?.id||null}});
+   else if(a.op==='obj'&&(a.dx||a.dy))nudge(a.dx,a.dy);
    else if(a.op==='room'&&(a.dx||a.dy))commit(()=>{const r=cur();for(const o of a.objs){o.x+=a.dx/U;o.y+=a.dy/U}r.p=r.p.map(v=>[v[0]+a.dx,v[1]+a.dy]);r.d=r.d.map(z=>({...z,x:z.x+a.dx,y:z.y+a.dy}))});
    else draw()};
   svg.addEventListener('pointerup',finish);svg.addEventListener('pointercancel',finish);

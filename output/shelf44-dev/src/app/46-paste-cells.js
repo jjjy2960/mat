@@ -59,7 +59,7 @@ async function zoneOK(p,s,box,count=1){
  const ok71=await ask61(warn.join('\n')+'\n예외로 등록할까요? (이 서가에서는 다시 묻지 않습니다)',{ok:'예외로 등록'});if(ok71)zoneOK.seen71.add(k71);return ok71
 }
 zoneOK.seen71=new Set();
-let batch=null;
+let batch=null,fresh119=null;/* v119: 마지막 일괄 작업이 바꾸기 전의 고친 시각(이 화면에서만 기억). 작업 파일이 만들어지면(workFile) 지움: 이미 나간 결과를 되돌린 것이 이겨야 하므로 */
 function capture(a){if(batch&&!batch.before.has(a.id))batch.before.set(a.id,clone(a))}
 function startGroup(name){batch={name,t:now(),before:new Map(),id:uid()}}
 function endGroup(){
@@ -67,6 +67,7 @@ function endGroup(){
  const rows=[];
  for(const [id,a] of op.before){const b=I.get(id);if(!b)continue;const keys=FIELDS.filter(k=>!same(a[k],b[k])||a.ft[k]!==b.ft[k]);if(!keys.length)continue;
  rows.push({id,rev:b.revision?.id,after:Object.fromEntries(keys.map(k=>[k,b[k]??null])),prev:Object.fromEntries(keys.map(k=>[k,a[k]??null]))})}
+ fresh119={id:op.id,m:new Map(rows.map(r=>{const a=op.before.get(r.id);return [r.id,{ft:a.ft,clock29:a.clock29}]}))};
  if(rows.length){(M.batches??=[]).unshift({name:op.name,id:op.id,t:op.t,rows,by:M.dev.name});M.batches=M.batches.slice(0,12);/* v41: 되돌리기 기록 줄 합계 6만 줄까지만 둠(5만 철 일괄 작업 몇 번이면 설정이 수십 MB가 되어 철 하나 저장마다 다시 쓰던 문제). 가장 최근 작업은 늘 남김 */{let n=0;M.batches=M.batches.filter((b,i)=>(n+=b.rows?.length||0)<=60000||i===0)}markMeta()}
 }
 for(const k of ['bkApply','bkDel','bkOk','bkUnok']){

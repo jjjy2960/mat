@@ -25,10 +25,10 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
   const pos=it?L.indexOf(it)+1:L.length;const left=L.filter(x=>!x.chk).length;
   const head=`${document.body.classList.contains('handQ')?'<button class="btn" data-p54="exitHandQ">한 손 모드 닫기</button>':''}<button type="button" class="preview32"  id="lastC32" hidden></button><div class="row sqhead"><span class="sm"><b>서가 ${esc(CKS.shelf)}</b> · ${pos} / ${L.length}째 · 남은 ${left}철</span>
     <span class="xs mut" style="margin-left:auto">키: <kbd>1</kbd> 있음 <kbd>2</kbd> 없음 <kbd>3</kbd> 위치다름 <kbd>4</kbd> 권수 <kbd>5</kbd> 메모 <kbd>←</kbd> 앞 철 <kbd>→</kbd> 건너뛰기</span></div>`;
-  if(!it){const S=ledIndex().shelves;const i=S.indexOf(CKS.shelf);const nx=nextLed117(CKS.shelf)||S[i+1]||'';/* v117: 뒤에 남은 서가가 없으면 앞에서 건너뛴 서가로, 다른 사람 배정은 건너뜀 */
+  if(!it){const nx=nextLed117(CKS.shelf);/* v117: 뒤에 남은 서가가 없으면 앞에서 건너뛴 서가로, 다른 사람 배정은 건너뜀 */
     box.innerHTML=head+`<div class="sqcard done"><div class="sqt">${left?`이 보기에서 볼 철을 다 봤습니다`:`서가 ${esc(CKS.shelf)} 점검 끝`}</div>
       <p class="sm">있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}${left?` · <b>아직 ${left}철 남음</b>`:''}</p>
-      <div class="row">${nx?`<button class="btn p big" id="sqShelf">다음 서가 ${esc(nx)} ▶ <kbd>Enter</kbd></button>`:'<span class="sm">마지막 서가입니다.</span>'}
+      <div class="row">${nx?`<button class="btn p big" id="sqShelf">다음 서가 ${esc(nx)} ▶ <kbd>Enter</kbd></button>`:`<span class="sm">${ledIndex().L.every(x=>x.chk)?'대장 철을 모두 점검했습니다.':ledIndex().L.some(x=>!x.chk&&x.shelf!==CKS.shelf)?'남은 서가는 다른 입력자 배정입니다.':'이 서가가 마지막입니다.'}</span>`}
       ${left?`<button class="btn" id="sqLeft">남은 ${left}철 보기</button>`:''}<button class="btn" id="sqBack">◀ 앞 철</button></div>
       <p class="xs mut">명단에 없는데 이 서가에 있는 철은 아래 ‘이 서가에 있는데 목록에 없는 철’에서 찾거나 새로 입력하세요.</p></div>`;
     if($('#sqShelf'))$('#sqShelf').onclick=()=>{CKS.shelf=nx;CKS.cid='';CKS.hist=[];renderCheck();window.scrollTo({top:0})};

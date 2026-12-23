@@ -1,6 +1,6 @@
 /* ---------------- 작업 파일 (여러 PC 합치기) ---------------- */
 /* v39: m을 받게 함 — 저장소 원본(rawDump16)의 meta로도 같은 모양의 작업 파일을 만들기 위해. 평소 호출은 그대로 M */
-function workFile(rows,m=M){return {schema:'slr-work/1',fmt:FMT,app:VER,sid:m.sid,name:m.name,org:m.org,digits:m.digits,at:now(),
+function workFile(rows,m=M){fresh119=null;return {schema:'slr-work/1',fmt:FMT,app:VER,sid:m.sid,name:m.name,org:m.org,digits:m.digits,at:now(),
   policy27:m.policy27,from:{id:m.dev?.id,code:m.dev?.code,name:m.dev?.name},sync:m.sync||{},zones:m.zones||{},base:m.base||'',batches:m.batches||[],issues:m.issues||{},
   codes:m.codes,shelves:m.shelves,labels:m.labels,boxes:m.boxes,devs:m.devs,tpl:m.tpl,tplT:m.tplT,tplX:m.tplX||{},apv66:m.apv66,apvT66:m.apvT66,sorts:m.sorts||{},tpls:m.tpls||{},forms:m.forms,formId:m.formId,formT:m.formT,
   kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,...(m.rptNote&&Object.keys(m.rptNote).length?{rptNote:m.rptNote}:{}),...(m.rk?{rk:m.rk}:{}),...(m.lbl?{lbl:m.lbl}:{}),...(m.boxCap?{boxCap:m.boxCap}:{}),items:rows??[...I.values()]}}

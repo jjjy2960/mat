@@ -66,7 +66,7 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
 
  // 7 입력 묶음
  await pg.fill('#fDept','교무부');await pg.fill('#fTask','학적 관리');await pg.fill('#fRet','영');await pg.dispatchEvent('#fRet','input');
- await tools13();await pg.click('#tpl9b');await wait(200);await pg.fill('#tp9n','학적');await mbtn('새 묶음 저장');
+ await tools13();await pg.click('#tpl9b');await wait(200);await pg.fill('#tp9n','학적');await mbtn('이 값 저장');
  await pg.fill('#fDept','');await pg.fill('#fTask','');await pg.fill('#fRet','');await pg.fill('#fTitle','');await pg.dispatchEvent('#fTitle','input');await wait(150);
  ok(!(await pg.$eval('#tpl9',e=>e.hidden)),'제목이 비면 묶음 칩');await pg.click('#tpl9 [data-tp9="0"]');await wait(150);
  ok(await val('#fDept')==='교무부'&&await val('#fTask')==='학적 관리'&&(await val('#fRet')).startsWith('영구'),'묶음 칩으로 부서·단위과제·보존 넣기');
