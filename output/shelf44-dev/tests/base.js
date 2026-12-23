@@ -11,6 +11,8 @@ module.exports = async (file, N, body, devName) => {
   await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin') } catch (e) {} });
   /* v28: [서가 도면]은 처음에 보기만 나옴. 기존 시험은 편집 도구를 쓰므로 편집으로 시작(VIEW28=1이면 기본값 그대로) */
   if(!process.env.VIEW28)await ctx.addInitScript(() => { try { if(!localStorage.getItem('slr-draw28'))localStorage.setItem('slr-draw28', 'edit') } catch (e) {} });
+  /* v121: [서가 도면]의 첫 화면이 모눈 배치도가 됨. 앞 판 시험은 정면도·3D를 보므로 그쪽으로 시작(PLAN121=1이면 기본값 그대로) */
+  if(!process.env.PLAN121)await ctx.addInitScript(() => { try { if(!localStorage.getItem('slr-pane121'))localStorage.setItem('slr-pane121', 'rack') } catch (e) {} });
   const pg=(await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());const dialogs=[];pg.on('dialog',d=>{dialogs.push(d.type()+':'+d.message().slice(0,100));d.accept()});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('C:'+m.text().slice(0,150))});
   await pg.goto(__ENV.fileUrl(file));await pg.waitForTimeout(700);await pg.fill('#nsName','시험');await pg.fill('#nsOrg','기관');await pg.fill('#nsWho','김');await pg.fill('#nsCode',(await pg.inputValue('#nsCode'))||'A');await pg.click('#nsGo');await pg.waitForTimeout(400);
   const tab=t=>pg.evaluate(t=>document.querySelector('#tabs button[data-t='+t+']').click(),t);

@@ -4,7 +4,7 @@ const MapP=(()=>{
   const panel=$('#studio38');
   if(panel&&panel.open&&(s.tab==='draw'||!panel.classList.contains('embed44'))&&panel.survey54===s.sid&&panel.version54!==s.version)panel.update54?.()
  });
- function focus(id){target=id;go('draw');const root=$('#studio38');if(root?.navigate54)root.navigate54();else target=null}
+ function focus(id){if(Plan121.focus(id))return;target=id;go('draw');const root=$('#studio38');if(root?.navigate54)root.navigate54();else target=null}
  function next(doc,by){
   if(!target)return null;const id=target;target=null;
   const i=doc.objects.findIndex(o=>o.k==='서가'&&o.t===by.get(id));
@@ -80,7 +80,7 @@ const MapP=(()=>{
    if(LG()){CKS.shelf=id;CKS.view='chk';CKS.flt='all';go('check')}else{if(await setShelf(id)===false)return;go('input')}
   }
  }
- return {paint,focus,next,cell:id=>color(index().get(id),!!M.shelves?.[id]?.done),hi:()=>hi54,n:id=>index().get(id)?.n||0}
+ return {paint,focus,next,kinds:ST54,st:id=>stOf(index().get(id),!!M.shelves?.[id]?.done),cell:id=>color(index().get(id),!!M.shelves?.[id]?.done),hi:()=>hi54,n:id=>index().get(id)?.n||0}
 })();
 const PanelQ={
  start(title,id){

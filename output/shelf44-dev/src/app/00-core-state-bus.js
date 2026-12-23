@@ -40,7 +40,7 @@ const RecoveryP=(()=>{
  });
  return {queue,result}
 })();
-function renderDraw44(){const host=$('#draw44');if(!host)return;let d=$('#studio38');
+function renderDraw44(){const host=$('#draw44');if(!host||Plan121.render())return;let d=$('#studio38');
  if(d&&d.parentElement!==host)return;
  if(d&&d.dirty44&&(!d.dirty44()||d.healOnly44?.()&&d.base44!==M)){d.remove();d=null}/* v57(A3): 자동 연결만 된 도면이 작업 파일을 합친 뒤에도 옛 자료로 남던 것 */
  if(!d){host.textContent='';EMBED44=true;try{studio38()}finally{EMBED44=false}}

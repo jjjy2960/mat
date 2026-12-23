@@ -1,0 +1,53 @@
+/* v121 모눈 배치도. 그림 바탕은 종이처럼 늘 흰색 */
+#edit121{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--fg)}
+#edit121[open]{display:flex;flex-direction:column}
+#edit121>header{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pan);border-bottom:1px solid var(--ctl)}
+#edit121>header>b{font-size:17px;white-space:nowrap}
+.grow121{flex:1}
+#edit121 .body121{flex:1;min-height:0;display:grid;grid-template-columns:84px minmax(0,1fr) 300px}
+#edit121 nav{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--pan);border-right:1px solid var(--ctl);overflow-y:auto}
+#edit121 nav button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:6px 2px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+#edit121 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#edit121 nav button:hover{border-color:var(--ctl)}
+#edit121 nav button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
+#edit121 .stage121{position:relative;min-width:0;min-height:0;background:#f6f9fa}
+#edit121 .stage121>svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-3px;font-family:inherit}
+#edit121 .stage121>svg:not([data-tool=pick]){cursor:crosshair}
+#edit121 .zoom121{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+#edit121 aside{overflow-y:auto;padding:12px;background:var(--pan);border-left:1px solid var(--ctl);display:flex;flex-direction:column;gap:12px}
+#edit121 aside>*{margin:0;flex:none}
+#edit121 :is(h3,p){margin:0}
+#edit121 h3{font-size:16px}
+#edit121 :is(.btn,.chip){min-height:44px;min-width:44px}
+#edit121 aside label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+#edit121 aside input{width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+#edit121 .no121{display:grid;gap:8px;padding:10px;border:1px solid var(--ctl);border-radius:10px}
+#edit121 section{display:grid;gap:8px}
+#edit121 .step121{display:grid;grid-template-columns:1fr 48px 44px 48px;gap:6px;align-items:center;font-size:14px}
+#edit121 .step121 output{text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+#edit121 .step121 .btn{font-size:18px;padding:0}
+.row121,#edit121 .chips121{display:flex;flex-wrap:wrap;gap:6px}
+#edit121 .row121>.btn{flex:1 1 auto}
+#edit121 .chip[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-3px}
+#edit121 .warn121{border:2px solid #b33621;border-radius:8px;padding:8px}
+#edit121 .msg121{min-height:30px;padding:5px 12px;font-size:14px;background:var(--pan);border-top:1px solid var(--ctl)}
+/* [서가 도면] 탭 */
+#plan121 .bar121{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+#plan121 .bar121 .btn{min-height:44px}
+#plan121 .seg121{display:inline-flex;border:1px solid var(--ctl);border-radius:10px;overflow:hidden}
+#plan121 .seg121 button{min-height:44px;padding:0 16px;border:0;background:var(--pan);color:inherit;font:inherit;font-size:15px;cursor:pointer}
+#plan121 .seg121 button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
+#plan121 #find121{flex:0 1 220px;min-height:44px;font-size:16px}
+#plan121 .view121{background:#fff;border:1px solid var(--ctl);border-radius:8px;height:calc(100dvh - 13rem);min-height:22rem;overflow:auto}
+#plan121 .view121>svg{display:block}
+#plan121 [data-cell][role=button]{cursor:pointer}
+#plan121 [data-cell][role=button]:focus-visible>rect{stroke:#0b57d0;stroke-width:3}
+#plan121 .legend121{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0}
+#plan121 .legend121 i{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:5px;border:1px solid #52697d;border-radius:4px;color:#1e2326;font-style:normal;font-weight:700;font-size:12px;vertical-align:-3px}
+#plan121 .none121{padding:28px 20px;border:1px solid var(--ctl);border-radius:12px;background:var(--pan)}
+#plan121 .none121 :is(h3,p){margin:0 0 10px}
+#plan121 .none121 .btn{min-height:48px}
+.list121{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.list121 .btn{display:grid;gap:2px;min-height:56px;text-align:left}
+@media (max-width:760px){#edit121 .body121{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,40%)}#edit121 nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ctl);padding:4px 6px;gap:2px}#edit121 nav button{flex:1 0 52px;min-height:50px;font-size:12px}#edit121 aside{border-left:0;border-top:1px solid var(--ctl)}#edit121>header{gap:6px}#edit121>header>b{display:none}
+ #plan121 .view121{height:62dvh}#plan121 #find121{flex:1 1 140px}}
