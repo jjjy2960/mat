@@ -71,6 +71,13 @@ function joinIssues(w){
 const plain113=(v,G)=>G?JSON.stringify(G.filter(k=>!FC_SKIP.has(k)).map(k=>v?.[k]||null)):JSON.stringify(v==null||v===''?null:v);
 function unseen113(inc,f,old,G){const L=(inc.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f));if(!L.length)return false;
  const mine=plain113(old,G);return G?mine!==plain113(grpValue(inc,G),G)&&!L.some(h=>plain113(h.bundle,G)===mine):!L.some(h=>plain113(h.b)===mine||plain113(h.v)===mine)}
+/* v123: 이긴 쪽이 진 쪽 값을 보고 고친 것인가(김이 적고 이가 받아서 고침). 이긴 쪽 이력을 거꾸로 따라가 진 값이 나오면 차례로 고친 것이라 충돌이 아님.
+   전에는 셋째 기기가 두 파일을 합치면 시각만 보고 충돌로 남겼음 */
+function after123(a,won,lost,f,G){const P=v=>plain113(v,G),L=(a.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f)).sort((x,y)=>y.t-x.t);let x=won;
+ for(const h of L){if(!same((G?x[h.f]:x)??null,h.v??null))continue;x=G?h.bundle:h.b;if(P(x)===P(lost))return true}
+ return false}
+/* v123: 보낸 쪽 이력에 같은 고침이 이미 있으면 '병합' 줄을 또 적지 않음(이력은 어차피 합쳐짐). 전에는 기기 수만큼 같은 줄이 늘었음. 서가는 옮긴 서가 안내(moved33)가 합친 시각을 써서 그대로 둠 */
+const told123=(inc,f,b,v)=>f!=='shelf'&&(inc.log||[]).some(h=>h?.f===f&&same(h.b??null,b??null)&&same(h.v??null,v??null));
 /* 보낸 쪽이 지난번 파일 뒤에 고친 것인가. 시계가 빨랐던 파일(f)에서 이미 받은 미래 시각의 값은 새 고침이 아님 */
 const fresh113=t=>t>MCTX.prev.r&&!(t>now()&&t<=(MCTX.prev.f||0));
 function mergeFields(cur,inc){
@@ -78,10 +85,10 @@ function mergeFields(cur,inc){
  if(inc.log?.length){const ids=new Set((cur.log||[]).map(h=>h.uid));for(const h of inc.log)if(!ids.has(h.uid)){(cur.log??=[]).push(h);ids.add(h.uid);ch=true}}
  function one(f,v,ti,tc){
  const old=fieldVal(cur,f),diff=!same(old,v),logic=clock29(cur,inc,f,old,v),win=logic?logic.win:ti>tc||(ti===tc&&ti>0&&JSON.stringify(v??null)>JSON.stringify(old??null));
- if(logic?.change)ch=true;if(!logic&&primary&&MCTX&&diff&&ti&&tc&&!FC_SKIP.has(f)&&(!MCTX.prev||fresh113(ti)&&(tc>MCTX.prev.l||unseen113(inc,f,old)))){
+ if(logic?.change)ch=true;if(!logic&&primary&&MCTX&&diff&&ti&&tc&&!FC_SKIP.has(f)&&(!MCTX.prev||fresh113(ti)&&(tc>MCTX.prev.l||unseen113(inc,f,old)))&&!after123(win?inc:cur,win?v:old,win?old:v,f)){
  problem(cur,f,clone((win?old:v)??null),clone((win?v:old)??null),win?tc:ti)}
  if(!win||!diff&&ti===tc)return;
- if(primary&&diff)hist(cur,f,v,now(),'병합 · '+(MCTX?.who||inc.by||''));
+ if(primary&&diff&&!told123(inc,f,old,v))hist(cur,f,v,now(),'병합 · '+(MCTX?.who||inc.by||''));
  if(custom(f)){const k=f.slice(2);cur.x??={};if(v==null)delete cur.x[k];else cur.x[k]=clone(v);cur.xt[k]=ti}
  else{cur[f]=clone(v??null);cur.ft[f]=ti}
  ch=true}
@@ -128,9 +135,9 @@ function combine(a,b,primary){
  const x=Math.max(...G.map(k=>ta[k]||0)),y=Math.max(...G.map(k=>tb[k]||0));
  if(!y)continue;
  const old=grpValue(a,G),val=grpValue(b,G),logic=clock29(a,b,G[0],old,val,G),win=logic?logic.win:y>x||y===x&&stable(val)>stable(old);
- if(logic?.change)changed=true;if(!logic&&x&&primary&&!same(old,val)&&(!MCTX?.prev||fresh113(y)&&(x>MCTX.prev.l||unseen113(b,G[0],old,G))))problem(a,G[0],win?old:val,win?val:old,win?x:y,G);
+ if(logic?.change)changed=true;if(!logic&&x&&primary&&!same(old,val)&&(!MCTX?.prev||fresh113(y)&&(x>MCTX.prev.l||unseen113(b,G[0],old,G)))&&!after123(win?b:a,win?val:old,win?old:val,G[0],G))problem(a,G[0],win?old:val,win?val:old,win?x:y,G);
  if(!win)continue;
- for(const f of G){if(primary&&!same(a[f],val[f])){hist(a,f,val[f],now(),'병합 · '+(MCTX?.who||''));let h=a.log?.at(-1);if(h)h.bundle=old}
+ for(const f of G){if(primary&&!same(a[f],val[f])&&!told123(b,f,a[f],val[f])){hist(a,f,val[f],now(),'병합 · '+(MCTX?.who||''));let h=a.log?.at(-1);if(h)h.bundle=old}
  a[f]=val[f];ta[f]=tb[f]||0}changed=true
  }
  if(a.chk!=='위치다름'&&a.real&&ta.chk){a.real='';changed=true}

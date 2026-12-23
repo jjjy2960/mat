@@ -12,13 +12,13 @@ const actL21=g=>g.act?(g.act>=60?Math.floor(g.act/60)+'시간 '+(g.act%60)+'분'
 function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;const L=repItems23(),ck=checks();
   const K=live().filter(x=>x.dev==='LEDGER'&&x.chk&&x.cAt>=d0&&x.cAt<d1);const kb=new Map();
   for(const x of K){const k=x.cBy||'?';const g=kb.get(k)||{who:k,n:0,'있음':0,'없음':0,'위치다름':0,sh:[],a:1e15,b:0};g.n++;g[x.chk]=(g[x.chk]||0)+1;g.sh.push(x.shelf||'');g.a=Math.min(g.a,x.cAt);g.b=Math.max(g.b,x.cAt);kb.set(k,g)}
-  const D=L.filter(x=>x.dev!=='LEDGER'&&x.at>=d0&&x.at<d1);const by=new Map();
+  const D=L.filter(x=>x.dev!=='LEDGER'&&x.at>=d0&&x.at<d1).sort((a,b)=>a.at-b.at||ncmp(a.id,b.id))/* v123: 입력한 시각 순(전에는 파일을 합친 순서라 받는 기기마다 달랐음) */;const by=new Map();
   for(const x of D){const k=x.by||'?';const g=by.get(k)||{who:k,n:0,sh:[],a:1e15,b:0,ts:[]};g.n++;g.ts.push(x.at);g.sh.push(x.shelf);g.a=Math.min(g.a,x.at);g.b=Math.max(g.b,x.at);by.set(k,g)}
   for(const g of by.values()){const r=act21(g.ts);g.act=r.min;g.rate=r.rate}
   const S=shelfList();const doneDay=S.filter(s=>s.done&&s.done>=d0&&s.done<d1);const doneAll=S.filter(s=>s.done&&s.done<d1);
   const fl=k=>D.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
   return {day,D,K,kwho:[...kb.values()].sort((a,b)=>b.n-a.n),who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.dev!=='LEDGER'&&x.at<d1).length+live().filter(x=>x.dev==='LEDGER'&&x.chk&&x.cAt<d1).length,ok:L.filter(x=>x.ok).length,
-    boxes:new Set(L.map(x=>x.box).filter(x=>x!=null&&x!=='')).size,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of L)c.set(x.shelf,(c.get(x.shelf)||0)+1);const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})(),['건너뛴 임시번호(전체)',skip42()]],note:(M.rptNote||{})[day]||''}}
+    boxes:bxItems().size/* v123: 대장 철을 담은 상자가 빠져 [작업 현황]은 1개, 보고서는 0개였음 */,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of L)c.set(x.shelf,(c.get(x.shelf)||0)+1);const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})(),['건너뛴 임시번호(전체)',skip42()]],note:(M.rptNote||{})[day]||''}}
 function rpDay(){return $('#rpDate').value||ymdOf(now())}
 function rpRender(){if(!M)return;{const a=$('#rpApv66');if(a&&document.activeElement!==a)a.value=typeof M.apv66==='string'?M.apv66:'작성, 검토, 승인'/* v66: 칸이 비어 흐린 예시만 보이는데 그 이름으로 인쇄되어, 직접 비운 칸(결재란 없음)과 겉보기가 같았음 → 실제 값을 넣어 보임 */}if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
   const ks=r.K.length?` · 대장 점검 <b>${r.K.length.toLocaleString()}철</b>`:'';

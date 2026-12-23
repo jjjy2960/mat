@@ -171,7 +171,7 @@ function uxRestore(){
  if(p.y>0)setTimeout(()=>{if(TAB===p.tab)window.scrollTo(0,p.y)},100)
 }
 for(const event of ['input','click','scroll'])document.addEventListener(event,()=>{clearTimeout(uxTimer);uxTimer=setTimeout(uxRemember,280)},true);
-window.addEventListener('pagehide',uxRemember,true);document.addEventListener('visibilitychange',()=>{if(document.hidden)uxRemember()},true);
+window.addEventListener('pagehide',()=>{uxRemember();keep123()},true);document.addEventListener('visibilitychange',()=>{if(document.hidden)uxRemember()},true);
 let frame44;
 const pane44=()=>{const d=mode44();return d==='phone'||d==='tablet'&&innerWidth<900};
 let settle81=0;

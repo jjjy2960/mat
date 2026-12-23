@@ -40,5 +40,9 @@ const FIELDS=['shelf','place27','title','y1','y2','dept','task','ret','vol','reg
 const WATCH=['shelf','title','y1','y2','dept','task','ret','vol','box','del'];   /* 확정 뒤 바뀌면 알릴 칸 */
 
 
+/* v123: 새로 고침 직후 크롬이 설정 저장소를 빈 것 또는 조금 전 상태로 보여 주는 일이 있음(앱 없는 빈 쪽에서도 재현). 그 위에 앱이 덮어써
+   적던 철(초안)·마지막 자리를 잃었음 → 떠날 때 창 저장소에 베껴 두고 다음 화면이 한 번만 씀. 떠난 지 10초 안이면 베낀 것이 최신, 오래됐으면 버림 */
+try{const k=JSON.parse(sessionStorage.getItem('slr-keep')||'null');sessionStorage.removeItem('slr-keep');if(k&&Date.now()-k.t<1e4)for(const a in k.v)if(localStorage.getItem(a)!==k.v[a])localStorage.setItem(a,k.v[a])}catch{}
+function keep123(){try{const v={...localStorage};delete v['slr-pend'];sessionStorage.setItem('slr-keep',JSON.stringify({t:Date.now(),v}))}catch(e){quiet(e)}}
 /* v16: 연구·개발용 화면(현장 사용성 평가, 버튼 사용 통계)은 평소 숨김. 주소에 ?research=1 을 붙여 열거나 localStorage slr-research=1 일 때만 보임 */
 try{if(/[?&]research=1/.test(location.search))localStorage.setItem('slr-research','1');if(localStorage.getItem('slr-research')==='1')document.documentElement.classList.add('research16')}catch{}

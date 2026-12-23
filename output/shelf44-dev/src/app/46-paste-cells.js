@@ -168,7 +168,7 @@ function auditData(){
  }
  const nums=[...seen.keys()].map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
  for(let i=1;i<nums.length;i++){const prev=nums[i-1];/* v39: 늘 1부터 세어 시작 번호가 501이면 '1~500 누락'으로 납품이 막혔음 → 있는 번호 사이만 */if(nums[i]>prev+1)add('일련번호 누락','','',String(prev+1)+'~'+(nums[i]-1))}
- for(const x of [...M.conflicts,...(M.fconf||[])])add(x.f==='del'?'삭제 충돌':x.f?'칸 충돌':'번호 충돌',x.id,I.get(x.id)?.shelf,x.f||'');
+ for(const x of [...M.conflicts,...(M.fconf||[])])add(x.f==='del'?'삭제 충돌':x.f?'칸 충돌':'번호 충돌',x.id,I.get(x.id)?.shelf,FNAME[x.f]||x.f||'');/* v123: 'chk'처럼 속 이름이 보고서에 나갔음 */
  for(const g of a.list)if(g.state!=='승인'||g.block)add('서가 미승인','',g.id,g.block||g.state);
  const zones=safeEntries(M.zones).map(([k,v])=>v).filter(x=>!x.del);
  zones.forEach((x,i)=>{if(zones.slice(i+1).some(y=>x.bl<=y.bh&&x.bh>=y.bl||x.s.some(k=>y.s.includes(k))))add('배정 중복','',x.name)});
@@ -336,11 +336,11 @@ function plan27(){
 async function report27(){
  await flush();if(saveErr)throw Error(saveErr);
  const {a,units}=auditData(),b=all27(),q=anomalies27(b),s=auStats(),L=a.list,ok=L.filter(g=>g.state==='승인').length;if(I.size>=5000){CK=null;CKv=-1}
- const ex=[...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back').map(x=>[x.id,x.title,x.shelf,x.rv==='back'?'반려':x.chk]),...M.conflicts.map(x=>[x.id,x.title,x.shelf,'번호 충돌']),...(M.fconf||[]).map(c=>[c.id,I.get(c.id)?.title,I.get(c.id)?.shelf,'칸 충돌 '+(FNAME[c.f]||c.f)])];
+ const ex=[...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back').map(x=>[x.id,x.title,x.shelf,x.rv==='back'?'반려':x.chk==='위치다름'&&x.real?'위치다름 → '+x.real:x.chk]/* v123: 어디 있는지도 */),...M.conflicts.map(x=>[x.id,x.title,x.shelf,'번호 충돌']),...(M.fconf||[]).map(c=>[c.id,I.get(c.id)?.title,I.get(c.id)?.shelf,'칸 충돌 '+(FNAME[c.f]||c.f)])];
  await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['확인 필요 철',new Set([...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'),...M.conflicts,...(M.fconf||[]).map(c=>I.get(c.id)).filter(Boolean)].map(itemKey)).size]/* v37: 사유 수가 아니라 철 수 */,['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0]]),
  sheet27('서가 현황',['서가','담당','실물 철','등록 철','차이','권 수','미점검','미발견','충돌 철','상태','사유','처리자','메모'],L.map(g=>[g.id||'미지정',g.s.asg||'',g.s.expected??'',g.n,g.s.expected==null?'':g.n-g.s.expected,g.q,g.left,g.missing,g.issues,stName91(g.state)/* v92: 엑셀 상태 열도 화면과 같은 이름(조사 중·완료·승인) */,g.block||'',g.s.sign?.by||'',g.s.sign?.note||''])),
  sheet27('작업자 실적',['작업자','입력 철','대장 점검','오늘 합계'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),
- sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.slice().sort((x,y)=>ncmp(x.shelf||'',y.shelf||'')||ncmp(x.place27||'',y.place27||'')||(x.pos||0)-(y.pos||0)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
+ sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units.slice().sort((x,y)=>ncmp(x[0],y[0])||ncmp(x[2]||'',y[2]||'')||ncmp(x[1]||'',y[1]||''))/* v123: 합친 순서에 따라 줄 순서가 달랐음 → 항목·서가·번호 순 */),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.slice().sort((x,y)=>ncmp(x.shelf||'',y.shelf||'')||ncmp(x.place27||'',y.place27||'')||(x.pos||0)-(y.pos||0)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
 }
 const qc27=['검사','번호','서가','내용','제목'];
 $('#pin27').onclick=pins27;$('#route27').onclick=route27;$('#last27').onclick=resume27;$('#cmp27').onclick=physical27;$('#dockSave27').onclick=()=>$('#fSave').click();$('#dockUp27').onclick=()=>step27(1);$('#dockDown27').onclick=()=>step27(-1);

@@ -253,6 +253,8 @@ run t_v121_tab node t_v121.js "$F" "Galaxy Tab S7+ landscape"
 run t_v121_phone node t_v121.js "$F" "iPhone 13"   # 휴대폰에는 넣지 않음
 run t_v122 node t_v122.js "$F"   # v122 배치도 번호로 서가 등록·취소, 벽에 붙기, 방별 보기, 이름 끊김
 run t_v122_tab node t_v122.js "$F" "Galaxy Tab S7+ landscape"
+run t_v123 node t_v123.js "$F"   # v123 차례로 고친 것은 충돌 아님, 이력·보고서 속 이름, 새로 고침 때 초안 유지
+run t_v123_tab node t_v123.js "$F" "Galaxy Tab S7+ landscape"
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
