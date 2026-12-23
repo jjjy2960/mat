@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <!-- v114: 이 파일은 밖으로 아무것도 보내지 않습니다. 연결·밖의 그림·양식 보내기를 막아 둡니다 -->
 <meta http-equiv="Content-Security-Policy" content="connect-src blob: data:; img-src data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
-<meta name="app-version" content="2026-12-31-166">
-<title>서가전수조사 v125 · 서가 목록 작성</title>
+<meta name="app-version" content="2026-12-31-167">
+<title>서가전수조사 v126 · 서가 목록 작성</title>
 <style>
 /* v95: 색 역할 변수를 한곳에. 이전에는 같은 변수를 :root·html.hc·html[data-skin=..]·@media screen 안에서 10~15번 겹쳐 정의해,
    화면과 인쇄의 값이 서로 달랐음(인쇄는 v76 이전 색). 값은 v94 화면에서 실제로 쓰이던 값 그대로(교훈 153). 테마별 값은 여기서만 바꿉니다. */
@@ -4143,7 +4143,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="input44" hidden>입력</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v125</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v126</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -4174,7 +4174,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v125</div>
+   <div class="kicker76">서가전수조사　 /　 v126</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -4697,7 +4697,10 @@ const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 /* 한 번 만든 비교기를 계속 씀 (localeCompare에 옵션을 주면 부를 때마다 새로 만들어 2만 철에서 1초 넘게 걸림) */
 const KOC=new Intl.Collator('ko',{numeric:true});const ncmp=(a,b)=>KOC.compare(String(a??''),String(b??''));
 const rid=()=>Math.random().toString(36).slice(2,8)+now().toString(36).slice(-4);
-const THIS_YEAR=new Date().getFullYear();
+/* v126: 켤 때 한 번만 정해 켠 채 새해를 넘기면 경과 명단이 지난해 기준이었음 → 날짜가 바뀌면 dayTurn126이 다시 정함.
+   태블릿 시계가 2016년 같은 옛날이면 그 뒤 연도를 입력할 수 없었음 → 이 판을 만든 해보다 이르면 만든 해로 봄 */
+const BUILD_YEAR=+document.querySelector('meta[name=app-version]').content.slice(0,4),yearNow126=()=>Math.max(BUILD_YEAR,new Date().getFullYear());
+let THIS_YEAR=yearNow126();
 const clone=o=>JSON.parse(JSON.stringify(o));
 const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 const fileSafe=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
@@ -5229,7 +5232,7 @@ const titleV=it=>it.title+(it.vol?` (${it.vol})`:'');
 const NT7=new Map();
 const normT=s=>{s=String(s||'');let v=NT7.get(s);if(v===undefined){if(NT7.size>300000)NT7.clear();NT7.set(s,v=normT0(s))}return v};
 const normT0=s=>String(s||'').normalize('NFKC')/* v88: 전각 괄호·영문(（1）, Ａ)이 이름 사전·동의어 검사에서는 같고 중복 검사·찾기에서는 달랐음 */.toLowerCase().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\s\-_.,·ㆍ()\[\]{}「」『』<>〈〉《》"'“”‘’~]/g,'');
-const parseVol=v=>{const m=/^\s*(\d+)\s*[/／]\s*(\d+)\s*$/.exec(v||'');return m?{k:+m[1],n:+m[2]}:null};
+const parseVol=v=>{const m=/^\s*(\d+)\s*[/／]\s*(\d+)\s*$/.exec(String(v||'').normalize('NFKC'));return m?{k:+m[1],n:+m[2]}:null};
 /* 제목 앞 연도: ‘2012.’, ‘2015년도’, ‘2014-2015.’, ‘2007년~2014년’ → [시작, 끝] */
 const tYear=t=>{/* v70: '2000-3호 관련철'의 2000을 연도로 읽어 이어받은 연도를 덮었음 */if(/^\s*[‘'"(\[]?\d{4}\s*-\s*\d{1,3}\s*(호|번|차)/.test(t||''))return null;const m=/^\s*[‘'"(\[]?((?:1[5-9]|20)\d{2})(?:\s*년?\s*[-~～]\s*((?:1[5-9]|20)\d{2}))?(?=\s*[.년·,\-)\]]|\s|$)/.exec(t||'');return m?[+m[1],+(m[2]||m[1])]:null};
 /* 귀속·학년도처럼 1년 차이는 흔함 → 2년 넘게 벗어날 때만 검사에 올림 */
@@ -5240,8 +5243,9 @@ const YMIN=1000,YOLD=1900;
 const yOk=y=>y==null||y===''||y==='미상'||(Number.isInteger(+y)&&+y>=YMIN&&+y<=THIS_YEAR+1);
 /* 연도 칸: 숫자, 모르면 ‘미상’(? 로 쳐도 됨) — 보존문서기록대장에서 쓰는 표기 */
 /* 12-15R8 입력칸에서 두 자리 연도(15→2015, 98→1998). 올해 끝 두 자리+1까지는 20xx */
-const yy2=s=>{s=String(s??'').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
-const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
+/* v126: 전각 숫자(２０１５)는 보존기간 칸은 읽는데 연도 칸은 막고, 대장 엑셀에서는 말없이 비었음 → 연도·권호도 같게 읽음 */
+const yy2=s=>{s=String(s??'').normalize('NFKC').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
+const parseY=s=>{s=String(s??'').normalize('NFKC').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
 const yNum=y=>typeof y==='number'?y:0;
 /* v114: 제목 속 연도를 d해 옮기는 규칙 하나. [같은 제목 다음 해]와 [여러 철 한 번에]가 규칙이 서로 달라
    '2000-3호'·'1500가구'가 바뀌거나 '2014 귀속'(2015년 생산)이 2015로 덮였음.
@@ -5841,11 +5845,11 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v125';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v126';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b id="svName111" role="button" tabindex="0" title="${esc(M.name)}">${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v125';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v126';
   /* v111: 긴 조사 이름은 머리줄에서 잘리는데 끝까지 볼 방법이 없었음 */
   const nm=$('#svName111');nm.onclick=()=>modal(`<h3>조사 이름</h3><p style="overflow-wrap:anywhere">${esc(M.name)}</p>${M.org?`<p class="sm mut">${esc(M.org)}</p>`:''}`,[{label:'닫기'}]);nm.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nm.click()}};
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
@@ -6029,7 +6033,17 @@ const clockGap=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+'분':m
 function clockCheck(){if(!M)return;let mx=M.seenT||0;
   for(const it of I.values()){if(it.at>mx&&it.dev!=='LEDGER')mx=it.at;const f=it.ft;if(f)for(const k in f)if(f[k]>mx)mx=f[k]}
   CLOCK_MAX=mx}
-function clockMsg(){const gap=CLOCK_MAX-now();if(!M||gap<=CLOCK_TOL)return '';
+/* v126: 앱을 켜 둔 채 날짜가 바뀌면(태블릿을 끄지 않고 이틀 쓰는 경우) 일일 보고 날짜와 경과 기준 연도가 어제·지난해에 머물고, 하루 첫 복구 지점도 만들지 않았음.
+   사람이 직접 고른 날짜·연도는 그대로 둠. 어제 메모를 적는 중이면 다 적은 뒤에 */
+let DAY126=dayStart();
+function dayTurn126(){const d=dayStart();if(d===DAY126||!M||document.activeElement?.id==='rpNote')return;
+  const day=ymdOf(DAY126),year=String(THIS_YEAR);DAY126=d;THIS_YEAR=yearNow126();CK=null;
+  if($('#rpDate').value===day)$('#rpDate').value='';if($('#exYear').value===year)$('#exYear').value='';
+  if(!READONLY)snapDaily();
+  if(['start','hub','out'].includes(TAB)&&!uiBusy()&&!document.activeElement?.matches('input,textarea,select'))renderAll()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTurn126()});
+function clockMsg(){if(M&&new Date().getFullYear()<BUILD_YEAR)return `<div class="banner err" role="alert"><span><b>이 기기 시계를 확인하세요.</b> 지금이 ${esc(fmtT(now()).slice(0,10))}로 되어 있습니다. 이대로 두면 점검·입력한 날짜가 틀리게 남습니다. 이 기기의 날짜·시간을 맞추세요.</span></div>`;/* v126: 새 조사에서는 견줄 시각이 없어, 시계가 몇 해 늦어도 알리지 않았음 */
+  const gap=CLOCK_MAX-now();if(!M||gap<=CLOCK_TOL)return '';
   return `<div class="banner err" role="alert"><span><b>이 기기 시계를 확인하세요.</b> 이미 저장된 내용에 지금(${esc(fmtT(now()))})보다 ${clockGap(gap)} 늦은 시각이 있습니다. 이 기기 시계가 늦거나, 작업 파일을 보낸 다른 기기 시계가 빠릅니다. 시계가 틀리면 여러 기기를 합칠 때 늦게 고친 내용이 옛 내용에 밀릴 수 있습니다. 각 기기의 날짜·시간을 맞추세요.</span></div>`}
 /* ===================== 공유 폴더 한 번에 합치기 ===================== */
 /* 각 PC의 자동 저장 파일을 한 폴더(공유폴더·USB)에 두고, 버튼 하나로 다른 PC 파일을 모두 합칩니다 (크롬·엣지 PC) */
@@ -6158,7 +6172,7 @@ async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean)
    한 번에 한 조사만 열리므로, 지금 조사와 이 PC에 보관한 조사들의 숫자를 한 표로 모아 봅니다.
    - 보관할 때(archPut) 요약 숫자(s52)를 목록에 같이 적어 두고, 옛 보관본은 [보관본 다시 세기]로 한 번 읽어 채움
    - 자료는 바꾸지 않음(읽기만). 엑셀로 낼 수 있음 */
-function sumStats52(meta,items){const Y=new Date().getFullYear();const s={n:0,nl:0,chk:0,have:0,miss:0,move:0,ok:0,due:0,shelves:0};const sh=new Set();
+function sumStats52(meta,items){const Y=THIS_YEAR;const s={n:0,nl:0,chk:0,have:0,miss:0,move:0,ok:0,due:0,shelves:0};const sh=new Set();
   for(const x of items){if(!x||x.del)continue;const led=x.dev==='LEDGER';if(led){s.nl++;if(x.chk){s.chk++;if(x.chk==='없음')s.miss++;else if(x.chk==='위치다름')s.move++;else s.have++}}else{s.n++;if(x.ok)s.ok++}
     if(x.shelf)sh.add(x.shelf);if(led&&x.chk==='없음')continue;const e=expiry(x);if(typeof e==='number'&&e<Y)s.due++}
   s.shelves=sh.size;s.preset=meta&&meta.preset||'';s.kind=meta&&meta.kind||'';return s}
@@ -6549,7 +6563,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v125 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v126 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));{const b=$('#startHome [data-last124]');if(b)b.onclick=()=>ckOpen(b.dataset.last124)}if($('#stMap'))wireRack($('#stMap'),true);
@@ -7169,7 +7183,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v125. Keep data entry and persistence in the original handlers.
+// v126. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -9212,9 +9226,9 @@ async function ledLoad(){
    y1/y2/yr 칸, 종료연도만 있고 한 칸 연도(yr)가 있으면 그것이 시작연도, yr 하나뿐이면 첫 해·끝 해, 종료연도가 비면 시작연도 */
 function ledYears39(col,val){const c2=col('y2'),cy=col('yr'),c1=col('y1')||(c2&&cy?cy:0),yv=v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?null:y};
  let y1=null,y2=null;if(c1)y1=yv(val(c1));if(c2)y2=yv(val(c2));
- if(cy&&!c1&&!c2){const ys=ledS(val(cy)).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){y1=+ys[0];y2=+ys[ys.length-1]}}
+ if(cy&&!c1&&!c2){const ys=ledS(val(cy)).normalize('NFKC').match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){y1=+ys[0];y2=+ys[ys.length-1]}}
  if(y1&&!y2)y2=y1;return {y1,y2,c1,c2,cy}}
-function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear();if(typeof v==='number')return v>=1800&&v<=2200?Math.trunc(v):NaN;const s=String(v).trim();if(!s)return null;const p=parseY(s);if(p==='미상'||(typeof p==='number'&&!Number.isNaN(p)))return p;const m=s.match(/(?<!\d)(1[89]\d\d|2[01]\d\d)(?!\d)/);return m?+m[1]:NaN}
+function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear();if(typeof v==='number')return v>=1800&&v<=2200?Math.trunc(v):NaN;const s=String(v).normalize('NFKC').trim();if(!s)return null;const p=parseY(s);if(p==='미상'||(typeof p==='number'&&!Number.isNaN(p)))return p;const m=s.match(/(?<!\d)(1[89]\d\d|2[01]\d\d)(?!\d)/);return m?+m[1]:NaN}
 
 /* ---- 현황 ---- */
 let LIX=null,LIXv=-1;
@@ -9243,7 +9257,7 @@ function ledDiff(it){const F=M.forms&&M.forms[LG()?.fid];if(!F||!it.lr)return []
   cmp('y1','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});{const c2=c('y2'),c1=c('y1');if(c2){const raw=it.lr[c2-1],y=ledY32(raw),y1=c1?ledY32(it.lr[c1-1]):null;const ov=y==null||Number.isNaN(y)?(ledS(raw)===''&&y1!=null&&!Number.isNaN(y1)?String(y1):''):String(y);const nv=ledS(it.y2??'');if(ov!==nv)out.push(['종료연도',ledS(raw),nv])}
     /* v37: 연도가 한 칸인 대장도 고친 연도를 보여 줌 (불러올 때와 같은 방법으로 읽음) */
     const cy=c('yr');if(cy&&c2&&!c1)cmp('yr','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});
-    else if(cy&&!c1&&!c2){const s=(a,b)=>a==null||a===''?String(b??''):b==null||b===''||a===b?String(a):a+'~'+b,ys=ledS(it.lr[cy-1]).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g),ov=ys?s(+ys[0],+ys.at(-1)):'',nv=s(it.y1,it.y2);if(ov!==nv)out.push(['생산연도',ledS(it.lr[cy-1]),nv])}}
+    else if(cy&&!c1&&!c2){const s=(a,b)=>a==null||a===''?String(b??''):b==null||b===''||a===b?String(a):a+'~'+b,ys=ledS(it.lr[cy-1]).normalize('NFKC')/* v126: 불러올 때(ledYears39)와 같게 */.match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g),ov=ys?s(+ys[0],+ys.at(-1)):'',nv=s(it.y1,it.y2);if(ov!==nv)out.push(['생산연도',ledS(it.lr[cy-1]),nv])}}
   {const cc=c('ret');if(cc){const o=it.lr[cc-1],r=normRet(o),ov=r?retL(r):'',nv=it.ret?retL(it.ret):'';if(ov!==nv)out.push(['보존기간',ledS(o),retL(it.ret)])}}return out}
 const prevRes=it=>{const g=LG()&&LG().prev;if(!g||!it.lr)return '';const r=ledS(it.lr[g.chk-1]);if(!r||!RES.includes(r))return '';const at=g.cAt?ledS(it.lr[g.cAt-1]).slice(5,10):'';const rl=g.real?ledS(it.lr[g.real-1]):'';return `${r}${rl?' '+rl:''}${at?' · '+at:''}`};
 
@@ -9428,7 +9442,9 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else{progress32();ckEnd117()}}
 
 /* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
-function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
+function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild,at=$$('button',tr).indexOf(document.activeElement);tr.replaceWith(nr);
+  /* v126: 줄을 새로 그리며 누른 단추의 초점이 사라져, 키보드·화면 낭독기로 점검하면 자리를 잃었음 → 같은 단추로 되돌림 */
+  if(at>=0)$$('button',nr)[at]?.focus({preventScroll:true});
   $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{if(await ckTap39(it,b.dataset.r))ckRefresh(nr,it)});  /* v39 */
   $('[data-q]',nr).onclick=async()=>{if(await ckQty(it))ckRefresh(nr,it)};
   {const pb=$('[data-pk]',nr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(nr,it)}}
@@ -10855,7 +10871,7 @@ function studio38(){
  const wait112=o=>!!o&&Room112.parked(o),lim112=()=>doc.rooms112?.length?8000:200,fileSafe112=t=>t.replace(/[^\p{L}\p{N}-]+/gu,'');let area112='',seen112=-1;
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v125</span><button id="draw112">치수로 그리기</button><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v126</span><button id="draw112">치수로 그리기</button><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -13096,7 +13112,7 @@ async function boot(){
   const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','shelf','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
   for(const f of BOOT_HOOKS)f();uxRestore();if(M)setTimeout(askLayer45,600);document.documentElement.dataset.boot34='1';  /* v34 시험이 '다 열렸음'을 알 수 있게 */
   if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
-setInterval(()=>{if(M){renderBanner()}},5*60000);
+setInterval(()=>{if(M){dayTurn126();renderBanner()}},5*60000);
 const hubEl=$('#t-hub'),hb=(id,t,p='')=>'<button class="btn '+p+'" id="'+id+'">'+t+'</button>';
 function hubData(){
  const map=new Map(),actual=new Map(),people=new Map(),ledger=isLedSurvey(),hits=new Set([...(M.fconf||[]),...M.conflicts].map(x=>x.id));

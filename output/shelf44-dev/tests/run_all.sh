@@ -266,6 +266,10 @@ SEED=17 OPS=16 run t_xl125_a node t_xl125.js "$F"   # 엑셀 대장으로 시작
 SEED=2 OPS=18 run t_xl125_b node t_xl125.js "$F" "Galaxy Tab S7+ landscape"
 LED=1 DEV="iPhone 13" run t_clip124_ph node t_clip124.js "$F"   # 모든 탭에서 잘린 글자·화면 밖 단추
 LED=1 DEV="Galaxy Tab S7+ landscape" run t_clip124_tab node t_clip124.js "$F"
+run t_rule126 node t_rule126.js "$F"   # 날짜·연도·합계·합치기 규칙 35가지를 값으로 확인 (2초)
+run t_qa126 node t_qa126.js "$F"   # 경계값, 11가지 동작을 세 번씩 모든 순서로, 키보드 초점
+run t_day126 node t_day126.js "$F"   # 틀린 시계, 켜 둔 채 자정·새해 넘기기
+run t_use126 node t_use126.js "$F"   # 시험이 거치지 않던 기능: 권수·메모 창, 맞춰 보기, 이름 모으기, 검토, 충돌 고르기, 상자 맞추기, 복구 지점
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
