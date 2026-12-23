@@ -182,7 +182,7 @@ function ledDiff(it){const F=M.forms&&M.forms[LG()?.fid];if(!F||!it.lr)return []
   cmp('y1','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});{const c2=c('y2'),c1=c('y1');if(c2){const raw=it.lr[c2-1],y=ledY32(raw),y1=c1?ledY32(it.lr[c1-1]):null;const ov=y==null||Number.isNaN(y)?(ledS(raw)===''&&y1!=null&&!Number.isNaN(y1)?String(y1):''):String(y);const nv=ledS(it.y2??'');if(ov!==nv)out.push(['종료연도',ledS(raw),nv])}
     /* v37: 연도가 한 칸인 대장도 고친 연도를 보여 줌 (불러올 때와 같은 방법으로 읽음) */
     const cy=c('yr');if(cy&&c2&&!c1)cmp('yr','시작연도',it.y1??'',v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?'':String(y)});
-    else if(cy&&!c1&&!c2){const s=(a,b)=>a==null||a===''?String(b??''):b==null||b===''||a===b?String(a):a+'~'+b,ys=ledS(it.lr[cy-1]).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g),ov=ys?s(+ys[0],+ys.at(-1)):'',nv=s(it.y1,it.y2);if(ov!==nv)out.push(['생산연도',ledS(it.lr[cy-1]),nv])}}
+    else if(cy&&!c1&&!c2){const s=(a,b)=>a==null||a===''?String(b??''):b==null||b===''||a===b?String(a):a+'~'+b,ys=ledS(it.lr[cy-1]).normalize('NFKC')/* v126: 불러올 때(ledYears39)와 같게 */.match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g),ov=ys?s(+ys[0],+ys.at(-1)):'',nv=s(it.y1,it.y2);if(ov!==nv)out.push(['생산연도',ledS(it.lr[cy-1]),nv])}}
   {const cc=c('ret');if(cc){const o=it.lr[cc-1],r=normRet(o),ov=r?retL(r):'',nv=it.ret?retL(it.ret):'';if(ov!==nv)out.push(['보존기간',ledS(o),retL(it.ret)])}}return out}
 const prevRes=it=>{const g=LG()&&LG().prev;if(!g||!it.lr)return '';const r=ledS(it.lr[g.chk-1]);if(!r||!RES.includes(r))return '';const at=g.cAt?ledS(it.lr[g.cAt-1]).slice(5,10):'';const rl=g.real?ledS(it.lr[g.real-1]):'';return `${r}${rl?' '+rl:''}${at?' · '+at:''}`};
 
