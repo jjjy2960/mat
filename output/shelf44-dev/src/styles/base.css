@@ -1831,3 +1831,8 @@ html:root[data-skin=high] :is(#status28,.bars28) progress{border:1px solid #000}
 #banner .send118::before{display:none}
 #banner .send118 span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #banner .send118 b{flex:none;padding:7px 10px;border-radius:8px;background:var(--brand,#00625a);color:#fff}
+
+/* v120: 탭 이름이 길어진 뒤(없음·대장외 맞춰 보기) 5만 철처럼 숫자가 크면 합계가 다음 줄로 밀렸음 → 태블릿에서는 그 이름만 탭 안에서 두 줄(탭 높이는 그대로) */
+html[data-screen=tablet] .cktop .cknav button[data-cv=pair]{max-width:88px;padding-inline:5px;white-space:normal;word-break:keep-all;line-height:1.2;padding-block:4px}
+html[data-screen=tablet] .cktop .cknav button[data-cv=pair]:has(.cnt){max-width:116px}
+html[data-screen=tablet] #ckBody .cktop .ckhead{column-gap:8px}

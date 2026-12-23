@@ -310,7 +310,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
    <div class="ibar ckbar${CKS.more111?' open111':''}">
     <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가" aria-label="앞 서가">${icon13('left')}</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가" aria-label="다음 서가">${icon13('right')}</button><button type="button" class="btn s" id="ckMore111" aria-expanded="${!!CKS.more111}">더 보기</button></div>
     <div class="grp"><button type="button" class="btn s${CKS.seq?' p':''}" id="ckSeqBtn" aria-pressed="${!!CKS.seq}" title="한 철씩 크게 보며 숫자 키 1·2·3으로 점검">${CKS.seq?'목록으로 보기':'한 철씩 점검<span class="kk"> (1·2·3 키)</span>'}</button></div>
-    <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','확인할 것']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
+    <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·확인할 것']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
     ${packBar()}
    </div>
    ${CKS.seq?`<div class="pan ckseq" id="ckSeq" aria-live="polite"></div>`:`<div class="pan list117">
