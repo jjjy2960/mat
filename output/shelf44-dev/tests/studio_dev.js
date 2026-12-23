@@ -3,7 +3,7 @@ const [file, shelvesArg] = process.argv.slice(2);
 (async () => {
   const br = await chromium.launch();
   const { devices } = require('playwright'); const dev = process.env.DEV ? devices[process.env.DEV] : { viewport: { width: 1500, height: 1000 } }; const ctx = await br.newContext(dev);
-  await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin'); if(!localStorage.getItem('slr-draw28'))localStorage.setItem('slr-draw28','edit') } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('slr-mode', 'admin'); localStorage.setItem('slr-pane121', 'rack'); if(!localStorage.getItem('slr-draw28'))localStorage.setItem('slr-draw28','edit') } catch (e) {} });
   const pg = (await ctx.addInitScript({path:__dirname+'/ask61auto.js'}),await ctx.newPage());
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto(__ENV.fileUrl(file)); await pg.waitForTimeout(800);

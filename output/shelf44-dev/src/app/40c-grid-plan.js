@@ -243,7 +243,7 @@ const Plan121=(()=>{
  function print(){const I=saved();if(!I?.length)return;const b=pad(bounds(I),2),tall=b.h>b.w,f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;left:-9999px';document.body.append(f);f.onload=()=>{const w=f.contentWindow;w.onafterprint=()=>setTimeout(()=>f.remove(),200);w.focus();w.print()};
   f.srcdoc='<!doctype html><meta charset="utf-8"><title>서고 배치도</title><style>@page{size:'+(tall?'portrait':'landscape')+';margin:8mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}svg{display:block;width:100%;height:calc(100vh - 2mm)}</style>'+svgOf(I,b,art(I))}
  /* 탭을 그림. 배치도를 보이는 중이면 true(3D 도면은 만들지 않음) */
- function render(){const tab=$('#t-draw'),old=$('#draw44');if(!tab||!old||!M){$('#plan121')?.remove();if(old)old.hidden=false;return false}
+ function render(){const tab=$('#t-draw'),old=$('#draw44');/* 휴대폰에서는 쓰지 않음(사용자 지시): 예전 도면만. 자료는 작업 파일에 그대로 남음 */if(!tab||!old||!M||mode44()==='phone'){$('#plan121')?.remove();if(old)old.hidden=false;return false}
   if(sid!==M.sid){sid=M.sid;word=lit='';big=1}let el=$('#plan121');if(!el){el=document.createElement('div');el.id='plan121';old.before(el)}const on=which()==='plan',I=saved(),ro=READONLY||LOCK_LOST;old.hidden=on;
   const bar='<div class="bar121"><div class="seg121" role="group" aria-label="도면 종류"><button type="button" data-pane="plan" aria-pressed="'+on+'">배치도</button><button type="button" data-pane="rack" aria-pressed="'+!on+'">정면도 · 3D</button></div>';
   if(!on)el.innerHTML=bar+'</div>';
@@ -258,6 +258,6 @@ const Plan121=(()=>{
   $$('[data-go121]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.go121;if(k==='print')return print();if(k==='big'||k==='small'){const v=$('.view121',el),cx=(v.scrollLeft+v.clientWidth/2)/big,cy=(v.scrollTop+v.clientHeight/2)/big;big+=k==='big'?1:-1;render();const w=$('.view121',el);w.scrollLeft=cx*big-w.clientWidth/2;w.scrollTop=cy*big-w.clientHeight/2;$('#plan121 [stroke="#0b57d0"]')?.scrollIntoView({block:'center',inline:'center'});return}if(k==='auto'){const L=auto(reg());if(L.length>MAXI)return toast('서가가 너무 많아 저절로 그릴 수 없습니다','n');if(!store(L))return toast('보기 전용이라 그릴 수 없습니다','n')}open()});
   return on}
  /* 다른 화면의 [도면에서 보기]: 배치도에 있는 번호면 배치도에서 짚어 줌 */
- function focus(id){const I=saved();if(!I?.length||!census(I,reg()).seen.has(id)){keep('rack');return false}keep('plan');sid=M.sid;lit=id;word='';go('draw');render();$('#plan121 [stroke="#0b57d0"]')?.scrollIntoView({block:'center',inline:'center'});return true}
+ function focus(id){const I=saved();if(!I?.length||mode44()==='phone'||!census(I,reg()).seen.has(id)){keep('rack');return false}keep('plan');sid=M.sid;lit=id;word='';go('draw');render();$('#plan121 [stroke="#0b57d0"]')?.scrollIntoView({block:'center',inline:'center'});return true}
  return {open,render,merge,focus,_:{step,norm,label,auto,okDoc,walls,idsOf,census,bounds}}
 })();

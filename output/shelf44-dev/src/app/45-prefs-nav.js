@@ -15,7 +15,7 @@ const mode44=()=>{
 function uxDevice(){StateP.notify();
  const sel76=$('#view76');if(sel76){sel76.value=Object.hasOwn(names44,ux.device)?ux.device:'auto';sel76.options[0].textContent=sel76.value==='auto'?'자동 · '+names44[mode44()]:'자동 선택' }
  const root=document.documentElement,d=mode44(),phone=d==='phone',tablet=d==='tablet',switched=root.dataset.screen!==d;
- root.dataset.screen=d;// v81: use the same pane rule on first load, split view, rotation and resize.
+ const phone121=(root.dataset.screen==='phone')!==(d==='phone');root.dataset.screen=d;if(phone121&&M&&TAB==='draw')renderDraw44();/* v121: 모눈 배치도는 PC·태블릿에만 */// v81: use the same pane rule on first load, split view, rotation and resize.
  const land=tablet&&innerWidth>=900;
  root.dataset.layout13=phone?'phone':tablet?(land?'wide':'portrait'):'desktop';root.classList.toggle('bigTouch',!!ux.big);root.classList.toggle('tablet',tablet||phone);root.classList.toggle('calm',!!ux.calm);
  document.body.classList.toggle('phone32',phone);const pane=phone||tablet&&!land,paneSw=document.body.classList.contains('pane32')!==pane;document.body.classList.toggle('pane32',pane);if(typeof place34==='function')place34(phone);if(typeof place75==='function')place75(tablet&&root.dataset.layout13==='wide');

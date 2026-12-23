@@ -250,6 +250,7 @@ run t_v119b node t_v119b.js "$F"   # v119 리뷰: 배치도 층 섞임·되돌�
 DEV="Galaxy Tab S7+ landscape" run t_v119b_tab node t_v119b.js "$F" "Galaxy Tab S7+ landscape"
 run t_v121 node t_v121.js "$F"   # v121 모눈 배치도: 실제 서고를 그대로 그리기·번호 이어 채우기·문·저장·합치기·자동 그리기
 run t_v121_tab node t_v121.js "$F" "Galaxy Tab S7+ landscape"
+run t_v121_phone node t_v121.js "$F" "iPhone 13"   # 휴대폰에는 넣지 않음
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
