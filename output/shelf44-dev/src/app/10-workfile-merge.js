@@ -389,7 +389,7 @@ function otherSurvey35(w){const codes=o=>new Set(Object.values(o?.devs||{}).map(
     (same.length?'<p class="sm"><b>라벨 기호 '+same.map(esc).join(', ')+'가 두 조사에 모두 있습니다.</b> 합치면 겹친 임시번호는 새 번호를 받으므로, 바뀐 철의 라벨을 다시 붙여야 합니다.</p>':'<p class="sm">라벨 기호는 겹치지 않아 임시번호는 그대로입니다.</p>')+
     '<p class="xs mut">다음부터는 한 기기에서 조사를 만들고 [작업 도구]의 기기별 참여 파일로 다른 기기를 시작하세요.</p>';
   return '<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>'}
-async function importWork(files,note){if(M&&!AccessQ.allow('작업 파일 합치기'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
+async function importWork(files,note){if(M&&!AccessQ.allow('다른 기기 작업 파일 합치기'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
  const hold36=prior36&&!prior36.chk?{id:prior36.id,key:itemKey(prior36),sid:M.sid,s:CKS.shelf}:null;
  busyImport=true;try{await receive(files,note);
  if(hold36&&M?.sid===hold36.sid&&TAB==='check'&&CKS.seq&&CKS.view==='chk'&&CKS.flt==='left'&&CKS.cid===hold36.id&&CKS.shelf===hold36.s){

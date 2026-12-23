@@ -20,8 +20,8 @@
 #room112 .row112,#room112 .chips112{display:flex;flex-wrap:wrap;gap:6px}
 #room112 .row112>*{flex:1 1 auto}
 #room112 :is(.btn,.chip){min-height:44px;min-width:44px}
-#room112 .shapes112{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#room112 .shapes112 .btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px}
+#room112 .shapes112{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#room112 .shapes112 .btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px}
 #room112 .shapes112 .btn[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-3px}
 #room112 .step112{display:grid;grid-template-columns:1fr 44px 78px 44px;gap:6px;align-items:center;font-size:13px}
 #room112 .step112 input{text-align:center;padding-inline:4px}
@@ -31,7 +31,14 @@
 #room112 .warn112{border:2px solid #b33621;border-radius:8px;padding:8px}
 #room112 .note112{border-left:4px solid var(--accent);padding:4px 10px}
 #room112 .msg112{margin:0;min-height:30px;padding:5px 12px;font-size:14px;background:var(--pan);border-top:1px solid var(--ctl)}
-@media (max-width:760px){#room112 .body112{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+/* v119 그리는 순서 네 단추와, 스크롤해도 아래에 남는 실행 단추 */
+#room112 .steps112{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#room112 .steps112 .btn{padding:4px 2px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+#room112 .steps112 b{color:var(--accent)}
+#room112 .steps112 [aria-current]{background:var(--bg);font-weight:700;box-shadow:inset 0 -3px var(--sel15)}
+#room112 aside>.foot112{position:sticky;bottom:-12px;margin:auto -12px -12px;padding:8px 12px 12px;background:var(--pan);border-top:1px solid var(--ctl);display:grid;gap:8px}
+#room112 .foot112 p{margin:0}
+@media (max-width:760px){#room112 .body112{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,48%)}#room112 .foot112{gap:6px}#room112 .foot112>p.sm{display:none}#room112 .note112 :is(br,.sm){display:none}
  #room112 aside{border-left:0;border-top:1px solid var(--ctl)}#room112>header{flex-wrap:wrap;gap:6px}#room112>header>b{display:none}#room112>header .btn{padding-inline:10px}#room112 .floors112{order:9;flex-basis:100%}#room112 .floors112:empty{display:none}}
 /* 방이 있는 도면에서는 네모 한 칸짜리 옛 공간 입력·줄 정렬·처음대로를 숨김(배치도 그리기가 대신함) */
 #studio38.rooms112 :is(#room44,#layout39,#reset38){display:none!important}

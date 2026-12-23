@@ -5,7 +5,7 @@ run(process.argv[2],10,async({pg,tab,S,errs})=>{const w=t=>pg.waitForTimeout(t||
  const pick=async(sel,f)=>{const [fc]=await Promise.all([pg.waitForEvent('filechooser'),S(sel)]);await fc.setFiles(f);await w(1300);const t=await D();await close();return t};
  await S(()=>setLayer45('admin'));const work=path.join(dir,'work.json'),pic=path.join(dir,'pic.png'),zero=path.join(dir,'zero.xlsx');fs.writeFileSync(work,JSON.stringify({schema:'slr-work/1',items:[]}));fs.writeFileSync(pic,Buffer.from('89504e470d0a1a0a0000000d49484452','hex'));fs.writeFileSync(zero,'');
  // 1) 잘못 고른 파일
- const led=()=>document.querySelector('#ckLoad').click(),join=()=>{go('start');document.querySelectorAll('details').forEach(d=>d.open=true);[...document.querySelectorAll('button')].find(x=>/다른 PC 작업 파일 불러와/.test(x.innerText||x.textContent)).click()};
+ const led=()=>document.querySelector('#ckLoad').click(),join=()=>{go('start');document.querySelectorAll('details').forEach(d=>d.open=true);[...document.querySelectorAll('button')].find(x=>/다른 기기 작업 파일 합치기/.test(x.innerText||x.textContent)).click()};
  await tab('check');await w();let t=await pick(led,work);ok('대장에 작업 파일',/작업 파일을 고르셨습니다/.test(t)&&!/암호/.test(t),t);t=await pick(led,zero);ok('대장에 빈 파일',/빈 파일/.test(t),t);t=await pick(led,pic);ok('대장에 사진',/엑셀 파일이 아닙니다/.test(t),t);
  t=await pick(join,LED);ok('합치기에 엑셀',/엑셀 파일을 고르셨습니다/.test(t)&&!/손상/.test(t),t);t=await pick(join,pic);ok('합치기에 사진',/작업 파일\(\.json\)이나 백업 ZIP이 아닙니다/.test(t)&&!/깨졌습니다/.test(t),t);
  // 2) [모두 있음] 되돌리기 — 현장 모드

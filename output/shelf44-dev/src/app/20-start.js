@@ -101,7 +101,7 @@ function renderStart(){
    <div class="pan">
     <h3 style="margin-top:0">저장·합치기 <span class="sm mut">매일</span></h3>
     <p class="sm">마지막 작업 파일 저장: <b>${M.lastExport?fmtT(M.lastExport):'아직 없음'}</b></p>
-    <div class="row"><button class="btn" id="stSave">작업 파일 저장</button><button class="btn" id="stImport">다른 PC 작업 파일 불러와 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
+    <div class="row"><button class="btn" id="stSave">작업 파일 저장</button><button class="btn" id="stImport">다른 기기 작업 파일 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
     <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
     ${DESK?`<p class="sm">전용 프로그램 자동 백업: ${deskErr?'<b class="warnmsg">안 됨</b> '+esc(deskErr):deskLast?'마지막 '+fmtT(deskLast):'바뀌면 1분 안에 씀'} · 내보낸 파일은 [문서\\서가목록작성\\내보내기]에 바로 저장됩니다 <button class="btn s" id="stDeskB">백업 폴더 열기</button> <button class="btn s" id="stDeskE">내보내기 폴더 열기</button></p>`:''}
     ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}${bak44Html()}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
@@ -131,7 +131,7 @@ function renderStart(){
   $('#stSave').onclick=saveWork;paintArch();todoWire();
   dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
   $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
-  $('#stImport').onclick=async()=>{/* v39: 현장 모드에서는 파일을 고른 뒤에야 막혔음(J-1) → 고르기 전에 [관리 모드로] 안내, 누르면 이어서 파일 고르기 */if(M&&!AccessQ.admin()){AccessQ.allow('작업 파일 합치기',()=>$('#stImport')?.click());return}const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
+  $('#stImport').onclick=async()=>{/* v39: 현장 모드에서는 파일을 고른 뒤에야 막혔음(J-1) → 고르기 전에 [관리 모드로] 안내, 누르면 이어서 파일 고르기 */if(M&&!AccessQ.admin()){AccessQ.allow('다른 기기 작업 파일 합치기',()=>$('#stImport')?.click());return}const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)};
   if($('#stDeskB')){$('#stDeskB').onclick=()=>deskOpen('backup');$('#stDeskE').onclick=()=>deskOpen('export')}
   if($('#stFs'))$('#stFs').onclick=fsPick;if($('#stFsRe'))$('#stFsRe').onclick=fsReconnect;
   $('#stDev').onclick=async()=>{const who=$('#stWho').value.trim(),raw=$('#stCode').value.trim();const code=raw.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);

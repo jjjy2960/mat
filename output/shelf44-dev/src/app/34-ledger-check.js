@@ -33,7 +33,7 @@ async function ledBook(f){
   let buf=await readBuf(f);
   /* v118: 작업 파일이나 빈 파일을 골라도 '머리글을 찾지 못했습니다'라고만 했음 */
   if(!buf.byteLength)throw Error('빈 파일입니다. 대장 엑셀 파일을 다시 받아 고르세요');
-  if(/^\s*\{/.test(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(16,buf.byteLength))).replace(/^\uFEFF/,'')))throw Error('조사 작업 파일을 고르셨습니다. 대장은 엑셀 파일(.xlsx)로 고르세요. 다른 기기의 작업 파일은 [시작]의 [다른 PC 작업 파일 불러와 합치기]에서 엽니다');
+  if(/^\s*\{/.test(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(16,buf.byteLength))).replace(/^\uFEFF/,'')))throw Error('조사 작업 파일을 고르셨습니다. 대장은 엑셀 파일(.xlsx)로 고르세요. 다른 기기의 작업 파일은 [시작]의 [다른 기기 작업 파일 합치기]에서 엽니다');
   if(!/\.xls[xm]$/i.test(f.name)){ /* 옛 .xls: SheetJS로 읽어 .xlsx로 바꿈 (서식은 일부 빠짐) */
     if(typeof XLSX==='undefined')throw new Error('옛 엑셀(.xls) 도구를 불러오지 못했습니다');
     const w=XLSX.read(buf,{type:'array'});buf=XLSX.write(w,{bookType:'xlsx',type:'array'})}
@@ -145,7 +145,7 @@ async function ledLoad(){
   markMeta();ver++;await flush();CKS.shelf='';renderAll();
   toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}${skipX?` · 지난번 대장외 ${skipX}줄은 대장 철로 넣지 않았습니다`:''}${badY||badR?` · 연도를 읽지 못한 철 ${badY}, 보존기간을 읽지 못한 철 ${badR} (대장 점검에서 고칠 수 있음)`:''}`,badY||badR?'w':'');
   /* v61: 지난 결과 파일의 '대장외' 줄은 대장 철이 아니라 불러오지 않음 → 이대로 저장하면 결과 엑셀에서 빠진다는 것을 분명히 알림 */
-  if(skipX&&!uiBusy())await modal(`<h3>지난번 대장외 철 ${skipX}줄</h3><p>불러온 결과 파일에 <b>대장에 없는 철(대장외) ${skipX}줄</b>이 있습니다. 이 줄은 대장 철이 아니어서 불러오지 않았습니다.</p><p>이대로 점검 결과 엑셀을 저장하면 <b>그 ${skipX}철은 결과 파일에서 빠집니다.</b> 지난번 철까지 함께 남기려면 지난 조사의 <b>작업 파일</b>을 [작업 파일 합치기]로 넣으세요.</p>`,[{label:'알겠습니다',v:1,cls:'p'}])}
+  if(skipX&&!uiBusy())await modal(`<h3>지난번 대장외 철 ${skipX}줄</h3><p>불러온 결과 파일에 <b>대장에 없는 철(대장외) ${skipX}줄</b>이 있습니다. 이 줄은 대장 철이 아니어서 불러오지 않았습니다.</p><p>이대로 점검 결과 엑셀을 저장하면 <b>그 ${skipX}철은 결과 파일에서 빠집니다.</b> 지난번 철까지 함께 남기려면 지난 조사의 <b>작업 파일</b>을 [다른 기기 작업 파일 합치기]로 넣으세요.</p>`,[{label:'알겠습니다',v:1,cls:'p'}])}
 /* v32: 대장 연도 칸 값에서 연도 하나 (날짜·'2019년'·'2012.3' 포함). 비면 null, 미상이면 '미상', 못 읽으면 NaN */
 /* v39: 대장 연도 칸 읽기 규칙 하나(G-1). 대장 불러오기와 지난 결과 비교(39-compare-past.js)가 함께 씀. col(k)→열 번호, val(c)→칸 값
    y1/y2/yr 칸, 종료연도만 있고 한 칸 연도(yr)가 있으면 그것이 시작연도, yr 하나뿐이면 첫 해·끝 해, 종료연도가 비면 시작연도 */

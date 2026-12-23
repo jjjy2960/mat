@@ -20,7 +20,7 @@ run(process.argv[2],60,async({pg,tab,S,errs})=>{
  /* 2. 벽 길이: 숫자를 누르고 입력 */
  const dims=()=>pg.$$eval('#room112 [data-dim] text',a=>a.map(t=>t.textContent));
  {const c=await mid('#room112 [data-dim] rect',0);await pg.mouse.click(c[0],c[1]);await W();ok(await pg.isVisible('#room112 [data-i=len]'),'숫자를 누르면 길이 칸이 열림');
-  ok(await S(()=>document.activeElement?.dataset?.i==='len'),'길이 칸에 바로 입력 가능');await I('len',9000);await pg.press('#room112 [data-i=len]','Enter');await W();ok((await dims())[0]==='9,000','벽 길이가 9,000으로 바뀜 '+(await dims()).join('/'))}
+  ok(await S(()=>document.activeElement?.dataset?.i==='len'),'길이 칸에 바로 입력 가능');await I('len',9000);await pg.press('#room112 [data-i=len]','Enter');await W();ok((await dims()).includes('9 m'),'벽 길이가 9 m로 바뀜 '+(await dims()).join('/'))}
  /* 3. 문 */
  await A('door');ok(await pg.locator('#room112 [data-door]').count()===1,'문이 달림');
  {const a=await mid('#room112 [data-door]');await drag(a,[a[0]+60,a[1]+25]);ok(await pg.locator('#room112 [data-door]').count()===1,'문을 끌어도 벽에 붙어 있음')}

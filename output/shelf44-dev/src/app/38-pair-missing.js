@@ -26,7 +26,7 @@ function pairJoin(a,b){const keep=clone(Object.fromEntries(['chk','real','cAt','
   return ()=>{const u=now();for(const [f,v] of Object.entries(keep))setF(a,f,f==='cond'&&!v?[]:v,u);setF(b,'del',false,u);markItem(a.id);markItem(b.id);renderCheck()}}
 function renderPair(){const box=$('#ckBody');const P=pairList();const A=ledIndex().L.filter(x=>x.chk==='없음').length,B=live().filter(x=>!isLed(x)&&!x.ledOf).length;
   const cell=(x,o,lab,wh)=>{const df=(f,v)=>o.has(f)?`<mark>${esc(v||'(빈 값)')}</mark>`:esc(v||'');return `<div class="prc"><div class="xs mut">${lab}</div><b class="ckt">${o.has('번호')?`<mark>${esc(titleV(x))}</mark>`:esc(titleV(x))}</b><div class="xs">${[df('부서',x.dept),df('연도',yrs(x)),df('보존기간',retL(x.ret))].filter(Boolean).join(' · ')}</div><div class="xs"><b>${wh}</b></div></div>`};
-  box.innerHTML=ckNav()+`<div class="pan"><h2>‘없음’과 ‘대장외’ 짝 찾기</h2>
+  box.innerHTML=ckNav()+`<div class="pan"><h2>‘없음’과 ‘대장외’ 맞춰 보기</h2>
     <p class="sm">대장에는 있는데 못 찾은 철(없음 <b>${A.toLocaleString()}</b>)과 대장에 없던 철(대장외 <b>${B.toLocaleString()}</b>) 가운데 제목·연도·부서가 비슷한 짝입니다. 실물을 보고 정하세요.</p></div>
    ${P.length?P.slice(0,60).map((p,i)=>{const o=new Set(p.d);return `<div class="pan prow"><div class="prg">${cell(p.a,o,`대장 · 연번 ${esc(p.a.lsn??'')}`,`대장 서가 ${esc(p.a.shelf||'없음')} · 못 찾음`)}${cell(p.b,o,`대장외 · 임시라벨 ${esc(p.b.id)}`,`찾은 서가 ${esc(p.b.shelf||'없음')}`)}</div>
      <div class="row prb"><button type="button" class="btn p" data-pj="${i}">같은 철</button><button type="button" class="btn" data-pn="${i}">다른 철</button><span class="sm ${p.d.includes('번호')?'warnmsg':'mut'}">${p.d.length?`다른 점: ${esc(p.d.join(', '))}`:'모두 같음'}</span></div></div>`}).join('')+(P.length>60?'<p class="sm mut">앞 60짝만 보입니다. 정하면 다음 짝이 나옵니다.</p>':''):

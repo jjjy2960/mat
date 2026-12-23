@@ -88,7 +88,7 @@ function e9Sug(){clearTimeout(e9SugT);e9SugT=setTimeout(()=>{const box=$('#sug9'
     ['Task','Ret'].forEach(k=>fEl(k).dispatchEvent(new Event('input',{bubbles:true})));paintChips();box.hidden=true;fEl('Title').focus()}},120)}
 function e9TplChips(){const box=$('#tpl9');if(!box)return;const T=e9TplGet();
   box.hidden=!M||F.mode!=='new'||!T.length||!!fEl('Title').value.trim();if(box.hidden){box.innerHTML='';return}
-  box.innerHTML='<span class="xs mut">입력 묶음</span>'+T.slice(0,6).map((t,i)=>`<button type="button" class="chip sm" data-tp9="${i}">${esc(t.name)}</button>`).join('');
+  box.innerHTML='<span class="xs mut">자주 쓰는 값</span>'+T.slice(0,6).map((t,i)=>`<button type="button" class="chip sm" data-tp9="${i}">${esc(t.name)}</button>`).join('');
   $$('[data-tp9]',box).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>e9TplApply(T[+b.dataset.tp9])})}
 function e9After(){if(!M)return;e9Pins();e9MarksPaint();e9TplChips();e9Sug();$('#more9')&&($('#more9').hidden=F.mode!=='new');
   $('#line9box')&&($('#line9box').hidden=!(e9Get().line&&F.mode==='new'));$('#line9t')?.setAttribute('aria-pressed',String(!!e9Get().line))}
@@ -99,29 +99,29 @@ function e9TplApply(t){if(!t)return;
   for(const [k,el] of [['dept','Dept'],['task','Task']])if(t[k]){fEl(el).value=t[k];F.carried[k]=false}
   if(t.ret){fEl('Ret').value=retL(t.ret);F.carried.ret=false}if(t.form)F.form=t.form;
   F.via='tpl';paintChips();paintCarried();['Title','Dept','Task','Ret'].forEach(k=>fEl(k).dispatchEvent(new Event('input',{bubbles:true})));
-  fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`입력 묶음 ‘${t.name}’을 넣었습니다`)}
+  fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`자주 쓰는 값 ‘${t.name}’을 넣었습니다`)}
 /* v39: 첫 네 자리 연도만 빼 '2015-16 학년도 …'가 '-16 학년도 …'로 저장됐음 → 맨 앞 연도(범위·학년도 포함)만 뺌 (tYear와 같은 규칙) */
 function e9StripY(t){return String(t||'').replace(/^\s*[‘'"(\[]?(1[5-9]|20)\d{2}(\s*년?\s*[-~～]\s*((1[5-9]|20)?\d{2}))?\s*(학?년도?)?[\s.·,)\]]*/,'').trim()}
 async function e9Tpl(){if(!M)return;const T=e9TplGet();const v=formVals();
-  const p=modal(`<h3>입력 묶음</h3><p class="sm">자주 쓰는 부서·단위과제·보존기간(과 제목)을 이름으로 저장해 두고 한 번에 넣습니다. 이 기기에 저장되며 다른 조사에서도 쓸 수 있습니다.</p>
+  const p=modal(`<h3>자주 쓰는 값</h3><p class="sm">자주 쓰는 부서·단위과제·보존기간(과 제목)을 이름으로 저장해 두고 한 번에 넣습니다. 이 기기에 저장되며 다른 조사에서도 쓸 수 있습니다.</p>
    <div id="tp9l">${T.length?T.map((t,i)=>`<div class="row" style="gap:6px;margin:4px 0"><button type="button" class="btn s p" data-tpa="${i}">${esc(t.name)}</button><span class="sm mut">${esc([t.title,t.dept,t.task,retL(t.ret)].filter(Boolean).join(' · '))}</span><button type="button" class="btn s" data-tpd="${i}" aria-label="${esc(t.name)} 지우기">지우기</button></div>`).join(''):'<p class="sm mut">아직 없습니다.</p>'}</div>
-   <hr><p class="sm">지금 입력칸 값으로 새 묶음: <b>${esc([v.dept,v.task,retL(v.ret)].filter(Boolean).join(' · ')||'값 없음')}</b></p>
+   <hr><p class="sm">지금 입력칸의 값: <b>${esc([v.dept,v.task,retL(v.ret)].filter(Boolean).join(' · ')||'값 없음')}</b></p>
    <label class="fld">이름<input id="tp9n" maxlength="20" placeholder="예: 행정실 예산"></label><label><input type="checkbox" id="tp9t" style="width:auto"> 제목(연도 뺀 것)도 넣기${v.title?': '+esc(e9StripY(v.title)):''}</label>
    <p class="xs warnmsg" id="tp9m" role="status"></p>`,
-   [{label:'닫기',v:null},{label:'새 묶음 저장',v:'save',cls:'p'}]);
+   [{label:'닫기',v:null},{label:'이 값 저장',v:'save',cls:'p'}]);
   /* v39: 이름·값이 없으면 창이 먼저 닫힌 뒤에야 알려 적은 것이 사라졌음 → 창 안에서 알리고 그대로 둠 (joinFiles30과 같은 방식) */
   {const btn=$('#modalBox .acts [data-i="1"]');if(btn){const real=btn.onclick;btn.onclick=e=>{const say=t=>{$('#tp9m').textContent=t};
-    if(!($('#tp9n')?.value||'').trim()){$('#tp9n')?.focus();return say('묶음 이름을 적으세요')}
+    if(!($('#tp9n')?.value||'').trim()){$('#tp9n')?.focus();return say('이름을 적으세요')}
     if(!v.dept&&!v.task&&!v.ret)return say('부서·단위과제·보존기간 중 하나는 있어야 합니다. 창을 닫고 입력칸을 먼저 채우세요');
     if(real)real.call(btn,e)}}}
   $$('#modalBox [data-tpa]').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.tpa];$('#modalBox .acts button').click();setTimeout(()=>e9TplApply(t),0)});
   $$('#modalBox [data-tpd]').forEach(b=>b.onclick=()=>{const old=T[+b.dataset.tpd],nm=old.name;e9TplPut(a=>a.filter(x=>x.name!==nm));b.closest('.row').remove();e9TplChips();
-    toast(`입력 묶음 ‘${nm}’을 지웠습니다`,'',{label:'되돌리기',fn:()=>{e9TplPut(a=>[old,...a.filter(x=>x.name!==nm)].slice(0,20));e9TplChips()}})/* v39: 확인·되돌리기 없이 지웠음 */});
+    toast(`자주 쓰는 값 ‘${nm}’을 지웠습니다`,'',{label:'되돌리기',fn:()=>{e9TplPut(a=>[old,...a.filter(x=>x.name!==nm)].slice(0,20));e9TplChips()}})/* v39: 확인·되돌리기 없이 지웠음 */});
   const r=await p;if(r!=='save')return;
-  const name=($('#tp9n')?.value||'').trim().slice(0,20);if(!name)return toast('묶음 이름을 적으세요','n');
+  const name=($('#tp9n')?.value||'').trim().slice(0,20);if(!name)return toast('이름을 적으세요','n');
   if(!v.dept&&!v.task&&!v.ret)return toast('부서·단위과제·보존기간 중 하나는 있어야 합니다','n');
   const t={name,dept:v.dept,task:v.task,ret:v.ret,form:v.form,title:$('#tp9t')?.checked?e9StripY(v.title):''};
-  e9TplPut(a=>[t,...a.filter(x=>x.name!==name)].slice(0,20));e9TplChips();toast(`입력 묶음 ‘${name}’ 저장`)}
+  e9TplPut(a=>[t,...a.filter(x=>x.name!==name)].slice(0,20));e9TplChips();toast(`자주 쓰는 값 ‘${name}’ 저장`)}
 
 /* ---- 9 한 줄 입력 ---- */
 function e9Names(){const d=new Set(M.codes.depts||[]),t=new Set((M.codes.tasks||[]).map(x=>x.name));for(const x of I.values()){if(x.del)continue;if(x.dept)d.add(x.dept);if(x.task)t.add(x.task)}return {d,t}}
@@ -198,7 +198,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
 async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)return toast('서가를 먼저 고르세요','n');
   const R=e9Rows(shelf).sort((a,b)=>(b.w.length-a.w.length)||(b.i.length-a.i.length)||(a.x.pos-b.x.pos));
   const st=e9Stats(shelf),nW=R.filter(r=>r.w.length).length;
-  const via={form:'입력칸',line:'한 줄 입력',year:'다음 해',vol:'다음 권',tpl:'묶음',batch:'여러 철'};
+  const via={form:'입력칸',line:'한 줄 입력',year:'다음 해',vol:'다음 권',tpl:'자주 쓰는 값',batch:'여러 철'};
   const p=modal(`<h3>서가 ${esc(shelf)} 검토</h3>
    <p class="sm">${R.length}철 · <b class="${nW?'warn9':''}">확인할 철 ${nW}</b>${st.n?` · 이 기기 입력 ${st.n}철${st.med&&uiMode()!=='field'?' · 철당 '+e9Sec(st.med)+'초(가운데값)':''}${st.rate&&uiMode()!=='field'?' · 시간당 '+st.rate+'철':''} · 이어받은 값 고침 ${st.chg}번 · 경고 뜬 철 ${st.warn}`:''}</p>
    ${st.n?`<p class="xs mut">입력 방법: ${Object.entries(st.via).map(([k,n])=>(via[k]||k)+' '+n+'철').join(' · ')}. 시간은 첫 글자부터 저장까지이며, 철을 집는 시간은 빠집니다.</p>`:''}
@@ -225,7 +225,7 @@ function place75(on){const ib=$('#t-input .ibar'),f=$('#form'),bar=$('#t-input .
   const sug=document.createElement('div');sug.id='sug9';sug.className='sug9 sm';sug.hidden=true;sug.setAttribute('role','status');tb.insertBefore(sug,$('#recentT'));
   const tpl=document.createElement('div');tpl.id='tpl9';tpl.className='chips';tpl.hidden=true;$('#quickSlot').before(tpl);/* v34: 보조 버튼 묶음이 보존기간 아래로 옮겨져 제목 칸 묶음의 자식이 아닐 수 있음 */
   const more=document.createElement('div');more.id='more9';more.className='more9';
-  more.innerHTML='<button type="button" class="btn s" id="batch9">여러 철 한 번에</button><button type="button" class="btn s" id="tpl9b">입력 묶음</button><button type="button" class="btn s" id="line9t" aria-pressed="false">한 줄 입력</button><button type="button" class="btn s" id="rev9">서가 검토</button>';
+  more.innerHTML='<button type="button" class="btn s" id="batch9">여러 철 한 번에</button><button type="button" class="btn s" id="tpl9b">자주 쓰는 값</button><button type="button" class="btn s" id="line9t" aria-pressed="false">한 줄 입력</button><button type="button" class="btn s" id="rev9">서가 검토</button>';
   $('#quickSlot').appendChild(more);place34(document.documentElement.dataset.screen==='phone');
   const lb=document.createElement('div');lb.id='line9box';lb.hidden=true;
   lb.innerHTML='<div class="lbl"><span>한 줄 입력</span><span class="xs">예: 2016 예산서 행정실 5년 1/2 · Enter 저장</span></div><input id="line9" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="line9p"><div class="chips" id="line9p" aria-live="polite"></div>';

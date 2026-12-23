@@ -243,6 +243,9 @@ run t_v117 node t_v117.js "$F"   # v117 대장 점검: 다음 서가 단추(내 
 DEV="Galaxy Tab S7+ landscape" run t_v117_tab node t_v117.js "$F" "Galaxy Tab S7+ landscape"
 run t_v118 node t_v118.js "$F"   # v118 사용 실수: 모두 있음 되돌리기, 잘못 고른 파일 안내
 DEV="iPhone 13" run t_v118_phone node t_v118.js "$F" "iPhone 13"   # + 저장 안내 한 줄, 고른 단추 밑줄 색
+run t_v119 node t_v119.js "$F"   # v119 쉬운 이름, 배치도 그리기 쉽게(m·순서·문·다음 벽)
+DEV="Galaxy Tab S7+ landscape" run t_v119_tab node t_v119.js "$F" "Galaxy Tab S7+ landscape"
+DEV="iPhone 13" run t_v119_phone node t_v119.js "$F" "iPhone 13"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }
