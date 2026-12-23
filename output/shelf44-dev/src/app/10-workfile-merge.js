@@ -39,7 +39,7 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   else toast('작업 파일을 내려받는 중입니다. 다운로드 폴더에서 '+name+' 파일을 확인하세요')}
 function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
-const FC_SKIP=new Set(['ledOf','okDev','cAt','cBy','mvBy','mvd','mvFrom']);
+const FC_SKIP=new Set(['ledOf','pkBy','rvBy','rvAt','okDev','cAt','cBy','mvBy','mvd','mvFrom']);
 let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
 let sim=null;
 function titleIndex(){return hlp('titleLookup',()=>{const d=new Map();for(const x of I.values())if(!x.del&&!x.vol){const k=JSON.stringify([normT(x.title),x.y2||x.y1]);if(!d.has(k))d.set(k,x)}return d})}
@@ -71,9 +71,12 @@ function joinIssues(w){
 const plain113=(v,G)=>G?JSON.stringify(G.filter(k=>!FC_SKIP.has(k)).map(k=>v?.[k]||null)):JSON.stringify(v==null||v===''?null:v);
 function unseen113(inc,f,old,G){const L=(inc.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f));if(!L.length)return false;
  const mine=plain113(old,G);return G?mine!==plain113(grpValue(inc,G),G)&&!L.some(h=>plain113(h.bundle,G)===mine):!L.some(h=>plain113(h.b)===mine||plain113(h.v)===mine)}
+/* v124: 충돌이 난 뒤 다시 점검하거나 고쳐서 대안 값과 지금 값이 같아졌으면 고를 것이 없음 → 합칠 때 충돌 목록에서 뺌(지움 충돌은 사람이 정함) */
+function sameConf124(){const n=(M.fconf||[]).length;if(!n)return;M.fconf=M.fconf.filter(c=>{const it=I.get(c.id);if(!it||c.f==='del')return true;return plain113(c.mine,c.group)!==plain113(c.group?grpValue(it,c.group):fieldVal(it,c.f),c.group)});if(M.fconf.length!==n)markMeta()}
 /* v123: 이긴 쪽이 진 쪽 값을 보고 고친 것인가(김이 적고 이가 받아서 고침). 이긴 쪽 이력을 거꾸로 따라가 진 값이 나오면 차례로 고친 것이라 충돌이 아님.
    전에는 셋째 기기가 두 파일을 합치면 시각만 보고 충돌로 남겼음 */
 function after123(a,won,lost,f,G){const P=v=>plain113(v,G),L=(a.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f)).sort((x,y)=>y.t-x.t);let x=won;
+ if(P(won)===P(lost))return true;/* v124: 두 사람이 따로 점검했어도 결과가 같으면(둘 다 '없음') 고를 것이 없음. 전에는 점검한 사람·시각만 달라도 충돌로 남았음 */
  for(const h of L){if(!same((G?x[h.f]:x)??null,h.v??null))continue;x=G?h.bundle:h.b;if(P(x)===P(lost))return true}
  return false}
 /* v123: 보낸 쪽 이력에 같은 고침이 이미 있으면 '병합' 줄을 또 적지 않음(이력은 어차피 합쳐짐). 전에는 기기 수만큼 같은 줄이 늘었음. 서가는 옮긴 서가 안내(moved33)가 합친 시각을 써서 그대로 둠 */
@@ -454,7 +457,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
       if(!s||r>s.r||s.r>lim)meta.sync[fid]={r,l:now(),...(fast?{f:w.at}:s?.f||s?.r>lim?{f:s.f||s.r}:{})}}
      if(w.delta)(meta.applied??={})[w.delta.id]=now();
      const applied37=!first&&stamp37(stage,batch37,String(w.from?.name||'작업자 미상'));
-     const mv33=first?[]:moved33(stage);await commitStage(stage);volFollow124();(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('합치기 완료','',r.add+' 신규 / '+r.chg+' 수정');
+     const mv33=first?[]:moved33(stage);await commitStage(stage);volFollow124();sameConf124();(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('합치기 완료','',r.add+' 신규 / '+r.chg+' 수정');
      if(applied37)changed37=applied37.key===batch37?1:0;
      rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
     }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}

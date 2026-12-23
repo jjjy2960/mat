@@ -196,7 +196,7 @@ function closeDrawer(){if(TD.cur&&$('#drawer').classList.contains('on')){TD.kc=T
 const FNAME={place27:'면·칸',shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수',pack:'상자',spot:'찾은 서가',rv:'검토 상태',rvWhy:'되돌림 사유',reviewNote:'재조사 메모',evD:'생산부서 의견',evP:'전문요원 심사',evC:'심의 결과',evRet:'재책정 보존기간',evNote:'평가 사유'};
 /* v124: 이름이 없는 칸(점검 시각·누른 사람 같은 속 기록)은 이력·합치기 미리보기에 보이지 않음. 전에는 'cAt 1798…'처럼 속 이름이 나갔음 */
 const inner124=f=>FC_SKIP.has(f)||!FNAME[f]&&!String(f).startsWith('x.');
-const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).map(([k,x])=>k+' '+x).join(', ')||'(빈칸)':String(v);
+const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).filter(([k,x])=>f==='x'||!inner124(k)&&x!=null&&x!=='').map(([k,x])=>f==='x'?k+' '+x:FNAME[k]+' '+fcV(k,x)).join(', ')||'(빈칸)'/* v124: 충돌 표에 'chk 없음, cAt 1798…'로 보였음 */:String(v);
 function renderFconf(){const A=M.fconf||[];
   $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
   if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">같은 칸 충돌이 없습니다.</p>';return}
