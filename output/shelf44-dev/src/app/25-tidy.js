@@ -14,7 +14,7 @@ function tdRows0(){const ck=checks();let L;
   if(q)L=L.filter(x=>(x.id+' '+x.title+' '+x.dept+' '+x.task+' '+x.shelf).toLowerCase().includes(q));
   const s=TD.sort;
   if(s.startsWith('p:')){const p=soPreset(s.slice(2));if(p&&TD.filter!=='dup'){L.sort(soCmp(p.keys));return L}}
-  const so={shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,id:(a,b)=>ncmp(a.id,b.id),serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||a.pos-b.pos,title:(a,b)=>ncmp(a.title,b.title),...SORT_DT}[s]||((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);
+  const so={shelf:(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos,id:(a,b)=>ncmp(a.id,b.id),serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,box:(a,b)=>ncmpE(a.box,b.box)/* v125: '~'가 숫자보다 앞이라 상자 없는 철이 먼저 나왔음 */||ncmp(a.shelf,b.shelf)||a.pos-b.pos,title:(a,b)=>ncmp(a.title,b.title),...SORT_DT}[s]||((a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos);
   if(TD.filter==='dup'){const order=new Map();ck.dupAll.forEach((g,i)=>g.items.forEach(x=>order.set(x.id,i)));L.sort((a,b)=>(order.get(a.id)-order.get(b.id))||so(a,b))}
   else L.sort(so);
   return L}
@@ -246,11 +246,11 @@ const ncmpE=(a,b)=>{const x=String(a??'').trim(),y=String(b??'').trim();if(!x!==
 const yEnd=it=>yNum(it.y2)||yNum(it.y1)||0;
 /* v22: 부서 순서는 부서 통합 뒤 이름으로 (부서별 시트·분류 목록과 같게) */
 /* v85: 정렬도 화면·엑셀에 보이는 통합 이름(dNow58·tNow58)으로 — 별칭을 쓴 부서가 가나다 순서 끝으로 밀렸음 */
-const SORT_DT={dept:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||ncmpE(tNow58(a.task),tNow58(b.task))||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  task:(a,b)=>ncmpE(tNow58(a.task),tNow58(b.task))||ncmpE(dNow58(a.dept),dNow58(b.dept))||yEnd(a)-yEnd(b)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||ncmpE(dNow58(a.dept),dNow58(b.dept))||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  dret:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(a.shelf,b.shelf)||a.pos-b.pos,
-  y2:(a,b)=>(yEnd(a)||9999)-(yEnd(b)||9999)||ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||ncmp(a.shelf,b.shelf)||a.pos-b.pos};
+const SORT_DT={dept:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||ncmpE(tNow58(a.task),tNow58(b.task))||yEnd(a)-yEnd(b)||ncmp(locOf(a),locOf(b))||a.pos-b.pos,
+  task:(a,b)=>ncmpE(tNow58(a.task),tNow58(b.task))||ncmpE(dNow58(a.dept),dNow58(b.dept))||yEnd(a)-yEnd(b)||ncmp(locOf(a),locOf(b))||a.pos-b.pos,
+  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||ncmpE(dNow58(a.dept),dNow58(b.dept))||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(locOf(a),locOf(b))||a.pos-b.pos,
+  dret:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(locOf(a),locOf(b))||a.pos-b.pos,
+  y2:(a,b)=>(yEnd(a)||9999)-(yEnd(b)||9999)||ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||ncmp(locOf(a),locOf(b))||a.pos-b.pos};
 /* v45: 목록 정리에서 정렬별 묶음 제목 */
 const TDG45={dept:['dept'],task:['task'],ret:['ret'],dret:['dept','ret'],y2:['y2']};
 function clsSort(a,b){return RORD(a.ret)-RORD(b.ret)||((yNum(a.y2)||yNum(a.y1))-(yNum(b.y2)||yNum(b.y1)))||ncmp(a.task,b.task)||ncmp(a.dept,b.dept)||ncmp(a.shelf,b.shelf)||a.pos-b.pos}

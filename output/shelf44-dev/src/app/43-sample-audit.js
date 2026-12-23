@@ -12,11 +12,11 @@ function auRng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=M
 /* 모집단: 목록 만들기 = 목록용 철, 대장 점검 = 점검한 대장 철 + 대장외 철(권별 제외) */
 function auPop(scope){return memoV('au|'+JSON.stringify(scope||null),()=>auPop0(scope))}
 function auPop0(scope){let P=isLedSurvey()?live().filter(x=>isLed(x)?!!x.chk:!x.ledOf):listItems();
-  if(scope&&scope.rack){const r=String(scope.rack).trim();P=P.filter(x=>String(x.shelf||'').startsWith(r))}
+  if(scope&&scope.rack){const r=String(scope.rack).trim();P=P.filter(x=>String(locOf(x)||'').startsWith(r))}
   if(scope&&scope.who){const w=String(scope.who).trim();P=P.filter(x=>(isLed(x)?x.cBy:x.by)===w)}
   /* v36 C3: 입력(점검)한 날로 거르기 — 국가기록원 목록 작성 지침의 일일 표본검사. 뽑힌 철 번호(ids)가 그대로 저장되므로 이전 버전도 같은 표본을 봄 */
   if(scope&&/^\d{4}-\d{2}-\d{2}$/.test(scope.day||'')){const d0=new Date(scope.day+'T00:00:00').getTime(),d1=d0+864e5;P=P.filter(x=>{const t=isLed(x)?x.cAt:x.at;return t>=d0&&t<d1})}
-  return P.sort((a,b)=>ncmp(a.shelf,b.shelf)||(a.pos||0)-(b.pos||0)||ncmp(a.id,b.id))}
+  return P.sort((a,b)=>ncmp(locOf(a),locOf(b))/* v125: 검수자가 찾아갈 곳은 지금 있는 서가 */||(a.pos||0)-(b.pos||0)||ncmp(a.id,b.id))}
 /* 무작위(rand) 또는 서가 순서로 고르게(sys: 계통 추출 — 첫 철만 무작위, 그다음 k철마다) */
 function auDraw(n,meth,scope,seed){const P=auPop(scope);n=Math.max(1,Math.min(P.length,Math.floor(n)||0));if(!P.length)return [];
   const rnd=auRng(seed);
@@ -61,7 +61,7 @@ function renderAuFwd(){const el=$('#auMain');if(!el||!M)return;const au=M.au;
    <div class="row" style="margin:4px 0 6px"><div class="seg" role="group" aria-label="보기">${[['all','전부'],['left','남은 것'],['bad','틀림']].map(([k,n])=>`<button type="button" class="btn s${AU.flt===k?' p':''}" data-auf="${k}">${n}</button>`).join('')}</div>
     <button class="btn s" id="auPrint">검수표 인쇄</button><button class="btn s" id="auXlsx">검수 결과 엑셀</button><button class="btn s w" id="auNew">새 표본</button></div>
    <div class="scroll" style="max-height:420px"><table class="t autab"><thead><tr><th>서가</th><th>번호</th><th>기록물철 (적힌 값)</th><th>대조</th></tr></thead><tbody>${shown.map(x=>{const r=R[x.id];const w=auRow(x);
-     return `<tr data-id="${esc(x.id)}" class="${r&&r.r==='bad'?'aubad':r&&r.r==='ok'?'auok':''}"><td>${esc(x.shelf||'')}</td><td><span class="idt">${esc(w.no)}</span></td><td><b>${esc(titleV(x))||'(제목 없음)'}</b>${blind?auBlindCell(x,r):`<div class="xs mut">${esc(w.rec)}</div>`}${r&&r.r==='bad'?`<div class="xs" style="color:var(--warn)">틀림: ${esc((r.f||[]).map(k=>FN[k]||k).join(', ')||'(칸 안 고름)')}${r.m?' · '+esc(r.m):''}</div>`:''}</td>
+     return `<tr data-id="${esc(x.id)}" class="${r&&r.r==='bad'?'aubad':r&&r.r==='ok'?'auok':''}"><td>${esc(locOf(x)||'')}</td><td><span class="idt">${esc(w.no)}</span></td><td><b>${esc(titleV(x))||'(제목 없음)'}</b>${blind?auBlindCell(x,r):`<div class="xs mut">${esc(w.rec)}</div>`}${r&&r.r==='bad'?`<div class="xs" style="color:var(--warn)">틀림: ${esc((r.f||[]).map(k=>FN[k]||k).join(', ')||'(칸 안 고름)')}${r.m?' · '+esc(r.m):''}</div>`:''}</td>
       <td class="nowrap">${blind&&!(r&&r.r)?`<button type="button" class="btn s p" data-au="cmp">비교</button>`:`<button type="button" class="btn s" data-au="ok" aria-pressed="${!!(r&&r.r==='ok')}">맞음</button><button type="button" class="btn s" data-au="bad" aria-pressed="${!!(r&&r.r==='bad')}">틀림…</button>`}</td></tr>`}).join('')||'<tr><td colspan="4" class="mut sm">해당하는 철이 없습니다</td></tr>'}</tbody></table></div>`;
   $$('[data-auf]',el).forEach(b=>b.onclick=()=>{AU.flt=b.dataset.auf;renderAudit()});
   $$('tr[data-id]',el).forEach(tr=>{const id=tr.dataset.id;
@@ -95,7 +95,7 @@ function auWireForm(){const upd=()=>{const sc=auScope(),P=auPop(sc).length;$('#a
     const pl=auPlanFor(auPop(sc).length,sc);
     M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:$('#auM').value,scope:sc,ids,res:{},...(pl?{plan:pl}:{}),...($('#auMode')&&$('#auMode').value==='blind'?{mode:'blind'}:{})};markMeta();AU.flt='all';renderAudit();toast(`${ids.length}철을 뽑았습니다`)}}
 async function auBad(id){const x=I.get(id);const r=(M.au.res||{})[id]||{};const F=auFields();
-  const v=await modal(`<h3>틀린 곳</h3><p class="sm">${esc(titleV(x))} <span class="mut">(${esc(auRow(x).no)}, 서가 ${esc(x.shelf||'')})</span></p>
+  const v=await modal(`<h3>틀린 곳</h3><p class="sm">${esc(titleV(x))} <span class="mut">(${esc(auRow(x).no)}, 서가 ${esc(locOf(x)||'')})</span></p>
    <div class="row">${F.map(([k,n])=>`<label class="row sm"><input type="checkbox" name="auF" value="${k}" ${(r.f||[]).includes(k)?'checked':''} style="width:auto;min-height:0"> ${n}</label>`).join('')}</div>
    <label class="fld" style="margin-top:8px"><span>메모 (실물에 적힌 값 등)</span><input id="auMm" value="${esc(r.m||'')}"></label>`,
    [{label:'취소',v:null},...(r.r?[{label:'대조 안 함으로',v:'clr'}]:[]),{label:'틀림으로',v:1,cls:'p'}]);
@@ -107,10 +107,10 @@ async function auXlsx(){const au=M.au,s=auStats(),FN=Object.fromEntries(auFields
    {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:50,wrap:1}],rows:[['조사',M.name],['검수 종류',isLedSurvey()?'대장 점검 결과 검수':'입력 목록 검수'],['뽑은 때',fmtT(au.t)],['뽑은 사람',au.by],['뽑는 방법',au.meth==='sys'?'서가 순서로 고르게 (계통 추출)':'무작위'],['대상 범위',[au.scope&&au.scope.rack?'서가 '+au.scope.rack+'…':'',au.scope&&au.scope.who?au.scope.who+' 입력분':'',au.scope&&au.scope.day?au.scope.day+' '+(isLedSurvey()?'점검분':'입력분'):''].filter(Boolean).join(', ')||'전부'],['씨앗 (같은 표본 다시 뽑기용)',au.seed],
      ['표본 수',s.total],['검수한 철',s.n],['맞음',s.ok],['틀림',s.bad],['정확도 (%)',s.n?s.pct:''],['95% 신뢰구간 (%)',s.n?`${s.lo} ~ ${s.hi}`:''],...auXlsxPlan(au,s),...Object.entries(s.byF).sort((a,b)=>b[1]-a[1]).map(([k,v])=>['틀린 칸: '+(FN[k]||k),v])]},
    {name:'표본 검수',cols:[{name:'순번',w:6},{name:'서가',w:9},{name:'번호',w:12},{name:'기록물철 제목',w:42,wrap:1},{name:'적힌 값',w:34,wrap:1},{name:'대조',w:8},{name:'틀린 칸',w:20,wrap:1},{name:'메모',w:26,wrap:1},{name:'검수자',w:10},{name:'검수 시각',w:16},{name:'다시 입력한 값',w:26,wrap:1}],
-    rows:L.map((x,i)=>{const r=R[x.id]||{};const w=auRow(x);return [i+1,x.shelf||'',w.no,titleV(x),w.rec,r.r==='ok'?'맞음':r.r==='bad'?'틀림':'',(r.f||[]).map(k=>FN[k]||k).join(', '),r.m||'',r.by||'',r.t?fmtT(r.t):'',r.b?auBlindTxt(r.b):'']})},...auLogSheet()]);
+    rows:L.map((x,i)=>{const r=R[x.id]||{};const w=auRow(x);return [i+1,locOf(x)||'',w.no,titleV(x),w.rec,r.r==='ok'?'맞음':r.r==='bad'?'틀림':'',(r.f||[]).map(k=>FN[k]||k).join(', '),r.m||'',r.by||'',r.t?fmtT(r.t):'',r.b?auBlindTxt(r.b):'']})},...auLogSheet()]);
   toast('검수 결과를 저장했습니다')}
 /* v65: 25줄씩 고정 쪽이라 제목이 길어 줄이 접히면 한 장(297mm)을 넘쳐 아래 철들이 인쇄되지 않았음 → 한 표로 이어지게(머리줄은 쪽마다 반복, 쪽 번호) */
 function auPrint(){const au=M.au,L=au.ids.map(id=>I.get(id)).filter(x=>x&&!x.del);const F=auFields();const pages=[];
   for(let i=0;i<L.length;i+=L.length||1)pages.push(`<div class="pg flow65"><div class="blist">${rptHead65('표본 검수표',`${esc(fmtT(au.t).slice(0,10))} 뽑음 · ${L.length}철 · 맞으면 ○, 틀리면 틀린 칸(${esc(F.map(f=>f[1]).join('·'))})을 적으세요<br>검수자: ______________ 　 검수일: ______________`)}
-   <table class="au65"><thead><tr><th>순번</th><th>서가</th><th>번호</th><th>기록물철 제목 · 적힌 값</th><th style="width:10mm">○</th><th style="width:38mm">틀린 칸 · 메모</th></tr></thead><tbody>${L.map((x,k)=>{const w=auRow(x);return `<tr><td>${i+k+1}</td><td>${esc(x.shelf||'')}</td><td>${esc(w.no)}</td><td>${esc(titleV(x))}<br><span style="font-size:2.7mm">${esc(w.rec)}</span></td><td></td><td></td></tr>`}).join('')}</tbody></table></div></div>`);
+   <table class="au65"><thead><tr><th>순번</th><th>서가</th><th>번호</th><th>기록물철 제목 · 적힌 값</th><th style="width:10mm">○</th><th style="width:38mm">틀린 칸 · 메모</th></tr></thead><tbody>${L.map((x,k)=>{const w=auRow(x);return `<tr><td>${i+k+1}</td><td>${esc(locOf(x)||'')}</td><td>${esc(w.no)}</td><td>${esc(titleV(x))}<br><span style="font-size:2.7mm">${esc(w.rec)}</span></td><td></td><td></td></tr>`}).join('')}</tbody></table></div></div>`);
   doPrint(pages.join(''))}

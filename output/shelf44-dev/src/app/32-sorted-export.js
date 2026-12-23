@@ -5,7 +5,7 @@
 const SK={
   dept:['생산부서','t',x=>dNow58(x.dept)],task:['단위과제','t',x=>tNow58(x.task)] /* v85: 보이는 통합 이름으로 정렬·묶음 */,ret:['보존기간','ret',x=>x.ret],
   y2:['생산연도(종료)','n',x=>yEnd(x)||null],y1:['생산연도(시작)','n',x=>yNum(x.y1)||null],exp:['보존기간 만료연도','exp',x=>expiry(x)],
-  shelf:['서가','shelf',x=>x.shelf],box:['상자','t',x=>x.box],serial:['일련번호','n',x=>x.serial],id:['임시번호','t',x=>x.id],
+  /* v125: 대장 철이 옛 서가로 묶이고 상자·일련번호는 모두 '(없음)'이었음 → 적히는 값과 같게 */shelf:['서가','shelf',x=>locOf(x)],box:['상자','t',x=>bxKey(x)],serial:['일련번호','n',x=>isLed(x)?x.lsn:x.serial],id:['임시번호','t',x=>x.id],
   title:['기록물철 제목','t',x=>titleV(x)],reg:['등록여부','t',x=>x.reg||'미등록'],form:['형태','t',x=>x.form],by:['입력자','t',x=>x.by]};
 const SDIR={t:['가나다 순','거꾸로'],n:['작은 수부터','큰 수부터'],ret:['긴 것부터 (영구→1년)','짧은 것부터'],exp:['이른 해부터','늦은 해부터'],shelf:['서가 앞부터','서가 뒤부터']};
 const blankV=v=>v==null||String(v).trim()==='';
@@ -19,7 +19,7 @@ function skCmp(k,a,b){const [,ty,g]=SK[k];const x=g(a),y=g(b);
 function soCmp(keys){const K=(keys||[]).filter(k=>k&&SK[k.k]);
   return (a,b)=>{for(const {k,d} of K){if(SK[k][1]!=='shelf'){const bx=blankV(SK[k][2](a)),by=blankV(SK[k][2](b));if(bx||by){if(bx!==by)return bx?1:-1;continue}}
       const c=skCmp(k,a,b);if(c)return d==='desc'?-c:c}
-    return ncmp(a.shelf,b.shelf)||a.pos-b.pos}}
+    return ncmp(locOf(a),locOf(b))||a.pos-b.pos}}
 /* 묶음 이름(사람이 읽는 값) */
 function skLabel(k,x){const v=SK[k][2](x);if(blankV(v))return '';return k==='ret'?retL(v):String(v).trim()}
 const soPresets=()=>Object.entries(M.sorts||{}).filter(([,p])=>!p.del).sort((a,b)=>ncmp(a[1].name,b[1].name));

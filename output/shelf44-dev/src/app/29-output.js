@@ -2,7 +2,7 @@
 const SRC={org:['기관구분',it=>M.org||''],dept:['생산부서',it=>dNow58(it.dept)],/* v114: 대장 철의 상자·일련번호(연번)가 빈칸으로 나갔음 */box:['상자(묶음)번호',it=>bxKey(it)??''],serial:['일련번호',it=>(isLed(it)?it.lsn:it.serial)??''],reg:['등록여부',it=>it.reg||'미등록'],regNo:['등록번호',it=>it.regNo],
   y1:['생산연도(시작)',it=>it.y1??''],y2:['생산연도(종료)',it=>it.y2??''],ret:['보존기간',it=>retL(it.ret)],task:['단위과제',it=>tNow58(it.task)],title:['기록물철 제목',it=>titleV(it)],exp:['보존기간 만료연도',it=>expiry(it)],
   opinion:['처리과 의견',it=>it.opinion],note:['비고',it=>[it.note,(it.cond||[]).join('·'),`임시번호 ${it.id}`].filter(Boolean).join(' / ')],
-  id:['임시번호',it=>it.id],shelf:['서가',it=>it.shelf],vol:['권호',it=>it.vol],form:['형태',it=>it.form],cond:['상태',it=>(it.cond||[]).join(', ')]};
+  id:['임시번호',it=>it.id],/* v125: 옮긴 철·다른 서가에서 찾은 철이 대장의 옛 서가로 나갔음 → 지금 있는 서가 */shelf:['서가',it=>locOf(it)],vol:['권호',it=>it.vol],form:['형태',it=>it.form],cond:['상태',it=>(it.cond||[]).join(', ')]};
 const TPL0=['org','dept','box','serial','reg','y1','y2','ret','task','title','exp','opinion','note'].map(k=>({k,name:SRC[k][0],on:true})).concat(['id','shelf','form'].map(k=>({k,name:SRC[k][0],on:false})));
 function tpl(){if(!M.tpl){M.tpl=clone(TPL0)}for(const k of Object.keys(SRC))if(!M.tpl.some(c=>c.k===k))M.tpl.push({k,name:SRC[k][0],on:false});return M.tpl}
 function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut"><span>넣기</span><span>순</span><span>엑셀 열 이름</span><span>값</span><span>순서</span></div>`+T.map((c,i)=>`<div class="cr"><input type="checkbox" data-on="${i}" ${c.on?'checked':''} style="width:auto;min-height:0;justify-self:center"><span class="xs mut">${c.on?T.slice(0,i+1).filter(x=>x.on).length:''}</span><input type="text" data-nm="${i}" value="${esc(c.name)}"><span class="src">${esc(SRC[c.k][0])}</span><span class="row" style="gap:4px"><button class="btn s" data-up="${i}" ${i?'':'disabled'} aria-label="위로">▲</button><button class="btn s" data-dn="${i}" ${i<T.length-1?'':'disabled'} aria-label="아래로">▼</button></span></div>`).join('');
@@ -36,8 +36,9 @@ const foundRows=()=>live().filter(x=>isLed(x)?(x.chk==='있음'||x.chk==='위치
 function outRows(){const L=listItems();const R=outScope()==='led'?foundRows():outScope()==='ok'?L.filter(x=>x.ok):L;let o=($('#outSort')&&$('#outSort').value)||'auto';
   if(o.startsWith('p:')){const p=soPreset(o.slice(2));if(p)return R.sort(soCmp(p.keys));o='auto'}
   if(o==='auto')o=outScope()==='led'?'shelf':R.some(x=>x.serial!=null)?'serial':'shelf';
-  const sh=(a,b)=>ncmp(a.shelf,b.shelf)||a.pos-b.pos;
-  return R.sort({serial:(a,b)=>(a.serial??1e9)-(b.serial??1e9)||ncmp(a.box??'~',b.box??'~')||sh(a,b),shelf:sh,box:(a,b)=>ncmp(a.box??'~',b.box??'~')||sh(a,b),id:(a,b)=>ncmp(a.id,b.id),...SORT_DT}[o]||sh)}
+  /* v125: 적히는 값(지금 있는 서가·담긴 상자·대장 연번)과 같은 값으로 줄을 세움 */
+  const sh=(a,b)=>ncmp(locOf(a),locOf(b))||a.pos-b.pos,bx=(a,b)=>ncmpE(bxKey(a),bxKey(b))/* 상자 없는 철은 맨 뒤 */,sr=x=>(isLed(x)?x.lsn:x.serial)??1e9;
+  return R.sort({serial:(a,b)=>sr(a)-sr(b)||bx(a,b)||sh(a,b),shelf:sh,box:(a,b)=>bx(a,b)||sh(a,b),id:(a,b)=>ncmp(a.id,b.id),...SORT_DT}[o]||sh)}
 /* 12-15R6 CSV: 한 표(머리글 1줄 + 철마다 1줄). UTF-8 BOM(엑셀에서 한글 안 깨짐), 줄끝 CRLF, 모든 칸 따옴표.
    =,+,@,탭,CR로 시작하거나 수식처럼 보이는 -로 시작하는 글자 값 앞에는 ' 를 붙여 엑셀이 수식으로 실행하지 않게 함(CSV 수식 주입 방지).
    숫자 값은 그대로. 날짜 값은 2026-12-16 꼴. */

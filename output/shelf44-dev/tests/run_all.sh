@@ -257,6 +257,8 @@ run t_v123 node t_v123.js "$F"   # v123 차례로 고친 것은 충돌 아님, �
 run t_v123_tab node t_v123.js "$F" "Galaxy Tab S7+ landscape"
 run t_v124 node t_v124.js "$F"   # 지난 날 일일 보고 숫자, 합친 기기, 마지막 점검 자리, 지운 권별 번호 다시 쓰기
 run t_v124_tab node t_v124.js "$F" "Galaxy Tab S7+ landscape"
+run t_v125 node t_v125.js "$F"   # 출력물의 서가·상자·연번이 지금 있는 곳·담긴 상자·대장 연번과 같음
+run t_v125_tab node t_v125.js "$F" "Galaxy Tab S7+ landscape"
 SEED=2 OPS=16 run t_two124_a node t_two124.js "$F"   # 두 기기 무작위 작업·합치기 뒤 자료와 숫자 맞춰 보기
 SEED=6 OPS=24 run t_two124_b node t_two124.js "$F"
 LED=1 DEV="iPhone 13" run t_clip124_ph node t_clip124.js "$F"   # 모든 탭에서 잘린 글자·화면 밖 단추

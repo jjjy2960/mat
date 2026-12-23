@@ -5,7 +5,7 @@ const FORM0={"id":"base","name":"보존문서기록대장 (기본)","from":"","s
 const TS={
  serial:['연번·일련번호 (없으면 차례대로)',(it,c)=>(isLed(it)?it.lsn:it.serial)??c.seq,1],
  id:['임시번호 (라벨 번호)',it=>isLed(it)?'':it.id],
- shelf:['서가번호',it=>isLed(it)&&it.chk==='위치다름'&&it.real?it.real:it.shelf],
+ shelf:['서가번호',it=>locOf(it)]/* v125: 옮긴 철도 지금 있는 서가. 불러온 대장 양식 그대로일 때는 원본 값(ledCell61) */,
  box:['상자번호',it=>isLed(it)?(hasPack(it)?it.pack:(it.lbox??'')):(it.box??''),1],
  org:['기관명 (조사 정보)',()=>M.org||''],
  dept:['생산부서',it=>dNow58(it.dept)],/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
