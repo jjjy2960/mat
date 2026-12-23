@@ -1,0 +1,33 @@
+// v126: 켜 둔 채 날짜·해가 바뀜, 옛날로 돌아간 시계. 켜 둔 화면과 새로 연 화면의 글자가 같아야 함. node t_day126.js <html>
+const T=__dirname+'/',E=require('./env.js'),{chromium}=require('playwright');
+(async()=>{let bad=0;const no=(n,v)=>{bad++;console.log('Error: '+n+' '+(typeof v==='string'?v:JSON.stringify(v??'')).slice(0,900))};const br=await chromium.launch();const errs=[];
+ const start=Date.UTC(2026,11,31,14,50); // 한국 시각 2026-12-31 23:50
+ const c=await br.newContext({viewport:{width:1440,height:900},timezoneId:'Asia/Seoul',locale:'ko-KR',acceptDownloads:true});
+ await c.addInitScript(st=>{const D=Date;window.__off=+/^o(-?\d+)$/.exec(window.name)?.[1]||st-D.now();const keep=()=>{window.name='o'+Math.round(window.__off)};keep();window.__jump=ms=>{window.__off+=ms;keep()};/* 새로 고침 뒤에도 남는 곳: localStorage는 새로 고침 직후 옛 값을 줄 때가 있음(v123) */window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+window.__off)}static now(){return D.now()+window.__off}};localStorage.setItem('slr-mode','admin')},start);
+ await c.addInitScript({path:T+'ask61auto.js'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());const w=t=>p.waitForTimeout(t),S=p.evaluate.bind(p);
+ await p.goto(E.fileUrl(process.argv[2]));await w(600);await p.fill('#nsName','새해');await p.fill('#nsOrg','기관');await p.fill('#nsWho','김');await p.fill('#nsCode','A');await p.click('#nsGo');await w(400);
+ await S(async()=>{const M=__slr.M;M.kind='ledger';M.ledger={n:9,name:'x',fid:'base',cols:[],rows:[]};for(let i=1;i<=9;i++){const id='L-'+String(i).padStart(4,'0'),z=blankItem(id);Object.assign(z,{dev:'LEDGER',at:1,lsn:i,pos:i,title:'대장 철 '+i,dept:'총무과',y1:2015+i,y2:2015+i,ret:['5','3','10'][i%3],shelf:'0'+(1+(i%3))+'-01'});__slr.I.set(id,z);markItem(id)}addShelves(['01-01','02-01','03-01']);const L=[...__slr.I.values()].filter(x=>x.dev==='LEDGER');for(const x of L.slice(0,4))__slr.setChk(x,'있음');await __slr.flush()});
+ const TABS=['hub','start','input','check','tidy','move','out'].filter(Boolean);
+ const read=async()=>{const o={};const L=await S(()=>[...document.querySelectorAll('#tabs button[data-t]')].map(b=>b.dataset.t));for(const t of L){await S(t=>document.querySelector('#tabs button[data-t='+t+']').click(),t);await w(350);o[t]=await S(t=>{const s=document.querySelector('#t-'+t)||document.querySelector('main');return s.innerText},t);
+   if(t==='out')for(const k of ['due','rep','chk']){await S(k=>document.querySelector('[data-k48='+k+']')?.click(),k);await w(300);o['out/'+k]=await S(()=>{const s=document.querySelector('#t-out');return s.innerText+' ||날짜 '+[...s.querySelectorAll('input')].filter(x=>x.offsetParent&&/date|number|text/.test(x.type)).map(x=>x.id+'='+x.value).join()})}}return o};
+ await read();
+ // 20분 뒤: 2027-01-01 00:10. 화면은 켜 둔 채 한 철 점검, 한 철 입력
+ await S(()=>{__jump(20*6e4);document.dispatchEvent(new Event('visibilitychange'))});await w(300);const r=await S(()=>{const L=[...__slr.I.values()].filter(x=>x.dev==='LEDGER');__slr.setChk(L[5],'있음');return new Date().toString()});console.log('지금',r);
+ await S(()=>document.querySelector('#tabs button[data-t=input]').click());await p.fill('#inShelf','01-01');await p.press('#inShelf','Enter');await w(100);await p.fill('#fTitle','내년 철');await p.fill('#fY1','2028');await p.press('#fTitle','Enter');await w(400);
+ if(!await S(()=>[...__slr.I.values()].some(x=>x.title==='내년 철')))no('2027년이 됐는데 2028년 철을 입력할 수 없음');
+ await S(()=>{for(const x of __slr.I.values())if(x.title==='내년 철'){setF(x,'y1',2026);setF(x,'y2',2026);markItem(x.id)}return __slr.flush()});await S(()=>{const b=document.querySelector('#qClear');b&&b.click()});await w(200);await S(()=>[...document.querySelectorAll('#modal.on .acts button')].at(-1)?.click());
+ const keep=await read();await S(()=>__slr.flush());await w(1500);
+ await p.reload();await w(1500);await S(()=>[...document.querySelectorAll('#modal.on .acts button')].at(-1)?.click());await w(300);const fresh=await read();
+ const norm=s=>s.replace(/앞 철에서 이어받음 · [가-힣·]*도(?=철에 붙인)/,'').replace(/\s+/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,'시각').replace(/(방금|\d+(초|분) 전)/g,'조금 전');
+ for(const k in fresh){const a=norm(keep[k]||''),b=norm(fresh[k]);if(a!==b){const x=a.split(' '),y=b.split(' ');let i=0;while(i<x.length&&x[i]===y[i])i++;let e=0;while(e<Math.min(x.length,y.length)-i&&x.at(-1-e)===y.at(-1-e))e++;no('['+k+'] 켜 둔 화면과 새로 연 화면이 다름','켜 둠: “'+x.slice(Math.max(0,i-6),x.length-e+3).join(' ').slice(0,300)+'” 새로 엶: “'+y.slice(Math.max(0,i-6),y.length-e+3).join(' ').slice(0,300)+'”')}}
+ // 직접 고른 날짜는 날이 바뀌어도 그대로, 복구 지점은 날마다
+ await S(()=>{document.querySelector('#tabs button[data-t=out]').click();document.querySelector('[data-k48=rep]').click();const d=document.querySelector('#rpDate');d.value='2026-12-31';d.dispatchEvent(new Event('change'))});
+ for(let d=0;d<2;d++){await S(()=>{__jump(864e5);document.dispatchEvent(new Event('visibilitychange'))});await w(700)}
+ const day=await S(()=>document.querySelector('#rpDate').value);if(day!=='2026-12-31')no('직접 고른 일일 보고 날짜가 바뀜',day);
+ const sn=await S(()=>new Promise(z=>{const q=indexedDB.open('shelf-register');q.onsuccess=()=>{const a=q.result.transaction('kv').objectStore('kv').getAll();a.onsuccess=()=>z(a.result.flat().filter(x=>x&&x.why==='하루 시작').map(x=>new Date(x.t).toLocaleDateString('ko-KR')))}}));if(new Set(sn).size<3)no('켜 둔 동안 하루 첫 복구 지점을 만들지 않음',sn);
+ // 시계가 2016년인 새 기기
+ const c2=await br.newContext({viewport:{width:1280,height:850},timezoneId:'Asia/Seoul'});await c2.addInitScript(st=>{const D=Date,o=st-D.now();window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+o)}static now(){return D.now()+o}};localStorage.setItem('slr-mode','admin')},Date.UTC(2016,0,1,1));await c2.addInitScript({path:T+'ask61auto.js'});
+ const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));q.on('dialog',d=>d.accept());await q.goto(E.fileUrl(process.argv[2]));await w(600);await q.fill('#nsName','옛 시계');await q.fill('#nsOrg','기관');await q.fill('#nsWho','김');await q.fill('#nsCode','A');await q.click('#nsGo');await w(400);
+ if(!/시계를 확인하세요/.test(await q.evaluate(()=>document.querySelector('#banner').innerText)))no('시계가 2016년인데 알리지 않음');
+ await q.evaluate(()=>document.querySelector('#tabs button[data-t=input]').click());await q.fill('#inShelf','01-01');await q.press('#inShelf','Enter');await q.fill('#fTitle','2024년 철');await q.fill('#fY1','2024');await q.press('#fTitle','Enter');await w(400);if(await q.evaluate(()=>__slr.I.size)!==1)no('시계가 2016년이면 2024년 철을 입력할 수 없음');
+ if(errs.length)no('쪽 오류',errs);console.log(bad?'Error: '+bad+'건':'모두 맞음');await br.close()})().catch(e=>{console.log('SCRIPT ERROR',e.message.split('\n')[0]);process.exit(1)});

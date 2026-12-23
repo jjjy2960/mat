@@ -151,9 +151,9 @@ async function ledLoad(){
    y1/y2/yr 칸, 종료연도만 있고 한 칸 연도(yr)가 있으면 그것이 시작연도, yr 하나뿐이면 첫 해·끝 해, 종료연도가 비면 시작연도 */
 function ledYears39(col,val){const c2=col('y2'),cy=col('yr'),c1=col('y1')||(c2&&cy?cy:0),yv=v=>{const y=ledY32(v);return y==null||Number.isNaN(y)?null:y};
  let y1=null,y2=null;if(c1)y1=yv(val(c1));if(c2)y2=yv(val(c2));
- if(cy&&!c1&&!c2){const ys=ledS(val(cy)).match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){y1=+ys[0];y2=+ys[ys.length-1]}}
+ if(cy&&!c1&&!c2){const ys=ledS(val(cy)).normalize('NFKC').match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g);if(ys){y1=+ys[0];y2=+ys[ys.length-1]}}
  if(y1&&!y2)y2=y1;return {y1,y2,c1,c2,cy}}
-function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear();if(typeof v==='number')return v>=1800&&v<=2200?Math.trunc(v):NaN;const s=String(v).trim();if(!s)return null;const p=parseY(s);if(p==='미상'||(typeof p==='number'&&!Number.isNaN(p)))return p;const m=s.match(/(?<!\d)(1[89]\d\d|2[01]\d\d)(?!\d)/);return m?+m[1]:NaN}
+function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getFullYear();if(typeof v==='number')return v>=1800&&v<=2200?Math.trunc(v):NaN;const s=String(v).normalize('NFKC').trim();if(!s)return null;const p=parseY(s);if(p==='미상'||(typeof p==='number'&&!Number.isNaN(p)))return p;const m=s.match(/(?<!\d)(1[89]\d\d|2[01]\d\d)(?!\d)/);return m?+m[1]:NaN}
 
 /* ---- 현황 ---- */
 let LIX=null,LIXv=-1;
@@ -367,7 +367,9 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else{progress32();ckEnd117()}}
 
 /* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
-function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
+function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild,at=$$('button',tr).indexOf(document.activeElement);tr.replaceWith(nr);
+  /* v126: 줄을 새로 그리며 누른 단추의 초점이 사라져, 키보드·화면 낭독기로 점검하면 자리를 잃었음 → 같은 단추로 되돌림 */
+  if(at>=0)$$('button',nr)[at]?.focus({preventScroll:true});
   $$('[data-r]',nr).forEach(b=>b.onclick=async()=>{if(await ckTap39(it,b.dataset.r))ckRefresh(nr,it)});  /* v39 */
   $('[data-q]',nr).onclick=async()=>{if(await ckQty(it))ckRefresh(nr,it)};
   {const pb=$('[data-pk]',nr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(nr,it)}}

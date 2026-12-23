@@ -18,7 +18,7 @@ const titleV=it=>it.title+(it.vol?` (${it.vol})`:'');
 const NT7=new Map();
 const normT=s=>{s=String(s||'');let v=NT7.get(s);if(v===undefined){if(NT7.size>300000)NT7.clear();NT7.set(s,v=normT0(s))}return v};
 const normT0=s=>String(s||'').normalize('NFKC')/* v88: 전각 괄호·영문(（1）, Ａ)이 이름 사전·동의어 검사에서는 같고 중복 검사·찾기에서는 달랐음 */.toLowerCase().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[\s\-_.,·ㆍ()\[\]{}「」『』<>〈〉《》"'“”‘’~]/g,'');
-const parseVol=v=>{const m=/^\s*(\d+)\s*[/／]\s*(\d+)\s*$/.exec(v||'');return m?{k:+m[1],n:+m[2]}:null};
+const parseVol=v=>{const m=/^\s*(\d+)\s*[/／]\s*(\d+)\s*$/.exec(String(v||'').normalize('NFKC'));return m?{k:+m[1],n:+m[2]}:null};
 /* 제목 앞 연도: ‘2012.’, ‘2015년도’, ‘2014-2015.’, ‘2007년~2014년’ → [시작, 끝] */
 const tYear=t=>{/* v70: '2000-3호 관련철'의 2000을 연도로 읽어 이어받은 연도를 덮었음 */if(/^\s*[‘'"(\[]?\d{4}\s*-\s*\d{1,3}\s*(호|번|차)/.test(t||''))return null;const m=/^\s*[‘'"(\[]?((?:1[5-9]|20)\d{2})(?:\s*년?\s*[-~～]\s*((?:1[5-9]|20)\d{2}))?(?=\s*[.년·,\-)\]]|\s|$)/.exec(t||'');return m?[+m[1],+(m[2]||m[1])]:null};
 /* 귀속·학년도처럼 1년 차이는 흔함 → 2년 넘게 벗어날 때만 검사에 올림 */
@@ -29,8 +29,9 @@ const YMIN=1000,YOLD=1900;
 const yOk=y=>y==null||y===''||y==='미상'||(Number.isInteger(+y)&&+y>=YMIN&&+y<=THIS_YEAR+1);
 /* 연도 칸: 숫자, 모르면 ‘미상’(? 로 쳐도 됨) — 보존문서기록대장에서 쓰는 표기 */
 /* 12-15R8 입력칸에서 두 자리 연도(15→2015, 98→1998). 올해 끝 두 자리+1까지는 20xx */
-const yy2=s=>{s=String(s??'').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
-const parseY=s=>{s=String(s??'').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
+/* v126: 전각 숫자(２０１５)는 보존기간 칸은 읽는데 연도 칸은 막고, 대장 엑셀에서는 말없이 비었음 → 연도·권호도 같게 읽음 */
+const yy2=s=>{s=String(s??'').normalize('NFKC').trim();if(!/^\d{2}$/.test(s))return s;const n=+s;return String(n<=THIS_YEAR%100+1?2000+n:1900+n)};
+const parseY=s=>{s=String(s??'').normalize('NFKC').trim();if(!s)return null;if(/^(미상|\?|？|모름)$/.test(s))return '미상';return /^\d+$/.test(s)?+s:NaN};
 const yNum=y=>typeof y==='number'?y:0;
 /* v114: 제목 속 연도를 d해 옮기는 규칙 하나. [같은 제목 다음 해]와 [여러 철 한 번에]가 규칙이 서로 달라
    '2000-3호'·'1500가구'가 바뀌거나 '2014 귀속'(2015년 생산)이 2015로 덮였음.

@@ -74,5 +74,15 @@ const clockGap=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+'분':m
 function clockCheck(){if(!M)return;let mx=M.seenT||0;
   for(const it of I.values()){if(it.at>mx&&it.dev!=='LEDGER')mx=it.at;const f=it.ft;if(f)for(const k in f)if(f[k]>mx)mx=f[k]}
   CLOCK_MAX=mx}
-function clockMsg(){const gap=CLOCK_MAX-now();if(!M||gap<=CLOCK_TOL)return '';
+/* v126: 앱을 켜 둔 채 날짜가 바뀌면(태블릿을 끄지 않고 이틀 쓰는 경우) 일일 보고 날짜와 경과 기준 연도가 어제·지난해에 머물고, 하루 첫 복구 지점도 만들지 않았음.
+   사람이 직접 고른 날짜·연도는 그대로 둠. 어제 메모를 적는 중이면 다 적은 뒤에 */
+let DAY126=dayStart();
+function dayTurn126(){const d=dayStart();if(d===DAY126||!M||document.activeElement?.id==='rpNote')return;
+  const day=ymdOf(DAY126),year=String(THIS_YEAR);DAY126=d;THIS_YEAR=yearNow126();CK=null;
+  if($('#rpDate').value===day)$('#rpDate').value='';if($('#exYear').value===year)$('#exYear').value='';
+  if(!READONLY)snapDaily();
+  if(['start','hub','out'].includes(TAB)&&!uiBusy()&&!document.activeElement?.matches('input,textarea,select'))renderAll()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTurn126()});
+function clockMsg(){if(M&&new Date().getFullYear()<BUILD_YEAR)return `<div class="banner err" role="alert"><span><b>이 기기 시계를 확인하세요.</b> 지금이 ${esc(fmtT(now()).slice(0,10))}로 되어 있습니다. 이대로 두면 점검·입력한 날짜가 틀리게 남습니다. 이 기기의 날짜·시간을 맞추세요.</span></div>`;/* v126: 새 조사에서는 견줄 시각이 없어, 시계가 몇 해 늦어도 알리지 않았음 */
+  const gap=CLOCK_MAX-now();if(!M||gap<=CLOCK_TOL)return '';
   return `<div class="banner err" role="alert"><span><b>이 기기 시계를 확인하세요.</b> 이미 저장된 내용에 지금(${esc(fmtT(now()))})보다 ${clockGap(gap)} 늦은 시각이 있습니다. 이 기기 시계가 늦거나, 작업 파일을 보낸 다른 기기 시계가 빠릅니다. 시계가 틀리면 여러 기기를 합칠 때 늦게 고친 내용이 옛 내용에 밀릴 수 있습니다. 각 기기의 날짜·시간을 맞추세요.</span></div>`}

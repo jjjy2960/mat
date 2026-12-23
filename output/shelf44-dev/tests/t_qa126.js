@@ -1,0 +1,26 @@
+// v126 QA 기본 시험: 입력 칸 경계값, 대장 철 상태 전이(동작 11가지를 3번 이어 하는 모든 순서), 대장 엑셀의 전각 숫자 연도, 키보드로 점검할 때 초점
+// node t_qa126.js <html>
+const E=require('./env.js'),run=require('./base.js'),fs=require('fs'),path=require('path');const OUT=fs.mkdtempSync(path.join(require('os').tmpdir(),'qa126-'));
+run(process.argv[2],1,async({pg,tab,S})=>{const w=t=>pg.waitForTimeout(t);let bad=0;const no=t=>{bad++;console.log('Error: '+t)};
+ await S(()=>{setLayer45('admin');addShelves(['01-01','02-01','03-01'])});
+ // 1 경계값: [칸, 넣는 값, 저장될 값(막혀야 하면 null)]
+ await tab('input');await S(()=>{const e=document.querySelector('#inShelf');e.value='01-01';e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));document.querySelectorAll('#t-input details').forEach(d=>d.open=true)});await w(300);
+ const Y=await S(()=>new Date().getFullYear());
+ const C=[['fY1','999',null],['fY1','1000',1000],['fY1',String(Y+1),Y+1],['fY1',String(Y+2),null],['fY1','201',null],['fY1','?','미상'],['fY1','２０１５',2015],['fY1','９８',1998],['fY2','2014',null],['fY2','2015',2015],['fRet','2',null],['fRet','５','5'],['fRet','30','30'],['fRet','31',null],['fRet','5개월',null],['fTitle','가','가'],['fTitle','가'.repeat(300),'가'.repeat(300)],['fTitle','가'.repeat(301),null],['fId','A-9999999','A-9999999'],['fId','A-10000000',null]];
+ for(const [f,v,want] of C){const got=await S(async([f,v])=>{const g=i=>document.querySelector('#'+i),n0=new Set(__slr.I.keys());for(const i of ['fY1','fY2','fRet','fVol','fNote'])g(i).value='';let k=1000;while(__slr.I.has('A-'+k))k++;g('fId').value='A-'+k;g('fTitle').value='경계 '+k;g('fY1').value='2015';g(f).value=v;g('fSave').click();for(let i=0;i<12;i++){await new Promise(z=>setTimeout(z,40));const x=[...__slr.I.values()].find(x=>!n0.has(x.id));if(x)return {fTitle:x.title,fY1:x.y1,fY2:x.y2,fRet:x.ret,fId:x.id}[f]}return null},[f,v]);
+  if(got!==want)no(`경계값 ${f} ${v.length>20?v.length+'자':v}: ${want===null?'막아야 함':'저장될 값 '+String(want).slice(0,20)} · 실제 ${String(got).slice(0,20)}`)}
+ // 2 대장 엑셀: 연도가 전각 숫자
+ const b64=await S(()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['연번','서가번호','부서명','기록물철 제목','시작연도','종료연도','보존기간'],...Array.from({length:8},(_,i)=>[i+1,'01-01','총무과','대장 철 '+(i+1),i%2?'２０１２':2012,i%2?'２０１３년':2013,'5년'])]),'Sheet1');return XLSX.write(wb,{type:'base64',bookType:'xlsx'})});const f=path.join(OUT,'대장.xlsx');fs.writeFileSync(f,Buffer.from(b64,'base64'));
+ await tab('check');await w(250);const [fc]=await Promise.all([pg.waitForEvent('filechooser',{timeout:10000}),pg.click('#ckLoad')]);await fc.setFiles(f);
+ for(let i=0;i<50&&!await S(()=>__slr.ledIndex().L.length);i++){await w(120);await S(()=>{for(const c of document.querySelectorAll('#modal.on input[type=checkbox]:not(:checked)'))if(/ack|확인/.test(c.id+c.parentElement.textContent)){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}const d=document.querySelector('dialog.r13dlg[open]');[...(d||document).querySelectorAll(d?'button':'#modal.on .acts button')].filter(x=>!x.disabled).at(-1)?.click()})}
+ const ys=await S(()=>__slr.ledIndex().L.map(x=>x.y1+'~'+x.y2));if(ys.length!==8)no('대장을 불러온 철 수 '+ys.length);else if(ys.some(y=>y!=='2012~2013'))no('대장 엑셀의 전각 숫자 연도 '+ys.join(' '));
+ // 3 키보드로 점검: 누른 단추에 초점이 남아야 이어서 누를 수 있음
+ await tab('start');await tab('check');await w(400);await S(()=>{const b=document.querySelector('#ckBody [data-r="있음"]');b.focus()});await pg.keyboard.press('Enter');await w(300);
+ const fo=await S(()=>{const e=document.activeElement;return [e.dataset?.r||e.tagName,__slr.ledIndex().L.filter(x=>x.chk==='있음').length]});if(fo[1]!==1)no('키보드로 [있음]이 안 눌림');else if(fo[0]!=='있음')no('키보드로 [있음]을 누르면 초점이 사라짐: '+fo[0]);
+ // 4 상태 전이. 화면에서 할 수 없는 것(점검 안 한 철·없는 철 담기, 없는 철 옮기기)은 건너뜀
+ const r=await S(()=>{const M=__slr.M,s=__slr,E={있음:x=>setChk(x,'있음'),없음:x=>x.mvd||setChk(x,'없음'),위치다름02:x=>setChk(x,'위치다름','02-01'),위치다름03:x=>setChk(x,'위치다름','03-01'),상자켬:()=>{M.cur.boxOn=true;M.cur.box='P1'},상자끔:()=>{M.cur.boxOn=false},담기:x=>(x.chk==='있음'||x.chk==='위치다름')&&setPack(x,'P2'),빼기:x=>x.chk&&setPack(x,null),권수2:x=>x.mvd||setQty(x,2),계획:x=>x.mvd||x.chk==='없음'||record34(x,'plan',s.locOf(x),'03-01','시험'),옮김:x=>x.to&&s.setMoved(x,true)},K=Object.keys(E),bad=new Map(),e=v=>v==null||v==='';let n=0,k=0;
+  const chk=(x,q)=>{n++;const c=x.chk||'',add=t=>bad.has(t)||bad.set(t,q);if(c?e(x.cAt)||e(x.cBy):!e(x.cAt)||!e(x.cBy))add('점검 시각·사람이 결과와 안 맞음');if((c==='위치다름')===e(x.real))add('실제 서가가 결과와 안 맞음');if(c==='없음'&&(!e(x.pack)||x.qty>1))add('없는 철에 상자나 권수가 남음');if(!c&&!e(x.pack))add('점검을 푼 철이 상자에 남음');if(e(x.pack)!==e(x.pkBy))add('상자와 담은 사람이 안 맞음');
+   const want=x.mvd&&x.to?x.to:c==='위치다름'?x.real:x.shelf;if(s.locOf(x)!==want)add('지금 서가 '+s.locOf(x)+' 계산 '+want);const t=s.ledStats([x]);if(t.done!==(c?1:0)||t.ok+t.no+t.mv!==t.done)add('합계가 안 맞음')};
+  for(const a of K)for(const b of K)for(const c of K){const id='L-'+String(90000+ ++k),x=blankItem(id);Object.assign(x,{dev:'LEDGER',at:1,lsn:k,pos:k,title:'철',y1:2010,y2:2010,ret:'5',shelf:'01-01'});s.I.set(id,x);M.cur.boxOn=false;M.cur.box=null;const q=[];for(const v of [a,b,c]){q.push(v);E[v](x);chk(x,q.join(' → '))}s.I.delete(id)}return {n,bad:[...bad]}});
+ for(const [t,q] of r.bad)no('상태 전이: '+t+' · '+q);
+ console.log(bad?`Error: ${bad}건`:`모두 맞음 (경계값 ${C.length}, 상태 전이 ${r.n})`)});

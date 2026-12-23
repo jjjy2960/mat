@@ -15,7 +15,10 @@ const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 /* 한 번 만든 비교기를 계속 씀 (localeCompare에 옵션을 주면 부를 때마다 새로 만들어 2만 철에서 1초 넘게 걸림) */
 const KOC=new Intl.Collator('ko',{numeric:true});const ncmp=(a,b)=>KOC.compare(String(a??''),String(b??''));
 const rid=()=>Math.random().toString(36).slice(2,8)+now().toString(36).slice(-4);
-const THIS_YEAR=new Date().getFullYear();
+/* v126: 켤 때 한 번만 정해 켠 채 새해를 넘기면 경과 명단이 지난해 기준이었음 → 날짜가 바뀌면 dayTurn126이 다시 정함.
+   태블릿 시계가 2016년 같은 옛날이면 그 뒤 연도를 입력할 수 없었음 → 이 판을 만든 해보다 이르면 만든 해로 봄 */
+const BUILD_YEAR=+document.querySelector('meta[name=app-version]').content.slice(0,4),yearNow126=()=>Math.max(BUILD_YEAR,new Date().getFullYear());
+let THIS_YEAR=yearNow126();
 const clone=o=>JSON.parse(JSON.stringify(o));
 const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 const fileSafe=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);

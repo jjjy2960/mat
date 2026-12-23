@@ -56,7 +56,7 @@ async function boot(){
   const h=uxResumeTab()||location.hash.slice(1);go(M?(['start','hub','codes','shelf','labels','input','check','tidy','move','draw','out'].includes(h)?h:'input'):'start');
   for(const f of BOOT_HOOKS)f();uxRestore();if(M)setTimeout(askLayer45,600);document.documentElement.dataset.boot34='1';  /* v34 시험이 '다 열렸음'을 알 수 있게 */
   if(M&&!READONLY){for(const g of hubData().list)if(g.state==='재검토'&&['승인','요청'].includes(g.s.sign?.state)){invalidate(g.id);markMeta()}clockCheck();renderBanner();snapDaily();}}
-setInterval(()=>{if(M){renderBanner()}},5*60000);
+setInterval(()=>{if(M){dayTurn126();renderBanner()}},5*60000);
 const hubEl=$('#t-hub'),hb=(id,t,p='')=>'<button class="btn '+p+'" id="'+id+'">'+t+'</button>';
 function hubData(){
  const map=new Map(),actual=new Map(),people=new Map(),ledger=isLedSurvey(),hits=new Set([...(M.fconf||[]),...M.conflicts].map(x=>x.id));
