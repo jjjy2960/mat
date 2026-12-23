@@ -1811,3 +1811,22 @@ html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #r
 html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #recentT .chip{flex:0 1 auto;min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 /* 태블릿은 칸이 좁아 네 개를 넣으면 글자가 너무 잘림 → 세 개만 */
 html:root[data-screen=tablet] body.has-m #t-input #form #recentT .chip:nth-of-type(n+4){display:none}
+
+/* v117: [대장 점검] 윗부분 줄이기. 보기 줄과 전체 합계를 한 줄에, 도구 줄 여백을 줄이고, 뜻이 뻔한 표 머리글은 화면에서만 감춤(화면 읽기에는 남김) */
+@media(min-width:821px){
+ .cktop{column-gap:10px}.cktop .cknav{gap:2px}.cktop .cknav button{padding-inline:7px}
+ #ckBody .cktop .ckhead{gap:4px 10px}
+ #ckBody .cktop .ckhead .kpi{gap:4px}
+ #ckBody .cktop .ckhead .kpi b{font-size:var(--fs-3)}#ckBody .cktop .ckhead .kpi span{font-size:var(--fs-1)}
+ #ckBody .ckbar{padding:5px 12px;margin-bottom:8px}
+ #ckBody .list117{padding-top:6px}
+ .list117 .cktab{position:relative}
+ .list117 .cktab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* v117: 서가를 다 점검했을 때의 안내. 긴 목록에서도 보이게 화면 아래에 붙임 */
+#ckEnd117{position:sticky;bottom:0;z-index:3;margin-top:8px;padding:8px 0;background:var(--pan);justify-content:space-between}
+#ckEnd117[hidden],#ckAll117[hidden]{display:none}
+/* v117: 휴대폰 목록 점검에서 표 너비가 590px로 고정돼 [위치다름…]이 화면 밖으로 잘렸음. 줄이 이미 카드 모양이라 화면 너비에 맞춤(비교 표는 그대로) */
+@media screen and (max-width:620px){#ckBody .list117 .cktab{min-width:0;display:block}#ckBody .list117 .cktab tbody{display:block}#ckBody .list117 .cktab td.ckb .btn{padding-inline:4px}}
+/* v117: 고대비 진도 막대. 바탕값(--track)이 검정이라 0%도 꽉 차 보였음 → tokens.css에서 밝은 회색으로, 여기서는 테두리만 */
+html:root[data-skin=high] :is(#status28,.bars28) progress{border:1px solid #000}

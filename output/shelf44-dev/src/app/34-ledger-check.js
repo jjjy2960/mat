@@ -296,7 +296,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   const opt=S.map(x=>{const a=ledStats(X.by.get(x)||[]);const e=(X.ext.get(x)||[]).length;return `<option value="${esc(x)}" ${x===s?'selected':''}>${esc(x)} · ${a.done}/${a.n}${a.n&&a.done===a.n?' ✓':''}${e?` · 대장외 ${e}`:''}</option>`}).join('');
   box.innerHTML=`<div class="cktop">${ckNav()}<div class="ckhead" style="--p:${all.n?all.done/all.n*100:0}%">
     <div class="kpis">
-     <div class="kpi"><b>${pctS(all.done,all.n)}%</b><span>진행 (${all.done.toLocaleString()} / ${all.n.toLocaleString()}철)</span></div>
+     <div class="kpi"><b>${pctS(all.done,all.n)}%</b><span>전체 ${all.done.toLocaleString()}/${all.n.toLocaleString()}철</span></div>
      <div class="kpi"><b>${all.ok.toLocaleString()}</b><span>있음</span></div>
      <div class="kpi"><b>${all.no.toLocaleString()}</b><span>없음</span></div>
      <div class="kpi"><b>${all.mv.toLocaleString()}</b><span>위치다름</span></div>
@@ -307,12 +307,13 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
    <div class="ibar ckbar${CKS.more111?' open111':''}">
     <div class="grp"><label for="ckShelf">서가</label><button class="btn s" id="ckPrev" title="앞 서가" aria-label="앞 서가">${icon13('left')}</button><select id="ckShelf">${opt}</select><button class="btn s" id="ckNext" title="다음 서가" aria-label="다음 서가">${icon13('right')}</button><button type="button" class="btn s" id="ckMore111" aria-expanded="${!!CKS.more111}">더 보기</button></div>
     <div class="grp"><button type="button" class="btn s${CKS.seq?' p':''}" id="ckSeqBtn" aria-pressed="${!!CKS.seq}" title="한 철씩 크게 보며 숫자 키 1·2·3으로 점검">${CKS.seq?'목록으로 보기':'한 철씩 점검<span class="kk"> (1·2·3 키)</span>'}</button></div>
-    <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','없음·위치다름·다름·여러 권']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
+    <div class="grp chips" role="group" aria-label="보기">${[['all','전체'],['left','남은 것'],['bad','확인할 것']].map(([k,l])=>`<button type="button" class="chip sm" data-f="${k}" aria-pressed="${CKS.flt===k}">${l}</button>`).join('')}</div>
     ${packBar()}
    </div>
-   ${CKS.seq?`<div class="pan ckseq" id="ckSeq" aria-live="polite"></div>`:`<div class="pan">
-    ${list.length?`<table class="t cktab"><thead><tr><th>연번</th><th>대장의 기록물철 (서가 ${esc(s)})</th><th>결과</th></tr></thead><tbody>${shown.map(x=>ckRow(x,ck)).join('')||`<tr><td colspan="3" class="sm mut">이 보기에 맞는 철이 없습니다.</td></tr>`}</tbody></table>
-    <div class="row" style="margin-top:8px"><button class="btn" id="ckAllOk" ${list.some(x=>!x.chk)?'':'disabled'}>남은 ${list.filter(x=>!x.chk).length}철 모두 있음</button><span class="xs mut">하나하나 본 뒤에만 누르세요.</span></div>`:`<p class="sm mut">대장에 서가 ${esc(s)}의 철이 없습니다.</p>`}
+   ${CKS.seq?`<div class="pan ckseq" id="ckSeq" aria-live="polite"></div>`:`<div class="pan list117">
+    ${CKS.flt==='bad'?'<p class="xs mut" style="margin:0 0 6px">없음, 위치다름, 실물과 다름, 여러 권으로 적은 철입니다.</p>':''}${list.length?`<table class="t cktab"><thead><tr><th>연번</th><th>대장의 기록물철 (서가 ${esc(s)})</th><th>결과</th></tr></thead><tbody>${shown.map(x=>ckRow(x,ck)).join('')||`<tr><td colspan="3" class="sm mut">이 보기에 맞는 철이 없습니다.</td></tr>`}</tbody></table>
+    <div class="row" id="ckAll117" style="margin-top:8px"><button class="btn" id="ckAllOk" ${list.some(x=>!x.chk)?'':'disabled'}>남은 ${list.filter(x=>!x.chk).length}철 모두 있음</button><span class="xs mut">하나하나 본 뒤에만 누르세요.</span></div>`:`<p class="sm mut">대장에 서가 ${esc(s)}의 철이 없습니다.</p>`}
+    <div class="row" id="ckEnd117" hidden><span class="sm"></span><button type="button" class="btn p" id="ckNext117"></button></div>
    </div>`}
    <div class="ckend"><button type="button" class="btn s" id="ckDue26" title="대장 철과 새로 입력한 철 가운데 보존기간이 지난 철 명단을 [출력]에서 엽니다">보존기간 경과 명단</button><span class="sm" id="ckSum"><b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}</span></div>
    ${herePan(s)}
@@ -356,7 +357,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   $('#ckXlsx').onclick=ledXlsx;
   $('#ckMore111').onclick=()=>{CKS.more111=!CKS.more111;$('#ckMore111').setAttribute('aria-expanded',String(CKS.more111));$('#ckBody .ckbar').classList.toggle('open111',CKS.more111)};
   $('#ckSeqBtn').onclick=()=>{CKS.seq=!CKS.seq;if(CKS.seq){if(CKS.flt==='all')CKS.flt='left';CKS.cid='';CKS.hist=[]}renderCheck();if(CKS.seq)goCard32()};
-  box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else progress32()}
+  box.classList.toggle('seqon',!!CKS.seq);if(CKS.seq)sqPaint();else{progress32();ckEnd117()}}
 
 /* 한 줄만 다시 그림 (긴 목록에서 누를 때마다 전체를 다시 그리지 않게) */
 function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ckRow(it,checks());const nr=n.firstElementChild;tr.replaceWith(nr);
@@ -365,11 +366,21 @@ function ckRefresh(tr,it){const n=document.createElement('tbody');n.innerHTML=ck
   {const pb=$('[data-pk]',nr);if(pb)pb.onclick=()=>{setPack(it,String(it.pack)===String(M.cur.box)?null:M.cur.box);ckRefresh(nr,it)}}
   $('[data-more]',nr).onclick=()=>ckMemo(it);ckHeadOnly();ckPackCount()}
 function ckPackCount(){const e=$('#ckPackN');if(e&&M.cur.box!=null)e.textContent=packIn(M.cur.box).length}
+/* v117: 다음에 점검할 서가. [입력]의 nextShelf34와 같은 순서(뒤쪽 먼저, 내 배정 → 배정 없는 서가, 다른 사람 배정은 건너뜀)로 아직 남은 철이 있는 서가를 찾음 */
+function nextLed117(cur){const X=ledIndex(),S=X.shelves,i=S.indexOf(cur),asg=s=>M.shelves[s]?.asg;
+  for(const pool of [S.slice(i+1),S.slice(0,Math.max(i,0))]){const P=pool.filter(s=>(X.by.get(s)||[]).some(x=>!x.chk)),s=P.find(s=>asg(s)===M.dev.name)||P.find(s=>!asg(s));if(s)return s}
+  return ''}
+/* v117: 목록으로 점검할 때 서가를 다 점검하면 [남은 …철 모두 있음] 자리에 [다음 서가]를 보임 (전에는 아무 안내가 없어 위로 올라가 화살표를 눌러야 했음) */
+function ckEnd117(){const e=$('#ckEnd117');if(!e)return;const X=ledIndex(),L=X.by.get(CKS.shelf)||[],done=L.every(x=>x.chk),a=$('#ckAll117');  /* 대장 철이 없는 서가도 여기서 안내가 끊기지 않게 */
+  e.hidden=!done;if(a)a.hidden=done;if(!done)return;
+  const nx=nextLed117(CKS.shelf),b=$('#ckNext117');b.hidden=!nx;b.textContent=`다음 서가 ${nx} ▶`;
+  e.firstElementChild.innerHTML=[L.length?`<b>서가 ${esc(CKS.shelf)} 점검 끝</b>`:'',nx?'':X.L.every(x=>x.chk)?'대장 철을 모두 점검했습니다':'남은 서가는 다른 입력자 배정입니다'].filter(Boolean).join(' · ');
+  b.onclick=()=>{CKS.shelf=nx;CKS.q='';CKS.cid='';CKS.hist=[];renderCheck();window.scrollTo({top:0})}}
 function ckHeadOnly(){progress32();const X=ledIndex();const s=CKS.shelf;const st=ledStats(X.by.get(s)||[]);const all=ledStats(X.L);
-  const k=$$('#ckBody .ckhead .kpi b');if(k.length>=4){$('#ckBody .ckhead').style.setProperty('--p',(all.n?all.done/all.n*100:0)+'%');if(k[5])k[5].parentElement.classList.toggle('hide',!all.qd);k[0].textContent=pctS(all.done,all.n)+'%';k[0].nextElementSibling.textContent=`진행 (${all.done.toLocaleString()} / ${all.n.toLocaleString()}철)`;k[1].textContent=all.ok.toLocaleString();k[2].textContent=all.no.toLocaleString();k[3].textContent=all.mv.toLocaleString();if(k[5]){k[5].textContent=all.qd.toLocaleString();k[5].nextElementSibling.textContent=`여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}`}}
+  const k=$$('#ckBody .ckhead .kpi b');if(k.length>=4){$('#ckBody .ckhead').style.setProperty('--p',(all.n?all.done/all.n*100:0)+'%');if(k[5])k[5].parentElement.classList.toggle('hide',!all.qd);k[0].textContent=pctS(all.done,all.n)+'%';k[0].nextElementSibling.textContent=`전체 ${all.done.toLocaleString()}/${all.n.toLocaleString()}철`;k[1].textContent=all.ok.toLocaleString();k[2].textContent=all.no.toLocaleString();k[3].textContent=all.mv.toLocaleString();if(k[5]){k[5].textContent=all.qd.toLocaleString();k[5].nextElementSibling.textContent=`여러 권${all.qx?` (+${all.qx.toLocaleString()}권)`:''}`}}
   const sm=$('#ckSum');if(sm)sm.innerHTML=`<b>${esc(s)}</b> ${st.done}/${st.n} · 있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}`;
   const o=$('#ckShelf option:checked');if(o){const e=(X.ext.get(s)||[]).length;o.textContent=`${s} · ${st.done}/${st.n}${st.n&&st.done===st.n?' ✓':''}${e?` · 대장외 ${e}`:''}`}
-  const b=$('#ckAllOk');if(b){const n=(X.by.get(s)||[]).filter(x=>!x.chk).length;b.textContent=`남은 ${n}철 모두 있음`;b.disabled=!n}}
+  const b=$('#ckAllOk');if(b){const n=(X.by.get(s)||[]).filter(x=>!x.chk).length;b.textContent=`남은 ${n}철 모두 있음`;b.disabled=!n}ckEnd117()}
 /* v39: 목록 보기 결과 버튼. 같은 버튼을 0.4초 안에 또 누르면(두 번 터치) 무시하고, 결과가 풀리면 [되돌리기]를 보임.
    [위치다름…]은 이미 위치다름이어도 창을 열어 실제 서가를 고치게 함 (예전엔 다시 누르면 결과·실제 서가·상자가 말없이 지워짐) */
 async function ckTap39(it,r){if(!it)return false;if(it.chk===r&&it.cAt&&now()-it.cAt<400)return false;

@@ -239,6 +239,8 @@ run t_v115 node t_v115.js "$F"   # v115 폐기 목록·의견 지우기, 의견 
 DEV="Galaxy Tab S7+ landscape" run t_v115_tab node t_v115.js "$F" "Galaxy Tab S7+ landscape"
 run t_v116 node t_v116.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v116_tab node t_v116.js "$F" "Galaxy Tab S7+ landscape"
+run t_v117 node t_v117.js "$F"   # v117 대장 점검: 다음 서가 단추(내 배정·건너뛴 서가), 윗부분 높이, 확인할 것
+DEV="Galaxy Tab S7+ landscape" run t_v117_tab node t_v117.js "$F" "Galaxy Tab S7+ landscape"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

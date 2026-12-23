@@ -25,7 +25,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
   const pos=it?L.indexOf(it)+1:L.length;const left=L.filter(x=>!x.chk).length;
   const head=`${document.body.classList.contains('handQ')?'<button class="btn" data-p54="exitHandQ">한 손 모드 닫기</button>':''}<button type="button" class="preview32"  id="lastC32" hidden></button><div class="row sqhead"><span class="sm"><b>서가 ${esc(CKS.shelf)}</b> · ${pos} / ${L.length}째 · 남은 ${left}철</span>
     <span class="xs mut" style="margin-left:auto">키: <kbd>1</kbd> 있음 <kbd>2</kbd> 없음 <kbd>3</kbd> 위치다름 <kbd>4</kbd> 권수 <kbd>5</kbd> 메모 <kbd>←</kbd> 앞 철 <kbd>→</kbd> 건너뛰기</span></div>`;
-  if(!it){const S=ledIndex().shelves;const i=S.indexOf(CKS.shelf);const nx=S.slice(i+1).find(s=>(ledIndex().by.get(s)||[]).some(x=>!x.chk))||S[i+1]||'';
+  if(!it){const S=ledIndex().shelves;const i=S.indexOf(CKS.shelf);const nx=nextLed117(CKS.shelf)||S[i+1]||'';/* v117: 뒤에 남은 서가가 없으면 앞에서 건너뛴 서가로, 다른 사람 배정은 건너뜀 */
     box.innerHTML=head+`<div class="sqcard done"><div class="sqt">${left?`이 보기에서 볼 철을 다 봤습니다`:`서가 ${esc(CKS.shelf)} 점검 끝`}</div>
       <p class="sm">있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}${left?` · <b>아직 ${left}철 남음</b>`:''}</p>
       <div class="row">${nx?`<button class="btn p big" id="sqShelf">다음 서가 ${esc(nx)} ▶ <kbd>Enter</kbd></button>`:'<span class="sm">마지막 서가입니다.</span>'}
