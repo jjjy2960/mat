@@ -42,6 +42,9 @@ const load=async(pg,p)=>{await tab(pg,'start');await pg.waitForTimeout(200);cons
   await edit(tb,'다철','note','두 번째');const f2=await send(tb,'tab2.json');const n1=r.fc.length;await load(pc,f2);
   const r2=await pc.evaluate(()=>{const S=__slr;return {n:(S.M.fconf||[]).length,c:[...S.I.values()].find(x=>x.title==='다철').note}});
   chk(r2.n===n1&&r2.c==='두 번째','두 번째 합치기: 새 충돌 없이 다철 반영 ('+r2.n+'/'+r2.c+')');
+  // v126: 합친 뒤 내가 고치고 같은 파일을 다시 합쳐도 거짓 충돌이 없고 내 값이 남음
+  await edit(pc,'다철','note','합친 뒤 PC가 고침');await load(pc,f2);const r4=await pc.evaluate(()=>{const S=__slr;return {n:(S.M.fconf||[]).length,c:[...S.I.values()].find(x=>x.title==='다철').note}});
+  chk(r4.n===n1&&r4.c==='합친 뒤 PC가 고침','같은 파일을 다시 합쳐도 충돌 없이 내 값 유지 ('+r4.n+'/'+r4.c+')');
   // v33-2 옮긴 서가: PC가 01-01의 철을 모두 02-01로 옮긴 뒤, 태블릿이 01-01에 새 철을 넣어 옴
   await pc.evaluate(()=>{const S=__slr,t=Date.now();for(const x of S.I.values()){if(x.del||x.shelf!=='01-01')continue;(x.log??=[]).push({uid:'t'+x.id,t,by:'관리',f:'shelf',b:'01-01',v:'02-01'});x.shelf='02-01';x.ft.shelf=t}});
   await add(tb,'라철');const f3=await send(tb,'tab3.json');

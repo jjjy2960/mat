@@ -21,7 +21,7 @@ run(process.argv[2],1,async({pg,S})=>{const R=await S(async()=>{setLayer45('admi
   // 세기
   const L=[led('L-0001',{chk:'있음'}),led('L-0002',{chk:'없음'}),led('L-0003',{chk:'위치다름',real:'02-01',qty:3}),led('L-0004',{})];
   T('점검 합계',()=>{const a=s.ledStats(L);return [a.n,a.done,a.ok,a.no,a.mv,a.qd,a.qx]},[4,3,1,1,1,1,2]);
-  T('조사 합계: 없는 철은 경과에 세지 않음',()=>{const a=sumStats52({},[led('L-1',{chk:'있음',y1:2000,y2:2000,ret:'5'}),led('L-2',{chk:'없음',y1:2000,y2:2000,ret:'5'}),led('L-3',{chk:'위치다름',real:'03-01',y1:Y,y2:Y,ret:'5',shelf:'02-01'}),mk('A-1',{ok:true,y1:2000,y2:2000,ret:'1'}),mk('A-2',{del:true}),null]);return [a.n,a.nl,a.chk,a.have,a.miss,a.move,a.ok,a.due,a.shelves]},[1,3,3,1,1,1,1,2,2]);
+  T('조사 합계: 없는 철은 경과에 세지 않음',()=>{const a=sumStats52({},[led('L-1',{chk:'있음',y1:2000,y2:2000,ret:'5'}),led('L-2',{chk:'없음',y1:2000,y2:2000,ret:'5'}),led('L-3',{chk:'위치다름',real:'03-01',y1:Y,y2:Y,ret:'5',shelf:'02-01'}),mk('A-1',{ok:true,y1:2000,y2:2000,ret:'1'}),mk('A-2',{del:true}),null,led('L-4',{chk:'있음',y1:Y,y2:Y,ret:'5'})]);return [a.n,a.nl,a.chk,a.have,a.miss,a.move,a.ok,a.due,a.shelves]},[1,4,4,2,1,1,1,2,2]);
   // 날짜별 점검: 그날 뒤에 바뀐 것은 이력으로 되돌려 셈
   T('지난 날의 점검',()=>{const x=led('L-1',{chk:'없음',cAt:300,cBy:'이',log:[{f:'chk',b:'',v:'있음',t:100},{f:'cAt',b:null,v:100,t:100},{f:'cBy',b:'',v:'김',t:100},{f:'chk',b:'있음',v:'없음',t:300},{f:'cAt',b:100,v:300,t:300},{f:'cBy',b:'김',v:'이',t:300}]});const g=d=>{const r=dayChk124(x,d);return r&&[r.chk,r.cBy]};return [g(50),g(200),g(400)]},[null,['있음','김'],['없음','이']]);
   // 값 바꾸기
@@ -45,7 +45,9 @@ run(process.argv[2],1,async({pg,S})=>{const R=await S(async()=>{setLayer45('admi
   // 보관
   T('기준표 넣기',()=>{M.codes={depts:[],tasks:[],t:0};const r=takeCodes([['부서','단위과제','보존기간'],[' 총무과 ','예산  편성','5년'],['','',''],['인사과','인사 관리','영구']]);return [M.codes.depts.slice().sort(),M.codes.tasks.map(t=>[t.dept,t.name,t.ret]).sort()]},[['인사과','총무과'],[['인사과','인사 관리','영구'],['총무과','예산 편성','5']]]);
   T('기준표 합치기: 두 기기 것을 모으고, 지우고 바꾼 뒤의 것은 새 것만',()=>{const A={depts:['가'],tasks:[{dept:'가',name:'일',ret:'5',code:'C1'}],t:1},B={depts:['나'],tasks:[{dept:'가',name:'일',ret:'10'}],t:2};const r=codesMerge115(A,B),q=codesMerge115(A,{...B,r:2}),z=codesMerge115({...A,r:1},B),e=codesMerge115({depts:[],tasks:[],t:1,r:0},B);return [r.depts,r.tasks.map(t=>[t.name,t.ret,t.code]),'r' in r,q.depts,z.depts,z.r,e.depts]},[['가','나'],[['일','10','C1']],false,['나'],['가','나'],1,['나']]);
+  T('일일 보고의 완료한 서가: 그날까지 끝낸 것만',()=>{M.shelves={};addShelves(['05-01','05-02','05-03']);const D=new Date('2020-05-10T09:00:00').getTime();M.shelves['05-01'].done=D;M.shelves['05-02'].done=D+2*864e5;return ['2020-05-09','2020-05-10','2020-05-11','2020-05-12'].map(d=>{const r=rpData(d);return [r.doneDay.length,r.doneAll.length]})},[[0,0],[1,1],[0,1],[1,2]]);
   T('서가 정보 합치기: 칸마다 늦게 고친 값',()=>{const c={id:'01-01',done:true,asg:'김',t:5,tf:{done:5,asg:1}},n=s.shMerge(c,{id:'01-01',done:false,asg:'이',t:4,tf:{done:2,asg:4}});return [n.done,n.asg,n.tf.asg,n.tf.done,s.shMerge(n,{...n})]},[true,'이',4,5,null]);
+  T('열 양식 합치기: 없는 것은 넣고, 있는 것은 새 것만',()=>{M.tpls={k1:{n:'가',t:5}};mergeMeta({tpls:{k1:{n:'옛것',t:2},k2:{n:'나',t:1}},shelves:{},codes:{depts:[],tasks:[],t:0},meta:{}});return Object.entries(M.tpls).map(([k,v])=>k+v.n)},['k1가','k2나']);
   M.shelves={};addShelves(['02-01','01-10','01-02','01-01']);T('서가 묶음 순서',()=>s.rackGroups().map(([k,a])=>k+':'+a.map(x=>x.s.id).join(' ')),['01:01-01 01-02 01-10','02:02-01']);
   // 대장 목록
   M.kind='ledger';M.forms.q={cols:[{src:'title',c:1},{src:'yr',c:2},{src:'ret',c:3}]};M.ledger={n:3,name:'x',file:'x.xlsx',fid:'q',cols:[],rows:[]};I.clear();
