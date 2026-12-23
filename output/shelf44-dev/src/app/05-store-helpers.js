@@ -35,7 +35,9 @@ async function check23(w){
 /* v39: 검증 실패 문구('SHA-256 불일치'·'검증값 누락'·'백업 구성 오류')가 개발 용어뿐이라 무엇을 할지 몰랐음.
    던지는 곳은 그대로 두고(시험이 원문을 봄) 보여 줄 때만 쉬운 문장을 앞에 붙이고 원문은 괄호에 남김. only면 쉬운 문장만(없으면 '') */
 function plainErr39(e,only){const m=String(e?.message||e||'');let t='';
- if(/SHA-256 불일치|검증값 누락|검증값 없음/.test(m))t='파일이 저장된 뒤 바뀌었거나 옮기는 중 손상되었습니다. 보낸 기기에서 파일을 다시 저장해 받으세요';
+ if(/고르셨습니다|고르세요/.test(m))return m;/* v118: 이미 쉬운 말인 안내에 'ZIP'이 들어 있어 '엑셀 파일이 아니거나 깨졌습니다'가 앞에 붙었음 */
+ if(/not a spreadsheet|Unsupported file/i.test(m))t='엑셀 파일이 아닙니다. 대장 엑셀 파일을 고르세요';
+ else if(/SHA-256 불일치|검증값 누락|검증값 없음/.test(m))t='파일이 저장된 뒤 바뀌었거나 옮기는 중 손상되었습니다. 보낸 기기에서 파일을 다시 저장해 받으세요';
  else if(/백업 구성 오류/.test(m))t='백업 ZIP 안의 파일이 빠졌거나 손상되었습니다. 백업 ZIP을 다시 만들거나 다시 받으세요';
  /* v72: 브라우저·엑셀 읽기 도구의 영어 원문이 그대로 나오던 것 */
  else if(/JSON|Unexpected (end|token)|Unterminated/.test(m))t='파일이 비었거나 중간에 잘렸습니다. 보낸 기기에서 다시 저장해 받으세요';
@@ -53,6 +55,7 @@ async function archiveRead23(f,delta){
  const part=k=>{const a=z.FileIndex.filter(x=>x.name===k);if(a.length!==1)throw Error('백업 구성 오류 · '+k);return new TextDecoder('utf-8',{fatal:true}).decode(a[0].content)};
  /* v39: [변경분 ZIP 저장](splitQ) 파일은 work.json 없이 delta-NNNNN-of-N.json 조각과 manifest만 있어 '백업 구성 오류 · work.json'으로 늘 실패했음(J-2)
     → 합치기(delta 참)에서는 manifest·조각 수를 검사한 뒤 조각들을 돌려주고, 백업 검증 쪽에서는 할 일을 알려 줌 */
+ if(z.FileIndex.some(x=>x.name==='workbook.xml'))throw Error('엑셀 파일을 고르셨습니다. 여기서는 다른 기기에서 저장한 작업 파일(.json)이나 백업 ZIP을 고르세요. 대장 엑셀은 [대장 점검]에서 불러옵니다');/* v118: 엑셀도 속은 ZIP이라 '백업 ZIP이 손상되었습니다'라고 했음 */
  if(!z.FileIndex.some(x=>x.name==='work.json')&&z.FileIndex.some(x=>/^delta-\d+-of-\d+\.json$/.test(x.name))){
   if(!delta)throw Error('변경분 ZIP입니다. 전체 백업이 아니므로 [다른 PC 작업 파일 불러와 합치기]로 합치세요');return {deltaParts39:await deltaZip39(z,part)}}
  const txt=part('work.json'),sum=part('manifest-sha256.txt').trim();

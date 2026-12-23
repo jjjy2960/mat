@@ -241,6 +241,8 @@ run t_v116 node t_v116.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v116_tab node t_v116.js "$F" "Galaxy Tab S7+ landscape"
 run t_v117 node t_v117.js "$F"   # v117 대장 점검: 다음 서가 단추(내 배정·건너뛴 서가), 윗부분 높이, 확인할 것
 DEV="Galaxy Tab S7+ landscape" run t_v117_tab node t_v117.js "$F" "Galaxy Tab S7+ landscape"
+run t_v118 node t_v118.js "$F"   # v118 사용 실수: 모두 있음 되돌리기, 잘못 고른 파일 안내
+DEV="iPhone 13" run t_v118_phone node t_v118.js "$F" "iPhone 13"   # + 저장 안내 한 줄, 고른 단추 밑줄 색
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

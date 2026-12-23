@@ -19,14 +19,18 @@ const UndoP=(()=>{
   $('#none54').onclick=()=>{rows.forEach(r=>excluded.add(r));show()};$('#match54').onclick=()=>{list.forEach(r=>excluded.delete(r));show()};show();
   if(!await done||sid!==M?.sid||busyImport||READONLY||LOCK_LOST||batch)return;
   const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!await ask61(chosen.length+'철을 이전 값으로 복원할까요?',{ok:'복원'}))return;
-  const restored=new Set();startGroup('복원 · '+op.name.slice(-34));
+  restore(op,chosen);await refreshOps()
+ }
+ /* v118: 비교 창 없이 알림의 [되돌리기]에서도 쓰도록 되돌리는 부분만 나눔. 그 뒤에 고친 철은 건드리지 않음 */
+ function restore(op,chosen){
+  const rows=op.rows,restored=new Set();startGroup('복원 · '+op.name.slice(-34));
   try{for(const r of chosen){
     if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,clone(v));
     markItem(a.id,true);restored.add(r)
    }
    op.rows=rows.filter(r=>!restored.has(r));if(!op.rows.length)M.batches=M.batches.filter(x=>x.id!==op.id);markMeta()
   }finally{endGroup()}
-  await refreshOps()
+  return restored.size
  }
- return {compare}
+ return {compare,all:op=>restore(op,op.rows.filter(valid))}
 })();

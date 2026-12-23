@@ -1731,7 +1731,7 @@ html:root:is([data-skin=night],[data-skin=high]) body #t-input .filter50 input[t
 html.rail15.tablet body:not(.handQ) #ckBody#ckBody #ckSeq .sqbtns{left:88px}
 
 /* v108 [시작]에서 파일 저장 안내가 머리줄·노란 띠·오늘 할 일에 세 번 나왔음 → 오늘 할 일에 있으면 띠는 숨김(없으면 띠가 나옴) */
-body[data-tab=start]:has(#stTodo [data-k=save]) #banner .banner:has([data-a=save]){display:none}
+body[data-tab=start]:has(#stTodo [data-k=save]) #banner .send118{display:none}
 /* v108 대장 점검: 위쪽 줄이 화면의 약 2/3라 철이 2~3개만 보였음 → 보기 줄과 전체 진행을 한 줄로, 서가 합계·보존기간 경과 명단은 목록 아래로 */
 .ckend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 2px 12px}
 @media(max-width:600px){.ckend{display:none}}
@@ -1742,15 +1742,11 @@ body[data-tab=start]:has(#stTodo [data-k=save]) #banner .banner:has([data-a=save
  .cktop .ckpbar{display:none}
 }
 html[data-screen=tablet] .ckbar .kk{display:none}
-html[data-screen=tablet][data-layout13=wide] #banner .banner:has([data-a=save]){padding-block:4px;margin-bottom:8px}
 
 /* v109 휴대폰: 위쪽 안내가 화면의 절반 안팎이었음 → 모드 띠는 [현장 메뉴]·[관리 메뉴] 안으로, 저장 안내는 한 줄, 새로 고침·마감 점검 줄은 [시작]에만([메뉴]에도 있음) */
 html[data-screen=phone] #layer45:not(#_){display:none!important}
 html[data-screen=phone] body:not([data-tab=start]) #bar32:not(#_){display:none!important}
 html[data-screen=phone] body:is([data-tab=start],[data-tab=hub],[data-tab=out],[data-tab=tidy]) #status28:not(#_){display:none!important}
-html[data-screen=phone] #banner .banner:has([data-a=save]){flex-wrap:nowrap;gap:8px;padding:4px 6px 4px 10px;margin-bottom:8px;font-size:13px;line-height:1.35}
-html[data-screen=phone] #banner .banner:has([data-a=save])::before,html[data-screen=phone] #banner .bt109{display:none}
-html[data-screen=phone] #banner [data-a=save]{flex:none;min-height:44px;padding:4px 10px;font-size:13px}
 /* v109 대장 점검 보기 고르기: 낮에는 주 단추와 같은 진한 초록, 밤에는 고르지 않은 것과 거의 같았음 → 화면 위 두 칸 전환과 같은 고른 색 */
 html:root:root body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#DDF1EC!important;color:#06463F!important;-webkit-text-fill-color:#06463F;border-color:#006359!important;font-weight:750;box-shadow:inset 0 -3px 0 #006359!important}
 html:root:root[data-skin=night] body #ckBody .ckbar .chips .chip[aria-pressed=true]{background:#1F3A37!important;color:#CFF3EA!important;-webkit-text-fill-color:#CFF3EA;border-color:#5FB8A6!important;box-shadow:inset 0 -3px 0 #5FB8A6!important}
@@ -1830,3 +1826,8 @@ html:root[data-screen=tablet] body.has-m #t-input #form #recentT .chip:nth-of-ty
 @media screen and (max-width:620px){#ckBody .list117 .cktab{min-width:0;display:block}#ckBody .list117 .cktab tbody{display:block}#ckBody .list117 .cktab td.ckb .btn{padding-inline:4px}}
 /* v117: 고대비 진도 막대. 바탕값(--track)이 검정이라 0%도 꽉 차 보였음 → tokens.css에서 밝은 회색으로, 여기서는 테두리만 */
 html:root[data-skin=high] :is(#status28,.bars28) progress{border:1px solid #000}
+/* v118: 휴대폰 저장 안내. 전에는 글 두 줄 + 단추라 높이 52, 탭마다 모양이 조금씩 달랐음 → 띠 전체를 한 줄 단추 하나로(손가락 크기 44 유지) */
+#banner .send118{width:100%;min-height:44px;margin:0 0 6px;padding:4px 6px 4px 10px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;font:inherit;font-size:var(--fs-1);line-height:1.3;text-align:left;white-space:nowrap;cursor:pointer}
+#banner .send118::before{display:none}
+#banner .send118 span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#banner .send118 b{flex:none;padding:7px 10px;border-radius:8px;background:var(--brand,#00625a);color:#fff}

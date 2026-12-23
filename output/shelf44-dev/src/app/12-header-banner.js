@@ -45,17 +45,17 @@ const OFF_LAUNCHER=location.protocol==='file:'&&/\/ShelfList(Solo)?\//i.test(dec
 const offLauncherMsg=()=>OFF_LAUNCHER?`<div class="banner err" role="alert"><span><b>바로가기로 열지 않았습니다.</b> 여기서 입력한 내용은 바탕화면 [서가 목록 작성]으로 연 화면에 보이지 않습니다. 이 창을 닫고 바탕화면의 [서가 목록 작성]으로 여세요.</span></div>`:'';
 const storeBadMsg=()=>STORE_BAD?`<div class="banner err" role="alert"><span><b>이 화면에서는 입력한 내용이 저장되지 않습니다.</b> 브라우저가 저장을 막았습니다. 창을 닫으면 사라집니다. 지금 입력한 것은 [시작] → [작업 파일 저장]으로 꼭 내보내고, 안내서의 ‘여는 방법’대로 다시 여세요.</span></div>`:'';
 function renderBanner(){const b=$('#banner');if(!M){b.innerHTML=offLauncherMsg()+storeBadMsg();return}
-  const parts=[];
+  const parts=[];let send='';/* v118: 휴대폰 저장 안내는 띠 전체가 한 줄짜리 단추 */
   const unsaved=(M.dirty||0)-(M.dirtyAtExport||0);
   const hrs=M.lastExport?(now()-M.lastExport)/36e5:null;
   try{sv60()}catch{}
   /* v44: 이 알림이 휴대폰에서만 떠서, 현장 주 기기인 태블릿은 하루 종일 작업 파일을 안 보내도 위 띠가 조용했음 → 터치 기기(휴대폰·태블릿) 모두. 태블릿엔 USB가 없어 '관리 PC로 보내기'로 안내 */
   const phone111=document.documentElement.dataset.screen==='phone';/* v111: 태블릿은 머리줄 [작업 파일 저장]이 같은 말을 하고 노랗게 바뀌므로 띠를 뺌. 휴대폰은 머리줄 단추가 없어 띠를 그대로 씀 */
-  if(phone111&&unsaved>CFG.reminder.unsaved&&(!M.lastExport||hrs>CFG.reminder.hours)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))parts.push(`<span>${M.lastExport?`작업 파일을 ${Math.floor(hrs)}시간 넘게 보내지 않았습니다.`:'작업 파일을 아직 한 번도 보내지 않았습니다.'}<span class="bt109"> 저장해서 관리 PC로 보내 두세요.</span></span><button class="btn s p" data-a="save">작업 파일 저장·보내기</button>`);
+  if(phone111&&unsaved>CFG.reminder.unsaved&&(!M.lastExport||hrs>CFG.reminder.hours)&&!(fsh&&fshOk)&&!(DESK&&deskLast&&!deskErr))send=(`<button type="button" class="banner send118" data-a="save"><span>${M.lastExport?(hrs<48?Math.floor(hrs)+'시간':Math.floor(hrs/24)+'일')+'째':'아직'} 안 보냄 · ${unsaved.toLocaleString()}건</span><b>작업 파일 저장·보내기</b></button>`);
   if(DESK&&deskErr)parts.push(`<span>자동 백업 폴더에 쓰지 못했습니다: ${esc(deskErr)}</span>`);
   if(fsh&&!fshOk)parts.push(`<span>자동 저장 파일이 끊겼습니다 (브라우저를 다시 열면 한 번 눌러야 합니다).</span><button class="btn s" data-a="recon">자동 저장 다시 연결</button>`);
   if(M.conflicts.length)parts.push(`<span>같은 임시번호를 두 PC가 다른 철에 쓴 경우가 ${M.conflicts.length}건 있습니다.</span><button class="btn s" data-a="conf">번호 겹침 보기</button>`);
-  b.innerHTML=offLauncherMsg()+storeBadMsg()+clockMsg()+parts.map(p=>`<div class="banner">${p}</div>`).join('');
+  b.innerHTML=offLauncherMsg()+storeBadMsg()+clockMsg()+send+parts.map(p=>`<div class="banner">${p}</div>`).join('');
   $$('button',b).forEach(x=>x.onclick=()=>{const a=x.dataset.a;if(a==='save')saveWork();if(a==='recon')fsReconnect();if(a==='conf'){TD.filter='conf';go('tidy')}})}
 
 

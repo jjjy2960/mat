@@ -31,6 +31,9 @@ const parseAt=v=>{const m=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[ T](\d{1,2}):
 async function ledBook(f){
   if(typeof ExcelJS==='undefined')throw new Error('엑셀 도구를 불러오지 못했습니다');
   let buf=await readBuf(f);
+  /* v118: 작업 파일이나 빈 파일을 골라도 '머리글을 찾지 못했습니다'라고만 했음 */
+  if(!buf.byteLength)throw Error('빈 파일입니다. 대장 엑셀 파일을 다시 받아 고르세요');
+  if(/^\s*\{/.test(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(16,buf.byteLength))).replace(/^\uFEFF/,'')))throw Error('조사 작업 파일을 고르셨습니다. 대장은 엑셀 파일(.xlsx)로 고르세요. 다른 기기의 작업 파일은 [시작]의 [다른 PC 작업 파일 불러와 합치기]에서 엽니다');
   if(!/\.xls[xm]$/i.test(f.name)){ /* 옛 .xls: SheetJS로 읽어 .xlsx로 바꿈 (서식은 일부 빠짐) */
     if(typeof XLSX==='undefined')throw new Error('옛 엑셀(.xls) 도구를 불러오지 못했습니다');
     const w=XLSX.read(buf,{type:'array'});buf=XLSX.write(w,{bookType:'xlsx',type:'array'})}
@@ -59,7 +62,7 @@ async function ledLoad(){
   const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)return;
   if(M&&I.size)snapTake('대장 불러오기 전');/* v62: 막히는 경우(이미 대장·기호 L)나 파일을 안 고른 경우에도 복구 지점이 쌓이던 것 → 파일을 고른 뒤 */
   toast('대장을 읽는 중입니다… (1만 줄이면 10초쯤 걸립니다)');
-  let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(plainErr39(e))}</p><p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>`,[{label:'확인',v:1,cls:'p'}])}
+  let wb,sc,all=[];try{wb=await ledBook(f);all=ledPickAll(wb);sc=all[0]||null}catch(e){return modal(`<h3>대장을 읽지 못했습니다</h3><p>${esc(plainErr39(e))}</p>${/고르세요/.test(plainErr39(e))?'':'<p class="sm mut">암호가 걸린 파일이면 엑셀에서 암호를 풀고 다른 이름으로 저장하세요.</p>'}`,[{label:'확인',v:1,cls:'p'}])}
   if(all.length>6){/* v39: 7장 이상이면 버튼 대신 고르기 칸에 모든 시트 (예전엔 앞 6장만 보여 나머지는 고를 수 없었음) */
    const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p><label class="fld"><span>시트</span><select id="ledSh">${all.map((s,i)=>`<option value="${i}">‘${esc(s.ws.name)}’ ${s.nrows.toLocaleString()}줄</option>`).join('')}</select></label>`,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return;sc=all[+($('#ledSh')?.value||0)]||all[0]}
   else if(all.length>1){const L=all.slice(0,6);const v=await modal(`<h3>대장 시트를 고르세요</h3><p class="sm">이 파일에는 대장으로 읽을 수 있는 시트가 ${all.length}장 있습니다. 한 조사에는 시트 하나를 불러옵니다. 연도별로 나뉜 대장이면 엑셀에서 한 시트로 합친 뒤 불러오세요.</p>`,[{label:'취소',v:null},...L.map((s,i)=>({label:`‘${s.ws.name}’ ${s.nrows.toLocaleString()}줄`,v:'s'+i,cls:i===0?'p':''}))]);if(!v)return;sc=L[+v.slice(1)]}
@@ -349,7 +352,9 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
   if($('#ckPackPrint'))$('#ckPackPrint').onclick=packPrint;
   if($('#ckPackNew'))$('#ckPackNew').onclick=()=>{M.cur.box=nextBox63();M.boxes[M.cur.box]={no:M.cur.box,t:now(),by:M.dev.name,dev:M.dev.id};markMeta();renderCheck();toast(`새 상자 ${M.cur.box}`)};
   if($('#ckPackNo'))$('#ckPackNo').onchange=()=>{const v=$('#ckPackNo').value.trim();M.cur.box=v===''?null:(/^\d+$/.test(v)?+v:v);markMeta();renderCheck()};
-  if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk),bx=M.cur.boxOn&&M.cur.box!=null?L.filter(x=>x.pack==null||x.pack==='').length:0;/* v113: 상자 담기가 켜져 있으면 말없이 모두 지금 상자에 들어갔음 → 물음 */const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>${bx?`<p><b>지금 상자 ${esc(M.cur.box)}에 담는 중입니다.</b> 이 철들도 상자 ${esc(M.cur.box)}에 넣을까요?</p>`:''}`,[{label:'취소',v:null,cls:'p'},...(bx?[{label:'있음으로만 적기',v:1},{label:`있음 + 상자 ${M.cur.box}에 넣기`,v:2}]:[{label:'모두 있음',v:1}])]);if(!v)return;const on=M.cur.boxOn;/* v61: 한꺼번에 바꾸므로 일괄 작업 기록으로 묶어 되돌릴 수 있게 */startGroup(`대장 점검 모두 있음 · 서가 ${s} ${L.length}철`);if(v===1)M.cur.boxOn=false;try{for(const it of L)setChk(it,'있음')}finally{M.cur.boxOn=on;endGroup()}renderCheck();toast(`${L.length}철을 있음으로 했습니다${v===2?` · 상자 ${M.cur.box}에 ${bx}철을 넣었습니다`:''}`)};
+  if($('#ckAllOk'))$('#ckAllOk').onclick=async()=>{const L=list.filter(x=>!x.chk),bx=M.cur.boxOn&&M.cur.box!=null?L.filter(x=>x.pack==null||x.pack==='').length:0;/* v113: 상자 담기가 켜져 있으면 말없이 모두 지금 상자에 들어갔음 → 물음 */const v=await modal(`<h3>남은 ${L.length}철을 모두 ‘있음’으로</h3><p class="sm">서가 ${esc(s)}에서 아직 결과를 누르지 않은 철을 모두 있음으로 합니다. 실물을 하나하나 본 뒤에만 쓰세요.</p>${bx?`<p><b>지금 상자 ${esc(M.cur.box)}에 담는 중입니다.</b> 이 철들도 상자 ${esc(M.cur.box)}에 넣을까요?</p>`:''}`,[{label:'취소',v:null,cls:'p'},...(bx?[{label:'있음으로만 적기',v:1},{label:`있음 + 상자 ${M.cur.box}에 넣기`,v:2}]:[{label:'모두 있음',v:1}])]);if(!v)return;const on=M.cur.boxOn;/* v61: 한꺼번에 바꾸므로 일괄 작업 기록으로 묶어 되돌릴 수 있게 */startGroup(`대장 점검 모두 있음 · 서가 ${s} ${L.length}철`);if(v===1)M.cur.boxOn=false;try{for(const it of L)setChk(it,'있음')}finally{M.cur.boxOn=on;endGroup()}renderCheck();
+    /* v118: 되돌리는 창이 [작업 도구] 안에만 있어 현장 모드에서는 잘못 눌러도 되돌릴 수 없었음 → 알림에 [되돌리기] */
+    const op=M.batches?.[0],sid=M.sid,n=L.length;toast(`서가 ${s} ${n}철을 있음으로 했습니다${v===2?` · 상자 ${M.cur.box}에 ${bx}철을 넣었습니다`:''}`,'',{label:'되돌리기',fn:()=>{if(!op||M?.sid!==sid||READONLY)return;const k=UndoP.all(op);if(TAB==='check')renderCheck();toast(`서가 ${s} ${k}철을 점검 전으로 되돌렸습니다${k<n?` · 그 뒤에 고친 ${n-k}철은 그대로 둠`:''}`)}})};
   const find=()=>{CKS.q=$('#ckQ').value.trim();ckFind()};$('#ckFind').onclick=find;$('#ckQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find()}};
   if(CKS.q)ckFind();
   $$('[data-undo]',box).forEach(b=>b.onclick=()=>{const it=I.get(b.dataset.undo);setChk(it,'');renderCheck()});
