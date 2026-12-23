@@ -8,7 +8,7 @@ run(process.argv[2],20,async({pg,tab,S})=>{const bad=[],need=(c,m)=>{if(!c)bad.p
  for(const k of ['day','night','high']){await S(k=>skin28(k),k);await S(()=>{const M=__slr.M;M.lastExport=Date.now();M.dirtyAtExport=M.dirty||0});await w();const a=await save();await S(()=>{const M=__slr.M;M.lastExport=0;M.dirty=(M.dirtyAtExport||0)+603});await w();const b=await save();console.log(k,JSON.stringify([a,b]));
   need(!a.band&&!a.warn,k+' 저장했는데 안내가 남음');if(scr==='phone')need(b.band===1,k+' 휴대폰 저장 띠 '+b.band);else{need(b.band===0,k+' 저장 안내가 두 번');need(b.v&&b.warn,k+' 머리줄 경고 없음');if(k!=='high')need(a.bg!==b.bg,k+' 머리줄 경고색이 평소와 같음 '+b.bg)}}
  await S(()=>skin28('day'));
- if(scr==='tablet'){const o=pg.viewportSize();await pg.setViewportSize({width:o.height,height:o.width});await w(700);const b=await save();need(b.v&&b.warn&&!b.band,'세로로 세운 태블릿 저장 안내 '+JSON.stringify(b));await pg.setViewportSize(o);await w(500)}
+ if(scr==='tablet'){const o=pg.viewportSize();await pg.setViewportSize({width:700,height:1030}/* v117: 탭 S7+ 실제 세로 크기. 전에는 가로 높이(610)를 너비로 써서 휴대폰 화면(620 이하)이 될 크기였음 */);await w(700);const b=await save();need(b.v&&b.warn&&!b.band,'세로로 세운 태블릿 저장 안내 '+JSON.stringify(b));await pg.setViewportSize(o);await w(500)}
  // 2) 휴대폰 관리 모드 한 철씩 점검
  if(scr==='phone'){const m=()=>S(()=>{const q=s=>[...document.querySelectorAll(s)].find(e=>e.getClientRects().length)?.getBoundingClientRect();return {card:q('#ckSeq .sqcard')?.bottom,btn:q('#ckSeq .sqbtns')?.top,list:!!q('#ckSeqBtn'),more:!!q('#ckMore111'),box:!!q('#ckPackNo')}});
   await tab('check');await w();await S(()=>scrollTo(0,0));await w();let r=await m();console.log(JSON.stringify(r));need(r.card<=r.btn,'점검할 철이 아래 단추에 가림 '+JSON.stringify(r));need(r.more&&!r.list,'접히지 않음');
