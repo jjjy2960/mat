@@ -572,7 +572,7 @@ function renderRecentT(){const box=$('#recentT');if(!box)return;
   if(!M||F.mode!=='new'||fEl('Title').value.trim()){box.hidden=true;return}
   const s=M.cur.shelf,seen=new Set(),out=[];
   for(const it of [...I.values()].filter(x=>!x.del&&x.title&&x.shelf===s).sort((a,b)=>b.at-a.at)){const k=normT(it.title);if(seen.has(k))continue;seen.add(k);out.push(it.title);if(out.length>=4)break}
-  box.hidden=!out.length;box.innerHTML=out.length?'<span class="xs mut">최근 제목</span>'+out.map((t,i)=>'<button type="button" class="chip sm" data-rt="'+i+'">'+esc(t.length>18?t.slice(0,17)+'…':t)+'</button>').join(''):'';
+  box.hidden=!out.length;box.innerHTML=out.length?'<span class="xs mut">최근 제목</span>'+out.map((t,i)=>'<button type="button" class="chip sm" title="'+esc(t)+'" data-rt="'+i+'">'+esc(t.length>18?t.slice(0,17)+'…':t)+'</button>').join(''):'';
   $$('[data-rt]',box).forEach(b=>b.onmousedown=e=>e.preventDefault());
   $$('[data-rt]',box).forEach(b=>b.onclick=()=>{const t=fEl('Title');t.value=out[+b.dataset.rt];t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(9999,9999)})}
 function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);

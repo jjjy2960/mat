@@ -57,7 +57,7 @@ function todoHtml(){const {C,inN,ckN}=todoCards();
   const sum=[inN?`입력 ${inN}철`:'',ckN?`대장 점검 ${ckN}철`:''].filter(Boolean).join(' · ')||'아직 없음';
   return `<div class="pan todo" id="stTodo"><h3 style="margin-top:0">오늘 할 일 <span class="sm mut">${fmtT(now()).slice(0,10)} · 오늘 이 기기 ${sum}</span></h3>
    ${C.length?`<div class="todos">${C.map((c,i)=>`<div class="tdc ${c.lv||''}" data-k="${c.k}"><span class="tdt">${c.t}</span><b>${c.b}</b><span class="xs mut">${c.s}</span>${c.btn?`<button class="btn s" data-td="${i}">${c.btn}</button>`:''}</div>`).join('')}</div>`
-   :`<p class="sm mut" style="margin:0">오늘 할 일이 없습니다. 아래 순서 안내의 다음 단계로 이어서 하세요.</p>`}
+   :`<p class="sm mut" style="margin:0">따로 처리할 일이 없습니다. 아래 순서대로 이어서 하세요.</p>`}
   </div>`}
 function todoWire(){const {C}=todoCards();$$('#stTodo [data-td]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.td];if(c&&c.act)c.act()})}
 /* v62: 현장 모드의 [고치기]: [입력]에서 첫 철을 고치기로 엶(목록 정리는 관리 모드 전용) */
@@ -92,7 +92,7 @@ function renderStart(){
    ${stepsHtml(L,shelves,okN)}
   </div>
   ${shelves.length&&isLedSurvey()&&LG()?(()=>{const by=ledIndex().by;const fin=[...by.values()].filter(a=>a.length&&a.every(x=>x.chk)).length;return `<div class="pan"><h3 style="margin-top:0">서가 점검 지도 <span class="sm mut">${fin} / ${by.size}칸 점검 끝</span></h3>
-   <p class="xs mut" style="margin:0 0 6px">숫자: 점검한 철 / 대장 철 · 색이 진할수록 많이 점검함 · 초록 ✓: 그 칸 대장 철을 모두 점검 · 흐린 칸: 대장 철 없음. 칸을 누르면 [대장 점검]의 그 서가로 갑니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
+   <p class="xs mut" style="margin:0 0 6px">숫자: 점검한 철 / 대장 철 · 색이 진할수록 많이 점검함 · 초록 ✓: 그 칸 대장 철을 모두 점검 · 파랑: 지금 칸 · 흐린 칸: 대장 철 없음. 칸을 누르면 [대장 점검]의 그 서가로 갑니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>
    <div id="stMap" class="scroll" style="max-height:360px">${rackGrid(true)}</div></div>`})():''}
   ${shelves.length&&!(isLedSurvey()&&LG())?`<div class="pan"><h3 style="margin-top:0">서가 진행 지도 <span class="sm mut">${done} / ${shelves.length}칸 완료</span></h3>
    <p class="xs mut" style="margin:0 0 6px">색이 진할수록 철이 많음 · 초록 ✓: 완료한 칸 · 파랑: 지금 칸 · 숫자: 철 수 · 이름: 배정된 입력자. 칸을 누르면 그 칸으로 입력합니다.${(m=>m.length?` <b>내 배정: 서가 ${esc(m.join(', '))}</b>`:'')(myRacks())}</p>

@@ -237,6 +237,8 @@ run t_v114 node t_v114.js "$F"   # v114 연속 입력 연도·권 규칙, 상자
 DEV="Galaxy Tab S7+ landscape" run t_v114_tab node t_v114.js "$F" "Galaxy Tab S7+ landscape"
 run t_v115 node t_v115.js "$F"   # v115 폐기 목록·의견 지우기, 의견 엑셀 제목 확인, 기준표·메모 합집합, 남은 도면 열기, 복구 지점 물음, 옮긴 철 위치, 밤 화면
 DEV="Galaxy Tab S7+ landscape" run t_v115_tab node t_v115.js "$F" "Galaxy Tab S7+ landscape"
+run t_v116 node t_v116.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v116_tab node t_v116.js "$F" "Galaxy Tab S7+ landscape"
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
 }

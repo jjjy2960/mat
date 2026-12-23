@@ -42,7 +42,7 @@ async function exportHub19(){
   if(!M)return toast('조사를 먼저 시작하세요','n');
   const G=expList19(),log=(()=>{try{return JSON.parse(lsGet(EXP19_KEY())||'[]')}catch{return []}})();
   const row=x=>`<tr data-k19="${x.k}"><td><b>${esc(x.name)}</b><div class="xs mut">${esc(x.d)}</div>${x.off?`<div class="xs" style="color:#B45309">${esc(x.off)}</div>`:''}</td><td class="sm" style="white-space:nowrap;text-align:right">${esc(x.c||'')}</td><td style="white-space:nowrap">`+
-    (x.json?'<button class="btn s" data-p54="backup">저장</button>':x.open?`<button class="btn s" data-x19="open" ${x.off?'disabled':''}>화면 열기</button>`:`<button class="btn s p" data-x19="xl" ${x.off?'disabled':''}>엑셀</button>`+(x.csv?` <button class="btn s" data-x19="csv" ${x.off?'disabled':''}>CSV</button>`:''))+'</td></tr>';
+    (x.json?'<button class="btn s" data-p54="backup">저장</button>':x.open?`<button class="btn s" data-x19="open" ${x.off?'disabled':''}>화면 열기</button>`:`<button class="btn s" data-x19="xl" ${x.off?'disabled':''}>엑셀</button>`+(x.csv?` <button class="btn s" data-x19="csv" ${x.off?'disabled':''}>CSV</button>`:''))+'</td></tr>';
   const pre=pre20();
   const html='<h3>내보내기 모음</h3>'+pre+'<p class="sm">엑셀·CSV로 내보내는 것을 모두 모았습니다. 각 화면의 버튼과 같은 파일을 만듭니다. 기관 제출용은 <b>엑셀</b>, 다른 프로그램에 넣을 때는 <b>CSV</b>를 쓰세요.</p>'+
     '<div class="scroll" style="max-height:60vh"><table class="t exp19">'+G.map(([g,L])=>`<tbody><tr><th colspan="3">${esc(g)}</th></tr>${L.map(row).join('')}</tbody>`).join('')+'</table>'+

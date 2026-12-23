@@ -726,7 +726,7 @@ body.field #opOpen{display:none!important}
 #bulk47 p{flex-basis:100%}
 
 /* 12-15j 출력 카드 */
-#cards48{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+#cards48{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
 .k48{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--pan,#fff);color:inherit;cursor:pointer;text-align:left}
 .k48 b{font-size:16px}.k48 small{font-size:12.5px;color:var(--mut,#556)}
 .k48[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--brand-l,#eef6f4)}
@@ -1070,7 +1070,7 @@ html[data-screen=tablet] #sheet44 h4{margin:10px 0 6px}
 
 /* v13: 머리줄의 [진단]은 [설정 ▾] 안 '상태 진단'으로 옮김 (태블릿·PC) */
 html.hd16 #hd #layer45 .diag13{display:none!important}
-html.hd16 #hd #more16p #kbBtn::before{content:""}
+html.hd16 #hd #more16p #kbBtn::before{content:none}
 html[data-screen=pc].hd16 #hd{flex-wrap:nowrap}
 
 /* ── v14 밝은 머리줄 (테마 조사 1번 결정) ─────────────────────────────
@@ -1787,3 +1787,27 @@ html:root:root[data-skin=night] body #ckSeq .sqbtns [data-sr="위치다름"]{bac
 body.phone32:not(.simple32) #ckBody.seqon #ckMore111{display:inline-flex;flex:none}
 body.phone32 #ckBody.seqon .cktop .ckhead{display:none}
 body.phone32 #ckBody.seqon .ckbar:not(.open111)>.grp:not(:first-child):not(:has(#ckPackNo)){display:none}
+
+/* v116: 화면 재평가에서 고친 것 */
+/* 검색칸(type=search)은 공통 입력칸 모양에서 빠져 브라우저 기본 테두리로 보였음. :where라 다른 규칙이 있으면 그쪽을 따름 */
+:where(input[type=search]){border:1.5px solid var(--ctl);border-radius:8px;padding:7px 10px;min-height:44px;background:#fff;font-size:16px}
+/* [대장 점검] 서가 앞뒤 단추를 [입력]과 같은 모양·크기로 */
+#ckBody :is(#ckPrev,#ckNext){display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;min-width:max(44px,var(--hit79,44px))}
+#ckBody :is(#ckPrev,#ckNext) .glyph13{margin:0}
+/* [시작] 순서 카드는 한 줄에서 높이를 같게 */
+.steps li{display:flex}
+/* [대장 점검] 알림이 결과 단추([있음]…)를 가리지 않게 왼쪽 아래로 */
+@media(min-width:761px){body[data-tab=check] #toast{left:calc(var(--rail116,0px) + 12px);transform:none;align-items:flex-start}body[data-tab=check] #toast .ts{max-width:min(480px,46vw)}}
+html.rail15{--rail116:88px}
+/* 밤 화면은 알림 상자와 바탕이 비슷한 색이라 경계를 줌 */
+html:root[data-skin=night] :is(#toast,#toastTop) .ts:not(.w){border:1px solid var(--line-n2)}
+/* [설정 ▾] 줄마다 다르던 들여쓰기·그림·글자 굵기를 같게 */
+#hd #more16p .btn{padding-inline:12px!important;text-align:left;font-size:var(--fs-3)!important}
+#hd #more16p .btn svg{display:none}
+#hd #more16p #skin28::before{font-weight:inherit}
+/* [입력] 최근 제목이 두 줄로 늘어 아래 단추를 화면 밖으로 밀었음 → 한 줄에서 칩을 줄임 */
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #recentT{flex-wrap:nowrap}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #recentT>span{flex:none}
+html:root:is([data-screen=pc],[data-screen=tablet]) body.has-m #t-input #form #recentT .chip{flex:0 1 auto;min-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+/* 태블릿은 칸이 좁아 네 개를 넣으면 글자가 너무 잘림 → 세 개만 */
+html:root[data-screen=tablet] body.has-m #t-input #form #recentT .chip:nth-of-type(n+4){display:none}
