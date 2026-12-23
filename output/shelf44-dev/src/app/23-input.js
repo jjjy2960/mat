@@ -248,7 +248,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     if(ex&&!ex.del){const a=await modal(`<h3>${esc(idp.id)}는 이미 입력한 번호입니다</h3><p>${esc(ex.title||'제목 없음')} · 서가 ${esc(ex.shelf)} · ${fmtT(ex.at)} ${esc(ex.by)}</p><p class="sm">라벨이 두 장 찍혔거나 번호를 잘못 쳤을 수 있습니다.</p>`,[{label:'번호 다시 보기',v:null,cls:'p'},{label:'그 철 고치기로 열기',v:'edit',cls:'w'}]);/* v70: Enter를 한 번 더 치면 있던 철이 고치기로 열려 다음 제목이 그 철을 덮었음 → Enter는 [번호 다시 보기] */if(a==='edit')openEdit(ex.id);else{fEl('Id').focus();fEl('Id').select()}return}
     let it=ex;if(!it){it=blankItem(idp.id);I.set(it.id,it)}else{
       /* 지운 철 번호를 다시 씀: 확정·일련번호·상자·의견 등 옛 값을 모두 비움. 철 열쇠(기기·시각)는 그대로 두어 다른 PC에서 번호 겹침이 생기지 않게 함 */
-      const b=blankItem(idp.id);for(const f of FIELDS)setF(it,f,clone(b[f]??null),t);it.pos=t;it.by=M.dev.name}
+      reuse124(it,blankItem(idp.id),t)}
     setF(it,'shelf',curShelf(),t);setF(it,'place27',place27(),t);M.cur.stop27={id:it.id,s:curShelf(),side:pref27().side,level:pref27().level};for(const k of Object.keys(v))setF(it,k,v[k],t);
     if(M.cur.boxOn&&M.cur.box!=null)setF(it,'box',M.cur.box,t);
     /* v71: 상자 담기를 모르고 끈 채(Alt+B 등) 계속 입력하면 상자 없는 철이 쌓였음 → 바로 앞 철은 상자에 담겼는데 이번 철은 아니면 저장 알림에 한 번 덧붙임([되돌리기]는 그대로) */

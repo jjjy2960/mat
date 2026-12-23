@@ -235,22 +235,26 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
     /* v61: [없음]을 잘못 눌러도 권별 번호(라벨을 붙였을 수 있음)를 같은 번호로 되살릴 수 있게 */
     if(g.length)toast(`붙였던 권별 번호 ${g.join(', ')}를 지웠습니다`,'',{label:'되돌리기',fn:()=>{const t2=now();setChk(it,pc0,pr0||undefined);setF(it,'qty',q0,t2);
       for(const id of g){const v=I.get(id);if(v&&setF(v,'del',false,t2))markItem(id)}if(pk0!=null&&pk0!==''&&String(it.pack)!==String(pk0))setPack(it,pk0);markItem(it.id);if(TAB==='check')renderCheck()}})}
-  else{const sh=it.mvd&&it.to?it.to:(res==='위치다름'?(it.real||it.shelf):it.shelf);/* v67 M2: 옮긴 대장 철을 다시 점검하면 권별 철 서가가 옮기기 전 서가로 되돌아갔음 */for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
+  else{const sh=volShelf124(it);/* v67 M2: 옮긴 대장 철을 다시 점검하면 권별 철 서가가 옮기기 전 서가로 되돌아갔음 */for(const v of volsOf(it))if(v.shelf!==sh){setF(v,'shelf',sh,t);markItem(v.id)}}
   markItem(it.id);
  if(keep&&ver===prev+1){LIXv=ver;if(dupVer32===prev)dupVer32=ver}
  preview32(it.id,true)
  }
  /* 권마다 번호: 2권째부터 이 기기의 다음 임시번호로 철을 따로 만들어 둠 (제목·연도·부서·보존기간 복사, ledOf=대장 철) */
 const volsOf=it=>[...I.values()].filter(x=>!x.del&&x.ledOf===it.id).sort((a,b)=>(parseInt(a.vol,10)||0)-(parseInt(b.vol,10)||0));
+/* v124: 권별 철이 있을 서가. 점검·권별 번호 붙이기·합치기가 같은 규칙을 씀 */
+const volShelf124=it=>it.mvd&&it.to?it.to:it.chk==='위치다름'?it.real||it.shelf:it.shelf;
+/* v124: 한 기기가 권별 번호를 붙이는 사이 다른 기기가 그 대장 철을 상자에 담거나 서가를 바꾸면, 합친 뒤 권별 철만 예전 상자·서가에 남았음 → 대장 철을 따라감 */
+function volFollow124(){const t=now();for(const v of I.values()){if(v.del||!v.ledOf)continue;const it=I.get(v.ledOf);if(!it||it.del||it.chk==='없음')continue;const a=setF(v,'box',it.pack??null,t),b=setF(v,'shelf',volShelf124(it)||'',t);if(a||b)markItem(v.id)}}
 function volSync(it,n){const t=now(),V=volsOf(it),made=[],gone=[];
   const held115=new Set(Object.values(drafts()).filter(x=>x.mode==='new').map(x=>parseId(x.id)?.id||x.id));/* v115: 입력 화면에 적다 둔 초안의 번호를 권별 번호로 써서 두 철이 같은 번호를 두고 다퉜음 */
   for(const v of V){const k=parseInt(v.vol,10)||0;if(n<=1||k>n||k<2){setF(v,'del',true,t);markItem(v.id);gone.push(v.id)}}
   if(n>1){const have=new Set(V.map(v=>parseInt(v.vol,10)||0).filter(k=>k>=2&&k<=n));
     for(let k=2;k<=n;k++){if(have.has(k))continue;
       const p0=parseId(M.cur.next);const id=nextFree(M.dev.code,p0&&p0.code===M.dev.code?p0.n:1,held115);const p=parseId(id);
-      const v=blankItem(id);Object.assign(v,{ledOf:it.id,shelf:it.chk==='위치다름'&&it.real?it.real:(it.shelf||''),title:it.title||'',y1:it.y1??null,y2:it.y2??null,dept:it.dept||'',task:it.task||'',ret:it.ret||'',vol:String(k),
+      const v=blankItem(id);Object.assign(v,{ledOf:it.id,shelf:volShelf124(it)||'',title:it.title||'',y1:it.y1??null,y2:it.y2??null,dept:it.dept||'',task:it.task||'',ret:it.ret||'',vol:String(k),
         note:`대장 연번 ${it.lsn??''}의 ${k}권째 (모두 ${n}권)`,box:it.pack??null});
-      v.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));I.set(id,v);markItem(id);made.push(id);M.cur.next=nextFree(M.dev.code,p.n+1)}
+      const ex=I.get(id);if(ex)reuse124(ex,v,t);else{v.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));I.set(id,v)}markItem(id);made.push(id);M.cur.next=nextFree(M.dev.code,p.n+1)}
     if(made.length)markMeta()}
   return {made,gone}}
 /* 실물 권수 정하기: 여러 권이면 결과가 비어 있거나 없음이어도 ‘있음’으로 */

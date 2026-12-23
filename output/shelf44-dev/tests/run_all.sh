@@ -255,6 +255,12 @@ run t_v122 node t_v122.js "$F"   # v122 배치도 번호로 서가 등록·취�
 run t_v122_tab node t_v122.js "$F" "Galaxy Tab S7+ landscape"
 run t_v123 node t_v123.js "$F"   # v123 차례로 고친 것은 충돌 아님, 이력·보고서 속 이름, 새로 고침 때 초안 유지
 run t_v123_tab node t_v123.js "$F" "Galaxy Tab S7+ landscape"
+run t_v124 node t_v124.js "$F"   # 지난 날 일일 보고 숫자, 합친 기기, 마지막 점검 자리, 지운 권별 번호 다시 쓰기
+run t_v124_tab node t_v124.js "$F" "Galaxy Tab S7+ landscape"
+SEED=2 OPS=16 run t_two124_a node t_two124.js "$F"   # 두 기기 무작위 작업·합치기 뒤 자료와 숫자 맞춰 보기
+SEED=6 OPS=24 run t_two124_b node t_two124.js "$F"
+LED=1 DEV="iPhone 13" run t_clip124_ph node t_clip124.js "$F"   # 모든 탭에서 잘린 글자·화면 밖 단추
+LED=1 DEV="Galaxy Tab S7+ landscape" run t_clip124_tab node t_clip124.js "$F"
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

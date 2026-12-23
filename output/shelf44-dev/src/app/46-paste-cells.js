@@ -157,13 +157,15 @@ async function bundleExport(full){
  }finally{stopWait()}
 }
 function auditData(){
- const a=hubData(),ck=checks(),units=[],all=live(),seen=new Map();
+ const a=hubData(),ck=checks(),units=[],all=live(),seen=new Map(),vol=new Map();for(const x of all)if(x.ledOf)vol.set(x.ledOf,(vol.get(x.ledOf)||0)+1);
  const add=(k,n,where,id='')=>units.push([k,n,where,id]);
  for(const x of all){
  if(x.ledOf)continue;
  const f=ck.flags.get(x.id)||[];
  if(!isLed(x))for(const [flag,label] of [['need','필수값'],['year','연도'],['volgap','권호'],['ret','보존기간'],['unok','미확정'],['okchg','확정 후 변경'],['rvback','반려']])if(f.includes(flag))add(label,x.id,x.shelf,x.title);
  if(isLed(x)&&!x.chk)add('미점검',x.id,x.shelf,x.title);
+ /* v124: 두 사람이 같은 철을 따로 점검하고 합치면 서로 맞지 않는 값이 함께 남을 수 있음. 어느 쪽이 맞는지는 실물을 봐야 알므로 고치지 않고 알림 */
+ if(isLed(x)){const n=vol.get(x.id)||0,q=qtyOf(x);if(n&&n!==q-1)add('권수 확인',x.id,x.shelf,'실물 '+q+'권인데 권별 번호가 '+n+'개');if(x.chk==='없음'&&x.pack!=null&&x.pack!=='')add('상자 확인',x.id,x.shelf,'없음인데 상자 '+x.pack+'에 담김')}
  if(x.hold)add('삭제 결정 필요',x.id,x.shelf,x.title);if(x.serial!=null&&x.serial!==''){if(seen.has(String(x.serial)))add('일련번호 중복',x.id,x.shelf,x.title);seen.set(String(x.serial),x.id)}/* v39: '5'와 5를 같은 번호로 */
  }
  const nums=[...seen.keys()].map(Number).filter(Number.isInteger).sort((a,b)=>a-b);
@@ -180,7 +182,7 @@ function auditData(){
 /* v48: 납품 전 검사 — 전에는 사유를 한 줄로 늘어놓고 하나라도 있으면 납품용 Excel을 막았음(권호 빈틈처럼 정상일 수도 있는 사유 하나에도 막힘).
    이제 '막는 사유'(절차 미완료·내용 문제)와 '알리는 사유'(권호 빈틈, 중복 후보: 확인만 하면 됨)를 나누고, 막는 사유가 없으면 납품용 Excel을 엶.
    관리자는 같은 창에서 '문제 없는 철 모두 확정'·'수량 맞는 서가 모두 승인'을 확인 한 번으로(5만 철이면 100철씩 500번, 서가 1,700번 누르던 일) */
-const WARN48=new Set(['권호']),PROC48=new Set(['미확정','미점검','서가 미승인','미저장','빈 조사']);
+const WARN48=new Set(['권호','권수 확인','상자 확인']),PROC48=new Set(['미확정','미점검','서가 미승인','미저장','빈 조사']);
 function split48(units){const warn=[],proc=[],body=[];for(const u of units)(WARN48.has(u[0])?warn:PROC48.has(u[0])?proc:body).push(u);return {warn,proc,body}}
 /* 확정해도 되는 철: 자기 철(대장 철 아님)이고 미확정이며 보완 필요·연도 이상이 없는 철 ([목록 정리]의 '한꺼번에 확정'과 같은 기준) */
 function okCand48(){const ck=checks();return live().filter(x=>!x.del&&!x.ledOf&&!isLed(x)&&!x.ok&&!(ck.flags.get(x.id)||[]).some(f=>f==='need'||f==='year'))}
@@ -337,7 +339,7 @@ async function report27(){
  await flush();if(saveErr)throw Error(saveErr);
  const {a,units}=auditData(),b=all27(),q=anomalies27(b),s=auStats(),L=a.list,ok=L.filter(g=>g.state==='승인').length;if(I.size>=5000){CK=null;CKv=-1}
  const ex=[...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back').map(x=>[x.id,x.title,x.shelf,x.rv==='back'?'반려':x.chk==='위치다름'&&x.real?'위치다름 → '+x.real:x.chk]/* v123: 어디 있는지도 */),...M.conflicts.map(x=>[x.id,x.title,x.shelf,'번호 충돌']),...(M.fconf||[]).map(c=>[c.id,I.get(c.id)?.title,I.get(c.id)?.shelf,'칸 충돌 '+(FNAME[c.f]||c.f)])];
- await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['확인 필요 철',new Set([...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'),...M.conflicts,...(M.fconf||[]).map(c=>I.get(c.id)).filter(Boolean)].map(itemKey)).size]/* v37: 사유 수가 아니라 철 수 */,['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0]]),
+ await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['확인 필요 철',new Set([...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'),...M.conflicts,...(M.fconf||[]).map(c=>I.get(c.id)).filter(Boolean)].map(itemKey)).size]/* v37: 사유 수가 아니라 철 수 */,['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0],...merged124()]),
  sheet27('서가 현황',['서가','담당','실물 철','등록 철','차이','권 수','미점검','미발견','충돌 철','상태','사유','처리자','메모'],L.map(g=>[g.id||'미지정',g.s.asg||'',g.s.expected??'',g.n,g.s.expected==null?'':g.n-g.s.expected,g.q,g.left,g.missing,g.issues,stName91(g.state)/* v92: 엑셀 상태 열도 화면과 같은 이름(조사 중·완료·승인) */,g.block||'',g.s.sign?.by||'',g.s.sign?.note||''])),
  sheet27('작업자 실적',['작업자','입력 철','대장 점검','오늘 합계'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),
  sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units.slice().sort((x,y)=>ncmp(x[0],y[0])||ncmp(x[2]||'',y[2]||'')||ncmp(x[1]||'',y[1]||''))/* v123: 합친 순서에 따라 줄 순서가 달랐음 → 항목·서가·번호 순 */),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.slice().sort((x,y)=>ncmp(x.shelf||'',y.shelf||'')||ncmp(x.place27||'',y.place27||'')||(x.pos||0)-(y.pos||0)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
@@ -495,6 +497,10 @@ function collectRows65(){const n=new Map(),last=new Map();for(const x of I.value
  const day=864e5,t=now();return safeEntries(M.devs||{}).map(([id,d])=>{const s=(M.sync||{})[id],me=id===M.dev.id;
   const st=me?'이 기기':!s?'아직 안 받음':t-(s.l||0)>day?'하루 넘게 안 받음':'받음';
   return {id,code:d.code||'',name:d.name||'',me,r:s?.r||0,l:s?.l||0,n:n.get(id)||0,lastAt:last.get(id)||0,st}}).sort((a,b)=>(b.me-a.me)||String(a.code).localeCompare(String(b.code)))}
+/* v124: 결과보고서만 보고도 어느 기기 자료까지 합쳤는지 알 수 있게. 변경분 파일로 받은 기기는 합친 시각이 남지 않아 회차로 적음 */
+function merged124(){const R=collectRows65().filter(r=>!r.me);if(!R.length)return [];
+ const V=R.map(r=>{const d=Object.entries(M.rounds29||{}).filter(([k,a])=>JSON.parse(k)[0]===M.base&&a.code===r.code).map(([,a])=>a.high);return [r,r.l?'마지막 합친 때 '+fmtT(r.l):d.length?'변경분 '+Math.max(...d)+'회까지 합침':'합친 기록 없음']}),no=V.filter(v=>v[1]==='합친 기록 없음').length;
+ return [['다른 기기',R.length+'대'+(no?' (합친 기록 없는 기기 '+no+'대)':' 모두 합침')],...V.map(([r,t])=>['기기 '+(r.code||'?')+' · '+(r.name||'이름 없음'),t])]}
 async function collect65(){const R=collectRows65(),bad=R.filter(r=>!r.me&&r.st!=='받음');
  const v=await modal('<h3>작업 파일 회수 현황</h3><p>'+(R.length<2?'아직 이 조사에 다른 기기가 없습니다. 기기별 참여 파일을 나눠 준 뒤 그 기기의 작업 파일을 받아 합치면 여기에 나옵니다.':'기기 '+R.length+'대 · 확인할 기기 <b>'+bad.length+'</b>대')+'</p>'
   +'<div class="tablewrap"><table><thead><tr><th>기호</th><th>작업자</th><th>상태</th><th>마지막으로 받은 때</th><th>받은 파일 저장 시각</th><th>이 기기에 있는 그 기기 철</th></tr></thead><tbody>'

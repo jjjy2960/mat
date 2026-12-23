@@ -36,7 +36,9 @@ const FIELDS=['shelf','place27','title','y1','y2','dept','task','ret','vol','reg
   /* 검토: 상태(''·rev·back)·되돌림 사유·검토자·때·되돌림 뒤 고친 때 */
   'rv','rvWhy','rvBy','rvAt','rvFix','pos','reviewNote','delDecision',
   /* v49 평가심의: 생산부서 의견·전문요원 심사·심의 결과·재책정 보존기간·사유 */
-  'evD','evP','evC','evRet','evNote'];
+  'evD','evP','evC','evRet','evNote',
+  /* v124: 어느 대장 철의 권인가. 여기 없어서, 지운 권별 번호로 새 철을 입력하면 옛 표시가 남아 대장외 목록·보고서에서 빠졌음 */
+  'ledOf'];
 const WATCH=['shelf','title','y1','y2','dept','task','ret','vol','box','del'];   /* 확정 뒤 바뀌면 알릴 칸 */
 
 

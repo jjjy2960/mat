@@ -325,8 +325,9 @@ table.t td.nw{white-space:nowrap}
 .kind b{display:block;font-size:var(--fs-3)}.kind small{display:block;color:var(--mut);font-size:var(--fs-1);margin-top:2px}
 .kind:has(input:checked){border:2px solid var(--brand);background:var(--brand-l)}
 @media(max-width:700px){.kinds{grid-template-columns:1fr}}
-@media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.steps,.steps.steps5{grid-template-columns:repeat(3,1fr)}} /* v124: 대장 조사의 순서 카드(steps5)는 휴대폰에서도 다섯 칸이라 글자가 잘렸음 */
+.last124{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0}
+@media(max-width:520px){.steps,.steps.steps5{grid-template-columns:repeat(2,1fr)}}
 .apphelp summary{font-weight:700;cursor:pointer;color:var(--mut)}
 /* [목록 정리] 걸러 보기: 0건은 흐리게(좁은 화면은 숨김), 문제 있는 것은 눈에 띄게 */
 .filters button.zero{color:var(--mut);font-weight:400}.filters button.zero b{font-weight:500}

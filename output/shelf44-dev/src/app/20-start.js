@@ -2,6 +2,10 @@
 /* [시작] 순서 안내: 데이터로 끝난 단계를 보이고 다음 단계로 보냄 */
 /* 대장 점검 조사: 대장 불러오기 → 서가별 점검 → (대장외 입력) → (이동) → 결과 엑셀. 괄호 단계는 있으면 하는 것 */
 const isLedSurvey=()=>!!M&&(M.kind==='ledger'||!!LG());
+/* v124: 이어받은 사람에게 앞사람이 하던 자리를 알림. [다음: 서가별 점검]은 첫 서가부터 열려 어디까지 했는지 찾아야 했음 */
+function last124(X){let z=null;for(const x of X.L)if(x.chk&&x.cAt&&(!z||x.cAt>z.cAt))z=x;if(!z)return '';
+  const s=z.shelf||'(서가 없음)',A=X.by.get(s)||[],n=A.filter(x=>x.chk).length,end=n===A.length,to=end?nextLed117(s):s;
+  return `<p class="last124 sm"><span>마지막 점검: <b>${esc(s)}</b> · ${esc(z.cBy||'이름 없음')} · ${fmtT(z.cAt).slice(5,16)} · ${end?'이 서가 점검 끝':n+'/'+A.length+'철'}</span>${to?`<button class="btn s" data-last124="${esc(to)}">${end?'다음 서가 '+esc(to):esc(to)+' 이어서 점검'}</button>`:''}</p>`}
 function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledStats(X.L):null;const P=live().filter(x=>x.to);const mvd=P.filter(x=>x.mvd).length;
   const S=[['대장 불러오기','check',!!G,G?a.n.toLocaleString()+'철':'',0],
     ['서가별 점검','check',!!G&&a.done===a.n&&a.n>0,G?`${pctS(a.done,a.n)}% · ${a.done.toLocaleString()}/${a.n.toLocaleString()}`:'',0],
@@ -10,7 +14,7 @@ function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledSta
     ['결과 엑셀','check',!!M.ckOutT,M.ckOutT?fmtT(M.ckOutT).slice(5,10):'',0]];
   let nx=S.findIndex(x=>!x[2]&&!x[4]);if(nx<0)nx=4;
   return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
-   <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>`}
+   <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>${X&&a.done<a.n?last124(X):''}`}
 function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
   const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','shelf',shelves.length>0,shelves.length?shelves.length+'개':''],
     ['임시라벨 출력','labels',lab,!lab&&L.length?'출력 기록 없음':'',!lab&&L.length>0]/* v104: 라벨을 한 장도 안 뽑아도 철을 저장하면 ✓가 되어, 바로 아래 '아직 출력하지 않았습니다'와 서로 어긋났음. 뽑은 기록이 없으면 건너뛴 단계(점선)로 */,['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
@@ -127,7 +131,7 @@ function renderStart(){
     <p class="xs mut" style="margin-top:8px">@LABEL@ · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
-  $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));if($('#stMap'))wireRack($('#stMap'),true);
+  $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));{const b=$('#startHome [data-last124]');if(b)b.onclick=()=>ckOpen(b.dataset.last124)}if($('#stMap'))wireRack($('#stMap'),true);
   $('#stSave').onclick=saveWork;paintArch();todoWire();
   dirWire();if($('#stDirQ'))$('#stDirQ').onclick=()=>dirMerge(false);
   $('.apphelp')?.classList.toggle('hide',!isLedSurvey());
