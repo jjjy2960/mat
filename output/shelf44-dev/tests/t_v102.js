@@ -7,7 +7,7 @@ run(F,1,async({pg,tab,S})=>{
   const open=()=>S(()=>[...document.querySelectorAll('.mode76,.how76')].filter(e=>e.getClientRects().length).map(e=>e.innerText).join(' '));
   const shot=n=>pg.screenshot({path:require('path').join(__dirname,'out','v102_'+n+'_'+DEV.replace(/\W+/g,'')+'.png')});
   /* 모드를 아직 안 고른 기기로 다시 여는 상황(진짜 경로): 자료는 그대로, 모드 기록만 없음 */
-  await pg.addInitScript(()=>{try{if(!sessionStorage.getItem('t102')){sessionStorage.setItem('t102','1');localStorage.removeItem('slr-mode')}}catch(e){}});
+  await pg.addInitScript(()=>{try{if(!sessionStorage.getItem('t102')){sessionStorage.setItem('t102','1');localStorage.removeItem('slr-mode');sessionStorage.removeItem('slr-keep')}}catch(e){}});
   await pg.waitForTimeout(1200);await pg.reload();
   for(let i=0;i<16&&!(await open());i++)await w(500);
   let t=await open();if(!/오늘 이 기기에서/.test(t))bad.push('모드 고르기 창이 안 열림');else if(!want.test(t))bad.push('모드 고르기 창 안내가 실제 위치('+where+')와 다름');
