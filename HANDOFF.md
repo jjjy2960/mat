@@ -35,6 +35,7 @@ HANDOFF.md의 "지금 상태"와 "다음 할 일"부터 진행해. 보고는 한
 - 스킬·도구·커넥터를 최대한 활용(ui-ux-pro-max, ui-review/ui-polish, 21st check, Figma, Playwright 등).
 - 버그는 재현 → 원인 가설 → 최소 수정(전/후) → 회귀 시험 추가 (README 3-1-2).
 - 디자인 규칙: README 3-1-1 (Hallmark/Unslop/Taste-Skill/UI UX Pro Max/Impeccable/Frontend Design을 이 앱에 맞게).
+- **새 기능 멈춤(2026-12-23 사용자 승인):** 당분간 버그 수정과 정리만 합니다. 새 기능 생각은 보고서의 '판단할 것'에만 적습니다. 다시 넣을 때는 사용자가 정합니다.
 - 이미 정한 것: PIN 없음, 목록 조사에서도 [대장 점검] 탭 보임, 단일 오프라인 HTML 유지, 바코드·사진 입력 제외, 밝은 머리줄·청회색 밤 화면·흰 바탕 고대비, 탭 11개, 도면 보기/편집 분리.
 - 커밋은 `claude/pensive-cerf-okjfaq` 브랜치에만, PR은 요청할 때만.
 

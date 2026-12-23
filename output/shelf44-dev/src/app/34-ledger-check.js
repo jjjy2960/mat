@@ -39,7 +39,7 @@ async function ledBook(f){
     const w=XLSX.read(buf,{type:'array'});buf=XLSX.write(w,{bookType:'xlsx',type:'array'})}
   const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);return wb}
 /* v22: 결과 엑셀의 부가 시트(권수 차이·자동검사 등)는 대장으로 고르지 않음 */
-const LEDX22=/^(권수 차이|자동검사|실물과 다른 칸|불일치 목록|대장외 발견|서가별 현황|보존기간별 현황|권별 임시번호|결과)$/;
+const LEDX22=/^(권수 차이|자동검사|실물과 다른 칸|불일치 목록|대장외 발견|서가별 현황|보존기간별 현황|권별 임시번호|결과|상자|정수점검서\(별지7호\))$/;/* v125: 결과 엑셀에 덧붙인 시트 이름을 늘리면 여기에도 (빠진 두 시트가 대장 후보로 나왔음) */
 function ledPick(wb){return ledPickAll(wb)[0]||null}
 /* v32: 머리글을 알아본 시트 전부 (점수 높은 순). 시트가 여러 장이면 불러오기 전에 고르게 함 */
 function ledPickAll(wb){const all=[];
@@ -448,18 +448,20 @@ function ckFind(){const q=CKS.q;const box=$('#ckRes');if(!box)return;if(!q){box.
 TS.chk=['점검결과 (대장 점검)',it=>isLed(it)?(it.chk||'미점검'):it.ledOf?'권별':'대장외']; /* v85: 대장 철의 권별 철까지 '대장외'로 나와 대장외 수가 부풀고, 이어서 점검할 때 빠졌음 */
 TS.real=['실제 서가번호 (대장 점검)',it=>isLed(it)&&it.chk==='위치다름'?it.real:''];
 /* v61: TS.cnote가 합쳐 쓴 '비고 / 상태 / 실물 칸: 값' 글자를 이어서 불러올 때 되돌림 */
-function cnoteParse61(s){const out={note:'',cond:[],fix:[]};const rest=[];const K={'제목':'title','부서':'dept','시작연도':'y1','종료연도':'y2','보존기간':'ret'};
+/* v125: 고친 제목·부서에 ', '나 ' / '가 있으면 되읽을 때 그 앞까지만 남고 나머지는 비고로 갔음 → 그런 값은 “ ”로 묶어 적고, 묶인 안은 나누지 않음. 묶지 않은 옛 파일의 쉼표는 다음 '실물 ○○:' 앞에서만 나눔 */
+const quote125=v=>/, | \/ |^“/.test(v)?'“'+v+'”':v;
+function cnoteParse61(s){const out={note:'',cond:[],fix:[]};const rest=[],Q=[];s=String(s||'').replace(/(실물 [^:“]+: )“([\s\S]*?)”(?=, 실물 | \/ |$)/g,(m,a,v)=>a+'\u0001'+(Q.push(v)-1));const K={'제목':'title','부서':'dept','시작연도':'y1','종료연도':'y2','보존기간':'ret'};
   const condSplit=seg=>{const w=[];let i=0;while(i<seg.length){const c=[...CONDS].sort((a,b)=>b.length-a.length).find(c=>seg.startsWith(c,i)&&(i+c.length===seg.length||seg[i+c.length]==='·'));if(!c)return null;w.push(c);i+=c.length+1}return w.length?w:null};/* 상태 이름에 '·'가 들어 있어(곰팡이·얼룩) 긴 이름부터 맞춤 */
   for(const seg of String(s||'').split(' / ')){const w=condSplit(seg);
-    if(w){out.cond=w;continue}
-    if(/^실물 [^:]+: /.test(seg)){let ok=1;for(const part of seg.split(', ')){const m=part.match(/^실물 ([^:]+): (.*)$/);if(!m){ok=0;break}const lab=m[1],v=m[2]==='(빈 값)'?'':m[2];
-       if(lab==='생산연도'){const ys=v.match(/\d{4}/g)||[];out.fix.push(['y1',ys[0]?+ys[0]:null],['y2',ys.length?+ys.at(-1):null])}
-       else if(K[lab]){const k=K[lab];out.fix.push([k,k==='y1'||k==='y2'?(/^\d{4}$/.test(v)?+v:v===''?null:v):k==='ret'?(normRet(v)||''):v])}else ok=0}
-     if(ok)continue}
+    if(w){if(out.cond.length)rest.push(out.cond.join('·'));out.cond=w;continue}
+    if(/^실물 [^:]+: /.test(seg)){let ok=1;const fix=[];for(const part of seg.split(/, (?=실물 [^:]+: )/)){const m=part.match(/^실물 ([^:]+): ([\s\S]*)$/);if(!m){ok=0;break}const lab=m[1],v=m[2]==='(빈 값)'?'':m[2][0]==='\u0001'?Q[+m[2].slice(1)]:m[2];
+       if(lab==='생산연도'){const ys=v.match(/\d{4}/g)||[];fix.push(['y1',ys[0]?+ys[0]:null],['y2',ys.length?+ys.at(-1):null])}
+       else if(K[lab]){const k=K[lab];fix.push([k,k==='y1'||k==='y2'?(/^\d{4}$/.test(v)?+v:v===''?null:v):k==='ret'?(normRet(v)||''):v])}else ok=0}
+     if(ok){out.fix.push(...fix);continue}}
     if(/^임시번호 /.test(seg))continue;
-    rest.push(seg)}
+    rest.push(seg.replace(/\u0001(\d+)/g,(m,k)=>'“'+Q[+k]+'”'))}
   out.note=rest.filter(Boolean).join(' / ');return out}
-TS.cnote=['점검 비고 (대장 점검)',it=>[it.note,(it.cond||[]).join('·'),isLed(it)?ledDiff(it).map(d=>`실물 ${d[0]}: ${d[2]||'(빈 값)'}`).join(', '):`임시번호 ${it.id}`].filter(Boolean).join(' / ')];
+TS.cnote=['점검 비고 (대장 점검)',it=>[it.note,(it.cond||[]).join('·'),isLed(it)?ledDiff(it).map(d=>`실물 ${d[0]}: ${quote125(String(d[2]??''))||'(빈 값)'}`).join(', '):`임시번호 ${it.id}`].filter(Boolean).join(' / ')];
 TS.cAt=['점검일시 (대장 점검)',it=>fmtT(isLed(it)?it.cAt:it.at)];
 TS.cBy=['점검자 (대장 점검)',it=>isLed(it)?it.cBy||'':it.by||''];
 TS.cflags=['자동검사 (대장 점검)',(it,c)=>autoChk(it,c.ck).join(', ')];

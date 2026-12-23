@@ -261,6 +261,9 @@ run t_v125 node t_v125.js "$F"   # 출력물의 서가·상자·연번이 지금
 run t_v125_tab node t_v125.js "$F" "Galaxy Tab S7+ landscape"
 SEED=2 OPS=16 run t_two124_a node t_two124.js "$F"   # 두 기기 무작위 작업·합치기 뒤 자료와 숫자 맞춰 보기
 SEED=6 OPS=24 run t_two124_b node t_two124.js "$F"
+run t_hold125 node t_hold125.js "$F"   # 삭제 보류인 철을 다시 지우면 다른 기기에서도 지워짐
+SEED=17 OPS=16 run t_xl125_a node t_xl125.js "$F"   # 엑셀 대장으로 시작한 두 기기 무작위 작업(기준표·평가 의견·배치도 포함), 결과 엑셀 되불러오기
+SEED=2 OPS=18 run t_xl125_b node t_xl125.js "$F" "Galaxy Tab S7+ landscape"
 LED=1 DEV="iPhone 13" run t_clip124_ph node t_clip124.js "$F"   # 모든 탭에서 잘린 글자·화면 밖 단추
 LED=1 DEV="Galaxy Tab S7+ landscape" run t_clip124_tab node t_clip124.js "$F"
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가

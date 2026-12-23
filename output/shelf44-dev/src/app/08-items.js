@@ -1,7 +1,7 @@
 /* ---------------- 철 ---------------- */
 function blankItem(id){const p=parseId(id);return {id,code:p.code,n:p.n,dev:M.dev.id,by:M.dev.name,at:now(),pos:now(),
   shelf:'',title:'',y1:null,y2:null,dept:'',task:'',ret:'',vol:'',reg:'미등록',regNo:'',form:'일반문서',cond:[],note:'',box:null,serial:null,opinion:'',ok:false,del:false,x:{},ft:{}}}
-function setF(it,f,v,t){if(same(it[f],v))return false;if(f==='shelf'||f==='real'||f==='to'&&!noInv88.has(it.id))invalidate(it[f]);/* v88: 계획만 바꿀 때는 승인 유지 */if(f==='del'&&v)it.deletedAt=now();t=Math.max(t||now(),(it.ft[f]||0)+1);track(it,f,v,t);it[f]=v;it.ft[f]=t||now();if(it.ok&&WATCH.includes(f))it.ft[f]=Math.max(it.ft[f],(it.ft.ok||0)+1);return true}
+function setF(it,f,v,t){if(same(it[f],v))return false;if(f==='shelf'||f==='real'||f==='to'&&!noInv88.has(it.id))invalidate(it[f]);/* v88: 계획만 바꿀 때는 승인 유지 */if(f==='del'&&v)it.deletedAt=now();t=Math.max(t||now(),(it.ft[f]||0)+1);track(it,f,v,t);it[f]=v;it.ft[f]=t||now();if(it.ok&&WATCH.includes(f))it.ft[f]=Math.max(it.ft[f],(it.ft.ok||0)+1);if(f==='del'&&it.hold)settle125(it,it.ft.del);return true}
 function setOk(it,v,t){capture(it);t=Math.max(t||now(),itT(it)+1);if(v){if(!it.ok)track(it,'ok',true,t);it.ok=true;it.ft.ok=t;it.okDev=M.dev.id;it.ft.okDev=t}else setF(it,'ok',false,t)}
 /* v124: 지운 철의 번호를 다시 쓰는 규칙 하나([입력]·[여러 철 한 번에]·권별 번호). 옛 값을 모두 새 값으로 덮되 철 열쇠(기기·시각)는 그대로 둠.
    권별 번호만 새 철로 갈아 끼워서, 다른 기기에서 합치면 '번호 충돌'로 빠지고 목록에는 지운 철로 남았음 */

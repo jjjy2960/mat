@@ -162,7 +162,9 @@ function restoreField(a,h){
  else writeVal(a,h.f,h.b)
 }
 function decide(a,del){
- const t=Math.max(now(),itT(a)+1);setF(a,'del',del,t);a.ft.del=t;a.delDecision=t;a.ft.delDecision=t;delete a.hold;
+ const t=Math.max(now(),itT(a)+1);setF(a,'del',del,t);a.ft.del=t;settle125(a,t)}
+/* v125: 삭제 보류를 끝냄. [삭제 승인]만 이것을 해서, 보류인 철을 평소처럼 지우면(setF) 이 기기에서만 지워지고 다른 기기에서는 보류로 계속 살아 있었음 */
+function settle125(a,t){a.delDecision=t;a.ft.delDecision=t;delete a.hold;
  M.fconf=(M.fconf||[]).filter(c=>{if(c.id===a.id&&c.f==='del'){(M.settled??={})[issueKey(c)]=t;return false}return true});markItem(a.id);markMeta()
 }
 function saveCoordinates(d){const old=M.map||{},t=Math.max(now(),(old.t||0)+1),ts={...old.ts},ms={...old.ms};
