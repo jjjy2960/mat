@@ -43,7 +43,7 @@ function outRows(){const L=listItems();const R=outScope()==='led'?foundRows():ou
   if(o.startsWith('p:')){const p=soPreset(o.slice(2));if(p)return R.sort(soCmp(p.keys));o='auto'}
   if(o==='auto')o=outScope()==='led'?'shelf':R.some(x=>x.serial!=null)?'serial':'shelf';
   /* v125: 적히는 값(지금 있는 서가·담긴 상자·대장 연번)과 같은 값으로 줄을 세움 */
-  const sh=(a,b)=>ncmp(locOf(a),locOf(b))||a.pos-b.pos,bx=(a,b)=>ncmpE(bxKey(a),bxKey(b))/* 상자 없는 철은 맨 뒤 */,sr=x=>(isLed(x)?x.lsn:x.serial)??1e9;
+  const sh=(a,b)=>ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),bx=(a,b)=>ncmpE(bxKey(a),bxKey(b))/* 상자 없는 철은 맨 뒤 */,sr=x=>(isLed(x)?x.lsn:x.serial)??1e9;
   return R.sort({serial:(a,b)=>sr(a)-sr(b)||bx(a,b)||sh(a,b),shelf:sh,box:(a,b)=>bx(a,b)||sh(a,b),id:(a,b)=>ncmp(a.id,b.id),...SORT_DT}[o]||sh)}
 /* 12-15R6 CSV: 한 표(머리글 1줄 + 철마다 1줄). UTF-8 BOM(엑셀에서 한글 안 깨짐), 줄끝 CRLF, 모든 칸 따옴표.
    =,+,@,탭,CR로 시작하거나 수식처럼 보이는 -로 시작하는 글자 값 앞에는 ' 를 붙여 엑셀이 수식으로 실행하지 않게 함(CSV 수식 주입 방지).
@@ -121,7 +121,7 @@ function boxSummary(R,key=x=>x.box,ser=x=>x.serial){const g=new Map();for(const 
     const yr0=ys.length?(Math.min(...ys)===Math.max(...ys)?String(Math.min(...ys)):`${Math.min(...ys)}~${Math.max(...ys)}`):'';
     return {no:/^\d+$/.test(no)?+no:no,n:a.length,items:a,y1:y1s.length?Math.min(...y1s):'',yr:unk?(yr0?yr0+', 미상':'미상'):yr0,yrA:(()=>{if(!y1s.length)return unk?'미상':'';const lo=Math.min(...y1s),hi=Math.max(...ys,...y1s),r=lo===hi?String(lo):lo+'~'+hi;return unk?r+', 미상':r})(), /* v85: 표지·상자 목록의 생산연도는 시작~끝 (2015~2017 한 철이 '2017'로만 나왔음). 이관목록 '종료 범위' 칸은 yr 그대로 */ret:u(x=>retL(x.ret)).join(', '),task:u(x=>tNow58(x.task)).join(', '),dept:u(x=>dNow58(x.dept)).join(', '),ser:ss.length?`${Math.min(...ss)}~${Math.max(...ss)}`:'',ids:a.map(x=>x.id).sort(ncmp)}})}
 /* v135: 대장 철은 옛 서가로 나오고 상자번호·일련번호가 늘 비었음 → 다른 출력물(v125)처럼 지금 서가·담긴 상자·대장 연번 */
-$('#outWork').onclick=async()=>{const R=[...I.values()].sort((a,b)=>ncmp(locOf(a),locOf(b))||a.pos-b.pos);const ck=checks();
+$('#outWork').onclick=async()=>{const R=[...I.values()].sort((a,b)=>ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b));const ck=checks();
   const cols=[['임시번호','id',10],['서가',null,9],['서가 안 순서',null,8],['기록물철 제목','title',46],['권호','vol',7],['생산연도(시작)','y1',9],['생산연도(종료)','y2',9],['생산부서',null,14],['통일 전 부서명',null,14],['단위과제','task',20],['보존기간',null,9],['보존기간 만료연도',null,10],['등록여부','reg',9],['등록번호','regNo',14],['형태','form',10],['상태',null,14],['비고','note',30],['상자번호',null,9],['일련번호',null,8],['처리과 의견','opinion',16],['확정',null,6],['검사',null,24],['입력자','by',10],['입력 시각',null,16],['지움',null,6],...xCols(true).map(c=>[c.nice,'x:'+c.key,14])];
   const posIdx=new Map();const byS=new Map();for(const it of R){if(it.del)continue;const k=locOf(it);byS.set(k,(byS.get(k)||0)+1);posIdx.set(it.id,byS.get(k))}
   await xlsxSave(`작업목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'작업목록',cols:cols.map(c=>({name:c[0],w:c[2],wrap:c[1]==='title'||c[1]==='note'})),rows:R.map(it=>cols.map(([n,k])=>{if(k&&k.startsWith('x:'))return (it.x||{})[k.slice(2)]??'';if(k)return it[k]??'';
@@ -148,8 +148,7 @@ $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(ou
   const R2=R.map(it=>moved115.has(it.id)?{...it,shelf:locOf(it),note:[it.note,'대장 서가 '+(it.shelf||'')].filter(Boolean).join(' / ')}:it);
   /* v38: 대장 양식 칸은 원래 대장 값(lr)을 그대로 쓰므로, 위치다름 철의 서가·비고는 위에서 고친 값으로 덮어 씀 */
   /* v134: 등록번호·상태·비고가 빠져 다음 점검에서 이 파일을 대장으로 불러오면 이어지지 않았음. 대장에 그 칸이 있으면 그 칸에 이어 적고(해마다 칸이 늘지 않게), 없으면 맨 뒤에 새로 만듦 */
-  const F=clone(form()),g=LG(),res=new Set(g&&F.id===g.fid?[g.gc,g.prev,...(g.hist||[])].flatMap(x=>Object.values(x||{})):[]);
-  const at=t=>F.cols.find(c=>ledKeep134(c)&&!res.has(c.c)&&t(c))?.c,C={regNo:at(c=>c.src==='regNo'),cond:at(c=>c.src==='cond'||nrm(c.leaf)==='상태'),note:at(c=>c.src==='note'||nrm(c.leaf)==='비고')};
+  const F=clone(form()),C=ledCols136(F);
   const own=new Set(Object.values(C).filter(Boolean)),add=[['regNo','등록번호',14],['cond','상태',14],['note','비고',30]].filter(([k])=>!C[k]);
   F.cols=F.cols.filter(ledKeep134);while(F.cols.length&&F.cols.at(-1).src==='blank'&&!F.cols.at(-1).leaf)F.cols.pop();/* 끝의 빈 칸이 새 칸 앞에 끼지 않게 */
   if(add.length)Object.assign(C,ledAddCols(F,add.map(a=>a[1]),add.map(a=>a[0]),add.map(a=>a[2]),''));
@@ -184,7 +183,7 @@ function label60(b){return `<div class="lab60"><table>
 function coverPages(B,per,kind){const pages=[];if(per===6){for(let i=0;i<B.length;i+=6)pages.push(`<div class="pg"><div class="lab60g">${B.slice(i,i+6).map(b=>label60(b)).join('')}</div></div>`);return pages.join('')}for(let i=0;i<B.length;i+=per)pages.push(`<div class="pg">${B.slice(i,i+per).map(b=>coverHtml(b,per===2,kind)).join('')}</div>`);return pages.join('')}
 /* 상자별 철 목록. idc: 번호 칸 (이름, 값), ser: 일련 칸 값, ttl: 머리 이름 */
 function listPages(B,o={}){const ser=o.ser||(x=>x.serial),idc=o.idc||['임시번호',x=>x.id],ttl=o.ttl||'상자';const pages=[];
-  for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(x.shelf,y.shelf)||(x.pos||0)-(y.pos||0));
+  for(const b of B){const items=b.items.slice().sort((x,y)=>(ser(x)??1e9)-(ser(y)??1e9)||ncmp(locOf(x),locOf(y))||ordOf136(x)-ordOf136(y));
     for(let i=0;i<items.length;i+=40)pages.push(`<div class="pg"><div class="blist"><h1>${esc(ttl)} ${esc(b.no)} 기록물철 목록 ${items.length>40?`(${i/40+1}/${Math.ceil(items.length/40)})`:''}</h1><p style="font-size:3.2mm;margin:0 0 3mm">${esc(M.org||'')} · ${esc(M.name)} · ${b.n}철 · 생산연도 ${esc(b.yrA)} · 보존기간 ${esc(b.ret)}</p><table><thead><tr><th>${o.serName||'일련'}</th><th>${esc(idc[0])}</th><th>기록물철 제목</th><th>생산연도</th><th>보존기간</th><th>단위과제</th><th>생산부서</th></tr></thead><tbody>${items.slice(i,i+40).map(x=>`<tr><td>${esc(ser(x)??'')}</td><td>${esc(idc[1](x))}</td><td>${esc(titleV(x))}</td><td>${x.y1&&x.y2&&x.y1!==x.y2?esc(`${x.y1}~${x.y2}`):esc(x.y2||x.y1||'')}</td><td>${esc(retL(x.ret))}</td><td>${esc(tNow58(x.task))}</td><td>${esc(dNow58(x.dept))}</td></tr>`).join('')}</tbody></table></div></div>`)}
   return pages}
 $('#cvPrint').onclick=async()=>{const rg=boxRange();const B=boxSummary(listItems()).filter(b=>!rg||rg.has(String(b.no)));if(!B.length){$('#cvMsg').textContent=cvNone39(rg);toast(rg?'고른 범위에 상자 번호가 있는 철이 없습니다':'상자 번호가 있는 철이 없습니다. [목록 정리]의 상자 자동 배정이나 상자 칸 입력을 먼저 하세요','n');return}

@@ -26,15 +26,16 @@ function shelfFind54(q){const n=gsN(q);if(!M||!n||!/\d/.test(n))return [];
   return L.map(k=>{const c=cnt.get(k)||0,done=!!M.shelves[k]?.done;return {k:'shelf:'+k,label:k,kind:'서가',sub:c+'철'+(done?' · 완료':''),run:()=>shelfGo54(k)}})}
 function shelfGo54(k){if(isLedSurvey()){CKS.view='chk';go('check');CKS.shelf=k;CKS.flt='all';CKS.q='';renderCheck();return}
   go('input');setShelf(k,true).then(ok=>{if(ok)focusNext()})}
-function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null,nc=n.replace(/-/g,'');  /* v39: 'A0002'처럼 줄표 없이 친 번호도 찾게 */
+function gsFind(q){const n=gsN(q);if(!n)return [];const out=[],num=/^\d+$/.test(n)?+n:null,nc=n.replace(/-/g,''),lb=parseId(q)?.id,full=fullLabel136(q);  /* v39: 'A0002'처럼 줄표 없이 친 번호도 찾게 */
   for(const it of I.values()){if(it.del)continue;let sc=0;
     const id=gsN(it.id),se=gsN(isLed(it)?it.lsn:it.serial),ti=gsN(titleV(it));
-    if(id===n||id.replace(/-/g,'')===nc&&/\d/.test(nc)||(isLed(it)&&se===n))sc=100;
+    if(id===n||id.replace(/-/g,'')===nc&&/\d/.test(nc)||isLed(it)&&(se===n||full&&ledLabels136(it).includes(full)/* v136: 지난 라벨 */))sc=100;
     else if(num!=null&&!isLed(it)&&it.n===num)sc=90;
     else if(num==null&&id.endsWith(n)&&/\d/.test(n)&&n.length>=2)sc=80;
     else if(ti.startsWith(n))sc=60;
     else if(ti.includes(n))sc=50;
     else if(gsN(it.regNo)===n)sc=45;
+    else if(lb&&ledLabels136(it).includes(lb))sc=40; /* 'A4'처럼 줄여 친 라벨은 제목보다 뒤 */
     else if(gsN(it.dept).includes(n)||gsN(it.task).includes(n))sc=20;
     else if(isCho34(n)&&n.length>=3&&cho34(ti).includes(n))sc=10;
     if(sc)out.push([sc,it])}

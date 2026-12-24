@@ -9,7 +9,7 @@ const UndoP=(()=>{
   function show(){
    box.innerHTML=list.slice(page*10,page*10+10).map((r,i)=>{
     const a=I.get(r.id),active=valid(r);
-    return '<label class="line54"><input data-row54="'+i+'" type="checkbox" '+(active?(excluded.has(r)?'':'checked'):'disabled')+'> <b>'+esc(r.id)+' · '+esc(a?.title||'')+'</b> '+(active?'':'변경 보호')+safeEntries(r.prev).map(([f,x])=>'<div>'+esc(FNAME[f]||f)+'　'+esc(fcV(f,x))+' → '+esc(fcV(f,r.after?r.after[f]:a?.[f]))+(r.after?'':' (현재값)')+(!active&&r.after?' · 현재 '+esc(fcV(f,a?.[f])):'')+'</div>').join('')+'</label>'
+    return '<label class="line54"><input data-row54="'+i+'" type="checkbox" '+(active?(excluded.has(r)?'':'checked'):'disabled')+'> <b>'+esc(r.id)+' · '+esc(a?.title||'')+'</b> '+(active?'':'변경 보호')+safeEntries(r.prev).map(([f,x])=>f==='ords'?'<div>서가 안 순서 바뀜</div>':'<div>'+esc(FNAME[f]||f)+'　'+esc(fcV(f,x))+' → '+esc(fcV(f,r.after?r.after[f]:a?.[f]))+(r.after?'':' (현재값)')+(!active&&r.after?' · 현재 '+esc(fcV(f,a?.[f])):'')+'</div>').join('')+'</label>'
    }).join('')||'<p>검색 결과가 없습니다.</p>';
    $('#pages54').textContent=(page+1)+' / '+Math.max(1,Math.ceil(list.length/10));$('#back54').disabled=!page;$('#nextUndo54').disabled=(page+1)*10>=list.length;update()
   }

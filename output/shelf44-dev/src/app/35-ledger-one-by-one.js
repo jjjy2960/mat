@@ -35,13 +35,13 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
     if($('#sqCnt132'))$('#sqCnt132').onclick=()=>count132(CKS.shelf);
     if($('#sqLeft'))$('#sqLeft').onclick=()=>{CKS.flt='left';CKS.cid='';renderCheck()};
     $('#sqBack').onclick=sqBack;paint32();$('#sqShelf')?.focus({preventScroll:true});return}
-  const r=it.chk||'';const fl=autoChk(it,sqFlags32());const pv=prevRes(it);const df=ledDiff(it);const nx=sqNext(it.id);
+  const r=it.chk||'';const fl=autoChk(it,sqFlags32());const df=ledDiff(it);const nx=sqNext(it.id);
   box.innerHTML=head+`<div class="sqcard ${RESCLS[r]||''}">
      ${badge37(it)}${cue37(it)}<div class="xs mut"><b>${esc(it.id)}</b> · 연번 <b>${esc(it.lsn??'')}</b>${it.lbox!=null&&it.lbox!==''?` · 대장 상자 ${esc(it.lbox)}`:''}${r?` · 지금 결과 <b>${esc(resT132(r))}${r==='위치다름'?' ('+esc(it.real||'?')+')':''}</b>`:''}</div>
      ${it.to?'<div class="where33">'+(it.mvd?'배치 완료 · 현재 ':'배치 대기 · 목적지 ')+esc(it.to)+'</div>':''}
      <div class="sqt">${esc(titleV(it))||'(제목 없음)'}</div>
      <div class="sm">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}</div>
-     <div>${hasPack(it)?`<span class="flag pk">상자 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}${pv?`<span class="xs mut"> 지난 점검: ${esc(pv)}</span>`:''}</div></div>
+     <div>${hasPack(it)?`<span class="flag pk">상자 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}</div>${prevHtml136(it)}</div>
    <div class="sqbtns" role="group" aria-label="점검 결과 입력">
     <button type="button" class="btn big ck-ok" data-sr="있음" aria-pressed="${r==='있음'}">있음 <kbd>1</kbd></button>
     <button type="button" class="btn big ck-no" data-sr="없음" aria-pressed="${r==='없음'}">이 서가에 없음 <kbd>2</kbd></button>

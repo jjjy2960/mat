@@ -39,7 +39,7 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   else toast('작업 파일을 내려받는 중입니다. 다운로드 폴더에서 '+name+' 파일을 확인하세요')}
 function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
-const FC_SKIP=new Set(['ledOf','pkBy','rvBy','rvAt','okDev','cAt','cBy','mvBy','mvd','mvFrom']);
+const FC_SKIP=new Set(['ledOf','pkBy','rvBy','rvAt','okDev','cAt','cBy','mvBy','mvd','mvFrom','ords']);
 let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
 let sim=null;
 const custom=f=>f.startsWith('x.'),fieldVal=(a,f)=>custom(f)?a.x?.[f.slice(2)]:a[f];

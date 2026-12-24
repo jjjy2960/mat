@@ -156,6 +156,9 @@ function dateFill(v,row){if(typeof v!=='string'||!/작성\s*기준\s*일/.test(v
 const dateCell=x=>x.date==='num'?+ymd().replace(/-/g,''):ymd();
 /* opt.ledger: 휴대폰 점검 관리자용 (전수조사 결과 칸은 빼고, 임시번호 칸이 없으면 연번에 임시번호) */
 /* 2차 대조용 대장에 남기는 열: 전수조사 결과 칸은 뺌 */
+/* v136: 대장 자체의 등록번호·상태·비고 칸 (점검 결과 칸은 뺌). '2차 대조용 대장' 저장과 [대장 점검]의 '대장 상태·대장 비고'가 함께 씀 */
+function ledCols136(F){const g=LG(),res=new Set(g&&F.id===g.fid?[g.gc,g.prev,...(g.hist||[])].flatMap(x=>Object.values(x||{})):[]),ok=F.cols.filter(c=>ledKeep134(c)&&!res.has(c.c)),at=(src,name)=>(ok.find(c=>c.src===src)||ok.find(c=>nrm(c.leaf)===name&&!c.grp&&!c.top)||ok.find(c=>nrm(c.leaf)===name))?.c;/* 지정한 열 → 묶음 제목 없는 열 → 이름만 같은 열 */
+  return {regNo:ok.find(c=>c.src==='regNo')?.c,cond:at('cond','상태'),note:at('note','비고')}}
 const ledKeep134=c=>!(['found','at','by','flags','ok'].includes(c.src)||/전수조사|점검결과|조사결과/.test(nrm(c.top||c.grp)));
 function formSheet(wb,F,R,opt={}){
   if(!opt.cell&&F&&LG()&&F.id===LG().fid)opt={...opt,cell:ledCell61(false)};

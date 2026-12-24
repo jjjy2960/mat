@@ -41,7 +41,9 @@ const FIELDS=['shelf','place27','title','y1','y2','dept','task','ret','vol','reg
   /* v49 평가심의: 생산부서 의견·전문요원 심사·심의 결과·재책정 보존기간·사유 */
   'evD','evP','evC','evRet','evNote',
   /* v124: 어느 대장 철의 권인가. 여기 없어서, 지운 권별 번호로 새 철을 입력하면 옛 표시가 남아 대장외 목록·보고서에서 빠졌음 */
-  'ledOf'];
+  'ledOf',
+  /* v136: 서가마다의 순서 {서가:순서값}. 이동 계획·[서가 안 순서 옮기기]가 적음 (ordOf136) */
+  'ords'];
 const WATCH=['shelf','title','y1','y2','dept','task','ret','vol','box','del'];   /* 확정 뒤 바뀌면 알릴 칸 */
 
 

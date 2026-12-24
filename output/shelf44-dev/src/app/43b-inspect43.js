@@ -56,7 +56,7 @@ async function auBlindCmp(id,tr){const x=I.get(id);if(!x)return;const b={};for(c
 /* ---------- 실물 → 목록 (역방향 표본) ---------- */
 const shelfOf43=x=>isLed(x)?locOf(x):x.shelf;
 function rsShelves(rack){const m=new Map();for(const x of auPop(null)){const s=shelfOf43(x);if(!s)continue;if(rack&&!String(s).startsWith(rack))continue;if(!m.has(s))m.set(s,[]);m.get(s).push(x)}
-  for(const a of m.values())a.sort((p,q)=>(p.pos||0)-(q.pos||0)||ncmp(p.id,q.id));return m}
+  for(const a of m.values())a.sort((p,q)=>ordOf136(p)-ordOf136(q)||ncmp(p.id,q.id));return m}
 function rsDraw(n,rack,seed){const m=rsShelves(rack);const all=[];for(const [s,a] of m)a.forEach((x,i)=>all.push({s,k:i+1,c:a.length}));if(!all.length)return [];
   const rnd=auRng(seed);n=Math.max(1,Math.min(all.length,Math.floor(n)||0));for(let i=0;i<n;i++){const j=i+Math.floor(rnd()*(all.length-i));[all[i],all[j]]=[all[j],all[i]]}
   return all.slice(0,n).sort((a,b)=>ncmp(a.s,b.s)||a.k-b.k)}   /* 서가 순서로 걷기 좋게 */

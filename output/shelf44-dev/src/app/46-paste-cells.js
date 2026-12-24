@@ -128,8 +128,8 @@ async function insertOne(){
  const v=await modal('<h3>서가 안 순서 옮기기</h3><p>먼저 새 철을 일반 입력으로 저장하세요. 같은 서가의 실물 순서만 조정하며 라벨은 유지합니다.</p><label class="fld">옮길 철<input id="opMove"></label><label class="fld">기준 철<input id="opRef"></label><select id="opBefore"><option value="0">기준 철 앞</option><option value="1">기준 철 뒤</option></select>',[{label:'취소',v:null},{label:'옮기기',v:1,cls:'p'}]);if(!v)return;
  const a=I.get(parseId($('#opMove').value)?.id),b=I.get(parseId($('#opRef').value)?.id);
  if(!a||!b||a===b||a.del||b.del||isLed(a)||isLed(b)||a.shelf!==b.shelf)return toast('같은 서가의 서로 다른 두 목록 번호를 확인하세요','w');
- const l=listItems().filter(x=>x.shelf===a.shelf&&x!==a).sort((a,b)=>a.pos-b.pos||ncmp(a.id,b.id));l.splice(l.indexOf(b)+Number($('#opBefore').value),0,a);
- startGroup('서가 안 순서 옮기기');try{const base=now()-l.length;for(const [j,x] of l.entries())if(setF(x,'pos',base+j))markItem(x.id)}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+jo131(a.id,'을','를')+' '+b.id+(+$('#opBefore').value?' 뒤':' 앞')+'로 옮겼습니다')
+ const s136=a.shelf,l=live().filter(x=>locOf(x)===s136&&x!==a).sort(byOrd136);l.splice(l.indexOf(b)+Number($('#opBefore').value),0,a);
+ startGroup('서가 안 순서 옮기기');try{for(const x of l){setOrd136(x,s136,newOrd136());markItem(x.id)}}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+jo131(a.id,'을','를')+' '+b.id+(+$('#opBefore').value?' 뒤':' 앞')+'로 옮겼습니다')
 }
 async function zones(){
  const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */,v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 임시번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',top39+1],['Bh','끝 상자',top39+100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
@@ -222,7 +222,7 @@ async function handoff(){
  if(await modal('<h3>인수인계</h3><pre class="opRows" style="white-space:pre-wrap">'+esc(msg)+'</pre><input id="opNote" placeholder="다음 작업 및 특이사항">',[{label:'닫기',v:null},{label:'텍스트 저장',v:1,cls:'p'}]))download(new Blob(['\ufeff',msg,$('#opNote').value],{type:'text/plain;charset=utf-8'}),'인수인계_'+stamp()+'.txt')
 }
 async function excelParts(final){
- const L=live().sort((x,y)=>ncmp(locOf(x),locOf(y))||x.pos-y.pos||ncmp(x.id,y.id));
+ const L=live().sort((x,y)=>ncmp(locOf(x),locOf(y))||ordOf136(x)-ordOf136(y)||ncmp(x.id,y.id));
  if(!L.length)return toast('출력할 철이 없습니다','n');
  if(!await modal('<h3>'+(final?'납품용 기본 목록':'분할 Excel')+'</h3><p>삭제 제외 '+L.length+'행 · 단일 파일을 여러 시트로 분할합니다. 기관 양식은 기존 출력 탭을 이용하세요.</p><label class="fld">시트당 행 수 (100~20000)<input type="number" id="opLimit" value="10000"></label>',[{label:'닫기',v:null},{label:'Excel 저장',v:1,cls:'p'}]))return;
  const size=+$('#opLimit').value;if(!Number.isInteger(size)||size<100||size>20000)throw Error('행 수 범위 오류');
@@ -239,7 +239,7 @@ async function excelParts(final){
  }finally{stopWait()}
 }
 
-window.__slrDict=(v,f)=>match52(v,f,dict52()).key;window.__slr={Plan121,dropDraw19(){if(M){delete M.draw44;markMeta()}},placeAll,placeLeft,placeGroups,placeCols,placeFor,placeTest,pairList,pairJoin,cmpCat,mapGet,mapStat,CKS,MAPS,bxList,bxMove,bxFit,nmAll,nmResolve,nmApply,nmSimilar,sqCur,foundRows,outScope,auDraw,auStats,auSet,auPop,get AU(){return M&&M.au},migrate,fmtOf,FMT,packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soCmp,mergeMeta,rpData,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},t16:{actions:actions49,snapPrune,journal,markMeta,rawDump16,kbHelp,get exporting(){return exporting49}},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,get I(){return I},flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
+window.__slrDict=(v,f)=>match52(v,f,dict52()).key;window.__slr={ordOf136,Plan121,dropDraw19(){if(M){delete M.draw44;markMeta()}},placeAll,placeLeft,placeGroups,placeCols,placeFor,placeTest,pairList,pairJoin,cmpCat,mapGet,mapStat,CKS,MAPS,bxList,bxMove,bxFit,nmAll,nmResolve,nmApply,nmSimilar,sqCur,foundRows,outScope,auDraw,auStats,auSet,auPop,get AU(){return M&&M.au},migrate,fmtOf,FMT,packIn,setPack,gsFind,gsGo,volSync,volsOf,ckQty,setQty,archIndex,archOpen,dirMerge,dirMine,get dirh(){return dirh},shMerge,soRows,exRows,listItems,ledIndex,ledStats,setChk,autoChk,ledDiff,locOf,planPairs,planFill,setMoved,shelfSpan,soCmp,mergeMeta,rpData,outRows,shelfRanges,tdRows,rackGroups,get M(){return M},t16:{actions:actions49,snapPrune,journal,markMeta,rawDump16,kbHelp,get exporting(){return exporting49}},autoWrite,_setFsh:h=>{fsh=h;fshOk=true},workText,get I(){return I},flush,checks,mergeItem,boxSummary,importWork,workFile,parseId,form,scanSheet,buildForm,formSheet,cellVal,tYear,rkGen};
 const col27={title:'제목',y1:'생산연도',dept:'생산부서',task:'단위과제',ret:'보존기간',form:'형태',x:'추가 항목'},fields27=['y1','dept','task','ret','form','x'],cancel27={label:'닫기',v:null},yes27=label=>({label,v:1,cls:'p'});
 const pref27=()=>M.cur.p27||{},rules27=()=>M.policy27||{},all27=()=>live().filter(x=>!x.ledOf),entries27=(keys,on)=>keys.map(k=>'<label><input type="checkbox" data-p27="'+k+'" '+(on.includes(k)?'checked':'')+'> '+col27[k]+'</label>').join(''),chosen27=()=>$$('#modalBox [data-p27]:checked').map(x=>x.dataset.p27);
 function carry27(v){
@@ -286,7 +286,7 @@ async function physical27(){
  if(!curShelf())return toast('서가를 먼저 선택하세요');
  if(!await modal('<h3>실물 순서 대조 · '+esc(curShelf())+'</h3><p>현재 서가의 전체 임시번호를 실물 순으로 붙여 넣으세요. 공백·줄바꿈·쉼표로 구분합니다.</p><textarea id="ids27" rows="5" style="width:100%" placeholder="A-0001 A-0003 A-0002"></textarea><p class="sm">면·칸 전체를 포함합니다. 순서가 바뀐 후보만 표시하며 원본을 수정하지 않습니다.</p>',[cancel27,yes27('대조 실행')]))return;
  const ids=$('#ids27').value.trim().split(/[\s,]+/).filter(Boolean).map(x=>parseId(x)?.id||x);if(!ids.length)return toast('번호를 입력하세요');
- const a=all27().filter(x=>locOf(x)===curShelf()).sort((a,b)=>a.pos-b.pos||ncmp(a.id,b.id)),rows=compare27(ids,a);
+ const a=all27().filter(x=>locOf(x)===curShelf()).sort((a,b)=>ordOf136(a)-ordOf136(b)||ncmp(a.id,b.id)),rows=compare27(ids,a);
  return table27('실물 순서 대조',['판정','관리번호','실물 순번','목록 순번'],rows,'전체 '+rows.length+'건 · 확인 '+rows.filter(r=>r[0]!=='일치').length+'건',true)
 }
 async function table27(title,cols,rows,note='',diff=false){
@@ -342,7 +342,7 @@ async function report27(){
  await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['확인 필요 철',new Set([...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'),...M.conflicts,...(M.fconf||[]).map(c=>I.get(c.id)).filter(Boolean)].map(itemKey)).size]/* v37: 사유 수가 아니라 철 수 */,['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0],...merged124()]),
  sheet27('서가 현황',['서가','담당','실물 철','등록 철','차이','권 수','미점검','미발견','충돌 철','상태','사유','처리자','메모'],L.map(g=>[g.id||'미지정',g.s.asg||'',g.s.expected??'',g.n,g.s.expected==null?'':g.n-g.s.expected,g.q,g.left,g.missing,g.issues,stName91(g.state)/* v92: 엑셀 상태 열도 화면과 같은 이름(조사 중·완료·승인) */,g.block||'',g.s.sign?.by||'',g.s.sign?.note||''])),
  sheet27('작업자 실적',['작업자','입력 철','대장 점검','오늘 합계'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),
- sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units.slice().sort((x,y)=>ncmp(x[0],y[0])||ncmp(x[2]||'',y[2]||'')||ncmp(x[1]||'',y[1]||''))/* v123: 합친 순서에 따라 줄 순서가 달랐음 → 항목·서가·번호 순 */),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.slice().sort((x,y)=>ncmp(x.shelf||'',y.shelf||'')||ncmp(x.place27||'',y.place27||'')||(x.pos||0)-(y.pos||0)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
+ sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units.slice().sort((x,y)=>ncmp(x[0],y[0])||ncmp(x[2]||'',y[2]||'')||ncmp(x[1]||'',y[1]||''))/* v123: 합친 순서에 따라 줄 순서가 달랐음 → 항목·서가·번호 순 */),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.slice().sort((x,y)=>ncmp(locOf(x)||'',locOf(y)||'')||ncmp(x.place27||'',y.place27||'')||ordOf136(x)-ordOf136(y)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
 }
 const qc27=['검사','번호','서가','내용','제목'];
 $('#pin27').onclick=pins27;$('#route27').onclick=route27;$('#last27').onclick=resume27;$('#cmp27').onclick=physical27;$('#dockSave27').onclick=()=>$('#fSave').click();$('#dockUp27').onclick=()=>step27(1);$('#dockDown27').onclick=()=>step27(-1);

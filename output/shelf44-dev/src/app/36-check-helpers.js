@@ -450,7 +450,7 @@ function renderSort44(){
  };
  const ordered=SortCache53.sorted(L,sem?dict52():null,JSON.stringify([ver,keys,S44.level,dSig58()]),defs,compare);
  const {all,cnt,groups}=SortCache53.project(ordered,JSON.stringify([q,S44.st,S44.only,S44.diff]),()=>{
- const base=q?ordered.filter(x=>[x.lsn,x.title,x.dept,x.task,x.shelf,x.regNo].some(v=>String(v??'').toLowerCase().includes(q))||(sem&&near.some(k=>queries[k]&&maps[k].get(x).key.includes(queries[k])))):ordered;
+ const lb=parseId(q)?.id,base=q?ordered.filter(x=>[x.lsn,x.title,x.dept,x.task,x.shelf,x.regNo].some(v=>String(v??'').toLowerCase().includes(q))||lb&&ledLabels136(x).includes(lb)||(sem&&near.some(k=>queries[k]&&maps[k].get(x).key.includes(queries[k])))):ordered;
  let all=base.filter(byStatus);
  if(near.length&&(S44.only||(sem&&S44.diff))){
   const first52=new Map(),diff52=new Set();

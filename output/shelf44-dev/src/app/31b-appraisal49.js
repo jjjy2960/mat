@@ -102,7 +102,7 @@ async function evClear115(sel){const done=x=>x.evC==='재책정'&&x.evRet&&x.evR
 async function evDrop115(L){if(!L.length)return toast('심의 결과가 폐기인 철이 없습니다','n');
   const no=L.filter(x=>x.chk==='없음'),where=x=>x.chk==='없음'?'실물 없음':locOf(x)||'',box=x=>hasPack(x)?String(packOf(x)):'',num=x=>isLed(x)?x.lsn??'':x.id;
   if(no.length&&!await ask61(`폐기로 정한 ${L.length}철 가운데 ${no.length}철은 점검에서 ‘없음’입니다.\n목록에는 넣고 서가 칸에 ‘실물 없음’으로 적습니다. 폐기 전에 소재를 확인하세요`,{ok:'목록 만들기'}))return;
-  const D=[...L].sort(SORT_DT.dept),W=[...L].sort((a,b)=>(a.chk==='없음')-(b.chk==='없음')||ncmp(where(a),where(b))||ncmp(box(a),box(b))||(a.pos||0)-(b.pos||0));
+  const D=[...L].sort(SORT_DT.dept),W=[...L].sort((a,b)=>(a.chk==='없음')-(b.chk==='없음')||ncmp(where(a),where(b))||ncmp(box(a),box(b))||ordOf136(a)-ordOf136(b));
   const cnt=f=>{const m=new Map();for(const x of L){const k=f(x)||'(빈칸)';m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>ncmp(a[0],b[0]))};
   await xlsxSave(`폐기목록_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,[
    {name:'폐기 목록',title:`폐기 기록물 목록 · ${M.org||''} ${M.name} · ${L.length}철 (${qtyAll115(L)}권) · ${ymd()}`,

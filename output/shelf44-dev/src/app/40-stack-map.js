@@ -503,6 +503,7 @@ function studio38(){
  if(isLed(x)&&!x.mvd&&x.chk==='위치다름'&&!x.real){uncertain++;continue}
  rows.push(x)
  }
+ rows.sort(byOrd136); /* v136 */
  d.innerHTML='<div class="top40"><b>'+xml(o.t)+'　'+label40(face40,bay40,level40)+'</b><button id="close40">닫기</button></div><div class="inside40"><label>연결할 서가번호<select id="cell40"><option value="">번호 선택</option>'+choices.map((v,i)=>'<option value="'+i+'" '+(v===id?'selected':'')+'>'+xml(v)+(linkedBy.has(v)?'　· '+label40(...linkedBy.get(v).split('/').map(Number)):'')+'</option>').join('')+'</select></label><div class="row40"><button id="link40">이 칸에 연결</button><button id="unlink40" '+(!linked?'disabled':'')+'>연결 해제</button></div><div role="status" id="hint40"></div><small>연결은 도면 초안에만 적용됩니다. 계속 사용하려면 초안을 저장하세요.</small>'+
  (id?'<h3>'+xml(id)+' · 현재 등록 위치 '+rows.length.toLocaleString()+'철 / '+rows.reduce((a,x)=>a+qtyOf(x),0).toLocaleString()+'권</h3><small>목록 제외　미점검·위치 미확정 '+uncertain+'철 · 대장 없음 '+missing+'철 · 도착 대기 '+pending+'철</small><input id="find40" type="search" placeholder="임시번호 · 제목 · 부서" aria-label="서류 검색"><div class="row40"><button id="prev40">이전</button><span id="count40"></span><button id="next40">다음</button></div><div id="list40"></div>':'<p>'+(choices.length?'실제 칸의 번호를 선택해 연결하면 서류 목록을 볼 수 있습니다.':'현재 조사에 이 서가의 등록 번호가 없습니다.')+'</p>')+'</div>';
  if(o.cols42){

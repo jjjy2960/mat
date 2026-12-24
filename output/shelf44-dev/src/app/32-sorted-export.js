@@ -11,7 +11,7 @@ const SDIR={t:['가나다 순','거꾸로'],n:['작은 수부터','큰 수부터
 const blankV=v=>v==null||String(v).trim()==='';
 /* 정렬: 빈 값은 방향과 상관없이 늘 맨 뒤 */
 function skCmp(k,a,b){const [,ty,g]=SK[k];const x=g(a),y=g(b);
-  if(ty==='shelf')return ncmp(x,y)||a.pos-b.pos;
+  if(ty==='shelf')return ncmp(x,y)||ordOf136(a)-ordOf136(b);
   if(ty==='n')return Math.sign((+x)-(+y));
   if(ty==='ret')return Math.sign(RORD(x)-RORD(y));
   if(ty==='exp'){const r=v=>typeof v==='number'?v:v==='준영구'?1e6:v==='영구'?2e6:3e6;return Math.sign(r(x)-r(y))}
@@ -19,7 +19,7 @@ function skCmp(k,a,b){const [,ty,g]=SK[k];const x=g(a),y=g(b);
 function soCmp(keys){const K=(keys||[]).filter(k=>k&&SK[k.k]);
   return (a,b)=>{for(const {k,d} of K){if(SK[k][1]!=='shelf'){const bx=blankV(SK[k][2](a)),by=blankV(SK[k][2](b));if(bx||by){if(bx!==by)return bx?1:-1;continue}}
       const c=skCmp(k,a,b);if(c)return d==='desc'?-c:c}
-    return ncmp(locOf(a),locOf(b))||a.pos-b.pos}}
+    return ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b)}}
 /* 묶음 이름(사람이 읽는 값) */
 function skLabel(k,x){const v=SK[k][2](x);if(blankV(v))return '';return k==='ret'?retL(v):String(v).trim()}
 const soPresets=()=>Object.entries(M.sorts||{}).filter(([,p])=>!p.del).sort((a,b)=>ncmp(a[1].name,b[1].name));

@@ -16,7 +16,7 @@ function auPop0(scope){let P=isLedSurvey()?live().filter(x=>isLed(x)?!!x.chk:!x.
   if(scope&&scope.who){const w=String(scope.who).trim();P=P.filter(x=>(isLed(x)?x.cBy:x.by)===w)}
   /* v36 C3: 입력(점검)한 날로 거르기 — 국가기록원 목록 작성 지침의 일일 표본검사. 뽑힌 철 번호(ids)가 그대로 저장되므로 이전 버전도 같은 표본을 봄 */
   if(scope&&/^\d{4}-\d{2}-\d{2}$/.test(scope.day||'')){const d0=new Date(scope.day+'T00:00:00').getTime(),d1=d0+864e5;P=P.filter(x=>{const t=isLed(x)?x.cAt:x.at;return t>=d0&&t<d1})}
-  return P.sort((a,b)=>ncmp(locOf(a),locOf(b))/* v125: 검수자가 찾아갈 곳은 지금 있는 서가 */||(a.pos||0)-(b.pos||0)||ncmp(a.id,b.id))}
+  return P.sort((a,b)=>ncmp(locOf(a),locOf(b))/* v125: 검수자가 찾아갈 곳은 지금 있는 서가 */||ordOf136(a)-ordOf136(b)||ncmp(a.id,b.id))}
 /* 무작위(rand) 또는 서가 순서로 고르게(sys: 계통 추출 — 첫 철만 무작위, 그다음 k철마다) */
 function auDraw(n,meth,scope,seed){const P=auPop(scope);n=Math.max(1,Math.min(P.length,Math.floor(n)||0));if(!P.length)return [];
   const rnd=auRng(seed);
