@@ -34,6 +34,14 @@ const rename=async(S,pg,name,v)=>{await S(n=>{window.__ask61manual=true;/* 시�
   await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await tab('input');await w(pg,200);const put=async(id,v)=>{await pg.fill(id,v);await pg.press(id,'Tab');await w(pg,100)};
    await put('#fTitle','앞 철');await put('#fY1','2015');await put('#fDept','총무과');await put('#fTask','인사');await put('#fRet','1');await S(()=>document.querySelector('#fSave').click());await w(pg,450);
    const s=await how({S,pg});await w(pg,450);const r=await S(()=>[...__slr.I.values()].filter(x=>x.title.startsWith('이번')).map(x=>x.ret).join());ok('보존기간: '+n,r===want&&s.includes(see),[r,s]);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* [서가 이동] 차례로 채우기: 받을 칸에 이미 있는 권수 */
+ await run(F,14,async({S,errs})=>{
+  const r=await S(()=>{const L=[...__slr.I.values()];const put=(x,s,o={})=>{Object.assign(x,{dev:'d',shelf:s,to:'',mvd:null,leg34:null,moves34:[],chk:'',qty:1,hold:false},o);markItem(x.id)};
+   L.forEach((x,i)=>put(x,i<3?'T-01':i<9?'S-01':'Z-09'));const f=(o={})=>{const r=__slr.planFill({from:'S-01',to:'T-01~T-03',cap:'4',...o});return r.plan.map(p=>p[0]+':'+p[1].length).join()+'/'+r.left};
+   const out={있는칸:f()};put(L[9],'Z-09',{to:'T-02'});put(L[10],'Z-09',{to:'T-02'});out.올예정=f();put(L[0],'T-01',{to:'Z-09'});out.나갈예정=f();
+   put(L[0],'T-01');put(L[9],'Z-09');put(L[10],'Z-09');out.빈칸만=f({to:'T-02~T-03'});out.찬칸=f({cap:'3'});out.모자람=f({to:'T-01'});out.자기칸=f({from:'S-01',to:'S-01~S-02'});return out});
+  const want={있는칸:'T-01:1,T-02:4,T-03:1/0',올예정:'T-01:1,T-02:2,T-03:3/0',나갈예정:'T-01:2,T-02:2,T-03:2/0',빈칸만:'T-02:4,T-03:2/0',찬칸:'T-02:3,T-03:3/0',모자람:'T-01:1/5',자기칸:'S-01:4,S-02:2/0'};
+  for(const k in want)ok('차례로 채우기: '+k,r[k]===want[k],[r[k],want[k]]);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
  /* [목록 정리] 한꺼번에 바꾸기 */
  await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await S(()=>{[...__slr.I.values()].forEach((x,i)=>{Object.assign(x,{dept:i?'총무팀':'교무과',task:'',ret:'',ok:false});markItem(x.id)})});await tab('tidy');await w(pg,300);
   await S(()=>{document.querySelectorAll('#t-tidy tbody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()})});await w(pg,200);await S(()=>{document.querySelector('#bkField').value='task';document.querySelector('#bkVal').value='예산 업무';document.querySelector('#bkApply').click()});await w(pg,400);for(let i=0;i<2;i++){await S(()=>{const m=document.querySelector('#modal.on');if(m)[...m.querySelectorAll('.acts button')].pop()?.click()});await w(pg,250)}

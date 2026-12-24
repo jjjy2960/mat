@@ -12262,13 +12262,16 @@ function planFill(o){const sp=o.from?shelfSpan(o.from):null;if(o.from&&!sp)retur
   let cmp;if(o.sort&&o.sort.startsWith('p:')){const p=soPreset(o.sort.slice(2));cmp=soCmp(p?p.keys:SO.keys)}else if(o.sort==='dts')cmp=soCmp(SO.keys);else cmp=(a,b)=>ncmp(locOf(a),locOf(b))||a.pos-b.pos;
   R.sort(cmp);
   /* 칸마다 권 수로 채움 (실물이 여러 권인 철은 그 권 수만큼 자리를 차지). 한 철이 칸보다 크면 그 칸에 혼자 들어감 */
-  const plan=[];let i=0,used=0,cur=null,left=0,leftV=0;
+  /* v135: 받을 서가에 이미 있는 권과 먼저 계획한 권을 세지 않아 '한 칸 40권'인데 30권 있는 칸에 40권을 더 넣었음 → 그 칸의 남은 자리만 채움 (이번에 고른 철과 다른 곳으로 나갈 계획인 철은 뺌) */
+  const own=new Set(R),had=new Map(T.map(s=>[s,0]));let hadN=0;
+  for(const x of live()){if(x.ledOf||own.has(x)||isLed(x)&&x.chk==='없음')continue;const s=x.to&&!x.mvd?x.to:locOf(x);if(had.has(s)){had.set(s,had.get(s)+qtyOf(x));hadN+=qtyOf(x)}}
+  const plan=[];let i=0,used=had.get(T[0]),cur=null,left=0,leftV=0;
   for(const x of R){const q=qtyOf(x);
-    if(used>0&&used+q>cap){i++;used=0}
+    while(i<T.length&&used>0&&used+q>cap){i++;used=had.get(T[i])||0}
     if(i>=T.length){left++;leftV+=q;continue}
     if(!cur||cur[0]!==T[i]){cur=[T[i],[]];plan.push(cur)}
     cur[1].push(x);used+=q}
-  return {plan,left,leftV,n:R.length,nv:R.reduce((m,x)=>m+qtyOf(x),0),cap,T}}
+  return {plan,left,leftV,had:hadN,n:R.length,nv:R.reduce((m,x)=>m+qtyOf(x),0),cap,T}}
 /* v67 M1: 자릿수만 다른 같은 번호(5-1 ↔ 05-01, a-1 ↔ A-01)를 찾음 */
 function near67(to,names){{const s29=typeof shelfNear29==='function'?shelfNear29(to):'';if(s29&&names.includes(s29))return s29} /* v85: [입력]과 같은 규칙으로 '5.1'·'5 1'도 05-01로 알아봄 */const k=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/\d+/g,m=>String(+m));const key=k(to);return names.find(s=>s&&s!==to&&k(s)===key)||''}
 function movePlanned(){return live().filter(x=>x.to)}
@@ -12843,7 +12846,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
     if(r.err){$('#mvPrevBox').innerHTML=`<div class="warnbox">${esc(r.err)}</div>`;return}
     if(!r.n){$('#mvPrevBox').innerHTML='<div class="warnbox">조건에 맞는 철이 없습니다 (이미 옮긴 철·대장 ‘없음’은 빠짐).</div>';return}
     last={o,r};$('#mvFillGo').disabled=false;
-    $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철${r.nv>r.n?` (${r.nv.toLocaleString()}권)`:''}</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}권까지${r.nv>r.n?', 여러 권인 철은 권 수만큼':''})${r.left?` · <b class="warn">${r.left}철(${r.leftV}권)은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 빈 칸 ${r.T.length-r.plan.length}`:''}</p>
+    $('#mvPrevBox').innerHTML=`<p><b>${r.n.toLocaleString()}철${r.nv>r.n?` (${r.nv.toLocaleString()}권)`:''}</b> → 받을 서가 ${r.T.length}칸 (칸마다 ${r.cap}권까지${r.nv>r.n?', 여러 권인 철은 권 수만큼':''}${r.had?`, 이미 있거나 올 예정인 ${r.had.toLocaleString()}권을 뺀 자리에`:''})${r.left?` · <b class="warn">${r.left}철(${r.leftV}권)은 자리가 모자라 계획에 들어가지 않습니다</b>`:''}${r.plan.length<r.T.length?` · 이번에 넣지 않는 칸 ${r.T.length-r.plan.length}`:''}</p>
      <div class="scroll" style="max-height:260px"><table class="t sm"><thead><tr><th>받을 서가</th><th>철</th><th>권</th><th>처음</th><th>끝</th></tr></thead><tbody>${r.plan.map(([s,a])=>`<tr><td class="nw"><b>${esc(s)}</b></td><td class="n">${a.length}</td><td class="n">${a.reduce((m,x)=>m+qtyOf(x),0)}</td><td>${esc(titleV(a[0]))}</td><td>${esc(titleV(a[a.length-1]))}</td></tr>`).join('')}</tbody></table></div>`};
   $('#mvFillGo').onclick=()=>{if(!last||ro65())return;if(!same(opt(),last.o)){last=null;$('#mvFillGo').disabled=true;return toast('조건이 바뀌었습니다. [미리 보기]를 다시 누르세요','n')} /* v37: 바꾸기 전 미리 보기가 들어가던 문제 */
     snapTake('이동 계획 전');const t=now();let n=0;withHeld85(()=>{for(const [s,a] of last.r.plan)for(const it0 of a){const it=I.get(it0.id);if(!it||it.del||held37().has(it.id)||locOf(it)===s)continue; /* v85: 미리 보기 뒤 합치기 등으로 바뀐 철은 지금 값으로 다시 봄 */record34(it,'plan',locOf(it),s,'순차 배치 계획','',t);markItem(it.id);n++}});
