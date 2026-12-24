@@ -3,6 +3,7 @@
 document.addEventListener('paste',e=>{
  const a=e.target,ta=a instanceof HTMLTextAreaElement,inp=a instanceof HTMLInputElement&&/^(text|search|)$/.test(a.type);if(!(ta||inp)||a.readOnly||a.disabled||e.defaultPrevented||!e.clipboardData)return;
  let s=e.clipboardData.getData('text/plain');if(!/[\r\n]/.test(s))return;
+ if(ta&&s.length>5000&&!/^"(?:[^"]|"")*"\s*$/.test(s))return;
  /* v85: 엑셀은 줄바꿈이 든 칸 하나를 "…"로 감싸고 안의 "를 ""로 바꿔 복사함 → 제목에 따옴표가 그대로 저장됐음. 칸 하나면 벗겨 냄, 한 줄 칸(제목 등)은 줄바꿈을 띄어쓰기로 */
  {const q=/^"((?:[^"]|"")*)"\r?\n?$/.exec(s);if(q&&!/\t/.test(s))s=q[1].replace(/""/g,'"')}
  s=s.replace(/\r\n?/g,'\n').replace(/\n$/,'');if(inp)s=s.replace(/\s*\n\s*/g,' ');

@@ -39,7 +39,7 @@ async function ledBook(f){
   if(!/\.xls[xm]$/i.test(f.name)){ /* 옛 .xls: SheetJS로 읽어 .xlsx로 바꿈 (서식은 일부 빠짐) */
     if(typeof XLSX==='undefined')throw new Error('옛 엑셀(.xls) 도구를 불러오지 못했습니다');
     const w=XLSX.read(buf,{type:'array'});buf=XLSX.write(w,{bookType:'xlsx',type:'array'})}
-  const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);return wb}
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(buf,{ignoreNodes:['dataValidations']});return wb}
 /* v22: 결과 엑셀의 부가 시트(권수 차이·자동검사 등)는 대장으로 고르지 않음 */
 const LEDX22=/^(권수 차이|자동검사|실물과 다른 칸|불일치 목록|대장외 발견|서가별 현황|보존기간별 현황|권별 임시번호|결과|상자|정수점검서\(별지7호\))$/;/* v125: 결과 엑셀에 덧붙인 시트 이름을 늘리면 여기에도 (빠진 두 시트가 대장 후보로 나왔음) */
 function ledPick(wb){return ledPickAll(wb)[0]||null}
@@ -140,7 +140,7 @@ async function ledLoad(){
       if(gc.pack&&gc.pack<=a.length&&ledS(a[gc.pack-1])){const pp=packParse(a[gc.pack-1]);if(pp.no!=null){it.pack=pp.no;it.ft.pack=t;if(pp.by){it.pkBy=pp.by;it.ft.pkBy=t}}}}
     const ex=I.get(it.id);if(ex&&!isLed(ex))continue;
     I.set(it.id,it);markItem(it.id,true);n++}
-  M.forms=M.forms||{};M.forms[F.id]=F;M.formId=F.id;M.formT=t;
+  M.forms=M.forms||{};F.r=t;M.forms[F.id]=F;M.formId=F.id;M.formT=t;
   M.ledger={fid:F.id,file:f.name,sheet:sc.ws.name,n,use,cont,gc,prev:prevG?prevG.cols:null,hist:G.filter(g=>g.i!==use&&g.n).map(g=>g.cols)/* v50: 해마다 재조사 — 지난 차수 결과 칸 모두(오래된 것부터) */,t,at:t,by:M.dev.name};
   /* 대장의 서가번호를 서가 목록에 넣음 */
   addShelves([...new Set(live().filter(isLed).map(x=>x.shelf).filter(Boolean))].sort(ncmp));

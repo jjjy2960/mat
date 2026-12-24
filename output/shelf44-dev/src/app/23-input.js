@@ -9,8 +9,8 @@ const LB0={title:'기록물철 제목',y1:'생산연도 시작',y2:'종료',vol:
 function paintFormLabels(){for(const [k,d] of Object.entries(LB0)){const e=$('#lb_'+k);if(!e)continue;const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));e.textContent=c?plain36(c.nice,d):d;e.classList.toggle('notpl',!c&&k!=='vol')}
 /* v36 B4: 양식 열 이름이 쉬운 말을 괄호에 넣었으면(단위과제카드명 (기록물철 제목)) 쉬운 말을 앞으로. 엑셀 열 이름은 그대로 */
 function plain36(nice,d){const n=String(nice||''),i=n.indexOf('('+d+')');if(i<=0)return n;const rest=(n.slice(0,i)+n.slice(i+d.length+2)).replace(/\s+/g,' ').trim();return rest?`${d} (${rest})`:d}
-  const X=xCols();const el=$('#xFields');const sig=X.map(c=>c.key+'|'+c.nice+'|'+(c.opts||[]).join(',')).join(';');
-  if(el.dataset.sig!==sig){el.dataset.sig=sig;
+  const X=xCols();const el=$('#xFields');const sig=X.map(c=>c.key+'|'+c.nice+'|'+(c.def||'')+'|'+(c.opts||[]).join(',')).join(';');
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;F.xv=getXVals(F.xv);
     el.innerHTML=X.length?`<div class="lbl" style="margin-top:4px"><span>양식의 다른 칸</span><span class="xs">앞 철 값을 이어받음</span></div><div class="fg2">${X.map(c=>`<div><div class="lbl"><span>${esc(c.nice)}</span></div><input data-x="${esc(c.key)}" autocomplete="off" placeholder="${esc(c.def||'')}" ${c.opts?`list="xo_${esc(c.key)}"`:''}>${c.opts?`<datalist id="xo_${esc(c.key)}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</div>`).join('')}</div>`:'';
     setXVals(F.xv||{})}
   moreSum()}
@@ -622,10 +622,10 @@ function retFill137(t){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55
     if(!cur||F.carried.ret||normRet(cur)===t.ret||F.mode==='new'&&F.ret137===cur){fEl('Ret').value=F.ret137=want;if(F.carried.ret){F.carried.ret=0;paintCarried()}paintChips()}
     else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+jo131(want,'으로','로')+' 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}
 /* 기준표에 다른 부서 값만 여럿이면 앞 철·앞 부서의 값을 남기지 않고 비움 */
-function retNone137(){const n=tNow58(fEl('Task').value),r=fEl('Ret').value.trim();if(F.mode==='new'&&r&&(F.carried.ret||F.ret137===r)&&M?.codes?.tasks?.some(x=>x.name===n)){fEl('Ret').value=F.ret137='';F.carried.ret=0;paintCarried();paintChips()}}
-fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t){if(t.ret)retFill137(t);if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}else retNone137();checkForm()});
+function retNone137(){const n=tNow58(fEl('Task').value),r=fEl('Ret').value.trim();if(F.mode==='new'&&r&&(F.ret137===r||F.carried.ret&&M?.codes?.tasks?.some(x=>x.name===n))){fEl('Ret').value=F.ret137='';F.carried.ret=0;paintCarried();paintChips()}}
+fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t?.ret)retFill137(t);else retNone137();if(!fEl('Dept').value&&t?.dept)fEl('Dept').value=t.dept;checkForm()});
 /* v137: 단위과제는 두고 부서만 바꾸면 앞 부서의 보존기간이 그대로 저장됐음 → 그 부서의 기준이 기준표에 있을 때만 같은 규칙으로 */
-fEl('Dept').addEventListener('change',()=>{const d=dNow58(fEl('Dept').value),t=d&&taskRow135(fEl('Task').value,d);if(t?.ret&&(!t.dept||dNow58(t.dept)===d))retFill137(t);else if(d&&!t)retNone137();checkForm()});
+fEl('Dept').addEventListener('change',()=>{const d=dNow58(fEl('Dept').value),t=d&&taskRow135(fEl('Task').value,d);if(t?.ret&&(!t.dept||dNow58(t.dept)===d))retFill137(t);else if(d&&!t?.ret)retNone137();checkForm()});
 fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){/* v39: 묻지 않고 열어 복귀가 꺼져 있으면 적던 새 철이 사라졌음 → 다른 입구와 같이 openEditAsk22 */openEditAsk22(p.id).then(ok=>{if(!ok){fEl('Id').focus();fEl('Id').select()}});return}}fEl('Title').focus()}});
 fEl('Id').addEventListener('blur',()=>{const p=parseId(fEl('Id').value);if(p)fEl('Id').value=p.id;checkForm()});
 $('#form').addEventListener('keydown',e=>{

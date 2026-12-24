@@ -23,13 +23,13 @@ function nmCounts(f){const m=new Map();for(const it of listItems()){const v=Stri
 let NMC=null,NMCv=-1,NMCa='';const NMG32={};
 function nmGroups(f){
   const C=nmCounts(f),D=nmDict(f),A=nmA(f);
-  const names=[...new Set([...C.keys(),...D])].slice(0,3000);
+  const names=[...new Set([...C.keys(),...D])],nu=Math.min(C.size,6000);
   /* v32: 비슷한 이름 묶기(이중 반복)는 이름 목록만으로 정해짐 → 목록이 같으면 다시 계산하지 않음.
      전에는 철 하나를 저장할 때마다(ver 바뀜) 기준표 5천 건에서 약 1.8초가 걸렸음 */
-  const key=names.join('\u0001');let G;
+  const key=nu+'\u0001'+names.join('\u0001');let G;
   if(NMG32[f]&&NMG32[f].key===key)G=new Map(NMG32[f].groups.map((g,i)=>[i,g.slice()]));
   else{const par=names.map((_,i)=>i);const fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
-  for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++)if(nmSimilar(names[i],names[j]))par[fd(i)]=fd(j);
+  for(let i=0;i<nu;i++)for(let j=i+1;j<names.length;j++)if(nmSimilar(names[i],names[j]))par[fd(i)]=fd(j);
   G=new Map();names.forEach((n,i)=>{const r=fd(i);if(!G.has(r))G.set(r,[]);G.get(r).push(n)});
   NMG32[f]={key,groups:[...G.values()].map(g=>g.slice())}}
   const out=[];

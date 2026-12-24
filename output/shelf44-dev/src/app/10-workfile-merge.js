@@ -375,18 +375,22 @@ const BADK=new Set(['__proto__','constructor','prototype']);
 const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k])=>!BADK.has(k));
 /* v115: 기준표를 통째로 바꿔, 두 사람이 따로 더한 부서·단위과제 가운데 한쪽이 사라졌음 → 둘을 합침. 같은 항목은 나중 기준표의 값(비었으면 다른 쪽 값).
    한쪽이 [지우고 바꾸기](r)를 상대의 마지막 고침보다 나중에 했으면 지운 것이 되살아나지 않게 그쪽만 씀 */
-function codesMerge115(a,b){const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a,b],R=Math.max(n.r||0,o.r||0);
+function codesMerge115(a,b){const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a,b],X=[...new Set([...(n.x||[]),...(o.x||[])])].sort((p,q)=>p-q).slice(-20),R=Math.max(...[n.r||0,o.r||0].filter(v=>!X.includes(v)),0);
   /* v127: 기준표 전체의 시각 하나로 견주어 (1) 다른 줄만 더한 기기에 남아 있던 옛 보존기간이 새 값을 이겼고 (2) [지우고 바꾸기]로 지운 줄이 받은 순서에 따라 남거나 없어졌음
      → 단위과제마다 고친 시각(t), 부서마다 넣은 시각(dt)을 두고, 마지막 바꾸기(R)보다 앞선 줄은 뺌. 보존기간이 빈 줄은 적힌 줄에 짐. 시각이 없는 옛 파일은 기준표 시각 */
   const key=t=>(t.dept||'')+'|'+t.name,T=new Map(),D=new Map();
   for(const c of [o,n]){const dt=new Map(c.dt||[]);
-    for(const d of c.depts){const t=dt.get(d)??c.t??0;if(t>=R)D.set(d,Math.max(t,D.get(d)||0))}
-    for(const v of c.tasks){const t={...v,t:v.t??c.t??0},p=T.get(key(t));if(t.t<R)continue;if(!p){T.set(key(t),t);continue}
-      const [w,l]=!t.ret!==!p.ret?(t.ret?[t,p]:[p,t]):newer(t,p)?[t,p]:[p,t];T.set(key(t),{...w,code:w.code||l.code||''})}}
+    for(const d of c.depts){const t=dt.get(d)??c.t??0;if(t>=R&&!X.includes(t))D.set(d,Math.max(t,D.get(d)||0))}
+    for(const v of c.tasks){const t={...v,t:v.t??c.t??0},p=T.get(key(t));if(Math.max(t.t,t.s||0)<R||X.includes(t.t))continue;if(!p){T.set(key(t),t);continue}
+      const [w,l]=!t.ret!==!p.ret?(t.ret?[t,p]:[p,t]):newer(t,p)?[t,p]:[p,t];const sn=Math.max(t.s||0,p.s||0);T.set(key(t),{...w,code:w.code||l.code||'',...(sn?{s:sn}:{})})}}
   for(const t of T.values())if(t.dept&&!D.has(t.dept))D.set(t.dept,t.t);
-  return {depts:[...D.keys()].sort(ncmp),dt:[...D].sort((x,y)=>ncmp(x[0],y[0])),tasks:[...T.values()].sort((x,y)=>ncmp(x.dept,y.dept)||ncmp(x.name,y.name)),t:n.t||0,...(R?{r:R}:{})}}
+  return {depts:[...D.keys()].sort(ncmp),dt:[...D].sort((x,y)=>ncmp(x[0],y[0])),tasks:[...T.values()].sort((x,y)=>ncmp(x.dept,y.dept)||ncmp(x.name,y.name)),t:n.t||0,...(R?{r:R}:{}),...(X.length?{x:X}:{})}}
 /* v115: 같은 날 두 기기에 적은 하루 보고 메모는 한쪽이 버려졌음 → 없는 줄만 뒤에 붙임 */
 function noteMerge115(a,b){if(!a)return b;const has=new Set(a.split('\n').map(s=>s.trim())),add=b.split('\n').filter(s=>s.trim()&&!has.has(s.trim()));return add.length?a+'\n'+add.join('\n'):a}
+function formMerge138(a,b){if(!a)return b;const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a,b];
+  if(n.del||o.del||!n.cols||!o.cols||n.cols.length!==o.cols.length||(n.r||0)!==(o.r||0)||n.cols.some((c,i)=>c.label!==o.cols[i].label))return n;
+  const m={...n,cols:n.cols.map((c,i)=>(o.cols[i].t||0)>(c.t||0)?o.cols[i]:c)},one=m.cols.filter(c=>ONE.has(c.src)).map(c=>c.src),ks=m.cols.filter(c=>c.key).map(c=>c.key);
+  return new Set(one).size<one.length||new Set(ks).size<ks.length?n:m}
 function mergeMeta(w){
  if(!M.policy27&&M.sid===w.sid&&Array.isArray(w.policy27?.required))M.policy27={required:w.policy27.required.filter(k=>Object.hasOwn(col27,k)),min:Number(w.policy27.min)||0};
   if(w.codes&&Array.isArray(w.codes.tasks)&&Array.isArray(w.codes.depts)){const c=codesMerge115(M.codes,w.codes);if(!same(c,M.codes)){M.codes=clone(c);CK=null}} /* v85: 모양이 깨진 기준표를 받으면 모든 화면 검사가 멈췄음 */
@@ -405,7 +409,7 @@ function mergeMeta(w){
   M.sorts=M.sorts||{};for(const [k,p] of safeEntries(w.sorts)){const c=M.sorts[k];if(!c||(p.t||0)>(c.t||0))M.sorts[k]=clone(p)}
   M.tpls=M.tpls||{};for(const [k,p] of safeEntries(w.tpls)){const c=M.tpls[k];if(p&&typeof p==='object'&&(!c||(p.t||0)>(c.t||0)))M.tpls[k]=clone(p)}/* v50: 이관목록 열 양식 */
   if(!M.preset&&w.preset&&PRESET51[w.preset])M.preset=w.preset;/* v51: 기관 종류는 정한 쪽을 따름(정한 뒤 바꾸는 버튼은 없음) */
-  M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){const c=M.forms[k];if(!c||(f.t||0)>(c.t||0))M.forms[k]=clone(f)}
+  M.forms=M.forms||{};for(const [k,f] of safeEntries(w.forms)){M.forms[k]=clone(formMerge138(M.forms[k],f))}
   if(w.formId&&(w.formT||0)>(M.formT||0)){M.formId=w.formId;M.formT=w.formT}
   if(w.ledger&&typeof w.ledger==='object'&&(w.ledger.t||0)>((M.ledger&&M.ledger.t)||0))M.ledger=clone(w.ledger);
   /* v19 서고 도면: 작업 파일에 함께 담고, 더 늦게 저장한 쪽을 씀 */

@@ -16,7 +16,7 @@ function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledSta
   return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>${X&&a.done<a.n?last124(X):''}`}
 function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const lab=Object.values(M.labels||{}).some(v=>(v.to||0)>0);
-  const S=[['양식 확인','codes',!!M.formT||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','shelf',shelves.length>0,shelves.length?shelves.length+'개':''],
+  const S=[['양식 확인','codes',!!M.formT||!!M.forms?.base||L.length>0||shelves.length>0||((Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0))>0,''],['서가·칸 만들기','shelf',shelves.length>0,shelves.length?shelves.length+'개':''],
     ['임시라벨 출력','labels',lab,!lab&&L.length?'출력 기록 없음':'',!lab&&L.length>0]/* v104: 라벨을 한 장도 안 뽑아도 철을 저장하면 ✓가 되어, 바로 아래 '아직 출력하지 않았습니다'와 서로 어긋났음. 뽑은 기록이 없으면 건너뛴 단계(점선)로 */,['입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':''],
     ['정리·확정','tidy',L.length>0&&okN===L.length,L.length?`${okN.toLocaleString()}/${L.length.toLocaleString()}`:''],['출력','out',!!M.outT,M.outT?fmtT(M.outT).slice(5,10):'']];
   let nx=S.findIndex(x=>!x[2]&&!x[4]);if(nx<0)nx=5;if(uiMode()==='field'&&!FIELD_TABS.list.includes(S[nx][1]))nx=3;

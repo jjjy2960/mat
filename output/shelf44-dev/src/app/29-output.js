@@ -150,7 +150,7 @@ $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(ou
   /* v134: 등록번호·상태·비고가 빠져 다음 점검에서 이 파일을 대장으로 불러오면 이어지지 않았음. 대장에 그 칸이 있으면 그 칸에 이어 적고(해마다 칸이 늘지 않게), 없으면 맨 뒤에 새로 만듦 */
   const F=clone(form()),C=ledCols136(F);
   const own=new Set(Object.values(C).filter(Boolean)),add=[['regNo','등록번호',14],['cond','상태',14],['note','비고',30]].filter(([k])=>!C[k]);
-  F.cols=F.cols.filter(ledKeep134);while(F.cols.length&&F.cols.at(-1).src==='blank'&&!F.cols.at(-1).leaf)F.cols.pop();/* 끝의 빈 칸이 새 칸 앞에 끼지 않게 */
+  F.cols=F.cols.filter(ledKeep134).map(c=>({...c,vmap:''}));while(F.cols.length&&F.cols.at(-1).src==='blank'&&!F.cols.at(-1).leaf)F.cols.pop();/* 끝의 빈 칸이 새 칸 앞에 끼지 않게 */
   if(add.length)Object.assign(C,ledAddCols(F,add.map(a=>a[1]),add.map(a=>a[0]),add.map(a=>a[2]),''));
   const base38=ledCell61(false),raw=(c,it)=>isLed(it)&&own.has(c.c)?ledS(it.lr?.[c.c-1]):'';
   const cell=(c,it,ctx,st)=>{if(moved115.has(it.id)&&c.src==='shelf')return it.shelf||null;
@@ -234,4 +234,4 @@ function renderOut(){if(!M)return;setTimeout(cards48,0);if($('#outSplit45'))$('#
 
 
 /* v16: 출력 > 진행 현황을 작업 현황과 겹쳐 링크로 바꿈 */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-t16]');if(b)go(b.dataset.t16)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t16]');if(b){go(b.dataset.t16);if(b.id==='toShelf28'&&$('#cdPaste').value.trim()&&$('#cdPaste').value!==cd138)toast('붙여 넣은 기준표를 아직 불러오지 않았습니다. [양식·기준표]에서 [붙여넣은 내용으로 불러오기]를 누르세요','n')}});

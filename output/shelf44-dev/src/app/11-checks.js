@@ -42,7 +42,7 @@ function checks(){
   if(all)CK={base,rec:new Map(),idx:[0,1,2,3,4,5].map(()=>new Map()),dupR:new Map(),volR:new Set(),boxMix:new Map(),boxDev:new Map(),boxLoc:new Map(),flags:new Map()};
   const {rec,idx,dupR,volR,boxMix,boxDev,boxLoc,flags}=CK,ids=all?[...I.keys()]:[...CKd];CKd.clear();CKv=ver;
   /* v137: 이름만 보고 마지막 줄 값과 견줘, 부서마다 보존기간이 다른 단위과제에서 맞는 철이 나오고 틀린 철이 빠졌음 → 같은 부서(글자 그대로, 없으면 통합한 이름) → 부서 없는 줄 → 같은 이름의 값이 하나뿐일 때만. 통합한 부서의 줄이 여럿이면 그중 하나와 같으면 됨 */
-  const byName=new Map();for(const t of tasks)if(t.name&&t.ret){const a=byName.get(t.name);a?a.push(t):byName.set(t.name,[t])}
+  const byName=new Map();for(const t of tasks)if(t.name&&t.ret&&t.ret!=='모름'){const a=byName.get(t.name);a?a.push(t):byName.set(t.name,[t])}
   const memo=new Map(),taskRet=(n,dept)=>{const a=byName.get(n);if(!a)return null;const d=dNow58(dept),k=n+'\t'+d;let r=memo.get(k);
     if(r===undefined){r=[x=>x.dept&&x.dept===d,x=>x.dept&&dNow58(x.dept)===d,x=>!x.dept].reduce((L,f)=>L.length?L:a.filter(f),[]);if(!r.length&&a.every(x=>x.ret===a[0].ret))r=a;memo.set(k,r=r.length?r.map(x=>x.ret):null)}return r};
   const chg=idx.map(()=>new Set()),touch=new Set(ids);

@@ -95,7 +95,7 @@ function e9After(){if(!M)return;e9Pins();e9MarksPaint();e9TplChips();e9Sug();$('
 
 /* ---- 7 입력 묶음 ---- */
 /* v135: 한 줄 입력·자주 쓰는 값·같은 제목 추천으로 단위과제가 바뀌면 보존기간은 앞 철에서 이어받은 값이 그대로 저장됐음(칸에 적을 때는 기준표 값) → 비었거나 이어받은 값일 때만 기준표 값. 돌려주는 값은 넣을 보존기간 */
-function taskRet135(task,dept){if(!task||fEl('Ret').value.trim()&&!F.carried.ret||tNow58(task)===tNow58(fEl('Task').value))return '';return taskRow135(task,dept||fEl('Dept').value)?.ret||''}
+function taskRet135(task,dept){if(!task||fEl('Ret').value.trim()&&!F.carried.ret&&F.ret137!==fEl('Ret').value.trim()||tNow58(task)===tNow58(fEl('Task').value))return '';return taskRow135(task,dept||fEl('Dept').value)?.ret||''}
 function putRet135(r){if(r){fEl('Ret').value=retL(r);F.carried.ret=false}}
 function e9TplApply(t){if(!t)return;const r135=t.ret?'':taskRet135(t.task,t.dept);
   if(t.title&&!fEl('Title').value.trim())fEl('Title').value=t.title;

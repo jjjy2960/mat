@@ -12,7 +12,7 @@ async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr|
   return idbPut('archIdx',idx)}
 async function archDropKey(k){const idx=(await archIndex()).filter(x=>(x.k||x.sid)!==k);await idbPut('archIdx',idx);await idbDel('arch:'+k)}
 /* v22: 조사를 바꾸거나 지울 때 화면에 남은 이전 조사의 상태(고치던 철, 고른 줄, 되돌리기)를 모두 비움 */
-function resetUi22(){snapLastT=0;draftTouched=false;lastNew=null;F.mode='new';F.id='';F.back32=null;F.orig38=null;F.carried={};F.xv={};$$('#form input').forEach(el=>el.value='');UNDO=null;try{TD.sel.clear();TD.cur=null;TD.page=0;TD.filter='all';TD.q=''}catch{}
+function resetUi22(){$('#cdPaste').value='';$('#cdMsg').textContent='';$('#cdReplace').checked=false;snapLastT=0;draftTouched=false;lastNew=null;F.mode='new';F.id='';F.back32=null;F.orig38=null;F.carried={};F.xv={};$$('#form input').forEach(el=>el.value='');UNDO=null;try{TD.sel.clear();TD.cur=null;TD.page=0;TD.filter='all';TD.q=''}catch{}
   /* v62: 다른 조사로 바꾸면 대장 점검의 보기·거르기·한 철씩 위치(지난 조사 철 id)도 비움 — 서가 이름이 같으면 새 조사가 '이 서가 끝'부터 나오던 것 */
   try{Object.assign(CKS,{view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',cs:'',hist:[]})}catch{}}
 async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */

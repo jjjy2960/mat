@@ -1189,7 +1189,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <p class="fold sm mut">기록관리기준표나 기존 대장 엑셀에서 부서·단위과제·보존기간 열을 복사해 붙여 넣거나, 엑셀 파일을 고릅니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">입력 화면에서 고르기 목록이 되고, 단위과제를 고르면 보존기간이 따라 채워집니다. 없어도 입력은 됩니다.</span></p>
    <textarea id="cdPaste" placeholder="엑셀에서 머리글 줄까지 함께 복사해 붙여 넣기 (예: 부서명 · 단위과제명 · 보존기간 열)"></textarea>
    <div class="row" style="margin-top:8px"><button class="btn p" id="cdPasteGo">붙여넣은 내용으로 불러오기</button><button class="btn" id="cdFile">엑셀 파일 고르기</button><label class="row sm"><input type="checkbox" id="cdReplace" style="width:auto;min-height:0"> 기존 기준표 지우고 바꾸기 (한 번만)<!-- v39: 불러온 뒤 체크가 꺼짐(L-7) --></label></div>
-   <div id="cdMsg" class="sm" style="margin-top:8px"></div>
+   <div id="cdMsg" role="status" class="sm" style="margin-top:8px"></div>
    <h3>지금 기준표</h3>
    <div id="cdNow"></div>
    <p class="sm" id="cdNm" style="margin-top:8px"></p>

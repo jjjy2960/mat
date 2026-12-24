@@ -24,8 +24,8 @@ let DSC=[],DSCv=-1;
 function deptSrc(q){if(DSCv!==ver){/* v42 G-9: 많이 쓴 순. 기준표에 없는 이름이 1철뿐이면 '1철뿐(오타?)'를 붙여 오타가 퍼지지 않게 */const c=new Map(),std=new Set(M.codes.depts);for(const d of std)c.set(d,0);for(const it of I.values())if(!it.del&&it.dept)c.set(it.dept,(c.get(it.dept)||0)+1);
   DSC=[...c].sort((a,b)=>b[1]-a[1]||ncmp(a[0],b[0])).map(([v,n])=>({v,s:n===1&&!std.has(v)&&c.size>3?'1철뿐 · 오타?':n?n.toLocaleString()+'철':'기준표'}));DSCv=ver}
   return matchList(DSC,q)}
-function taskSrc(q){const d=fEl('Dept').value.trim();const arr=[];const seen=new Set();
-  for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d&&dNow58(t.dept)!==dNow58(d)/* v137: 부서 통합 뒤 추천이 비었음 */)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
+function taskSrc(q){const d=fEl('Dept').value.trim();const arr=[];const seen=new Set(),md=new Map();if(!d)for(const t of M.codes.tasks){const o=md.get(t.name),v=dNow58(t.dept);md.set(t.name,o===undefined||o===v?v:null)}
+  for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d&&dNow58(t.dept)!==dNow58(d)/* v137: 부서 통합 뒤 추천이 비었음 */)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:md.get(t.name)===null?'여러 부서':[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
   for(const it of I.values())if(!it.del/* v70 */&&it.task&&!seen.has(it.task)&&(!d||it.dept===d)){seen.add(it.task);arr.push({v:it.task,s:'입력한 값'})}
   return matchList(arr,q)}
 let TSC=[],TSCv=-1;

@@ -41,17 +41,17 @@ const GUESS=[
  ['id',l=>/서가관리번호|^관리번호$|임시번호|라벨번호/.test(l)],
  ['org',l=>/기관명|기관구분|^기관$/.test(l)],
  ['shelf',l=>/^(서가번호|서가|서가위치|배가위치|서가No\.?)$/i.test(l)],
- ['box',l=>/상자|묶음번호|^박스/.test(l)],
- ['dept',l=>/부서명|^처리과$|생산부서|담당부서|^부서$|생산기관|^실과(명)?$|^담당과(명)?$|^생산과$/.test(l)],
- ['y1',l=>/시작/.test(l)],
- ['y2',l=>/종료/.test(l)],
- ['yr',l=>/^(생산연도|생산년도|연도)$/.test(l)],
+ ['box',l=>/상자|묶음번호|^박스/.test(l)&&!/상자(수|수량|규격|종류|크기)$/.test(l)],
+ ['dept',l=>/부서명|^처리과(명|명칭)?$|^(처리|소관|관리)부서$|생산부서|담당부서|^부서$|생산기관|^실과(명)?$|^담당과(명)?$|^생산과$/.test(l)],
+ ['y1',l=>/시작|^부터$/.test(l)],
+ ['y2',l=>/종료|^까지$/.test(l)],
+ ['yr',l=>/^(생산|작성)?(연도|년도)$/.test(l)],
  ['exp',l=>/만료/.test(l)],
- ['ret',l=>/^보존(기간|연한)$/.test(l)],
+ ['ret',l=>/^보존(기간|연한|년한|기한)$/.test(l)],
  ['task',l=>/단위과제|단위업무/.test(l)&&!/카드명|제목/.test(l)],
- ['title',l=>/제목|철명|카드명|^건명$/.test(l)],
+ ['title',l=>/제목|철명|카드명|^(건명|기록물명)$/.test(l)],
  ['form',l=>/^유형$|형태|기록물유형/.test(l)],
- ['vol',l=>/권호|권차/.test(l)],
+ ['vol',l=>/권호|권차|^권번호$/.test(l)],
  ['regNo',l=>/등록번호/.test(l)],
  ['reg',l=>/등록여부|등록구분/.test(l)],
  ['opinion',l=>/의견/.test(l)],
@@ -60,33 +60,48 @@ const GUESS=[
  ['by',l=>/점검자|조사자|입력자|확인자/.test(l)],
  ['flags',l=>/자동검사/.test(l)],
  ['note',l=>/^비고$/.test(l)]];
+/* v138: 괄호 속 말·별표를 떼고도 견줌(있는 그대로 맞으면 그대로), 코드·ID·여부·연락처 열은 이름 칸에 잇지 않음 */
+const gl138=l=>{if(!l||GUESS.some(([,fn])=>fn(l)))return l;return l.replace(/\([^)]*\)|（[^）]*）|\[[^\]]*\]/g,'').replace(/[*※★]/g,'')};
+const no138=(k,l)=>['org','dept','task','title','form'].includes(k)&&/(코드|ID|번호|여부|수|수량|전화|연락처|규격)$/i.test(l);
+/* 작을수록 먼저: 같은 칸에 맞는 열이 여럿이면 가장 잘 맞는 열, 같으면 왼쪽 */
+const pr138=(k,l,c)=>(c.hid?20:0)+(/^(구|옛|종전|이전)(등록|제목|기록물|관리|서가|부서|상자)|\((구|옛|전)\)$/.test(l)?10:0)+(k==='title'?(/카드명/.test(l)&&!/제목/.test(l)?2:/^(소|부)제목/.test(l)?3:/^건명$/.test(l)?1:0):k==='dept'?(/생산기관/.test(l)?2:/담당/.test(l)?1:0):k==='serial'?(/^번호$/.test(l)?1:0):k==='box'?(/번호|^상자$/.test(l)?0:1):0);
+/* 홀로 뜻이 없는 끝 이름은 묶음 이름과 함께 봄 */
+const nm138=c=>{const l=nrm(c.leaf),g=nrm(c.grp);if(!g)return gl138(l);if(!gl138(l))return gl138(g);
+  if(/^(번호|No\.?)$/i.test(l)&&GUESS.some(([k,fn])=>k!=='serial'&&fn(g+l)))return g+l;
+  if(/^(시작|종료|부터|까지)/.test(l)&&/공개|제한|비치|보존|전자화|이관|점검|조사|열람|대출/.test(g))return '';return gl138(l)};
 function form(){const fs=(M&&M.forms)||{};const f=fs[(M&&M.formId)||'base'];if(f&&!f.del&&f.cols&&f.cols.length)return f;const g=fs.base;return g&&!g.del&&g.cols?g:FORM0}
 function fCol(k){return form().cols.find(x=>x.src===k)}
 function fLab(k,dflt){const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));return c?c.nice:dflt}
-function xCols(all){return form().cols.filter(c=>c.src==='x'&&(all||c.show!==false))}
+function xCols(all){const L=form().cols,n=new Map();for(const c of L)if(c.src!=='blank')n.set(c.nice,(n.get(c.nice)||0)+1);return L.filter(c=>c.src==='x'&&(all||c.show!==false)).map(c=>n.get(c.nice)>1?{...c,nice:`${c.grp||c.top||c.letter+'열'} · ${c.nice}`}:c)}
 /* v66: 이 양식의 ‘철마다 입력’ 칸에 값이 든 철 수 (양식을 지울 때 알림) */
 function xn66(F){const ks=(F.cols||[]).filter(c=>c.src==='x'&&c.key).map(c=>c.key);if(!ks.length)return 0;let n=0;for(const it of I.values())if(!it.del&&it.x&&ks.some(k=>it.x[k]!=null&&it.x[k]!==''))n++;return n}
 function formMine(){let F=form();if(F===FORM0){F=clone(FORM0);M.forms=M.forms||{};M.forms.base=F;M.formId='base'}return F}
-function formTouch(F){F.t=now();M.formT=now();markMeta();ver++}
+function formTouch(F){F.t=now();markMeta();ver++}
 
 /* ---- 엑셀 양식 읽기 (ExcelJS) ---- */
 const cellTxt=v=>{if(v==null)return'';if(v instanceof Date)return fmtT(+v).slice(0,10);
   if(typeof v==='object'){if(v.richText)return v.richText.map(x=>x.text).join('');if('result' in v)return cellTxt(v.result);if(v.text!=null)return cellTxt(v.text);if(v.error)return'';return''}return String(v)};
 const GRPW=/생산연도|위치정보|기록물철정보|이력정보|재책정|전수조사결과|조사결과/;
-const isHd=s=>{const l=nrm(s);return !!l&&l.length<=30&&(GRPW.test(l)||/보존장소|이관|심의|전자화/.test(l)||GUESS.some(([,fn])=>fn(l)))};
+const isHd=s=>{const l=nrm(s);return !!l&&l.length<=30&&(GRPW.test(l)||/보존장소|이관|심의|전자화/.test(l)||GUESS.some(([,fn])=>fn(gl138(l))))};
 const colL=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
 const colN=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n};
 const decR=a=>{const m=/^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(String(a).replace(/\$/g,''));if(!m)return null;return [+m[2],colN(m[1]),+(m[4]||m[2]),colN(m[3]||m[1])]};
 function niceName(grp,leaf){leaf=String(leaf||'').replace(/\s+/g,' ').trim();grp=String(grp||'').replace(/\s+/g,' ').trim();
   if(grp&&/^(시작|종료|변경전|변경후)(\s?연도)?$/.test(leaf))return grp+' '+leaf.replace(/\s?연도$/,'');return leaf}
 function scanSheet(ws){
-  const nc=Math.min(ws.columnCount||0,150);if(!nc)return null;
-  let hs=-1,he=-1;
-  for(let r=1;r<=Math.min(ws.rowCount,30);r++){const row=ws.getRow(r);const hit=new Set();let num=0;
-    /* 병합된 제목 줄(‘기록물 이관 목록’)이 칸마다 되풀이돼도 한 번만 셈: 서로 다른 열 이름이 2개 넘어야 머리글 */
-    let fill=0;for(let c=1;c<=nc;c++){const v=row.getCell(c).value;if(typeof v==='number'||v instanceof Date)num++;else{const t=cellTxt(v).trim();if(t)fill++;if(/^\d{4}([.\-/년]\s?\d{0,2}.*)?$|^\d+$/.test(t))num++;else if(isHd(t))hit.add(nrm(t))}}
-    /* v31: 칸이 모두 글자인 대장에서 첫 기록 줄이 머리글로 읽히던 문제 — 숫자·연도 모양 글자도 숫자로 세고, 머리글 다음 줄은 머리글 이름이 절반 넘을 때만 이어 붙임 */
-    if(hit.size>=2&&num===0&&(hs<0||hit.size*2>=fill)){if(hs<0)hs=r;he=r}else if(hs>0)break}
+  const nc=Math.min(ws.columnCount||0,256);if(!nc)return null;
+  /* v138: 30줄 안의 후보를 모두 보고 열 이름이 가장 많이 맞는 줄을 고름(기관 정보 줄·결재란이 위에 있어도). 위아래로 병합된 칸이 끝나는 줄까지는 머리글 */
+  const L=[];for(let r=1;r<=Math.min(ws.rowCount,30);r++){const row=ws.getRow(r),hit=new Set(),fill=new Set(),T=[];let num=0,down=false;
+    for(let c=1;c<=nc;c++){const cell=row.getCell(c),v=cell.value;if(typeof v==='number'||v instanceof Date){num++;T.push('');continue}const t=cellTxt(v).trim();T.push(nrm(t));if(!t)continue;fill.add(nrm(t));
+      if(/^\d{4}([.\-/년]\s?\d{0,2}.*)?$|^\d+$/.test(t)&&!/(결과|여부|점검|조사)$/.test(t))num++;else if(isHd(t))hit.add(nrm(t));
+      if(cell.isMerged&&!down){const b=ws.getCell(r+1,c);if(b.isMerged&&b.master===cell.master)down=true}}
+    L.push({hit,fill,T,num,down})}
+  /* 윗줄이 머리글 묶음이 아니라 따로 된 정보 줄인지: 병합도 없이 다른 글이 두 칸 넘게 겹치면 */
+  const apart=(a,b)=>!a.down&&a.T.filter((t,i)=>t&&b.T[i]&&t!==b.T[i]&&a.T[i-1]!==t&&a.T[i+1]!==t).length>=2;
+  const W138=/제목|철명|건명|생산(연도|년도)|보존기간|^연번$/;let hs=-1,he=-1,top=0;
+  for(let i=0;i<L.length;i++){const a=L[i];if(a.hit.size<2||a.num)continue;let j=i;const all=new Set(a.hit);
+    while(j+1<L.length){const n=L[j+1];if(!(L[j].down||(n.hit.size>=2&&!n.num&&n.hit.size*2>=n.fill.size&&!apart(L[j],n))))break;j++;n.hit.forEach(x=>all.add(x))}
+    let p=0;for(const x of all)p+=W138.test(x)?3:1;if(p>top){top=p;hs=i+1;he=j+1}}
   if(hs<0)return null;
   const H=[];let last=0;
   for(let r=hs;r<=he;r++){const row=ws.getRow(r);const a=[];for(let c=1;c<=nc;c++){const t=cellTxt(row.getCell(c).value).replace(/([가-힣])[ \t]*\r?\n[ \t]*([가-힣])/g,'$1$2').replace(/\s+/g,' ').trim();a.push(t);if(t)last=Math.max(last,c)}H.push(a)}
@@ -94,8 +109,9 @@ function scanSheet(ws){
   for(let c=1;c<=last;c++){const parts=[];for(const a of H){const v=a[c-1];if(v&&parts[parts.length-1]!==v)parts.push(v)}
     const leaf=parts[parts.length-1]||'',grp=parts.length>1?parts[parts.length-2]:'',top=parts.length>1?parts[0]:'';
     cols.push({c,letter:colL(c),label:parts.join(' › '),leaf,grp,top,nice:niceName(grp,leaf)||`(${colL(c)}열)`})}
-  const score=cols.filter(x=>GUESS.some(([,fn])=>fn(nrm(x.leaf)))).length;
-  return {ws,hs,he,last,cols,score}}
+  const score=cols.filter(x=>{const l=nm138(x);return GUESS.some(([,fn])=>fn(l))}).length;
+  let cut=0;if((ws.columnCount||0)>nc)ws.getRow(he).eachCell((x,c)=>{if(c>nc&&cellTxt(x.value).trim())cut++});
+  return {ws,hs,he,last,cols,score,cut}}
 function buildForm(sc,fname){
   const {ws,hs,he,last,cols}=sc;
   const top=[];
@@ -105,54 +121,67 @@ function buildForm(sc,fname){
     if(r<hs&&cells.some(x=>/작성\s*기준\s*일/.test(String(x.v||'')))){for(const x of cells){const v=x.v;if(typeof v==='number'&&/^(19|20)\d{6}$/.test(String(v))){x.v=null;x.date='num'}else if(typeof v==='string'&&/^\s*(19|20)\d{2}[-./년 ]+\d{1,2}[-./월 ]+\d{1,2}/.test(v)){x.v=null;x.date='str'}}}
     top.push({r,h:row.height||null,cells})}
   const merges=[];for(const a of (ws.model.merges||[])){const d=decR(a);if(!d||d[0]>he||d[1]>last)continue;d[3]=Math.min(d[3],last);d[2]=Math.min(d[2],he);merges.push(d)}
-  const widths=[];for(let c=1;c<=last;c++)widths.push(+(ws.getColumn(c).width||9).toFixed(2));
+  const widths=[];for(let c=1;c<=last;c++)widths.push(+(ws.getColumn(c).width||(ws.properties&&ws.properties.defaultColWidth)||9).toFixed(2));
+  cols.forEach(c=>{if(ws.getColumn(c.c).hidden){c.hid=1;c.show=false}});
   /* 첫 기록 줄의 서식, 값 고르기 목록 */
-  let dstyle=null,dh=null,n=0;const sets=cols.map(()=>new Set()),over=cols.map(()=>false),fill=cols.map(()=>0);
+  let dstyle=null,dh=null,n=0,dm=[];let blank138=null;const mr138=r=>{const a=[];for(let c=1;c<=last;c++){const x=ws.getCell(r,c);if(!x.isMerged||x.master!==x)continue;let e=c;while(e<last&&ws.getCell(r,e+1).master===x)e++;if(e>c)a.push([c,e])}return a};
+  const sets=cols.map(()=>new Set()),over=cols.map(()=>false),fill=cols.map(()=>0);
   const R=Math.min(ws.rowCount,he+30000);
-  for(let r=he+1;r<=R;r++){const row=ws.getRow(r);let any=false;
+  /* v138: 예시·작성요령·칸 번호 줄은 기록이 아님 */
+  const guide=r=>{const t=[];for(let c=1;c<=last;c++){const x=cellTxt(ws.getCell(r,c).value).trim();if(x)t.push(x)}
+    return !!t.length&&(/^(※|\*|[(（<\[【]?\s*(예시|작성\s*요령|작성\s*방법|작성\s*예)|예\))/.test(t[0])||(t.length>=3&&(t.every(x=>x===t[0])||t.every(x=>/^[①-⑳]$/.test(x))||t.every((x,i)=>/^\(?\d+\)?$/.test(x)&&parseInt(x.replace('(',''),10)===parseInt(t[0].replace('(',''),10)+i))))};
+  for(let r=he+1;r<=R;r++){const row=ws.getRow(r);let any=false;if(r<=he+3&&guide(r))continue;
+    if(!dstyle&&!blank138&&r<=he+10){let k=0;for(let c=1;c<=last;c++){const b=row.getCell(c).style;if(b&&(b.border&&Object.keys(b.border).length||b.numFmt||b.font&&b.font.size))k++}if(k*2>=last||mr138(r).length)blank138={r,h:row.height||null}}
     for(let c=1;c<=last;c++){const t=cellTxt(row.getCell(c).value).trim();if(!t)continue;any=true;fill[c-1]++;
       if(!over[c-1]&&!/^[\d.,\s~-]+$/.test(t)){sets[c-1].add(t);if(sets[c-1].size>15)over[c-1]=true}}
-    if(any){n++;if(!dstyle){dstyle=[];dh=row.height||null;for(let c=1;c<=last;c++)dstyle.push(clone(row.getCell(c).style||{}))}}}
-  if(!dstyle){dstyle=top[top.length-1].cells.map(x=>{const s=clone(x.s);if(s.font)s.font.bold=false;delete s.fill;return s})}
+    if(any){n++;if(!dstyle){dm=mr138(r);dstyle=[];dh=row.height||null;for(let c=1;c<=last;c++)dstyle.push(clone(row.getCell(c).style||{}))}}}
+  if(!dstyle&&blank138){dstyle=[];dm=mr138(blank138.r);dh=blank138.h;for(let c=1;c<=last;c++)dstyle.push(clone(ws.getCell(blank138.r,c).style||{}))}
+  if(!dstyle){dstyle=top[top.length-1].cells.map(x=>{const s=clone(x.s);if(s.font){s.font.bold=false;delete s.font.color}delete s.fill;return s})}
   const ps=ws.pageSetup||{};
   const page=ps.orientation?{orientation:ps.orientation,paperSize:ps.paperSize,fitToPage:ps.fitToPage,fitToWidth:ps.fitToWidth,fitToHeight:ps.fitToHeight,scale:ps.scale,margins:ps.margins,horizontalCentered:ps.horizontalCentered}:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
   const F={id:'F'+rid(),name:String(fname||ws.name).replace(/\.xls[xm]?$/i,''),from:String(fname||''),sheet:ws.name,hs,he,nc:last,top,merges,widths,dstyle,dh,page,cols,rowsSeen:n,t:now()};
+  /* v138: 머리글과 기록 줄이 똑같이 옆으로 병합된 칸은 한 칸으로 */
+  dm=dm.filter(([a,b])=>merges.some(m=>m[2]===he&&m[1]===a&&m[3]===b));if(dm.length){F.dm=dm;for(const [a,b] of dm)for(let c=a+1;c<=b;c++)cols[c-1].mh=1}
   guessMap(F.cols);
   F.cols.forEach((c,i)=>{if(!over[i]&&sets[i].size&&['x','form','const'].includes(c.src))c.opts=[...sets[i]].sort(ncmp);
     /* 모든 줄이 같은 값(예: 보존장소 ‘기록관’)이면 처음값으로 */
-    if(c.src==='x'&&c.opts&&c.opts.length===1&&sets[i].size===1&&fill[i]===n/* v37: 빈 줄이 있으면 모든 철 값이 아님 */)c.def=c.opts[0]});
+    if(c.src==='x'&&c.opts&&c.opts.length===1&&sets[i].size===1&&n>=3/* v138: 한두 줄짜리는 예시일 수 있음 */&&fill[i]===n/* v37: 빈 줄이 있으면 모든 철 값이 아님 */)c.def=c.opts[0]});
   return F}
 /* v37: 이름이 같은 열이 셋 이상이거나 손으로 바꿀 때 같은 칸을 함께 쓰던 문제 → 겹치지 않는 이름 */
-function colKey37(cols,c,k){const used=new Set(cols.filter(x=>x!==c&&x.src==='x').map(x=>x.key));let r=k,i=2;while(used.has(r))r=k+'·'+i++;return r}
-function guessMap(cols){const used=new Set(),keys=new Set();
-  for(const c of cols){const l=nrm(c.leaf);c.src='x';delete c.def;
-    if(!l||/실제서가번호/.test(l)){c.src='blank';continue}
-    for(const [k,fn] of GUESS){if(used.has(k))continue;if(fn(l)){c.src=k;used.add(k);break}}
-    if(c.src==='x'){let k=l;if(keys.has(k))k=nrm(c.grp)+'·'+l;{const b=k;let i=2;while(keys.has(k))k=b+'·'+i++}keys.add(k);c.key=k}}}
+function colKey37(cols,c,k){const used=new Set(cols.filter(x=>x!==c&&x.key).map(x=>x.key));let r=k,i=2;while(used.has(r))r=k+'·'+i++;return r}
+function guessMap(cols){const keys=new Set();
+  const nm=cols.map(nm138);cols.forEach(c=>{c.src=c.mh||!nrm(c.leaf)||/실제서가번호/.test(nrm(c.leaf))?'blank':'x';delete c.def;delete c.key});
+  /* v138: 왼쪽부터 먼저 맞은 열이 차지하던 것 → 칸마다 가장 잘 맞는 열 */
+  for(const [k,fn] of GUESS){let best=null,bp=99;cols.forEach((c,i)=>{if(c.src!=='x'||!nm[i]||!fn(nm[i])||no138(k,nm[i]))return;const p=pr138(k,nm[i],c);if(p<bp){bp=p;best=c}});if(best)best.src=k}
+  for(const c of cols){if(c.src!=='x')continue;const l=nrm(c.leaf);let k=l;if(keys.has(k))k=nrm(c.grp)+'·'+l;{const b=k;let i=2;while(keys.has(k))k=b+'·'+i++}keys.add(k);c.key=k}}
 async function formFromFile(f){
   if(!/\.xls[xm]$/i.test(f.name))throw new Error('양식은 .xlsx 파일만 읽습니다. 엑셀에서 ‘다른 이름으로 저장 > Excel 통합 문서(.xlsx)’로 바꿔 주세요.');
   if(typeof ExcelJS==='undefined')throw new Error('엑셀 도구를 불러오지 못했습니다');
-  const wb=new ExcelJS.Workbook();try{await wb.xlsx.load(await readBuf(f))}catch(e){quiet(e);throw new Error('엑셀 파일을 열지 못했습니다. 암호를 풀었는지, 엑셀에서 열리는지 확인하고 ‘다른 이름으로 저장 > Excel 통합 문서(.xlsx)’로 다시 저장해 고르세요.')}  /* v39: 영어 내부 오류 대신 할 일을 알려 줌 */
-  let best=null;wb.eachSheet(ws=>{const s=scanSheet(ws);if(s&&(!best||s.score>best.score))best=s});
+  const wb=new ExcelJS.Workbook();try{await wb.xlsx.load(await readBuf(f),{ignoreNodes:['dataValidations']})}catch(e){quiet(e);throw new Error('엑셀 파일을 열지 못했습니다. 암호를 풀었는지, 엑셀에서 열리는지 확인하고 ‘다른 이름으로 저장 > Excel 통합 문서(.xlsx)’로 다시 저장해 고르세요.')}  /* v39: 영어 내부 오류 대신 할 일을 알려 줌 */
+  let best=null;wb.eachSheet(ws=>{const s=scanSheet(ws);if(s&&ws.state&&ws.state!=='visible')s.score-=1000;/* v138: 숨긴 시트는 보이는 시트가 없을 때만 */if(s&&(!best||s.score>best.score))best=s});if(best&&best.score<-500)best.score+=1000;
   if(!best||best.score<2)throw new Error('머리글(제목·생산연도·보존기간 같은 열 이름)을 찾지 못했습니다. 시트의 첫 30줄 안에 ‘기록물철 제목’·‘생산연도’·‘보존기간’ 같은 열 이름 줄이 있어야 합니다. 시트 보호가 걸려 있으면 풀고 다시 저장해 고르세요.');  /* v39 */
-  return buildForm(best,f.name)}
+  const F=buildForm(best,f.name);F.cut=best.cut||undefined;
+  const cnt=new Map();for(const c of F.cols)cnt.set(c.nice,(cnt.get(c.nice)||0)+1);for(const c of F.cols){if(c.src==='x'&&c.grp&&c.nice===c.leaf&&(cnt.get(c.nice)>1||/^(일자|일시|번호|담당자|구분|사유|건수)$/.test(nrm(c.leaf))))c.nice=c.grp+' '+c.nice;c.g=c.src;if(c.def)c.gd=c.def}
+  return F}
 
 /* ---- 양식대로 엑셀 쓰기 ---- */
 const DEFST={font:{size:9},alignment:{vertical:'middle',horizontal:'center',wrapText:true},border:{top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}};
+const dateNf138=s=>/[ymdhs]/i.test(String(s&&s.numFmt||'').replace(/"[^"]*"|\[[^\]]*\]|\\.|General/gi,''));
 const TEXTSRC=new Set(['id','shelf','title','note','regNo','dept','task','opinion','at','by','flags','cond','vol','org','found','ok','reg','form','ret']);
 /* 값 바꾸기: 기관 시스템이 코드를 받는 칸 (예: 영구=40, 준영구=25, 미등록=N). ‘원래 값=바꿀 값’을 쉼표·줄로 나눠 적음 */
-function vmapParse(t){const m=new Map();for(const p of String(t||'').split(/[,;\n]+/)){const i=p.indexOf('=');if(i<1)continue;const a=p.slice(0,i).trim(),b=p.slice(i+1).trim();if(a)m.set(a,b)}return m}
+function vmapParse(t){const m=new Map(),bad=[];m.bad=bad;for(const L of String(t||'').split(/[;\n]+/)){let h='';for(const q of L.split(',')){const p=h?h+','+q:q,i=p.lastIndexOf('=');if(i<1){h=p;continue}h='';const a=p.slice(0,i).trim(),b=p.slice(i+1).trim();if(a)m.set(a,b)}if(h.trim())bad.push(h.trim())}return m}
 const VMAPC=new Map();
-function vmapApply(col,v){if(!col.vmap||v==null)return v;let m=VMAPC.get(col.vmap);if(!m){m=vmapParse(col.vmap);VMAPC.set(col.vmap,m)}const k=String(v).trim();if(m.has(k))return m.get(k);const k2=k.replace(/년$/,'');return k2!==k&&m.has(k2)?m.get(k2):v}
+function vmapApply(col,v){if(!col.vmap||v==null)return v;if(col.src==='cond'&&/, /.test(v))return String(v).split(', ').map(x=>vmapApply(col,x)).join(', ');let m=VMAPC.get(col.vmap);if(!m){m=vmapParse(col.vmap);VMAPC.set(col.vmap,m)}const k=String(v).trim();if(m.has(k))return m.get(k);const k2=k.replace(/년$/,'');return k2!==k&&m.has(k2)?m.get(k2):v}
 function cellVal(col,it,ctx,st){const s=TS[col.src]||TS.blank;let v=vmapApply(col,s[1](it,ctx,col));if(v==null)return null;
   if(typeof v==='number')return v;v=String(v);if(v==='')return null;
   if(TEXTSRC.has(col.src))return v;
   const nf=(st&&st.numFmt)||'';
   if(/0000.?.?-.?.?00/.test(nf)){const m=/^(\d{4})[-./년\s]*(\d{1,2})[-./월\s]*(\d{1,2})일?$/.exec(v);if(m)return +(m[1]+pad(+m[2])+pad(+m[3]))}
+  if(dateNf138(st)){const m=/^(\d{4})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.exec(v);if(m)return m[1]+'-'+m[2]+'-'+m[3]}
   if(/^[1-9]\d{0,8}$/.test(v))return +v;
   return v}
 const ymd=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
-function dateFill(v,row){if(typeof v!=='string'||!/작성\s*기준\s*일/.test(v)||(row&&row.cells.some(x=>x.date)))return v;return v.replace(/(작성\s*기준\s*일\s*[:：]?\s*).*$/,`$1${ymd()}`)}
+function dateFill(v,row){if(typeof v!=='string'||!/작성\s*기준\s*일/.test(v)||(row&&row.cells.some(x=>x.date)))return v;return v.replace(/(작성\s*기준\s*일\s*[:：]?\s*)(\d{4}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}(?:\s*[일.])?|[\s\d._년월일○-]*)/,(m,a)=>a+ymd())}
 const dateCell=x=>x.date==='num'?+ymd().replace(/-/g,''):ymd();
 /* opt.ledger: 휴대폰 점검 관리자용 (전수조사 결과 칸은 빼고, 임시번호 칸이 없으면 연번에 임시번호) */
 /* 2차 대조용 대장에 남기는 열: 전수조사 결과 칸은 뺌 */
@@ -177,12 +206,14 @@ function formSheet(wb,F,R,opt={}){
   for(const [r1,c1,r2,c2] of F.merges){const ks=keep.filter(c=>c.c>=c1&&c.c<=c2);if(!ks.length)continue;
     const n1=ni.get(ks[0].c),n2=ni.get(ks[ks.length-1].c);
     if(ks[0].c!==c1){const tr=F.top.find(x=>x.r===r1);const mv=tr&&tr.cells[c1-1];if(mv){const cell=ws.getCell(r1,n1);cell.value=mv.date?dateCell(mv):mv.v==null?null:dateFill(mv.v,tr);if(mv.s)cell.style=clone(mv.s)}}
-    if(n1===n2&&r1===r2)continue;try{ws.mergeCells(r1,n1,r2,n2)}catch(e){quiet(e)}}
-  const st=keep.map(c=>{const s=F.dstyle&&F.dstyle[c.c-1];return s&&Object.keys(s).length?s:DEFST});
+    if(n1===n2&&r1===r2)continue;try{ws.mergeCellsWithoutStyle(r1,n1,r2,n2)}catch(e){quiet(e)}}
+  const st=keep.map(c=>{const s=F.dstyle&&F.dstyle[c.c-1];return s&&Object.keys(s).length?s:DEFST}),gen138=st.map(s=>dateNf138(s)?{...s,numFmt:'General'}:null);/* v138: 날짜 서식 칸의 연도 숫자(2010)가 1905년으로 보였음 */
   const ctx={ck,seq:0,noId:!hasId&&!opt.ledger};
   const sm=opt.ser37||serials37(R);
   R.forEach((it,k)=>{ctx.seq=sm.get(it.id)??k+1;const row=ws.getRow(F.he+1+k);if(F.dh)row.height=F.dh;
-    keep.forEach((c,i)=>{const cell=row.getCell(i+1);cell.style=st[i];const v=opt.cell?opt.cell(c,it,ctx,st[i]):cellVal(c,it,ctx,st[i]);if(v!=null)cell.value=v})});
+    keep.forEach((c,i)=>{const cell=row.getCell(i+1);cell.style=st[i];const v=opt.cell?opt.cell(c,it,ctx,st[i]):cellVal(c,it,ctx,st[i]);if(v!=null){cell.value=v;if(gen138[i]&&!opt.cell&&typeof v==='number'&&v<100000)cell.style=gen138[i]}})});
+  keep.forEach((c,i)=>{if(c.hid)ws.getColumn(i+1).hidden=true});
+  if(F.dm&&keep.length===F.cols.length&&R.length<=3000)R.forEach((it,k)=>{for(const [a,b] of F.dm)ws.mergeCellsWithoutStyle(F.he+1+k,a,F.he+1+k,b)});
   return {ws,keep}}
 /* v45: 생산부서(실과)별 시트. 부서 순서는 가나다(빈 부서는 맨 뒤), 시트 안 줄 순서는 고른 ‘줄 순서’ 그대로 */
 function split45(R){const m=new Map();for(const x of R){const d=dNow58(x.dept);if(!m.has(d))m.set(d,[]);m.get(d).push(x)}
@@ -200,6 +231,7 @@ async function formXlsx(name,R,opt){
   const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
 
 /* ---- 양식 화면 ---- */
+let sw138=null;
 function renderForm(){if(!M)return;const F=form();
   const own=Object.values(M.forms||{}).filter(f=>f.id!=='base'&&!f.del);
   $('#fmSel').innerHTML=`<option value="base">${esc((M.forms&&M.forms.base||FORM0).name)}</option>`+own.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
@@ -210,37 +242,47 @@ function renderForm(){if(!M)return;const F=form();
   const opts=k=>TSORD.map(s=>`<option value="${s}" ${s===k?'selected':''}>${esc(TS[s][0])}</option>`).join('');
   $('#fmMap').innerHTML=`<table class="t fmmap"><thead><tr><th>열</th><th>양식의 열 이름</th><th>들어갈 값</th><th>값 (고정값·처음값)</th><th>값 바꾸기 (기관 코드)</th><th>입력 화면</th></tr></thead><tbody>${F.cols.map((c,i)=>`<tr><td class="n">${esc(c.letter)}</td><td>${esc(c.label||'(이름 없음)')}</td><td><select data-src="${i}">${opts(c.src)}</select></td><td>${c.src==='x'||c.src==='const'?`<input data-def="${i}" value="${esc(c.def||'')}" placeholder="${c.src==='const'?'모든 철에 넣을 값':'비우면 빈칸'}" ${c.opts?`list="fmo${i}"`:''}>${c.opts?`<datalist id="fmo${i}">${c.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`:''}</td><td>${c.src==="blank"?"":`<input data-vmap="${i}" value="${esc(c.vmap||'')}" placeholder="예: 영구=40, 준영구=25" style="min-width:12em">`}</td><td>${c.src==='x'?`<label class="row sm"><input type="checkbox" data-show="${i}" ${c.show!==false?'checked':''} style="width:auto;min-height:0"> 보이기</label>`:''}</td></tr>`).join('')}</tbody></table>
    <p class="xs mut" style="margin-top:6px">기관 기록관리시스템 등록 양식처럼 코드를 받는 칸은 ‘값 바꾸기’에 <b>원래 값=바꿀 값</b>을 적습니다 (예: 보존기간 칸 ‘영구=40, 준영구=25, 30=30’). 적지 않은 값은 그대로 나갑니다. ‘철마다 입력’ 칸은 입력 화면 [더 보기]에 그 이름으로 나오고, 앞 철 값을 이어받습니다. 같은 값(예: 보존장소)은 ‘모든 철 같은 값’이 편합니다.</p>`;
-  $$('[data-src]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();const c=G.cols[+s.dataset.src];const v=s.value;
-    if(ONE.has(v)){const o=G.cols.find(x=>x!==c&&x.src===v);if(o){o.src='x';o.key=colKey37(G.cols,o,o.key||nrm(o.leaf)||o.letter);toast(`${o.letter}열의 ‘${TS[v][0]}’는 ‘철마다 입력’으로 바꿨습니다`)}}
-    c.src=v;if(v==='x')c.key=colKey37(G.cols,c,c.key||nrm(c.leaf)||c.letter);formTouch(G);renderForm();paintFormLabels()});
-  $$('[data-def]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.def].def=s.value.trim();formTouch(G);$('#fmPrev').innerHTML=formPreview(G)});
-  $$('[data-vmap]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();const v=s.value.trim();G.cols[+s.dataset.vmap].vmap=v||undefined;formTouch(G);$('#fmPrev').innerHTML=formPreview(G);if(v)toast(`값 바꾸기 ${vmapParse(v).size}개를 넣었습니다`)});
-  $$('[data-show]',$('#fmMap')).forEach(s=>s.onchange=()=>{const G=formMine();G.cols[+s.dataset.show].show=s.checked;formTouch(G)});
+  $$('[data-src]',$('#fmMap')).forEach(s=>s.onchange=()=>{if(ro65())return renderForm();const G=formMine(),i=+s.dataset.src;if(sw138&&sw138.id===G.id&&sw138.i===i&&sw138.t===G.t)G.cols=clone(sw138.cols);else sw138={id:G.id,i,cols:clone(G.cols)};const c=G.cols[i];const v=s.value;
+    if(ONE.has(v)){const o=G.cols.find(x=>x!==c&&x.src===v);if(o){o.t=now();o.src='x';o.key=colKey37(G.cols,o,o.key||nrm(o.leaf)||o.letter);toast(`${o.letter}열을 ‘철마다 입력’으로 바꿨습니다 (${TS[v][0]} 값은 이제 ${c.letter}열에 들어감)`)}}
+    c.t=now();c.src=v;if(v==='x')c.key=colKey37(G.cols,c,c.key||nrm(c.leaf)||c.letter);formTouch(G);sw138.t=G.t;renderForm();paintFormLabels();$(`#fmMap [data-src="${i}"]`).focus()});
+  $$('[data-def]',$('#fmMap')).forEach(s=>s.onchange=()=>{if(ro65())return renderForm();const G=formMine();G.cols[+s.dataset.def].def=s.value.trim();G.cols[+s.dataset.def].t=now();formTouch(G);paintFormLabels();$('#fmPrev').innerHTML=formPreview(G)});
+  $$('[data-vmap]',$('#fmMap')).forEach(s=>s.onchange=()=>{if(ro65())return renderForm();const G=formMine();const v=s.value.trim();G.cols[+s.dataset.vmap].vmap=v||undefined;G.cols[+s.dataset.vmap].t=now();formTouch(G);$('#fmPrev').innerHTML=formPreview(G);if(v){const m=vmapParse(v);toast(`값 바꾸기 ${m.size}개: ${[...m].slice(0,4).map(([a,b])=>a+' → '+b).join(' · ')}${m.size>4?' …':''}${m.bad.length?` · 읽지 못함: ${m.bad.join(' / ')}`:''}`,m.bad.length?'w':'')}});
+  $$('[data-show]',$('#fmMap')).forEach(s=>s.onchange=()=>{if(ro65())return renderForm();const G=formMine();G.cols[+s.dataset.show].show=s.checked;G.cols[+s.dataset.show].t=now();formTouch(G)});
   if($('#fmDel'))$('#fmDel').onclick=async()=>{const v=await modal(`<h3>‘${esc(F.name)}’ 양식을 지웁니다</h3><p class="sm">입력한 철은 그대로입니다. 기본 양식으로 돌아갑니다.${xn66(F)?` 이 양식에만 있는 ‘철마다 입력’ 칸에 적은 값(${xn66(F).toLocaleString()}철)은 지워지지 않지만 기본 양식 목록에는 나오지 않습니다.`:''} 지우기 전 상태는 [작업 도구 › 복구 지점]에 남깁니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v||ro65())return;snapTake('양식 지우기 전',true);/* v66 B5·B15: 지운 양식(열 연결·값 바꾸기)을 되찾을 길이 없었음 → 복원 지점. 읽기 전용이면 막음 */M.forms[F.id]={id:F.id,del:1,t:now(),name:F.name,cols:[]};M.formId='base';M.formT=now();markMeta();ver++;renderForm();paintFormLabels()};
   /* v39: 손본 것이 있으면 무엇이 사라지는지 세어 한 번 묻고, 지금 쓰는 양식(M.formId)은 건드리지 않음 */
-  if($('#fmReset'))$('#fmReset').onclick=async()=>{const cur=M.forms.base;if(cur&&(JSON.stringify(cur.cols)!==JSON.stringify(FORM0.cols)||cur.name!==FORM0.name)){const vm=cur.cols.filter(c=>c.vmap).length,cs=cur.cols.filter(c=>c.src==='const').length;
+  if($('#fmReset'))$('#fmReset').onclick=async()=>{const cur=M.forms.base;if(cur&&(JSON.stringify(cur.cols)!==JSON.stringify(FORM0.cols)||cur.name!==FORM0.name)){const vm=cur.cols.filter(c=>c.vmap).length,cs=cur.cols.filter((c,i)=>c.src==='const'&&(FORM0.cols[i]?.src!=='const'||(FORM0.cols[i].def||'')!==(c.def||''))).length;
     if(!await ask61(`기본 양식을 처음대로 되돌릴까요?\n고친 열 연결${vm?` · 값 바꾸기 ${vm}개`:''}${cs?` · 고정값 ${cs}개`:''} · 보이기 설정이 모두 사라집니다. 되돌리기 전 상태는 [작업 도구 › 복구 지점]에 남깁니다`,{ok:'처음대로',danger:true}))return}
-    if(ro65())return;snapTake('기본 양식 되돌리기 전',true);/* v66 B5 */const b=clone(FORM0);b.t=now();M.forms.base=b;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast('기본 양식을 처음대로 되돌렸습니다')}}
-function formPreview(F){
+    if(ro65())return;snapTake('기본 양식 되돌리기 전',true);/* v66 B5 */const b=clone(FORM0);b.t=b.r=now();M.forms.base=b;markMeta();ver++;renderForm();paintFormLabels();toast('기본 양식을 처음대로 되돌렸습니다')}}
+function formPreview(F){const cell138=LG()&&LG().fid===F.id?ledCell61(false):cellVal;
   const span=new Map(),hide=new Set();
   for(const [r1,c1,r2,c2] of F.merges){span.set(r1+':'+c1,[r2-r1+1,c2-c1+1]);for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(r!==r1||c!==c1)hide.add(r+':'+c)}
-  const css=s=>{const a=[];if(s&&s.fill&&s.fill.fgColor&&s.fill.fgColor.argb&&s.fill.pattern==='solid'){const h=String(s.fill.fgColor.argb).slice(-6);if(/^[0-9a-fA-F]{6}$/.test(h))a.push(`background:#${h}`)};if(s&&s.font&&s.font.bold)a.push('font-weight:700');if(s&&s.alignment&&/^(left|center|right|justify|centerContinuous|fill|distributed)$/.test(s.alignment.horizontal))a.push(`text-align:${s.alignment.horizontal==='centerContinuous'?'center':s.alignment.horizontal}`);return a.join(';')};
+  const css=s=>{const a=[];if(s&&s.fill&&s.fill.fgColor&&s.fill.fgColor.argb&&s.fill.pattern==='solid'){const h=String(s.fill.fgColor.argb).slice(-6);if(/^[0-9a-fA-F]{6}$/.test(h)){const n=parseInt(h,16),k=(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114<140?'#fff':'#172026';a.push(`background:#${h}`,`color:${k}!important`,`-webkit-text-fill-color:${k}!important`)}};if(s&&s.font&&s.font.bold)a.push('font-weight:700');if(s&&s.alignment&&/^(left|center|right|justify|centerContinuous|fill|distributed)$/.test(s.alignment.horizontal))a.push(`text-align:${s.alignment.horizontal==='centerContinuous'?'center':s.alignment.horizontal}`);return a.join(';')};
   const W=F.widths.map(w=>Math.max(28,Math.round(w*7.2)));
   const rows=F.top.map(tr=>`<tr>${tr.cells.map((x,i)=>{const k=tr.r+':'+(i+1);if(hide.has(k))return'';const sp=span.get(k);return `<td${sp?` rowspan="${sp[0]}" colspan="${sp[1]}"`:''} style="${css(x.s)}${tr.r<F.hs&&!sp?';white-space:nowrap;overflow:visible;text-align:left':''}">${esc(x.date?ymd():x.v==null?'':dateFill(String(x.v),tr))}</td>`}).join('')}</tr>`).join('');
-  const A37=M?outRows():[],sm=serials37(A37),L=A37.slice(0,3);const ck=checks();const ctx={ck,seq:0,noId:!F.cols.some(c=>c.src==='id')};
+  if(M)outScopeInfo();const A37=M?outRows():[],sm=serials37(A37),L=A37.slice(0,3);const ck=checks();const ctx={ck,seq:0,noId:!F.cols.some(c=>c.src==='id')};
   const src=`<tr class="src">${F.cols.map(c=>`<td title="${esc((TS[c.src]||TS.blank)[0])}">${c.src==='blank'?'':esc(c.src==='const'?(c.def||'(빈 값)'):(TS[c.src]||TS.blank)[0].replace(/\s*\(.*\)$/,''))}</td>`).join('')}</tr>`;
-  const data=L.map((it,k)=>{ctx.seq=sm.get(it.id)??k+1;return `<tr>${F.cols.map((c,i)=>{const v=cellVal(c,it,ctx,F.dstyle&&F.dstyle[i]);return `<td>${esc(v??'')}</td>`}).join('')}</tr>`}).join('');
+  const data=L.map((it,k)=>{ctx.seq=sm.get(it.id)??k+1;return `<tr>${F.cols.map((c,i)=>{const v=cell138(c,it,ctx,F.dstyle&&F.dstyle[i]);return `<td>${esc(v instanceof Date?v.toISOString().slice(0,10):v??'')}</td>`}).join('')}</tr>`}).join('');
   return `<table class="fmt"><colgroup>${W.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tbody>${rows}${src}${data}</tbody></table><p class="xs mut" style="margin:6px 0 0">파란 줄: 열마다 들어갈 값${L.length?' · 그 아래: 지금 목록의 앞 '+L.length+'철 (엑셀과 같은 값)':''}</p>`}
-$('#fmSel').onchange=()=>{M.formId=$('#fmSel').value;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast(`‘${form().name}’ 양식을 씁니다`)};
+$('#fmSel').onchange=()=>{if(ro65())return renderForm();M.formId=$('#fmSel').value;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();toast(`‘${form().name}’ 양식을 씁니다`)};
 $('#fmLoad').onclick=async()=>{const [f]=await pickFiles('.xlsx,.xlsm');if(!f)return;
   toast('양식을 읽는 중입니다… (큰 파일은 몇 초 걸립니다)');
   let F;try{F=await formFromFile(f)}catch(e){console.warn(e);await modal(`<h3>양식을 읽지 못했습니다</h3><p>${esc(/[가-힣]/.test(e&&e.message||'')?e.message:'파일 내용을 읽는 중 문제가 생겼습니다. 엑셀에서 열어 .xlsx로 다시 저장한 뒤 불러와 보세요.')}</p>`/* v66: 영어 오류 문구를 그대로 보였음 */,[{label:'확인',v:1,cls:'p'}]);return}
   const m=F.cols.filter(c=>!['x','blank'].includes(c.src));
   /* v66 B10: 같은 양식 파일을 다시 불러오면 같은 이름 양식이 계속 늘었음 → 이름·시트가 같은 양식이 있으면 그 자리를 새 내용으로 바꿈(값 바꾸기·고정값은 같은 열 이름끼리 옮김) */
   const same66=Object.values(M.forms||{}).find(x=>x&&!x.del&&x.id!=='base'&&!(LG()&&LG().fid===x.id)/* 대장 양식은 [대장 점검]이 관리 */&&x.name===F.name&&x.sheet===F.sheet);
-  if(same66){F.id=same66.id;for(const c of F.cols){const o=same66.cols.find(y=>y.label===c.label&&y.letter===c.letter);if(o){if(o.vmap)c.vmap=o.vmap;if(o.src==='const'){c.src='const';c.def=o.def}if(o.show!=null)c.show=o.show}}}
+  let lost138=0,lostN=[];if(same66){F.id=same66.id;const nth=(A,c)=>A.filter(y=>y.label===c.label).indexOf(c),took=[];
+    for(const c of F.cols){const o=same66.cols.filter(y=>y.label===c.label)[nth(F.cols,c)];if(!o)continue;took.push(o);
+      if(o.vmap)c.vmap=o.vmap;if(o.show!=null)c.show=o.show;
+      if(o.src==='const'||(o.g!=null&&o.src!==o.g)){if(ONE.has(o.src)){const z=F.cols.find(y=>y!==c&&y.src===o.src);if(z)z.src='x'}c.src=o.src;if(o.src==='const')c.def=o.def}
+      if(c.src==='x'){if(o.src==='x'&&o.key){c.key=o.key;c.k0=1}if(o.g!=null&&(o.def||'')!==(o.gd||''))c.def=o.def}}
+    /* v138: 옛 열의 값 이름(key)을 물려받고, 새 열은 겹치지 않는 이름을 받음 */
+    const uk=new Set(F.cols.filter(c=>c.k0&&c.src==='x').map(c=>c.key).concat(same66.cols.filter(c=>c.src==='x'&&c.key).map(c=>c.key)));
+    for(const c of F.cols){if(c.src==='x'&&!c.k0){const b=c.key||nrm(c.leaf)||c.letter;let k=b,i=2;while(uk.has(k))k=b+'·'+i++;uk.add(k);c.key=k}delete c.k0}
+    const nk=new Set(F.cols.filter(c=>c.src==='x').map(c=>c.key)),gone=same66.cols.filter(c=>c.src==='x'&&c.key&&!nk.has(c.key));
+    const has=(it,c)=>it.x&&it.x[c.key]!=null&&it.x[c.key]!=='';lostN=gone.filter(c=>[...I.values()].some(it=>!it.del&&has(it,c))).map(c=>c.nice);lost138=[...I.values()].filter(it=>!it.del&&gone.some(c=>has(it,c))).length}
+  const miss138=[['title','제목'],['yr','생산연도'],['ret','보존기간'],['dept','생산부서']].filter(([k])=>!F.cols.some(c=>c.src===k||(k==='yr'&&(c.src==='y1'||c.src==='y2')))).map(x=>x[1]);
   const v=await modal(`<h3>‘${esc(F.name)}’ 양식</h3><p class="sm">시트 <b>${esc(F.sheet)}</b> · 머리글 ${F.hs}~${F.he}행 · 열 ${F.cols.length}개${F.rowsSeen?` · 기록 ${F.rowsSeen.toLocaleString()}줄은 가져오지 않음 (머리글·서식·값 목록만 씀)`:''}</p>
    <p class="sm">자동 연결 ${m.length}열: ${m.map(c=>`${c.letter} ${esc(c.nice)}→${esc(TS[c.src][0].replace(/\s*\(.*\)$/,''))}`).join(', ')}</p>
-   <p class="sm">나머지 ${F.cols.filter(c=>c.src==='x').length}열은 ‘철마다 입력’ 칸이 됩니다. 쓰고 나서 [열마다 들어갈 값]에서 고칠 수 있습니다.</p>${same66?'<p class="sm"><b>같은 이름의 양식이 이미 있어 새 내용으로 바꿉니다.</b> 손본 값 바꾸기·고정값은 같은 열에 옮겨 둡니다.</p>':''}`,[{label:'취소',v:null},{label:'이 양식 쓰기',v:1,cls:'p'}]);
-  if(!v||ro65())return;M.forms=M.forms||{};F.t=now();M.forms[F.id]=F;M.formId=F.id;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();$('#fmMapBox').open=true;toast('양식을 저장했습니다. 입력 칸 이름과 목록대장 엑셀이 이 양식을 따릅니다')};
+   <p class="sm">나머지 ${F.cols.filter(c=>c.src==='x').length}열은 ‘철마다 입력’ 칸이 됩니다. 쓰고 나서 [열마다 들어갈 값]에서 고칠 수 있습니다.</p>${same66?'<p class="sm"><b>같은 이름의 양식이 이미 있어 새 내용으로 바꿉니다.</b> 손본 값 바꾸기·고정값은 같은 열에 옮겨 둡니다.</p>':''}${miss138.length?`<p class="sm"><b>이어진 열이 없음:</b> ${miss138.join(', ')}. 양식에 그 열이 있으면 [열마다 들어갈 값]에서 고르세요.</p>`:''}${lost138?`<p class="sm"><b>값을 적은 칸이 새 양식에 없습니다:</b> ${esc(lostN.join(', '))} (${lost138.toLocaleString()}철). 값은 지워지지 않지만 이 양식 목록에는 나오지 않습니다.</p>`:''}${F.cut?`<p class="sm"><b>열이 너무 많아 뒤 ${F.cut}열은 읽지 못했습니다.</b></p>`:''}`,[{label:'취소',v:null},{label:'이 양식 쓰기',v:1,cls:'p'}]);
+  if(!v||ro65())return;M.forms=M.forms||{};F.t=F.r=now();M.forms[F.id]=F;M.formId=F.id;M.formT=now();markMeta();ver++;renderForm();paintFormLabels();$('#fmMapBox').open=true;toast('양식을 저장했습니다. 입력 칸 이름과 목록대장 엑셀이 이 양식을 따릅니다')};
 

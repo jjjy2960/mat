@@ -235,6 +235,7 @@ table.fmt tr.src td{background:var(--blueb);color:var(--blue);font-weight:700;fo
 table.fmmap td{vertical-align:middle}
 table.fmmap select,table.fmmap input{min-height:36px;padding:3px 6px;font-size:var(--fs-2)}
 table.fmmap tbody tr{cursor:default}
+table.fmmap select{min-width:12em}
 .rkrows{display:grid;gap:8px}
 .rkrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f6f8f9;border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
 .rkrow .rkl{font-size:var(--fs-1);font-weight:700;color:var(--mut)}

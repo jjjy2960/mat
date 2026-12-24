@@ -4,7 +4,8 @@
 const dNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('dept',s):s};
 const tNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('task',s):s};/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
 /* v135: 기준표에서 단위과제 찾기. 통합 전 이름을 적으면 저장할 때 이름만 새것으로 바뀌고, 보존기간은 앞 철에서 이어받은 값이 그대로 저장됐음(5년 단위과제가 10년으로) → 통합한 이름으로 찾음 */
-function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),by=n=>{/* v137: 기준표에는 통합 전 부서명이 남아 있어, 다른 부서의 보존기간이 들어갔음. 그 부서 줄도 부서 없는 줄도 없고 값이 여럿이면 채우지 않음 */const A=T.filter(x=>x.name===n);return !d?A[0]:A.find(x=>x.dept===d)||A.find(x=>x.dept&&dNow58(x.dept)===d)||A.find(x=>!x.dept)||(A.every(x=>x.ret===A[0].ret)?A[0]:undefined)},raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
+function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),one=(L,f)=>new Set(L.map(f)).size===1,
+  by=n=>{const L=T.filter(x=>x.name===n);if(!L.length)return;const r=d&&(L.find(x=>x.dept===d)||L.find(x=>x.dept&&dNow58(x.dept)===d))||L.find(x=>!x.dept)||{...L[0],dept:one(L,x=>dNow58(x.dept))?L[0].dept:'',ret:one(L,x=>x.ret)?L[0].ret:''};return r.ret==='모름'?{...r,ret:''}:r},raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
 const dSig58=()=>{if(!M)return '';const A=nmA('dept');let t=0,n=0;for(const k in A){n++;t=Math.max(t,A[k].t||0)}return n+':'+t};
 function dUse58(){const m=new Map();for(const it of I.values()){if(it.del)continue;const v=String(it.dept||'').trim();if(!v)continue;const c=m.get(v)||{l:0,g:0};isLed(it)?c.g++:c.l++;m.set(v,c)}
   for(const d of M.codes.depts||[])if(!m.has(d))m.set(d,{l:0,g:0});return m}
