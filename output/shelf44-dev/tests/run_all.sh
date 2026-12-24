@@ -292,6 +292,8 @@ DEV="Galaxy Tab S7+ landscape" run t_v134 node t_v134.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_checks134 node t_checks134.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v135 node t_v135.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v136 node t_v136.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v137 node t_v137.js "$F"   # v137 [목록 정리]: 검사·막대·고치기 칸·이름 정리·번호 겹침·되돌리기
+run t_v137_pc node t_v137.js "$F"
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)
