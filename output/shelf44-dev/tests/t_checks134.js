@@ -1,4 +1,4 @@
-// v134 점검: 바뀐 것만 다시 보는 checks()가 전체를 처음부터 보는 옛 점검(v133, 아래 oldChecks 그대로)과 늘 같은지.
+// v134 점검: 바뀐 것만 다시 보는 checks()가 전체를 처음부터 보는 옛 점검(v133의 것. 상자 섞임의 뜻만 v134와 같게)과 늘 같은지.
 // 까다로운 자료로 철을 무작위로 바꾸고 지우고 되살리고 번호·상자·서가·기준표·무시한 중복을 바꾸며 매번 비교
 const run=require('./base.js');const SEED=+(process.env.SEED||0),N=+(process.env.N||700);
 const OLD=String.raw`function oldChecks(){
@@ -37,7 +37,7 @@ const OLD=String.raw`function oldChecks(){
   for(const [k,g] of volG){const n=g.reduce((a,v)=>Math.max(a,v.n),0);const have=new Set(g.map(v=>v.k));let gap=false;gap=!Number.isSafeInteger(n)||n<1||have.size!==n||g.some(v=>v.n!==n||v.k<1||v.k>n)||g.length!==have.size;
     if(gap)for(const it of volI.get(k)||[])add(it.id,'volgap')}
   const boxMix=new Map(), boxDev=new Map();
-  for(const [b,g] of boxG){const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret||'')),ts=new Set(g.map(x=>x.task||''));
+  for(const [b,g] of boxG){const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret==='모름'?'':x.ret||'')),ts=new Set(g.map(x=>nmResolve('task',x.task)));
     if(ys.size>1||rs.size>1||ts.size>1){boxMix.set(b,{ys:[...ys],rs:[...rs],ts:[...ts]});g.forEach(x=>add(x.id,'boxmix'))}
     {const lc=(M.boxes[b]&&M.boxes[b].loc)||bxMode(g);if(lc)for(const x of g)if(!isLed(x)&&x.shelf!==lc)add(x.id,'boxloc')}
     const ds=new Set(g.map(x=>x.dev));if(ds.size>1)boxDev.set(b,[...ds])}
@@ -62,7 +62,7 @@ run(process.argv[2],1,async({pg,S,errs})=>{let bad=0;
    else if(o===16){const c=JSON.parse(JSON.stringify(x));c.title=P(T);s.I.set(x.id,c);markItem(x.id);w=x.id+' 통째로 바꿈'}
    else if(o===17){const g=P(checks().dupGroups.concat([null]));if(g){if(R(2))s.M.dupIgnore[g.gk]=1;else for(const z in s.M.dupIgnore)delete s.M.dupIgnore[z];markMeta();markItem(x.id)}w='중복 무시'}
    else if(o===18){s.M.boxes[P(['1','2'])]={loc:P(['A-01','',undefined])};markMeta();markItem(x.id);w='상자 자리'}
-   else{s.M.codes.tasks[0].ret=P(['5','10','']);markMeta();markItem(x.id);w='기준표'}
+   else{if(R(2))s.M.codes.tasks[0].ret=P(['5','10','']);else s.M.alias={dept:{},task:R(2)?{'인사':{to:'예산',t:1}}:{}};markMeta();markItem(x.id);w='기준표·이름 통합'}
    did.push(w);if(R(3)===0)continue;/* 여러 번 바꾼 뒤 한 번에 점검하는 때도 */
    steps++;const a=J(checks()),b=J(oldChecks());if(a!==b){let i=0;while(a[i]===b[i])i++;return {k,did:did.slice(-4),a:a.slice(Math.max(0,i-80),i+120),b:b.slice(Math.max(0,i-80),i+120)}}
    const l=list();if(l)return {k,did:did.slice(-4),l}}

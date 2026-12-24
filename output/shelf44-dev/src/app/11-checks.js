@@ -32,7 +32,7 @@ function ckVolGap(g){const p=g.map(x=>parseVol(x.vol)).filter(Boolean);if(!p.len
   return !Number.isSafeInteger(n)||n<1||have.size!==n||p.some(v=>v.n!==n||v.k<1||v.k>n)||p.length!==have.size}
 function checks(){
   if(CK&&CKv===ver&&!CKd.size)return CK;
-  const tasks=M.codes?.tasks||[],base=[tasks.map(t=>t.name+'\t'+t.ret).join('\n'),Object.keys(M.dupIgnore||{}).join('\n'),Object.entries(M.boxes||{}).map(([b,x])=>x&&x.loc?b+'\t'+x.loc:'').join('\n')].join('\f');
+  const tasks=M.codes?.tasks||[],base=[tasks.map(t=>t.name+'\t'+t.ret).join('\n'),Object.keys(M.dupIgnore||{}).join('\n'),JSON.stringify(M.alias?.task||{}),Object.entries(M.boxes||{}).map(([b,x])=>x&&x.loc?b+'\t'+x.loc:'').join('\n')].join('\f');
   const all=!CK||CKv!==ver||CK.base!==base||CKd.size>I.size/4;
   if(all)CK={base,rec:new Map(),idx:[0,1,2,3,4].map(()=>new Map()),dupR:new Map(),volR:new Set(),boxMix:new Map(),boxDev:new Map(),boxLoc:new Map(),flags:new Map()};
   const {rec,idx,dupR,volR,boxMix,boxDev,boxLoc,flags}=CK,ids=all?[...I.keys()]:[...CKd];CKd.clear();CKv=ver;
@@ -50,7 +50,7 @@ function checks(){
   for(const k of chg[0]){const v=idx[0].get(k),d=v!==undefined&&typeof v!=='string'?ckDup(k,ckItems(0,k),rank):null;if(d)dupR.set(k,d);else dupR.delete(k);if(!all)many(0,k)}
   for(const k of chg[1]){if(ckVolGap(ckItems(1,k)))volR.add(k);else volR.delete(k);if(!all)many(1,k)}
   for(const b of chg[2]){const g=ckItems(2,b);boxMix.delete(b);boxDev.delete(b);boxLoc.delete(b);if(!g.length)continue;
-    const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret||'')),ts=new Set(g.map(x=>x.task||''));
+    const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret==='모름'?'':x.ret||'')),ts=new Set(g.map(x=>tNow58(x.task)));/* v134: 통합한 단위과제와 빈칸·'모름'은 섞인 것이 아님 */
     if(ys.size>1||rs.size>1||ts.size>1)boxMix.set(b,{ys:[...ys],rs:[...rs],ts:[...ts]});
     {const lc=M.boxes?.[b]?.loc||bxMode(g);if(lc)boxLoc.set(b,lc)}
     const ds=new Set(g.map(x=>x.dev));if(ds.size>1)boxDev.set(b,[...ds]);if(!all)many(2,b)}
