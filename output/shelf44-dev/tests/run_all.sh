@@ -298,6 +298,7 @@ run t_v138a node t_v138a.js "$F"   # v138 [양식·기준표]: 기준표 불러�
 DEV="Galaxy Tab S7+ landscape" run t_v138b node t_v138b.js "$F"   # 기준표로 채우는 보존기간, 큰 기준표
 run t_v138c node t_v138c.js "$F"   # 양식 불러오기 → 엑셀
 run t_v138d node t_v138d.js "$F"   # 들어갈 값·두 기기·미리보기
+DEV="Galaxy Tab S7+ landscape" run t_v139 node t_v139.js "$F"   # v139 [서가·칸]: 만들기·붙여넣기·칸 수·배정·합치기
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)

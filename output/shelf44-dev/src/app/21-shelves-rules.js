@@ -88,16 +88,26 @@ function shNew(k,t,order,old){const r={id:k,t,order,done:0,tf:{}};for(const f of
 function shSet(r,f,v,t){t=t||now();if(v===undefined||v==='')delete r[f];else r[f]=v;if(!r.tf){r.tf={};for(const k of SHF)r.tf[k]=r.t||0}r.tf[f]=t;r.t=Math.max(r.t||0,t)}
 function shMerge(c,s){const tf=(o,f)=>o.tf?(o.tf[f]||0):(o.t||0);const n=clone(c);let ch=false;
   for(const f of SHF){const ts=tf(s,f);if(ts>tf(c,f)||ts===tf(c,f)&&stable(s[f])>stable(c[f])){if(s[f]===undefined)delete n[f];else n[f]=s[f];if(!n.tf){n.tf={};for(const k of SHF)n.tf[k]=c.t||0}/* v37: 나머지 칸 시각이 비어 다음 합치기 때 옛 값에 밀리던 문제 */n.tf[f]=ts;ch=true}}
+  /* v139: 한 기기가 뺀 칸에 다른 기기가 그 뒤 실물 수나 완료를 적었으면 되살림(적은 것이 말없이 사라졌음) */
+  if(ch&&n.del&&['done','expected'].some(f=>n[f]&&tf(n,f)>tf(n,'del')))delete n.del;
   if(ch)n.t=Math.max(c.t||0,s.t||0);return ch?n:null}
 /* v22 서가 번호로 쓸 수 있는지 (붙여넣기·상자 옮기기·자리 찾기 공통). 안 되면 이유 문장 */
 function shelfBad22(k){k=String(k||'').trim();if(!k)return '서가 번호를 적으세요';if(k.length>20)return '서가 번호는 20자 이하';if(BADK.has(k)||k==='(서가 없음)')return '쓸 수 없는 서가 번호입니다';if(/[<>&"'`~～,→\u0000-\u001f]/.test(k))return '서가 번호에 ~ , < > 따옴표는 쓸 수 없습니다 (범위가 아니라 서가 하나만)';if(!/[0-9A-Za-z]/.test(k))return '서가 번호에는 숫자나 영문이 있어야 합니다';return ''}
 function ro65(){if(READONLY||LOCK_LOST||busyImport){toast(why131(),'n');return true}return false}
-function addShelves(list,parts=null){let n=0;const t=now();let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);if(parts?.has(k))shSet(M.shelves[k],"parts49",parts.get(k),t);n++}markMeta();return n}
+/* v139: 배정한 서가에 칸을 더하면 새 칸만 배정이 비어 ‘여러 명’으로 보이고 그 입력자의 다음 서가에서 빠졌음 */
+function rackAsg139(parts){const w=new Map();if(!parts)return w;const need=new Set([...parts.values()].map(p=>p[0]));for(const [rk,a] of rackGroups())if(need.has(rk)){const v=rackWho(a);if(v&&v!=='여러 명')w.set(rk,v)}return w}
+/* v139: 대소문자나 0만 다른 번호(a-01·A-1 ↔ A-01)는 같은 자리를 두 번 만드는 것일 수 있어 먼저 물음 */
+const same139=k=>String(k).toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?String(+x):x).join('-');
+async function near139(list){const K=new Map();for(const s of Object.values(M.shelves))if(!s.del)K.set(same139(s.id),s.id);
+  const hit=list.filter(k=>{const o=M.shelves[k];return (!o||o.del)&&K.has(same139(k))}).map(k=>[k,K.get(same139(k))]);if(!hit.length)return true;const m=M;
+  return await ask61(`이미 있는 서가와 대소문자나 0만 다른 번호가 ${hit.length}개 있습니다.\n${hit.slice(0,4).map(([a,b])=>a+' (있는 번호 '+b+')').join(', ')}${hit.length>4?' 외':''}\n같은 자리라면 취소하세요. 다른 서가로 따로 만들까요?`,{ok:'따로 만들기'})&&M===m&&!ro65()}
+function addShelves(list,parts=null){let n=0;const t=now(),as139=rackAsg139(parts);let o=Object.keys(M.shelves).length;for(const s of list){const k=String(s).trim();if(!k)continue;const c=M.shelves[k];if(c&&!c.del)continue;M.shelves[k]=shNew(k,t,c?c.order:o++,c);if(parts?.has(k)){shSet(M.shelves[k],"parts49",parts.get(k),t);const who=as139.get(parts.get(k)[0]);if(who)shSet(M.shelves[k],'asg',who,t)}n++}markMeta();return n}
 $('#shPaste').onkeydown=e=>e.stopPropagation();
-$('#shPasteGo').onclick=()=>{if(ro65())return;const bad=[],ok=[];let tab65=0;
+$('#shPasteGo').onclick=async()=>{if(ro65())return;if(!$('#shPaste').value.trim())return toast('추가할 서가 번호를 한 줄에 하나씩 적으세요','n');const bad=[],ok=[];let tab65=0;
   /* v65: CR만 있는 줄바꿈(옛 맥·일부 프로그램)이 한 줄로 읽히고, 전각 하이픈(－ ‐ –)·폭 없는 공백이 섞인 번호가 다른 서가로 들어가고, 엑셀 두 열을 복사하면 탭 때문에 모두 거절되던 문제 → 정리해서 읽고, 탭이면 첫 칸만 씀 */
   for(let r of $('#shPaste').value.split(/\r\n|\r|\n/)){r=r.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-');if(r.includes('\t')){r=r.split('\t').find(x=>x.trim())||'';tab65++}const k=r.trim();if(!k)continue;if(shelfBad22(k))bad.push(k);else ok.push(k)}
-  const n=addShelves(ok);$('#shPaste').value=bad.join('\n');toast(`서가 ${n}개를 추가했습니다`+(tab65?` · 엑셀 여러 열 ${tab65}줄은 첫 칸만 썼습니다`:'')+(bad.length?` · ${bad.length}줄은 서가 번호 모양이 아니라 빼고 칸에 남겼습니다 (한 줄에 서가 하나, 20자 이하, ~ 쉼표 따옴표 없이. 범위는 위의 [서가·칸 만들기]를 쓰세요)`:''),bad.length?'w':'');renderCodes()};
+  if(!await near139(ok))return;
+  const had=ok.length,n=addShelves(ok);$('#shPaste').value=bad.join('\n');toast((!n&&had?'모두 이미 있는 서가입니다':`서가 ${n}개를 추가했습니다`)+(tab65?` · 엑셀 여러 열 ${tab65}줄은 첫 칸만 썼습니다`:'')+(bad.length?` · ${bad.length}줄은 서가 번호 모양이 아니라 빼고 칸에 남겼습니다 (한 줄에 서가 하나, 20자 이하, ~ 쉼표 따옴표 없이. 범위는 위의 [서가·칸 만들기]를 쓰세요)`:''),bad.length?'w':'');renderCodes()};
 /* 서가 목록 + 다른 PC에서 합쳐 온 철에만 있는 서가 */
 /* v104: 서가 번호 예시를 이 조사에 맞춤. 서가가 아직 없거나 지금(없으면 첫) 서가가 글자로 시작하면 01→A로 바꿈([서가·칸] 처음 값이 A~J) */
 function egShelf(t){const f=M&&(M.cur?.shelf||Object.keys(M.shelves||{})[0]);return f&&/^\d/.test(f)?t:t.replace(/(?<!-)\b0(\d)\b/g,(m,d)=>String.fromCharCode(64+ +d))}
@@ -106,14 +116,15 @@ const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const 
 function rkState(){if(!M.rk)M.rk={rows:[{a:'A',b:'J',face:1,n:6}]/* v59: 처음 값을 알파벳 서가로(A-01은 엑셀·휴대폰에서 날짜로 바뀌지 않음). 현장 번호가 숫자면 01~10으로 고쳐 씀 */,fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};const f=M.rk.fmt??={pa:2,sep:'-',pc:2,faces:'A,B'};/* v129: 자릿수 칸에 2015를 넣으면 0을 2015개 붙여 화면이 옆으로 늘어났음 */for(const k of ['pa','pc'])f[k]=Math.max(0,Math.min(9,Math.trunc(+f[k])||0));return M.rk}
 function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();const faces=String(f.faces||'A,B').split(/[,\s/]+/).filter(Boolean).slice(0,4);
   /* v39: 범위가 틀린 줄(40~35, A1~B3)을 말없이 건너뛰던 것 → sum에 {bad,row}로 남겨 미리보기에 빨갛게, [만들기]는 거절 */
-  for(const [ri,w] of R.rows.entries()){const n=+String(w.n??'').normalize('NFKC').trim();if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};const skip=()=>sum.push({bad:1,row:ri+1});
+  for(const [ri,w] of R.rows.entries()){const n=+String(w.n??'').normalize('NFKC').trim();const skip=n60=>sum.push({bad:n60?2:1,row:ri+1});if(!Number.isInteger(n)||n<1||n>60){skip(1);continue}/* v139: 한 줄의 칸 수가 비면 다른 줄까지 모두 사라졌음 */
     const a=String(w.a||'').normalize('NFKC').trim(),b=String(w.b||'').normalize('NFKC').trim();let racks=[];  /* v65: 전각 숫자(０１)를 0칸·서가 하나로 읽던 문제 */
-    if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999){skip();continue}for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1)))}
+    if(/^\d+$/.test(a)){const x=+a,y=/^\d+$/.test(b)?+b:x;if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||y<x||y-x>999){skip();continue}for(let k=x;k<=y;k++)racks.push(pad(k,Math.max(+f.pa||0,1,/^0/.test(a)?a.length:0)))}/* v139: 001~010이 01~10으로 만들어졌음 */
     else if(a){/* v21 글자 범위: A~F, 앞 글자 같은 번호 A01~A20 (ArchivesSpace 위치 일괄 생성처럼) */
       const L=/^[A-Za-z]$/,P=/^([A-Za-z가-힣]+)(\d+)$/;
       if(L.test(a)&&L.test(b)&&a.toUpperCase()===a===(b.toUpperCase()===b)&&b>=a){for(let k=a.charCodeAt(0);k<=b.charCodeAt(0);k++)racks.push(String.fromCharCode(k))}
       else if(P.test(a)&&P.test(b)&&P.exec(a)[1]===P.exec(b)[1]){const [,pf,x]=P.exec(a),y=+P.exec(b)[2];if(!Number.isSafeInteger(+x)||!Number.isSafeInteger(y)||y<+x||y-x>999){skip();continue}for(let k=+x;k<=y;k++)racks.push(pf+pad(k,x.length))}
       else if(!b||b===a)racks=[a];else{skip();continue}}
+    else{sum.push({bad:3,row:ri+1});continue}/* v139: 빈 줄이 ‘0면’으로 보이고 말없이 빠졌음 */
     const fl=+w.face===2?faces:[''];let c=0;
     for(const r of racks)for(const fc of fl){for(let k=1;k<=n;k++){const cl=pad(k,Math.max(+f.pc||0,1)),sep=f.sep??'-',id=r+fc+sep+cl;out.push(id);parts.set(id,[r+fc,sep,cl]);c++}}
     sum.push({racks:racks.length*fl.length,n,c,first:racks[0],last:racks[racks.length-1],two:fl.length>1})}
@@ -128,21 +139,21 @@ function renderRk(){const R=rkState();
    ${R.rows.length>1?`<button type="button" class="btn s" data-rm aria-label="이 줄 빼기">줄 빼기</button>`:''}</div>`).join('');
   const f=R.fmt;$('#rkPa').value=f.pa;$('#rkSep').value=f.sep;$('#rkPc').value=f.pc;$('#rkFaces').value=f.faces;
   rkPrev()}
-function rkWarn39(sum,badId){return [...sum.filter(s=>s.bad).map(s=>`줄 ${s.row}: 서가 번호 범위를 확인하세요 (끝이 처음보다 작거나, 앞 글자가 다르거나, 1000개가 넘음)`),...(badId?[`${badId}: ${shelfBad22(badId)}`]:[])]}
+function rkWarn39(sum,badId){return [...sum.filter(s=>s.bad).map(s=>s.bad===2?`줄 ${s.row}: 칸 수는 1~60으로 적으세요`:s.bad===3?`줄 ${s.row}: 처음 서가 번호를 적으세요`:`줄 ${s.row}: 서가 번호 범위를 확인하세요 (끝이 처음보다 작거나, 앞 글자가 다르거나, 1000개가 넘음)`),...(badId?[`${badId}: ${shelfBad22(badId)}`]:[])]}
 function rkPrev(){const {out,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);  /* v39: 틀린 줄·쓸 수 없는 번호를 빨갛게 */const have=out.filter(x=>M.shelves[x]&&!M.shelves[x].del).length;
   const f=rkState().fmt;$('#rkFmtNow').textContent=`(지금: ${pad(1,Math.max(+f.pa||0,1))}${f.sep??'-'}${pad(4,Math.max(+f.pc||0,1))})`;
   $('#rkPrev').innerHTML=(warn.length?`<div class="sm" style="color:var(--warn)">${warn.map(esc).join('<br>')}</div>`:'')+(out.length?`<div class="sm">${sum.filter(s=>!s.bad).map(s=>`서가 ${esc(s.first)}${s.first!==s.last?` ~ ${esc(s.last)}`:''}${s.two?' (앞·뒤 두 면)':''}: <b>${s.racks}면 × ${s.n}칸 = ${s.c}칸</b>`).join('<br>')}</div>
-   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:'<span class="sm" style="color:var(--warn)">서가 번호와 칸 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12칸입니다.</span>')}
-$('#rkRows').addEventListener('input',e=>{const r=e.target.closest('.rkrow');if(!r)return;const w=rkState().rows[+r.dataset.i];const k=e.target.dataset.k;if(!k)return;w[k]=k==='n'?(+e.target.value||0):e.target.value;markMeta();rkPrev();if(k==='n')$$('[data-q]',r).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===+w.n))});
+   <div class="sm" style="margin-top:4px">모두 <b>${out.length}칸</b>${have?` · 이미 있는 칸 ${have}개는 그대로`:''} · 예: ${esc(out.slice(0,3).join(', '))} … ${esc(out[out.length-1])}</div>`:warn.length?'':'<span class="sm" style="color:var(--warn)">서가 번호와 칸 수를 확인하세요. 번호 생성은 1~60, 세로열 도면은 1~12칸입니다.</span>')}
+$('#rkRows').addEventListener('input',e=>{const r=e.target.closest('.rkrow');if(!r)return;const w=rkState().rows[+r.dataset.i];const k=e.target.dataset.k;if(!k)return;w[k]=k==='n'?(+e.target.value.normalize('NFKC').replace(/[^\d.]/g,'')||0)/* v139: ‘6단’·전각 ６을 0으로 읽었음 */:e.target.value;markMeta();rkPrev();if(k==='n')$$('[data-q]',r).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===+w.n))});
 $('#rkRows').addEventListener('change',e=>{if(e.target.dataset.k==='face'){const r=e.target.closest('.rkrow');rkState().rows[+r.dataset.i].face=+e.target.value;markMeta();rkPrev()}});
 $('#rkRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.rkrow');const R=rkState();const w=R.rows[+r.dataset.i];
   if(b.dataset.st)w.n=Math.max(1,Math.min(60,(+w.n||0)+(+b.dataset.st)));
   else if(b.dataset.q)w.n=+b.dataset.q;
   else if(b.hasAttribute('data-rm'))R.rows.splice(+r.dataset.i,1);
   markMeta();renderRk()});
-$('#rkAdd').onclick=()=>{const R=rkState();const l=R.rows[R.rows.length-1]||{b:'0',n:6};const nb=/^\d+$/.test(String(l.b))?pad(+l.b+1,String(l.b).length):'';R.rows.push({a:nb,b:nb,face:l.face||1,n:l.n||6});markMeta();renderRk();const ins=$$('#rkRows .rkrow:last-child input');if(ins[0])ins[0].focus()};
+$('#rkAdd').onclick=()=>{const R=rkState();const l=R.rows[R.rows.length-1]||{b:'0',n:6};const lb=String(l.b||l.a||'').trim(),nx=/^(.*?)(\d+)$/.exec(lb),nb=nx?nx[1]+pad(+nx[2]+1,nx[2].length):/^[A-Ya-y]$/.test(lb)?String.fromCharCode(lb.charCodeAt(0)+1):'';/* v139: J 다음은 K, A12 다음은 A13 */R.rows.push({a:nb,b:nb,face:l.face||1,n:l.n||6});markMeta();renderRk();const ins=$$('#rkRows .rkrow:last-child input');if(ins[0])ins[0].focus()};
 ['rkPa','rkSep','rkPc','rkFaces'].forEach(i=>$('#'+i).oninput=()=>{const f=rkState().fmt;f.pa=+$('#rkPa').value||0;f.sep=$('#rkSep').value;f.pc=+$('#rkPc').value||0;f.faces=$('#rkFaces').value;markMeta();rkPrev()});
-$('#rkGo').onclick=()=>{if(ro65())return;const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','n');const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
+$('#rkGo').onclick=async()=>{if(ro65())return;const {out,parts,sum,badId}=rkGen(),warn=rkWarn39(sum,badId);if(warn.length)return toast(warn[0],'w');  /* v39 */if(out.length&&(parts.size!==out.length||out.some(k=>k!==k.trim()||BADK.has(k))))return toast('중복 번호 또는 잘못된 번호가 있습니다. 번호 범위와 면 표시를 확인하세요','w');if(!out.length)return toast('서가 번호와 칸 수를 확인하세요','n');if(!await near139(out))return;const n=addShelves(out,parts);toast(n?`${n}칸을 추가했습니다`:'모두 이미 있는 칸입니다');renderCodes()};
 // 원래 번호를 변경하지 않는다. 새 번호는 생성 당시의 경계를 함께 보관한다.
 function parts49(id){
  const a=M?.shelves?.[id]?.parts49;
@@ -207,11 +218,13 @@ function rackSel(q){const G=rackGroups();const ks=G.map(g=>g[0]);const out=new S
   const fc65=String(rkState().fmt.faces||'A,B').split(/[,\s/]+/).filter(Boolean);const base65=k=>{for(const f of fc65)if(k.length>f.length&&k.endsWith(f)&&ks.includes(k))return k.slice(0,-f.length);return k};
   const B65=[...new Set(ks.map(base65))];const byB=b=>ks.filter(k=>k===b||base65(k)===b);
   /* v53 B3: 빈칸으로 먼저 잘라 '별관 1층' 같은 번호대를 찾지 못했음 → 쉼표로 나누고, 통째로 이름이 아니면 그때 빈칸으로 나눔 */
+  /* v139: 01~03 서가를 1~3이나 소문자로 적으면 ‘서가가 없습니다’였음 → 하나로 정해질 때만 맞춤 */
+  const fit=x=>{x=x.trim();if(ks.includes(x)||B65.includes(x))return x;const h=B65.filter(k=>same139(k)===same139(x));return h.length===1?h[0]:x};
   const parts=[];for(const seg of String(q||'').replace(/\s*[~～]\s*/g,'~').split(/[,，]/).map(x=>x.trim()).filter(Boolean)){const whole=seg.split('~').every(x=>ks.includes(x.trim()));if(whole||ks.includes(seg))parts.push(seg);else parts.push(...seg.split(/\s+/).filter(Boolean))}
-  for(const part of parts){const m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
+  for(const part0 of parts){const part=part0.split('~').map(fit).join('~'),m=/^(.+?)\s*[~～]\s*(.+)$/.exec(part);
     if(m){const a=ks.indexOf(m[1].trim()),b=ks.indexOf(m[2].trim());if(a>=0&&b>=0){for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(ks[i])}
-      else{const x=B65.indexOf(m[1].trim()),y=B65.indexOf(m[2].trim());if(x<0||y<0){rackSel.bad=part;return null}for(let i=Math.min(x,y);i<=Math.max(x,y);i++)byB(B65[i]).forEach(k=>out.add(k))}}
-    else{if(ks.includes(part))out.add(part);else{const hit=byB(part);if(!hit.length){rackSel.bad=part;return null}hit.forEach(k=>out.add(k))}}}
+      else{const x=B65.indexOf(m[1].trim()),y=B65.indexOf(m[2].trim());if(x<0||y<0){rackSel.bad=part0;return null}for(let i=Math.min(x,y);i<=Math.max(x,y);i++)byB(B65[i]).forEach(k=>out.add(k))}}
+    else{if(ks.includes(part))out.add(part);else{const hit=byB(part);if(!hit.length){rackSel.bad=part0;return null}hit.forEach(k=>out.add(k))}}}
   return G.filter(g=>out.has(g[0]))}
 function assign(q,who){if(ro65())return;const G=rackSel(q);if(!G||!G.length)return toast((rackSel.bad?`'${rackSel.bad}' 서가가 없습니다. `:'')+'서가 번호를 확인하세요 (예: 01 또는 01~03)','n');const t=now();let n=0;
   for(const [,a] of G)for(const {s} of a){const r=M.shelves[s.id]||(M.shelves[s.id]=shNew(s.id,t,Object.keys(M.shelves).length));shSet(r,'asg',who||undefined,t);n++}
@@ -229,8 +242,8 @@ async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 �
   if(n===rows.length){same.push(key);continue}
   if(n<0||n>60&&n>rows.length){blocked.push(key+' 범위 초과');continue}
   if(n<rows.length){
-   const tail=rows.slice(n),hit=tail.find(x=>occupied.has(x.s.id)||x.s.virt||x.s.sign?.state==='승인'||x.s.done);
-   if(hit){blocked.push(hit.s.id+' 철 또는 완료 기록');continue}
+   const tail=rows.slice(n),hit=tail.find(x=>occupied.has(x.s.id)||x.s.virt||x.s.sign?.state==='승인'||x.s.done||+x.s.expected>0);
+   if(hit){blocked.push(hit.s.id+(+hit.s.expected>0&&!hit.s.done&&!occupied.has(hit.s.id)?' 실물 수 기록'/* v139: 적어 둔 실물 수가 묻지 않고 함께 지워졌음 */:' 철 또는 완료 기록'));continue}
    if(!drop&&rows.some(x=>x.sep!==last.sep)){blocked.push(key+' 혼합 번호');continue}
    removed.push(...tail.map(x=>x.s.id))
   }else{
@@ -274,7 +287,7 @@ function rackStep(rk,d){resize49([rk],n=>n+d,d<0)}
 function bulk47(){const host=$('#shNow');if(!host)return;let bar=$('#bulk47');
   if(!bar){bar=document.createElement('div');bar.id='bulk47';host.before(bar)}
   const on=host.classList.contains('edit47'),any=!!host.querySelector('.rkchk47');bar.hidden=!any;
-  bar.innerHTML='<button type="button" class="btn s" id="edit47" aria-pressed="'+on+'">'+(on?'칸 수 고치기 끝':'칸 수 고치기')+'</button>'+(on?'<span class="b47"><button type="button" class="btn s" id="all47">모두 고르기</button><span>고른 서가 <b id="n47" aria-live="polite">0</b>개를</span><input type="number" id="to47" min="1" max="60" value="6" aria-label="바꿀 칸 수"><span>칸으로</span><button type="button" class="btn s p" id="go47">한꺼번에 바꾸기</button></span><p class="sm mut" style="margin:6px 0 0">서가 하나만 바꿀 때는 오른쪽 − / + 를 누르세요. 줄일 때는 끝 칸부터 빼고, 철 또는 완료 기록이 있는 칸을 삭제해야 하는 서가는 변경에서 제외합니다.</p>':'');
+  bar.innerHTML='<button type="button" class="btn s" id="edit47" aria-pressed="'+on+'">'+(on?'칸 수 고치기 끝':'칸 수 고치기')+'</button>'+(on?'<span class="b47"><button type="button" class="btn s" id="all47">모두 고르기</button><span>고른 서가 <b id="n47" aria-live="polite">0</b>개를</span><input type="number" id="to47" min="1" max="60" value="6" aria-label="바꿀 칸 수"><span>칸으로</span><button type="button" class="btn s p" id="go47">한꺼번에 바꾸기</button></span><p class="sm mut" style="margin:6px 0 0">서가 하나만 바꿀 때는 오른쪽 − / + 를 누르세요. 줄일 때는 끝 칸부터 빼고, 철·실물 수·완료 기록이 있는 칸을 삭제해야 하는 서가는 변경에서 제외합니다.</p>':'');
   $('#edit47').onclick=()=>{host.classList.toggle('edit47');$$('.rkchk47',host).forEach(c=>c.checked=false);bulk47();$('#edit47').focus()};
   if(!on)return;
   const sel=()=>$$('.rkchk47:checked',host).map(x=>x.value),cnt=()=>{const n=sel().length;$('#n47').textContent=n;$('#go47').disabled=!n;$('#all47').textContent=n===$$('.rkchk47',host).length?'선택 해제':'모두 고르기'};
@@ -300,6 +313,7 @@ function renderCodes(){if(!M)return;$('#result49')?.remove();
   if(cd27){const c=M.codes,hc66=c.tasks.some(t=>t.code),hasD=new Set(c.tasks.map(t=>t.dept)),nRow=c.tasks.length+c.depts.filter(d=>!hasD.has(d)).length;/* v66: 코드가 하나도 없으면 빈 코드 열을 숨기고, 400줄 넘으면 ‘외 N줄’을 적음(예전엔 말없이 잘림) */
   $('#cdNow').innerHTML=(c.depts.length||c.tasks.length)?`<p class="sm">부서 ${c.depts.length}개 · 단위과제 ${c.tasks.length}개 · ${fmtT(c.t)}</p><div class="scroll" style="max-height:320px"><table class="t"><thead><tr><th>부서</th><th>단위과제</th>${hc66?'<th>코드</th>':''}<th>보존기간</th></tr></thead><tbody>${[...c.tasks,...c.depts.filter(d=>!hasD.has(d)).map(d=>({dept:d,name:'',code:'',ret:''}))].slice(0,400).map(t=>`<tr><td>${esc(t.dept)}</td><td>${esc(t.name)}</td>${hc66?`<td>${esc(t.code)}</td>`:''}<td>${esc(retL(t.ret))}</td></tr>`).join('')}${nRow>400?`<tr><td colspan="4" class="mut">… 외 ${(nRow-400).toLocaleString()}줄 (앞 400줄만 보임)</td></tr>`:''}</tbody></table></div>`:'<p class="sm mut">아직 없습니다. 없어도 입력은 됩니다 (입력한 부서·단위과제가 고르기 목록에 쌓입니다).</p>';}
   if(!sh27)return;
+  /* v139: 하나만 고치면 골라 둔 서가와 키보드 자리가 풀렸음 */const ck=new Set($$('#shNow .rkchk47:checked').map(x=>x.value)),fa=document.activeElement?.closest?.('#shNow')&&document.activeElement.dataset,fk=fa&&fa.rk?`[data-rk="${CSS.escape(fa.rk)}"][data-d="${fa.d}"]`:'';
   const S=shelfList();  /* v27: 쓰지 않던 철 수 세기(철마다 한 바퀴)와 겹친 줄 삭제 */
-  $('#shCount').textContent=`번호대 ${rackGroups().length}개 · 칸 ${S.length}개`;$('#shNow').innerHTML=rackGrid(false);wireRack($('#shNow'));bulk47();asWhoList()}
+  $('#shCount').textContent=`번호대 ${rackGroups().length}개 · 칸 ${S.length}개`;$('#shNow').innerHTML=rackGrid(false);wireRack($('#shNow'));bulk47();$$('#shNow .rkchk47').forEach(x=>{if(ck.has(x.value)){x.checked=true;x.onchange?.()}});asWhoList();if(fk)$('#shNow '+fk)?.focus({preventScroll:true})}
 
