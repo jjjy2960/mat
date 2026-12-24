@@ -462,6 +462,7 @@ function clock29(a,b,f,x,y,g){
  for(const k of new Set([...Object.keys(v),...Object.keys(w)])){if(BADK.has(k))throw Error('작업자 ID 오류');let l=v[k]||0,r=w[k]||0;if(!Number.isSafeInteger(l)||!Number.isSafeInteger(r)||l<0||r<0)throw Error('버전 오류');left||=l>r;right||=l<r;v[k]=Math.max(l,r)}
  const diff=!same(x??null,y??null),parallel=left===right&&diff;
  let win=right&&!left;
+ if(left&&right&&!diff)win=String(B?.op)>String(A?.op);/* v127: 두 기기가 같은 값으로 고쳤으면 늘 받는 쪽 표식(op)을 남겨, 셋째 기기의 다른 값과 견줄 때 받은 순서에 따라 이긴 값이 달랐음 → 여기서도 큰 표식 */
  if(parallel){
  const xa=same(x??null,base),yb=same(y??null,base);
  win=xa!==yb?xa:String(B?.op)>String(A?.op);
@@ -469,7 +470,7 @@ function clock29(a,b,f,x,y,g){
  const loser=win?A:B;
  problem(a,f,clone((win?x:y)??null),clone((win?y:x)??null),0,g,base,loser)
  }}
- const next={...(win?B:A)||B,v};
+ const next={...(win?B:A)||B,v},T=z=>Math.max(0,...(g||[f]).map(k=>editT127(z,k))),late=Math.max(T(a),T(b));delete next.t;if(late>Math.max(0,...(g||[f]).map(k=>(custom(k)?(win?b:a).xt?.[k.slice(2)]:(win?b:a).ft?.[k])||0)))next.t=late;/* v127: 진 쪽이 더 나중에 고쳤으면 그 시각을 남김 */
  if(a.clock29?.base!==M.base)a.clock29={base:M.base,fields:{}};
  a.clock29.fields[f]=next;return {win,change:!same(A,next)}
 }

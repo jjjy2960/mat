@@ -30,19 +30,19 @@ function takeCodes(rows){
   if(iD<0&&iT<0){ /* 머리글 없음: 한 열이면 부서 목록 */
     if(rows.every(r=>r.length===1)){iD=0;body=rows}else return '머리글에서 ‘부서’나 ‘단위과제’ 열을 찾지 못했습니다. 첫 줄에 ‘부서’, ‘단위과제’, ‘보존기간’ 같은 열 이름이 있어야 합니다.'}
   const rep=$('#cdReplace').checked,old39=rep&&(M.codes.depts.length||M.codes.tasks.length)?clone(M.codes):null;if(old39)snapTake('기준표 바꾸기 전',true);/* v66 B5: 되돌리기 알림을 놓치면 옛 기준표를 찾을 길이 없었음 → 복원 지점을 남김(자료를 그 자리에서 읽어 둠) *//* v39: '기존 기준표 지우고 바꾸기'가 묻지도, 되돌리지도 못하고 체크도 남아 다음 붙여넣기에서 또 지웠음(L-7) → 옛 기준표를 남겨 되돌리기 알림, 체크는 한 번 쓰면 끔 */
-  const depts=new Set(rep?[]:M.codes.depts), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,t]));
+  const dt0=new Map(M.codes.dt||[]),depts=new Map(rep?[]:M.codes.depts.map(d=>[d,dt0.get(d)??M.codes.t??0])), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,{...t,t:t.t??M.codes.t??0}])),t127=now();/* v127: 줄마다 고친 시각 */
   let nt=0,bad=0,fill=0,lastD='';
   for(const r of body){let d=iD>=0?String(r[iD]||'').trim():'';const t=iT>=0?String(r[iT]||'').trim():'';
     if(!d&&t&&iD>=0&&lastD){d=lastD;fill++}/* v66 B4: 엑셀에서 부서 칸을 세로로 합쳐 두면 첫 줄만 부서가 있고 나머지는 부서 없는 단위과제가 되었음 → 위 줄 부서를 이어 씀 */
-    if(d){depts.add(d);lastD=d}
+    if(d){depts.set(d,t127);lastD=d}
     if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
       const k=d+'|'+t,o=tasks.get(k);/* v66 B3: 덧붙일 때 빈 코드·보존기간이 이미 있던 값을 지웠음 → 새 값이 비면 있던 값을 둠 */
-      tasks.set(k,{dept:d,name:t,code:(iC>=0?String(r[iC]||'').trim():'')||(o&&o.code)||'',ret:ret||(o&&o.ret)||''});nt++}}
-  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now(),...(rep?{r:now()}:M.codes.r?{r:M.codes.r}:{})};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
+      const z={dept:d,name:t,code:(iC>=0?String(r[iC]||'').trim():'')||(o&&o.code)||'',ret:ret||(o&&o.ret)||''};z.t=o&&o.code===z.code&&o.ret===z.ret?o.t:t127;tasks.set(k,z);nt++}}
+  M.codes={depts:[...depts.keys()].sort(ncmp),dt:[...depts].sort((a,b)=>ncmp(a[0],b[0])),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:t127,...(rep?{r:t127}:M.codes.r?{r:M.codes.r}:{})};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
   let sug39=null;const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)&&!shelfBad22(x)))];/* v39: 서가 번호로 쓸 수 없는 값(~ , 따옴표 등)은 빼고 제안 */if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)sug39={msg:`이 파일에 서가번호 ${ss.length}개가 있습니다`,label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}}}
   if(rep)$('#cdReplace').checked=false;
   /* v39: 알림 버튼은 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
-  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=Object.assign(old39,{t:now(),r:now()})/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
+  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;const t=now();M.codes={depts:old39.depts,dt:old39.depts.map(d=>[d,t]),tasks:old39.tasks.map(x=>({...x,t})),t,r:t}/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
   else if(sug39)setTimeout(()=>toast(sug39.msg,'',{label:sug39.label,fn:sug39.fn}),50)
   return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}${fill?`, 부서 칸이 비어 위 줄 부서로 채운 줄 ${fill}`:''}).`}
 $('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};

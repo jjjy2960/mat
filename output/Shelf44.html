@@ -5347,7 +5347,9 @@ const plain113=(v,G)=>G?JSON.stringify(G.filter(k=>!FC_SKIP.has(k)).map(k=>v?.[k
 function unseen113(inc,f,old,G){const L=(inc.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f));if(!L.length)return false;
  const mine=plain113(old,G);return G?mine!==plain113(grpValue(inc,G),G)&&!L.some(h=>plain113(h.bundle,G)===mine):!L.some(h=>plain113(h.b)===mine||plain113(h.v)===mine)}
 /* v124: 충돌이 난 뒤 다시 점검하거나 고쳐서 대안 값과 지금 값이 같아졌으면 고를 것이 없음 → 합칠 때 충돌 목록에서 뺌(지움 충돌은 사람이 정함) */
-function sameConf124(){const n=(M.fconf||[]).length;if(!n)return;M.fconf=M.fconf.filter(c=>{const it=I.get(c.id);if(!it||c.f==='del')return true;return plain113(c.mine,c.group)!==plain113(c.group?grpValue(it,c.group):fieldVal(it,c.f),c.group)});if(M.fconf.length!==n)markMeta()}
+/* v127: 보류가 풀린 철의 삭제 충돌은 빼고, 대안 값이 같은 충돌은 가장 나중 것 하나만(둘이 똑같이 '있음', 셋째가 '없음'이면 같은 대안이 두 줄로 나왔음) */
+function sameConf124(){const n=(M.fconf||[]).length;if(!n)return;const top=new Map(),same=c=>c.id+'|'+c.f+'|'+plain113(c.mine,c.group);for(const c of M.fconf)if((c.t||0)>=(top.get(same(c))?.t??-1))top.set(same(c),c);
+ M.fconf=M.fconf.filter(c=>{const it=I.get(c.id);if(!it)return true;if(top.get(same(c))!==c)return false;if(c.f==='del')return !!it.hold;return plain113(c.mine,c.group)!==plain113(c.group?grpValue(it,c.group):fieldVal(it,c.f),c.group)});if(M.fconf.length!==n)markMeta()}
 /* v123: 이긴 쪽이 진 쪽 값을 보고 고친 것인가(김이 적고 이가 받아서 고침). 이긴 쪽 이력을 거꾸로 따라가 진 값이 나오면 차례로 고친 것이라 충돌이 아님.
    전에는 셋째 기기가 두 파일을 합치면 시각만 보고 충돌로 남겼음 */
 function after123(a,won,lost,f,G){const P=v=>plain113(v,G),L=(a.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f)).sort((x,y)=>y.t-x.t);let x=won;
@@ -5390,20 +5392,24 @@ function problem(a,f,alt,value,t,G,base,loser){
  MCTX.keys??=new Set((M.fconf||[]).map(issueKey));
  if(!M.settled?.[key]&&!MCTX.keys.has(key)){MCTX.keys.add(key);(M.fconf??=[]).push(c);MCTX.n++}
 }
+/* 그 칸을 마지막으로 고친 시각. v127: 기준본을 함께 쓰면 먼저 고친 값이 이길 수 있는데, 그때 나중 고침의 시각이 사라져 '지움 뒤에 고침'(삭제 보류)을 놓쳤음 → clock29가 남긴 t도 봄 */
+const editT127=(z,k)=>Math.max((custom(k)?z.xt?.[k.slice(2)]:z.ft?.[k])||0,z.clock29?.fields?.[k]?.t||0);
 function combine(a,b,primary){
  let changed=false;
  const ta=a.ft,tb=b.ft||{},ma=ta.del||0,mb=tb.del||0,da=a.delDecision||0,db=b.delDecision||0;
- const different=!same(a.xt,b.xt)||FIELDS.some(k=>!['del','delDecision','pos'].includes(k)&&!same(a[k],b[k])&&(ta[k]||tb[k]));
  const deleted=mb>ma?b.del:ma>mb?a.del:a.del||b.del;
  const pick=Math.max(da,db);
  /* v38: 지움과 고침이 정말 맞설 때만 보류 — 지운 쪽의 지움이 가장 새 지움 결정이고, 살아 있는 쪽에 그보다 늦은 고침이 있을 때.
     (옛 사본이 지운 철을 되살리거나, 지운 번호를 다시 쓴 새 철에 거짓 '지움' 충돌이 나던 문제) */
  const dS=a.del?a:b,lS=a.del?b:a,dT=(dS.ft||{}).del||0,lDel=(lS.ft||{}).del||0;
- const liveEdit=Math.max(0,...Object.entries(lS.ft||{}).filter(([k])=>!['del','delDecision','pos'].includes(k)).map(([,v])=>+v||0));
- const clash=different&&dT>lDel&&liveEdit>dT;
+ const edited=(z,seen)=>Math.max(0,...[...new Set([...Object.keys(z.ft||{}),...Object.keys(z.clock29?.fields||{})])].map(k=>{const t=['del','delDecision','pos'].includes(k)?0:editT127(z,k);return seen&&t<=editT127(seen,k)?0:t}));
+ /* v127: 지운 쪽이 못 본(칸 시각이 더 늦은) 고침만 봄. 전에는 두 쪽 값이 다른지로 보아, 셋이 같은 값으로 고치면 받은 순서에 따라 지움과 보류로 갈렸음 */
+ const clash=dT>lDel&&edited(lS,dS)>dT;
  if((!!a.del!==!!b.del&&(clash||ma===mb)&&(!pick||Math.max(itT(a),itT(b))>pick))||a.hold||b.hold){
- const hold=Math.max(a.hold||0,b.hold||0,ma,mb,1);
- if(hold>pick){if(a.hold!==hold||a.del||ta.del!==hold)changed=true;a.hold=hold;a.del=false;ta.del=hold}
+ const late=Math.max(a.del?ma:0,b.del?mb:0),back=Math.max(a.del||a.hold?0:ma,b.del||b.hold?0:mb),hold=Math.max(a.hold||0,b.hold||0,late,1);/* late 마지막 지움, back 마지막 되살림. v127: 되살린 시각을 지움으로 세어, 나중에 되살린 철도 보류에 남았음 */
+ /* v127: 가가 지움 → 나가 고침 → 다가 (보류를 모른 채) 다시 지움이면 마지막 지움이 모든 고침보다 뒤라 지운 것. 전에는 가·나 파일을 먼저 받은 기기만 보류로 살려 두어 기기마다 달랐음 */
+ if(hold>pick&&hold>=back&&late===hold&&late>edited(a)&&late>edited(b)){if(!a.del||a.hold)changed=true;delete a.hold;a.del=true;ta.del=late}
+ else if(hold>pick&&hold>=back){if(a.hold!==hold||a.del||ta.del!==hold)changed=true;a.hold=hold;a.del=false;ta.del=hold}
  else if(a.hold){delete a.hold;changed=true}
  }
  if(!a.hold&&(mb>ma||mb===ma&&!!deleted!==!!a.del)){a.del=!!deleted;ta.del=mb;changed=true}
@@ -5634,9 +5640,16 @@ const BADK=new Set(['__proto__','constructor','prototype']);
 const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k])=>!BADK.has(k));
 /* v115: 기준표를 통째로 바꿔, 두 사람이 따로 더한 부서·단위과제 가운데 한쪽이 사라졌음 → 둘을 합침. 같은 항목은 나중 기준표의 값(비었으면 다른 쪽 값).
    한쪽이 [지우고 바꾸기](r)를 상대의 마지막 고침보다 나중에 했으면 지운 것이 되살아나지 않게 그쪽만 씀 */
-function codesMerge115(a,b){const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a,b];if(!(o.depts.length||o.tasks.length)||(n.r||0)>(o.t||0))return n;
-  const key=t=>(t.dept||'')+'|'+t.name,T=new Map(o.tasks.map(t=>[key(t),t]));for(const t of n.tasks){const p=T.get(key(t));T.set(key(t),{...t,code:t.code||p?.code||'',ret:t.ret||p?.ret||''})}
-  return {depts:[...new Set([...n.depts,...o.depts])].sort(ncmp),tasks:[...T.values()].sort((x,y)=>ncmp(x.dept,y.dept)||ncmp(x.name,y.name)),t:n.t||0,...(n.r||o.r?{r:Math.max(n.r||0,o.r||0)}:{})}}
+function codesMerge115(a,b){const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a,b],R=Math.max(n.r||0,o.r||0);
+  /* v127: 기준표 전체의 시각 하나로 견주어 (1) 다른 줄만 더한 기기에 남아 있던 옛 보존기간이 새 값을 이겼고 (2) [지우고 바꾸기]로 지운 줄이 받은 순서에 따라 남거나 없어졌음
+     → 단위과제마다 고친 시각(t), 부서마다 넣은 시각(dt)을 두고, 마지막 바꾸기(R)보다 앞선 줄은 뺌. 보존기간이 빈 줄은 적힌 줄에 짐. 시각이 없는 옛 파일은 기준표 시각 */
+  const key=t=>(t.dept||'')+'|'+t.name,T=new Map(),D=new Map();
+  for(const c of [o,n]){const dt=new Map(c.dt||[]);
+    for(const d of c.depts){const t=dt.get(d)??c.t??0;if(t>=R)D.set(d,Math.max(t,D.get(d)||0))}
+    for(const v of c.tasks){const t={...v,t:v.t??c.t??0},p=T.get(key(t));if(t.t<R)continue;if(!p){T.set(key(t),t);continue}
+      const [w,l]=!t.ret!==!p.ret?(t.ret?[t,p]:[p,t]):newer(t,p)?[t,p]:[p,t];T.set(key(t),{...w,code:w.code||l.code||''})}}
+  for(const t of T.values())if(t.dept&&!D.has(t.dept))D.set(t.dept,t.t);
+  return {depts:[...D.keys()].sort(ncmp),dt:[...D].sort((x,y)=>ncmp(x[0],y[0])),tasks:[...T.values()].sort((x,y)=>ncmp(x.dept,y.dept)||ncmp(x.name,y.name)),t:n.t||0,...(R?{r:R}:{})}}
 /* v115: 같은 날 두 기기에 적은 하루 보고 메모는 한쪽이 버려졌음 → 없는 줄만 뒤에 붙임 */
 function noteMerge115(a,b){if(!a)return b;const has=new Set(a.split('\n').map(s=>s.trim())),add=b.split('\n').filter(s=>s.trim()&&!has.has(s.trim()));return add.length?a+'\n'+add.join('\n'):a}
 function mergeMeta(w){
@@ -6652,19 +6665,19 @@ function takeCodes(rows){
   if(iD<0&&iT<0){ /* 머리글 없음: 한 열이면 부서 목록 */
     if(rows.every(r=>r.length===1)){iD=0;body=rows}else return '머리글에서 ‘부서’나 ‘단위과제’ 열을 찾지 못했습니다. 첫 줄에 ‘부서’, ‘단위과제’, ‘보존기간’ 같은 열 이름이 있어야 합니다.'}
   const rep=$('#cdReplace').checked,old39=rep&&(M.codes.depts.length||M.codes.tasks.length)?clone(M.codes):null;if(old39)snapTake('기준표 바꾸기 전',true);/* v66 B5: 되돌리기 알림을 놓치면 옛 기준표를 찾을 길이 없었음 → 복원 지점을 남김(자료를 그 자리에서 읽어 둠) *//* v39: '기존 기준표 지우고 바꾸기'가 묻지도, 되돌리지도 못하고 체크도 남아 다음 붙여넣기에서 또 지웠음(L-7) → 옛 기준표를 남겨 되돌리기 알림, 체크는 한 번 쓰면 끔 */
-  const depts=new Set(rep?[]:M.codes.depts), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,t]));
+  const dt0=new Map(M.codes.dt||[]),depts=new Map(rep?[]:M.codes.depts.map(d=>[d,dt0.get(d)??M.codes.t??0])), tasks=new Map(rep?[]:M.codes.tasks.map(t=>[t.dept+'|'+t.name,{...t,t:t.t??M.codes.t??0}])),t127=now();/* v127: 줄마다 고친 시각 */
   let nt=0,bad=0,fill=0,lastD='';
   for(const r of body){let d=iD>=0?String(r[iD]||'').trim():'';const t=iT>=0?String(r[iT]||'').trim():'';
     if(!d&&t&&iD>=0&&lastD){d=lastD;fill++}/* v66 B4: 엑셀에서 부서 칸을 세로로 합쳐 두면 첫 줄만 부서가 있고 나머지는 부서 없는 단위과제가 되었음 → 위 줄 부서를 이어 씀 */
-    if(d){depts.add(d);lastD=d}
+    if(d){depts.set(d,t127);lastD=d}
     if(t){const ret=iR>=0?normRet(r[iR]):'';if(iR>=0&&r[iR]&&ret===null)bad++;
       const k=d+'|'+t,o=tasks.get(k);/* v66 B3: 덧붙일 때 빈 코드·보존기간이 이미 있던 값을 지웠음 → 새 값이 비면 있던 값을 둠 */
-      tasks.set(k,{dept:d,name:t,code:(iC>=0?String(r[iC]||'').trim():'')||(o&&o.code)||'',ret:ret||(o&&o.ret)||''});nt++}}
-  M.codes={depts:[...depts].sort(ncmp),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:now(),...(rep?{r:now()}:M.codes.r?{r:M.codes.r}:{})};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
+      const z={dept:d,name:t,code:(iC>=0?String(r[iC]||'').trim():'')||(o&&o.code)||'',ret:ret||(o&&o.ret)||''};z.t=o&&o.code===z.code&&o.ret===z.ret?o.t:t127;tasks.set(k,z);nt++}}
+  M.codes={depts:[...depts.keys()].sort(ncmp),dt:[...depts].sort((a,b)=>ncmp(a[0],b[0])),tasks:[...tasks.values()].sort((a,b)=>ncmp(a.dept,b.dept)||ncmp(a.name,b.name)),t:t127,...(rep?{r:t127}:M.codes.r?{r:M.codes.r}:{})};CK=null;ver++;markMeta(); /* v38: 기준표가 바뀌면 검사(기준표와 다름)를 다시. v66 B8: ver도 올려야 부서·단위과제 추천 목록이 새 기준표를 씀 */
   let sug39=null;const iS=hd.findIndex(h=>/^(서가번호|서가)$/.test(h));if(iS>=0){const ss=[...new Set(body.map(r=>String(r[iS]||'').trim()).filter(x=>x&&!/\n/.test(x)&&!shelfBad22(x)))];/* v39: 서가 번호로 쓸 수 없는 값(~ , 따옴표 등)은 빼고 제안 */if(ss.length){const nn=ss.filter(x=>!M.shelves[x]||M.shelves[x].del).length;if(nn)sug39={msg:`이 파일에 서가번호 ${ss.length}개가 있습니다`,label:`없는 ${nn}칸 서가로 추가`,fn:()=>{const n=addShelves(ss);toast(`${n}칸을 추가했습니다`);renderCodes()}}}}
   if(rep)$('#cdReplace').checked=false;
   /* v39: 알림 버튼은 하나만 남으므로 되돌리기와 서가 추가를 한 알림에 */
-  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.codes=Object.assign(old39,{t:now(),r:now()})/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
+  if(old39){const m0=M;setTimeout(()=>toast(`기존 기준표(부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)를 지우고 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;const t=now();M.codes={depts:old39.depts,dt:old39.depts.map(d=>[d,t]),tasks:old39.tasks.map(x=>({...x,t})),t,r:t}/* v66 B6: 옛 시각을 그대로 되돌리면 다른 기기와 합칠 때 방금 지운 기준표가 더 새것으로 이겨 되살아났음 */;CK=null;ver++;markMeta();renderCodes();$('#cdMsg').textContent=`기준표를 되돌렸습니다 (부서 ${old39.depts.length}개, 단위과제 ${old39.tasks.length}개)`},more:sug39?{label:sug39.label,fn:sug39.fn}:undefined}),50)}
   else if(sug39)setTimeout(()=>toast(sug39.msg,'',{label:sug39.label,fn:sug39.fn}),50)
   return `부서 ${M.codes.depts.length}개, 단위과제 ${M.codes.tasks.length}개가 되었습니다 (이번에 읽은 단위과제 ${nt}줄${bad?`, 보존기간을 못 읽은 줄 ${bad}`:''}${fill?`, 부서 칸이 비어 위 줄 부서로 채운 줄 ${fill}`:''}).`}
 $('#cdPasteGo').onclick=()=>{const m=takeCodes(rowsFromText($('#cdPaste').value));$('#cdMsg').textContent=m;renderCodes()};
@@ -13979,6 +13992,7 @@ function clock29(a,b,f,x,y,g){
  for(const k of new Set([...Object.keys(v),...Object.keys(w)])){if(BADK.has(k))throw Error('작업자 ID 오류');let l=v[k]||0,r=w[k]||0;if(!Number.isSafeInteger(l)||!Number.isSafeInteger(r)||l<0||r<0)throw Error('버전 오류');left||=l>r;right||=l<r;v[k]=Math.max(l,r)}
  const diff=!same(x??null,y??null),parallel=left===right&&diff;
  let win=right&&!left;
+ if(left&&right&&!diff)win=String(B?.op)>String(A?.op);/* v127: 두 기기가 같은 값으로 고쳤으면 늘 받는 쪽 표식(op)을 남겨, 셋째 기기의 다른 값과 견줄 때 받은 순서에 따라 이긴 값이 달랐음 → 여기서도 큰 표식 */
  if(parallel){
  const xa=same(x??null,base),yb=same(y??null,base);
  win=xa!==yb?xa:String(B?.op)>String(A?.op);
@@ -13986,7 +14000,7 @@ function clock29(a,b,f,x,y,g){
  const loser=win?A:B;
  problem(a,f,clone((win?x:y)??null),clone((win?y:x)??null),0,g,base,loser)
  }}
- const next={...(win?B:A)||B,v};
+ const next={...(win?B:A)||B,v},T=z=>Math.max(0,...(g||[f]).map(k=>editT127(z,k))),late=Math.max(T(a),T(b));delete next.t;if(late>Math.max(0,...(g||[f]).map(k=>(custom(k)?(win?b:a).xt?.[k.slice(2)]:(win?b:a).ft?.[k])||0)))next.t=late;/* v127: 진 쪽이 더 나중에 고쳤으면 그 시각을 남김 */
  if(a.clock29?.base!==M.base)a.clock29={base:M.base,fields:{}};
  a.clock29.fields[f]=next;return {win,change:!same(A,next)}
 }
