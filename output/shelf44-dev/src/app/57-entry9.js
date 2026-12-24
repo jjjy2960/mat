@@ -199,7 +199,7 @@ async function e9Batch(){if(!M||READONLY||LOCK_LOST||F.mode!=='new')return toast
 
 /* ---- 10 서가 검토 표 ---- */
 async function e9Review(shelf){if(!M)return;shelf=shelf||curShelf();if(!shelf)return toast('서가를 먼저 고르세요','n');
-  const R=e9Rows(shelf).sort((a,b)=>(b.w.length-a.w.length)||(b.i.length-a.i.length)||(a.x.pos-b.x.pos));
+  const R=e9Rows(shelf).sort((a,b)=>(b.w.length-a.w.length)||(b.i.length-a.i.length)||byOrd136(a.x,b.x));
   const st=e9Stats(shelf),nW=R.filter(r=>r.w.length).length;
   const via={form:'입력칸',line:'한 줄 입력',year:'다음 해',vol:'다음 권',tpl:'자주 쓰는 값',batch:'여러 철'};
   const p=modal(`<h3>서가 ${esc(shelf)} 검토</h3>

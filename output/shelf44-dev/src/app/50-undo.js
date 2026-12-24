@@ -25,7 +25,7 @@ const UndoP=(()=>{
  function restore(op,chosen,old){
   const rows=op.rows,restored=new Set();startGroup('복원 · '+op.name.slice(-34));
   try{for(const r of chosen){
-    if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,clone(v));
+    if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,f==='ords'?backOrd136(a,v):clone(v));
     /* v119: 되돌린 빈칸에 ‘지금’ 시각이 찍혀, 합칠 때 다른 사람이 먼저 점검한 결과를 지웠음 → 아직 내보낸 파일이 없으면 고친 시각도 원래대로 */
     const p=old?.get(a.id);if(p){a.ft={...p.ft};if(p.clock29)a.clock29=p.clock29;else delete a.clock29}
     markItem(a.id,true);restored.add(r)

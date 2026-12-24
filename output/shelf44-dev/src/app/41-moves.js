@@ -5,20 +5,27 @@
 SK.chk=['점검결과','t',x=>isLed(x)?(x.chk||'미점검'):'대장외'];
 const locOf=it=>isLed(it)?(it.mvd&&it.to?it.to:previous34(it)?.to||(it.chk==='위치다름'&&it.real?it.real:it.shelf)):it.shelf;
 /* v136: 옮긴 철은 처음 입력한 순서(대장 철은 엑셀 줄 번호)로만 줄을 서서, 정렬해서 채운 순서가 이동 지시서·목록에 남지 않았음
-   → 서가마다의 순서를 철의 ords 칸({서가:순서값})에 적음. 지금 서가에 적힌 값이 없으면 앞처럼 pos. 순서값은 pos와 같은 시각 값이라 이미 있던 철 뒤에 옴.
-   권별 철은 따로 고치지 않았으면 대장 철 바로 뒤 */
+   → 철의 ords 칸에 서가마다 [순서값, 고친 시각, 계획 전 값]을 적음. 지금 서가에 적힌 값이 없으면 앞처럼 pos. 순서값은 pos와 같은 시각 값이라 이미 있던 철 뒤에 옴.
+   합칠 때는 서가마다 나중에 고친 쪽을 씀(joinOrd136) — 한 기기는 계획을 세우고 다른 기기는 순서를 고쳐도 둘 다 남고, 충돌로 묻지 않음.
+   권별 철은 따로 고치지 않았으면 대장 철 바로 뒤에 권 순서대로 */
 let ORD136=0;
-const newOrd136=()=>ORD136=Math.max(now(),ORD136+.001);
-const ordAt136=(x,s)=>{const v=x.ords?.[s];return Number.isFinite(v)?v:null};
-function setOrd136(x,s,v,t){setF(x,'ords',{...x.ords,[s]:v},t)}
-function dropOrd136(x,s,t){if(ordAt136(x,s)!=null&&locOf(x)!==s){const o={...x.ords};delete o[s];setF(x,'ords',o,t)}}
+const newOrd136=()=>ORD136=Math.max(now(),ORD136+.004);
+const ordAt136=(x,s)=>{const v=x.ords?.[s]?.[0];return Number.isFinite(v)?v:null};
+function setOrd136(x,s,v,t,was=x.to===s?x.ords?.[s]?.[2]:undefined){const e=x.ords?.[s],n=[v,Math.max(t||now(),(e?.[1]||0)+1)];if(was!==undefined)n.push(was);setF(x,'ords',{...x.ords,[s]:n},t)}
+/* 계획을 거두면 계획 전에 그 서가에 있던 순서로 */
+function dropOrd136(x,s,t){const e=x.ords?.[s];if(e&&locOf(x)!==s)setOrd136(x,s,e[2]??null,t)}
+/* 실행 취소·번호 다시 쓰기: 앞 값으로 돌리되 고친 시각은 지금으로(합칠 때 다른 기기의 되돌리기 전 값에 지지 않게) */
+function backOrd136(x,v){const c=x.ords||{},p=v||{},o={};for(const s of new Set([...Object.keys(c),...Object.keys(p)]))o[s]=same(c[s],p[s])?c[s]:[p[s]?.[0]??null,Math.max(now(),(c[s]?.[1]||0)+1)];return Object.keys(o).length?o:null}
+function joinOrd136(a,b){if(!b.ords||typeof b.ords!=='object')return false;const o={...a.ords};let ch=false;
+  for(const [s,e] of safeEntries(b.ords)){if(!Array.isArray(e)||!Number.isFinite(e[1]))continue;const c=o[s];if(!c||!(c[1]>e[1])&&(e[1]>c[1]||JSON.stringify(e)>JSON.stringify(c))){o[s]=clone(e);ch=true}}
+  if(ch){a.ords=Object.fromEntries(Object.entries(o).sort(([p],[q])=>p<q?-1:1));a.ft.ords=Math.max(a.ft.ords||0,b.ft?.ords||0)}return ch}
 function ordOf136(x){const s=locOf(x),v=ordAt136(x,s);if(v!=null)return v;
-  if(x.ledOf){const p=I.get(x.ledOf),w=p&&!p.del&&locOf(p)===s?ordAt136(p,s):null;if(w!=null)return w+.0005}
+  if(x.ledOf){const p=I.get(x.ledOf),w=p&&!p.del&&locOf(p)===s?ordAt136(p,s):null;if(w!=null)return w+.0005*Math.min(7,parseInt(x.vol,10)||1)}
   return x.pos||0}
 const byOrd136=(a,b)=>ordOf136(a)-ordOf136(b)||ncmp(a.id,b.id);
 const toOrd136=x=>ordAt136(x,x.to)??(x.pos||0); /* 받을 서가에 놓을 순서 */
 /* 여러 철을 한꺼번에 다른 서가로 바꿀 때(상자·서가 옮기기) 지금 순서를 가져감. 순서를 적은 적 없으면 앞처럼 입력 순서 */
-function carryOrd136(L,to,t){if(L.some(x=>ordAt136(x,locOf(x))!=null))for(const x of L)setOrd136(x,to,newOrd136(),t)}
+function carryOrd136(L,to,t){if(L.some(x=>ordAt136(x,locOf(x))!=null||ordAt136(x,to)!=null))for(const x of L)setOrd136(x,to,newOrd136(),t)}
 /* 받을 서가마다 몇 번째로 놓는지(그 서가에 이미 있던 철은 세지 않음) */
 function putNo136(P){const m=new Map(),n=new Map();for(const x of P.slice().sort((a,b)=>toOrd136(a)-toOrd136(b))){const k=(n.get(x.to)||0)+1;n.set(x.to,k);m.set(x.id,k)}return m}
 const mvFromOf=it=>it.mvd?(it.mvFrom||''):locOf(it);
@@ -115,7 +122,7 @@ function record34(x,action,from,to,method,note='',t=now()){
  if(action==='plan'||action==='cancel'){noInv88.set(x.id,x.shelf+'|'+(x.real||''));queueMicrotask(()=>noInv88.delete(x.id))}
  if(action==='plan'){
  if(x.to&&!x.mvd&&x.to!==to){push34(x,'cancel',from,x.to,method,{note:'목적지 변경'},t);dropOrd136(x,x.to,t)}
- push34(x,'plan',from,to,method,{note,ref},t);setOrd136(x,to,newOrd136(),t);
+ push34(x,'plan',from,to,method,{note,ref},t);{const e=x.ords?.[to];setOrd136(x,to,newOrd136(),t,e&&e.length>2&&x.to===to&&!x.mvd?e[2]:ordAt136(x,to))}
  if(x.mvd){setF(x,'mvd',null,t);setF(x,'mvBy','',t);setF(x,'mvFrom',from,t)}
  setF(x,'leg34',ref,t);setF(x,'to',to,t);
  }else if(action==='cancel'){
@@ -594,7 +601,7 @@ function stage33(rows,action,from,to,d,note=''){
  record34(x,action,from,to,'서가 이동',note,t);
  if(action==='wait'||action==='done'){
  const done=action==='wait';
- for(const a2 of d.kids.get(a.id)||[]){const child=copy(a2);setF(child,'shelf',done?to:from,t);push34(child,done?'move':'undo',done?from:to,done?to:from,'권별 이동 · '+x.id,{note,ref:x.leg34},t);finish(child)}
+ for(const a2 of d.kids.get(a.id)||[]){const child=copy(a2);if(done&&ordAt136(child,to)!=null)setOrd136(child,to,null,t);/* v136: 권별 철은 대장 철을 따라감 */setF(child,'shelf',done?to:from,t);push34(child,done?'move':'undo',done?from:to,done?to:from,'권별 이동 · '+x.id,{note,ref:x.leg34},t);finish(child)}
  }
  finish(x)
  }
@@ -665,7 +672,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
 function setMoved(it,on,how68){if(held37().has(it.id)){toast(`${it.id} 점검 결과 또는 충돌을 먼저 확인하세요`,'w');return false}
  if(on&&isLed(it)&&it.chk==='없음'){/* v114: 실물이 없는 철도 옮김으로 처리돼 위치가 바뀌었음 */toast(`${it.id}${jo131(it.id,'은','는')} 점검에서 ‘없음’인 철이라 옮김으로 하지 않았습니다`,'w');return false}
  const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,how68||'이동 지시서','',t);markItem(it.id);
- if(isLed(it))for(const v of volsOf(it)){const want=on?to:from;if(want&&v.shelf!==want){push34(v,on?'move':'undo',v.shelf,want,'권별 이동 · '+it.id,{},t);setF(v,'shelf',want,t);markItem(v.id)}}}
+ if(isLed(it))for(const v of volsOf(it)){const want=on?to:from;if(want&&v.shelf!==want){if(on&&ordAt136(v,want)!=null)setOrd136(v,want,null,t);push34(v,on?'move':'undo',v.shelf,want,'권별 이동 · '+it.id,{},t);setF(v,'shelf',want,t);markItem(v.id)}}}
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||toOrd136(a)-toOrd136(b));if(!P.length)return;const no136=putNo136(P);
   const totals33=new Map();for(const x of P){const f=mvFromOf(x);let a=totals33.get(f);if(!a)totals33.set(f,a=[0,0]);a[0]++;if(x.mvd)a[1]++}
  const rows=[];let g=null;for(const x of P){const f=mvFromOf(x);if(f!==g){g=f;const a=totals33.get(f);rows.push({grp:`보낼 서가 ${f} · ${a[0]}철 (옮김 ${a[1]})`})}

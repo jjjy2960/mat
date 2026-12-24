@@ -113,8 +113,8 @@ function kbFieldVal(it,el){if(el.dataset.x)return (it.x||{})[el.dataset.x]||'';i
   const k=KB_F[el.id];if(!k)return null;const v=it[k];if(k==='ret')return v?retL(v):'';if(k==='cond')return (v||[]).join(', ');return v==null?'':String(v)}
 function kbAbove(el){
   if($('#drawer').classList.contains('on')&&$('#drawer').contains(el)){const R=tdRows();const i=R.findIndex(x=>x.id===TD.cur);return i>0?R[i-1]:null}
-  if(TAB==='input'&&$('#form').contains(el)){const L=live().filter(x=>x.shelf===M.cur.shelf&&!isLed(x)).sort((a,b)=>b.pos-a.pos);
-    if(F.mode==='edit'){const cur=I.get(F.id);return cur?L.find(x=>x.pos<cur.pos)||null:null}return L[0]||null}
+  if(TAB==='input'&&$('#form').contains(el)){const L=live().filter(x=>x.shelf===M.cur.shelf&&!isLed(x)).sort((a,b)=>byOrd136(b,a));
+    if(F.mode==='edit')return L[L.findIndex(x=>x.id===F.id)+1||L.length]||null;return L[0]||null}
   return null}
 function kbCopyAbove(e){const el=e.target;if(!isTyping(el)||el.tagName==='SELECT')return false;const it=kbAbove(el);
   if(!it){toast('위 철이 없습니다');return true}

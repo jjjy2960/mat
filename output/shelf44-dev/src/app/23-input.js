@@ -548,7 +548,7 @@ function renderList(){
  const s=M.cur.shelf,key=JSON.stringify([M.sid,s]);
  if(key!==listKey50){listKey50=key;$('#find50').value='';slice50=0}
  checks();const L=ckItems(4,s??'').filter(x=>!isLed(x));
- L.sort((a,b)=>b.pos-a.pos);
+ L.sort((a,b)=>byOrd136(b,a));
   $('#listTitle').textContent=s?`서가 ${s}`:'서가를 고르세요';
   const nRet=L.filter(x=>!x.ret||x.ret==='모름').length;
   $('#listSum').textContent=`${L.length}철${nRet?` · 보존기간 미정 ${nRet}`:''}`;

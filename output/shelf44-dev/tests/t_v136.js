@@ -42,7 +42,7 @@ const work=async(tab,pg,S,dl,shelf='C-01')=>{await tab('out');await w(pg,400);co
    await S(()=>{window.__N=Date.now;Date.now=()=>window.__N()+6e5});await fill(pg,S,tab,'A-01,A-02','C-01');await S(()=>{Date.now=window.__N});await all(S);ok(k+'시계가 빠른 기기에서 세운 계획도 그 순서',await seq(S)==='원가나다라',await seq(S));
    if(!led){await reorder(pg,S,'다','가');ok(k+'순서 옮기기',await seq(S)==='원다가나라',await seq(S));
     await S(()=>{const o=__slr.M.batches.at(-1);window.__op=o});await S(()=>runTool34('changes'));await w(pg,300);const u=await S(()=>{const o=window.__op;return !!(o&&typeof o==='object')});
-    if(u){await S(()=>{const M=__slr.M,op=M.batches.at(-1);for(const r of op.rows){const x=__slr.I.get(r.id);for(const [f,v] of Object.entries(r.prev))setF(x,f,v);markItem(x.id)}});ok(k+'되돌리면 채운 순서로',await seq(S)==='원가나다라',await seq(S))}else ok(k+'되돌릴 기록이 있음',false);await S(()=>document.querySelector('#modal.on .acts button')?.click())}
+    if(u){await S(()=>{const M=__slr.M,op=M.batches.at(-1);for(const r of op.rows){const x=__slr.I.get(r.id);for(const [f,v] of Object.entries(r.prev))setF(x,f,f==='ords'?backOrd136(x,v):v);markItem(x.id)}});ok(k+'되돌리면 채운 순서로',await seq(S)==='원가나다라',await seq(S))}else ok(k+'되돌릴 기록이 있음',false);await S(()=>document.querySelector('#modal.on .acts button')?.click())}
    await S(()=>__slr.bxMove(['7'],'D-01'));await w(pg,300);ok(k+'상자를 옮겨도 그 순서',await seq(S,'D-01')==='원가나다라',await seq(S,'D-01'));
    if(errs.length)ok('화면 오류 없음',false,errs[0])},D)}
  else ok('순서 값이 있음',false);
@@ -51,6 +51,28 @@ const work=async(tab,pg,S,dl,shelf='C-01')=>{await tab('out');await w(pg,400);co
    await S(()=>{const x=[...__slr.I.values()].find(x=>x.title[0]==='라');Object.assign(x,{dev:__slr.M.dev.id,lsn:'',shelf:'C-01'});markItem(x.id)});await reorder(pg,S,'라','다');ok('대장 철과 섞인 서가에서 하나만 옮김',await seq(S)==='가나2라다',await seq(S))},D);
   await run(F,5,async({S,pg,tab})=>{await setup(S,false);await S(()=>{const x=[...__slr.I.values()].find(x=>x.title==='원래');x.dept='나중';markItem(x.id)});await tab('move');await w(pg,300);await S(()=>document.querySelector('#advanced33')?.click());await w(pg,300);await S(()=>{const set=(q,v)=>{const e=document.querySelector(q);e.value=v;e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}))};set('#mvFrom','A-01,C-01');set('#mvTo','C-01');set('#mvSort','dts');document.querySelector('#mvPrev').click()});
    const t=await S(()=>document.querySelector('#mvPrevBox').innerText);ok('미리 보기: 이미 있는 철은 그 자리에 둔다고 알림',/이미 받을 서가에 있는 1철은 그 자리에/.test(t),t.slice(0,200))},D)}
+ /* 두 기기를 한 화면에서 흉내: 합칠 때 서가마다 따로 남고, 충돌로 묻지 않음 */
+ if(!bad)for(const base of [false,true])await run(F,0,async({S,pg,errs})=>{pg.setDefaultTimeout(0);const k=base?'기준본 함께 씀: ':'';
+  const out=await S(async base=>{const s=__slr,out=[],J=v=>JSON.parse(JSON.stringify(v)),W=t=>new Promise(z=>setTimeout(z,t));setLayer45('admin');
+   const clicker=setInterval(()=>{const m=document.querySelector('#modal.on');if(!m)return;for(const c of m.querySelectorAll('input[type=checkbox]:not(:checked)'))if(/ack/.test(c.id)){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}[...m.querySelectorAll('.acts button')].filter(b=>!b.disabled).at(-1)?.click()},25);
+   s.I.clear();addShelves(['A-01','C-01']);const blank=J(s.M),t0=Date.now()-1e8;let D,on;
+   const start=()=>{const sid='s'+Math.random();on=-1;D=[0,1].map(i=>{const m=J(blank);Object.assign(m,{sid,dev:{id:'dev'+i,code:'AB'[i],name:'가나'[i]},sync:{},devs:{},resolved:{},conflicts:[],fconf:[],settled:{}});if(base)m.base='B1';
+     return {m,I:['가','나','다','라','원'].map((t,j)=>Object.assign(blankItem('A-000'+(j+1)),{at:t0,pos:t0+j,by:'가',dev:'d0',shelf:t==='원'?'C-01':'A-01',title:t,y1:2010,y2:2010,ret:'5',ft:{},log:[]}))}})};
+   const use=async i=>{if(on===i)return;if(on>=0){await s.flush();D[on].m=J(s.M);D[on].I=J([...s.I.values()])}await replaceAll(J(D[i].m),J(D[i].I));markMeta();on=i};
+   const text=async i=>{await use(i);await s.flush();return s.workText()},merge=async(i,t)=>{await use(i);await s.importWork([new File([t],'w.json',{type:'application/json'})]);await s.flush();for(let n=0;n<20&&document.querySelector('#modal.on');n++)await W(20)};
+   const both=async()=>{const a=await text(0),b=await text(1);await merge(0,b);await merge(1,a)},it=t=>[...s.I.values()].find(x=>x.title===t);
+   const seq=q=>[...s.I.values()].filter(x=>!x.del&&s.locOf(x)===q).sort((a,b)=>s.ordOf136(a)-s.ordOf136(b)).map(x=>x.title).join('');
+   const plan=(T,to)=>{const t=Date.now();for(const n of T){record34(it(n),'plan',s.locOf(it(n)),to,'계획','',t);markItem(it(n).id)}},done=(T,v=true)=>{for(const n of T)s.setMoved(it(n),v)};
+   const reorder=async(a,b)=>{const p=insertX();await W(60);document.querySelector('#opMove').value=it(a).id;document.querySelector('#opRef').value=it(b).id;await W(400)};function insertX(){return runTool34('insert')}
+   const eq=async(n,f,want)=>{const r=[];for(const i of [0,1]){await use(i);r.push(f())}const c=(s.M.fconf||[]).length;out.push([n,r.every(x=>x===want)&&!c,r.join(' | ')+' 충돌 '+c+' 바라는 값 '+want])};
+   clearInterval(clicker);const auto=()=>setInterval(()=>{const m=document.querySelector('#modal.on');if(!m||m.querySelector('#opMove')&&!m.querySelector('#opRef').value)return;for(const c of m.querySelectorAll('input[type=checkbox]:not(:checked)'))if(/ack/.test(c.id)){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}[...m.querySelectorAll('.acts button')].filter(b=>!b.disabled).at(-1)?.click()},25);const iv=auto();
+   start();await use(0);plan(['다','가','나'],'C-01');await W(5);await use(1);await reorder('라','가');await both();await use(0);done(['다','가','나']);out.push(['계획과 순서 고침이 둘 다 남음',seq('C-01')==='원다가나'&&!(s.M.fconf||[]).length,seq('C-01')+' 충돌 '+(s.M.fconf||[]).length]);done(['다','가','나'],false);out.push(['완료를 취소하면 고친 순서',seq('A-01')==='라가나다',seq('A-01')]);
+   start();await use(0);await reorder('라','가');await W(5);await use(1);plan(['다','가'],'C-01');await both();await eq('순서를 먼저 고치고 다른 기기가 계획',()=>seq('A-01'),'라가나다');
+   start();await use(0);setF(it('가'),'del',true);markItem(it('가').id);await W(5);await use(1);await reorder('라','나');await both();await eq('지운 철이 순서 고침 때문에 되살아나지 않음',()=>seq('A-01'),'라나다');
+   start();await use(0);await reorder('라','가');await both();await use(0);const op=s.M.batches.at(-1);for(const r of op.rows){const x=s.I.get(r.id);setF(x,'ords',backOrd136(x,r.prev.ords));markItem(x.id)}await both();await eq('되돌린 순서가 합친 뒤에도 남음',()=>seq('A-01'),'가나다라');
+   start();await use(0);await reorder('라','가');plan(['라'],'C-01');done(['라']);plan(['라'],'A-01');{const x=it('라');record34(x,'cancel','C-01','A-01','취소');markItem(x.id)}done(['라'],false);out.push(['돌아올 계획을 거두고 완료를 취소해도 앞 자리',seq('A-01')==='라가나다',seq('A-01')]);
+   start();await use(0);plan(['다','가'],'C-01');const n2=Object.assign(blankItem('A-0009'),{shelf:'C-01',title:'새',pos:Date.now()+50});s.I.set(n2.id,n2);markItem(n2.id);await W(60);await reorder('새','원');done(['다','가']);out.push(['받을 서가 순서를 고쳐도 올 철은 뒤',seq('C-01')==='새원다가',seq('C-01')]);
+   clearInterval(iv);return out},base).catch(e=>[['실행',false,String(e)]]);for(const [n,c,x] of out)ok(k+n,c,x);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
  /* [대장 점검]: 지난 라벨·상태·비고. '2차 대조용 대장'을 만들어 다시 불러옴 */
  let f;
  await run(F,3,async({S,pg,tab,dl})=>{await S(()=>{const L=[...__slr.I.values()];L.forEach((x,i)=>Object.assign(x,{title:'왕복'+(i+1),shelf:'01-01',vol:''}));Object.assign(L[0],{cond:['훼손'],note:'표지 <b>뜯김</b>'});L.forEach(x=>markItem(x.id));__slr.t16.markMeta()});await tab('out');await w(pg,300);

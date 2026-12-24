@@ -39,7 +39,7 @@ async function exportJson49(){const who32=identity32,at32=rev32();
   else toast('작업 파일을 내려받는 중입니다. 다운로드 폴더에서 '+name+' 파일을 확인하세요')}
 function share32File(blob,name){try{if(!navigator.canShare||!navigator.share||!matchMedia('(pointer:coarse)').matches)return null;const f=new File([blob],name,{type:'application/json'});return navigator.canShare({files:[f]})?f:null}catch{return null}}
 function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
-const FC_SKIP=new Set(['ledOf','pkBy','rvBy','rvAt','okDev','cAt','cBy','mvBy','mvd','mvFrom','ords']);
+const FC_SKIP=new Set(['ledOf','pkBy','rvBy','rvAt','okDev','cAt','cBy','mvBy','mvd','mvFrom']);
 let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
 let sim=null;
 const custom=f=>f.startsWith('x.'),fieldVal=(a,f)=>custom(f)?a.x?.[f.slice(2)]:a[f];
@@ -52,7 +52,7 @@ function hist(a,f,v,t,by=M.dev.name){
  (a.log??=[]).push({uid:crypto.randomUUID?.()||rid()+rid(),t,by,f,b:clone(fieldVal(a,f)??null),v:clone(v??null)})
 }
 function track(a,f,v,t){
- if(I.get(a.id)!==a)return;capture(a);
+ if(I.get(a.id)!==a)return;capture(a);if(f==='ords')return; /* v136: 순서값은 이력·충돌 판정에 넣지 않음 */
  if(f!=='x'){note29(a,f);const G=bundles.find(g=>g.includes(f));hist(a,f,v,t);if(G&&a.log?.length){const h=a.log.at(-1),prev=a.log.at(-2);h.bundle=prev?.bundle&&prev.t===t&&G.includes(prev.f)?prev.bundle:grpValue(a,G)}return}
  const stamps=a.xt??={};for(const k of new Set([...Object.keys(a.x||{}),...Object.keys(v||{})])){
  if(BADK.has(k))continue;
@@ -85,7 +85,7 @@ const told123=(inc,f,b,v)=>f!=='shelf'&&(inc.log||[]).some(h=>h?.f===f&&same(h.b
 /* 보낸 쪽이 지난번 파일 뒤에 고친 것인가. 시계가 빨랐던 파일(f)에서 이미 받은 미래 시각의 값은 새 고침이 아님 */
 const fresh113=t=>t>MCTX.prev.r&&!(t>now()&&t<=(MCTX.prev.f||0));
 function mergeFields(cur,inc){
- let ch=false;cur.ft??={};const primary=I.get(cur.id)===cur;ch=combine(cur,inc,primary);if(union34(cur,inc))ch=true;
+ let ch=false;cur.ft??={};const primary=I.get(cur.id)===cur;ch=combine(cur,inc,primary);if(union34(cur,inc))ch=true;if(joinOrd136(cur,inc))ch=true;
  if(inc.log?.length){const ids=new Set((cur.log||[]).map(h=>h.uid));for(const h of inc.log)if(!ids.has(h.uid)){(cur.log??=[]).push(h);ids.add(h.uid);ch=true}}
  function one(f,v,ti,tc){
  const old=fieldVal(cur,f),diff=!same(old,v),logic=clock29(cur,inc,f,old,v),win=logic?logic.win:ti>tc||(ti===tc&&ti>0&&JSON.stringify(v??null)>JSON.stringify(old??null));
@@ -96,7 +96,7 @@ function mergeFields(cur,inc){
  if(custom(f)){const k=f.slice(2);cur.x??={};if(v==null)delete cur.x[k];else cur.x[k]=clone(v);cur.xt[k]=ti}
  else{cur[f]=clone(v??null);cur.ft[f]=ti}
  ch=true}
- for(const f of FIELDS)if(f!=='x'&&!bundleSet.has(f))one(f,inc[f],inc.ft?.[f]||0,cur.ft[f]||0);
+ for(const f of FIELDS)if(f!=='x'&&f!=='ords'&&!bundleSet.has(f))one(f,inc[f],inc.ft?.[f]||0,cur.ft[f]||0);
  const keys=new Set([...Object.keys(cur.x||{}),...Object.keys(inc.x||{}),...Object.keys(cur.xt||{}),...Object.keys(inc.xt||{})]);
  for(const k of keys){if(BADK.has(k))continue;cur.xt??={};const tc=cur.xt[k]??(Object.hasOwn(cur.x||{},k)?cur.ft.x||0:0),ti=inc.xt?.[k]??(Object.hasOwn(inc.x||{},k)?inc.ft?.x||1:0);
  cur.xt[k]=tc;one('x.'+k,inc.x?.[k],ti,tc)}
@@ -126,7 +126,7 @@ function combine(a,b,primary){
  /* v38: 지움과 고침이 정말 맞설 때만 보류 — 지운 쪽의 지움이 가장 새 지움 결정이고, 살아 있는 쪽에 그보다 늦은 고침이 있을 때.
     (옛 사본이 지운 철을 되살리거나, 지운 번호를 다시 쓴 새 철에 거짓 '지움' 충돌이 나던 문제) */
  const dS=a.del?a:b,lS=a.del?b:a,dT=(dS.ft||{}).del||0,lDel=(lS.ft||{}).del||0;
- const edited=(z,seen)=>Math.max(0,...[...new Set([...Object.keys(z.ft||{}),...Object.keys(z.clock29?.fields||{})])].map(k=>{const t=['del','delDecision','pos'].includes(k)?0:editT127(z,k);return seen&&t<=editT127(seen,k)?0:t}));
+ const edited=(z,seen)=>Math.max(0,...[...new Set([...Object.keys(z.ft||{}),...Object.keys(z.clock29?.fields||{})])].map(k=>{const t=['del','delDecision','pos','ords'].includes(k)?0:editT127(z,k);return seen&&t<=editT127(seen,k)?0:t}));
  /* v127: 지운 쪽이 못 본(칸 시각이 더 늦은) 고침만 봄. 전에는 두 쪽 값이 다른지로 보아, 셋이 같은 값으로 고치면 받은 순서에 따라 지움과 보류로 갈렸음 */
  const clash=dT>lDel&&edited(lS,dS)>dT;
  if((!!a.del!==!!b.del&&(clash||ma===mb)&&(!pick||Math.max(itT(a),itT(b))>pick))||a.hold||b.hold){

@@ -5,7 +5,7 @@ function setF(it,f,v,t){if(same(it[f],v))return false;if(f==='shelf'||f==='real'
 function setOk(it,v,t){capture(it);t=Math.max(t||now(),itT(it)+1);if(v){if(!it.ok)track(it,'ok',true,t);it.ok=true;it.ft.ok=t;it.okDev=M.dev.id;it.ft.okDev=t}else setF(it,'ok',false,t)}
 /* v124: 지운 철의 번호를 다시 쓰는 규칙 하나([입력]·[여러 철 한 번에]·권별 번호). 옛 값을 모두 새 값으로 덮되 철 열쇠(기기·시각)는 그대로 둠.
    권별 번호만 새 철로 갈아 끼워서, 다른 기기에서 합치면 '번호 충돌'로 빠지고 목록에는 지운 철로 남았음 */
-function reuse124(ex,a,t){for(const f of FIELDS)setF(ex,f,clone(a[f]??null),t);ex.pos=t;ex.by=M.dev.name;return ex}
+function reuse124(ex,a,t){for(const f of FIELDS)setF(ex,f,f==='ords'?backOrd136(ex,a.ords):clone(a[f]??null),t);ex.pos=t;ex.by=M.dev.name;return ex}
 const live=()=>{const a=[];for(const x of I.values())if(!x.del)a.push(x);return a};
 /* 목록 만들기용 철: 대장 점검의 대장 철(dev LEDGER)은 빼고. 목록 정리·일련번호·상자 배정·목록대장·분류 목록·일일 보고·경과 목록에 씀 */
 const listItems=()=>{const a=[];for(const x of I.values())if(!x.del&&x.dev!=='LEDGER')a.push(x);return a};

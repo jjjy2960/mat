@@ -129,7 +129,8 @@ async function insertOne(){
  const a=I.get(parseId($('#opMove').value)?.id),b=I.get(parseId($('#opRef').value)?.id);
  if(!a||!b||a===b||a.del||b.del||isLed(a)||isLed(b)||a.shelf!==b.shelf)return toast('같은 서가의 서로 다른 두 목록 번호를 확인하세요','w');
  const s136=a.shelf,l=live().filter(x=>locOf(x)===s136&&x!==a).sort(byOrd136);l.splice(l.indexOf(b)+Number($('#opBefore').value),0,a);
- startGroup('서가 안 순서 옮기기');try{for(const x of l){setOrd136(x,s136,newOrd136());markItem(x.id)}}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+jo131(a.id,'을','를')+' '+b.id+(+$('#opBefore').value?' 뒤':' 앞')+'로 옮겼습니다')
+ startGroup('서가 안 순서 옮기기');try{for(const x of l){setOrd136(x,s136,newOrd136());markItem(x.id)}
+  for(const x of live().filter(x=>x.to===s136&&!x.mvd&&locOf(x)!==s136).sort((a,b)=>toOrd136(a)-toOrd136(b))){setOrd136(x,s136,newOrd136());markItem(x.id)}/* 이 서가로 올 계획인 철은 그 뒤 */}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+jo131(a.id,'을','를')+' '+b.id+(+$('#opBefore').value?' 뒤':' 앞')+'로 옮겼습니다')
 }
 async function zones(){
  const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */,v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 임시번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',top39+1],['Bh','끝 상자',top39+100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
