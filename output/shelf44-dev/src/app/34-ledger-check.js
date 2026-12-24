@@ -18,7 +18,7 @@ const qtyC144=(()=>{let F0,c0=0;return ()=>{const g=LG(),F=g&&M.forms?.[g.fid];i
 const ledQ144=it=>{const c=isLed(it)&&it.lr?qtyC144():0,m=c&&/^(\d+)권?$/.exec(nrm(ledS(it.lr[c-1])));return m&&+m[1]>0?+m[1]:null};
 const qBase144=it=>ledQ144(it)||1;
 const qtyOf=it=>Math.max(1,parseInt(it&&it.qty,10)||qBase144(it));
-const qDif144=it=>qtyOf(it)!==qBase144(it),sgn144=n=>(n>0?'+':'')+n.toLocaleString();
+const qDif144=it=>!!it.chk&&it.chk!=='없음'/* 두 기기를 합쳐 '없음'이 된 철에 적었던 권수가 남음 */&&qtyOf(it)!==qBase144(it),sgn144=n=>(n>0?'+':'')+n.toLocaleString();
 function ledGroups(cols){
   const st=cols.map((c,i)=>RLEAF.chk.test(nrm(c.leaf))?i:-1).filter(i=>i>=0);
   return st.map((s,k)=>{const end=k+1<st.length?st[k+1]:cols.length;const g={};

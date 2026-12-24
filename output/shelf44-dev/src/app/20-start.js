@@ -47,6 +47,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
       act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
   for(const c of rvTodo())C.push(c);
   /* v144: 두 사람이 다르게 적은 값을 정하지 않은 채 엑셀로 내보내도 어디에도 말이 없었음 */
+  if(!READONLY&&!LOCK_LOST)sameConf124();/* 다시 점검해 값이 같아진 것은 합칠 때까지 기다리지 않고 뺌 */
   {const f=(M.fconf||[]).length,n=f+M.conflicts.length;if(n&&uiMode()!=='field')C.push({k:'fconf',t:'두 사람이 다르게 적음',b:`${n.toLocaleString()}건`,s:'정하기 전에는 지금 보이는 값이 엑셀에 나갑니다',btn:'고르기',lv:'w',act:()=>{TD.filter=f?'fconf':'conf';TD.page=0;TD.q='';TD.sel.clear();go('tidy')}})}
   {const ck=checks();let n=0,my=0;const myIds=[];for(const [id,it] of I){if(!isLed(it)&&!it.del&&ck.flags.get(id)?.includes('need')){n++;if(it.dev===me){my++;myIds.push(id)}}}
    /* v62: 현장 모드는 [목록 정리]를 못 여니 [고치기]가 알림만 띄웠음 → 내 철을 [입력]에서 하나씩 엶. 내 철이 없으면 단추 없음 */

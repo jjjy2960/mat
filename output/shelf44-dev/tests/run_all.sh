@@ -261,6 +261,8 @@ run t_v125 node t_v125.js "$F"   # 출력물의 서가·상자·연번이 지금
 run t_v125_tab node t_v125.js "$F" "Galaxy Tab S7+ landscape"
 SEED=2 OPS=16 run t_two124_a node t_two124.js "$F"   # 두 기기 무작위 작업·합치기 뒤 자료와 숫자 맞춰 보기
 SEED=6 OPS=24 run t_two124_b node t_two124.js "$F"
+MESH=1 SEED=21 OPS=20 run t_two124_m1 node t_two124.js "$F"   # v144 권수 열·칸 계획·옮김·완료 취소까지 섞음
+MESH=1 SEED=25 OPS=20 run t_two124_m2 node t_two124.js "$F"
 run t_hold125 node t_hold125.js "$F"   # 삭제 보류인 철을 다시 지우면 다른 기기에서도 지워짐
 SEED=17 OPS=16 run t_xl125_a node t_xl125.js "$F"   # 엑셀 대장으로 시작한 두 기기 무작위 작업(기준표·평가 의견·배치도 포함), 결과 엑셀 되불러오기
 SEED=2 OPS=18 run t_xl125_b node t_xl125.js "$F" "Galaxy Tab S7+ landscape"
@@ -305,6 +307,11 @@ DEV="Galaxy Tab S7+ landscape" run t_v142 node t_v142.js "$F"   # v142 비전문
 DEV="iPhone 13" run t_v142_phone node t_v142.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v143 node t_v143.js "$F"   # v143 쉬운 낱말·끝내기 전 확인·놓은 칸·엑셀 모양
 DEV="iPhone 13" run t_v143_phone node t_v143.js "$F"
+run t_v144 node t_v144.js "$F"   # v144 대장 권수 열·철마다 계획한 칸·완료 취소·실물 위치·목록으로 보기
+DEV="Galaxy Tab S7+ landscape" run t_v144_tab node t_v144.js "$F"
+run t_v144b node t_v144b.js "$F"   # v144 창을 닫고 바로 치기·고치기 Tab·Esc·다르게 적은 값 알림
+DEV="Galaxy Tab S7+ landscape" run t_v144b_tab node t_v144b.js "$F"
+DEV="iPhone 13" run t_v144b_phone node t_v144b.js "$F"
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)

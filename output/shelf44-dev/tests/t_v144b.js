@@ -21,5 +21,5 @@ run(process.argv[2],3,async({pg,S,tab,errs})=>{let bad=0;const w=(t=250)=>pg.wai
  await S(()=>{const M=__slr.M;M.cur.shelf&&0});await ty('Control+k');await w(400);await pg.keyboard.type(id);await w(300);T('임시번호를 다 치면 그 철이 골라짐',await S(()=>document.querySelector('.gsi.on .idt')?.textContent),id);await ty('Escape');await w();
  // 6) 두 사람이 다르게 적음
  await S(id=>{__slr.M.fconf=[{id,f:'title',mine:'다른 제목',theirs:'제목',who:'이이번',t:Date.now()}]},id);
- T('시작에 알림',await S(()=>todoCards().C.some(c=>c.k==='fconf')));T('내보내기 전 확인에 알림',/두 사람이 다르게 적음 1건/.test(await S(()=>pre20())));await S(()=>{__slr.M.fconf=[]});
+ T('시작에 알림',await S(()=>todoCards().C.some(c=>c.k==='fconf')));T('내보내기 전 확인에 알림',/두 사람이 다르게 적음 1건/.test(await S(()=>pre20())));await S(id=>{__slr.M.fconf[0].mine=__slr.I.get(id).title},id);T('값이 같아지면 알림이 사라짐',await S(()=>[todoCards().C.some(c=>c.k==='fconf'),__slr.M.fconf.length]),[false,0]);await S(()=>{__slr.M.fconf=[]});
  console.log('화면',pc?'PC':'태블릿·휴대폰','| 틀린 것',bad);console.log('errs',JSON.stringify(errs))},process.env.DEV);

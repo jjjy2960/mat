@@ -37,7 +37,7 @@ function pre20(){try{const L=listItems(),F=checks().flags,K=['need','dup','volga
   for(const it of L){for(const f of F.get(it.id)||[])if(K.includes(f))c[f]=(c[f]||0)+1;}
   const parts=K.filter(k=>c[k]).map(k=>FLAGS[k][0]+' '+c[k]+'건');
   /* v144: 정하지 않은 값과 점검 안 한 철이 있어도 '고칠 것이 없습니다'라고 했음 */
-  const cf=(M.fconf||[]).length+M.conflicts.length;let un=0;if(isLedSurvey())for(const x of I.values())if(isLed(x)&&!x.del&&!x.chk)un++;
+  if(!READONLY&&!LOCK_LOST)sameConf124();const cf=(M.fconf||[]).length+M.conflicts.length;let un=0;if(isLedSurvey())for(const x of I.values())if(isLed(x)&&!x.del&&!x.chk)un++;
   if(cf)parts.unshift('두 사람이 다르게 적음 '+cf+'건');if(un)parts.push('아직 점검하지 않은 대장 철 '+un.toLocaleString()+'철');const go144=cf?((M.fconf||[]).length?'fconf':'conf'):K.find(k=>c[k]);
   if(!parts.length)return '<div class="pre20 ok sm">내보내기 전 확인: 고칠 것이 없습니다 ('+L.length+'철)</div>';
   return '<div class="pre20 sm"><b>내보내기 전 확인</b> · '+esc(parts.join(' · '))+(go144?' <button type="button" class="btn s" id="pre20Go" data-f20="'+go144+'">목록 정리에서 보기</button>':'')+'<div class="xs mut">그대로 내보내도 되지만, 제출용이면 먼저 고치는 것이 좋습니다.</div></div>'}catch(e){return ''}}
