@@ -155,10 +155,12 @@ const ymd=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+
 function dateFill(v,row){if(typeof v!=='string'||!/작성\s*기준\s*일/.test(v)||(row&&row.cells.some(x=>x.date)))return v;return v.replace(/(작성\s*기준\s*일\s*[:：]?\s*).*$/,`$1${ymd()}`)}
 const dateCell=x=>x.date==='num'?+ymd().replace(/-/g,''):ymd();
 /* opt.ledger: 휴대폰 점검 관리자용 (전수조사 결과 칸은 빼고, 임시번호 칸이 없으면 연번에 임시번호) */
+/* 2차 대조용 대장에 남기는 열: 전수조사 결과 칸은 뺌 */
+const ledKeep134=c=>!(['found','at','by','flags','ok'].includes(c.src)||/전수조사|점검결과|조사결과/.test(nrm(c.top||c.grp)));
 function formSheet(wb,F,R,opt={}){
   if(!opt.cell&&F&&LG()&&F.id===LG().fid)opt={...opt,cell:ledCell61(false)};
   const ck=checks();
-  let keep=F.cols.filter(c=>!(opt.ledger&&(['found','at','by','flags','ok'].includes(c.src)||/전수조사|점검결과|조사결과/.test(nrm(c.top||c.grp)))));
+  let keep=F.cols.filter(c=>!opt.ledger||ledKeep134(c));
   if(opt.ledger)while(keep.length&&keep[keep.length-1].src==='blank'&&!keep[keep.length-1].leaf)keep.pop();
   const hasId=keep.some(c=>c.src==='id');
   if(opt.ledger&&!hasId){keep=keep.map(c=>c.src==='serial'?{...c,src:'id'}:c)}
@@ -191,7 +193,7 @@ async function formXlsx(name,R,opt){
   if(opt&&opt.split45){const ser37=serials37(R),F=form();const G=split45(R);formSheet(wb,F,R,{...opt,ser37,sheet:'전체'});const used=new Set(['전체']);
     for(const [d,a] of G){let nm=sheetName45(d||'부서 없음'),i=2;while(used.has(nm.toLowerCase()))nm=sheetName45((d||'부서 없음').slice(0,26)+' ('+(i++)+')');used.add(nm.toLowerCase());formSheet(wb,F,a,{...opt,ser37,sheet:nm})}
     opt.sheets45=G.size+1}
-  else formSheet(wb,form(),R,opt);
+  else formSheet(wb,opt?.form||form(),R,opt);
   const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);return true}
 
 /* ---- 양식 화면 ---- */

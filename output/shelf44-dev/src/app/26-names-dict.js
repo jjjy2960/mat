@@ -16,7 +16,7 @@ function nmSimilar(a,b){const x=nmKey(a),y=nmKey(b);if(!x||!y||a===b)return fals
   return Math.min(x.length,y.length)>=5&&nmLev1(x,y)}/* 오타(글자 하나)는 긴 이름만: ‘교무과/총무과’처럼 짧은 이름의 한 글자는 다른 부서 */
 const nmA=f=>{M.alias=M.alias||{dept:{},task:{}};M.alias[f]=M.alias[f]||{};return M.alias[f]};
 /* 사전을 따라간 표준 이름 (사슬은 5번까지) */
-function nmResolve(f,v){let s=String(v??'').trim();if(!s||!M)return s;const A=nmA(f);
+function nmResolve(f,v){let s=String(v??'').trim();if(!s||!M)return s;const A=nmA(f);if(!A[s])return s;/* v134: 거의 모든 철이 여기서 끝남(10만 철 정렬이 느렸음) */
   const seen=new Set([s]);for(let i=0;i<5;i++){const a=A[s];if(!a||!a.to||a.to===s||seen.has(a.to))break;s=a.to;seen.add(s)}return s}  /* v38: 고리(A→B→A)면 멈춤 */
 function nmDict(f){/* 기준표 이름 */return f==='dept'?new Set(M.codes.depts||[]):new Set((M.codes.tasks||[]).map(t=>t.name).filter(Boolean))}
 function nmCounts(f){const m=new Map();for(const it of listItems()){const v=String(it[f]||'').trim();if(v)m.set(v,(m.get(v)||0)+1)}return m}

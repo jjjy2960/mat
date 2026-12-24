@@ -91,7 +91,9 @@ function xlBuf(wb){for(const ws of wb.worksheets)ws.eachRow({includeEmpty:false}
   return wb.xlsx.writeBuffer()}
 function xlsxAddSheets(wb,sheets){
   const used29=new Set(wb.worksheets.map(w=>w.name.toLowerCase()));
-  const thin={style:'thin',color:{argb:'FF999999'}};
+  const thin={style:'thin',color:{argb:'FF999999'}},line={top:thin,left:thin,bottom:thin,right:thin};
+  /* v134: 칸마다 서식을 새로 만들어 10만 줄에서 저장이 15초 넘게 굳었음 → 같은 모양은 서식 하나를 같이 씀 (글자 칸은 텍스트 서식: v58 02-53이 날짜로 바뀌지 않게) */
+  const ST={},sty=(v,wrap)=>{const s=typeof v==='string';return ST[(s?'s':v instanceof Date?'d':'n')+(wrap?1:0)]??={border:line,...(s?{numFmt:'@'}:{}),...(wrap?{alignment:{wrapText:true,vertical:'top'}}:{})}};
   for(const sh of sheets){const ws=wb.addWorksheet(xlName(sh.name,used29),{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
     let r0=1;
     if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=xlVal(sh.title);c.font={bold:true,size:13};r0=2}
@@ -99,7 +101,7 @@ function xlsxAddSheets(wb,sheets){
     hr.height=22;
     sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);
       if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=xlVal(row.grp);c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
-      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.border={top:thin,left:thin,bottom:thin,right:thin};if(typeof v==='string')cell.numFmt='@';/* v58: 글자 칸은 텍스트 서식 → 엑셀에서 고쳐 써도 02-53이 날짜로 바뀌지 않음 */if(sh.cols[i]?.wrap)cell.alignment={wrapText:true,vertical:'top'}})});
+      row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.style=sty(v,sh.cols[i]?.wrap)})});
     ws.pageSetup.printTitlesRow=`${r0}:${r0}`;
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
@@ -143,8 +145,19 @@ $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(ou
   const mv115=it=>isLed(it)&&it.chk!=='없음'&&!!locOf(it)&&locOf(it)!==(it.shelf||''),moved115=new Set(R.filter(mv115).map(it=>it.id));
   const R2=R.map(it=>moved115.has(it.id)?{...it,shelf:locOf(it),note:[it.note,'대장 서가 '+(it.shelf||'')].filter(Boolean).join(' / ')}:it);
   /* v38: 대장 양식 칸은 원래 대장 값(lr)을 그대로 쓰므로, 위치다름 철의 서가·비고는 위에서 고친 값으로 덮어 씀 */
-  const base38=ledCell61(false),cell=(c,it,ctx,st)=>moved115.has(it.id)&&(c.src==='shelf'||c.src==='note')?(it[c.src]||null):base38(c,it,ctx,st);
-  await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R2,{ledger:true,cell});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
+  /* v134: 등록번호·상태·비고가 빠져 다음 점검에서 이 파일을 대장으로 불러오면 이어지지 않았음. 대장에 그 칸이 있으면 그 칸에 이어 적고(해마다 칸이 늘지 않게), 없으면 맨 뒤에 새로 만듦 */
+  const F=clone(form()),g=LG(),res=new Set(g&&F.id===g.fid?[g.gc,g.prev,...(g.hist||[])].flatMap(x=>Object.values(x||{})):[]);
+  const at=t=>F.cols.find(c=>ledKeep134(c)&&!res.has(c.c)&&t(c))?.c,C={regNo:at(c=>c.src==='regNo'),cond:at(c=>c.src==='cond'||nrm(c.leaf)==='상태'),note:at(c=>c.src==='note'||nrm(c.leaf)==='비고')};
+  const own=new Set(Object.values(C).filter(Boolean)),add=[['regNo','등록번호',14],['cond','상태',14],['note','비고',30]].filter(([k])=>!C[k]);
+  F.cols=F.cols.filter(ledKeep134);while(F.cols.length&&F.cols.at(-1).src==='blank'&&!F.cols.at(-1).leaf)F.cols.pop();/* 끝의 빈 칸이 새 칸 앞에 끼지 않게 */
+  if(add.length)Object.assign(C,ledAddCols(F,add.map(a=>a[1]),add.map(a=>a[0]),add.map(a=>a[2]),''));
+  const base38=ledCell61(false),raw=(c,it)=>isLed(it)&&own.has(c.c)?ledS(it.lr?.[c.c-1]):'';
+  const cell=(c,it,ctx,st)=>{if(moved115.has(it.id)&&c.src==='shelf')return it.shelf||null;
+    if(c.c===C.note){const a=raw(c,it),b=it.note||'';return [a,a.includes(b)?'':b].filter(Boolean).join(' / ')||null}
+    if(c.c===C.cond)return (it.cond||[]).join(', ')||raw(c,it)||null;
+    if(c.c===C.regNo&&!own.has(c.c))return it.regNo||null;
+    return base38(c,it,ctx,st)};
+  await formXlsx(`2차대조용_대장_${fileSafe(M.name)}_${stamp()}.xlsx`,R2,{ledger:true,cell,form:F});toast(`${R.length}철을 2차 대조용 대장으로 저장했습니다`)};
 /* v39: ‘20-10’처럼 거꾸로 적어도 받고, 2000개를 넘는 범위는 잘랐다고 알림 (예전엔 말없이 빈 범위·2000개) */
 function boxRange(){boxRange.cut=false;const s=$('#cvRange').value.trim();if(!s)return null;const set=new Set();for(const p of s.replace(/\s*([-~])\s*/g,'$1').split(/[,\s]+/)){const m=/^(\d+)\s*[-~]\s*(\d+)$/.exec(p);if(m){let a=+m[1],z=+m[2];if(a>z)[a,z]=[z,a];if(z-a>=2000)boxRange.cut=true;for(let i=a;i<=z&&i-a<2000;i++)set.add(String(i))}else if(p)set.add(/^\d+$/.test(p)?String(+p):p)}return set}
 const cvNone39=rg=>(rg?`고른 범위(${$('#cvRange').value.trim()})에 상자가 없습니다.`:'상자 번호가 있는 철이 없습니다.')+(boxRange.cut?' 범위 하나는 2000상자까지만 봅니다.':'');

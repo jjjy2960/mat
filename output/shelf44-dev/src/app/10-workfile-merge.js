@@ -42,7 +42,6 @@ function itemKey(it){return `${it.id}|${it.dev}|${it.at}`}
 const FC_SKIP=new Set(['ledOf','pkBy','rvBy','rvAt','okDev','cAt','cBy','mvBy','mvd','mvFrom']);
 let MCTX=null;   /* 합치는 중인 파일: {prev:{r,l}, who} */
 let sim=null;
-function titleIndex(){return hlp('titleLookup',()=>{const d=new Map();for(const x of I.values())if(!x.del&&!x.vol){const k=JSON.stringify([normT(x.title),x.y2||x.y1]);if(!d.has(k))d.set(k,x)}return d})}
 const custom=f=>f.startsWith('x.'),fieldVal=(a,f)=>custom(f)?a.x?.[f.slice(2)]:a[f];
 function writeVal(a,f,v){
  if(custom(f)){const obj={...a.x},k=f.slice(2);if(BADK.has(k))return;if(v==null)delete obj[k];else obj[k]=clone(v);setF(a,'x',obj)}

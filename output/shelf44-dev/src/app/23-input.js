@@ -207,7 +207,7 @@ function checkForm(){if(composing50)return [];const w=[];const v=formVals();prev
   {const ty=tYear(v.title);if(tyOff(ty,v.y1,v.y2,0))w.push(`제목의 연도(${ty[0]}${ty[1]!==ty[0]?'~'+ty[1]:''})와 생산연도가 다릅니다${tyOff(ty,v.y1,v.y2,1)?'':' (귀속·학년도라 맞으면 그대로 저장)'}`)}
   if(!yOk(v.y1)||!yOk(v.y2))w.push(`연도는 ${YMIN}~${THIS_YEAR+1}`);else if(yNum(v.y1)&&yNum(v.y2)&&v.y1>v.y2)w.push('종료연도가 시작보다 앞입니다');
   else if([v.y1,v.y2].some(y=>yNum(y)&&y<YOLD))w.push(`${YOLD}년 이전 연도입니다. 실물과 맞는지 한 번 더 보세요 (맞으면 그대로 저장)`);
-  if(v.title&&F.mode==='new'){const nt=normT(v.title),y=v.y2||v.y1;const d=!v.vol&&titleIndex().get(JSON.stringify([nt,y]));if(d)w.push(d.dev==='LEDGER'?`대장에 있는 철입니다 (연번 ${d.lsn??''}, 대장 서가 ${d.shelf||'없음'}). 이 서가에 있으면 [대장 점검]에서 찾아 ‘여기 있음’을 누르세요`:`같은 제목·연도 ${d.id}(서가 ${d.shelf})가 있습니다. 다른 권이면 [같은 철 다음 권]`)}
+  if(v.title&&F.mode==='new'){const nt=normT(v.title),y=v.y2||v.y1;const d=!v.vol&&sameTitle(nt,y);if(d)w.push(d.dev==='LEDGER'?`대장에 있는 철입니다 (연번 ${d.lsn??''}, 대장 서가 ${d.shelf||'없음'}). 이 서가에 있으면 [대장 점검]에서 찾아 ‘여기 있음’을 누르세요`:`같은 제목·연도 ${d.id}(서가 ${d.shelf})가 있습니다. 다른 권이면 [같은 철 다음 권]`)}
   if(M.cur.boxOn&&M.cur.box!=null){const g=packIn(M.cur.box).filter(x=>x.id!==F.id);if(g.length){const y=v.y2||v.y1;const mix=[];if(y&&g.some(x=>(x.y2||x.y1)&&(x.y2||x.y1)!==y))mix.push('종료연도');if(v.ret&&g.some(x=>x.ret&&x.ret!==v.ret))mix.push('보존기간');if(v.task&&g.some(x=>x.task&&x.task!==v.task))mix.push('단위과제');if(mix.length)w.push(`상자 ${M.cur.box}에 ${mix.join('·')}${jo131(mix.join('·'),'이','가')} 다른 철이 있습니다`)}}
   w.push(...e9Soft(v,F.mode==='edit'?F.id:''));
   if(pii20(v.title+' '+(fEl('Note')?.value||'')))w.push('제목·비고에 주민등록번호나 전화번호 같은 개인정보 모양이 있습니다. 목록대장에 그대로 나가니 빼거나 가리세요 (예: 홍○○)');
@@ -282,7 +282,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
     if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del){toast(`${idp.id}${jo131(idp.id,'은','는')} 다른 철이 씁니다`,'w');return}
       /* v56(B4): 다른 서가 초안이 쓰는 번호로 바꿀 수 있었음 */if(reserved13().has(idp.id))return fieldErr(fEl('Id'),'다른 서가의 초안에 사용 중인 번호입니다. 다른 번호를 선택하세요.');
       /* 번호 바꾸기: 새 번호로 옮기고 옛 번호는 지움 */
-      const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id)}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id;if(lastNew===idp0)lastNew=n.id;/* v70 */
+      const n=clone(it);n.id=idp.id;n.code=idp.code;n.n=idp.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));if(ex){n.dev=ex.dev;n.at=ex.at;I.delete(idp.id);CK=null/* v134: 순서가 바뀌어 점검을 처음부터 */}I.set(n.id,n);setF(it,'del',true,t);markItem(it.id);markItem(n.id);F.id=n.id;if(lastNew===idp0)lastNew=n.id;/* v70 */
       /* v37: 다음 번호로 바꿔 쓰면 그 번호를 새 철에 또 내던 문제 */
       if(M.cur.next===n.id){M.cur.next=nextFree(n.code,n.n+1,reserved13());markMeta()}}
     const cur=I.get(F.id);let chg=false;
@@ -547,7 +547,7 @@ let slice50=0,listKey50='';
 function renderList(){
  const s=M.cur.shelf,key=JSON.stringify([M.sid,s]);
  if(key!==listKey50){listKey50=key;$('#find50').value='';slice50=0}
- const L=hlp('list50',()=>{const map=new Map();for(const x of I.values())if(!x.del&&!isLed(x)){if(!map.has(x.shelf))map.set(x.shelf,[]);map.get(x.shelf).push(x)}return map}).get(s)||[];
+ checks();const L=ckItems(4,s??'').filter(x=>!isLed(x));
  L.sort((a,b)=>b.pos-a.pos);
   $('#listTitle').textContent=s?`서가 ${s}`:'서가를 고르세요';
   const nRet=L.filter(x=>!x.ret||x.ret==='모름').length;

@@ -48,12 +48,12 @@ function ledPickAll(wb){const all=[];
   wb.eachSheet(ws=>{if(LEDX22.test(String(ws.name||'').trim()))return;const s=scanSheet(ws);if(!s||s.score<2)return;s.grps=ledGroups(s.cols);s.rank=s.score+(s.grps.length?5:0)+(s.cols.some(c=>/제목|카드명|건명/.test(nrm(c.leaf)))?3:0);let n=0;for(let r=(s.he||0)+1;r<=ws.rowCount;r++){const row=ws.getRow(r);if(row.cellCount&&row.values.some(v=>v!=null&&String(v).trim()!==''))n++}s.nrows=n;all.push(s)});
   return all.sort((a,b)=>b.rank-a.rank||b.nrows-a.nrows)}
 /* 결과 칸이 없는 대장: 오른쪽 끝에 ‘전수조사 결과’ 6칸을 붙임 */
-function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점검일시','점검자','자동검사','실물 권수'],srcs=['chk','real','cnote','cAt','cBy','cflags','qty'],w=[10,10,22,16,9,22,9]){
+function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점검일시','점검자','자동검사','실물 권수'],srcs=['chk','real','cnote','cAt','cBy','cflags','qty'],w=[10,10,22,16,9,22,9],grp='전수조사 결과'/* v134: ''이면 묶음 머리글 없이 한 칸씩 */){
   const first=F.nc+1;const hs=F.hs,he=F.he;
   const hst=(F.top.find(x=>x.r===he)||F.top[F.top.length-1]).cells.slice(-1)[0];const sty=hst&&hst.s?clone(hst.s):clone(DEFST);
-  for(const tr of F.top)for(let k=0;k<leaves.length;k++)tr.cells.push(tr.r<hs?{v:null,s:{}}:{v:tr.r===hs?(he>hs?'전수조사 결과':leaves[k]):(tr.r===hs+1?leaves[k]:null),s:clone(sty)});
-  leaves.forEach((l,k)=>{const c=first+k;F.cols.push({c,letter:colL(c),label:'전수조사 결과 › '+l,leaf:l,grp:'전수조사 결과',top:'',nice:l,src:srcs[k]});F.widths.push(w[k]);if(F.dstyle)F.dstyle.push(clone(F.dstyle[F.dstyle.length-1]||DEFST))});
-  if(he>hs){if(leaves.length>1)F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
+  for(const tr of F.top)for(let k=0;k<leaves.length;k++)tr.cells.push(tr.r<hs?{v:null,s:{}}:{v:tr.r===hs?(he>hs&&grp?grp:leaves[k]):(grp&&tr.r===hs+1?leaves[k]:null),s:clone(sty)});
+  leaves.forEach((l,k)=>{const c=first+k;F.cols.push({c,letter:colL(c),label:grp?grp+' › '+l:l,leaf:l,grp,top:'',nice:l,src:srcs[k]});F.widths.push(w[k]);if(F.dstyle)F.dstyle.push(clone(F.dstyle[F.dstyle.length-1]||DEFST))});
+  if(he>hs&&!grp)for(let k=0;k<leaves.length;k++)F.merges.push([hs,first+k,he,first+k]);else if(he>hs){if(leaves.length>1)F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
   F.nc+=leaves.length;
   const g={};leaves.forEach((l,k)=>g[srcs[k]]=first+k);return g}
 async function ledLoad(){
