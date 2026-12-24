@@ -2,14 +2,15 @@
 // 시간 순서 뒤섞기: 디스크를 일부러 느리게 하고, 오래 걸리는 일이 끝나기 전에 사람이 누를 수 있는 만큼만 [입력]에서 철을 저장.
 // 약속: '저장'된 철은 지금 조사·보관한 조사·복구 지점 어딘가에 반드시 있어야 하고, 새로 열어도 같아야 함
 const run=require('./base.js');const SLOW=+process.env.SLOW||300;
-const OPS={'이 시점으로 되돌리기':"snap",'조사 보관하고 새로':"stash",'보관한 조사 열기':"open",'작업 파일 합치기':"merge",'한꺼번에 저장 지점':"take"};
+const OPS={'이 시점으로 되돌리기':"snap",'조사 보관하고 새로':"stash",'보관한 조사 열기':"open",'지운 조사 되살리기':"lost",'작업 파일 합치기':"merge",'한꺼번에 저장 지점':"take"};
 (async()=>{for(const [name,op] of Object.entries(OPS)){if(process.env.ONLY&&process.env.ONLY!==op)continue;await run(process.argv[2],30,async({pg,tab,S,errs})=>{pg.setDefaultTimeout(0);const W=t=>pg.waitForTimeout(t);
  await S(()=>setLayer45('admin'));await S(async()=>{await snapTake('시험',true)});
  await tab('start');await W(300);
  const r=await S(async([op,SLOW])=>{const s=__slr,W=t=>new Promise(z=>setTimeout(z,t)),click=re=>{const b=[...document.querySelectorAll('#modal.on .acts button,dialog.ask61[open] button')].filter(b=>!b.disabled&&re.test(b.innerText)).at(-1);b&&b.click();return !!b};
   const waitModal=async re=>{for(let i=0;i<200;i++){if(click(re))return true;await W(15)}return false};
-  if(op==='open'){document.querySelector('#stArchGo').click();if(!await waitModal(/보관하고/))return {err:'보관 창 없음'};for(let i=0;i<200&&s.M;i++)await W(20);await W(300);
+  if(op==='open'||op==='lost'){document.querySelector('#stArchGo').click();if(!await waitModal(/보관하고/))return {err:'보관 창 없음'};for(let i=0;i<200&&s.M;i++)await W(20);await W(300);
     document.querySelector('#nsName').value='둘째';document.querySelector('#nsWho').value='김';document.querySelector('#nsCode').value='B';document.querySelector('#nsGo').click();for(let i=0;i<200&&!s.M;i++)await W(20);await W(900);for(let i=0;i<5;i++){const b=document.querySelector('#modal.on .acts button');b&&b.click();await W(60)}setLayer45('admin')}
+  if(op==='lost'){const wt=async f=>{for(let i=0;i<200;i++){const e=f();if(e)return e;await W(20)}};document.querySelector('#tabs button[data-t=start]').click();(await wt(()=>document.querySelector('#stArch [data-adel]')))?.click();const e=await wt(()=>document.querySelector('#archT'));if(!e)return {err:'지우기 창 없음'};e.value='지우기';e.dispatchEvent(new Event('input',{bubbles:true}));[...document.querySelectorAll('#modal.on .acts button')].find(b=>/지우/.test(b.innerText))?.click();if(!await wt(()=>document.querySelector('#stArch [data-alost]')))return {err:'지운 조사 줄 없음'}}
   let file;if(op==='merge'){const w=JSON.parse(await s.workText());delete w.integrity23;delete w.protected23;w.from={...w.from,id:'devX'};w.at=Date.now()+5;for(const x of w.items.slice(0,9)){x.title+=' 고침';x.t=Date.now()+5;x.ft={...x.ft,title:Date.now()+5}}file=new File([JSON.stringify(w)],'w.json')}
   const go=t=>document.querySelector('#tabs button[data-t='+t+']').click();
   go('input');await W(150);const sh=document.querySelector('#inShelf');if(!s.M.cur.shelf){sh.value='01-01';sh.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(150)}await s.flush();
@@ -19,6 +20,7 @@ const OPS={'이 시점으로 되돌리기':"snap",'조사 보관하고 새로':"
   let done=false,p;if(op==='snap'){const k=await new Promise(z=>{const tx=db.transaction('kv').objectStore('kv').get('snapIdx');tx.onsuccess=()=>z(tx.result.find(x=>x.why==='시험').k)});snapRestoreCall(k);waitModal(/^되돌리기/)}
   if(op==='stash'){go('start');await W(150);document.querySelector('#stArchGo').click();waitModal(/보관하고/)}
   if(op==='open'){const ix=await s.archIndex();s.archOpen(ix[0].k||ix[0].sid);waitModal(/바꾸기/)}
+  if(op==='lost'){document.querySelector('#stArch [data-alost]').click();waitModal(/^되살리기/)}
   if(op==='merge'){s.importWork([file]);(async()=>{for(let i=0;i<400;i++){for(const c of document.querySelectorAll('#modal.on input[type=checkbox]:not(:checked)')){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}click(/./);await W(40)}})()}
   if(op==='take')snapTake('시험2',true);
   function snapRestoreCall(k){(async()=>{for(let i=0;i<300&&!document.querySelector('#modalBox [data-snap="'+k+'"]');i++)await W(15);const b=document.querySelector('#modalBox [data-snap="'+k+'"]');if(!b){window.__no='복구 지점 단추 없음';return}b.click()})();opRun('points')}
