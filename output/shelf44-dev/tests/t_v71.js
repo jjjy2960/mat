@@ -84,7 +84,7 @@ run(process.argv[2],1,async({pg,tab,modal,toast,dl})=>{const w=n=>pg.waitForTime
  // 11. 기능 엮임: 다른 서가로 옮겨 둔 상자에 또 담으면 저장 알림에 상자 위치를 한 번 알림
  await S(()=>__slr.bxMove(['31'],'06-06'));await w(400);for(let i=0;i<2&&await pg.$('#modal.on');i++)await modal('last');
  await tab('input');await w(300);await S(()=>{const e=document.querySelector('#boxNo');__slr.M.cur.boxOn=true;renderBox();e.value='31';e.dispatchEvent(new Event('change',{bubbles:true}))});await w(200);
- await save('옮긴상자에담음',{Y1:'2015',Ret:'5'});{const t=await tText();ok(/상자 31은\(는\) 06-06에 있습니다/.test(t),'옮긴 상자에 다른 서가에서 담으면 알림 → '+t.replace(/\s+/g,' ').slice(-90))}
+ await save('옮긴상자에담음',{Y1:'2015',Ret:'5'});{const t=await tText();ok(/상자 31은 06-06에 있습니다/.test(t),'옮긴 상자에 다른 서가에서 담으면 알림 → '+t.replace(/\s+/g,' ').slice(-90))}
  await save('옮긴상자에담음2',{Y1:'2015',Ret:'5'});{const t=(await tText()).replace(/\s+/g,' ');const tail=t.split('옮긴상자에담음2').pop();ok(t.includes('옮긴상자에담음2')&&!/06-06에 있습니다/.test(tail),'같은 상자·서가에서는 다시 알리지 않음 → '+tail.slice(0,50))}
  // 12. 기능 엮임: 옮김을 마친 대장 철의 점검을 풀면 옮긴 기록이 남는다고 알림
  {const r=await S(()=>{const I=__slr.I;const x=Object.assign({shelf:'99-01',pos:1,ft:{},t:1,cond:[],log:[]},{id:'T71L',dev:'LEDGER',title:'대장철71',chk:'있음',to:'98-01',mvd:Date.now()});I.set(x.id,x);markItem(x.id);__slr.setChk(x,'있음');const t=[...document.querySelectorAll('#toast,#toastTop')].map(e=>e.innerText).join(' ');const chk=x.chk;I.delete('T71L');markItem('T71L');return {t,chk}});

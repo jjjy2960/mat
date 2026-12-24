@@ -282,6 +282,8 @@ PART=23 run t_rest130_b node t_rest130.js "$F"   # v130 이전 붙임번호 구�
 run t_msg130_pc node t_msg130.js "$F"   # v130 저장 오류 안내 한글
 DEV="iPhone 13" LAYER=field run t_msg130_ph node t_msg130.js "$F"
 DEV="Galaxy Tab S7+" LAYER=field run t_msg130_tab node t_msg130.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v131_tab node t_v131.js "$F"   # v131 임시 보관 알림·막힌 까닭·쉬기 알림·옮긴 철 없음·조사
+DEV="iPhone 13" run t_v131_ph node t_v131.js "$F"
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)

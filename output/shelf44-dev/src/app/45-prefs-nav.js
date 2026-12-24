@@ -116,7 +116,7 @@ $('#uxPrefs').onclick=async()=>{
  <label class="uxSettings">화면 방식<select id="uxDevice"><option value="auto">자동 선택</option><option value="pc">PC · 비교와 편집</option><option value="tablet">태블릿 · 터치 작업</option><option value="phone">모바일 · 한 손 점검</option></select></label>
  <label class="uxSettings">대형 터치 모드<input id="opBig" type="checkbox" ${ux.big?'checked':''}></label><label class="uxSettings">저자극 색상<input id="uxCalm" type="checkbox" ${ux.calm?'checked':''}></label>
  <label class="uxSettings">마지막 작업 위치로 복귀<input id="uxResume" type="checkbox" ${ux.resume===false?'':'checked'}></label>
- <p class="sm mut">같은 기기에서 저장한 위치와 작성 중인 입력을 복구합니다. 작업 파일에 초안은 포함되지 않습니다.</p>
+ <p class="sm mut">같은 기기에서 저장한 위치와 입력하다 만 철을 되살립니다. 작업 파일에 입력하다 만 철은 포함되지 않습니다.</p>
  <details class="more"><summary>메뉴 순서 바꾸기</summary><div id="uxSort"></div><button class="btn s" id="uxDefault">기본 순서</button></details>`,[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
  $('#uxDevice').value=Object.hasOwn(names44,ux.device)?ux.device:'auto';let changed=false;
  function sort(){ $('#uxSort').innerHTML=tabs.map((b,i)=>`<div class="uxOrder"><span>${esc(b.textContent.trim())}</span><button class="btn s" aria-label="위로" ${!i?'disabled':''}>↑</button><button class="btn s" aria-label="아래로" ${i===tabs.length-1?'disabled':''}>↓</button></div>`).join('');
@@ -143,7 +143,7 @@ function uxSideDraw(){
  $('#uxPages').textContent=(uxIndex+1)+' / '+pages;$('#uxLeft').disabled=!uxIndex;$('#uxRight').disabled=uxIndex+1>=pages;
  const slice=rows.slice(uxIndex*60,uxIndex*60+60);
  $('#uxShelfRows').innerHTML=slice.map(a=>`<button aria-current="${a.id===s}"><b>${esc(a.id)}</b><small>${cache.get(a.id)||0}철 등록 · ${esc(a.asg||'미배정')}${a.done?' · 끝':''}</small></button>`).join('')||'해당 서가가 없습니다.';
- $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치기를 먼저 마치세요','n');if(!await setShelf(slice[j].id))return;if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
+ $$('#uxShelfRows button').forEach((b,j)=>b.onclick=async()=>{if(F.mode==='edit')return toast('고치던 철을 저장하거나 취소하세요','n');if(!await setShelf(slice[j].id))return;if(mode44()!=='pc'){pane50('write');$('#uxSide').open=false}uxRemember();fEl('Title').focus()});
 }
 $('#uxFilter').oninput=$('#uxMine').onchange=()=>{uxIndex=0;uxSideDraw()};$('#uxLeft').onclick=()=>{uxIndex--;uxSideDraw()};$('#uxRight').onclick=()=>{uxIndex++;uxSideDraw()};
 function uxRemember(){
@@ -161,7 +161,7 @@ function uxResumeTab(){
 }
 function uxRestore(){
  uxStarted=true;const p=uxPoint;uxPoint=null;if(!M||!p)return;
- if(TAB==='input')recoverDraft();else if(Object.keys(drafts()).length)toast('미완료 초안이 있습니다. 작업 도구에서 확인하세요.');
+ if(TAB==='input')recoverDraft();else if(Object.keys(drafts()).length)toast('입력하다 만 철이 있습니다. [작업 도구] → [초안 관리]에서 확인하세요.');
  if(p.notice36)toast(p.notice36,'w');
  if(p.move36?.key&&TAB==='move'){
  const node=$$('#list34 .entry34').find(b=>{const x=I.get(b.dataset.id36);return x&&itemKey(x)===p.move36.key});

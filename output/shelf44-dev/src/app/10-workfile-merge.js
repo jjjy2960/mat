@@ -7,7 +7,7 @@ function workFile(rows,m=M){fresh119=null;return {schema:'slr-work/1',fmt:FMT,ap
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
- if(!M||busyImport)return toast('조사 상태를 확인하세요','w');
+ if(!M||busyImport)return toast(why131(),'w');
  if(k==='history'){
   const ops=uiMode()!=='field'&&(M.batches||[]).length;
   const p=modal('<h3>이력</h3><label class="fld">임시번호 (한 철의 변경·복원)<input id="audit23" value="'+esc(id)+'" placeholder="예: A-0001"></label><p class="sm">임시번호를 넣고 [철 이력]을 누르면 그 철의 바뀐 값을 보고 되돌릴 수 있습니다. 여러 철을 한 번에 바꾼 작업은 [일괄 작업 되돌리기]에서 봅니다.</p>',[{label:'닫기',v:null},{label:'이동 이력',v:'moves'},{label:'합치기 이력',v:'rounds'},...(ops?[{label:'일괄 작업 되돌리기 · '+M.batches.length,v:'undo60'}]:[]),{label:'철 이력',v:'item',cls:'p'}]);
@@ -17,10 +17,10 @@ async function actions49(k,id=''){
  if(k==='moves'){go('move');if(!$('[data-mode33="history"]')&&$('#simple33'))$('#simple33').click();/* v67 L10: ‘서가 통째로’ 화면이 열려 있으면 기록 단추가 없어 아무 일도 안 했음 */$('[data-mode33="history"]')?.click();return}
  if(k==='rounds')return READONLY||LOCK_LOST?toast('읽기 전용입니다','w'):rounds29();
  if(k==='backupMenu'){
-  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 작성 중인 초안은 파일에 포함되지 않습니다.</p><p><b>작업 파일</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>백업 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 파일',v:'json'},{label:'백업 ZIP',v:'zip',cls:'p'}]);
+  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 입력하다 만 철은 파일에 포함되지 않습니다.</p><p><b>작업 파일</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>백업 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 파일',v:'json'},{label:'백업 ZIP',v:'zip',cls:'p'}]);
   if(v)return actions49(v);return
  }
- if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast('작업 상태를 확인하세요','n');if(k==='points')return points23();
+ if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast(why131(),'n');if(k==='points')return points23();
  if(exporting49)return toast('이미 파일을 준비하고 있습니다','n');
  exporting49=true;
  try{if(k==='json')return await exportJson49();if(k==='zip'||k==='trial')return await package23(k==='trial')}
@@ -450,10 +450,10 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
     if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 버전이 모르는 더 새 자료 형식 ${fmtOf(w)}. 최신 버전으로 합치세요)`);continue}
     try{validRows23(w.items);validShape128(w)}catch(e){rep.files.push(f.name+' · 변환 후 '+say130(e));continue}
-    if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 최신 버전에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">최신 버전에만 있는 내용은 이 버전에서 빠질 수 있습니다. 이 PC도 최신 버전으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 최신 버전의 파일)`);continue}}
-    if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
+    if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 최신 버전에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">최신 버전에만 있는 내용은 이 버전에서 빠질 수 있습니다. 이 기기도 최신 버전으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 최신 버전의 파일)`);continue}}
+    if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 기기 시계가 이 기기보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 기기의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
-    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('기준본 ID가 다릅니다. 이전 방식으로 전체 파일을 비교할까요?',{ok:'전체 파일 비교'})){rep.files.push(f.name+' · 취소');continue}  /* v39: 취소한 파일도 결과에 남김(전에는 빈 결과 창 '반영 0철'이 떴음) */
+    if(!first&&M.base&&w.base&&M.base!==w.base&&!w.delta&&M.sid===w.sid&&!await ask61('처음 나눠 준 파일이 서로 다릅니다. 철을 하나하나 비교해 합칠까요?',{ok:'비교해 합치기'})){rep.files.push(f.name+' · 취소');continue}  /* v39: 취소한 파일도 결과에 남김(전에는 빈 결과 창 '반영 0철'이 떴음) */
     if(w.delta&&(!M||!M.base||w.base!==M.base||w.sid!==M.sid)){rep.files.push(f.name+' · 변경분 기준 불일치. 같은 전체 기준 파일을 먼저 사용하세요');continue}
     if(w.delta&&M.applied?.[w.delta.id]){rep.files.push(f.name+' · 이미 반영한 변경분');continue}
     if(!first&&w.sid!==M.sid&&!await modal(otherSurvey35(w),[{label:'취소',v:null},{label:'그래도 합치기',v:1}])){rep.files.push(f.name+' · 취소');continue}
@@ -505,7 +505,7 @@ async function adoptSurvey(w){
   who=($('#adWho')&&$('#adWho').value.trim())||'';code=(($('#adCode')&&$('#adCode').value)||'').trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
   if(!code){msg='라벨 기호를 영문 1~2자로 적으세요.';continue}
   if(code==='L'){/* v62: 목록 조사에서도 L은 막음 — 나중에 대장을 불러오면 L-행 번호와 겹침 */msg='라벨 기호 L은 대장 철 번호(L-행 번호)에 쓰므로 다른 글자를 고르세요.';continue}
-  if(used.includes(code)&&warned!==code){warned=code;msg=`라벨 기호 ${code}는 이미 다른 PC가 씁니다. 같은 기호를 쓰면 임시번호가 겹칩니다. 이 PC가 예전에 ${code}를 쓰던 PC라면 [이 조사로 시작]을 한 번 더 누르세요.`;continue}
+  if(used.includes(code)&&warned!==code){warned=code;msg=`라벨 기호 ${code}는 이미 다른 기기가 씁니다. 같은 기호를 쓰면 임시번호가 겹칩니다. 이 기기가 예전에 ${code}를 쓰던 기기라면 [이 조사로 시작]을 한 번 더 누르세요.`;continue}
   who=who||'입력자';break}
   M=newMeta(w.name,w.org,code,who);M.sid=w.sid;if(w.kind)M.kind=w.kind;if(w.preset&&PRESET51[w.preset])M.preset=w.preset;/* v51 */M.digits=w.digits||4;M.cur.next=fmtId(code,1);CLOCK_MAX=0;regDev()}
 

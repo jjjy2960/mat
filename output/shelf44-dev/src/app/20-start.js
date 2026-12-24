@@ -49,7 +49,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
    /* v62: 현장 모드는 [목록 정리]를 못 여니 [고치기]가 알림만 띄웠음 → 내 철을 [입력]에서 하나씩 엶. 내 철이 없으면 단추 없음 */
    const fld=uiMode()==='field';
    if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:fld?'다른 입력자의 철입니다 (관리 PC에서 고칩니다)':'다른 입력자의 철입니다',btn:fld&&!my?'':'고치기',lv:'w',act:fld?(my?()=>fixOpen62(myIds):null):()=>{TD.filter='need';TD.page=0;go('tidy')}})}
-  {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 PC',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
+  {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 기기',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
   if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
@@ -106,7 +106,7 @@ function renderStart(){
     <h3 style="margin-top:0">저장·합치기 <span class="sm mut">매일</span></h3>
     <p class="sm">마지막 작업 파일 저장: <b>${M.lastExport?fmtT(M.lastExport):'아직 없음'}</b></p>
     <div class="row"><button class="btn" id="stSave">작업 파일 저장</button><button class="btn" id="stImport">다른 기기 작업 파일 합치기</button>${dirSupported()&&dirh?'<button class="btn" id="stDirQ">공유 폴더의 다른 PC 파일 모두 합치기</button>':''}</div>
-    <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 PC의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
+    <p class="fold sm mut" style="margin-top:8px">하루 두 번(점심·퇴근 전) 작업 파일을 USB나 공유폴더에 저장하세요. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">다른 기기의 작업 파일을 여러 개 한꺼번에 골라도 되고, 같은 파일을 다시 불러와도 두 번 들어가지 않습니다. 칸마다 나중에 고친 값이 남습니다.</span></p>
     ${DESK?`<p class="sm">전용 프로그램 자동 백업: ${deskErr?'<b class="warnmsg">안 됨</b> '+esc(deskErr):deskLast?'마지막 '+fmtT(deskLast):'바뀌면 1분 안에 씀'} · 내보낸 파일은 [문서\\서가목록작성\\내보내기]에 바로 저장됩니다 <button class="btn s" id="stDeskB">백업 폴더 열기</button> <button class="btn s" id="stDeskE">내보내기 폴더 열기</button></p>`:''}
     ${fsSupported()?`<p class="sm">자동 저장 파일: ${fsh?(fshOk?`연결됨 · 마지막 ${fshLast?fmtT(fshLast):'-'}${bak44Html()}`:'<b class="warnmsg">끊김</b>'):'정하지 않음'}${dirSupported()?` · 공유 폴더: ${dirh?esc(dirh.name):'정하지 않음'}`:''} ${fsh&&!fshOk?'<button class="btn s p" id="stFsRe">다시 연결</button>':''}</p>`:`<p class="sm mut">이 브라우저는 자동 저장 파일을 지원하지 않습니다. [작업 파일 저장]을 자주 눌러 주세요.</p>`}
     ${fsSupported()||dirSupported()?`<details class="more" id="stSetup"><summary>처음 한 번 설정 — 자동 저장 파일 · 공유 폴더</summary>
@@ -125,9 +125,9 @@ function renderStart(){
     <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 테두리 굵게 (이 기기) <span class="xs mut">(입력칸·단추 테두리와 초점 표시를 굵게. 색까지 바꾸려면 머리줄 [설정 ▾]의 [화면 색]을 고대비로. 글자 크기는 머리줄 [설정 ▾]의 [가 글자 …])</span></label>
     <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
-    <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
+    <h3>이 기기에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
-    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
+    <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 기기에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 기기에서 조사 지우기</button></div></details>
     <p class="xs mut" style="margin-top:8px">@LABEL@ · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
@@ -152,7 +152,7 @@ function renderStart(){
   $('#stSv').onclick=()=>{if(!$('#stName').value.trim()){$('#stName').value=M.name;$('#stName').focus();return toast('조사 이름은 비울 수 없습니다','n')}/* v53 C1: 빈칸이면 이름은 그대로인데 '저장했습니다'가 나왔음 */M.name=$('#stName').value.trim()||M.name;M.org=$('#stOrg').value.trim();markMeta();renderHead();renderStart();toast('저장했습니다')};
   $('#stArchGo').onclick=()=>archOk()?archStash():toast('이 브라우저에서는 조사를 보관할 수 없습니다(저장소 제한). 작업 파일을 저장한 뒤 [조사 지우기]로 비우고 새로 만드세요','w'); /* v62: 보관 못 하는 상태에서 아무 반응이 없던 것 */
   $('#stWipe').onclick=async()=>{const all37=live(),led37=all37.filter(isLed).length,own37=all37.length-led37; /* v37: 대장 조사에서 0건으로 나오던 문제 */
-    const p39=modal(`<h3>이 PC에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 PC에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p>${(()=>{/* v62: '저장했는지 묻습니다'라고 해 놓고 실제로는 확인하지 않았음 → 저장 안 한 변경 수를 보여 줌 */const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0));return !M.lastExport?'<p class="bad"><b>이 조사는 작업 파일로 한 번도 저장하지 않았습니다.</b> [취소]를 누르고 위 띠의 [저장]으로 작업 파일을 먼저 저장하세요.</p>':un?`<p class="bad"><b>마지막 작업 파일 저장(${esc(fmtT(M.lastExport))}) 뒤 바뀐 것이 ${un.toLocaleString()}건 있습니다.</b> 먼저 저장하세요.</p>`:''})()}<label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
+    const p39=modal(`<h3>이 기기에서 조사를 지웁니다</h3><p>${led37?`대장 철 ${led37.toLocaleString()}건(점검 결과 포함)과 `:''}입력한 철 ${own37.toLocaleString()}건이 이 기기에서 사라집니다. 작업 파일을 먼저 저장했는지 확인하세요.</p>${(()=>{/* v62: '저장했는지 묻습니다'라고 해 놓고 실제로는 확인하지 않았음 → 저장 안 한 변경 수를 보여 줌 */const un=Math.max(0,(M.dirty||0)-(M.dirtyAtExport||0));return !M.lastExport?'<p class="bad"><b>이 조사는 작업 파일로 한 번도 저장하지 않았습니다.</b> [취소]를 누르고 위 띠의 [저장]으로 작업 파일을 먼저 저장하세요.</p>':un?`<p class="bad"><b>마지막 작업 파일 저장(${esc(fmtT(M.lastExport))}) 뒤 바뀐 것이 ${un.toLocaleString()}건 있습니다.</b> 먼저 저장하세요.</p>`:''})()}<label class="fld"><span>지우려면 <b>지우기</b> 라고 적으세요</span><input id="wipeT"></label>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);
     /* v39: '지우기'를 적지 않고 [지우기]를 누르거나 적은 뒤 Enter를 치면 알림 없이 창만 닫혔음(Enter는 취소로 감) → 다 적기 전에는 [지우기]를 막고, 다 적은 뒤 Enter는 [지우기] */
     {const t=$('#wipeT'),wb=$('#modalBox .acts button[data-i="1"]'),ok=()=>t.value.trim()==='지우기';if(t&&wb){wb.disabled=true;t.oninput=()=>{wb.disabled=!ok()};
       t.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();if(ok())wb.click();else toast("칸에 '지우기'를 적어야 지워집니다",'n')}}}
@@ -169,7 +169,7 @@ $('#nsGo').onclick=async()=>{const name=$('#nsName').value.trim(),org=$('#nsOrg'
   /* v104: 빠진 칸마다 바로 아래 빨간 안내가 나오는데, 같은 말을 하는 알림이 [이 조사 만들기]를 덮었음 → 알림을 없앰 */
   if(empty.length){$(empty[0][1]).focus();return}
   /* v62: 보관 목록에 같은 이름의 조사가 있으면 물음(새 조사 칸이 지난 값 그대로라 같은 이름 조사가 둘 생기던 것) */
-  if(archOk()){const idx=await archIndex();if(idx.some(a=>a.name===name)&&!await ask61(`이 PC에 보관한 조사 중 ‘${name}’과 이름이 같은 조사가 있습니다. 그래도 새로 만들까요?`))return}
+  if(archOk()){const idx=await archIndex();if(idx.some(a=>a.name===name)&&!await ask61(`이 기기에 보관한 조사 중 ‘${name}’과 이름이 같은 조사가 있습니다. 그래도 새로 만들까요?`,{ok:'새로 만들기'}))return}
   const multi=($('input[name=nsDevs]:checked')||{}).value==='n';
   const kind=($('input[name=nsKind]:checked')||{}).value||'list';
   M=newMeta(name,org,code,who);if(kind==='ledger')M.kind='ledger';presetApply51(($('#nsPreset51')||{}).value||'archive');/* v51: 기관 종류 기본값 */CLOCK_MAX=0;regDev();markMeta();flush();renderAll();$('#nsName').value='';$('#nsOrg').value='';/* v62: 다음 새 조사에 지난 이름이 남지 않게 */

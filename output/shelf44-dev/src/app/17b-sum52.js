@@ -16,7 +16,7 @@ function sumCell52(r,k){if(k==='name')return r.name+(r.cur?' (지금 조사)':''
 async function paintSum52(){const box=$('#sum52');if(!box)return;const R=await sumRows52();if(R.length<2){box.classList.add('hide');box.innerHTML='';return}box.classList.remove('hide');
   const tot={};for(const [k] of SUM52_COLS)if(!['name','kind','t'].includes(k))tot[k]=R.reduce((a,r)=>a+(+r[k]||0),0);const old=R.filter(r=>r.old).length;
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
-  box.innerHTML=`<h3>여러 조사 합계 <span class="sm mut">지금 조사와 이 PC에 보관한 조사 ${R.length}개</span></h3>
+  box.innerHTML=`<h3>여러 조사 합계 <span class="sm mut">지금 조사와 이 기기에 보관한 조사 ${R.length}개</span></h3>
    <div class="sum52k"><div><b>${tot.n.toLocaleString()}</b><span>입력한 철</span></div><div><b>${tot.nl.toLocaleString()}</b><span>대장 철${tot.nl?' · 점검 '+pct(tot.chk,tot.nl):''}</span></div><div><b>${tot.miss.toLocaleString()}</b><span>대장에 있는데 없음</span></div><div><b>${tot.due.toLocaleString()}</b><span>보존기간 경과</span></div></div>
    <div class="scroll"><table class="t sum52t"><thead><tr>${SUM52_COLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr class="${r.cur?'cur52':''}">${SUM52_COLS.map(([k])=>`<td class="${['name','kind','t'].includes(k)?'':'n'}">${k==='name'?esc(r.name)+(r.cur?' <span class="tag52">지금</span>':''):r.old&&!['name','kind','t','n','nl'].includes(k)?'<span class="mut">?</span>':esc(String(typeof sumCell52(r,k)==='number'?sumCell52(r,k).toLocaleString():sumCell52(r,k)))}</td>`).join('')}</tr>`).join('')}
     <tr class="tot52"><td><b>합계</b></td><td></td>${SUM52_COLS.slice(2,-1).map(([k])=>`<td class="n"><b>${tot[k].toLocaleString()}</b></td>`).join('')}<td></td></tr></tbody></table></div>

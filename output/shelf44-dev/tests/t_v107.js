@@ -26,7 +26,7 @@ run(process.argv[2],20,async({pg,tab,S})=>{const bad=[],need=(c,m)=>{if(!c)bad.p
   const c=await S(()=>[...document.querySelectorAll('#ckSeq .sqbtns button')].flatMap(b=>{const r=b.getBoundingClientRect();return [r.left+6,r.right-6].filter(x=>{const t=document.elementFromPoint(x,r.top+r.height/2);return !t||!b.contains(t)}).map(()=>b.innerText.trim().slice(0,6))}));need(!c.length,m+' 가려진 점검 단추 '+c);need(!await see('[data-p54=exitHandQ]'),m+' [한 손 모드 닫기]가 남음')}
  await S(()=>setLayer45('admin'));
  // 5·6·7 작업 도구와 출력
- if(scr!=='phone'){await tab('start');await w();await pg.click('#opOpen');await w(600);const T=await S(()=>[...document.querySelectorAll('dialog[open] button')].map(b=>b.innerText).join('|'));need(/이력 조회·복원/.test(T)&&/복구 지점/.test(T)&&/작업 기록·평가/.test(T),'작업 도구에 이력·복구·작업 기록');await pg.keyboard.press('Escape');await w();
+ if(scr!=='phone'){await tab('start');await w();await pg.click('#opOpen');await w(600);const T=await S(()=>[...document.querySelectorAll('dialog[open] button')].map(b=>b.innerText).join('|'));need(/이력 조회·복원/.test(T)&&/복구 지점/.test(T)&&/작업 기록/.test(T),'작업 도구에 이력·복구·작업 기록');await pg.keyboard.press('Escape');await w();
   await tab('out');await w();need(await S(()=>{const b=document.querySelector('[data-k48=rep]');b?.click();return !!b}),'출력의 결과보고서')}
  console.log(bad.length?'Error: '+bad.join(' / '):'통과 t_v107');
 },DEV);

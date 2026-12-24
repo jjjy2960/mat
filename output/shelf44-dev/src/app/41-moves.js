@@ -530,7 +530,7 @@ function renderMove(){
  const ok=await modal('<h3>'+kind+'</h3><div class="path33"><b>'+esc(from)+'</b> → <b>'+esc(to)+'</b></div><p><b>'+a.length+'철 · '+qty(a)+'권</b> '+(match35&&a.some(x=>!match35.has(x.id))?' · 검색 밖 '+a.filter(x=>!match35.has(x.id)).length+'철 포함':'')+(destNew?' · 새 서가 생성':'')+'</p><p>'+msg+'</p>'+(z?diff36(z):'')+(pack?'<p class="notice33">상자에 담긴 철이 있습니다. 상자 자체를 옮기려면 고급 · 상자에서 처리하세요.</p>':'')+(signed?'<p class="notice33">이미 승인·요청된 서가는 재검토로 바뀝니다.</p>':'')+'<label class="fld">이동 사유·방법 (선택)<input id="memo34" maxlength="300" placeholder="예시  보존기간별 재배치 · 3번 상자"></label><details><summary>선택 내역 확인</summary>'+a.slice(0,60).map(x=>'<p>'+esc(x.id)+' · '+esc(title33(x))+'</p>').join('')+(a.length>60?'앞 60철 표시':'')+'</details>',[{label:'취소',v:null},...(action==='plan'?[{label:'이미 옮겼습니다 (바로 완료)',v:2}]:[]),{label:kind,v:1,cls:action==='cancel'||action==='done'?'w':'p'}]);/* v67: 계획 저장 → 옮길 차례에서 같은 철을 다시 골라 완료, 두 번 하던 것을 이미 옮긴 경우 한 번에 */
  if(!ok||lock33)return;
  const note67=$('#memo34')?.value.trim()||'';
- if(READONLY||LOCK_LOST||busyImport||M!==base||ver!==orig||TAB!=='move')return toast('작업 상태가 달라졌습니다. 대상을 다시 확인하세요.','w');
+ if(READONLY||LOCK_LOST||busyImport||M!==base||ver!==orig||TAB!=='move')return toast(why131(),'w');
  lock33=true;
  try{
  await flush();
@@ -641,7 +641,7 @@ function renderClassic33(){if(!M)return;const box=$('#mvBody');
   $('#mvClear').onclick=async()=>{const L=P.filter(x=>!x.mvd);const v=await modal(`<h3>아직 안 옮긴 계획 ${L.length}철을 지웁니다</h3><p class="sm">옮김으로 체크한 철은 그대로입니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v||ro65())return;if(!await snapAsk115('계획 모두 지우기 전'))return;/* v67 M6 */const t=now();for(const it of L){record34(it,'cancel',locOf(it),it.to,'고급 계획','',t);markItem(it.id)}renderMove()}}
 /* v22: 고급 흐름도 간단 흐름(stage33)처럼 대장 철의 권별 철을 함께 옮김 */
 function setMoved(it,on,how68){if(held37().has(it.id)){toast(`${it.id} 점검 결과 또는 충돌을 먼저 확인하세요`,'w');return false}
- if(on&&isLed(it)&&it.chk==='없음'){/* v114: 실물이 없는 철도 옮김으로 처리돼 위치가 바뀌었음 */toast(`${it.id}은(는) 점검에서 ‘없음’인 철이라 옮김으로 하지 않았습니다`,'w');return false}
+ if(on&&isLed(it)&&it.chk==='없음'){/* v114: 실물이 없는 철도 옮김으로 처리돼 위치가 바뀌었음 */toast(`${it.id}${jo131(it.id,'은','는')} 점검에서 ‘없음’인 철이라 옮김으로 하지 않았습니다`,'w');return false}
  const from=mvFromOf(it),to=it.to,t=now();record34(it,on?'wait':'done',from,to,how68||'이동 지시서','',t);markItem(it.id);
  if(isLed(it))for(const v of volsOf(it)){const want=on?to:from;if(want&&v.shelf!==want){push34(v,on?'move':'undo',v.shelf,want,'권별 이동 · '+it.id,{},t);setF(v,'shelf',want,t);markItem(v.id)}}}
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||a.pos-b.pos);if(!P.length)return;

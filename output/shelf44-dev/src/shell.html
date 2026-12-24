@@ -247,8 +247,7 @@ html[data-skin=high] #modalBox #toolNav28 button[aria-pressed=true]{color:var(--
 #bar32 [aria-current],#bar32 button[aria-pressed=true],#pick32 button[aria-pressed=true],.ctl32 button[aria-pressed=true]{background:#0b635b;color:white;border-color:#0b635b}
 #bar32 #end32{border-color:var(--accent);color:var(--accent)}
 #end32.warn32:before{content:'';display:inline-block;width:8px;height:8px;background:#dc8b08;border-radius:50%;margin-right:6px}
-#pick32{display:flex;gap:6px;flex-wrap:wrap}#counts32{margin-top:16px;padding:12px;background:var(--bg);border-radius:12px}
-#usage32>div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+#pick32{display:flex;gap:6px;flex-wrap:wrap}
 .end32{padding:8px 16px;border-radius:12px;background:var(--bg);margin:10px 0}.end32 p{margin:4px 0}
 .preview32:not([hidden]){display:flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%;padding:8px 10px;margin:4px 0 8px;cursor:pointer;font:inherit;font-size:14px;text-align:left}
 .preview32 span:first-child,.preview32 b{white-space:nowrap}.preview32 span:nth-child(3){flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
@@ -1163,7 +1162,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="row"><button class="btn p" id="nsGo">이 조사 만들기</button><span class="sm mut" id="nsKindHint"></span></div>
   </div>
   <div class="pan hide" data-archpan>
-   <h2>이 PC에 보관한 조사</h2>
+   <h2>이 기기에 보관한 조사</h2>
    <p class="mut">보관해 둔 조사를 다시 열면 그대로 이어서 씁니다.</p>
    <div id="nsArch"></div>
   </div>
@@ -1221,7 +1220,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <textarea id="shPaste" style="min-height:64px" placeholder="T-1&#10;T-2&#10;별관-1"></textarea>
    <div class="row" style="margin-top:8px"><button class="btn" id="shPasteGo">붙여넣은 서가 추가</button></div>
    <h3>입력자 배정</h3>
-   <p class="fold xs mut" style="margin:0 0 6px">서가(한 줄)를 입력자에게 나눠 줍니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">배정은 작업 파일로 다른 PC에 퍼집니다(아침에 한 번 합치세요). 배정되지 않은 사람이 그 서가를 입력하면 알림만 나오고 막지는 않습니다.</span></p>
+   <p class="fold xs mut" style="margin:0 0 6px">서가(한 줄)를 입력자에게 나눠 줍니다. <button type="button" class="qbtn" aria-expanded="false" title="자세히">자세히</button><span class="rest">배정은 작업 파일로 다른 기기에 퍼집니다(아침에 한 번 합치세요). 배정되지 않은 사람이 그 서가를 입력하면 알림만 나오고 막지는 않습니다.</span></p>
    <div class="row"><label class="fld"><span>서가 (예: 01, 03~05)</span><input id="asRk" style="width:9em" placeholder="01~03"></label><label class="fld"><span>입력자</span><input id="asWho" list="asWhoL" style="width:9em"></label><datalist id="asWhoL"></datalist>
     <button class="btn" id="asGo">배정</button><button class="btn s" id="asClr">배정 지우기</button></div>
   </div>
@@ -1263,7 +1262,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
     <label class="fld"><span>위치 보정 가로(mm, + 오른쪽)</span><input id="lbOx" value="0" inputmode="decimal"></label>
     <label class="fld"><span>위치 보정 세로(mm, + 아래)</span><input id="lbOy" value="0" inputmode="decimal"></label>
    </div>
-   <p class="xs mut" id="lbOffMsg" style="margin:4px 0 0">위치 보정은 프린터마다 달라서 <b>이 PC</b>에 저장합니다. 모든 조사에 같이 쓰입니다.</p>
+   <p class="xs mut" id="lbOffMsg" style="margin:4px 0 0">위치 보정은 프린터마다 달라서 <b>이 기기</b>에 저장합니다. 모든 조사에 같이 쓰입니다.</p>
    <div class="row" style="margin-top:10px">
     <label class="row sm"><input type="checkbox" id="lbName" checked style="width:auto;min-height:0"> 조사 이름 작게 넣기</label>
     <label class="row sm"><input type="checkbox" id="lbFrame" style="width:auto;min-height:0"> 칸 테두리 (맞춤 시험용)</label>
@@ -1411,9 +1410,9 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   </div>
    <div class="pan" id="rpPan">
     <h2>일일 작업 보고</h2>
-    <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 PC를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
+    <p class="sm mut">고른 날 입력한 철을 입력자별로 모아 한 장으로 만듭니다. 여러 기기를 쓰면 작업 파일을 먼저 합친 뒤 만드세요.</p>
     <div class="row"><label class="fld"><span>날짜</span><input id="rpDate" type="date" style="width:auto"></label></div>
-    <label class="fld"><span>특이사항 (보고서에 들어감, 이 PC에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
+    <label class="fld"><span>특이사항 (보고서에 들어감, 이 기기에 저장)</span><textarea id="rpNote" rows="2" placeholder="예: 3번 서가 곰팡이 철 5권 따로 둠"></textarea></label>
     <label class="fld"><span>결재란 (인쇄 양식 오른쪽 위 · 쉼표로 나눠 5칸까지 · 비우면 결재란 없이 인쇄)</span><input id="rpApv66" maxlength="60" placeholder="비어 있으면 결재란 없이 인쇄" autocomplete="off"></label>
     <div id="rpSum" class="sm" style="margin:8px 0"></div>
     <div class="row"><button class="btn p" id="rpPrint">보고서 인쇄</button><button class="btn" id="rpXlsx">보고서 엑셀 저장</button></div>
@@ -1426,7 +1425,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   <div>
   <div class="pan" id="soPan">
    <h2>정렬해서 내보내기 (분류별 목록)</h2>
-   <p class="sm mut">부서·단위과제·보존기간·연도 등으로 4단계까지 정렬해 엑셀로 냅니다. 열은 위 ‘이관목록 엑셀’에서 고른 열을 씁니다. 자주 쓰는 정렬은 이름을 붙여 저장하면 [목록 정리]·[목록대장 엑셀]의 순서에서도 고를 수 있고, 작업 파일로 다른 PC에도 퍼집니다.</p>
+   <p class="sm mut">부서·단위과제·보존기간·연도 등으로 4단계까지 정렬해 엑셀로 냅니다. 열은 위 ‘이관목록 엑셀’에서 고른 열을 씁니다. 자주 쓰는 정렬은 이름을 붙여 저장하면 [목록 정리]·[목록대장 엑셀]의 순서에서도 고를 수 있고, 작업 파일로 다른 기기에도 퍼집니다.</p>
    <div class="row"><label class="fld"><span>저장한 정렬</span><select id="soPreset" style="width:auto"></select></label><span class="sm" id="soDesc"></span></div>
    <div id="soSum" class="sm" style="margin:8px 0"></div>
    <div class="row"><button class="btn p" id="soXlsx">분류 목록 엑셀 저장</button></div>

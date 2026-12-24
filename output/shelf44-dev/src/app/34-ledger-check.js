@@ -221,12 +221,14 @@ const PK114=new Map();/* v114: [없음]으로 빠진 상자 번호를 10분 동�
 const CKS={view:'chk',shelf:'',flt:'all',q:'',seq:false,cid:'',hist:[]};
 function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&fast32(it),pc0=it.chk||'',pr0=it.real||'',pk0=it.pack;
   if(res&&it.chk===res&&(res!=='위치다름'||real===undefined||(real||'')===(it.real||'')))res='';
-  setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);/* v71: 옮김을 마친 대장 철의 점검을 풀어도 옮김 기록은 그대로라 '점검 안 했는데 옮김 완료'로 보임 → 풀 때 알림(기록은 지우지 않음) */if(!res&&pc0&&it.mvd&&it.to)toast(`${it.id} 점검을 풀었습니다. ${it.to}(으)로 옮긴 기록은 남습니다`,'w');setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
+  setF(it,'chk',res,t);AccessQ.event('점검',it.id,res);/* v71: 옮김을 마친 대장 철의 점검을 풀어도 옮김 기록은 그대로라 '점검 안 했는데 옮김 완료'로 보임 → 풀 때 알림(기록은 지우지 않음) */if(!res&&pc0&&it.mvd&&it.to)toast(`${it.id} 점검을 풀었습니다. ${it.to}${jo131(it.to,'으로','로')} 옮긴 기록은 남습니다`,'w');setF(it,'real',res==='위치다름'?String(real||'').trim():'',t);
   setF(it,'cAt',res?t:null,t);setF(it,'cBy',res?M.dev.name:'',t);
+  /* v131: 이미 다른 서가로 옮긴 철에 [없음]을 눌러도 말이 없어 '옮김 완료인데 없음'이 남았음 → 옮긴 서가를 알려 줌 */
+  if(res==='없음'&&it.mvd&&it.to)toast(`${it.id}${jo131(it.id,'은','는')} 서가 ${it.to}${jo131(it.to,'으로','로')} 옮긴 철입니다. 그 서가에도 없는지 확인하세요`,'w',{label:'되돌리기',fn:()=>{setChk(it,pc0,pr0||undefined);if(pk0!=null&&pk0!==''&&String(it.pack)!==String(pk0))setPack(it,pk0);markItem(it.id);if(TAB==='check')renderCheck()}});
   let pkCh=false;/* v61: ft.pack===t 비교는 시계가 앞선 기기의 기록이 있으면 틀림 → setF가 알려 준 '바뀜'으로 */
   /* v114: [없음]을 잘못 누르고 [있음]으로 고치면 원래 상자가 아니라 지금 상자(담기를 껐으면 빈칸)로 바뀌었음 → 방금 빠진 상자로 되돌림 */
   const old114=PK114.get(it.id);if(pc0==='없음'&&res!=='없음'&&old114&&old114.sid===M.sid&&t-old114.t<6e5&&(it.pack==null||it.pack==='')){PK114.delete(it.id);pkCh=setF(it,'pack',old114.p,t);setF(it,'pkBy',old114.by,t);
-   if(res&&M.cur.boxOn&&M.cur.box!=null&&String(M.cur.box)!==String(old114.p)){const nb=M.cur.box;toast(`원래 담았던 상자 ${old114.p}(으)로 되돌렸습니다`,'',{label:`상자 ${nb}에 담기`,fn:()=>{if(ro65())return;setPack(it,nb);if(TAB==='check')renderCheck()}})}}
+   if(res&&M.cur.boxOn&&M.cur.box!=null&&String(M.cur.box)!==String(old114.p)){const nb=M.cur.box;toast(`원래 담았던 상자 ${old114.p}${jo131(old114.p,'으로','로')} 되돌렸습니다`,'',{label:`상자 ${nb}에 담기`,fn:()=>{if(ro65())return;setPack(it,nb);if(TAB==='check')renderCheck()}})}}
   else if(res==='있음'||res==='위치다름'){if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){pkCh=setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
   else if(it.pack!=null&&it.pack!==''){if(res==='없음')PK114.set(it.id,{p:it.pack,by:it.pkBy||'',t,sid:M.sid});pkCh=setF(it,'pack',null,t);setF(it,'pkBy','',t)}
   if(pkCh)for(const v of volsOf(it))if(setF(v,'box',it.pack??null,t))markItem(v.id); /* v37: 권별 철도 대장 철과 같은 상자로 */
@@ -289,7 +291,7 @@ function renderCheck(){if(!M)return;if(CKS.view!=='sort')SortCache53.release();e
     <p class="sm">보존문서기록대장 같은 <b>명단 엑셀</b>을 불러와, 서가마다 철을 눈으로 보며 <b>있음 · 없음 · 위치다름</b>을 누릅니다. 명단에 없는 철은 [입력]에서 새로 입력하고 임시라벨을 붙이면 ‘대장외’로 모입니다.</p>
     <ol class="sm"><li>[대장 엑셀 불러오기] — 머리글·열을 알아보고, 이미 ‘전수조사 결과’ 칸에 결과가 있으면 이어서 할지 새로 할지 고릅니다.</li><li>서가를 고르고 철마다 결과를 누릅니다. 명단에 없는데 서가에 있는 철은 아래 ‘이 서가에 있는데 목록에 없는 철’에서 찾거나 새로 입력합니다.</li><li>[점검 결과 엑셀]: 대장 원래 칸은 그대로 두고 결과 칸만 채운 대장 + 서가별·보존기간별 현황, 불일치·대장외 목록.</li></ol>
     <div class="row"><button class="btn p" id="ckLoad">대장 엑셀 불러오기 (.xlsx · .xls)</button></div>
-    <p class="xs mut" style="margin-top:8px">여러 PC: 한 PC에서 불러와 작업 파일로 나눠 주면 같은 대장으로 함께 점검하고, 합치면 결과가 모입니다. 대장 줄 번호(L-행 번호)는 어느 PC에서나 같습니다.</p></div>`;
+    <p class="xs mut" style="margin-top:8px">여러 기기: 한 기기에서 불러와 작업 파일로 나눠 주면 같은 대장으로 함께 점검하고, 합치면 결과가 모입니다. 대장 줄 번호(L-행 번호)는 어느 PC에서나 같습니다.</p></div>`;
     $('#ckLoad').onclick=ledLoad;return}
   if(CKS.view!=='chk'&&HVIEW[CKS.view]){box.classList.remove('seqon');return HVIEW[CKS.view]()}
   const X=ledIndex(),ck=CKS.seq?sqFlags32():checks();const S=X.shelves;

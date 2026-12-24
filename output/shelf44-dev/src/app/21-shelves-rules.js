@@ -198,7 +198,7 @@ $('#asClr').onclick=()=>assign($('#asRk').value,'');
 function asWhoList(){$('#asWhoL').innerHTML=[...new Set(Object.values(M.devs||{}).map(d=>d.name).concat(M.dev.name).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}
 function myRacks(){return rackGroups().filter(([,a])=>a.some(x=>x.s.asg===M.dev.name)).map(g=>g[0])}
 async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 변경'))return;
- if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','n');const groups=new Map(rackGroups()),occupied=new Set(live().flatMap(x=>[x.shelf,x.to,x.real,x.spot].filter(Boolean))),added=new Map(),removed=[],blocked=[],same=[],done=[];
+ if(!M||busyImport||LOCK_LOST||READONLY)return toast(why131(),'n');const groups=new Map(rackGroups()),occupied=new Set(live().flatMap(x=>[x.shelf,x.to,x.real,x.spot].filter(Boolean))),added=new Map(),removed=[],blocked=[],same=[],done=[];
  for(const key of keys){
   const rows=groups.get(key);if(!rows?.length)continue;
   const n=typeof target==='function'?target(rows.length):target;

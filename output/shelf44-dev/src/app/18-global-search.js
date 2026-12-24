@@ -130,7 +130,7 @@ function kcMove(d){const R=kcRows();if(!R.length)return;let i=R.findIndex(x=>x.d
 async function kcDelete(){const it=TD.kc&&I.get(TD.kc);if(!it||it.del)return;
   const v=await modal(`<h3>${esc(it.id)}을 지울까요?</h3><p>${esc(it.title||'제목 없음')} · 서가 ${esc(it.shelf)}</p><p class="sm mut">지운 철은 [목록 정리] ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null},{label:'지우기',v:1,cls:'w'}]/* v90: 취소를 왼쪽에(다른 창 76곳과 같게), 이름 통일 */);
   if(!v)return;setF(it,'del',true);markItem(it.id);const R=kcRows();const i=R.findIndex(x=>x.dataset.id===it.id);renderTidy();
-  const R2=kcRows();const nx=R2.find(x=>x.dataset.id===(R[i+1]||R[i-1]||{}).dataset?.id);TD.kc=nx?nx.dataset.id:null;kcPaint(true);toast(`${it.id}을 지웠습니다`)}
+  const R2=kcRows();const nx=R2.find(x=>x.dataset.id===(R[i+1]||R[i-1]||{}).dataset?.id);TD.kc=nx?nx.dataset.id:null;kcPaint(true);toast(`${it.id}${jo131(it.id,'을','를')} 지웠습니다`)}
 
 /* 단축키 목록 (F1 · ?) */
 function kbHelp(){const g=(h,rows)=>`<h4>${h}</h4><table class="t kbt">${rows.map(([k,d])=>`<tr><td>${k.split(' · ').map(x=>`<kbd>${esc(x)}</kbd>`).join(' ')}</td><td>${esc(d)}</td></tr>`).join('')}</table>`;

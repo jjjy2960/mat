@@ -32,7 +32,7 @@ function renderPair(){const box=$('#ckBody');const P=pairList();const A=ledIndex
      <div class="row prb"><button type="button" class="btn p" data-pj="${i}">같은 철</button><button type="button" class="btn" data-pn="${i}">다른 철</button><span class="sm ${p.d.includes('번호')?'warnmsg':'mut'}">${p.d.length?`다른 점: ${esc(p.d.join(', '))}`:'모두 같음'}</span></div></div>`}).join('')+(P.length>60?'<p class="sm mut">앞 60짝만 보입니다. 정하면 다음 짝이 나옵니다.</p>':''):
     `<div class="pan">${emptyArt(A&&B?'비슷한 짝이 없습니다':'아직 비교할 철이 없습니다',A&&B?'점검을 더 하면 다시 찾아봅니다.':'짝을 찾으려면 ‘없음’으로 누른 철과 대장외로 입력한 철이 모두 있어야 합니다.')}</div>`}`;
   ckNavWire(box);
-  $$('[data-pj]',box).forEach(b=>b.onclick=()=>{const p=P[+b.dataset.pj];const u=pairJoin(p.a,p.b);renderPair();toast(`연번 ${p.a.lsn??''}: ${p.a.chk}${p.a.real?' '+p.a.real:''}. 대장외 ${p.b.id}는 목록에서 뺐습니다`,'',{label:'되돌리기',fn:u})});
+  $$('[data-pj]',box).forEach(b=>b.onclick=()=>{const p=P[+b.dataset.pj];const u=pairJoin(p.a,p.b);renderPair();toast(`연번 ${p.a.lsn??''}: ${p.a.chk}${p.a.real?' '+p.a.real:''}. 대장외 ${p.b.id}${jo131(p.b.id,'은','는')} 목록에서 뺐습니다`,'',{label:'되돌리기',fn:u})});
   $$('[data-pn]',box).forEach(b=>b.onclick=()=>{const p=P[+b.dataset.pn];const k=pairKey(p.a,p.b);M.dupIgnore[k]=now();markMeta();ver++;renderPair();
     toast('다른 철로 정했습니다','',{label:'되돌리기',fn:()=>{delete M.dupIgnore[k];markMeta();ver++;renderCheck()}})/* v39: 잘못 눌러도 되돌릴 곳이 없었음 */})}
 

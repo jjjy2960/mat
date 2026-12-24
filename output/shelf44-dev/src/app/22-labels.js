@@ -81,7 +81,7 @@ const LOFF_K='slr-lbl-off';
 function loffGet(){try{const v=JSON.parse(localStorage.getItem(LOFF_K)||'null');return v&&isFinite(v.ox)&&isFinite(v.oy)?v:null}catch(e){return null}}
 function loffSet(ox,oy){try{localStorage.setItem(LOFF_K,JSON.stringify({ox,oy,t:now()}))}catch(e){quiet(e)}}
 function loffMsg(){const e=$('#lbOffMsg');if(!e)return;const ox=+$('#lbOx').value||0,oy=+$('#lbOy').value||0;
-  e.innerHTML=`위치 보정은 프린터마다 달라서 <b>이 PC</b>에 저장하고 모든 조사에 같이 씁니다.${ox||oy?` 지금: 가로 ${ox>0?'+':''}${ox}mm, 세로 ${oy>0?'+':''}${oy}mm`:''}`}
+  e.innerHTML=`위치 보정은 프린터마다 달라서 <b>이 기기</b>에 저장하고 모든 조사에 같이 씁니다.${ox||oy?` 지금: 가로 ${ox>0?'+':''}${ox}mm, 세로 ${oy>0?'+':''}${oy}mm`:''}`}
 const CAL={x:30,y:30};   /* 보정 시험지의 십자 위치 (종이 왼쪽 위에서 mm) */
 function calPage(){const cross=(x,y,lab)=>`<div style="position:absolute;left:${x-8}mm;top:${y}mm;width:16mm;border-top:.25mm solid #000"></div><div style="position:absolute;left:${x}mm;top:${y-8}mm;height:16mm;border-left:.25mm solid #000"></div><div style="position:absolute;left:${x+2}mm;top:${y+2}mm;font:3mm sans-serif">${lab}</div>`;
   const tick=[];for(let i=0;i<=20;i++)tick.push(`<div style="position:absolute;left:${CAL.x+12+i}mm;top:${CAL.y-(i%5?1.5:3)}mm;height:${i%5?1.5:3}mm;border-left:.2mm solid #000"></div>`);

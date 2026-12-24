@@ -33,7 +33,7 @@ async function cmpLoad(){const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)ret
   for(const [id,p] of ok){const [r,real,at]=p.v[gi];if(RES.includes(r))m[id]=[r,r==='위치다름'?real:p.s,at]}
   const mh={};for(const [id,p] of ok){const h=p.v.slice(0,gi+1).map(v=>v[0]).filter(r=>RES.includes(r));if(h.length)mh[id]=h}/* v50: 차수별 결과(오래된 것부터) */
   CMP={sid:M.sid,file:f.name,m,mh,rounds:gi+1,at:now(),hit:ok.size,n:R.length,gone:R.length-used.size};const saved=await idbPut('cmp:'+M.sid,CMP);CMS.flt='lost';CMS.pg=0;await renderCmp();
-  toast(`지난 결과 ${Object.keys(m).length.toLocaleString()}철을 불러왔습니다${saved?'':' (이 PC에 저장하지 못해 창을 닫으면 사라집니다)'}`,saved?'':'w')}
+  toast(`지난 결과 ${Object.keys(m).length.toLocaleString()}철을 불러왔습니다${saved?'':' (이 기기에 저장하지 못해 창을 닫으면 사라집니다)'}`,saved?'':'w')}
 async function renderCmp(){const box=$('#ckBody');const sid=M.sid;const C=await cmpOpen();if(TAB!=='check'||CKS.view!=='cmp'||!M||M.sid!==sid)return;
   if(!C||!Object.keys(C.m).length){box.innerHTML=ckNav()+`<div class="pan">${emptyArt('비교할 지난 점검 결과가 없습니다','지난번에 저장한 ‘전수조사결과’ 엑셀을 불러오세요.')}<div class="row" style="justify-content:center"><button type="button" class="btn p" id="cmL">지난 결과 엑셀 불러오기</button></div><p class="xs mut" style="text-align:center;margin:10px 0 0">지금 점검 결과는 바뀌지 않습니다.</p></div>`;ckNavWire(box);$('#cmL').onclick=cmpLoad;return}
   if(!CMS.n||CMS.nSid!==M.sid){CMS.n=preset51().streak||2;CMS.nSid=M.sid}

@@ -38,9 +38,9 @@ async function boot(){
   if(ok){try{const d=await idbGetAll();if(d.meta){lsSet('slr-idb','1');M=d.meta;I=d.items;let bq=0;try{bq=await BatchQ.restore()}catch(e){quiet(e);setTimeout(()=>toast('일괄 작업 기록 일부를 되살리지 못했습니다. 최근 일괄 작업 결과를 확인하세요','w'),1500)}const nj=bq+journalRecover();if(nj){RECOVERED=nj;for(const id of pendItems)unsaved.add(id);metaUns=pendMeta.v}}fsh=d.fsh||null;try{dirh=(await idbGet("dirh"))||null}catch(e){quiet(e)}
       if(fsh){try{fshOk=(await fsh.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fshOk=false}}}
     catch(e){READONLY=true;M=null;I.clear();
-      blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(say130(e))})</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
+      blockScreen(`<h2>이 기기에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(say130(e))})</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
   else if(lsGet('slr-idb')==='1'){READONLY=true;
-    blockScreen(`<h2>이 PC의 저장소를 열지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다.</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
+    blockScreen(`<h2>이 기기의 저장소를 열지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다.</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
   else mode='ls';
   if(mode==='ls'){try{localStorage.setItem('slr-probe','1');if(localStorage.getItem('slr-probe')!=='1')throw 0;localStorage.removeItem('slr-probe')}catch(e){STORE_BAD=true}}
   if(mode==='ls'){const raw=localStorage.getItem('slr-doc');let d=null,bad=false;try{d=JSON.parse(raw||'null');if(d&&d.meta&&!Array.isArray(d.items))bad=true}catch(e){bad=!!raw;quiet(e)}
@@ -195,7 +195,7 @@ async function shelfPanel(g){
  if(!a||READONLY||LOCK_LOST)return;
  if(a==='map54')return MapP.focus(id);
  if(a==='move'||a==='input'){
- if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 수정을 먼저 마치세요','n');
+ if(a==='input'&&F.mode==='edit')return toast('입력 화면에서 고치던 철을 저장하거나 취소하세요','n');
  
  back50={sid:M.sid,id,label:id};if(a==='move')return openMove33(id);go('input');if(await setShelf(id)===false)back50=null; /* v86: 기다리지 않아 서가 고르기를 취소해도 [돌아가기]가 남았음 */return
  }

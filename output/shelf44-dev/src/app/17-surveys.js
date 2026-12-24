@@ -18,7 +18,7 @@ function resetUi22(){snapLastT=0;draftTouched=false;lastNew=null;F.mode='new';F.
 async function archLeave(){ /* 지금 조사를 이 PC 저장소에서 내림 (보관한 뒤) */
   if(READONLY||LOCK_LOST)return false;rememberDraft();resetUi22();if(await wipeAll()===false)return false;M=null;savedCount13=0;document.body.classList.remove('experienced13');I.clear();ver++;fsh=null;fshOk=false;fshLast=0}
 async function archStash(){if(!archOk()||!M)return;
-  const v=await modal(`<h3>이 조사를 보관하고 다른 조사로</h3><p><b>${esc(M.name)}</b> (${(()=>{const L=live(),l=L.filter(isLed).length;return (l?`대장 철 ${l.toLocaleString()}건 · `:'')+`입력한 철 ${(L.length-l).toLocaleString()}건`})()})을 이 PC 안에 그대로 보관합니다. [시작]의 ‘이 PC에 보관한 조사’에서 언제든 다시 열 수 있습니다.</p>
+  const v=await modal(`<h3>이 조사를 보관하고 다른 조사로</h3><p><b>${esc(M.name)}</b> (${(()=>{const L=live(),l=L.filter(isLed).length;return (l?`대장 철 ${l.toLocaleString()}건 · `:'')+`입력한 철 ${(L.length-l).toLocaleString()}건`})()})을 이 기기 안에 그대로 보관합니다. [시작]의 ‘이 기기에 보관한 조사’에서 언제든 다시 열 수 있습니다.</p>
     <p class="sm mut">보관하기 전에 작업 파일도 한 번 저장해 두면 더 안전합니다. 자동 저장 파일 연결은 풀립니다(다시 열면 다시 정하세요).</p>`,[{label:'취소',v:null,cls:'p'},{label:'보관하고 새 조사 화면으로',v:1}]);
   if(!v)return;return hold129('조사를 보관하는 중',async()=>{
   if(!await archPut())return toast('보관하지 못했습니다. 저장 공간을 확인하세요.','w');
@@ -29,12 +29,12 @@ async function archOpen(k){if(!archOk())return;
   if(!d||!d.meta||!Array.isArray(d.items))return toast('보관한 조사를 읽지 못했습니다','w');
   if(d.meta.appVer&&verCmp(d.meta.appVer,VER)>0)return toast(`더 최신 버전(${d.meta.appVer})으로 보관한 조사입니다. 최신 버전으로 여세요.`,'w');
   if(fmtOf(d.meta)>FMT)return toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');try{validRows23(d.items)}catch(e){return toast('보관한 조사의 자료가 손상돼 열지 않았습니다. 지금 조사는 그대로입니다','w')} /* v88: 지금 조사를 보관하고 지운 뒤에야 열 수 없음을 알아 열린 조사가 없는 채로 남았음 → 먼저 확인 */
-  if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
+  if(M){const v=await modal(`<h3>‘${esc(a.name)}’ 열기</h3><p>지금 조사 <b>${esc(M.name)}</b>은 이 기기에 보관하고, 보관했던 조사로 바꿉니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'바꾸기',v:1}]);
     if(!v)return}
   return hold129('조사를 여는 중',async()=>{
   if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');
     if(await archLeave()===false)return}
-  if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}await archDropKey(k);
+  if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 기기에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}await archDropKey(k);
   ver++;snapLastT=0;renderAll();go('start');snapDaily&&snapDaily();toast(`‘${a.name}’을 열었습니다`)})}
 /* v62: 보관 조사를 지우기 전에 그 보관본을 복구 지점(snap:)으로 옮겨 둠 → [지운 조사]에서 되살림 (예전엔 복구 지점 없이 바로 사라짐) */
 async function archToSnap62(k,a){try{const b=await idbGet('arch:'+k);if(!b)return false;const data=typeof b==='string'?b:await b.text();const idx=await snapIndex();const t=now(),sk='snap:'+t+':'+uid();
@@ -58,10 +58,10 @@ async function lostOpen(k){const s=(await snapIndex()).find(x=>x.k===k);if(!s)re
   let d;try{const raw=await idbGetText(k);if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){d=null}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   if(fmtOf(d.meta)>FMT)return toast('더 최신 버전의 자료 형식이라 되살리지 않았습니다. 최신 버전으로 여세요','w');/* v88: archOpen과 같은 순서 문제 */
-  const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 복구 지점(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 PC에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
+  const v=await modal(`<h3>‘${esc(s.name||'')}’ 되살리기</h3><p>${esc(fmtT(s.t))} 복구 지점(${esc(s.why)}, 철 ${s.n.toLocaleString()}건)으로 되살립니다.${M?` 지금 조사 <b>${esc(M.name)}</b>은 이 기기에 보관합니다.`:''}</p>`,[{label:'취소',v:null,cls:'p'},{label:'되살리기',v:1}]);
   if(!v)return;return hold129('조사를 되살리는 중',async()=>{
   if(M){if(!await archPut())return toast('지금 조사를 보관하지 못해 바꾸지 않았습니다','w');if(await archLeave()===false)return}
-  if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 PC에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}ver++;snapLastT=0;renderAll();go('start');toast('되살렸습니다')})}
+  if(await replaceAll(d.meta,d.items)===false){M=null;I.clear();ver++;renderAll();go('start');toast('이 기기에 저장하지 못해 열지 않았습니다. 보관한 자료는 그대로 있습니다. 저장 공간을 확인하세요','w');return}ver++;snapLastT=0;renderAll();go('start');toast('되살렸습니다')})}
 async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean);if(!els.length)return;
   const idx=archOk()?await archIndex():[],lost=archOk()?await lostSnaps(idx):[];
   const lh=lost.length?`<p class="sm" style="margin:10px 0 4px"><b>지운 조사</b> <span class="mut">(복구 지점이 남아 있는 조사)</span></p><table class="t snaps"><tbody>${lost.map(s=>`<tr><td>${esc(s.name||'(이름 없음)')}<div class="xs mut">사본 ${esc(fmtT(s.t))} · ${esc(s.why)}</div></td><td class="n">${s.n.toLocaleString()}철</td><td><button class="btn s" data-alost="${esc(s.k)}">되살리기</button></td></tr>`).join('')}</tbody></table>`:'';

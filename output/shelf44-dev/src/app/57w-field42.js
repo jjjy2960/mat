@@ -9,13 +9,16 @@ const F42={streak:0,last:0,remind:0,shown:'',drift:new Set(),keys:0,warn9:new Se
 const day42=()=>new Date().toISOString().slice(0,10);
 function last42Key(){return M?'slr-last42:'+M.sid:''}
 function last42(){try{return JSON.parse(localStorage.getItem(last42Key())||'null')}catch{return null}}
+/* v131: 입력 도중에 뜨면 하던 철이 끊김 → 55분이 지나면 서가를 마칠 때 권하고, 서가가 길면 15분 더 기다렸다 권함 */
+function rest131(t=Date.now()){if(!F42.last||t-F42.last>CFG.rest.resetMin*60000)return;/* 이미 쉬었음 */
+  if(!F42.remind&&t-F42.streak>=CFG.rest.afterMin*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
+    toast(`${Math.round((t-F42.streak)/60000)}분째 쉬지 않고 입력 중입니다. 5분 쉬면 눈 피로와 실수가 줄어듭니다`,'n',{label:'오늘은 그만 알림',keep:true,fn:()=>{try{localStorage.setItem('slr-break42-off',day42())}catch{}}})}}
 function onSaved42(it){if(!M||!it)return;const t=Date.now();
   try{localStorage.setItem(last42Key(),JSON.stringify({id:it.id,s:it.shelf||'',title:it.title||'',y:it.y1||'',t}))}catch{}
   $('#resume42')?.remove();$('#lastI32')?.classList.remove('resume42');
   /* 쉬기 알림: 앞 저장과 10분 넘게 떨어지면 새로 셈 */
   if(!F42.last||t-F42.last>CFG.rest.resetMin*60000){F42.streak=t;F42.remind=0}F42.last=t;
-  if(!F42.remind&&t-F42.streak>=CFG.rest.afterMin*60000&&localStorage.getItem('slr-break42-off')!==day42()){F42.remind=1;
-    toast(`${Math.round((t-F42.streak)/60000)}분째 쉬지 않고 입력 중입니다. 5분 쉬면 눈 피로와 실수가 줄어듭니다`,'n',{label:'오늘은 그만 알림',keep:true,fn:()=>{try{localStorage.setItem('slr-break42-off',day42())}catch{}}})}
+  if(t-F42.streak>=(CFG.rest.afterMin+CFG.rest.graceMin)*60000)rest131(t);
   /* G-14: 네 자리 번호가 거의 찼을 때 */
   const p=parseId(it.id);if(p&&(p.n===9000||p.n===9900)&&!F42.warn9.has(p.code+p.n)){F42.warn9.add(p.code+p.n);
     toast(`${p.code} 기호 번호가 ${p.n.toLocaleString()}번입니다. 9,999 다음은 다섯 자리가 되어 라벨·정렬이 섞이니, 관리자에게 기호를 하나 더 받으세요`,'w',{label:'확인',keep:true,fn:()=>{}})}

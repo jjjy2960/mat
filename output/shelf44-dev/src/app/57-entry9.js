@@ -38,7 +38,7 @@ function e9ShelfLeft(prev){if(!M||!prev||TAB!=='input')return;const o=e9Get(),si
   e9Put(x=>{x.sum=Object.assign(x.sum||{},{[prev]:Date.now()})});
   const fl=e9Rows(prev).filter(r=>r.w.length).length;
   /* v96: 현장 층에서는 '철당 N초'를 빼고 확인할 철만 알림. v97: 서가를 마친 것은 잘한 일이라 경고색(w)을 쓰지 않음(같은 경고가 반복되면 경고 피로). 확인할 철은 [검토 표] 단추로 */
-  const fd96=uiMode()==='field';toast(`서가 ${prev} 마침 · ${st.n}철${st.med&&!fd96?' · 철당 '+e9Sec(st.med)+'초':''}${fl?' · 확인할 철 '+fl:''}`,'',{label:'검토 표',fn:()=>e9Review(prev)})}
+  const fd96=uiMode()==='field';toast(`서가 ${prev} 마침 · ${st.n}철${st.med&&!fd96?' · 철당 '+e9Sec(st.med)+'초':''}${fl?' · 확인할 철 '+fl:''}`,'',{label:'검토 표',fn:()=>e9Review(prev)});rest131()}
 
 /* ---- 3 노란 표시(저장은 막지 않음) ---- */
 var E9R=null,E9Rv=-1;

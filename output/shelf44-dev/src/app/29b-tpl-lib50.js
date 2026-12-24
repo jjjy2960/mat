@@ -25,8 +25,8 @@ async function tplDel50(id){const p=(M.tpls||{})[id];if(!p||p.del)return;if(!awa
   M.tpls[id]={name:p.name,del:true,t:now()};markMeta();renderTplLib50()}
 function tplOut50(){const L=tplLib();const cur={name:'지금 열 구성',cols:tplClean50(tpl())};const list=L.length?L.map(([,p])=>({name:p.name,cols:tplClean50(p.cols)})):[cur];
   download(new Blob([JSON.stringify({kind:'shelf44-tpl',v:1,at:new Date().toISOString(),tpls:list},null,1)],{type:'application/json'}),`이관목록양식_${fileSafe(M.name)}_${ymd()}.json`);
-  toast(`양식 ${list.length}개를 파일로 저장했습니다. 다른 조사·다른 PC에서 [양식 파일 불러오기]로 씁니다.`)}
-async function tplIn50(){const [f]=await pickFiles('.json');if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast('양식 파일을 읽지 못했습니다 (JSON이 아님)','w');return}
+  toast(`양식 ${list.length}개를 파일로 저장했습니다. 다른 조사·다른 기기에서 [양식 파일 불러오기]로 씁니다.`)}
+async function tplIn50(){const [f]=await pickFiles('.json');if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast('양식 파일이 아니거나 깨졌습니다. [양식 파일로 내보내기]로 만든 파일을 고르세요','w');return}
   if(!d||d.kind!=='shelf44-tpl'||!Array.isArray(d.tpls)){toast('이관목록 양식 파일이 아닙니다','w');return}
   const ok=d.tpls.map(p=>({name:String(p&&p.name||'').trim().slice(0,60),cols:tplClean50(p&&p.cols)})).filter(p=>p.name&&p.cols.some(c=>c.on));
   if(!ok.length){toast('쓸 수 있는 양식이 없습니다','w');return}

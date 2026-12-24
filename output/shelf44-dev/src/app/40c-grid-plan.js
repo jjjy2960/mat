@@ -268,7 +268,7 @@ const Plan121=(()=>{
  function which(){let v='';try{v=localStorage.getItem('slr-pane121')||''}catch(e){quiet(e)}return v||(saved()||!M?.draw44?'plan':'rack')}
  function keep(v){try{localStorage.setItem('slr-pane121',v)}catch(e){quiet(e)}}
  function show(v){keep(v);renderDraw44()}
- async function goCell(id){if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','n');if(LG())ckOpen(id);else{if(await setShelf(id)===false)return;go('input')}}
+ async function goCell(id){if(!LG()&&F.mode==='edit')return toast('고치던 철을 먼저 저장하세요','n');if(LG())ckOpen(id);else{if(await setShelf(id)===false)return;go('input')}}
  async function pickCell(t,ids){if(ids.length===1)return goCell(ids[0]);const say=id=>MapP.kinds.find(v=>v[0]===MapP.st(id))[1]+' · '+MapP.n(id)+'철';
   const p=modal('<h3>'+esc(t)+'</h3><p class="sm mut">'+(LG()?'점검':'입력')+'할 칸을 누르세요.</p><div class="list121">'+ids.map(id=>'<button type="button" class="btn" data-id="'+esc(id)+'"><b>'+esc(id)+'</b><span class="sm">'+say(id)+'</span></button>').join('')+'</div>',[{label:'닫기',v:null}]);
   let want='';$$('#modalBox [data-id]').forEach(b=>b.onclick=()=>{want=b.dataset.id;$('#modalBox .acts button').click()});await p;if(want)goCell(want)}

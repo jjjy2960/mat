@@ -240,7 +240,7 @@ const Room112=(()=>{
    else if(d.end){end=d.end==='1';draw()}
    else if(d.dir){fill.dir=d.dir;preview();draw()}
    else if(d.step){const [k,v]=d.step.split(':');set(k,fill[k]+ +v);}
-   else if(d.put){const r=cur(),o=D.objects[+d.put],B=box(r.p),s=spec(o);let b=null,tight=false;for(const gap of [900,0]){for(const dir of B.h>B.w*1.6?['v','h']:['h','v']){b=plan(r,blocks(r,gap),[s],{area:{x:B.x+300,y:B.y+300,w:B.w-600,h:B.h-600},dir,aisle:900,main:1500,per:5})[0];if(b)break}if(b){tight=!gap;break}}if(!b)return msg(o.t+'을(를) 놓을 빈자리가 없습니다.');commit(()=>{seat(o,b);sel={room:r.id,obj:+d.put}});if(tight)msg('자리가 좁아 옆 서가와 통로 90cm를 두지 못했습니다. 끌어서 맞추세요.')}if(late)panel()});
+   else if(d.put){const r=cur(),o=D.objects[+d.put],B=box(r.p),s=spec(o);let b=null,tight=false;for(const gap of [900,0]){for(const dir of B.h>B.w*1.6?['v','h']:['h','v']){b=plan(r,blocks(r,gap),[s],{area:{x:B.x+300,y:B.y+300,w:B.w-600,h:B.h-600},dir,aisle:900,main:1500,per:5})[0];if(b)break}if(b){tight=!gap;break}}if(!b)return msg(o.t+jo131(o.t,'을','를')+' 놓을 빈자리가 없습니다.');commit(()=>{seat(o,b);sel={room:r.id,obj:+d.put}});if(tight)msg('자리가 좁아 옆 서가와 통로 90cm를 두지 못했습니다. 끌어서 맞추세요.')}if(late)panel()});
   function set(k,v){const [lo,hi]=LIM[k];fill[k]=mint(v,lo,k==='n'&&!fill.plan?Math.max(1,waiting().length):hi);preview();draw()}
   side.addEventListener('input',e=>{const k=e.target.dataset.i;if(['nw','nh','nn','nf'].includes(k))dlg.dataset[k]=e.target.value;read()});
   const bad=()=>{msg('0보다 큰 숫자로 적으세요.');draw()};

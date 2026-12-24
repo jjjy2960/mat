@@ -1139,7 +1139,6 @@ html[data-skin=night] .numbox input#fId:not(#_){color:var(--ink)!important;-webk
 html[data-skin=night] .numhint:not(#_){background:transparent!important;color:#bcd4d9!important}
 html[data-skin=night] .dens button:not(#_){background:var(--pan)!important;color:var(--ink)!important;border-color:var(--line)!important}
 html[data-skin=night] .dens button[aria-pressed=true]:not(#_){background:var(--brand)!important;color:var(--ink-n0)!important}
-html:not(.research16) .research16{display:none!important}
 
 /* v18: 복구 지점(되돌리기)은 저장 버튼과 헷갈리지 않게 되돌림(기록) 아이콘 */
 [data-p54=safety]:not(#_){--i15:var(--i15-history);--i15w:var(--i15w-history);--t15:#E0F2FE}

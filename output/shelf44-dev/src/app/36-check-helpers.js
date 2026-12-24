@@ -180,7 +180,7 @@ async function editor52(L,refresh){
  if(await done&&draft&&d.key===TermsP.key()){
   if(TermsP.scope()==='org'&&(!AccessQ.admin()||uiMode()!=='admin'||READONLY||LOCK_LOST))return toast('기관 사전은 관리 모드에서 변경하세요','w');
   try{localStorage.setItem(d.key,draft.text);toast('동의어 사전을 저장했습니다.')}
-  catch{toast('저장 공간을 확인하세요. 이번 세션에만 적용합니다.','w')}
+  catch{toast('저장 공간이 모자라 이 창을 닫으면 고친 사전이 사라집니다. 공간을 비운 뒤 다시 저장하세요.','w')}
   active52={key:d.key,...draft};refresh()
  }
 }
@@ -410,7 +410,7 @@ const Suggestions53=(()=>{
   list.onchange=e=>{const i=+e.target.dataset.pair53;e.target.checked?selected.add(i):selected.delete(i);if(only)filter(false);else check()};
   $('#prev53').onclick=()=>{page--;draw()};$('#next53').onclick=()=>{page++;draw()};filter();
   const action=await done;if(!action||!selected.size||action===1&&!draft)return;
-  if(!admin()||ver!==v||d!==dict52())return toast('작업 상태가 바뀌어 승인을 중단했습니다.','w');
+  if(!admin()||ver!==v||d!==dict52())return toast('승인하지 않았습니다. '+why131(),'w');
   try{const chosen=[...selected].map(i=>rows[i]);if(action===2){TermsP.record(chosen,'거절');refresh();toast('거절한 후보를 제외했습니다.');return}
    TermsP.commit(d,draft,chosen);refresh();toast(selected.size+'건을 사전에 추가했습니다.')}
   catch{toast('사전을 저장할 수 없어 적용하지 않았습니다.','w')}

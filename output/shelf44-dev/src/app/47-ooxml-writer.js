@@ -64,7 +64,7 @@ async function page29(s,last='',size=100){
  if(cache29.size>=4)cache29.delete(cache29.keys().next().value);cache29.set(key,a);return a
 }
 async function browse29(s=curShelf(),history=[''],lite=false){
- if(!DB)throw Error('IndexedDB가 필요합니다');if(!lite)await flush();if(saveErr)throw Error(saveErr);
+ if(!DB)throw Error('이 브라우저에서는 쓸 수 없는 기능입니다. 최신 크롬으로 여세요');if(!lite)await flush();if(saveErr)throw Error(saveErr);
  const list=Object.keys(M.shelves).filter(k=>!M.shelves[k].del).sort(ncmp);s=s||list[0]||'';
  const t=performance.now(),a=await page29(s,history.at(-1),101),b=a.slice(0,100);
  const v=await modal('<h3>서가별 직접 조회</h3><p>'+esc(M.name)+' · '+(lite?'경량 읽기 전용':'저장된 자료')+' · '+history.length+'쪽 · '+Math.round(performance.now()-t)+'ms</p><select id="rack29" style="width:100%">'+list.map(k=>'<option '+(k===s?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select><div class="opRows">'+b.map(x=>'<article>'+esc([x.id,x.place27,x.title,x.del?'삭제됨':''].filter(Boolean).join(' · '))+'</article>').join('')+'</div>',[{label:lite?'전체 편집으로': '닫기',v:null},...(history.length>1?[{label:'이전',v:-1}]:[]),...(a.length>100?[{label:'다음',v:2}]:[]),yes27('서가 조회')]);
@@ -72,7 +72,7 @@ async function browse29(s=curShelf(),history=[''],lite=false){
  const next=$('#rack29').value;return browse29(next,next!==s?[ '']:v===2?[...history,b.at(-1).id]/* v37: [서가 조회]가 다음 쪽으로 넘기거나 빈 서가에서 멈추던 문제 */:v===-1?history.slice(0,-1):[''],lite)
 }
 async function perf29(){
- if(!DB)return toast('IndexedDB가 필요합니다');await flush();if(saveErr)throw Error(saveErr);
+ if(!DB)return toast('이 브라우저에서는 쓸 수 없는 기능입니다. 최신 크롬으로 여세요');await flush();if(saveErr)throw Error(saveErr);
  const t=performance.now(),count=await read29(DB.transaction('items').objectStore('items').count())+routing30.size-blocks30,ms=performance.now()-t;
  const s=curShelf()||Object.keys(M.shelves)[0]||'',start=performance.now();cache29.clear();const a=await page29(s);
  const elapsed=performance.now()-start,bytes=new Blob([JSON.stringify(a)]).size;
@@ -90,7 +90,7 @@ async function export29(){
  }finally{stopWait()}
 }
 async function stream29(f){
- if(!DB)throw Error('IndexedDB 필요');
+ if(!DB)throw Error('이 브라우저에서는 쓸 수 없는 기능입니다. 최신 크롬으로 여세요');
  const rd=f.stream().pipeThrough(new TextDecoderStream()).getReader();let buf='',head,n=0,hash='',key,cp;
  const old=await idbGet('pending29');waitUI('분할 파일 확인');
  try{while(true){
@@ -114,23 +114,18 @@ async function clear29(c){if(c){for(let i=1;i<=c.n;i++)await idbDel('stream29:'+
 
 const compact32=matchMedia('(max-width:620px), (max-height:500px) and (max-width:960px) and (pointer:coarse)');
 const choices32={move:'서가 이동',find:'철 찾기',check:'대장 점검',input:'입력',hub:'작업 현황',map:'배치도',save:'작업 파일 (전체)',zip:'백업 ZIP',drafts:'초안',delta:'변경분',import:'파일 합치기',compare:'충돌 검토',health:'상태 진단',report:'결과보고서',undo:'일괄 취소',trash:'휴지통',handoff:'인수인계'};
-let identity32='',prefs32={},counts32={},recent32='',lastCheck32='',auto32='',barKey32='',seqAt32=0;
+let identity32='',prefs32={},recent32='',lastCheck32='',auto32='',barKey32='',seqAt32=0;
 const phone32=()=>mode44()==='phone';
 function sync32(){
  const id=uxKey();if(id===identity32)return;identity32=id;
- prefs32=uxRead(id+':layout32',{});counts32=uxRead(id+':count32',{});
+ prefs32=uxRead(id+':layout32',{});
  if(!prefs32||typeof prefs32!=='object')prefs32={};
- if(!counts32||typeof counts32!=='object')counts32={};
  recent32=lsGet(id+':last32')||'';lastCheck32=lsGet(id+':check32')||'';barKey32='';auto32=''
 }
 const SAFE45=['find','check','input','move','hub','map','save','zip'];
 const fav32=()=>{const d=['zip'];/* v107: 처음 값의 철 찾기·입력·서가 이동은 왼쪽 탭·머리줄과 같은 단추였음. 직접 고른 것은 그대로 */let a=Array.isArray(prefs32.fav)?prefs32.fav.filter(x=>Object.hasOwn(choices32,x)).slice(0,5):d;if(M&&uiMode()==='field'){a=a.filter(x=>SAFE45.includes(x));if(!a.length)a=d}return a};
 const light32=()=>uiMode()==='field';
 function set32(values){Object.assign(prefs32,values);lsSet(identity32+':layout32',JSON.stringify(prefs32));barKey32='';draw32()}
-function count32(label){
- if(!M||!label||prefs32.track===false)return;
- counts32[label]=(Number(counts32[label])||0)+1;lsSet(identity32+':count32',JSON.stringify(counts32))
-}
 let refreshing321=false;
 async function refresh321(){
  if(!M||lock33||refreshing321||busyImport||LOCK_LOST||READONLY||uiBusy()||$('#opWait'))return;
@@ -182,24 +177,15 @@ function draw32(){
 }
 async function settings32(){
  let fav=fav32().slice(),hand=prefs32.hand||'right';
- const result=modal('<h3>내 작업 화면</h3><p class="sm">이 조사와 작업자에만 적용됩니다. 선택 순서대로 최대 5개까지 표시합니다.</p><div id="pick32"></div><h4>점검할 때 사용하는 손</h4><div class="ctl32"><button data-hand32="left">왼손</button><button data-hand32="right">오른손</button></div><p class="sm">선택한 손 쪽에 ‘있음’을 배치합니다.</p><details id="counts32" class="research16"><summary>버튼 사용 통계</summary><label><input type="checkbox" id="tracking32" style="width:auto" '+(prefs32.track!==false?'checked':'')+'> 이 기기에 기능별 누른 횟수 기록</label><p class="sm">철 제목과 입력 내용은 통계에 저장하지 않습니다.</p><div id="usage32"></div><button class="btn" id="reset32">통계 초기화</button></details>',[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
+ const result=modal('<h3>내 작업 화면</h3><p class="sm">이 조사와 작업자에만 적용됩니다. 선택 순서대로 최대 5개까지 표시합니다.</p><div id="pick32"></div><h4>점검할 때 사용하는 손</h4><div class="ctl32"><button data-hand32="left">왼손</button><button data-hand32="right">오른손</button></div><p class="sm">선택한 손 쪽에 ‘있음’을 배치합니다.</p>',[{label:'취소',v:null},{label:'적용',v:1,cls:'p'}]);
  function update(){
  $('#pick32').innerHTML=Object.entries(choices32).map(([k,l])=>'<button data-pick32="'+k+'" aria-pressed="'+fav.includes(k)+'">'+(fav.includes(k)?(fav.indexOf(k)+1)+' · ':'')+l+'</button>').join('');
  $$('[data-hand32]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hand32===hand)))
  }
- function usage(){$('#usage32').innerHTML=Object.entries(counts32).sort((a,b)=>b[1]-a[1]).map(([l,n])=>'<div><span>'+esc(l)+'</span><b>'+Number(n).toLocaleString()+'회</b></div>').join('')||'아직 기록이 없습니다.'}
  $('#pick32').onclick=e=>{const k=e.target.dataset.pick32;if(!k)return;if(fav.includes(k))fav=fav.filter(x=>x!==k);else if(fav.length<5)fav.push(k);else return toast('먼저 하나를 해제하세요. 최대 5개까지 선택할 수 있습니다.','n');update();$('#pick32 [data-pick32="'+k+'"]').focus({preventScroll:true})};
  $$('[data-hand32]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand32;update()});
- $('#reset32').onclick=async()=>{if(await ask61('이 작업자의 버튼 사용 횟수를 지울까요?',{ok:'지우기',danger:1})){counts32={};lsSet(identity32+':count32','{}');usage()}};
- update();usage();const track=$('#tracking32');if(await result)set32({fav,hand,track:track.checked})
+ update();if(await result)set32({fav,hand})
 }
-const statNames32={today50:'오늘 실적 조회',people50:'담당자 진척 조회',prev50:'이전 목록',next50:'다음 목록',edit47:'칸 편집 전환',go47:'칸 수 일괄 적용 요청',allHistory49:'이력',uxPast:'이 철 이력',hLog:'임시번호로 조회',stSave:'작업 JSON 요청',listMove33:'서가 재배치',routeMove33:'서가 재배치',apply33:'이동 처리',sheet33:'이동 지시서',fSave:'철 저장',sqPrev:'앞 철',sqSkip:'건너뛰기',sqBack:'앞 철',ckSeqBtn:'점검 보기 전환',gsBtn:'철 찾기',opOpen:'작업 도구',end32:'마감 점검',hSave:'전체 JSON',hZip31:'백업 ZIP',hImport31:'파일 합치기',ckXlsx:'대장 Excel',qClear:'입력칸 비우기',shDone:'서가 완료',shNextB:'다음 서가',shPrevB:'이전 서가',ckNext:'다음 서가',ckPrev:'이전 서가'};
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!M||!b||b.disabled||!e.isTrusted)return;
- const d=b.dataset;let label=({list:'출력 목록대장',rep:'출력 보고서',more:'기타 출력',chk:'출력 점검 결과',tf:'출력 이관목록'})[d.k48]||statNames32[b.id]||choices32[d.fav32]||choices32[d.t]||d.sr||d.r||({m:'점검 메모',q:'권수'})[d.sq];
- if(d.op&&b.closest('.tools28,#hot31'))label=choices32[d.op]||b.textContent.trim();
- if(typeof label==='string')count32(label)
-},true);
 function preview32(id,check=false){
  if(id){if(check)lastCheck32=id;else recent32=id;lsSet(identity32+(check?':check32':':last32'),id)}
  const host=$(check?'#lastC32':'#lastI32');if(!host)return;
@@ -364,7 +350,7 @@ function body37(r,flags){
 }
 
 async function finish32(initial=0){
- if(!M||busyImport||LOCK_LOST||READONLY)return toast('작업 상태를 확인하세요','w');
+ if(!M||busyImport||LOCK_LOST||READONLY)return toast(why131(),'w');
  rememberDraft();await flush();
  const bad=!!(saveErr||STORE_BAD||pendItems.size||mode==='idb'&&(unsaved.size||metaUns)),external=lsGet(identity32+':export32')===rev32(),draft=Object.keys(drafts()).length,conflicts=M.conflicts.length+(M.fconf||[]).length;
  const chk=LG()?ledStats(ledIndex().L):null,report=audit37();

@@ -114,7 +114,11 @@ const unsaved=new Set();let metaUns=false;
 /* v72: 비상 기록을 설정 저장소(localStorage)와 창 저장소(sessionStorage) 두 곳에 적음.
    새로 고침 때 브라우저가 가끔 빈 설정 저장소로 열려(시험용 크롬에서 확인) 기기 저장이 실패하던 중이면 방금 넣은 철을 잃었음 */
 const PEND=['localStorage','sessionStorage'];
-function pendWrite(txt){let ok=false;for(const k of PEND)try{window[k].setItem('slr-pend',txt);ok=true}catch(e){quiet(e)}return ok}
+function pendWrite(txt){let ok=false;for(const k of PEND)try{window[k].setItem('slr-pend',txt);ok=true}catch(e){quiet(e)}return kept131=ok}
+/* v131: 저장이 실패한 동안에도 'A-0002 저장'이라고 알려 위의 '저장 안 됨'과 어긋났음 → 실제 상태로. 비상 기록까지 실패했으면 '임시 보관'이라고 하지 않음 */
+let kept131=false;
+function saveWord131(t){return saveErr?String(t).replace(/^(\S+-\d+) 저장(?= ·|$)/,(_,id)=>id+(kept131?' 임시 보관':'')+' · 아직 저장 안 됨'):t}
+function savePaint131(){for(const d of $$('.ts')){const n=d.msg131&&d.querySelector('span')?.firstChild;if(n){const t=saveWord131(d.msg131);if(n.data!==t)n.data=t}}}
 function pendDrop(){for(const k of PEND)try{window[k].removeItem('slr-pend')}catch(e){quiet(e)}}
 function pendRead(sid){let best=null,bad=null;for(const k of PEND)try{const j=JSON.parse(window[k].getItem('slr-pend')||'null');if(j&&j.sid===sid&&(!best||(j.t||0)>(best.t||0)))best=j}catch(e){bad=e}if(!best&&bad)throw bad;return best}
 function journal(){if(mode!=='idb'||!M||READONLY||LOCK_LOST)return;

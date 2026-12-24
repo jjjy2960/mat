@@ -11,12 +11,17 @@ function toastBox32(){const main=$('#toast');let top=$('#toastTop');
     const back=()=>{if(top.parentElement===dl){[...top.children].forEach(x=>main.appendChild(x));hide();document.body.appendChild(top)}};dl.addEventListener('close',back,{once:true});
     const mo=new MutationObserver(()=>{if(!dl.isConnected||!dl.open){mo.disconnect();if(!top.isConnected||top.parentElement===dl){hide();document.body.appendChild(top)}}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})}
   [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
+/* v131: '99-01(으)로'·'A-0003는'처럼 읽기 어색하던 조사를 끝소리에 맞춤. 숫자·영문은 읽는 소리로(1 일, 3 삼, L 엘) */
+function jo131(w,a,b){const c=String(w).trim().replace(/[)\]’”'"]+$/,'').slice(-1).toUpperCase(),u=c.charCodeAt(0);
+  const n=u>=0xAC00&&u<=0xD7A3?(u-0xAC00)%28:'178LR'.includes(c)&&c?8:'036MN'.includes(c)&&c?1:0;return n&&!(n===8&&b==='로')?a:b}
+/* v131: '작업 상태를 확인하세요'는 무엇을 하라는지 알 수 없었음 → 막힌 까닭을 한곳에서 말함 */
+function why131(){return !M?'조사를 먼저 시작하거나 불러오세요':busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 누르세요':LOCK_LOST?'다른 창에서 이 조사를 쓰고 있어 이 창은 멈췄습니다':READONLY?'보기 전용으로 열려 있어 바꿀 수 없습니다':batch?'다른 일괄 작업이 끝난 뒤 다시 누르세요':'그사이 자료가 바뀌었습니다. 다시 확인하고 누르세요'}
 function toast(msg,kind,act){const box=toastBox32();
   /* v98 경고 피로: 'n'은 머무는 시간·지우는 순서는 경고('w')와 같고 색만 보통 알림. 평소 작업 안내·앞 조건 안내는 'n', 자료가 틀어지거나 잃을 수 있을 때만 'w' */
   const note98=kind==='n';if(note98)kind='w';
   /* v91: 입력 화면에서 [되돌리기] 알림이 떠 있는데 안내 알림이 오면 두 상자가 겹쳐 오른쪽 철 목록을 가렸음 → 안내는 떠 있는 알림 안의 둘째 줄로 (상자는 하나) */
   if(!act&&kind!=='w'&&TAB==='input'&&document.documentElement.dataset.screen!=='pc'){/* PC 넓은 화면은 지금처럼 두 개까지(t_v34) */const u=[...box.querySelectorAll('.ts.act:not(.keep)')].pop();if(u){let n=u.querySelector('.note91');if(!n){n=document.createElement('small');n.className='note91';(u.querySelector('span')||u).appendChild(n)}n.textContent=msg;return}}const d=document.createElement('div');d.className='ts'+(kind==='w'&&!note98?' w':'')+(note98?' n98':'');
-  const sp=document.createElement('span');sp.textContent=msg;d.appendChild(sp);
+  const sp=document.createElement('span');sp.textContent=saveWord131(msg);if(/^\S+-\d+ 저장( ·|$)/.test(msg))d.msg131=msg;/* v131 */d.appendChild(sp);
   /* v55(A3): 쉬기 알림·번호 자리 수 알림(keep)이 바로 뒤 저장 알림(되돌리기)에 지워져 보이지 않던 것 → keep 알림은 다른 알림이 지우지 않고, 개수에도 세지 않음 */
   if(act){if(act.keep)d.classList.add('keep');else{if(TAB==='input')$$('.ts:not(.act):not(.w):not(.n98):not(.keep)',box).forEach(x=>x.remove());$$('.ts.act:not(.keep)',box).forEach(x=>x.remove())}d.classList.add('act');const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{if(UNDO&&UNDO.el===d)UNDO=null;act.fn();d.remove()};d.appendChild(b);if(act.label==='되돌리기'){UNDO={fn:act.fn,at:now(),el:d,sid:M?.sid,tab:TAB};if(TAB==='input')b.title='Ctrl+Z'}
     if(act.more){const b2=document.createElement('button');b2.textContent=act.more.label;b2.onclick=()=>{act.more.fn();d.remove()};d.appendChild(b2)}}  /* v35 알림 버튼 둘(예: 되돌리기 + 실물 수 고치기) */

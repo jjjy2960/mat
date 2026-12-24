@@ -1,4 +1,4 @@
-// v52: 여러 조사 합계 — 지금 조사와 이 PC에 보관한 조사의 숫자를 [시작] 탭에 한 표로 모아 보고 엑셀로 냄.
+// v52: 여러 조사 합계 — 지금 조사와 이 기기에 보관한 조사의 숫자를 [시작] 탭에 한 표로 모아 보고 엑셀로 냄.
 //      보관할 때 요약 숫자(s52)를 같이 적고, v52 전 보관본은 '?'로 보였다가 [보관본 다시 세기]로 채워짐
 const __ENV=require('./env.js');const run=require('./base.js');const seed=require('./seed.js');
 const bad=[];const ok=(c,m)=>{console.log(c?'ok '+m:'Error: '+m);if(!c)bad.push(m)};

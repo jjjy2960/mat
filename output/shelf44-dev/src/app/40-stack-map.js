@@ -518,7 +518,7 @@ function studio38(){
  const to40=id||(o.cols42?(o.links40?.[key]||(o.map44?.[in44(key,o)]===''?'':d.querySelector('#code44')?.value)||'').trim():'');/* v57(A6): '번호 없음'으로 지운 칸은 입력 시작 번호 없음 *//* 아직 철이 없는 칸도 도면에 적힌 번호로 입력 시작(대장 없는 서고) */
  if(!id&&to40){const tn=[...d.querySelector('.inside40').childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent='서가 '+to40+'에 아직 입력한 철이 없습니다. [이 칸 입력]을 누르면 이 서가로 입력을 시작합니다.'}
  if(to40){const g40=document.createElement('button');g40.id='go40';g40.className='solid38';g40.textContent=LG()?'이 칸 점검':'이 칸 입력';
-  g40.onclick=async()=>{if(dlg.dirty44?.()&&!dlg.healOnly44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');if(!LG()&&F.mode==='edit')return toast('수정 중인 철을 먼저 저장하세요','w');
+  g40.onclick=async()=>{if(dlg.dirty44?.()&&!dlg.healOnly44?.())return toast('도면 변경을 저장한 뒤 이동하세요','w');if(!LG()&&F.mode==='edit')return toast('고치던 철을 먼저 저장하세요','w');
    d.querySelector('#close40').click();if(!dlg.classList.contains('embed44')){dlg.close();dlg.remove()}
    if(LG()){CKS.shelf=to40;CKS.view='chk';CKS.flt='all';go('check')}else{if(await setShelf(to40)===false)return;go('input')}};
   d.querySelector('#close40').before(g40)}
@@ -531,7 +531,7 @@ function studio38(){
    const owner=v&&byCell.get(v);if(owner&&owner!==o.t)return hint(v+' 번호는 '+owner+'에 속한 서가입니다.');
    const was=v?Object.entries(o.links40||{}).find(([k2,x])=>x===v&&k2!==key):null;
    close();edit(()=>{o.map44??={};if(v)for(const [k2,x] of Object.entries(o.map44))if(x===v)delete o.map44[k2];/* v37: 숨은 칸에 남은 같은 번호가 칸을 늘릴 때 겹치던 문제 */o.map44[in44(key,o)]=v;if(was)o.map44[in44(was[0],o)]=cur;map44(o)});
-   msg(was?label40(...key.split('/').map(Number))+' 칸과 '+label40(...was[0].split('/').map(Number))+' 칸의 번호를 서로 바꿨습니다 ('+v+' ↔ '+(cur||'번호 없음')+'). 초안을 저장하세요.':'칸 번호를 '+(v||'번호 없음')+'(으)로 바꿨습니다. 초안을 저장하세요.')};
+   msg(was?label40(...key.split('/').map(Number))+' 칸과 '+label40(...was[0].split('/').map(Number))+' 칸의 번호를 서로 바꿨습니다 ('+v+' ↔ '+(cur||'번호 없음')+'). 초안을 저장하세요.':'칸 번호를 '+(v||'번호 없음')+jo131(v||'번호 없음','으로','로')+' 바꿨습니다. 초안을 저장하세요.')};
   q('set').onclick=()=>put(q('code').value);q('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();put(q('code').value)}};
   q('none').onclick=()=>put('');
   q('def').onclick=()=>{const dk=in44(key,o);if(!o.map44||!(dk in o.map44)){close();return}close();edit(()=>{delete o.map44[dk];const [f0,b0,l0]=key.split('/').map(Number),def0=number50(o.cols42[f0-1][b0-1],doc.plan42.rev?l0:spec(o).levels-l0+1);for(const [k2,x] of Object.entries(o.map44))if(x===def0)delete o.map44[k2];relink43(o,spec(o).levels)});msg('기본 번호로 되돌렸습니다. 초안을 저장하세요.')}}
@@ -943,7 +943,7 @@ function studio38(){
   if(!wf&&!loc)return msg('저장 공간을 확인하거나 도면 파일(JSON)을 저장하세요.');dirty=false;notice43='';
   msg(wf?(loc?'도면을 저장했습니다. 작업 파일에도 함께 담깁니다.':'도면을 작업 파일에 담았습니다. 이 기기 사본은 저장 공간이 모자라 남기지 못했습니다.'):'이 기기에 도면 초안을 저장했습니다.')};
  el('apply').onclick=async()=>{
- if(M!==base||LOCK_LOST||busyImport||READONLY||over||lock33)return msg('작업 상태를 확인하세요.');
+ if(M!==base||LOCK_LOST||busyImport||READONLY||over||lock33)return msg(over?'서가가 겹치거나 서고 밖에 있습니다. 옮긴 뒤 다시 누르세요.':why131());
  /* v39: [복제]로 만든 계획용 랙(dup44)까지 세어 수가 안 맞아 반영이 막혔음 → 계획용 랙은 반영에서 뺌 */
  const plan44=doc.objects.filter(o=>o.k==='서가'&&o.dup44).length;
  const d=mapGet(doc.plan42?group39().filter(o=>!o.dup44).map(o=>[o.t,[]]):rackGroups()),racks=doc.objects.filter(o=>o.k==='서가'&&!o.dup44),by=new Map(racks.map(o=>[o.t,o]));const w112=racks.filter(wait112).length;if(w112)return msg('아직 놓지 않은 서가가 '+w112+'개 있어 반영하지 않았습니다. [치수로 그리기]에서 놓은 뒤 다시 누르세요.');
