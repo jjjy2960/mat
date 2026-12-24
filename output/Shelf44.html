@@ -7011,6 +7011,7 @@ async function resize49(keys,target,drop=false){if(M&&!AccessQ.allow('칸 수 �
  const G=resize49.gone??=new Set(),gk=id=>M.sid+'|'+id;for(const id of added.keys())if(G.delete(gk(id))&&M.shelves[id]?.del)shSet(M.shelves[id],'del',0);
  if(added.size)addShelves(added.keys(),added);
  for(const id of removed){delShelf(id);G.add(gk(id))}
+ if(typeof target==='number')$$('#shNow .rkchk47').forEach(x=>x.checked=false);/* v139: 한꺼번에 바꾼 뒤에는 고른 것을 풂(남기면 다음에 다른 서가를 바꿀 때 함께 바뀜) */
  AccessQ.event('칸 변경 완료','',summary);renderCodes();status([summary,warning].filter(Boolean).join(' / '))
 }
 $('#legacy49').onclick=async()=>{if(ro65())return;

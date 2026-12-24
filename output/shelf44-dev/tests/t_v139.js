@@ -26,6 +26,7 @@ run(process.argv[2],1,async({pg,tab,S,errs})=>{const w=t=>pg.waitForTimeout(t||8
  await S(()=>{shSet(__slr.M.shelves['C-04'],'expected',12)});await asked();await cell('C',-1);T('실물 수 적은 칸은 빼지 않음',[await has('C-04'),/C-04 실물 수 기록/.test(await S(()=>document.querySelector('#result49')?.innerText||''))],[[true],true]);
  await S(()=>{shSet(__slr.M.shelves['C-04'],'expected','')});await cell('C',-1);T('지우면 뺄 수 있음',await has('C-04'),[false]);
  await S(()=>document.querySelectorAll('.rkchk47').forEach((c,i)=>{if(i<2){c.checked=true;c.onchange()}}));await cell('C',1);T('고른 서가 유지',await S(()=>[document.querySelector('#n47').textContent,document.querySelectorAll('.rkchk47:checked').length,document.querySelector('#go47').disabled]),['2',2,false]);
+ await pg.fill('#to47','7');await pg.click('#go47');await w(250);T('한꺼번에 바꾼 뒤에는 고른 것이 풀림',await S(()=>[document.querySelector('#n47').textContent,document.querySelectorAll('.rkchk47:checked').length]),['0',0]);
  // 배정 번호
  await row(0,{a:'1',b:'3',n:'2'});await go();T('1~3 배정',/서가 01, 02, 03 \(\d+칸\)을 박에게/.test(await A('1~3','박')),true);T('소문자 배정',/서가 T \(2칸\)을 최에게/.test(await A('t','최')),true);T('없는 서가는 적은 대로 알림',/'1~9' 서가가 없습니다/.test(await A('1~9','최')),true);
  // 두 기기
