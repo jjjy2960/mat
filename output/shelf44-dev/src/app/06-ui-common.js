@@ -80,7 +80,7 @@ function ask61(text,o={}){return new Promise(res=>{
  const head=o.title||lines.shift()||'확인';d.className='ask61';d.setAttribute('aria-labelledby','h61');d.setAttribute('role','alertdialog');
  d.innerHTML='<h3 id="h61">'+esc(head)+'</h3>'+lines.map(l=>'<p>'+esc(l)+'</p>').join('')+'<div class="acts"><button type="button" class="btn" data-v="0">'+esc(o.no||'취소')+' <kbd>Esc</kbd></button><button type="button" class="btn '+(o.danger?'w':'p')+'" data-v="1">'+esc(o.ok||'계속')+'</button></div>';
  let v=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v==='1';d.close()});
- d.addEventListener('keydown',e=>e.stopPropagation());
+ d.addEventListener('keydown',e=>{e.stopPropagation();if(e.repeat&&e.key==='Enter')e.preventDefault()/* v137: 길게 누른 Enter가 묻는 창까지 눌렀음 */});
  d.onclose=()=>{d.remove();try{if(prior?.isConnected)prior.focus({preventScroll:true})}catch{}res(v)};
  document.body.append(d);d.showModal();d.querySelector(o.danger?'[data-v="0"]':'[data-v="1"]').focus()})}
 function modalEnterIdx(B){const safe=B.findIndex(x=>x.v===null);if(safe>=0&&B.some(x=>/(^| )w( |$)/.test(x.cls||'')))return safe;const pi=B.findIndex(x=>/(^| )p( |$)/.test(x.cls||''));const cancel=x=>x.v===null||x.v===false;

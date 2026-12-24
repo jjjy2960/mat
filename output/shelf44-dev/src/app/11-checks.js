@@ -61,7 +61,7 @@ function checks(){
   for(const b of chg[2]){const g=ckItems(2,b);boxMix.delete(b);boxDev.delete(b);boxLoc.delete(b);if(!g.length)continue;
     const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret==='모름'?'':x.ret||'')),ts=new Set(g.map(x=>tNow58(x.task)));/* v134: 통합한 단위과제와 빈칸·'모름'은 섞인 것이 아님 */
     if(ys.size>1||rs.size>1||ts.size>1)boxMix.set(b,{ys:[...ys],rs:[...rs],ts:[...ts]});
-    {const lc=M.boxes?.[b]?.loc||bxMode(g.concat(ckItems(5,b)))/* v137: 대장 철을 담은 상자도 [서가 이동]과 같게 대장 철까지 보고 위치를 정함 */;if(lc)boxLoc.set(b,lc)}
+    {const lc=M.boxes?.[b]?.loc||bxMode(g.concat(ckItems(5,b)).sort((x,y)=>rec.get(x.id).n-rec.get(y.id).n))/* v137: 대장 철을 담은 상자도 [서가 이동]과 같게 대장 철까지 보고 위치를 정함 */;if(lc)boxLoc.set(b,lc)}
     const ds=new Set(g.map(x=>x.dev));if(ds.size>1)boxDev.set(b,[...ds]);if(!all)many(2,b)}
   for(const id of touch){const r=rec.get(id);if(!r)continue;if(!r.own){flags.delete(id);continue}const [d,v,b]=r.k,f=r.own.slice(),g=d!=null&&dupR.get(d);
     if(g)f.push(g.weak?'dupw':'dup');if(v!=null&&volR.has(v))f.push('volgap');

@@ -4,7 +4,7 @@
 const dNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('dept',s):s};
 const tNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('task',s):s};/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
 /* v135: 기준표에서 단위과제 찾기. 통합 전 이름을 적으면 저장할 때 이름만 새것으로 바뀌고, 보존기간은 앞 철에서 이어받은 값이 그대로 저장됐음(5년 단위과제가 10년으로) → 통합한 이름으로 찾음 */
-function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),by=n=>T.find(x=>x.name===n&&(!d||x.dept===d))||T.find(x=>x.name===n&&x.dept&&dNow58(x.dept)===d)/* v137: 기준표에는 통합 전 부서명이 남아 있어, 다른 부서의 보존기간이 들어갔음 */||T.find(x=>x.name===n),raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
+function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),by=n=>{/* v137: 기준표에는 통합 전 부서명이 남아 있어, 다른 부서의 보존기간이 들어갔음. 그 부서 줄도 부서 없는 줄도 없고 값이 여럿이면 채우지 않음 */const A=T.filter(x=>x.name===n);return !d?A[0]:A.find(x=>x.dept===d)||A.find(x=>x.dept&&dNow58(x.dept)===d)||A.find(x=>!x.dept)||(A.every(x=>x.ret===A[0].ret)?A[0]:undefined)},raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
 const dSig58=()=>{if(!M)return '';const A=nmA('dept');let t=0,n=0;for(const k in A){n++;t=Math.max(t,A[k].t||0)}return n+':'+t};
 function dUse58(){const m=new Map();for(const it of I.values()){if(it.del)continue;const v=String(it.dept||'').trim();if(!v)continue;const c=m.get(v)||{l:0,g:0};isLed(it)?c.g++:c.l++;m.set(v,c)}
   for(const d of M.codes.depts||[])if(!m.has(d))m.set(d,{l:0,g:0});return m}
@@ -38,7 +38,7 @@ async function deptMerge58(preset){
   if(!from.length){msg.textContent='합칠 옛 부서를 하나 이상 고르세요.';return}
   const gone=A[t]?.to&&A[t].to!==t?A[t].to:'';/* v137: 통합 후 부서가 이미 다른 부서로 통합돼 있으면 그 규칙이 말없이 풀렸음 */
   const moved=from.filter(n=>A[n]?.to&&A[n].to!==n&&A[n].to!==t);
-  msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b>`+(l?` · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로 둠'}`:'')+(g?` · 대장 ${g.toLocaleString()}철은 원본을 두고 새 부서로 묶어 보임`:'')+(!l&&!g?' · 지금 철은 없고 앞으로 입력하는 철에 적용':'')+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+jo131(n,'은','는')+' 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')+(gone?`<br><span class="warn58">${esc(t)}${jo131(t,'은','는')} 지금 ‘${esc(gone)}’${jo131(gone,'으로','로')} 통합돼 있습니다. 계속하면 그 통합이 풀리고, 이미 ‘${esc(gone)}’${jo131(gone,'으로','로')} 바꾼 철은 그대로 남습니다.</span>`:'')};
+  msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b>`+(l?` · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로 둠'}`:'')+(g?` · 대장 ${g.toLocaleString()}철은 원본을 두고 새 부서로 묶어 보임`:'')+(!l&&!g?' · 지금 철은 없고 앞으로 입력하는 철에 적용':'')+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+jo131(n,'은','는')+' 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')+(gone?`<br><span class="warn58">${esc(t)}${jo131(t,'은','는')} 지금 ‘${esc(gone)}’${jo131(gone,'으로','로')} 통합돼 있습니다. ${sel.has(gone)&&$('#rw58').checked?'계속하면 그 통합이 풀립니다.':`계속하면 그 통합이 풀리고, 이미 ‘${esc(gone)}’${jo131(gone,'으로','로')} 바꾼 철은 그대로 남습니다.`}</span>`:'')};
  list.onchange=e=>{const v=e.target.value;if(e.target.checked)sel.add(v);else sel.delete(v);sum()};
  q.oninput=paint;to.oninput=paint;$('#rw58').onchange=sum;
  $$('#modalBox [data-rm58]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm58;nmDrop37('dept',k);markMeta();NMC=null;b.closest('tr').remove();toast('‘'+k+'’ 통합 규칙을 지웠습니다');refresh58()});
@@ -64,8 +64,7 @@ function undo58(op,before){
  if(!M||READONLY||LOCK_LOST||batch)return toast(why131(),'w');
  const A=nmA('dept');for(const [k,v] of Object.entries(before)){if(v)A[k]={...v,t:Math.max(now(),(A[k]?.t||0)+1)};else nmDrop37('dept',k)} /* v37: 되돌린 때를 적어 옛 파일에 밀리지 않게 */
  let n=0,skip=0;
- if(op){startGroup('부서 통합 되돌리기');try{for(const r of op.rows){const a=I.get(r.id);if(!a||a.revision?.id!==r.rev){skip++;continue}if(setF(a,'dept',r.prev.dept??'')){markItem(a.id,true);n++}}}finally{endGroup()}
-  M.batches=(M.batches||[]).filter(x=>x!==op)}
+ if(op){/* v137: 따로 되돌려 확정한 철이 모두 '확정 뒤 바뀜'으로 남았음 → [일괄 작업 되돌리기]와 같은 길로 */const all=op.rows.length;n=UndoP.all(op).length;skip=all-n}
  markMeta();NMC=null;refresh58();toast('부서 통합을 되돌렸습니다 · 목록 '+n+'철'+(skip?' · 이후 고친 '+skip+'철은 그대로 둠':''))
 }
 function refresh58(){try{if(TAB==='tidy')renderTidy();else if(TAB==='check')renderCheck();else if(TAB==='out')renderOut()}catch(e){quiet(e)}}
@@ -99,7 +98,7 @@ function renderNames(){const G=nmAll();
       if(!from.length)return toast('합칠 이름에 표시하세요','n');
       const stay=keep.filter(v=>!g.names.find(x=>x.v===v).rt);
       const k=from.reduce((s,v)=>s+(g.names.find(x=>x.v===v).n||0),0);
-      const ok=await modal(`<h3>‘${esc(to)}’${jo131(to,'으로','로')} 합치기</h3><p class="sm">${from.map(esc).join(', ')} → <b>${esc(to)}</b> · 목록 철 ${k.toLocaleString()}철을 바꿉니다.</p>${stay.length?`<p class="sm">합치지 않고 그대로 둘 이름: ${stay.map(esc).join(', ')}</p>`:''}<p class="xs mut">바꾸기 전에 복구 지점을 남깁니다. 앞으로 [입력]에서 이 이름을 적으면 ‘${esc(to)}’${jo131(to,'으로','로')} 바뀝니다.</p>`,[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);
+      const ok=await modal(`<h3>‘${esc(to)}’${jo131(to,'으로','로')} 합치기</h3><p class="sm">${from.map(esc).join(', ')} → <b>${esc(to)}</b> · 목록 철 ${k.toLocaleString()}철을 바꿉니다.</p>${stay.length?`<p class="sm">합치지 않고 그대로 둘 이름: ${stay.map(esc).join(', ')}</p>`:''}${(L=>L.length?`<p class="sm">${L.map(x=>esc(x.v)+' → '+esc(x.rt)).join(', ')}: 앞서 정한 규칙은 그대로 둡니다.</p>`:'')(g.names.filter(x=>x.rt&&keep.includes(x.v)))}<p class="xs mut">바꾸기 전에 복구 지점을 남깁니다. 앞으로 [입력]에서 이 이름을 적으면 ‘${esc(to)}’${jo131(to,'으로','로')} 바뀝니다.</p>`,[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);
       if(!ok)return;const n=await nmApply(g.f,from,to,keep),sk=nmApply.skipped||[];toast(sk.includes(to)?`‘${to}’에는 부서 통합 규칙이 있어 합치지 않았습니다. [부서 통합]에서 바꾸세요`:`${n.toLocaleString()}철을 ‘${to}’${jo131(to,'으로','로')} 바꿨습니다`+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}${jo131(sk.join(', '),'은','는')} 건너뜀 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()};  /* v39 */
     $('[data-a=keep]',el).onclick=async()=>{await nmApply(g.f,[],g.to,g.names.map(x=>x.v));const sk=nmApply.skipped||[];toast('다른 이름으로 두었습니다. 이 묶음은 다시 올리지 않습니다'+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}${jo131(sk.join(', '),'은','는')} 그대로 둠 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()}});  /* v39 */
   $('#dm58')&&($('#dm58').onclick=()=>deptMerge58());

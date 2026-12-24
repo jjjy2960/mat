@@ -20,7 +20,7 @@ function moreSum(){const e=$('#moreSum');if(!e)return;const a=[];$$('#xFields [d
 function chipRow(el,vals,get,set,multi,lab=v=>v){el.innerHTML=vals.map(v=>`<button type="button" class="chip${multi?' sm':''}" data-v="${esc(v)}" aria-pressed="${multi?get().includes(v):get()===v}">${esc(lab(v))}</button>`).join('');
   $$('button',el).forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(multi){const a=get().slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);set(a)}else set(get()===v&&el.id==='retChips'?'':v);chipRow(el,vals,get,set,multi,lab);paintCarried()})}
 function paintChips(){
-  chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);F.carried.ret=false;checkForm()},false,retL);
+  chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);F.carried.ret=false;F.ret137='';checkForm()},false,retL);
   chipRow($('#regChips'),REG,()=>F.reg,v=>{F.reg=v||'미등록'},false);
   chipRow($('#formChips'),formList(),()=>F.form,v=>{F.form=v||'일반문서'},false);
   chipRow($('#condChips'),CONDS,()=>F.cond,v=>{F.cond=v},true);
@@ -131,7 +131,7 @@ window.visualViewport?.addEventListener('resize',adjust50);window.addEventListen
 window.visualViewport?.addEventListener('scroll',adjust50);
 document.addEventListener('focusin',adjust50);document.addEventListener('focusout',adjust50);
 function paintCarried(){[['Y1','y1'],['Y2','y2'],['Dept','dept'],['Task','task'],['Ret','ret']].forEach(([e,k])=>fEl(e).classList.toggle('carried',!!F.carried[k]&&F.mode==='new'));carryHint82()}
-function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.carried={};F.autoBak70=null;F.volPlan=null;/* v70: 다음 권 계획(앞 철 권호 바꾸기)은 저장할 때만 적용 */clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
+function setForm(v,mode){clearTimeout(draftTimer13);F.key13=null;F.ret137='';F.carried={};F.autoBak70=null;F.volPlan=null;/* v70: 다음 권 계획(앞 철 권호 바꾸기)은 저장할 때만 적용 */clearErr();$$("#form [data-touched50]").forEach(el=>delete el.dataset.touched50);draftTouched=false;if(M)$('#dockSave27').textContent=mode==='edit'?'수정 저장':'저장 · 다음';
   F.mode=mode;F.id=v.id||'';F.t0=null;F.cs=null;F.via='form';F.w9=0;F.y2user=mode==='edit'&&v.y2!=null&&v.y2!==''&&String(v.y2)!==String(v.y1??'');fEl('Id').value=v.id||'';fEl('Title').value=v.title||'';fEl('Y1').value=v.y1??'';fEl('Y2').value=v.y2??'';fEl('Vol').value=v.vol||'';
   fEl('Dept').value=v.dept||'';delete fEl('Dept').dataset.keep58;fEl('Task').value=v.task||'';delete fEl('Task').dataset.keep58;
   /* v37: '이 철은 그대로'로 저장한 옛 이름이 다른 칸만 고쳐도 새 이름으로 바뀌던 문제 */
@@ -219,6 +219,8 @@ function fieldErr(el,msg){clearErr();el.classList.add('bad');el.setAttribute('ar
   const at=el.closest('.row,.numbox,.grp')||el;at.insertAdjacentElement('afterend',d);el.focus();if(el.select)el.select();el.addEventListener('input',clearErr,{once:true})}
 async function saveForm(){if(saving13||choosing13)return; saving13=true;try{return await write13()}finally{saving13=false}}
 async function write13(){if(M&&!AccessQ.allow('입력'))return;
+  /* v137: 부서·단위과제를 치고 바로 Enter로 저장하면 앞 부서의 보존기간이 저장됐음 → 칸을 넘긴 것과 같게 */
+  if(M&&F.mode!=='edit'&&!composing50){const a=document.activeElement;if(a===fEl('Dept')||a===fEl('Task')){a.blur();a.focus()}}
   /* v22: 단위과제 칸에서 바로 Enter로 저장해도 기준표의 보존기간을 채움(Tab으로 넘길 때와 같게) */
   if(M&&F.mode!=='edit'/* v70 */&&!fEl('Ret').value.trim()&&fEl('Task').value.trim()){const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t?.ret){fEl('Ret').value=retL(t.ret);paintChips()}}
   /* v56(B1): 마지막 글자를 조합하는 중 [저장]을 누르면 아무 반응이 없었음 → 칸을 놓아 조합을 끝낸 뒤 이어서 저장 */
@@ -602,7 +604,7 @@ $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset
     if(off!=null){if(!F.autoY)F.autoBak70={y1:fEl('Y1').value,y2:fEl('Y2').value,c1:F.carried.y1,c2:F.carried.y2};fEl('Y1').value=ty[0]+off;fEl('Y2').value=ty[1]+off;F.carried.y1=false;F.carried.y2=false;F.autoY=true;F.autoOff=off}}
    /* v70: '2000-3호 관련철'처럼 치는 도중에만 연도로 보였던 제목 — 연도가 아니게 되면 자동으로 넣은 연도를 치기 전 값으로 되돌림 */
    else if(F.autoY&&F.autoBak70){ /* v85: 제목을 다 지워도 자동으로 넣은 연도를 되돌림 */const b=F.autoBak70;fEl('Y1').value=b.y1;fEl('Y2').value=b.y2;F.carried.y1=b.c1;F.carried.y2=b.c2;F.autoY=false;F.autoBak70=null}}
- if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2')){F.carried.y2=false;F.y2user=true}if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
+ if(t===fEl('Y1'))F.carried.y1=false,F.carried.y2=false,F.autoY=false;if(t===fEl('Y2'))F.autoY=false;if(t===fEl('Y2')){F.carried.y2=false;F.y2user=true}if(t===fEl('Dept'))F.carried.dept=false;if(t===fEl('Task'))F.carried.task=false;if(t===fEl('Ret')){F.carried.ret=false;F.ret137='';chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);checkForm()},false,retL)}paintCarried();checkForm()});
 /* 시작연도를 넣으면 종료연도를 같은 값으로 채움. 12-15R8: 이 철에서 종료연도를 직접 쓰지 않았으면(F.y2user) 언제나 따라감.
    전에는 시작연도를 한 글자 치는 순간 '이어받음' 표시가 꺼져, 앞 철 연도 위에 새 연도를 치면 종료연도가 앞 철 값으로 남았음
    (2010 → 2012로 고치면 '종료연도가 앞섭니다'로 막히고, 2009로 고치면 2009~2010으로 말없이 저장). 고치려고 연 범위 철(시작≠종료)은 직접 쓴 것으로 봄. 새 철로 이어받은 범위는 따라감(이어받은 1995~1997 위에 1990을 치면 1990~1997로 말없이 저장되지 않게) */
@@ -615,12 +617,15 @@ fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$
   e.addEventListener('keydown',()=>{fresh=false});e.addEventListener('blur',()=>{fresh=false})});
 ['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{const v=fEl(k).value;if(parseY(v)==='미상')fEl(k).value='미상';else if(/^\d{2}$/.test(v.trim()))fEl(k).value=yy2(v)}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
+/* F.ret137: 기준표에서 저절로 채운 값. 고른 값이 아니므로 부서·단위과제를 바로잡으면 다시 채움 */
 function retFill137(t){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55(A4): 작업자가 고른 보존기간을 단위과제를 고르는 순간 말없이 덮어쓰던 것 → 비었거나 앞 철에서 이어받은 값만 바꾸고, 직접 고른 값은 두고 알림 */
-    if(!cur||F.carried.ret||normRet(cur)===t.ret){fEl('Ret').value=want;if(F.carried.ret){F.carried.ret=0;paintCarried()}paintChips()}
-    else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+'로 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}
-fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t){if(t.ret)retFill137(t);if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
+    if(!cur||F.carried.ret||normRet(cur)===t.ret||F.mode==='new'&&F.ret137===cur){fEl('Ret').value=F.ret137=want;if(F.carried.ret){F.carried.ret=0;paintCarried()}paintChips()}
+    else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+jo131(want,'으로','로')+' 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}
+/* 기준표에 다른 부서 값만 여럿이면 앞 철·앞 부서의 값을 남기지 않고 비움 */
+function retNone137(){const n=tNow58(fEl('Task').value),r=fEl('Ret').value.trim();if(F.mode==='new'&&r&&(F.carried.ret||F.ret137===r)&&M?.codes?.tasks?.some(x=>x.name===n)){fEl('Ret').value=F.ret137='';F.carried.ret=0;paintCarried();paintChips()}}
+fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t){if(t.ret)retFill137(t);if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}else retNone137();checkForm()});
 /* v137: 단위과제는 두고 부서만 바꾸면 앞 부서의 보존기간이 그대로 저장됐음 → 그 부서의 기준이 기준표에 있을 때만 같은 규칙으로 */
-fEl('Dept').addEventListener('change',()=>{const d=dNow58(fEl('Dept').value),t=d&&taskRow135(fEl('Task').value,d);if(t?.ret&&dNow58(t.dept)===d)retFill137(t);checkForm()});
+fEl('Dept').addEventListener('change',()=>{const d=dNow58(fEl('Dept').value),t=d&&taskRow135(fEl('Task').value,d);if(t?.ret&&(!t.dept||dNow58(t.dept)===d))retFill137(t);else if(d&&!t)retNone137();checkForm()});
 fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){/* v39: 묻지 않고 열어 복귀가 꺼져 있으면 적던 새 철이 사라졌음 → 다른 입구와 같이 openEditAsk22 */openEditAsk22(p.id).then(ok=>{if(!ok){fEl('Id').focus();fEl('Id').select()}});return}}fEl('Title').focus()}});
 fEl('Id').addEventListener('blur',()=>{const p=parseId(fEl('Id').value);if(p)fEl('Id').value=p.id;checkForm()});
 $('#form').addEventListener('keydown',e=>{

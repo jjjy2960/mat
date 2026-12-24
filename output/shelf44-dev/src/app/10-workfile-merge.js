@@ -67,7 +67,7 @@ function joinIssues(w){
 }
 /* v113: 보낸 기기가 내 고침을 못 본 채 같은 칸을 고쳤으면 충돌. 전에는 '지난번 받은 뒤에 내가 고쳤나'만 봐서, 고친 뒤 태블릿 파일을 한 번 더 합치면 그다음 태블릿 값이 말없이 덮었음.
    보낸 쪽 이력에 그 칸을 고친 기록이 있는데 내 값이 고치기 전후 어디에도 없으면 못 본 것. 이력이 없으면 판단하지 않음(앞 방식 그대로) */
-const plain113=(v,G)=>G?JSON.stringify(G.filter(k=>!FC_SKIP.has(k)).map(k=>v?.[k]||null)):JSON.stringify(v==null||v===''?null:v);
+const plain113=(v,G)=>G?JSON.stringify(G.filter(k=>!FC_SKIP.has(k)).map(k=>v?.ok&&/^rv/.test(k)/* v137: 확정끼리는 남은 되돌림 표시를 견주지 않음 */?null:v?.[k]||null)):JSON.stringify(v==null||v===''?null:v);
 function unseen113(inc,f,old,G){const L=(inc.log||[]).filter(h=>h&&!String(h.by||'').startsWith('병합')&&(G?G.includes(h.f)&&h.bundle:h.f===f));if(!L.length)return false;
  const mine=plain113(old,G);return G?mine!==plain113(grpValue(inc,G),G)&&!L.some(h=>plain113(h.bundle,G)===mine):!L.some(h=>plain113(h.b)===mine||plain113(h.v)===mine)}
 /* v124: 충돌이 난 뒤 다시 점검하거나 고쳐서 대안 값과 지금 값이 같아졌으면 고를 것이 없음 → 합칠 때 충돌 목록에서 뺌(지움 충돌은 사람이 정함) */
@@ -91,6 +91,7 @@ function mergeFields(cur,inc){
  const old=fieldVal(cur,f),diff=!same(old,v),logic=clock29(cur,inc,f,old,v),win=logic?logic.win:ti>tc||(ti===tc&&ti>0&&JSON.stringify(v??null)>JSON.stringify(old??null));
  if(logic?.change)ch=true;if(!logic&&primary&&MCTX&&diff&&ti&&tc&&!FC_SKIP.has(f)&&(!MCTX.prev||fresh113(ti)&&(tc>MCTX.prev.l||unseen113(inc,f,old)))&&!after123(win?inc:cur,win?v:old,win?old:v,f)){
  problem(cur,f,clone((win?old:v)??null),clone((win?v:old)??null),win?tc:ti)}
+ if(logic&&!diff&&!custom(f)){/* v137: 값이 같으면 시각은 늦은 쪽으로. '확정 뒤 바뀜'이 기기마다 달랐음 */if(ti>tc){cur.ft[f]=ti;ch=true}return}
  if(!win||!diff&&ti===tc)return;
  if(primary&&diff&&!told123(inc,f,old,v))hist(cur,f,v,now(),'병합 · '+(MCTX?.who||inc.by||''));
  if(custom(f)){const k=f.slice(2);cur.x??={};if(v==null)delete cur.x[k];else cur.x[k]=clone(v);cur.xt[k]=ti}
@@ -144,6 +145,7 @@ function combine(a,b,primary){
  if(!y)continue;
  const old=grpValue(a,G),val=grpValue(b,G),logic=clock29(a,b,G[0],old,val,G),win=logic?logic.win:y>x||y===x&&stable(val)>stable(old);
  if(logic?.change)changed=true;if(!logic&&x&&primary&&!same(old,val)&&(!MCTX?.prev||fresh113(y)&&(x>MCTX.prev.l||unseen113(b,G[0],old,G)))&&!after123(win?b:a,win?val:old,win?old:val,G[0],G))problem(a,G[0],win?old:val,win?val:old,win?x:y,G);
+ if(logic&&same(old,val)){for(const k of G)if((tb[k]||0)>(ta[k]||0)){ta[k]=tb[k];changed=true}continue}
  if(!win)continue;
  for(const f of G){if(primary&&!same(a[f],val[f])&&!told123(b,f,a[f],val[f])){hist(a,f,val[f],now(),'병합 · '+(MCTX?.who||''));let h=a.log?.at(-1);if(h)h.bundle=old}
  a[f]=val[f];ta[f]=tb[f]||0}changed=true
@@ -281,7 +283,9 @@ async function prepareStage(w){
  delete a.m37;pool(a);mergeItem(a,rep)
  }})
  }
- run(()=>{const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a),ex=index.get(k);if(ex&&!settled137(a)){if(mergeFields(ex,clone(a)))rep.prior50=(rep.prior50||0)+1;continue} /* v37: 이미 있는 번호 겹침의 새 내용을 버리던 문제 */
+ run(()=>{/* v137: 번호 겹침에 받아 둔 상대의 새 고침이, 정한 결과를 받는 순간 사라졌음 → 남은 철에 합침 */
+  for(const a of [...(ctx.gone||[]),...(w.conflicts||[])])if(settled137(a)&&M.resolved[itemKey(a)]!=='drop'){const r=M.resolved[itemKey(a)],to=r.startsWith('to:')?r.slice(3):a.id,c=I.get(to);if(c&&c===i.get(to))I.set(to,clone(c));if(c&&c.dev===a.dev&&c.at===a.at)mergeItem(clone(a),rep)}
+  const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a),ex=index.get(k);if(ex&&!settled137(a)){if(mergeFields(ex,clone(a)))rep.prior50=(rep.prior50||0)+1;continue} /* v37: 이미 있는 번호 겹침의 새 내용을 버리던 문제 */
  if(!settled137(a)&&!index.has(k)&&(!I.has(a.id)||itemKey(I.get(a.id))!==k)){index.set(k,a);M.conflicts.push(a);rep.conf++}}
  for(const c of M.fconf){const a=I.get(c.id);if(a)c.theirs=c.group?grpValue(a,c.group):fieldVal(a,c.f)??null}
  M.fconf.sort((a,b)=>ncmp(issueKey(a),issueKey(b)));M.conflicts.sort((a,b)=>ncmp(itemKey(a),itemKey(b)));
@@ -346,7 +350,7 @@ function mergeItem(inc,rep){
     /* ‘나중 것이 맞음’으로 정한 철: 번호 겹침으로 다시 올리지 않고 그 철로 합침. 아직 옛 철을 가진 PC는 맞는 철로 바꿈 */
     if(rk==='keep'){const cur=I.get(inc.id);
       if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++;return}
-      if(itemKey(cur)!==itemKey(inc)){const n=clone(inc);if(M.resolved[itemKey(cur)]!=='drop'){aside137(cur,rep);I.set(n.id,n);markItem(n.id);rep.chg++;return}n.ft=n.ft||{};for(const f of ['ok','okDev','serial']){if((cur.ft&&cur.ft[f]||0)>(n.ft[f]||0)){n[f]=clone(cur[f]??null);n.ft[f]=cur.ft[f]}}I.set(n.id,n);markItem(n.id);rep.chg++;return}
+      if(itemKey(cur)!==itemKey(inc)){const n=clone(inc);if(M.resolved[itemKey(cur)]!=='drop'){aside137(cur,rep);I.set(n.id,n);markItem(n.id);rep.chg++;return}n.ft=n.ft||{};for(const f of cur.at<n.at/* v137: 겹친 것이 맞다고 정했으면 버린 철의 확정은 잇지 않음 */?['serial']:['ok','okDev','serial']){if((cur.ft&&cur.ft[f]||0)>(n.ft[f]||0)){n[f]=clone(cur[f]??null);n.ft[f]=cur.ft[f]}}I.set(n.id,n);markItem(n.id);rep.chg++;return}
       if(mergeFields(cur,inc)){markItem(inc.id);rep.chg++}else rep.same++;return}}
   const cur=I.get(inc.id);
   if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++;return}
@@ -411,7 +415,7 @@ function mergeMeta(w){
   extraMeta(w);
   /* v127: 마지막에 받은 파일의 결정이 이겨, 두 사람이 반대로 정하면 양쪽 철이 모두 '버림'이 되고 그 뒤의 고침이 조용히 사라졌음 → 나중에 정한 것이 이김 */
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string'){const t=+w.resolvedT?.[k]||0,c=M.resolved[k],u=M.resolvedT?.[k]||0;if(!c||t>u||t===u&&v>c)resolve127(k,v,t)}
-  M.conflicts=M.conflicts.filter(c=>!settled137(c));
+  MCTX&&(MCTX.gone=M.conflicts.filter(settled137));M.conflicts=M.conflicts.filter(c=>!settled137(c));
   joinIssues(w);auMerge(w);nmMerge(w);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}

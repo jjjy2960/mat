@@ -133,5 +133,35 @@ const S4=()=>sec('번호 겹침',async h=>{const {S,pg}=h;pg.setDefaultTimeout(0
    await send(1,2);await send(2,1);await send(1,0);await send(2,0);await send(0,1);await send(0,2);await send(1,2);await send(2,1);const E=[await see(0),await see(1),await see(2)],k=(late===1?'가 철을 남긴 사람이 나중':'다 철을 남긴 사람이 나중')+': ';
    out.push([k+'세 기기가 같아짐',new Set(E.map(x=>JSON.stringify(x))).size===1,E]);out.push([k+'남기기로 한 철이 어디에도 없지 않음',E.every(x=>late===1?has(x,'가 철')&&has(x,'다 철'):has(x,'다 철')),E]);
    if(late===1){await decide(1,'same');await send(1,0);await send(1,2);const G=[await see(0),await see(1),await see(2)];out.push([k+'다시 정하면 끝남',G.every(x=>x[0]==='가 철'&&!x[1]),G])}}
+  /* 5 [겹친 것이 맞음]으로 버린 철을 다른 사람이 확정했어도 남은 철은 미확정 */
+  const same=(n,o={})=>{start();D[0].I=[Object.assign(D[0].I[0],o)];for(const i of n)D[i].I=J(D[0].I)};
+  same([2]);await send(1,0);await decide(0,'swap');await use(2);{const x=s.I.get('A-0001');setOk(x,true,Date.now());markItem(x.id)}await send(0,2);await use(2);{const x=s.I.get('A-0001');out.push(['겹친 것이 맞음: 버린 철의 확정이 옮겨 붙지 않음',x.title==='나 철'&&!x.ok,[x.title,x.ok]])}
+  /* 6 번호 겹침에 받아 둔 상대의 새 고침이 결정을 받아도 남음 */
+  start();D[2].I=[];await send(0,2);await send(1,2);await send(1,0);await decide(0,'swap');await use(1);{const x=s.I.get('A-0001');setF(x,'title','나 새 고침');markItem(x.id)}await send(1,2);await send(0,2);v=await see(2);out.push(['겹침에 받아 둔 새 고침이 남음',v[0]==='나 새 고침',v]);
+  /* 7 되돌리기가 그 사이 다른 사람이 한 일을 이기지 않음 */
+  const bulk=(f,x)=>{startGroup('시험 '+f);const a=s.I.get('A-0001');setF(a,f,x);markItem(a.id);endGroup()},undo=async()=>{opRun('undo');let b;for(let k=0;k<300&&!(b=document.querySelector('#modalBox .opRows [data-op]'));k++)await W(2);b?.click();await W(400)};
+  same([1,2],{ok:true,dept:'총무과',ft:{ok:T+5}});await use(0);bulk('dept','인사과');await send(0,1);await use(1);{const x=s.I.get('A-0001');setOk(x,false,Date.now());markItem(x.id)}await use(0);await undo();const d0=s.I.get('A-0001').dept;await send(0,1);await send(1,0);const O=[];for(const i of [0,1]){await use(i);const x=s.I.get('A-0001');O.push(x.ok,x.dept)}out.push(['되돌려도 상대의 확정 풀기가 남음',d0==='총무과'&&!O[0]&&!O[2],[d0,...O]]);
+  /* 8 합쳐서 받은 제목이 되돌리기 뒤 옛 파일에 덮이지 않음 */
+  same([1,2],{title:'하하 옛 제목',ft:{title:T+9}});await use(1);{const x=s.I.get('A-0001');setF(x,'title','가가 고친 제목');markItem(x.id)}const f1=await text(1),f2=await text(2),imp=async t=>{await s.importWork([new File([t],'w.json',{type:'application/json'})]);await s.flush();for(let k=0;k<20&&document.querySelector('#modal.on');k++)await W(20)};
+  await use(0);bulk('dept','새과');bulk('ret','30');await imp(f1);await undo();const r8=s.I.get('A-0001').ret;await imp(f2);out.push(['되돌린 뒤에도 합쳐서 받은 제목이 남음',r8==='5'&&s.I.get('A-0001').title==='가가 고친 제목',[r8,s.I.get('A-0001').title]]);
   clearInterval(iv);return out}).catch(e=>[['실행',false,String(e)]]);for(const [n,c,x] of out)ok(n,c,x)});
-(async()=>{await Promise.all([S1(),S2(),(async()=>{await S3();await S4()})()]);console.log(bad?'Error: '+bad+'건 어긋남':'모두 확인')})();
+/* 고친 코드를 다시 검토해 찾은 것 */
+const S5=()=>sec('다시 검토',async h=>{const {load,filt,pick,bulk,click,open,fill,flag,it,S,pg,tab,toastT,asks}=h,C={ok:true,ft:{ok:1e12,title:1.5e12}};
+ await load(Array.from({length:6},()=>({ok:true,ft:{ok:1e12,title:1.5e12}})));await filt('okchg');await S(()=>closeDrawer());await pg.click('#tdWrap tr[data-id="A-0001"] td:nth-child(4)');await h.w(120);await pg.keyboard.down('Enter');await h.w(450);for(let i=0;i<6;i++){await h.w(45);await pg.keyboard.down('Enter')}await pg.keyboard.up('Enter');await h.w(200);eq('Enter를 길게 눌러도 한 철만 다시 확정',(await flag('okchg')).length,5);
+ await load([{...C,title:''},{}]);await filt('all');await asks();await open('A-0001');await click('#dSave');ok('제목이 빈 채 바뀐 철은 묻고 확정',/비었거나 이상/.test((await asks()).join()));
+ await load([{title:'나'},{title:'가'},{title:'다'}]);await filt('all','나');await open('A-0001');await S(()=>{const e=document.querySelector('#tdSearch');e.value='';e.oninput()});await h.w(250);await click('#dSave');eq('찾기를 비우고 저장하면 다음 줄이 열림',await h.cur(),'A-0002');await S(()=>closeDrawer());
+ await load([{shelf:'02-01',to:'03-01',ords:{'03-01':[30,1]}},{shelf:'02-01',to:'03-01',ords:{'03-01':[10,1]}},{shelf:'03-01'}]);await filt('all');await pick(['A-0001','A-0002']);await bulk('shelf','03-01');eq('이동 계획에서 정한 순서가 남음',await S(()=>['A-0001','A-0002'].map(i=>__slr.I.get(i).ords['03-01'][0])),[30,10]);
+ await load([{rv:'back'},{}]);await filt('all');await pick(['A-0001']);await bulk('dept','인사과');ok('되돌린 철이 검토 대기로 간 것을 알림',/검토 대기로 갔습니다/.test(await toastT()),await toastT());
+ await pick(['A-0002']);await S(()=>document.querySelector('#tdBoxPlan'));await filt('names');eq('이름 정리에서는 고른 철 막대를 숨김',await S(()=>getComputedStyle(document.querySelector('#tdBulk')).display),'none');
+ await load([2005,2006,2007,2008].map((y,i)=>({y1:y,y2:'미상',task:i%2?'나':'가'})));await filt('all');await S(()=>document.querySelector('#tdBoxPlan').click());await h.w(150);await S(()=>{document.querySelector('#bpC').value='30';document.querySelector('#bpS').value='1'});await h.act('배정');await h.w(150);eq('종료연도 미상도 단위과제마다 한 상자',await S(()=>new Set([...__slr.I.values()].map(x=>x.box)).size),2);
+ await load([{id:'L-0001',dev:'LEDGER',chk:'있음',qty:3,title:'대장'}],{kind:'ledger',ledger:{fid:'f1',file:'대장.xlsx',cols:[],hdr:[],map:{}}});
+ for(const v of ['1/3','1','2010-1','9/9'])eq('권호를 '+v+'로 고친 권별 철이 남음',await S(v=>{const q=__slr.I.get('L-0001');__slr.setQty(q,3);__slr.volSync(q,3);const V=__slr.volsOf(q),o=V[1].vol;setF(V[1],'vol',v);markItem(V[1].id);const r=__slr.volSync(q,3);setF(V[1],'vol',o);markItem(V[1].id);return [r.made.length,r.gone.length]},v),[0,0]);
+ /* 입력: 기준표의 보존기간 */
+ const ent=async(tasks,v)=>{await load([{task:'',ret:''}],{codes:{depts:[],tasks}});await tab('input');await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await h.w(150);for(const [k,x,key] of v){await pg.fill('#f'+k,x);await pg.press('#f'+k,key||'Tab');await h.w(80)}await h.w(250)},last=()=>S(()=>[...__slr.I.values()].at(-1).ret||''),R=(dept,ret)=>({dept,name:'예산',ret});
+ await ent([R('총무과','5'),R('인사과','10')],[['Title','하나'],['Y1','2010'],['Dept','총무과'],['Task','예산'],['Dept','인사과','Enter']]);eq('부서를 치고 바로 Enter로 저장해도 그 부서의 보존기간',await last(),'10');
+ await ent([R('총무과','5'),R('','30')],[['Dept','재무과'],['Task','예산']]);eq('부서 없는 줄이 다른 부서 줄보다 먼저',await pg.inputValue('#fRet'),'30년');
+ await ent([R('교무과','5'),R('인사과','10')],[['Dept','총무과'],['Task','예산']]);eq('다른 부서 값만 여럿이면 채우지 않음',await pg.inputValue('#fRet'),'');
+ await ent([R('총무과','5'),R('인사과','10')],[['Dept','총무과'],['Task','예산'],['Dept','재무과']]);eq('기준표에 없는 부서로 바꾸면 앞 부서의 값을 비움',await pg.inputValue('#fRet'),'');
+ await S(()=>{const e=document.querySelector('#fTitle');e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))})
+});
+(async()=>{await Promise.all([S5(),S1(),S2(),(async()=>{await S3();await S4()})()]);console.log(bad?'Error: '+bad+'건 어긋남':'모두 확인')})();

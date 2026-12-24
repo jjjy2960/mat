@@ -36,7 +36,7 @@ async function shelfMove30(from,ids,toRaw){let to=String(toRaw||'').trim();/* v3
   if(to===from){toast('지금 서가와 같은 번호입니다','n');return false}
   const L=ids.map(id=>I.get(id)).filter(x=>x&&!x.del&&x.shelf===from);if(!L.length){toast('옮길 철을 고르세요','n');return false}
   const isNew=!M.shelves[to]||M.shelves[to].del;
-  if(!await ask61(`서가 ${from}의 ${L.length}철을 서가 ${to}${isNew?' (새 서가)':''}로 옮깁니다.\n[작업 도구]의 일괄 실행 취소로 되돌릴 수 있습니다.`,{ok:'옮기기'}))return false;
+  if(!await ask61(`서가 ${from}의 ${L.length}철을 서가 ${to}${isNew?' (새 서가)':''}로 옮깁니다.\n[작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'옮기기'}))return false;
   if(isNew)M.shelves[to]=shNew(to,now(),Object.keys(M.shelves).length,M.shelves[to]);
   startGroup('서가 옮기기 · '+from+' → '+to);let n=0;try{carryOrd136(L.slice().sort(byOrd136),to);for(const x of L)if(setF(x,'shelf',to)){followMv37(x,to,now());markItem(x.id,true);n++}}finally{endGroup()}
   invalidate(from);invalidate(to);markMeta();renderAll();toast(`${n}철을 서가 ${to}로 옮겼습니다`);return true}

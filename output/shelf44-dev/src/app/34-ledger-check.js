@@ -256,8 +256,8 @@ const volsOf=it=>[...I.values()].filter(x=>!x.del&&x.ledOf===it.id).sort((a,b)=>
 /* v124: 한 기기가 권별 번호를 붙이는 사이 다른 기기가 그 대장 철을 상자에 담거나 서가를 바꾸면, 합친 뒤 권별 철만 예전 상자·서가에 남았음 → 대장 철을 따라감. 서가는 늘 locOf(지금 있는 곳, 옮긴 이력까지 봄)로: 점검·권별 번호 붙이기가 따로 적은 식은 이력을 안 봐서, 옮김을 마친 뒤 다시 점검하면 옛 서가로 돌아갔음 */
 function volFollow124(){const t=now();for(const v of I.values()){if(v.del||!v.ledOf)continue;const it=I.get(v.ledOf);if(!it||it.del||it.chk==='없음')continue;const a=setF(v,'box',it.pack??null,t),b=setF(v,'shelf',locOf(it)||'',t);if(a||b)markItem(v.id)}}
 /* v137: 권호를 '하'·'별책'으로 고친 권별 철은 숫자로 못 읽어, 권수를 안 바꾸고 [저장]만 눌러도 지워졌음 → 빈 순번을 차지한 것으로 봄 */
-function volNos137(V,n){const N=new Map(V.map(v=>[v,parseInt(v.vol,10)])),used=new Set(N.values());let k=2;for(const v of V)if(Number.isNaN(N.get(v))){while(used.has(k))k++;used.add(k);N.set(v,k)}return N}
-function volSync(it,n){const t=now(),V=volsOf(it),N=volNos137(V),made=[],gone=[];
+function volNos137(V,n){const hi=Math.max(n,V.length+1),N=new Map(V.map(v=>{const k=parseInt(v.vol,10);return [v,k>=2&&k<=hi?k:NaN]/* '1/3'·'2010-1'도 순번이 아님 */})),used=new Set(N.values());let k=2;for(const v of V)if(Number.isNaN(N.get(v))){while(used.has(k))k++;used.add(k);N.set(v,k)}return N}
+function volSync(it,n){const t=now(),V=volsOf(it),N=volNos137(V,n),made=[],gone=[];
   const held115=new Set(Object.values(drafts()).filter(x=>x.mode==='new').map(x=>parseId(x.id)?.id||x.id));/* v115: 입력 화면에 적다 둔 초안의 번호를 권별 번호로 써서 두 철이 같은 번호를 두고 다퉜음 */
   for(const v of V){const k=N.get(v);if(n<=1||k>n||k<2){setF(v,'del',true,t);markItem(v.id);gone.push(v.id)}}
   if(n>1){const have=new Set(V.map(v=>N.get(v)).filter(k=>k>=2&&k<=n));
@@ -287,7 +287,7 @@ async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
   if(!(n>=1&&n<=999)){toast('권수는 1~999 숫자로 적으세요','w');return false}
   const each=n>1&&($('#modalBox input[name=ckQm]:checked')||{}).value==='each';
   setQty(it,n);const r=volSync(it,each?n:1);
-  toast(n<=1?'1권(대장과 같음)으로 되돌렸습니다'+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''):each?(r.made.length?`실물 ${n}권 · 임시라벨을 붙이세요: ${r.made.map(id=>`${id}(${I.get(id).vol}권째)`).join(', ')}`:`실물 ${n}권 · 권별 번호 그대로`)+(r.gone.length?` (지움: ${r.gone.join(', ')})`:''):`실물 ${n}권으로 적었습니다`+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''));return true}
+  toast(n<=1?'1권(대장과 같음)으로 되돌렸습니다'+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''):each?(r.made.length?`실물 ${n}권 · 임시라벨을 붙이세요: ${r.made.map(id=>`${id}(${I.get(id).vol}권째)`).join(', ')}`:r.gone.length?`실물 ${n}권 · 권별 번호 ${r.gone.join(', ')} 지움`:`실물 ${n}권 · 권별 번호 그대로`)+(r.made.length&&r.gone.length?` (지움: ${r.gone.join(', ')})`:''):`실물 ${n}권으로 적었습니다`+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''));return true}
 document.addEventListener('click',e=>{const b=e.target.closest('#modalBox [data-qv]');if(!b)return;
   $$('#modalBox [data-qv]').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#ckQn');if(i)i.value=b.dataset.qv});
 function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const df=ledDiff(it);

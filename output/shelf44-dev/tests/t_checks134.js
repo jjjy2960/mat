@@ -41,7 +41,7 @@ const OLD=String.raw`function oldChecks(){
   const boxMix=new Map(), boxDev=new Map();
   for(const [b,g] of boxG){const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret==='모름'?'':x.ret||'')),ts=new Set(g.map(x=>nmResolve('task',x.task)));
     if(ys.size>1||rs.size>1||ts.size>1){boxMix.set(b,{ys:[...ys],rs:[...rs],ts:[...ts]});g.forEach(x=>add(x.id,'boxmix'))}
-    {const lc=(M.boxes[b]&&M.boxes[b].loc)||bxMode(g.concat(L.filter(x=>isLed(x)&&x.pack!=null&&String(x.pack)===b)));if(lc)for(const x of g)if(!isLed(x)&&x.shelf!==lc)add(x.id,'boxloc')}
+    {const lc=(M.boxes[b]&&M.boxes[b].loc)||bxMode(g.concat(L.filter(x=>isLed(x)&&x.pack!=null&&String(x.pack)===b)).sort((p,q)=>L.indexOf(p)-L.indexOf(q)));if(lc)for(const x of g)if(!isLed(x)&&x.shelf!==lc)add(x.id,'boxloc')}
     const ds=new Set(g.map(x=>x.dev));if(ds.size>1)boxDev.set(b,[...ds])}
   return {flags,dupGroups,dupWeak,dupAll:dupGroups.concat(dupWeak),boxMix,boxDev,boxG}}`;
 /* 옛 점검이 쓰는 작은 함수·값은 프로그램 파일에 적힌 줄을 그대로 가져옴 (화면 쪽에서는 이름으로 부를 수 없음) */

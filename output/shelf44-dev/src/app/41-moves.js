@@ -25,7 +25,9 @@ function ordOf136(x){const s=locOf(x),v=ordAt136(x,s);if(v!=null)return v;
 const byOrd136=(a,b)=>ordOf136(a)-ordOf136(b)||ncmp(a.id,b.id);
 const toOrd136=x=>ordAt136(x,x.to)??(x.pos||0); /* 받을 서가에 놓을 순서 */
 /* 여러 철을 한꺼번에 다른 서가로 바꿀 때(상자·서가 옮기기) 지금 순서를 가져감. 순서를 적은 적 없으면 앞처럼 입력 순서 */
-function carryOrd136(L,to,t){if(L.some(x=>ordAt136(x,locOf(x))!=null||ordAt136(x,to)!=null))for(const x of L)setOrd136(x,to,newOrd136(),t)}
+/* v137: 이동 계획에서 정한 순서는 그대로 두고, 받을 서가에 순서가 있으면 새로 온 철은 그 뒤로 */
+function carryOrd136(L,to,t){const K=L.filter(x=>x.to!==to||x.mvd||ordAt136(x,to)==null);
+ if(K.some(x=>ordAt136(x,locOf(x))!=null||ordAt136(x,to)!=null)||K.length&&(K.length<L.length||live().some(x=>locOf(x)===to&&ordAt136(x,to)!=null)))for(const x of K)setOrd136(x,to,newOrd136(),t)}
 /* 받을 서가마다 몇 번째로 놓는지(그 서가에 이미 있던 철은 세지 않음) */
 function putNo136(P){const m=new Map(),n=new Map();for(const x of P.slice().sort((a,b)=>toOrd136(a)-toOrd136(b))){const k=(n.get(x.to)||0)+1;n.set(x.to,k);m.set(x.id,k)}return m}
 const mvFromOf=it=>it.mvd?(it.mvFrom||''):locOf(it);
