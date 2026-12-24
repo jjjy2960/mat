@@ -486,23 +486,25 @@ function left36(){const e=$('#left36');if(!e)return;e.style.background='';e.styl
  e.title=`서가 ${tot}곳 중 ${dn}곳 끝 (${pct}%)`}
 function renderShelfDone(){exp34();left36();  /* v34 라벨 확인 안내는 이 조사에서 처음 3철만(다시 열어도) */
  bar27();uxSideDraw();const s=M.shelves[M.cur.shelf];const b=$('#shDone');b.textContent=s&&s.done?`끝 ${fmtHM(s.done)} (풀기)`:'서가 완료';b.classList.toggle('p',!!(s&&s.done))}
+/* v132: 실물 철 수를 묻고 맞춰 보는 창. [입력]의 [서가 완료]에만 있던 것을 [대장 점검]에서도 씀(led). 돌려주는 값: null 그만둠, {} 건너뜀, {same} 맞음, {mis} 다름 */
+async function askCount132(s,led){const n=hubData().list.find(g=>g.id===s.id)?.n||0,name=led?'있다고 적은':'입력한';let v=s.expected!=null?String(s.expected):'';
+  for(let round=0;;round++){v21=null;
+    const r=await modal(`<h3>서가 ${esc(s.id)} ${led?'실물 철 수':'끝내기'}</h3><p class="sm">${round?'<b>다시 세어 주세요.</b> ':''}이 서가에 <b>실물로 몇 철</b> 있나요? 서가를 보고 세어 적으세요. 적은 뒤에 ${name} 철 수와 맞춰 봅니다.${led?' 여러 권으로 나뉜 철은 한 철로 셉니다.':''}</p><label class="fld"><span>실물 철 수</span><input id="cnt21" type="number" inputmode="numeric" min="0" max="9999" value="${esc(v)}" data-nodirty style="width:8em"></label><p class="xs mut">세지 않았으면 [건너뛰기]. 나중에 작업 현황에서도 적을 수 있습니다.</p>`,[{label:'건너뛰기',v:'skip'},{label:led?'맞춰 보기':'끝내기',v:'ok',cls:'p'}]);
+    if(r==null){v21=null;return null}
+    if(r!=='ok'){v21=null;return {}}
+    v=String(v21??v).trim();v21=null;if(v==='')return {};const c=+v;if(!Number.isSafeInteger(c)||c<0||c>9999){toast('실물 철 수는 0 이상의 숫자로 적으세요','w');return null}
+    const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t);markMeta()}
+    if(c===n)return {same:1};
+    const k=Math.abs(c-n),gap=led?(c>n?`실물이 ${k}철 많음`:`실물이 ${k}철 적음`):c>n?k+'철 덜 입력':k+'철 더 입력';
+    const why=led?(c>n?'대장에 없는 철이 꽂혀 있을 수 있습니다. 찾으면 아래 ‘이 서가에 있는데 목록에 없는 철’에 넣으세요.':'서가에 없는 철을 [있음]으로 눌렀을 수 있습니다.'):'빠진 철이나 두 번 넣은 철이 있을 수 있습니다. 다시 세거나, 이대로 끝내고 나중에 확인하세요.';
+    const r2=await modal(`<h3>서가 ${esc(s.id)} · 수가 다릅니다</h3><p>센 실물 <b>${c}철</b> · ${name} 철 <b>${n}철</b> (${gap})</p><p class="sm">${why}</p>`,led?[{label:'다시 세기',v:'again'},{label:'이대로 넘어가기',v:'ok'},{label:'이 서가 다시 보기',v:'back',cls:'p'}]:[{label:'다시 세기',v:'again'},{label:'이대로 끝내기',v:'ok',cls:'p'}]);
+    if(r2==null||r2==='back')return null;
+    if(r2==='again'){v='';continue}
+    return {mis:led?`실물 ${c}철인데 있다고 적은 철은 ${n}철입니다 (${gap})`:`실물 ${c}철인데 입력은 ${n}철입니다 (${gap}). 빠진 철·두 번 넣은 철을 확인하세요`}}}
 $('#shDone').onclick=async()=>{const s=M.shelves[M.cur.shelf];if(['승인','요청'].includes(s?.sign?.state))return toast('작업 현황에서 승인을 먼저 해제하세요','w');if(!s)return toast('서가를 먼저 고르세요','n');
   /* v21 서가를 끝낼 때 실물 철 수를 한 번 셈 (NAA 통제 합계): 작업 현황의 '실물 철 수'와 같은 칸. 건너뛸 수 있음 */
   /* v33 보지 않고 세기(블라인드 카운트): 입력한 철 수를 먼저 보이면 세지 않고 그 수를 적기 쉬움 → 수를 먼저 적게 하고, 적은 뒤에 맞춰 봄. 다르면 [다시 세기]·[이대로 끝내기] */
-  let mis='',same33=false;v21=null;if(!s.done&&!READONLY){const n=hubData().list.find(g=>g.id===s.id)?.n||0;let v=s.expected!=null?String(s.expected):'';
-    for(let round=0;;round++){
-    const r=await modal(`<h3>서가 ${esc(s.id)} 끝내기</h3><p class="sm">${round?'<b>다시 세어 주세요.</b> ':''}이 서가에 <b>실물로 몇 철</b> 있나요? 서가를 보고 세어 적으세요. 적은 뒤에 입력한 철 수와 맞춰 봅니다.</p><label class="fld"><span>실물 철 수</span><input id="cnt21" type="number" inputmode="numeric" min="0" max="9999" value="${esc(v)}" data-nodirty style="width:8em"></label><p class="xs mut">세지 않았으면 [건너뛰기]. 나중에 작업 현황에서도 적을 수 있습니다.</p>`,[{label:'건너뛰기',v:'skip'},{label:'끝내기',v:'ok',cls:'p'}]);
-    if(r==null){v21=null;return}
-    if(r!=='ok')break;
-    v=String(v21??v).trim();v21=null;if(v==='')break;const c=+v;if(!Number.isSafeInteger(c)||c<0||c>9999)return toast('실물 철 수는 0 이상의 숫자로 적으세요','w');
-    const t=now();if(s.expected!==c){invalidate(s.id);shSet(s,'expected',c,t)}
-    if(c===n){same33=true;break}
-    const gap=c>n?c-n+'철 덜 입력':n-c+'철 더 입력';
-    const r2=await modal(`<h3>서가 ${esc(s.id)} · 수가 다릅니다</h3><p>센 실물 <b>${c}철</b> · 입력한 철 <b>${n}철</b> (${gap})</p><p class="sm">빠진 철이나 두 번 넣은 철이 있을 수 있습니다. 다시 세거나, 이대로 끝내고 나중에 확인하세요.</p>`,[{label:'다시 세기',v:'again'},{label:'이대로 끝내기',v:'ok',cls:'p'}]);
-    if(r2==null)return;
-    if(r2==='again'){v='';continue}
-    mis=`실물 ${c}철인데 입력은 ${n}철입니다 (${gap}). 빠진 철·두 번 넣은 철을 확인하세요`;break}
-    v21=null}
+  let mis='',same33=false;if(!s.done&&!READONLY){const r=await askCount132(s);if(!r)return;mis=r.mis||'';same33=!!r.same}
   if(READONLY||LOCK_LOST)return toast(why131(),'w');/* v70 */const was70=s.done;{const t=now();shSet(s,'done',s.done?0:t,t);shSet(s,'by',M.dev.name,t)}markMeta();renderShelfDone();
   if(was70)toast(`서가 ${s.id} 완료를 풀었습니다`,'',{label:'되돌리기',fn:()=>{const t=now();shSet(s,'done',was70,t);markMeta();renderShelfDone()}});/* v70: 잘못 눌러도 알림이 없었음 */
   if(s.done){const nx=nextShelf34(s.id);toast(mis?`서가 ${s.id} 끝 · ${mis}`:same33?`서가 ${s.id} 끝 · 실물과 입력 수가 맞습니다`:`서가 ${s.id} 끝`,mis?'w':'',nx?{label:`다음 ${nx.id}`,fn:()=>{setShelf(nx.id);fEl('Title').focus()},more:ncmp(nx.id,s.id)<0?(a=>a&&{label:a.label,fn:a.fn})(newActs35(s.id))||undefined:undefined}:newActs35(s.id))}};  /* 남은 서가가 앞쪽에만 있으면 새 번호(다음 칸)도 같이 */

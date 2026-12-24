@@ -17,7 +17,7 @@ run(process.argv[2],10,async({pg,tab,S,errs})=>{const w=t=>pg.waitForTimeout(t||
  await set([SH[0]],'있음');await S(s=>{const l=[...__slr.I.values()].filter(x=>x.dev==='LEDGER'&&x.shelf===s);l[l.length-1].chk=''},SH[0]);await open(SH[0]);await S(()=>[...document.querySelectorAll('#ckBody .cktab tbody tr')].find(t=>!t.querySelector('.ck-ok[aria-pressed=true]')).querySelector('.ck-ok').click());await w();
  v=await see();ok('다 점검하면 다음 서가',v.단추.includes(SH[1])&&!v.모두&&v.화면안&&/점검 끝/.test(v.말),v);
  await w(450);await S(()=>document.querySelector('#ckBody .ck-ok[aria-pressed=true]').click());await w();v=await see();ok('결과를 풀면 사라짐',!v.단추&&v.모두,v);await w(450);await S(()=>[...document.querySelectorAll('#ckBody .cktab tbody tr')].find(t=>!t.querySelector('.ck-ok[aria-pressed=true]')).querySelector('.ck-ok').click());await w();
- if(await pg.$('#ckNext117'))await pg.click('#ckNext117');await w();v=await see();ok('누르면 그 서가로',v.서가===SH[1]&&!v.단추,v);
+ if(await pg.$('#ckNext117'))await pg.click('#ckNext117');await w();if(await pg.$('#cnt21')){await pg.click('#modalBox .acts button:has-text("건너뛰기")');await w()}/* v132: 다음 서가 전에 실물 철 수를 물음 */v=await see();ok('누르면 그 서가로',v.서가===SH[1]&&!v.단추,v);
  // 다른 사람 배정은 건너뛰고, 뒤에 없으면 앞에서 건너뛴 서가로
  await S(([a,b])=>{__slr.M.shelves[a]??={};__slr.M.shelves[a].asg='다른사람';},[SH[2]]);await set([SH[1]],'있음');await open(SH[1]);v=await see();ok('다른 사람 배정은 건너뜀',v.단추.includes(SH[3]),v);
  await set(null,'있음');await set([SH[1]],'');const last=SH[SH.length-1];await open(last);v=await see();ok('앞에서 건너뛴 서가로',v.단추.includes(SH[1]),v);

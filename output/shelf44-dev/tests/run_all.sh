@@ -284,6 +284,9 @@ DEV="iPhone 13" LAYER=field run t_msg130_ph node t_msg130.js "$F"
 DEV="Galaxy Tab S7+" LAYER=field run t_msg130_tab node t_msg130.js "$F"
 DEV="Galaxy Tab S7+ landscape" run t_v131_tab node t_v131.js "$F"   # v131 임시 보관 알림·막힌 까닭·쉬기 알림·옮긴 철 없음·조사
 DEV="iPhone 13" run t_v131_ph node t_v131.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_v132_tab node t_v132.js "$F"   # v132 대장 점검: 다음 서가 전에 실물 철 수 묻기, 이 서가에 없음
+DEV="iPhone 13" run t_v132_ph node t_v132.js "$F"
+DEV="Galaxy Tab S7+ landscape" run t_same132 node t_same132.js "$F"   # v132 영향 범위: 화면을 열어 봤는지에 따라 같은 자료의 파일이 달라지지 않게
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)
