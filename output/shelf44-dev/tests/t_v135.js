@@ -62,6 +62,14 @@ const rename=async(S,pg,name,v)=>{await S(n=>{window.__ask61manual=true;/* 시�
   await tab('hub');await w(pg,400);const h=await S(()=>[document.querySelector('.mine68')?.textContent,document.querySelector('#eta37')?.textContent,hubData().list.map(g=>g.id+' '+g.state).join()]);
   ok('작업 현황: 완료한 서가 3 / 4곳',/완료한 서가 3 \/ 4곳/.test(h[0]),h[0]);ok('작업 현황: 남은 서가 1곳',h[1].startsWith('남은 서가 1곳 · 최근'),h[1]);ok('작업 현황: 서가 상태',h[2]==='A-01 작업 끝,A-02 수량차이,A-03 작업 끝,A-04 점검중,B-01 미작업',h[2]);
   if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* 전체 작업목록 엑셀: 대장 철의 서가·상자·연번 */
+ await run(F,6,async({S,pg,tab,dl,errs})=>{
+  await S(()=>{const M=__slr.M;M.kind='ledger';M.ledger={fid:'f1',file:'대장.xlsx',cols:[],hdr:[],map:{}};M.shelves={};['A-01','B-01','C-01'].forEach((id,i)=>M.shelves[id]={id,t:i+1,ord:i});
+   [...__slr.I.values()].forEach((x,i)=>{Object.assign(x,{title:'철'+i,shelf:'A-01',hold:false,real:'',to:'',mvd:null,box:null,serial:null},i<4?{dev:'LEDGER',lsn:i+11,lr:[],fid:'f1',chk:'있음'}:{box:7,serial:70+i});if(i===1)x.pack=3;if(i===2){x.chk='위치다름';x.real='B-01'}if(i===3){x.to='C-01';x.mvd=5}markItem(x.id)});__slr.t16.markMeta();setLayer45('admin')});
+  await tab('out');await w(pg,400);const p=await dl(()=>S(()=>document.querySelector('#outWork').click()));
+  const v=await S(async b=>{const wb=XLSX.read(b,{type:'base64'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}),h=a.findIndex(r=>r.includes('기록물철 제목')),c=n=>a[h].indexOf(n);return a.slice(h+1).filter(r=>r[c('기록물철 제목')]).map(r=>[r[c('기록물철 제목')],r[c('서가')],r[c('서가 안 순서')],r[c('상자번호')]??'',r[c('일련번호')]??''].join(' ')).sort()},require('fs').readFileSync(p).toString('base64'));
+  ok('작업목록 엑셀: 대장 철의 지금 서가·상자·연번',v.map(x=>x.replace(/^(\S+ \S+) \S+/,'$1')).join('/')==='철0 A-01  11/철1 A-01 3 12/철2 B-01  13/철3 C-01  14/철4 A-01 7 74/철5 A-01 7 75',v);
+  if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
  /* [목록 정리] 한꺼번에 바꾸기 */
  await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await S(()=>{[...__slr.I.values()].forEach((x,i)=>{Object.assign(x,{dept:i?'총무팀':'교무과',task:'',ret:'',ok:false});markItem(x.id)})});await tab('tidy');await w(pg,300);
   await S(()=>{document.querySelectorAll('#t-tidy tbody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()})});await w(pg,200);await S(()=>{document.querySelector('#bkField').value='task';document.querySelector('#bkVal').value='예산 업무';document.querySelector('#bkApply').click()});await w(pg,400);for(let i=0;i<2;i++){await S(()=>{const m=document.querySelector('#modal.on');if(m)[...m.querySelectorAll('.acts button')].pop()?.click()});await w(pg,250)}
