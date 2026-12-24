@@ -4,10 +4,16 @@ const SRC={org:['기관구분',it=>M.org||''],dept:['생산부서',it=>dNow58(it
   opinion:['처리과 의견',it=>it.opinion],note:['비고',it=>[it.note,(it.cond||[]).join('·'),`임시번호 ${it.id}`].filter(Boolean).join(' / ')],
   id:['임시번호',it=>it.id],/* v125: 옮긴 철·다른 서가에서 찾은 철이 대장의 옛 서가로 나갔음 → 지금 있는 서가 */shelf:['서가',it=>locOf(it)],vol:['권호',it=>it.vol],form:['형태',it=>it.form],cond:['상태',it=>(it.cond||[]).join(', ')]};
 const TPL0=['org','dept','box','serial','reg','y1','y2','ret','task','title','exp','opinion','note'].map(k=>({k,name:SRC[k][0],on:true})).concat(['id','shelf','form'].map(k=>({k,name:SRC[k][0],on:false})));
-function tpl(){if(!M.tpl){M.tpl=clone(TPL0)}for(const k of Object.keys(SRC))if(!M.tpl.some(c=>c.k===k))M.tpl.push({k,name:SRC[k][0],on:false});return M.tpl}
-function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut"><span>넣기</span><span>순</span><span>엑셀 열 이름</span><span>값</span><span>순서</span></div>`+T.map((c,i)=>`<div class="cr"><input type="checkbox" data-on="${i}" ${c.on?'checked':''} style="width:auto;min-height:0;justify-self:center"><span class="xs mut">${c.on?T.slice(0,i+1).filter(x=>x.on).length:''}</span><input type="text" data-nm="${i}" value="${esc(c.name)}"><span class="src">${esc(SRC[c.k][0])}</span><span class="row" style="gap:4px"><button class="btn s" data-up="${i}" ${i?'':'disabled'} aria-label="위로">▲</button><button class="btn s" data-dn="${i}" ${i<T.length-1?'':'disabled'} aria-label="아래로">▼</button></span></div>`).join('');
+function tpl(){if(!M.tpl){M.tpl=clone(TPL0)}for(const k of Object.keys(SRC))if(!M.tpl.some(c=>c.k===k))M.tpl.push({k,name:SRC[k][0],on:false});
+  const r=M.tpl.find(c=>c.k==='regNo');if(r.auto===undefined)r.auto=!r.on&&tplBase133(M.tpl)?1:0;return M.tpl}
+/* v133: 등록번호를 적어도 이관목록·분류 목록에는 열이 꺼져 있어 나가지 않았음 → 기본 열을 쓰는 조사에서는 등록번호를 적은 철이 있으면 켜짐.
+   regNo.auto: 1 = 자동(기본), 0 = 사람이 켜고 껐거나 저장한 양식(열이 정해져 있음)이라 그대로 둠 */
+const tplBase133=T=>{const sig=L=>L.filter(c=>c.on).map(c=>c.k+'|'+c.name).join('\n');return sig(T)===sig(TPL0)};
+const hasReg133=()=>memoV7obj('hasReg133',()=>live().some(x=>String(x.regNo??'').trim()!==''));
+const tplOn=c=>!!c.on||!!c.auto&&hasReg133();
+function renderTpl(){const T=tpl();$('#colTpl').innerHTML=`<div class="cr xs mut"><span>넣기</span><span>순</span><span>엑셀 열 이름</span><span>값</span><span>순서</span></div>`+T.map((c,i)=>`<div class="cr"><input type="checkbox" data-on="${i}" ${tplOn(c)?'checked':''} style="width:auto;min-height:0;justify-self:center"><span class="xs mut">${tplOn(c)?T.slice(0,i+1).filter(tplOn).length:''}</span><input type="text" data-nm="${i}" value="${esc(c.name)}"><span class="src">${esc(SRC[c.k][0])}${c.auto?' (적은 철이 있으면 켜짐)':''}</span><span class="row" style="gap:4px"><button class="btn s" data-up="${i}" ${i?'':'disabled'} aria-label="위로">▲</button><button class="btn s" data-dn="${i}" ${i<T.length-1?'':'disabled'} aria-label="아래로">▼</button></span></div>`).join('');
   const ch=()=>{M.tplT=now();markMeta()};
-  $$('[data-on]').forEach(x=>x.onchange=()=>{T[+x.dataset.on].on=x.checked;ch();renderTpl()});
+  $$('[data-on]').forEach(x=>x.onchange=()=>{const c=T[+x.dataset.on];c.on=x.checked;if(c.k==='regNo')c.auto=0;ch();renderTpl()});
   $$('[data-nm]').forEach(x=>x.onchange=()=>{T[+x.dataset.nm].name=x.value.trim()||SRC[T[+x.dataset.nm].k][0];ch()});
   $$('[data-up]').forEach(x=>x.onclick=()=>{const i=+x.dataset.up;[T[i-1],T[i]]=[T[i],T[i-1]];ch();renderTpl()});
   $$('[data-dn]').forEach(x=>x.onclick=()=>{const i=+x.dataset.dn;[T[i+1],T[i]]=[T[i],T[i+1]];ch();renderTpl()});
@@ -98,7 +104,7 @@ function xlsxAddSheets(wb,sheets){
     ws.autoFilter={from:{row:r0,column:1},to:{row:r0,column:sh.cols.length}}}}
 const WID={title:46,note:30,task:20,dept:14,opinion:16,org:14,box:9,serial:8,reg:9,y1:9,y2:9,ret:9,exp:10,id:10,shelf:9,vol:7,form:10,cond:14,regNo:14};
 $('#outTransfer').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
-  const T=tpl().filter(c=>c.on),X66=xOn66();if(!T.length&&!X66.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
+  const T=tpl().filter(tplOn),X66=xOn66();if(!T.length&&!X66.length){$('#outMsg').textContent='내보낼 칸을 하나 이상 고르세요.';return}
   const noSerial=R.filter(x=>SRC.serial[1](x)==='').length,noBox=R.filter(x=>SRC.box[1](x)==='').length;
   const nums=new Set(['serial','y1','y2','exp']);
   await xlsxSave(`이관목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[

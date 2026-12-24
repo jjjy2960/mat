@@ -4,7 +4,7 @@
    - M.tpls: {id:{name, cols:[{k,name,on}], t, del?}} — 작업 파일로 다른 기기에 퍼지고, 합칠 때는 항목마다 더 나중 것(M.sorts와 같은 규칙)
    - 양식 파일(JSON): 다른 조사·다른 PC로 옮길 때. 열 값의 종류(k)는 SRC에 있는 것만 받음 */
 const tplLib=()=>Object.entries(M.tpls||{}).filter(([,p])=>p&&!p.del&&Array.isArray(p.cols)).sort((a,b)=>ncmp(a[1].name,b[1].name));
-function tplClean50(cols){const seen=new Set(),out=[];for(const c of (Array.isArray(cols)?cols:[])){if(!c||!SRC[c.k]||seen.has(c.k))continue;seen.add(c.k);out.push({k:c.k,name:String(c.name||'').trim().slice(0,60)||SRC[c.k][0],on:!!c.on})}return out}
+function tplClean50(cols){const seen=new Set(),out=[];for(const c of (Array.isArray(cols)?cols:[])){if(!c||!SRC[c.k]||seen.has(c.k))continue;seen.add(c.k);out.push({k:c.k,name:String(c.name||'').trim().slice(0,60)||SRC[c.k][0],on:tplOn(c)})}return out}
 function tplSum50(cols){const on=cols.filter(c=>c.on);return `${on.length}열 · `+on.slice(0,4).map(c=>c.name).join(', ')+(on.length>4?' …':'')}
 function renderTplLib50(force){const box=$('#tplLib50');if(!box||!M)return;const L=tplLib();
   const sig=M.sid+'|'+L.map(([id,p])=>id+':'+p.t).join(',');if(!force&&box.dataset.sig===sig&&$('#tlSel50'))return;box.dataset.sig=sig;/* 열을 고칠 때마다 다시 그리면 적던 양식 이름이 지워짐 */
@@ -19,7 +19,7 @@ function tplSave50(){const name=$('#tlName50').value.trim();if(!name){toast('양
   M.tpls=M.tpls||{};const id=(tplLib().find(([,p])=>p.name===name)||[])[0]||('T'+rid());const had=!!(M.tpls[id]&&!M.tpls[id].del);
   M.tpls[id]={name,cols:tplClean50(tpl()),t:now()};markMeta();renderTplLib50();toast(`양식 ‘${name}’을 ${had?'새 열 구성으로 바꿔':''} 저장했습니다`)}
 function tplUse50(id){const p=id&&id.startsWith('P:')&&PRESET51[id.slice(2)]?{name:'기본: '+PRESET51[id.slice(2)].name,cols:presetCols51(id.slice(2))}:(M.tpls||{})[id];if(!p||p.del)return;const m0=M,old=M.tpl===undefined?undefined:clone(M.tpl);
-  M.tpl=tplClean50(p.cols);tpl();M.tplT=now();markMeta();renderTpl();/* tpl()이 빠진 열을 넣기 해제로 뒤에 붙임 */
+  M.tpl=tplClean50(p.cols);if(!id.startsWith('P:'))M.tpl.forEach(c=>{if(c.k==='regNo')c.auto=0});tpl();M.tplT=now();markMeta();renderTpl();/* tpl()이 빠진 열을 넣기 해제로 뒤에 붙임 */
   toast(`이관목록 열을 양식 ‘${p.name}’으로 바꿨습니다`,'',{label:'되돌리기',fn:()=>{if(M!==m0)return;M.tpl=old;if(old===undefined)delete M.tpl;M.tplT=now();markMeta();renderTpl()}})}
 async function tplDel50(id){const p=(M.tpls||{})[id];if(!p||p.del)return;if(!await ask61(`저장한 양식 ‘${p.name}’을 지울까요? (지금 쓰는 열 구성은 그대로입니다)`,{ok:'지우기',danger:1}))return;
   M.tpls[id]={name:p.name,del:true,t:now()};markMeta();renderTplLib50()}
