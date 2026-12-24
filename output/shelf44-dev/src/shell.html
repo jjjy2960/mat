@@ -747,6 +747,8 @@ html[data-screen=phone] #t-hub h2{font-size:21px}
 #shNow.edit47 .target49{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}#shNow input.rkchk47{width:30px;height:30px;margin:7px;vertical-align:middle}
 #bulk47 #to47,#audit23,#find28{font-size:16px}
 }
+/* v139: 갤럭시 탭 가로에서 [칸 수 고치기]를 누르면 칸이 세로로 접혔음 → 휴대폰처럼 단추를 아래 줄로 */
+@media (min-width:1100px) and (max-width:1399px){#shNow.edit47 table.rk tr{display:grid;grid-template-columns:minmax(68px,auto) minmax(0,1fr)}#shNow.edit47 .rkctl{grid-column:1/-1;display:flex;gap:12px;justify-content:flex-end;align-items:center}}
 @media(max-width:600px){
 #bulk47 .b47{display:flex;width:100%;gap:6px}
 #bulk47 #go47{width:100%}
@@ -1227,7 +1229,7 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
   </div>
   <div>
    <h3 class="h27">지금 서가 <span id="shCount" class="mut sm"></span></h3>
-   <p class="xs mut" style="margin:0 0 6px">초록 ✓: 완료한 칸 · 파랑: 지금 칸. 칸을 누르면 그 칸으로 입력을 시작합니다. 칸 수를 바꾸려면 [칸 수 고치기]를 누르세요 (철이 들어간 칸은 빠지지 않음).</p>
+   <p class="xs mut" style="margin:0 0 6px"><span id="shHelp139"></span> 칸 수를 바꾸려면 [칸 수 고치기]를 누르세요 (철이 들어간 칸은 빠지지 않음).</p>
    <div id="shNow" class="scroll" style="max-height:440px"></div>
   </div>
   </div>

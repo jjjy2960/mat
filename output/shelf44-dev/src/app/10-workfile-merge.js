@@ -394,7 +394,7 @@ function formMerge138(a,b){if(!a)return b;const [n,o]=(b.t||0)>(a.t||0)?[b,a]:[a
 function mergeMeta(w){
  if(!M.policy27&&M.sid===w.sid&&Array.isArray(w.policy27?.required))M.policy27={required:w.policy27.required.filter(k=>Object.hasOwn(col27,k)),min:Number(w.policy27.min)||0};
   if(w.codes&&Array.isArray(w.codes.tasks)&&Array.isArray(w.codes.depts)){const c=codesMerge115(M.codes,w.codes);if(!same(c,M.codes)){M.codes=clone(c);CK=null}} /* v85: 모양이 깨진 기준표를 받으면 모든 화면 검사가 멈췄음 */
-  for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}const n=shMerge(c,s);if(n)M.shelves[k]=n}
+  for(const [k,s] of safeEntries(w.shelves)){const c=M.shelves[k];if(!c){M.shelves[k]=clone(s);continue}if(c.typed37&&!s.typed37&&!s.del)delete c.typed37;/* v139 */const n=shMerge(c,s);if(n)M.shelves[k]=n}
   for(const [k,v] of safeEntries(w.labels)){const c=M.labels[k]||{};M.labels[k]={to:Math.max(c.to||0,v.to||0),log:mergeLog(c.log,v.log)}}
   for(const [k,b] of safeEntries(w.boxes)){const c=M.boxes[k];if(!c||(b.t||0)>(c.t||0))M.boxes[k]=clone(b)}
   for(const [k,d] of safeEntries(w.devs)){const c=M.devs[k];if(!c||(d.t||0)>(c.t||0))M.devs[k]=clone(d)}
