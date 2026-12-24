@@ -56,7 +56,7 @@ function evDecorate49(R){const t=$('#exPrev table');if(!t)return;const by=new Ma
   $$('[data-evc49]',t).forEach(c=>c.onchange=()=>{c.checked?EVSEL49.add(c.dataset.evc49):EVSEL49.delete(c.dataset.evc49);exRender()})}
 /* 엑셀: 의견조회서(부서별 시트, 빈 의견 칸) · 심의 안건 목록(세 단계 모두) */
 const EVCOL49=[{name:'임시번호',w:10},{name:'생산부서',w:14},{name:'단위과제',w:18},{name:'기록물철 제목',w:44,wrap:1},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9}];
-const evBase49=x=>[x.id,dNow58(x.dept)||'',x.task||'',titleV(x),x.y2??x.y1??'',retL(x.ret),expiry(x)];
+const evBase49=x=>[x.id,dNow58(x.dept)||'',tNow58(x.task),titleV(x),x.y2??x.y1??'',retL(x.ret),expiry(x)];
 async function evAsk49(L){const T=L.filter(x=>!x.evD);if(!T.length)return toast('의견조회할 철이 없습니다 (모두 의견을 받았음)','n');
   const by=new Map();for(const x of T){const d=dNow58(x.dept)||'(부서 없음)';if(!by.has(d))by.set(d,[]);by.get(d).push(x)}
   const used=new Set(),sn=d=>{let s=String(d).replace(/[\\/?*\[\]:]/g,' ').slice(0,28)||'부서';let n=s,i=2;while(used.has(n))n=s.slice(0,25)+' '+i++;used.add(n);return n};
@@ -107,7 +107,7 @@ async function evDrop115(L){if(!L.length)return toast('심의 결과가 폐기�
   await xlsxSave(`폐기목록_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,[
    {name:'폐기 목록',title:`폐기 기록물 목록 · ${M.org||''} ${M.name} · ${L.length}철 (${qtyAll115(L)}권) · ${ymd()}`,
     cols:[{name:'번호',w:6},{name:'생산부서',w:14},{name:'단위과제',w:18},{name:'기록물철 제목',w:44,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'권수',w:6},{name:'생산부서 의견',w:11},{name:'전문요원 심사',w:11},{name:'심의 결과',w:9},{name:'사유',w:26,wrap:1},{name:'연번·임시번호',w:12},{name:'폐기일',w:11},{name:'확인',w:9}],
-    rows:D.map((x,i)=>[i+1,dNow58(x.dept)||'',x.task||'',titleV(x),x.y1??'',x.y2??x.y1??'',retL(x.ret),expiry(x),qtyOf(x),x.evD||'',x.evP||'',x.evC,x.evNote||'',num(x),'',''])},
+    rows:D.map((x,i)=>[i+1,dNow58(x.dept)||'',tNow58(x.task),titleV(x),x.y1??'',x.y2??x.y1??'',retL(x.ret),expiry(x),qtyOf(x),x.evD||'',x.evP||'',x.evC,x.evNote||'',num(x),'',''])},
    {name:'서가별 꺼내기',title:`서가에서 꺼낼 순서 · ${L.length}철`,cols:[{name:'서가',w:11},{name:'상자',w:9},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(종료)',w:9},{name:'권수',w:6},{name:'꺼냄',w:8}],
     rows:W.map(x=>[where(x),box(x),num(x),titleV(x),x.y2??x.y1??'',qtyOf(x),''])},
    {name:'요약',title:'부서별·보존기간별 철 수',cols:[{name:'나눔',w:10},{name:'이름',w:24},{name:'철 수',w:9}],rows:[...cnt(x=>dNow58(x.dept)).map(([k,n])=>['부서',k,n]),...cnt(x=>retL(x.ret)).map(([k,n])=>['보존기간',k,n]),['합계','',L.length]]}])}

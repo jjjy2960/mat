@@ -8683,7 +8683,7 @@ $('#exYear').oninput=exRender;$('#exWhat').onchange=exRender;if($('#exSrc'))$('#
 /* v39: 생산부서는 부서 통합·이름 사전을 따른 이름. 원래 적힌 이름이 다르면 ‘원래 부서명’ 칸에 남김 (폐기 심의용) */
 const EXH26=['생산부서','단위과제','기록물철 제목','생산연도(시작)','생산연도(종료)','보존기간','만료연도','구분','경과 연수','임시번호','서가','상자','출처','대장 점검','원래 부서명','평가 의견'];
 const exDept39=x=>{const o=String(x.dept||'').trim(),d=dNow58(o);return [d||'',d!==o?o:'']};
-const exLine26=({x,e,st,over})=>{const [d,o]=exDept39(x);return [d,x.task||'',titleV(x),x.y1??'',x.y2??'',retL(x.ret),e,st,st==='경과'?over:'',x.id,locOf(x)||'',bxKey(x)??''/* v125: 옮긴 철은 옛 서가, 대장 철의 상자는 빈칸이었음 */,exSrc26(x),exChk26(x),o,evOpin49(x)]};/* v49: 평가 의견 칸에 단계별 의견 */
+const exLine26=({x,e,st,over})=>{const [d,o]=exDept39(x);return [d,tNow58(x.task)/* v134: 부서는 통합한 이름인데 단위과제만 옛 이름이 나갔음 */,titleV(x),x.y1??'',x.y2??'',retL(x.ret),e,st,st==='경과'?over:'',x.id,locOf(x)||'',bxKey(x)??''/* v125: 옮긴 철은 옛 서가, 대장 철의 상자는 빈칸이었음 */,exSrc26(x),exChk26(x),o,evOpin49(x)]};/* v49: 평가 의견 칸에 단계별 의견 */
 /* v114: 화면에서 평가 단계로 걸러도 파일에는 전부 나갔음 → 파일도 거른 철만, 파일 이름과 제목에 거른 것을 적음 */
 const exOut114=()=>{const o=exRows(),f=EVF49.replace('결과:','');return f?{...o,R:o.R.filter(r=>evMatch49(r.x)),U:[],f}:{...o,f:''}};
 $('#exXlsx').onclick=async()=>{const {Y,R,U,f}=exOut114();if(!R.length&&!U.length)return toast('해당하는 철이 없습니다','n');  /* v39: 명단이 비어도 ‘계산 못 한 철’ 시트는 받을 수 있게 */
@@ -8757,7 +8757,7 @@ function evDecorate49(R){const t=$('#exPrev table');if(!t)return;const by=new Ma
   $$('[data-evc49]',t).forEach(c=>c.onchange=()=>{c.checked?EVSEL49.add(c.dataset.evc49):EVSEL49.delete(c.dataset.evc49);exRender()})}
 /* 엑셀: 의견조회서(부서별 시트, 빈 의견 칸) · 심의 안건 목록(세 단계 모두) */
 const EVCOL49=[{name:'임시번호',w:10},{name:'생산부서',w:14},{name:'단위과제',w:18},{name:'기록물철 제목',w:44,wrap:1},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9}];
-const evBase49=x=>[x.id,dNow58(x.dept)||'',x.task||'',titleV(x),x.y2??x.y1??'',retL(x.ret),expiry(x)];
+const evBase49=x=>[x.id,dNow58(x.dept)||'',tNow58(x.task),titleV(x),x.y2??x.y1??'',retL(x.ret),expiry(x)];
 async function evAsk49(L){const T=L.filter(x=>!x.evD);if(!T.length)return toast('의견조회할 철이 없습니다 (모두 의견을 받았음)','n');
   const by=new Map();for(const x of T){const d=dNow58(x.dept)||'(부서 없음)';if(!by.has(d))by.set(d,[]);by.get(d).push(x)}
   const used=new Set(),sn=d=>{let s=String(d).replace(/[\\/?*\[\]:]/g,' ').slice(0,28)||'부서';let n=s,i=2;while(used.has(n))n=s.slice(0,25)+' '+i++;used.add(n);return n};
@@ -8808,7 +8808,7 @@ async function evDrop115(L){if(!L.length)return toast('심의 결과가 폐기�
   await xlsxSave(`폐기목록_${fileSafe(M.name)}_${THIS_YEAR}.xlsx`,[
    {name:'폐기 목록',title:`폐기 기록물 목록 · ${M.org||''} ${M.name} · ${L.length}철 (${qtyAll115(L)}권) · ${ymd()}`,
     cols:[{name:'번호',w:6},{name:'생산부서',w:14},{name:'단위과제',w:18},{name:'기록물철 제목',w:44,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'보존기간',w:9},{name:'만료연도',w:9},{name:'권수',w:6},{name:'생산부서 의견',w:11},{name:'전문요원 심사',w:11},{name:'심의 결과',w:9},{name:'사유',w:26,wrap:1},{name:'연번·임시번호',w:12},{name:'폐기일',w:11},{name:'확인',w:9}],
-    rows:D.map((x,i)=>[i+1,dNow58(x.dept)||'',x.task||'',titleV(x),x.y1??'',x.y2??x.y1??'',retL(x.ret),expiry(x),qtyOf(x),x.evD||'',x.evP||'',x.evC,x.evNote||'',num(x),'',''])},
+    rows:D.map((x,i)=>[i+1,dNow58(x.dept)||'',tNow58(x.task),titleV(x),x.y1??'',x.y2??x.y1??'',retL(x.ret),expiry(x),qtyOf(x),x.evD||'',x.evP||'',x.evC,x.evNote||'',num(x),'',''])},
    {name:'서가별 꺼내기',title:`서가에서 꺼낼 순서 · ${L.length}철`,cols:[{name:'서가',w:11},{name:'상자',w:9},{name:'연번·임시번호',w:12},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(종료)',w:9},{name:'권수',w:6},{name:'꺼냄',w:8}],
     rows:W.map(x=>[where(x),box(x),num(x),titleV(x),x.y2??x.y1??'',qtyOf(x),''])},
    {name:'요약',title:'부서별·보존기간별 철 수',cols:[{name:'나눔',w:10},{name:'이름',w:24},{name:'철 수',w:9}],rows:[...cnt(x=>dNow58(x.dept)).map(([k,n])=>['부서',k,n]),...cnt(x=>retL(x.ret)).map(([k,n])=>['보존기간',k,n]),['합계','',L.length]]}])}
@@ -10010,7 +10010,7 @@ const K44={title:['기록물철 제목',x=>String(x.title||'').trim(),(a,b)=>ncm
  nearTitle:['비슷한 제목'],nearTask:['비슷한 단위과제'],dept:['생산부서(실과)',x=>dNow58(x.dept),(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))],
   ret:['보존기간',x=>retL(x.ret)||'보존기간 없음',(a,b)=>RORD(a.ret)-RORD(b.ret)],
   y2:['생산연도(종료)',x=>String(yEnd(x)||''),(a,b)=>yEnd(a)-yEnd(b)],
-  task:['단위과제',x=>String(x.task||'').trim(),(a,b)=>ncmpE(a.task,b.task)],
+  task:['단위과제',x=>tNow58(x.task),(a,b)=>ncmpE(tNow58(a.task),tNow58(b.task))],
   shelf:['서가',x=>String(x.shelf||''),(a,b)=>ncmp(a.shelf||'',b.shelf||'')],
   chk:['점검 결과',x=>x.chk||'미점검',(a,b)=>['','있음','위치다름','없음'].indexOf(a.chk||'')-['','있음','위치다름','없음'].indexOf(b.chk||'')]};
 const gLabel58=(k,g,a)=>{const f=fuzzy51[k];if(!f||!a?.length)return gName44(k,g);const v=[...new Set(a.map(x=>String(x[f]??'').replace(/\s+/g,' ').trim()).filter(Boolean))];return v.length?v[0]+(v.length>1?' 외 '+(v.length-1)+'가지 표기':''):gName44(k,g)};
@@ -10220,7 +10220,7 @@ const LedgerExport53=(()=>{
  async function save(rows,defs,keys){
   const name='대장정렬_분할_'+fileSafe(M.name)+'_'+stamp()+'.xlsx';
   const cols=['연번','기록물철 제목','생산부서','단위과제','보존기간','시작연도','종료연도','서가','점검 결과',...keys.map((k,i)=>(i+1)+'순위 · '+K44[k][0])].map((name,i)=>({name,w:i===1?48:i>=9?32:18}));
-  const make=(start,end)=>rows.slice(start,end).map(x=>[x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검',...defs.map(d=>d[1](x)??'')]);
+  const make=(start,end)=>rows.slice(start,end).map(x=>[x.lsn??'',titleV(x)||'',dNow58(x.dept),tNow58(x.task),retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검',...defs.map(d=>d[1](x)??'')]);
   waitUI('정렬 결과 준비');
   try{const blob=await excel30([{name:'대장정렬',cols,length:rows.length,split:true,make}],10000);await download(blob,name)}
   catch(e){toast('분할 출력 중단 · '+say130(e),'w')}finally{stopWait()}
@@ -10348,10 +10348,10 @@ function renderSort44(){
     const h=[...$$('[data-open44]',box)].find(x=>x.dataset.open44==='='+g);if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'})}}
   };
   if($('#fast53'))$('#fast53').onclick=()=>LedgerExport53.save(all,defs,keys);
-  $('#s44csv').onclick=async()=>{const rows=all.map(x=>[...(flat?[]:[K44[S44.k1][0]+': '+gLabel58(S44.k1,key(x),groups.get(key(x)))]),x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검']);
+  $('#s44csv').onclick=async()=>{const rows=all.map(x=>[...(flat?[]:[K44[S44.k1][0]+': '+gLabel58(S44.k1,key(x),groups.get(key(x)))]),x.lsn??'',titleV(x)||'',dNow58(x.dept),tNow58(x.task),retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검']);
     await csvSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.csv`,[...(flat?[]:['묶음']),'연번','기록물철 제목','생산부서','단위과제','보존기간','시작연도','종료연도','서가','점검 결과'],rows,'대장 정렬')};
   $('#s44xl').onclick=async()=>{const rows=[];let lg=null;for(const x of all){const g=key(x);if(!flat&&g!==lg){rows.push({grp:K44[S44.k1][0]+': '+gLabel58(S44.k1,g,groups.get(g))+' ('+st(groups.get(g))+')'});lg=g}
-    rows.push([x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검'])}
+    rows.push([x.lsn??'',titleV(x)||'',dNow58(x.dept),tNow58(x.task),retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검'])}
    await xlsxSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'대장 정렬',title:M.name+' 대장 · '+K44[S44.k1][0]+'별'+keys.slice(1).map(k=>' → '+K44[k][0]).join('')+(near.length?' · '+$('#level51').selectedOptions[0].textContent+(S44.only?' · 2철 이상':''):'')+(S44.st!=='all'?' · '+(S44.st==='left'?'미점검':S44.st):'')+(sem&&S44.diff?' · 서로 다른 동의어만':'')+((flat||sem)&&q?' · 찾기: '+S44.q.trim():''),
     cols:[{name:'연번',w:8},{name:'기록물철 제목',w:48,wrap:1},{name:'생산부서',w:16},{name:'단위과제',w:18},{name:'보존기간',w:10},{name:'시작연도',w:9},{name:'종료연도',w:9},{name:'서가',w:10},{name:'점검 결과',w:10}],rows}])}}
 async function hlpXlsx(name,sheets){if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');

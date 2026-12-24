@@ -25,7 +25,7 @@ $('#exYear').oninput=exRender;$('#exWhat').onchange=exRender;if($('#exSrc'))$('#
 /* v39: 생산부서는 부서 통합·이름 사전을 따른 이름. 원래 적힌 이름이 다르면 ‘원래 부서명’ 칸에 남김 (폐기 심의용) */
 const EXH26=['생산부서','단위과제','기록물철 제목','생산연도(시작)','생산연도(종료)','보존기간','만료연도','구분','경과 연수','임시번호','서가','상자','출처','대장 점검','원래 부서명','평가 의견'];
 const exDept39=x=>{const o=String(x.dept||'').trim(),d=dNow58(o);return [d||'',d!==o?o:'']};
-const exLine26=({x,e,st,over})=>{const [d,o]=exDept39(x);return [d,x.task||'',titleV(x),x.y1??'',x.y2??'',retL(x.ret),e,st,st==='경과'?over:'',x.id,locOf(x)||'',bxKey(x)??''/* v125: 옮긴 철은 옛 서가, 대장 철의 상자는 빈칸이었음 */,exSrc26(x),exChk26(x),o,evOpin49(x)]};/* v49: 평가 의견 칸에 단계별 의견 */
+const exLine26=({x,e,st,over})=>{const [d,o]=exDept39(x);return [d,tNow58(x.task)/* v134: 부서는 통합한 이름인데 단위과제만 옛 이름이 나갔음 */,titleV(x),x.y1??'',x.y2??'',retL(x.ret),e,st,st==='경과'?over:'',x.id,locOf(x)||'',bxKey(x)??''/* v125: 옮긴 철은 옛 서가, 대장 철의 상자는 빈칸이었음 */,exSrc26(x),exChk26(x),o,evOpin49(x)]};/* v49: 평가 의견 칸에 단계별 의견 */
 /* v114: 화면에서 평가 단계로 걸러도 파일에는 전부 나갔음 → 파일도 거른 철만, 파일 이름과 제목에 거른 것을 적음 */
 const exOut114=()=>{const o=exRows(),f=EVF49.replace('결과:','');return f?{...o,R:o.R.filter(r=>evMatch49(r.x)),U:[],f}:{...o,f:''}};
 $('#exXlsx').onclick=async()=>{const {Y,R,U,f}=exOut114();if(!R.length&&!U.length)return toast('해당하는 철이 없습니다','n');  /* v39: 명단이 비어도 ‘계산 못 한 철’ 시트는 받을 수 있게 */

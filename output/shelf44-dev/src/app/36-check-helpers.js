@@ -212,7 +212,7 @@ const K44={title:['기록물철 제목',x=>String(x.title||'').trim(),(a,b)=>ncm
  nearTitle:['비슷한 제목'],nearTask:['비슷한 단위과제'],dept:['생산부서(실과)',x=>dNow58(x.dept),(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))],
   ret:['보존기간',x=>retL(x.ret)||'보존기간 없음',(a,b)=>RORD(a.ret)-RORD(b.ret)],
   y2:['생산연도(종료)',x=>String(yEnd(x)||''),(a,b)=>yEnd(a)-yEnd(b)],
-  task:['단위과제',x=>String(x.task||'').trim(),(a,b)=>ncmpE(a.task,b.task)],
+  task:['단위과제',x=>tNow58(x.task),(a,b)=>ncmpE(tNow58(a.task),tNow58(b.task))],
   shelf:['서가',x=>String(x.shelf||''),(a,b)=>ncmp(a.shelf||'',b.shelf||'')],
   chk:['점검 결과',x=>x.chk||'미점검',(a,b)=>['','있음','위치다름','없음'].indexOf(a.chk||'')-['','있음','위치다름','없음'].indexOf(b.chk||'')]};
 const gLabel58=(k,g,a)=>{const f=fuzzy51[k];if(!f||!a?.length)return gName44(k,g);const v=[...new Set(a.map(x=>String(x[f]??'').replace(/\s+/g,' ').trim()).filter(Boolean))];return v.length?v[0]+(v.length>1?' 외 '+(v.length-1)+'가지 표기':''):gName44(k,g)};
@@ -422,7 +422,7 @@ const LedgerExport53=(()=>{
  async function save(rows,defs,keys){
   const name='대장정렬_분할_'+fileSafe(M.name)+'_'+stamp()+'.xlsx';
   const cols=['연번','기록물철 제목','생산부서','단위과제','보존기간','시작연도','종료연도','서가','점검 결과',...keys.map((k,i)=>(i+1)+'순위 · '+K44[k][0])].map((name,i)=>({name,w:i===1?48:i>=9?32:18}));
-  const make=(start,end)=>rows.slice(start,end).map(x=>[x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검',...defs.map(d=>d[1](x)??'')]);
+  const make=(start,end)=>rows.slice(start,end).map(x=>[x.lsn??'',titleV(x)||'',dNow58(x.dept),tNow58(x.task),retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검',...defs.map(d=>d[1](x)??'')]);
   waitUI('정렬 결과 준비');
   try{const blob=await excel30([{name:'대장정렬',cols,length:rows.length,split:true,make}],10000);await download(blob,name)}
   catch(e){toast('분할 출력 중단 · '+say130(e),'w')}finally{stopWait()}
@@ -550,10 +550,10 @@ function renderSort44(){
     const h=[...$$('[data-open44]',box)].find(x=>x.dataset.open44==='='+g);if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'})}}
   };
   if($('#fast53'))$('#fast53').onclick=()=>LedgerExport53.save(all,defs,keys);
-  $('#s44csv').onclick=async()=>{const rows=all.map(x=>[...(flat?[]:[K44[S44.k1][0]+': '+gLabel58(S44.k1,key(x),groups.get(key(x)))]),x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검']);
+  $('#s44csv').onclick=async()=>{const rows=all.map(x=>[...(flat?[]:[K44[S44.k1][0]+': '+gLabel58(S44.k1,key(x),groups.get(key(x)))]),x.lsn??'',titleV(x)||'',dNow58(x.dept),tNow58(x.task),retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검']);
     await csvSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.csv`,[...(flat?[]:['묶음']),'연번','기록물철 제목','생산부서','단위과제','보존기간','시작연도','종료연도','서가','점검 결과'],rows,'대장 정렬')};
   $('#s44xl').onclick=async()=>{const rows=[];let lg=null;for(const x of all){const g=key(x);if(!flat&&g!==lg){rows.push({grp:K44[S44.k1][0]+': '+gLabel58(S44.k1,g,groups.get(g))+' ('+st(groups.get(g))+')'});lg=g}
-    rows.push([x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검'])}
+    rows.push([x.lsn??'',titleV(x)||'',dNow58(x.dept),tNow58(x.task),retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검'])}
    await xlsxSave(`대장정렬_${K44[S44.k1][0].replace(/[()]/g,'')}_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'대장 정렬',title:M.name+' 대장 · '+K44[S44.k1][0]+'별'+keys.slice(1).map(k=>' → '+K44[k][0]).join('')+(near.length?' · '+$('#level51').selectedOptions[0].textContent+(S44.only?' · 2철 이상':''):'')+(S44.st!=='all'?' · '+(S44.st==='left'?'미점검':S44.st):'')+(sem&&S44.diff?' · 서로 다른 동의어만':'')+((flat||sem)&&q?' · 찾기: '+S44.q.trim():''),
     cols:[{name:'연번',w:8},{name:'기록물철 제목',w:48,wrap:1},{name:'생산부서',w:16},{name:'단위과제',w:18},{name:'보존기간',w:10},{name:'시작연도',w:9},{name:'종료연도',w:9},{name:'서가',w:10},{name:'점검 결과',w:10}],rows}])}}
 async function hlpXlsx(name,sheets){if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
