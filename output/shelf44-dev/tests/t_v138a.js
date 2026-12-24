@@ -42,4 +42,4 @@ run(process.argv[2],1,async({pg,tab,S})=>{const w=t=>pg.waitForTimeout(t);pg.set
  await P(H+'감사과\t감사\t5년');const o=await cp();await w(10);await P(H+'갑과\t갑\t1년',true,true);T('바꾸기 유지',await mg(o,await cp()),['갑과/갑/1|갑과','갑과/갑/1|갑과']);
  // 18
  await P(H+'감사과\t감사\t5년');const c0=await cp();await w(10);await P(H+'기획과\t조직\t3년',true,true);const R=await cp();await set(c0);await w(10);await P(H+'감사과\t감사\t5년\n감사과\t문서\t10년',false,true);T('18',await mg(await cp(),R),Array(2).fill('감사과/감사/5,감사과/문서/10,기획과/조직/3|감사과,기획과'));
- console.log('실패',bad)},process.env.DEV);
+ console.log('틀린 것',bad)},process.env.DEV);

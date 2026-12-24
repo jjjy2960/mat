@@ -67,4 +67,4 @@ run(process.argv[2],0,async h=>{const {pg,S,tab,dl,card}=h,w=t=>pg.waitForTimeou
  T('대장 미리보기 = 엑셀',P.length>2&&P.slice(2).every(p=>E.some(r=>J(p)===J(r))),true);if(process.env.V)console.log(J(E),J(P));
  // 기준표를 붙이고 [다음]
  await tab('codes');await pg.fill('#cdPaste','부서명\t단위과제명\n새과\t새일');await noTs();await S(()=>document.querySelector('#toShelf28').click());await w(150);T('불러오지 않은 기준표 알림',/아직 불러오지 않았습니다/.test(await ts()),true);
- T('화면 오류',h.errs,[]);console.log('실패',bad)},process.env.DEV);
+ T('화면 오류',h.errs,[]);console.log('틀린 것',bad)},process.env.DEV);

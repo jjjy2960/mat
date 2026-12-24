@@ -27,4 +27,4 @@ run(process.argv[2],1,async({pg,tab,S})=>{const w=t=>pg.waitForTimeout(t);pg.set
  for(const N of [2000,5000]){const r=await big(N);T('20 '+N+'줄 비슷한 이름 ('+r[1]+'ms)',r[0],true)}
  // 8 진짜 Ctrl+V
  await tab('codes');for(const N of [200,1000,2000]){const t=['부서명\t단위과제명\t보존기간',...Array.from({length:N},(_,i)=>'과'+i%20+'\t긴 단위과제 이름 '+i+'\t5년')].join('\n');await S(t=>{const e=document.createElement('textarea');e.id='zz';document.querySelector('#t-codes').appendChild(e);e.value=t;e.focus();e.select()},t);await pg.keyboard.press('Control+C');await S(()=>{document.querySelector('#zz').remove();const e=document.querySelector('#cdPaste');e.value='';e.focus()});const a=Date.now();await pg.keyboard.press('Control+V');await S(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r))));const ms=Date.now()-a;T('8 Ctrl+V '+N+'줄 ('+ms+'ms)',[ms<3000,(await pg.inputValue('#cdPaste')).trimEnd()===t],[true,true])}
- console.log('실패',bad)},process.env.DEV);
+ console.log('틀린 것',bad)},process.env.DEV);

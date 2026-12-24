@@ -73,4 +73,4 @@ def c12():
         eq(n,e,2)
     ok('c12 알림','없' in J['c12']['r2']['msg'].split('이미 있어')[-1],J['c12']['r2']['msg'].split('이미 있어')[-1][:200])
 go('c12',c12)
-print('실패',bad)
+print('틀린 것',bad)
