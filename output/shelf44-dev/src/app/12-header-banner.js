@@ -3,7 +3,7 @@
 function big41(){if(!M||I.size<CFG.big.warn)return;const k='slr-big41:'+M.sid,had=+lsGet(k)||0;if(had>=2)return;let n=0;for(const x of I.values())if(!x.del)n++;const lvl=n>=CFG.big.strong?2:n>=CFG.big.warn?1:0;if(lvl<=had)return;lsSet(k,String(lvl));
  toast(`이 조사가 ${n.toLocaleString()}철이 되었습니다. 태블릿에서는 한 조사에 2만 철 이하를 권합니다. 남은 서고는 구역별로 새 조사를 만들어 나누세요`,'w')}
 function showSave(){device32();markEnd32();queueMicrotask(big41);if(M&&TAB==='input')preview32();if(M&&TAB==='check')preview32(null,true);const e=$('#saveSt');if(!e)return;
-  if(saveErr){StateP.notify();e.textContent=saveErr;e.className='savest bad';return}
+  if(saveErr){StateP.notify();e.textContent='저장 안 됨';e.className='savest bad'/* v130: 까닭과 할 일은 바로 아래 안내 줄에 나옴. 좁은 머리줄에 같은 긴 문장이 두 번 나오던 것 */;return}
   let s=mode==='ls'?'이 기기에 저장(작은 저장소)':'이 기기에 저장됨';
   if(flushT||unsaved.size&&mode==='idb')s='저장 중…';else if(lastSaved)s+=' '+fmtHM(lastSaved);
   if(DESK)s+=deskErr?' · 자동 백업 안 됨':` · 자동 백업 ${deskLast?fmtHM(deskLast):'대기'}`;
@@ -23,7 +23,7 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(!t){main=P+(savedHere()?Q('이 ')+'기기에 저장됨 · 파일은 아직':'파일 저장 전')+(unsaved?' '+unsaved.toLocaleString()+'건':'')/* v104: '내보내기 전'만 보여 자료가 저장되지 않은 줄 알기 쉬웠음 */;warn=unsaved>CFG.reminder.unsaved&&!auto/* v47: 설정 한곳(CFG)과 어긋나지 않게 — v46에서 위 띠만 CFG를 쓰고 머리줄 경고는 30·2가 그대로였음 */}
   else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 요청'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');if(unsaved&&savedHere())main=P+Q('이 ')+'기기에 저장됨 · 파일에 없는 것 '+unsaved.toLocaleString()+'건'/* v105: v104는 파일로 한 번도 저장하지 않은 조사에만 '기기에 저장됨'을 보였음 */;warn=unsaved>CFG.reminder.unsaved&&hrs>CFG.reminder.hours&&!auto}
   const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · 다른 기기로 옮길 JSON 파일 내려받기">'+icon13('backup')+'<span class="svt60"><b class="sv76">작업 파일 저장</b><span class="sv76state">'+main+'</span></span></button><small class="dev60">'+esc(dev)+'</small>';
-  if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
+  if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(say130(x),'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
   if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · @LABEL@';return}

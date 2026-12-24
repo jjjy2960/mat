@@ -150,7 +150,7 @@ async function refresh321(){
   else if(t==='input'){renderList();renderTodayCnt();renderShelfDone()}
   key28='';status28();showSave();uxRemember();
   toast('화면 새로 고침 완료 · 현재 위치 유지')
- }catch(err){toast('화면 새로 고침 중단 · '+err.message,'w')}
+ }catch(err){toast('화면 새로 고침 중단 · '+say130(err),'w')}
  finally{refreshing321=false}
 }
 document.addEventListener('keydown',e=>{
@@ -176,7 +176,7 @@ function draw32(){
  if(['input','hub','check','move'].includes(k)){go(k);window.scrollTo(0,0)}
  else if(k==='find')$('#gsBtn').click();
  else if(k==='map')$('#uxGoMap').click();
- else if(k==='save')saveWork().catch(e=>toast(e.message,'w'));
+ else if(k==='save')saveWork().catch(e=>toast(say130(e),'w'));
  else opRun(k)
  })
 }
@@ -374,7 +374,7 @@ async function finish32(initial=0){
  mount37(report,initial===1?1:0,(k,x)=>{open=[k,x];$('#modalBox .acts button[data-i="0"]').click()});
  const action=await pending;
  if(open)return jump37(...open);
- if(action==='compact')return fastLedger32();if(action==='save')try{await saveWork()}catch(e){toast(e.message,'w')}else if(action)opRun(action)
+ if(action==='compact')return fastLedger32();if(action==='save')try{await saveWork()}catch(e){toast(say130(e),'w')}else if(action)opRun(action)
 }
 function target32(reason){
  const el=({제목누락:'fTitle',연도확인:'fY1',연도:'fY1',보존기간:'fRet',보존기간누락:'fRet',권호:'fVol',필수값:$('#fTitle').value?'fY1':'fTitle'})[String(reason).replace(/\s/g,'')];
@@ -412,7 +412,7 @@ async function fastLedger32(){
  rows.push([x.id,x.lsn,x.shelf,x.title,dNow58(x.dept),x.y1,x.y2,retL(x.ret),x.lbox,TS.chk[1](x),TS.real[1](x),TS.cnote[1](x),TS.cAt[1](x),TS.cBy[1](x),TS.qty[1](x),packTxt(x),locOf(x),x.vol,x.regNo])
  }return rows
  }}]);await download(blob,'대장점검표_'+fileSafe(M.name)+'_'+stamp()+'.xlsx')
- }catch(e){toast('대장 출력 중단 · '+e.message,'w')}finally{stopWait()}
+ }catch(e){toast('대장 출력 중단 · '+say130(e),'w')}finally{stopWait()}
 }
 function exitRisk32(){
  if(!M||READONLY||LOCK_LOST)return false;

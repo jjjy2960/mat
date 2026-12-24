@@ -34,7 +34,7 @@ const AccessQ=(()=>{
   const q=k=>el.querySelector('#'+k+'Q');
   q('split').onclick=async()=>{
    q('split').disabled=true;q('parts').textContent='변경분을 확인하고 있습니다';
-   try{q('parts').textContent=await splitQ(+q('size').value)||'저장 취소'}catch(e){q('parts').textContent=e.message}finally{q('split').disabled=false}
+   try{q('parts').textContent=await splitQ(+q('size').value)||'저장 취소'}catch(e){q('parts').textContent=say130(e)}finally{q('split').disabled=false}
   };
   for(const k of ['log','samples'])q(k).onclick=()=>download(new Blob([JSON.stringify(get(k,[]),null,2)],{type:'application/json'}),k+'-'+stamp()+'.json');
   q('erase').onclick=async()=>{if(await ask61('이 작업자의 평가 기록을 지울까요?',{ok:'지우기',danger:1})){put('samples',[]);close()}};

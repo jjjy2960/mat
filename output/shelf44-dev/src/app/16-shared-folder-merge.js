@@ -19,7 +19,7 @@ async function dirMerge(change){
   /* v44: 합칠 폴더를 새로 골랐는데 이 PC의 자동 저장 파일은 다른 곳(또는 없음)이면, 폴더 하나로 주고받도록 이 PC 파일도 두기를 권함 */
   const offer44=async()=>{if(!picked||READONLY||!M)return;try{if(fsh){const p=await h.resolve(fsh);if(p&&p.length===1)return}}catch(e){quiet(e)}toast(`이 PC의 자동 저장 파일도 폴더 ‘${h.name}’에 두면, 다른 PC도 [모두 합치기] 한 번으로 이 PC 내용을 가져갑니다.`,'',{label:'이 PC 파일도 두기',fn:()=>dirMine()})};
   if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
-  let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
+  let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+say130(e));return}
   const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
   for(const x of L){if(x.bad||x.schema!=='slr-work/1'){bad++;continue}
     const fid=x.fid;
@@ -43,7 +43,7 @@ async function dirMine(){if(READONLY||!M)return;
     const fh=await h.getFileHandle(nm+'.json',{create:true});
     fsh=fh;fshOk=true;kvPut('fsh',fh);await autoWrite(true);
     toast(`폴더 ‘${h.name}’에 이 PC의 자동 저장 파일을 만들었습니다. 바뀔 때마다 1분 안에 씁니다.`)}
-  catch(e){toast('폴더에 파일을 만들지 못했습니다: '+e.message)}
+  catch(e){toast('폴더에 파일을 만들지 못했습니다: '+say130(e))}
   renderStart();renderBanner()}
 function dirHtml(){if(!dirSupported())return '';
   return `<h3>공유 폴더로 합치기</h3><p class="sm">${dirh?`폴더: <b>${esc(dirh.name)}</b>${M.dirT?` · 마지막 확인 ${fmtT(M.dirT)}`/* v39: 폴더를 살핀 시각이라 '합치기'로 쓰면 취소·실패·새 파일 없음에도 합친 것처럼 보였음 */:''}`:'정하지 않음'}</p>

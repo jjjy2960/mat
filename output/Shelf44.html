@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <!-- v114: 이 파일은 밖으로 아무것도 보내지 않습니다. 연결·밖의 그림·양식 보내기를 막아 둡니다 -->
 <meta http-equiv="Content-Security-Policy" content="connect-src blob: data:; img-src data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
-<meta name="app-version" content="2026-12-31-170">
-<title>서가전수조사 v129 · 서가 목록 작성</title>
+<meta name="app-version" content="2026-12-31-171">
+<title>서가전수조사 v130 · 서가 목록 작성</title>
 <style>
 /* v95: 색 역할 변수를 한곳에. 이전에는 같은 변수를 :root·html.hc·html[data-skin=..]·@media screen 안에서 10~15번 겹쳐 정의해,
    화면과 인쇄의 값이 서로 달랐음(인쇄는 v76 이전 색). 값은 v94 화면에서 실제로 쓰이던 값 그대로(교훈 153). 테마별 값은 여기서만 바꿉니다. */
@@ -2778,6 +2778,8 @@ body.phone32 .sort44 .near51 select{width:100%;font-size:14px}
 #recover54:not([hidden]),.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
 #recover54{background:#fff0d6;color:#7c3e08;position:sticky;top:0;z-index:30}
+/* v130: 휴대폰·태블릿 세로(현장 모드)에서는 위쪽 줄(#mobile44)이 맨 위에 붙어 저장 오류 안내의 첫 줄(까닭)을 가렸음 → 그 줄 아래에 붙임 */
+html:not(.rail15):not(.kb14) body:has(#mobile44:not([hidden])) #recover54{top:60px}
 .line54{display:block;overflow-wrap:anywhere;border-bottom:1px solid #aac9c3;padding:10px 2px}
 #pairs53 label small{display:block;overflow-wrap:anywhere}.map54 select{min-width:0;max-width:100%;flex:1 1 150px}
 .legend54{font-size:13px;line-height:1.9;margin-bottom:6px}.legend54 i{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 1px 0 7px}
@@ -4143,7 +4145,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <nav id="mobile44" aria-label="빠른 작업" hidden><button id="view44" aria-labelledby="view44 view44L" title="화면 설정">모바일 ▾</button><span id="view44L" hidden>화면 설정</span><!-- v39: 보이는 글자가 이름에 들어가게(2.5.3) --><button id="task44">점검</button><button id="input44" hidden>입력</button><button id="move44">이동</button><button id="find44">찾기</button><button id="menu44" aria-haspopup="dialog">메뉴</button></nav><header id="hd">
  <div class="brand">
   <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006359"/><path d="M9 10h5v17H9zm8 0h5v17h-5z" fill="#fff"/><path d="M24 12l4-1 4 15-4 1z" fill="#bcf3df"/><path d="M8 30h25" stroke="white" stroke-width="2"/></svg>
-  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v129</span></small></div>
+  <div><b>서가전수조사</b><small>목록 만들기 · 대장 점검 · <span class="ver44">v130</span></small></div>
  </div>
  <div class="sv" id="svInfo"></div>
  <button type="button" class="btn s gsbtn" id="gsBtn" title="철 찾기 (Ctrl+K)">찾기 <kbd>Ctrl+K</kbd></button>
@@ -4174,7 +4176,7 @@ html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
 <section class="tab" id="t-start">
  <div id="startNew" class="hide">
    <aside id="welcome76">
-   <div class="kicker76">서가전수조사　 /　 v129</div>
+   <div class="kicker76">서가전수조사　 /　 v130</div>
    <h2>받은 파일로 참여하기</h2>
    <p>관리자가 보낸 참여 파일이나 전에 저장한 작업 파일을 여세요. 새 조사를 만들 필요가 없습니다.</p>
    <button class="btn" type="button" id="nsJoin35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19l3-8h16l-3 8Z"/></svg>참여·작업 파일 열기</button>
@@ -4609,7 +4611,7 @@ const StateP=(()=>{
  function route(t){if(!views.size)Object.entries({start:renderStart,hub,draw:renderDraw44,codes:renderCodes,shelf:renderCodes,labels:renderLabels,input:renderInput,check:renderCheck,tidy:renderTidy,move:renderMove,out:renderOut}).forEach(([k,v])=>views.set(k,v));views.get(t)();notify()}
  document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-p54]');if(!b||b.disabled||!M)return;
  const run=actions.get(b.dataset.p54);if(!run)return;
- try{await run(b,snapshot())}catch(err){toast(err.message,'w')}finally{notify()}});
+ try{await run(b,snapshot())}catch(err){toast(say130(err),'w')}finally{notify()}});
  return {snapshot,notify,route,bind,listen:fn=>listeners.add(fn)}
 })();
 const RecoveryP=(()=>{
@@ -4746,6 +4748,16 @@ let ver=0;                /* 바뀔 때마다 +1 (검사 다시 계산) */
 let DB=null, mode='idb';
 const pendMeta={v:false}, pendItems=new Set();
 let flushT=null, lastSaved=0, saveErr='';
+/* v130: 저장·파일 오류에 브라우저의 영어 원문이 그대로 나오던 것 → 까닭과 할 일을 한글로. 원문은 진단 기록(quiet)에만 남김. 이미 한글인 안내는 그대로 */
+const FAIL130='이 기기에 저장하지 못했습니다. ';
+function say130(e){const m=String(e?.message||e||'');if(/[가-힣]/.test(m))return m;if(e)quiet(e);const t=(e?.name||'')+' '+m;
+  if(/quota|full disk|disk is full|no space|not enough space/i.test(t))return '저장 공간이 가득 찼습니다. 필요 없는 파일이나 앱을 지워 공간을 비우세요';
+  if(/out of memory|allocation|invalid (string|array) length|DataCloneError/i.test(t))return '자료가 커서 기기 메모리가 모자랍니다. 다른 앱과 브라우저 탭을 닫고 다시 하세요';
+  if(/NoModificationAllowed|locked|in use/i.test(t))return '다른 프로그램이 그 파일을 쓰고 있습니다. 파일을 닫고 다시 하세요';
+  if(/NotAllowed|SecurityError|permission|denied/i.test(t))return '브라우저가 파일이나 폴더 사용을 막았습니다. 다시 눌러 [허용]을 고르세요';
+  if(/NotFound|not be found|no such file/i.test(t))return '파일이나 폴더를 찾지 못했습니다. 옮기거나 지웠는지 확인하세요';
+  if(/InvalidState|TransactionInactive|AbortError|clos(ed|ing)|connection|finished|UnknownError|internal error|backing store/i.test(t))return '기기 저장소가 응답하지 않습니다';
+  return '까닭을 알 수 없는 문제가 생겼습니다. 다시 해 보세요'}
 /* 브라우저가 저장을 막은 경우(예: 안드로이드에서 파일을 바로 연 화면): 닫으면 입력이 사라지므로 알림 */
 let STORE_BAD=false;
 /* 다른 창이 잠금을 가져가면(이 창은 멈춤) 저장하지 않음: 다른 창의 새 내용을 옛 내용으로 덮지 않게 */
@@ -4902,10 +4914,10 @@ function doFlush(){
      changed={finish(){reset30(route,blocks)}}
     }else changed=touch30(store53,ids,I);
     tx.oncomplete=()=>{changed.finish();BatchQ.committed();for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';lsSet('slr-idb','1');showSave();res()};
-    tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
-  }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr='저장 오류: '+e.message;showSave();res()}})}
+    tx.onerror=tx.onabort=()=>{saveErr=FAIL130+say130(tx.error);ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
+  }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr=FAIL130+say130(e);showSave();res()}})}
 function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;pendDrop();dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
-  const fail=e=>{saveErr='지우지 못했습니다: '+(e&&e.message||'');showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
+  const fail=e=>{saveErr='지우지 못했습니다: '+say130(e);showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
   if(mode==='ls'){try{localStorage.removeItem('slr-doc');res(true)}catch(e){fail(e)}return}
   let tx;try{tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear()}catch(e){try{tx?.abort()}catch{}return fail(e)}
   tx.oncomplete=()=>{reset30(new Map(),0);res(true)};tx.onerror=tx.onabort=()=>fail(tx.error)})}
@@ -4917,11 +4929,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* v16 F2: 저장소를 읽다 실패해 막힌 화면에서도 자료를 꺼낼 수 있게, 해석하지 않고 원본 그대로 JSON 파일로 내려받음
    (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 최신 버전에서 [작업 파일 불러오기]로 살펴볼 수 있음
    v39: 전에는 이 파일을 받아 주는 곳이 없었음 → receive가 rawWork39로 작업 파일 모양으로 바꿔 받음 */
-function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+e.message,'w');return res(false)}
+function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+say130(e),'w');return res(false)}
   rq.onerror=()=>{toast('저장소를 열 수 없습니다','w');res(false)};
   rq.onsuccess=()=>{const d=rq.result,out={rawDump16:1,t:new Date().toISOString(),kv:{},items:[],bad:0};
     const names=[...d.objectStoreNames].filter(n=>n==='kv'||n==='items');if(!names.length){toast('저장된 자료가 없습니다','n');return res(false)}
-    let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+e.message,'w');return res(false)}
+    let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+say130(e),'w');return res(false)}
     for(const n of names){const c=tx.objectStore(n).openCursor();c.onsuccess=()=>{const r=c.result;if(!r)return;try{const v=r.value;if(n==='items')out.items.push(v);else out.kv[String(r.key)]=v}catch(e){out.bad++}r.continue()}}
     tx.oncomplete=()=>{try{d.close()}catch{}let txt;try{txt=JSON.stringify(out)}catch(e){toast('원본을 글자로 바꾸지 못했습니다','w');return res(false)}
       /* v39: 건수를 저장 묶음(~, 최대 250철) 수가 아니라 실제 철 수로 셈. 파일에는 깨진 묶음도 보이도록 원본 그대로 둠 */
@@ -4935,7 +4947,7 @@ const fsSupported=()=>typeof window.showSaveFilePicker==='function';
 async function fsPick(){
   try{const h=await window.showSaveFilePicker({suggestedName:`목록작성_자동저장_${fileSafe(M.name)}_${M.dev.code}.json`,types:[{description:'작업 파일',accept:{'application/json':['.json']}}]});
     fsh=h;fshOk=true;kvPut('fsh',h);await autoWrite(true);toast('자동 저장 파일을 정했습니다. 바뀔 때마다 1분 안에 이 파일에도 저장합니다.')}
-  catch(e){if(e&&e.name!=='AbortError')toast('자동 저장 파일을 정하지 못했습니다: '+e.message,'w')}
+  catch(e){if(e&&e.name!=='AbortError')toast('자동 저장 파일을 정하지 못했습니다: '+say130(e),'w')}
   renderStart();showSave()}
 async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermission({mode:'readwrite'});fshOk=p==='granted';if(fshOk)await autoWrite(true)}catch(e){fshOk=false}renderStart();showSave();renderBanner()}
 let autoBusy=false, autoDirtyAt=-1;
@@ -4946,7 +4958,7 @@ async function autoWrite(force){
   autoBusy=true;
   let txt=null;
   try{const w=await fsh.createWritable();const d=chgKey85();txt=await workText();await w.write(txt);await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
-  catch(e){fshErr=e.message;fshOk=false;txt=null}
+  catch(e){fshErr=say130(e);fshOk=false;txt=null}
   if(txt)await bak44(txt);
   autoBusy=false;showSave()}
 /* v44: 자동 저장 파일은 1분마다 같은 파일을 덮어써서, 잘못된 내용(다른 조사를 열어 덮음, 실수로 지운 뒤 저장 등)이 들어가면 옛 상태가 남지 않았음.
@@ -4968,7 +4980,7 @@ async function bak44(txt){
     if(need30){const slot=(b.slot||0)%CFG.backup.slots+1;await put(base+'_백업'+slot+'.json');b.slot=slot;b.t=bak44Last=now()}
     if(needDay){await put(base+'_매일_'+'일월화수목금토'[new Date().getDay()]+'.json');b.d=day}
     await idbPut('bak44',b);bak44Err=''}
-  catch(e){bak44Err=e.message}}
+  catch(e){bak44Err=say130(e)}}
 function bak44Html(){return bakDir44?` · 백업(${CFG.backup.everyMin}분 ${CFG.backup.slots}칸${CFG.backup.weekdays?' · 요일별 7일':''}) ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
 setInterval(()=>autoWrite(),CFG.autosave.everySec*1000); /* v47: CFG */
 
@@ -4984,14 +4996,14 @@ async function deskBackup(force){
   if(!force&&deskDirtyAt===chgKey85())return;
   deskBusy=true;
   try{const d=chgKey85();await DESK.invoke('backup_write',{text:await workText(),day:ymd(),survey:M.name||'조사'});deskLast=now();deskErr='';deskDirtyAt=d}
-  catch(e){deskErr=String(e&&e.message||e)}
+  catch(e){deskErr=say130(e)}
   deskBusy=false;showSave();renderBanner()}
 function deskB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
 async function deskSave(blob,name){
   try{const p=await DESK.invoke('save_file',{name,b64:await deskB64(blob)});
     toast(`저장했습니다: ${p}`,'',{label:'폴더 열기',fn:()=>deskOpen('export')});return true}
-  catch(e){toast('파일을 저장하지 못했습니다: '+String(e&&e.message||e),'w');return false}}
-function deskOpen(which){if(DESK)DESK.invoke('open_folder',{which}).catch(e=>toast('폴더를 열지 못했습니다: '+e,'w'))}
+  catch(e){toast('파일을 저장하지 못했습니다: '+say130(e),'w');return false}}
+function deskOpen(which){if(DESK)DESK.invoke('open_folder',{which}).catch(e=>toast('폴더를 열지 못했습니다: '+say130(e),'w'))}
 /* ===================== 작은 저장 도우미 ===================== */
 /* IndexedDB kv 저장소에 값 하나 읽기·쓰기 (태블릿 저장 확인 등) */
 function idbGet(k){return new Promise(res=>{if(!DB)return res(undefined);try{const rq=DB.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(undefined)}catch(e){res(undefined)}})}
@@ -5108,7 +5120,7 @@ async function package23(test=false){const who32=identity32,at32=rev32();
  const ok=await modal('<h3>시험 복원 통과</h3><p>'+esc(w.name)+' · 삭제 포함 '+p.count.toLocaleString()+'철 · 서가 그룹 '+p.shelves.length+'개</p><p>전체 작업 데이터와 서가별 SHA-256 일치</p><p class="sm">현재 조사는 바뀌지 않았습니다. 다른 기기에서는 첫 화면의 작업 파일 불러오기에서 ZIP을 선택하세요. 지금 조사에 합치려면 [다른 기기 작업 파일 합치기]를 이용하세요. 로컬 초안과 기기 내 사본은 포함하지 않습니다.</p>',test?[{label:'닫기',v:null}]:[{label:'취소',v:null},{label:'ZIP 저장',cls:'p',v:1}]);
  /* v38: 검증한 백업 ZIP도 작업 파일 저장으로 셈 (머리줄·배터리 경고가 계속 '저장 안 함'이던 문제) */
  if(ok&&await download(f,f.name)!==false&&!test){if(M&&identity32===who32&&rev32()===at32){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who32,rev32());renderBanner()}else exported32(who32,at32)}
- }catch(e){stopWait();const t39=plainErr39(e,true);/* v39: 쉬운 문장 먼저, 원문은 작게 */await modal('<h3>백업 검증 실패</h3><p>'+esc(t39||e.message)+'</p>'+(t39?'<p class="sm mut">'+esc(e.message)+'</p>':'')+'<p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
+ }catch(e){stopWait();const t39=plainErr39(e,true);/* v39: 쉬운 문장 먼저, 원문은 작게 */await modal('<h3>백업 검증 실패</h3><p>'+esc(t39||say130(e))+'</p>'+(t39?'<p class="sm mut">'+esc(e.message)+'</p>':'')+'<p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
 }
 async function points23(){
  /* 12-15R23: 복구 지점 창 하나. 작업 도구 [복구 지점]·바로가기 [저장·복구]·시작 화면이 모두 이 창을 엽니다(공간 진단도 여기로 합침) */
@@ -5159,7 +5171,7 @@ function validate35(){
  const dest=warning.dataset.dest;
  let target,message;
  if(kind==='다른 서가'&&(!a.value.trim()||a.value.trim()===dest||/[<>~～,→]/.test(a.value)||a.value.trim().length>80)){
- target=a;message='배치 위치 '+dest+'와 다른 발견 서가 한 곳을 입력하세요.'
+ target=a;message='배치 위치('+dest+')와 다른 서가를 한 곳만 입력하세요.'
  }else if(kind==='권수 불일치'&&!/[0-9０-９]/.test(m.value)){target=m;message='메모에 실제 확인한 권수를 숫자로 적어 주세요. 예시 2권'}
  for(const el of [a,m])el.setAttribute('aria-invalid',String(el===target));
  warning.textContent=message||'';
@@ -5306,7 +5318,7 @@ async function actions49(k,id=''){
  if(exporting49)return toast('이미 파일을 준비하고 있습니다','n');
  exporting49=true;
  try{if(k==='json')return await exportJson49();if(k==='zip'||k==='trial')return await package23(k==='trial')}
- catch(e){toast('저장 중 오류 · '+e.message,'w')}finally{exporting49=false}
+ catch(e){toast('저장 중 오류 · '+say130(e),'w')}finally{exporting49=false}
 }
 async function exportJson49(){const who32=identity32,at32=rev32();
   const blob=new Blob([await workText()],{type:'application/json'});
@@ -5487,7 +5499,7 @@ function waitUI(label,n=0,total=1,cancel=true){
 }
 function stopWait(){$('#opWait')?.remove();killJob=null}
 /* v129: 되돌리기·조사 바꾸기는 사본을 만든 뒤 자료를 갈아 끼우는데, 디스크를 기다리는 사이 [입력]에서 저장한 철이 사본에도 새 자료에도 없이 사라졌음 → 끝날 때까지 화면을 막음 */
-async function hold129(label,fn){if(busyImport)return toast('다른 작업이 끝난 뒤 다시 하세요','n');busyImport=true;waitUI(label,0,1,false);try{return await fn()}catch(e){toast(label+' 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
+async function hold129(label,fn){if(busyImport)return toast('다른 작업이 끝난 뒤 다시 하세요','n');busyImport=true;waitUI(label,0,1,false);try{return await fn()}catch(e){toast(label+' 중단 · '+say130(e),'w')}finally{busyImport=false;stopWait()}}
 function workerTask(code,data){
  return new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let wk;
  const done=(f,v)=>{wk?.terminate();URL.revokeObjectURL(url);killJob=null;f(v)};
@@ -5539,7 +5551,7 @@ const MergeGuard53=(()=>{
    for(const id of s.ids){const a=I.get(id),b=s.items.get(id);if((b.del&&a&&!a.del)||(b.hold&&!a?.hold))changes.push({id,title:b.title,action:b.hold?'보류':'삭제'})}
    download(new Blob([JSON.stringify({survey:M.name,changes,allUnresolved:s.meta.fconf,allCollisions:s.meta.conflicts})],{type:'application/json'}),'merge-review-'+stamp()+'.json')
   };
-  $('#pre53').onclick=async()=>{try{unchanged(s.guard);const txt=await workText();download(new Blob([txt],{type:'application/json'}),'pre-merge-'+stamp()+'.json')}catch(e){toast(e.message,'w')}}
+  $('#pre53').onclick=async()=>{try{unchanged(s.guard);const txt=await workText();download(new Blob([txt],{type:'application/json'}),'pre-merge-'+stamp()+'.json')}catch(e){toast(say130(e),'w')}}
  }
  return {capture,unchanged,validate,review,bind}
 })();
@@ -5712,7 +5724,7 @@ async function importWork(files,note){if(M&&!AccessQ.allow('다른 기기 작업
  CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('합치기로 대상이 바뀌어 남은 철을 다시 표시했습니다.','n')
  }
  }
- }catch(e){stopWait();toast('합치기 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
+ }catch(e){stopWait();toast('합치기 중단 · '+say130(e),'w')}finally{busyImport=false;stopWait()}}
 /* v39: [저장소 원본 꺼내기] 파일(rawDump16)을 작업 파일 모양으로 바꿔 받음. 전에는 '작업 파일이 아닙니다'로 막혀 꺼낸 자료를 되살릴 길이 없었음.
    묶음(~)은 풀어서 철로 넣고, 풀지 못한 묶음은 빼고 알림 */
 function rawWork39(w,rep,name){
@@ -5731,7 +5743,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
     if(!w||w.schema!=='slr-work/1'&&!(w.schema==='slr-delta/1'&&w.delta?.id&&w.delta.count===w.items?.length)){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
     if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 버전이 모르는 더 새 자료 형식 ${fmtOf(w)}. 최신 버전으로 합치세요)`);continue}
-    try{validRows23(w.items);validShape128(w)}catch(e){rep.files.push(f.name+' · 변환 후 '+e.message);continue}
+    try{validRows23(w.items);validShape128(w)}catch(e){rep.files.push(f.name+' · 변환 후 '+say130(e));continue}
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 최신 버전에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">최신 버전에만 있는 내용은 이 버전에서 빠질 수 있습니다. 이 PC도 최신 버전으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 최신 버전의 파일)`);continue}}
     if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
@@ -5762,7 +5774,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
      const mv33=first?[]:moved33(stage);await commitStage(stage);volFollow124();sameConf124();(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('합치기 완료','',r.add+' 신규 / '+r.chg+' 수정');
      if(applied37)changed37=applied37.key===batch37?1:0;
      rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
-    }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}
+    }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+say130(e)+' · 이전 자료 유지');break}finally{stopWait()}
   }
   if(M)clockCheck();renderAll();
   if(join23&&files.length===1){await modal('<h3>조사에 참여했습니다</h3><p><b>'+esc(join23.name||'')+'</b></p><p>서가 '+join23.sh.toLocaleString()+'개 · 기준표 단위과제 '+join23.cd.toLocaleString()+'건 · 입력된 철 '+join23.n.toLocaleString()+'철을 받았습니다.</p><p class="sm">이 기기에서 입력한 철은 작업 파일로 저장해 관리 PC에 합치면 모입니다.</p>',[{label:'시작하기',v:1,cls:'p'}]);scrollTo(0,0);setTimeout(askLayer45,400);return}  /* v31: 참여한 태블릿도 현장·관리 모드를 물음 */
@@ -5847,7 +5859,7 @@ const flagHtml=(id,skip=[])=>{const f=(checks().flags.get(id)||[]).filter(x=>x!=
 function big41(){if(!M||I.size<CFG.big.warn)return;const k='slr-big41:'+M.sid,had=+lsGet(k)||0;if(had>=2)return;let n=0;for(const x of I.values())if(!x.del)n++;const lvl=n>=CFG.big.strong?2:n>=CFG.big.warn?1:0;if(lvl<=had)return;lsSet(k,String(lvl));
  toast(`이 조사가 ${n.toLocaleString()}철이 되었습니다. 태블릿에서는 한 조사에 2만 철 이하를 권합니다. 남은 서고는 구역별로 새 조사를 만들어 나누세요`,'w')}
 function showSave(){device32();markEnd32();queueMicrotask(big41);if(M&&TAB==='input')preview32();if(M&&TAB==='check')preview32(null,true);const e=$('#saveSt');if(!e)return;
-  if(saveErr){StateP.notify();e.textContent=saveErr;e.className='savest bad';return}
+  if(saveErr){StateP.notify();e.textContent='저장 안 됨';e.className='savest bad'/* v130: 까닭과 할 일은 바로 아래 안내 줄에 나옴. 좁은 머리줄에 같은 긴 문장이 두 번 나오던 것 */;return}
   let s=mode==='ls'?'이 기기에 저장(작은 저장소)':'이 기기에 저장됨';
   if(flushT||unsaved.size&&mode==='idb')s='저장 중…';else if(lastSaved)s+=' '+fmtHM(lastSaved);
   if(DESK)s+=deskErr?' · 자동 백업 안 됨':` · 자동 백업 ${deskLast?fmtHM(deskLast):'대기'}`;
@@ -5867,14 +5879,14 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   if(!t){main=P+(savedHere()?Q('이 ')+'기기에 저장됨 · 파일은 아직':'파일 저장 전')+(unsaved?' '+unsaved.toLocaleString()+'건':'')/* v104: '내보내기 전'만 보여 자료가 저장되지 않은 줄 알기 쉬웠음 */;warn=unsaved>CFG.reminder.unsaved&&!auto/* v47: 설정 한곳(CFG)과 어긋나지 않게 — v46에서 위 띠만 CFG를 쓰고 머리줄 경고는 30·2가 그대로였음 */}
   else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 요청'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');if(unsaved&&savedHere())main=P+Q('이 ')+'기기에 저장됨 · 파일에 없는 것 '+unsaved.toLocaleString()+'건'/* v105: v104는 파일로 한 번도 저장하지 않은 조사에만 '기기에 저장됨'을 보였음 */;warn=unsaved>CFG.reminder.unsaved&&hrs>CFG.reminder.hours&&!auto}
   const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · 다른 기기로 옮길 JSON 파일 내려받기">'+icon13('backup')+'<span class="svt60"><b class="sv76">작업 파일 저장</b><span class="sv76state">'+main+'</span></span></button><small class="dev60">'+esc(dev)+'</small>';
-  if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(x.message,'w'))}
+  if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(say130(x),'w'))}
   e.className='savest'}
 function renderHead(){document.body.classList.toggle('has-m',!!M);const s=$('#svInfo');
-  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v129';return}
+  if(!M){s.innerHTML='';applyMode();$$('#tabs button').forEach(b=>b.disabled=b.dataset.t!=='start');const sm=$('#hd small');if(sm)sm.textContent='목록 만들기 · 대장 점검 · v130';return}
   $$('#tabs button').forEach(b=>b.disabled=false);
   tabOrder();
   s.innerHTML=`<b id="svName111" role="button" tabindex="0" title="${esc(M.name)}">${esc(M.name)}</b><span>${esc(M.org||'')}</span><button type="button" class="chipdev" id="chipDev" title="입력자·라벨 기호 바꾸기"><span class="cd60">이 기기 </span>${esc(M.dev.code)} · ${esc(M.dev.name)}</button>`;applyMode();
-  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v129';
+  const sm=$('#hd small');if(sm)sm.textContent=(document.documentElement.classList.contains('tablet')?'태블릿용 · ':'')+(isLedSurvey()?'대장 점검':'목록 만들기')+' · v130';
   /* v111: 긴 조사 이름은 머리줄에서 잘리는데 끝까지 볼 방법이 없었음 */
   const nm=$('#svName111');nm.onclick=()=>modal(`<h3>조사 이름</h3><p style="overflow-wrap:anywhere">${esc(M.name)}</p>${M.org?`<p class="sm mut">${esc(M.org)}</p>`:''}`,[{label:'닫기'}]);nm.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nm.click()}};
   $('#chipDev').onclick=()=>{go('start');const d=$('#stSetD');if(d){d.open=true;d.scrollIntoView({block:'center'});setTimeout(()=>$('#stWho')?.focus(),50)}}}
@@ -6045,7 +6057,7 @@ async function snapSwap129(k,s){
 function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);dirty38.clear();chg85++; /* v85: 되돌린 뒤 같은 철을 고쳐도 '바뀐 것'이 늘도록, 자동 저장도 되돌린 자료를 쓰도록 */try{clockCheck()}catch(e){quiet(e)}pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}
   if(mode!=='idb'||!DB){return flush().then(()=>!saveErr)} /* v85: 저장 실패를 알리도록 */
   let ok22=false;const meta22=M,snap22=new Map([...I].map(([k,v])=>[k,clone(v)]));
-  saving=saving.catch(()=>{}).then(()=>savePages30(meta22,snap22,false)).then(()=>{lastSaved=now();saveErr='';showSave();ok22=true}).catch(e=>{saveErr='저장 오류: '+e.message;showSave()});
+  saving=saving.catch(()=>{}).then(()=>savePages30(meta22,snap22,false)).then(()=>{lastSaved=now();saveErr='';showSave();ok22=true}).catch(e=>{saveErr=FAIL130+say130(e);showSave()});
   return saving.then(()=>ok22)}
 async function snapHtml(){if(mode!=='idb')return '<p class="sm mut">이 브라우저는 작은 저장소를 써서 복구 지점을 남기지 않습니다. 작업 파일을 자주 저장하세요.</p>';
   const idx=(await snapIndex()).filter(s=>s.sid===M.sid);
@@ -6092,7 +6104,7 @@ async function dirMerge(change){
   /* v44: 합칠 폴더를 새로 골랐는데 이 PC의 자동 저장 파일은 다른 곳(또는 없음)이면, 폴더 하나로 주고받도록 이 PC 파일도 두기를 권함 */
   const offer44=async()=>{if(!picked||READONLY||!M)return;try{if(fsh){const p=await h.resolve(fsh);if(p&&p.length===1)return}}catch(e){quiet(e)}toast(`이 PC의 자동 저장 파일도 폴더 ‘${h.name}’에 두면, 다른 PC도 [모두 합치기] 한 번으로 이 PC 내용을 가져갑니다.`,'',{label:'이 PC 파일도 두기',fn:()=>dirMine()})};
   if(!await dirPerm(h,'read')){toast('폴더를 읽을 권한이 없습니다. 다시 눌러 [허용]을 골라 주세요.');return}
-  let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+e.message);return}
+  let L;try{L=await dirScan(h)}catch(e){toast('폴더를 읽지 못했습니다: '+say130(e));return}
   const best=new Map();let own=0,other=0,bad=0,old=0,done=0;
   for(const x of L){if(x.bad||x.schema!=='slr-work/1'){bad++;continue}
     const fid=x.fid;
@@ -6116,7 +6128,7 @@ async function dirMine(){if(READONLY||!M)return;
     const fh=await h.getFileHandle(nm+'.json',{create:true});
     fsh=fh;fshOk=true;kvPut('fsh',fh);await autoWrite(true);
     toast(`폴더 ‘${h.name}’에 이 PC의 자동 저장 파일을 만들었습니다. 바뀔 때마다 1분 안에 씁니다.`)}
-  catch(e){toast('폴더에 파일을 만들지 못했습니다: '+e.message)}
+  catch(e){toast('폴더에 파일을 만들지 못했습니다: '+say130(e))}
   renderStart();renderBanner()}
 function dirHtml(){if(!dirSupported())return '';
   return `<h3>공유 폴더로 합치기</h3><p class="sm">${dirh?`폴더: <b>${esc(dirh.name)}</b>${M.dirT?` · 마지막 확인 ${fmtT(M.dirT)}`/* v39: 폴더를 살핀 시각이라 '합치기'로 쓰면 취소·실패·새 파일 없음에도 합친 것처럼 보였음 */:''}`:'정하지 않음'}</p>
@@ -6591,7 +6603,7 @@ function renderStart(){
     <h3>이 PC에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stArchGo">이 조사 보관하고 새 조사 만들기 · 다른 조사 열기</button></div>
     <details class="more danger" id="stDangerD" style="margin-top:12px"><summary>조사 지우기</summary><p class="sm">이 PC에서 지금 조사를 지웁니다. 지우기 전에 복구 지점을 남깁니다. 작업 파일로 저장하지 않은 변경이 있으면 지우기 창에 빨갛게 알립니다.</p><div class="row"><button class="btn w" id="stWipe">이 PC에서 조사 지우기</button></div></details>
-    <p class="xs mut" style="margin-top:8px">v129 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
+    <p class="xs mut" style="margin-top:8px">v130 · 자료 판 ${esc(VER)} · 저장 방식 ${mode==='idb'?'IndexedDB':'localStorage'}</p>
    </div>
   </div>`;
   $$('#startHome .steps [data-go],#goNext,#goInput,#goCheck').forEach(b=>b.onclick=()=>go(b.dataset.go));{const b=$('#startHome [data-last124]');if(b)b.onclick=()=>ckOpen(b.dataset.last124)}if($('#stMap'))wireRack($('#stMap'),true);
@@ -7211,7 +7223,7 @@ function formVals(){const y1=yy2(fEl('Y1').value),y2=yy2(fEl('Y2').value);
   return {title:fEl('Title').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:vol70(fEl('Vol').value),
    dept:(fEl('Dept').dataset.keep58&&fEl('Dept').dataset.keep58===fEl('Dept').value.trim()?fEl('Dept').value.trim():nmResolve('dept',fEl('Dept').value.trim())),task:(fEl('Task').dataset.keep58&&fEl('Task').dataset.keep58===fEl('Task').value.trim()?fEl('Task').value.trim():nmResolve('task',fEl('Task').value.trim())),ret:normRet(fEl('Ret').value)||'',reg:F.reg,regNo:fEl('RegNo').value.trim(),form:F.form,cond:F.cond.slice(),note:fEl('Note').value.trim(),x:getXVals(F.mode==='edit'&&I.get(F.id)?I.get(F.id).x:null)}}
 let composing50=false;
-// v129. Keep data entry and persistence in the original handlers.
+// v130. Keep data entry and persistence in the original handlers.
 function carryHint82(){
  const out=$('#hint82'),fields=[['Y1','연도'],['Y2','연도'],['Dept','부서'],['Task','과제'],['Ret','보존기간']];
  const names=[...new Set(fields.filter(([k])=>fEl(k).value&&fEl(k).classList.contains('carried')).map(x=>x[1]))];
@@ -8398,7 +8410,7 @@ $('#outForm').onclick=async()=>{const R=outRows();if(R.length){M.outT=now();mark
 $('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
   const F=form();try{const {heads,rows}=formCsvRows(F,R);
   if(await csvSave(`${fileSafe(F.name)}_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'목록대장')){M.outT=now();markMeta();$('#outMsg').textContent=`${R.length.toLocaleString()}철을 ‘${F.name}’ 양식의 열 순서로 CSV 저장했습니다${$('#outSplit45')?.checked?' · CSV는 시트가 없어 부서별로 나누지 않고 한 표로 저장합니다':''}.`}}
-  catch(err){toast('CSV 저장 중단 · '+err.message,'w')}};
+  catch(err){toast('CSV 저장 중단 · '+say130(err),'w')}};
 $('#outLedger').onclick=async()=>{const R=outRows();if(!R.length)return toast(outScope()==='ok'?'확정된 철이 없습니다 (왼쪽 범위에서 ‘전부’를 고르면 확정 안 된 철도 나갑니다)':'철이 없습니다','n');
   /* 양식에서 전수조사 결과 칸을 빼고 저장. 휴대폰 점검 관리자 화면 ‘대장 불러오기’가 이 머리글을 읽음 */
   /* v32: 위치다름으로 찾은 철은 실제로 찾은 서가로 내보내고 비고에 대장 서가를 남김 (전에는 틀린 대장 서가 그대로 나가 다음 점검자가 옛 서가에서 다시 찾음) */
@@ -9588,7 +9600,7 @@ async function ledCsv(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)r
   waitUI('CSV 작성');await delayFrame();
   try{const {heads,rows}=formCsvRows(F,R,{sheet:F.sheet,cell:ledCell61(moved)});
     await csvSave(`점검결과_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'점검 결과')}
-  catch(err){toast('CSV 저장 중단 · '+err.message,'w')}finally{stopWait()}}
+  catch(err){toast('CSV 저장 중단 · '+say130(err),'w')}finally{stopWait()}}
 /* v39: 점검 결과 엑셀도 CSV처럼 두 번 누름 막기·진행 창·오류 알림 (예전엔 두 번 누르면 파일 둘, 오류는 말없이) */
 /* v66: 점검을 해마다 하면 결과 칸 묶음이 여럿이라 결과 엑셀만 보고는 이번 점검이 어느 칸인지 몰랐음 → '몇 번째 결과 칸(어느 열부터)'과 지난 차수 위치를 함께 적음 */
 function round66(lg=M&&M.ledger){if(!lg)return '';const ord=['첫','두','세','네','다섯'],o=i=>ord[i]?ord[i]+' 번째':(i+1)+'번째';
@@ -9596,7 +9608,7 @@ function round66(lg=M&&M.ledger){if(!lg)return '';const ord=['첫','두','세','
  const me=lg.use<0?`오른쪽 끝에 붙인 결과 칸${at?' ('+at+')':''}`:`${o(lg.use)} 결과 칸${at?' ('+at+')':''}`;
  return '이번 점검: '+me+(old.length?' · 지난 점검 결과 칸: '+old.join(', '):'')}
 async function ledXlsx(){if(ledXlsx.busy)return;ledXlsx.busy=1;ledXlsx.w=0;
-  try{await ledXlsx39()}catch(e){toast('엑셀 저장 중단 · '+e.message+' (작업 파일을 먼저 저장한 뒤 다시 누르세요)','w')}finally{ledXlsx.busy=0;if(ledXlsx.w)stopWait()}}
+  try{await ledXlsx39()}catch(e){toast('엑셀 저장 중단 · '+say130(e)+' (작업 파일을 먼저 저장한 뒤 다시 누르세요)','w')}finally{ledXlsx.busy=0;if(ledXlsx.w)stopWait()}}
 async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
   if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const mvC=TAB==='out'?$('#outMoved'):$('#ckMoved');const moved=!!(mvC&&mvC.checked);
@@ -10148,7 +10160,7 @@ const LedgerExport53=(()=>{
   const make=(start,end)=>rows.slice(start,end).map(x=>[x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검',...defs.map(d=>d[1](x)??'')]);
   waitUI('정렬 결과 준비');
   try{const blob=await excel30([{name:'대장정렬',cols,length:rows.length,split:true,make}],10000);await download(blob,name)}
-  catch(e){toast('분할 출력 중단 · '+e.message,'w')}finally{stopWait()}
+  catch(e){toast('분할 출력 중단 · '+say130(e),'w')}finally{stopWait()}
  }
  return {save}
 })();
@@ -10899,7 +10911,7 @@ function studio38(){
  const wait112=o=>!!o&&Room112.parked(o),lim112=()=>doc.rooms112?.length?8000:200,fileSafe112=t=>t.replace(/[^\p{L}\p{N}-]+/gu,'');let area112='',seen112=-1;
  let doc=good(saved)?saved:first42?make42(original,first42):clone(original),sel=doc.objects.length?0:-1,iso=false,angle=0,zoom=1,drag=null,scale=1,dirty=false,over=false,rout44=[],supp44=false;
  if(!M.draw44&&saved!=null&&good(saved)&&M===base&&!READONLY&&!LOCK_LOST){M.draw44={d:clone(saved),t:+lsGet(key+':t')||1,by:M.dev.id};markMeta()} /* v19: 이 기기에만 있던 예전 도면을 작업 파일로 옮김 */
- dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v129</span><button id="draw112">치수로 그리기</button><button id="exit38">닫기</button></header>
+ dlg.id='studio38';dlg.innerHTML=`<header><b>서가 도면</b><button id="flat38">평면</button><button id="iso38">3D</button><button id="front39">정면도</button><button id="solo39">한 열 보기</button><select id="area112" aria-label="볼 방" hidden></select><button id="turn38">시점 회전</button><span class="ver44 xs" style="align-self:center;opacity:.75;white-space:nowrap">v130</span><button id="draw112">치수로 그리기</button><button id="exit38">닫기</button></header>
  <div class="work38"><div style="min-width:0"><details id="panel42" style="padding:10px;background:#edf6f5;color:#12434a;border-radius:9px;margin-bottom:6px"><summary style="cursor:pointer;font-weight:700" id="summary42">서가 묶음 구성</summary><div class="line38"><label>한 면의 열 수<input type="number" min="1" max="16" id="bays42" style="width:68px"></label><select id="sides42" aria-label="사용 면"><option value="1">A면만</option><option value="2">A면 → B면</option></select><select id="dir42" aria-label="칸 번호 방향"><option value="0">위에서 아래로</option><option value="1">아래에서 위로</option></select><label>전체 랙 칸 수 · 고르면 바로 적용<select id="bulk43"><option value="">기존 유지 · 새 서가 자동</option></select></label></div><p>01-01부터 01-05까지 한 세로열입니다. 자동 구성에서 비어 있는 번호는 자리만 표시합니다.</p><label>랙별 번호대 직접 지정 · 한 줄이 한 서가 묶음, / 뒤는 B면<textarea id="manual42" maxlength="12000" rows="3" style="width:100%;font:inherit" placeholder="01-04 / 05-08&#10;09,10,15 / 16-18"></textarea></label><small>직접 지정하면 위의 열 수와 사용 면보다 입력한 번호대가 우선합니다. 비우면 자동 구성됩니다.</small><pre style="white-space:pre-wrap;font:inherit;max-height:150px;overflow:auto" id="hint42" role="status"></pre><div class="line38"><button id="fill42">미리보기를 입력칸에 복사</button><button class="solid38" id="apply42">서가 묶음 구성 적용</button></div></details><div id="nav42" class="line38" style="margin-bottom:6px"><select id="rack42" aria-label="랙 선택"></select><button id="a42">A면</button><button id="b42">B면</button><span id="range42"></span></div><div id="bar43"><div class="line38"><label for="select43">고른 서가 칸 수</label><button id="minus43" aria-label="한 칸 줄이기">−</button><select id="select43" aria-label="고른 서가 칸 수"></select><button id="plus43" aria-label="한 칸 늘리기">＋</button></div><small id="note43" role="status"></small></div><div id="view38"></div><section id="loc40"><b id="state40"></b><div class="line38"><select id="face40" aria-label="면"></select><select id="bay40" aria-label="련"></select><select id="level40" aria-label="칸"></select><button id="look40" class="solid38">칸 찾기 · 번호 바꾸기</button></div><small>정면도나 3D에서 칸을 누르세요. 번호 앞부분은 세로열, 뒷부분은 칸입니다. 세로열 도면의 방향은 서가 묶음 구성에서 지정합니다. 작은 칸은 위 목록에서 선택하세요.</small></section><div class="line38" style="margin-top:8px"><button id="minus38">−</button><button id="fit38">맞춤</button><button id="plus38">＋</button><button id="undo38">실행 취소</button><button id="rotq44" title="선택 대상 90° 회전 (R)">↻ 회전</button><button id="dup44" title="선택 대상 복제 (D)">⧉ 복제</button><button id="reset38">현재 배치 불러오기</button></div><div id="msg38" role="status"></div><div id="read39" role="status"></div><details id="room44" open><summary>서고 공간 설정</summary><div class="line38"><label>서고 가로 mm<input type="number" id="rw44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 12000"></label><label>서고 세로 mm<input type="number" id="rh44" min="1000" max="100000" step="100" inputmode="numeric" placeholder="예: 8000"></label></div><div class="line38"><button id="fit44">서가에 맞춰 공간 크기</button><button id="pack44">공간에 맞춰 자동 정렬</button><button id="clear44">공간 설정 지우기</button></div><p id="roomnote44" class="xs"></p></details><details id="layout39"><summary>통로 폭 설정 및 서가 정렬</summary><div class="line38"><label>그룹당 열 수<input type="number" id="per39" value="6"></label><label>열 사이 mm<input type="number" id="gap39" value="800"></label><label>중앙통로 mm<input type="number" id="main39" value="1600"></label></div><button id="align39">통로 기준으로 자동 정렬</button><p>이동식은 그룹 안에서 선택 열 뒤 또는 가운데에 통로를 열며 나머지 간격은 50mm로 가정합니다. 실측 후 조정하세요.</p></details>
 <details><summary>규격 근거 및 도면 읽기</summary><p>국가기록원 NAK 11:2025 4.5.2는 열 사이 700~1,000mm, 중앙통로 1,500~2,000mm를 권장합니다. 간격은 선택한 서가와 나란한 인접 서가 외곽 사이 거리이며 장애물은 따로 확인하세요.</p><p>MF 규격은 나라장터 R26BK01766649의 마이크로필름 서고 설치 사례에서 외형과 련 수를 가져왔습니다. 6칸은 신규 선반 예시이며 바닥 이격과 일반 서가 치수는 조정용 초기값입니다. 도면의 자리 수는 련 수 × 칸 수 × 면 수로 계산합니다. 서류별 실제 배가 칸이나 허용 하중을 의미하지 않습니다.</p></details>
 <small>평면에서 대상을 끌거나 좌표로 옮기세요. 3D는 같은 좌표를 입체로 보여 줍니다. 격자 한 칸은 500mm입니다. 기존 좌표는 환산한 초안입니다. 샘플 규격은 실측 후 바꾸세요. 정렬을 실행하면 도면의 서가 위치가 바뀝니다.</small></div>
@@ -11446,7 +11458,7 @@ function studio38(){
  el('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  try{if(file.size>6000000)throw Error();const p=JSON.parse(await file.text());if(!['shelf-drawing/1','shelf-drawing/2','shelf-drawing/3','shelf-drawing/4','shelf-drawing/5','shelf-drawing/6'].includes(p.schema)||!good(p.doc))throw Error();
  if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!await ask61('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?',{ok:'그래도 불러오기'})){e.target.value='';return}
- edit(()=>{ctl42('panel').open=false;doc=p.doc;sel=doc.objects.length?0:-1;if(doc.plan42){for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;face40=bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;elevation=true;iso=solo=false}})}catch{msg('유효한 도면 파일(JSON) 파일을 선택하세요.')}e.target.value=''};
+ edit(()=>{ctl42('panel').open=false;doc=p.doc;sel=doc.objects.length?0:-1;if(doc.plan42){for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;face40=bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;elevation=true;iso=solo=false}})}catch{msg('도면 파일이 아니거나 깨졌습니다. [도면 파일(JSON)]로 저장한 파일을 고르세요.')}e.target.value=''};
  const svg=()=>new Blob([art(false)],{type:'image/svg+xml;charset=utf-8'});
  el('svg').onclick=()=>download(svg(),name()+'.svg');
  el('png').onclick=async()=>{
@@ -12268,7 +12280,7 @@ async function writeReview34(x,leg,result,actual,note){
  const base=M;try{M=meta;versionItem(a);if(result!=='일치')invalidate(l.to)}finally{M=base}
  await commitStage({meta,items,ids:new Set([a.id])});toast(x.id+' · 재검수 '+result+' 저장');
  return true
- }catch(err){stopWait();toast('재검수 저장 실패 · '+err.message,'w');return false}
+ }catch(err){stopWait();toast('재검수 저장 실패 · '+say130(err),'w');return false}
  finally{lock33=false}
 }
 function events34(x){
@@ -12327,7 +12339,7 @@ async function export34(rows,csv=false){
  }
  if(jobCancel)throw Error('취소');
  if(await download(blob,file+(csv?'.csv':'.xlsx'))!==false)toast('이동 이력 '+count.toLocaleString()+'건 · '+(csv?'CSV':'Excel')+' 저장 요청')
- }catch(err){toast('내보내기 중단 · '+err.message+(csv||jobCancel?'':' · CSV도 이용할 수 있습니다.'),'w')}finally{stopWait()}
+ }catch(err){toast('내보내기 중단 · '+say130(err)+(csv||jobCancel?'':' · CSV도 이용할 수 있습니다.'),'w')}finally{stopWait()}
 }
 
 function panel34(p,d,el){
@@ -13118,11 +13130,11 @@ async function boot(){
   const ok=await dbOpen();
   if(ok)await uiPrefsLoad();
  let lite=false;try{lite=sessionStorage.getItem('lite29')==='1';sessionStorage.removeItem('lite29')}catch{}
- if(lite&&ok&&!dirty23&&!content321){M=await idbGet('meta');if(M){READONLY=true;$('#saveSt').textContent='경량 조회';try{await browse29(curShelf(),[''],true)}catch(e){blockScreen('<h3>경량 조회 오류</h3><p>'+esc(e.message)+'</p>',[{label:'전체 편집으로',fn:()=>reopen321()}])}return}}
+ if(lite&&ok&&!dirty23&&!content321){M=await idbGet('meta');if(M){READONLY=true;$('#saveSt').textContent='경량 조회';try{await browse29(curShelf(),[''],true)}catch(e){blockScreen('<h3>경량 조회 오류</h3><p>'+esc(say130(e))+'</p>',[{label:'전체 편집으로',fn:()=>reopen321()}])}return}}
   if(ok){try{const d=await idbGetAll();if(d.meta){lsSet('slr-idb','1');M=d.meta;I=d.items;let bq=0;try{bq=await BatchQ.restore()}catch(e){quiet(e);setTimeout(()=>toast('일괄 작업 기록 일부를 되살리지 못했습니다. 최근 일괄 작업 결과를 확인하세요','w'),1500)}const nj=bq+journalRecover();if(nj){RECOVERED=nj;for(const id of pendItems)unsaved.add(id);metaUns=pendMeta.v}}fsh=d.fsh||null;try{dirh=(await idbGet("dirh"))||null}catch(e){quiet(e)}
       if(fsh){try{fshOk=(await fsh.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fshOk=false}}}
     catch(e){READONLY=true;M=null;I.clear();
-      blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(e&&e.message||'')})</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
+      blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(say130(e))})</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
   else if(lsGet('slr-idb')==='1'){READONLY=true;
     blockScreen(`<h2>이 PC의 저장소를 열지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다.</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
   else mode='ls';
@@ -13648,7 +13660,7 @@ function opRun(k){/* v39: 막힌 까닭을 한 줄로 뭉뚱그렸음 → 원인
  if(M&&uiMode()==='field'&&!FIELD34.has(k)&&!AccessQ.allow((TOOLS34.find(t=>t[0]===k)||[k,'작업 도구'])[1],()=>opRun(k)))return;/* v62 */
  if(!M||READONLY||LOCK_LOST||busyImport)return toast(!M?'조사를 먼저 시작하거나 불러오세요':busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 누르세요':LOCK_LOST?'다른 창에서 이 조사를 쓰고 있어 이 창은 멈췄습니다':'보기 전용으로 열려 있어 바꿀 수 없습니다','w');Promise.resolve().then(()=>(m=>m[k]?m[k]():toast('이 판에는 없는 도구입니다. [작업 도구]에서 다시 고르세요','n'))({/* v62: 없는 이름(옛 즐겨찾기 excel 등)이면 TypeError만 떴음 */
  exports:()=>exportHub19(),joinfiles:()=>joinFiles30(),lock:()=>{const b=document.createElement('button');b.dataset.p54='workQ';b.hidden=true;document.body.append(b);b.click();b.remove()},dmerge:()=>deptMerge58(),rounds:()=>actions49('rounds'),collect:()=>collect65(),compare:()=>{/* v62: 현장 모드에서 말없이 관리 모드로 바꿨음 → 위 관리 모드 확인으로 */TD.filter='fconf';go('tidy');renderFconf()},performance:perf29,stream:export29,resume:async()=>{const c=await idbGet('pending29');if(!c)return toast('중단된 분할 읽기가 없습니다');const v=await modal('<h3>분할 읽기 '+c.n+'묶음 저장됨</h3><p>동일 JSONL을 선택하면 저장 지점부터 이어 읽습니다.</p>',[cancel27,{label:'임시 자료 삭제',v:2},yes27('다시 선택')]);if(v===2)await clear29(c);if(v===1){const a=await pickFiles('.jsonl');if(a.length)await importWork(a)}},projects:projects27,rules:policy27,qa:()=>{const q=anomalies27(all27());return table27('품질 후보',qc27,q,q.length+'건 · 같은 서가·연도·부서의 직전 40건과 비교합니다. 자동 수정하지 않습니다.')},sample:sample27,plan:plan27,report:report27,zip:()=>actions49("zip"),trial:()=>actions49("trial"),points:()=>actions49("points"),backupMenu:()=>actions49("backupMenu"),changes:changes23,health:()=>diagnose(false),drafts:()=>opRows('drafts'),trash:()=>opRows('trash'),again:()=>opRows('again'),insert:insertOne,undo:()=>opRows('undo'),zone:zones,base:()=>{snapTake('전체 기준본 저장 전');return bundleExport(true)}/* v62: 기준본을 새로 잡기 전 복구 지점이 없었음 */,delta:()=>bundleExport(false),import:async()=>{const files=await pickFiles('.json,.jsonl,.zip',true);if(files?.length)await importWork(files)},handoff:handoff,final:()=>diagnose(true)
- })).catch(e=>{stopWait();toast(e.message,'w')})}
+ })).catch(e=>{stopWait();toast(say130(e),'w')})}
 function opRows(k,page=0,q=''){
  const titles={drafts:'기기에 저장한 초안',trash:'휴지통과 삭제 충돌',again:'재조사 대상',undo:'최근 일괄 작업 12개'};
  const A=k==='drafts'?Object.values(drafts()):k==='undo'?M.batches||[]:[...I.values()].filter(a=>k==='trash'?a.del||a.hold:!a.del&&(a.chk==='없음'||a.chk==='위치다름'||a.rv==='back'||a.reviewNote&&!a.reviewNote.done));
@@ -14215,7 +14227,7 @@ async function refresh321(){
   else if(t==='input'){renderList();renderTodayCnt();renderShelfDone()}
   key28='';status28();showSave();uxRemember();
   toast('화면 새로 고침 완료 · 현재 위치 유지')
- }catch(err){toast('화면 새로 고침 중단 · '+err.message,'w')}
+ }catch(err){toast('화면 새로 고침 중단 · '+say130(err),'w')}
  finally{refreshing321=false}
 }
 document.addEventListener('keydown',e=>{
@@ -14241,7 +14253,7 @@ function draw32(){
  if(['input','hub','check','move'].includes(k)){go(k);window.scrollTo(0,0)}
  else if(k==='find')$('#gsBtn').click();
  else if(k==='map')$('#uxGoMap').click();
- else if(k==='save')saveWork().catch(e=>toast(e.message,'w'));
+ else if(k==='save')saveWork().catch(e=>toast(say130(e),'w'));
  else opRun(k)
  })
 }
@@ -14439,7 +14451,7 @@ async function finish32(initial=0){
  mount37(report,initial===1?1:0,(k,x)=>{open=[k,x];$('#modalBox .acts button[data-i="0"]').click()});
  const action=await pending;
  if(open)return jump37(...open);
- if(action==='compact')return fastLedger32();if(action==='save')try{await saveWork()}catch(e){toast(e.message,'w')}else if(action)opRun(action)
+ if(action==='compact')return fastLedger32();if(action==='save')try{await saveWork()}catch(e){toast(say130(e),'w')}else if(action)opRun(action)
 }
 function target32(reason){
  const el=({제목누락:'fTitle',연도확인:'fY1',연도:'fY1',보존기간:'fRet',보존기간누락:'fRet',권호:'fVol',필수값:$('#fTitle').value?'fY1':'fTitle'})[String(reason).replace(/\s/g,'')];
@@ -14477,7 +14489,7 @@ async function fastLedger32(){
  rows.push([x.id,x.lsn,x.shelf,x.title,dNow58(x.dept),x.y1,x.y2,retL(x.ret),x.lbox,TS.chk[1](x),TS.real[1](x),TS.cnote[1](x),TS.cAt[1](x),TS.cBy[1](x),TS.qty[1](x),packTxt(x),locOf(x),x.vol,x.regNo])
  }return rows
  }}]);await download(blob,'대장점검표_'+fileSafe(M.name)+'_'+stamp()+'.xlsx')
- }catch(e){toast('대장 출력 중단 · '+e.message,'w')}finally{stopWait()}
+ }catch(e){toast('대장 출력 중단 · '+say130(e),'w')}finally{stopWait()}
 }
 function exitRisk32(){
  if(!M||READONLY||LOCK_LOST)return false;
@@ -14756,7 +14768,7 @@ const AccessQ=(()=>{
   const q=k=>el.querySelector('#'+k+'Q');
   q('split').onclick=async()=>{
    q('split').disabled=true;q('parts').textContent='변경분을 확인하고 있습니다';
-   try{q('parts').textContent=await splitQ(+q('size').value)||'저장 취소'}catch(e){q('parts').textContent=e.message}finally{q('split').disabled=false}
+   try{q('parts').textContent=await splitQ(+q('size').value)||'저장 취소'}catch(e){q('parts').textContent=say130(e)}finally{q('split').disabled=false}
   };
   for(const k of ['log','samples'])q(k).onclick=()=>download(new Blob([JSON.stringify(get(k,[]),null,2)],{type:'application/json'}),k+'-'+stamp()+'.json');
   q('erase').onclick=async()=>{if(await ask61('이 작업자의 평가 기록을 지울까요?',{ok:'지우기',danger:1})){put('samples',[]);close()}};
@@ -15357,7 +15369,7 @@ async function exportHub19(){
   $('#pre20Go')?.addEventListener('click',e=>{const f=e.currentTarget.dataset.f20;close();setTimeout(()=>{TD.filter=f||'all';TD.page=0;TD.q='';go('tidy')},0)});
   const close=()=>$('#modalBox .acts button')?.click();
   const find=k=>G.flatMap(g=>g[1]).find(x=>x.k===k);
-  for(const b of $$('#modalBox [data-x19]'))b.onclick=()=>{const x=find(b.closest('tr').dataset.k19);if(!x||x.off)return;const f=x[b.dataset.x19];close();setTimeout(()=>{try{const r=f();r&&r.catch&&r.catch(e=>toast(e.message,'w'))}catch(e){toast(e.message,'w')}},60)};
+  for(const b of $$('#modalBox [data-x19]'))b.onclick=()=>{const x=find(b.closest('tr').dataset.k19);if(!x||x.off)return;const f=x[b.dataset.x19];close();setTimeout(()=>{try{const r=f();r&&r.catch&&r.catch(e=>toast(say130(e),'w'))}catch(e){toast(say130(e),'w')}},60)};
   for(const b of $$('#modalBox [data-p54=backup]'))b.addEventListener('click',()=>setTimeout(close,0));
   await wait}
 StateP.bind('export19',exportHub19);
@@ -15390,7 +15402,7 @@ async function joinFiles30(){if(!M)return;
     try{await flush();for(const x of L){const w=JSON.parse(JSON.stringify(workFile()));w.join30={who:x.who,code:x.code};const txt=await protected23(w);
         await download(new Blob([txt],{type:'application/json'}),`참여_${fileSafe(M.name)}_${x.code}_${fileSafe(x.who)}.json`);given[x.code]=x.who;await new Promise(r=>setTimeout(r,350))}
       try{localStorage.setItem(join30Key(),JSON.stringify(given))}catch{}
-      toast(`참여 파일 ${L.length}개를 만들었습니다 (${L.map(x=>x.code+' '+x.who).join(', ')})`)}catch(err){toast('참여 파일을 만들지 못했습니다: '+err.message,'w')}
+      toast(`참여 파일 ${L.length}개를 만들었습니다 (${L.map(x=>x.code+' '+x.who).join(', ')})`)}catch(err){toast('참여 파일을 만들지 못했습니다: '+say130(err),'w')}
     if(real)real.call(btn,e)}}
   await p}
 
@@ -15561,7 +15573,7 @@ boot().then(async()=>{
  draw32();if(M&&!READONLY&&RECOVERED){
  try{await flush();validRows23([...I.values()]);if(saveErr)throw Error(saveErr);
  if(RECOVERED)toast('저장 중이던 변경 '+RECOVERED+'건 복구 · 저장 확인 완료')}
- catch(e){warnLost('복구 검사 실패 · '+e.message)}
+ catch(e){warnLost('복구 검사 실패 · '+say130(e))}
  }
 });
 }

@@ -24,7 +24,7 @@ async function actions49(k,id=''){
  if(exporting49)return toast('이미 파일을 준비하고 있습니다','n');
  exporting49=true;
  try{if(k==='json')return await exportJson49();if(k==='zip'||k==='trial')return await package23(k==='trial')}
- catch(e){toast('저장 중 오류 · '+e.message,'w')}finally{exporting49=false}
+ catch(e){toast('저장 중 오류 · '+say130(e),'w')}finally{exporting49=false}
 }
 async function exportJson49(){const who32=identity32,at32=rev32();
   const blob=new Blob([await workText()],{type:'application/json'});
@@ -205,7 +205,7 @@ function waitUI(label,n=0,total=1,cancel=true){
 }
 function stopWait(){$('#opWait')?.remove();killJob=null}
 /* v129: 되돌리기·조사 바꾸기는 사본을 만든 뒤 자료를 갈아 끼우는데, 디스크를 기다리는 사이 [입력]에서 저장한 철이 사본에도 새 자료에도 없이 사라졌음 → 끝날 때까지 화면을 막음 */
-async function hold129(label,fn){if(busyImport)return toast('다른 작업이 끝난 뒤 다시 하세요','n');busyImport=true;waitUI(label,0,1,false);try{return await fn()}catch(e){toast(label+' 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
+async function hold129(label,fn){if(busyImport)return toast('다른 작업이 끝난 뒤 다시 하세요','n');busyImport=true;waitUI(label,0,1,false);try{return await fn()}catch(e){toast(label+' 중단 · '+say130(e),'w')}finally{busyImport=false;stopWait()}}
 function workerTask(code,data){
  return new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let wk;
  const done=(f,v)=>{wk?.terminate();URL.revokeObjectURL(url);killJob=null;f(v)};
@@ -257,7 +257,7 @@ const MergeGuard53=(()=>{
    for(const id of s.ids){const a=I.get(id),b=s.items.get(id);if((b.del&&a&&!a.del)||(b.hold&&!a?.hold))changes.push({id,title:b.title,action:b.hold?'보류':'삭제'})}
    download(new Blob([JSON.stringify({survey:M.name,changes,allUnresolved:s.meta.fconf,allCollisions:s.meta.conflicts})],{type:'application/json'}),'merge-review-'+stamp()+'.json')
   };
-  $('#pre53').onclick=async()=>{try{unchanged(s.guard);const txt=await workText();download(new Blob([txt],{type:'application/json'}),'pre-merge-'+stamp()+'.json')}catch(e){toast(e.message,'w')}}
+  $('#pre53').onclick=async()=>{try{unchanged(s.guard);const txt=await workText();download(new Blob([txt],{type:'application/json'}),'pre-merge-'+stamp()+'.json')}catch(e){toast(say130(e),'w')}}
  }
  return {capture,unchanged,validate,review,bind}
 })();
@@ -430,7 +430,7 @@ async function importWork(files,note){if(M&&!AccessQ.allow('다른 기기 작업
  CKS.cid=next?.id||'#end';CKS.hist=[];renderCheck();uxRemember();toast('합치기로 대상이 바뀌어 남은 철을 다시 표시했습니다.','n')
  }
  }
- }catch(e){stopWait();toast('합치기 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
+ }catch(e){stopWait();toast('합치기 중단 · '+say130(e),'w')}finally{busyImport=false;stopWait()}}
 /* v39: [저장소 원본 꺼내기] 파일(rawDump16)을 작업 파일 모양으로 바꿔 받음. 전에는 '작업 파일이 아닙니다'로 막혀 꺼낸 자료를 되살릴 길이 없었음.
    묶음(~)은 풀어서 철로 넣고, 풀지 못한 묶음은 빼고 알림 */
 function rawWork39(w,rep,name){
@@ -449,7 +449,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
     if(!w||w.schema!=='slr-work/1'&&!(w.schema==='slr-delta/1'&&w.delta?.id&&w.delta.count===w.items?.length)){rep.files.push(`${f.name}: 목록 작성 작업 파일이 아닙니다`+(w&&w.schema?` (${w.schema})`:''));continue}
     if(!Array.isArray(w.items)||(w.conflicts!=null&&!Array.isArray(w.conflicts))){rep.files.push(`${f.name}: 작업 파일 내용이 올바르지 않습니다`);continue}
     if(migrate(w,w.items)===null){rep.files.push(`${f.name}: 건너뜀 (이 버전이 모르는 더 새 자료 형식 ${fmtOf(w)}. 최신 버전으로 합치세요)`);continue}
-    try{validRows23(w.items);validShape128(w)}catch(e){rep.files.push(f.name+' · 변환 후 '+e.message);continue}
+    try{validRows23(w.items);validShape128(w)}catch(e){rep.files.push(f.name+' · 변환 후 '+say130(e));continue}
     if(w.app&&verCmp(w.app,VER)>0){const v=await modal(`<h3>더 최신 버전에서 저장한 작업 파일입니다</h3><p><b>${esc(f.name)}</b><br>파일의 판 ${esc(w.app)} · 지금 화면 ${esc(VER)}</p><p class="sm">최신 버전에만 있는 내용은 이 버전에서 빠질 수 있습니다. 이 PC도 최신 버전으로 바꾼 뒤 합치기를 권합니다.</p>`,[{label:'건너뛰기',v:false,cls:'p'},{label:'그래도 합치기',v:true}]);if(!v){rep.files.push(`${f.name}: 건너뜀 (더 최신 버전의 파일)`);continue}}
     if(w.at&&w.at-now()>CLOCK_TOL)rep.files.push(`⚠ ${f.name}: 파일을 저장한 PC 시계가 이 PC보다 ${clockGap(w.at-now())}쯤 앞서 있습니다. 두 PC의 날짜·시간을 맞추세요. 그대로 두면 먼저 고친 값이 나중에 고친 값을 덮을 수 있습니다`);
     const first=!M;
@@ -480,7 +480,7 @@ async function receive(files,note){files=[...files];/* v39: 변경분 ZIP 조각
      const mv33=first?[]:moved33(stage);await commitStage(stage);volFollow124();sameConf124();(rep.mv33??=[]).push(...mv33);if(!first&&(w.at||0)>(M.seenT||0)){M.seenT=w.at;markMeta()}if(first)join23={n:listItems().length,sh:Object.keys(M.shelves||{}).length,cd:(Array.isArray(M.codes)?M.codes.length:M.codes?.tasks?.length||0),name:M.name};AccessQ.event('합치기 완료','',r.add+' 신규 / '+r.chg+' 수정');
      if(applied37)changed37=applied37.key===batch37?1:0;
      rep.t44a=(rep.t44a||0)+r.add;rep.t44c=(rep.t44c||0)+r.chg;rep.files.push(f.name+' · 저장 확인 · 신규 '+r.add+' · 수정 '+r.chg+' · 동일 '+r.same+' · 신규 번호 충돌 '+r.conf+' · 기존 충돌 재확인 '+(r.prior50||0)+' · 검토 '+ctx.n)
-    }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+e.message+' · 이전 자료 유지');break}finally{stopWait()}
+    }catch(e){stopWait();if(first)M=null;rep.files.push(f.name+' · '+(jobCancel?'취소':'반영 실패')+' · '+say130(e)+' · 이전 자료 유지');break}finally{stopWait()}
   }
   if(M)clockCheck();renderAll();
   if(join23&&files.length===1){await modal('<h3>조사에 참여했습니다</h3><p><b>'+esc(join23.name||'')+'</b></p><p>서가 '+join23.sh.toLocaleString()+'개 · 기준표 단위과제 '+join23.cd.toLocaleString()+'건 · 입력된 철 '+join23.n.toLocaleString()+'철을 받았습니다.</p><p class="sm">이 기기에서 입력한 철은 작업 파일로 저장해 관리 PC에 합치면 모입니다.</p>',[{label:'시작하기',v:1,cls:'p'}]);scrollTo(0,0);setTimeout(askLayer45,400);return}  /* v31: 참여한 태블릿도 현장·관리 모드를 물음 */

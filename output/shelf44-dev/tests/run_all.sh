@@ -277,6 +277,11 @@ SEED=52 BASE=1 OPS=24 run t_three127_c node t_three127.js "$F"
 run t_sum127 node t_sum127.js "$F"   # v127 화면·보고서 숫자를 규칙대로 따로 세어 맞춰 봄
 run t_v128 node t_v128.js "$F"   # v128 깨진 작업 파일은 받기 전에 물리침 · 중복 많은 자료의 점검 속도
 run t_v129 node t_v129.js "$F"   # v129 서가 번호 자릿수 칸 제한
+PART=1 run t_rest130_a node t_rest130.js "$F"   # v130 옮긴 뒤 다시 확인·철 이력 창
+PART=23 run t_rest130_b node t_rest130.js "$F"   # v130 이전 붙임번호 구분·도면 설정·도면 파일 불러오기
+run t_msg130_pc node t_msg130.js "$F"   # v130 저장 오류 안내 한글
+DEV="iPhone 13" LAYER=field run t_msg130_ph node t_msg130.js "$F"
+DEV="Galaxy Tab S7+" LAYER=field run t_msg130_tab node t_msg130.js "$F"
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)

@@ -926,6 +926,8 @@ body.phone32 .sort44 .near51 select{width:100%;font-size:14px}
 #recover54:not([hidden]),.map54 .row,#print54 .row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .map54,#recover54{background:#edf6f5;border:1px solid #bdd8d4;color:#164a49;padding:9px 12px;border-radius:12px;margin:8px 0;min-width:0}
 #recover54{background:#fff0d6;color:#7c3e08;position:sticky;top:0;z-index:30}
+/* v130: 휴대폰·태블릿 세로(현장 모드)에서는 위쪽 줄(#mobile44)이 맨 위에 붙어 저장 오류 안내의 첫 줄(까닭)을 가렸음 → 그 줄 아래에 붙임 */
+html:not(.rail15):not(.kb14) body:has(#mobile44:not([hidden])) #recover54{top:60px}
 .line54{display:block;overflow-wrap:anywhere;border-bottom:1px solid #aac9c3;padding:10px 2px}
 #pairs53 label small{display:block;overflow-wrap:anywhere}.map54 select{min-width:0;max-width:100%;flex:1 1 150px}
 .legend54{font-size:13px;line-height:1.9;margin-bottom:6px}.legend54 i{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 1px 0 7px}

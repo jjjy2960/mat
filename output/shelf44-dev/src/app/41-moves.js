@@ -136,7 +136,7 @@ async function writeReview34(x,leg,result,actual,note){
  const base=M;try{M=meta;versionItem(a);if(result!=='일치')invalidate(l.to)}finally{M=base}
  await commitStage({meta,items,ids:new Set([a.id])});toast(x.id+' · 재검수 '+result+' 저장');
  return true
- }catch(err){stopWait();toast('재검수 저장 실패 · '+err.message,'w');return false}
+ }catch(err){stopWait();toast('재검수 저장 실패 · '+say130(err),'w');return false}
  finally{lock33=false}
 }
 function events34(x){
@@ -195,7 +195,7 @@ async function export34(rows,csv=false){
  }
  if(jobCancel)throw Error('취소');
  if(await download(blob,file+(csv?'.csv':'.xlsx'))!==false)toast('이동 이력 '+count.toLocaleString()+'건 · '+(csv?'CSV':'Excel')+' 저장 요청')
- }catch(err){toast('내보내기 중단 · '+err.message+(csv||jobCancel?'':' · CSV도 이용할 수 있습니다.'),'w')}finally{stopWait()}
+ }catch(err){toast('내보내기 중단 · '+say130(err)+(csv||jobCancel?'':' · CSV도 이용할 수 있습니다.'),'w')}finally{stopWait()}
 }
 
 function panel34(p,d,el){

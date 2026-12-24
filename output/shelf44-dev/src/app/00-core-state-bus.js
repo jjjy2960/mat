@@ -10,7 +10,7 @@ const StateP=(()=>{
  function route(t){if(!views.size)Object.entries({start:renderStart,hub,draw:renderDraw44,codes:renderCodes,shelf:renderCodes,labels:renderLabels,input:renderInput,check:renderCheck,tidy:renderTidy,move:renderMove,out:renderOut}).forEach(([k,v])=>views.set(k,v));views.get(t)();notify()}
  document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-p54]');if(!b||b.disabled||!M)return;
  const run=actions.get(b.dataset.p54);if(!run)return;
- try{await run(b,snapshot())}catch(err){toast(err.message,'w')}finally{notify()}});
+ try{await run(b,snapshot())}catch(err){toast(say130(err),'w')}finally{notify()}});
  return {snapshot,notify,route,bind,listen:fn=>listeners.add(fn)}
 })();
 const RecoveryP=(()=>{

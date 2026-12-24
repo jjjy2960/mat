@@ -4,7 +4,7 @@ boot().then(async()=>{
  draw32();if(M&&!READONLY&&RECOVERED){
  try{await flush();validRows23([...I.values()]);if(saveErr)throw Error(saveErr);
  if(RECOVERED)toast('저장 중이던 변경 '+RECOVERED+'건 복구 · 저장 확인 완료')}
- catch(e){warnLost('복구 검사 실패 · '+e.message)}
+ catch(e){warnLost('복구 검사 실패 · '+say130(e))}
  }
 });
 }

@@ -963,7 +963,7 @@ function studio38(){
  el('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  try{if(file.size>6000000)throw Error();const p=JSON.parse(await file.text());if(!['shelf-drawing/1','shelf-drawing/2','shelf-drawing/3','shelf-drawing/4','shelf-drawing/5','shelf-drawing/6'].includes(p.schema)||!good(p.doc))throw Error();
  if(p.survey40!==M.sid&&p.doc.objects.some(o=>israck(o)&&Object.keys(o.links40||{}).length)&&!await ask61('현재 조사와 출처가 다른 도면입니다. 같은 서가번호가 다른 위치를 뜻할 수 있습니다. 칸 연결을 포함해 불러올까요?',{ok:'그래도 불러오기'})){e.target.value='';return}
- edit(()=>{ctl42('panel').open=false;doc=p.doc;sel=doc.objects.length?0:-1;if(doc.plan42){for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;face40=bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;elevation=true;iso=solo=false}})}catch{msg('유효한 도면 파일(JSON) 파일을 선택하세요.')}e.target.value=''};
+ edit(()=>{ctl42('panel').open=false;doc=p.doc;sel=doc.objects.length?0:-1;if(doc.plan42){for(const g of doc.plan42.groups)g.levels??=doc.plan42.levels;face40=bay40=1;level40=doc.plan42.rev?1:spec(hit()).levels;elevation=true;iso=solo=false}})}catch{msg('도면 파일이 아니거나 깨졌습니다. [도면 파일(JSON)]로 저장한 파일을 고르세요.')}e.target.value=''};
  const svg=()=>new Blob([art(false)],{type:'image/svg+xml;charset=utf-8'});
  el('svg').onclick=()=>download(svg(),name()+'.svg');
  el('png').onclick=async()=>{

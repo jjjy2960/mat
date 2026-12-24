@@ -4,7 +4,7 @@ const fsSupported=()=>typeof window.showSaveFilePicker==='function';
 async function fsPick(){
   try{const h=await window.showSaveFilePicker({suggestedName:`목록작성_자동저장_${fileSafe(M.name)}_${M.dev.code}.json`,types:[{description:'작업 파일',accept:{'application/json':['.json']}}]});
     fsh=h;fshOk=true;kvPut('fsh',h);await autoWrite(true);toast('자동 저장 파일을 정했습니다. 바뀔 때마다 1분 안에 이 파일에도 저장합니다.')}
-  catch(e){if(e&&e.name!=='AbortError')toast('자동 저장 파일을 정하지 못했습니다: '+e.message,'w')}
+  catch(e){if(e&&e.name!=='AbortError')toast('자동 저장 파일을 정하지 못했습니다: '+say130(e),'w')}
   renderStart();showSave()}
 async function fsReconnect(){if(!fsh)return;try{const p=await fsh.requestPermission({mode:'readwrite'});fshOk=p==='granted';if(fshOk)await autoWrite(true)}catch(e){fshOk=false}renderStart();showSave();renderBanner()}
 let autoBusy=false, autoDirtyAt=-1;
@@ -15,7 +15,7 @@ async function autoWrite(force){
   autoBusy=true;
   let txt=null;
   try{const w=await fsh.createWritable();const d=chgKey85();txt=await workText();await w.write(txt);await w.close();fshLast=now();fshErr='';autoDirtyAt=d}
-  catch(e){fshErr=e.message;fshOk=false;txt=null}
+  catch(e){fshErr=say130(e);fshOk=false;txt=null}
   if(txt)await bak44(txt);
   autoBusy=false;showSave()}
 /* v44: 자동 저장 파일은 1분마다 같은 파일을 덮어써서, 잘못된 내용(다른 조사를 열어 덮음, 실수로 지운 뒤 저장 등)이 들어가면 옛 상태가 남지 않았음.
@@ -37,7 +37,7 @@ async function bak44(txt){
     if(need30){const slot=(b.slot||0)%CFG.backup.slots+1;await put(base+'_백업'+slot+'.json');b.slot=slot;b.t=bak44Last=now()}
     if(needDay){await put(base+'_매일_'+'일월화수목금토'[new Date().getDay()]+'.json');b.d=day}
     await idbPut('bak44',b);bak44Err=''}
-  catch(e){bak44Err=e.message}}
+  catch(e){bak44Err=say130(e)}}
 function bak44Html(){return bakDir44?` · 백업(${CFG.backup.everyMin}분 ${CFG.backup.slots}칸${CFG.backup.weekdays?' · 요일별 7일':''}) ${bak44Last?'마지막 '+fmtT(bak44Last):'곧 만듦'}${bak44Err?' <b class="warnmsg">안 됨</b>':''}`:''}
 setInterval(()=>autoWrite(),CFG.autosave.everySec*1000); /* v47: CFG */
 
@@ -53,11 +53,11 @@ async function deskBackup(force){
   if(!force&&deskDirtyAt===chgKey85())return;
   deskBusy=true;
   try{const d=chgKey85();await DESK.invoke('backup_write',{text:await workText(),day:ymd(),survey:M.name||'조사'});deskLast=now();deskErr='';deskDirtyAt=d}
-  catch(e){deskErr=String(e&&e.message||e)}
+  catch(e){deskErr=say130(e)}
   deskBusy=false;showSave();renderBanner()}
 function deskB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
 async function deskSave(blob,name){
   try{const p=await DESK.invoke('save_file',{name,b64:await deskB64(blob)});
     toast(`저장했습니다: ${p}`,'',{label:'폴더 열기',fn:()=>deskOpen('export')});return true}
-  catch(e){toast('파일을 저장하지 못했습니다: '+String(e&&e.message||e),'w');return false}}
-function deskOpen(which){if(DESK)DESK.invoke('open_folder',{which}).catch(e=>toast('폴더를 열지 못했습니다: '+e,'w'))}
+  catch(e){toast('파일을 저장하지 못했습니다: '+say130(e),'w');return false}}
+function deskOpen(which){if(DESK)DESK.invoke('open_folder',{which}).catch(e=>toast('폴더를 열지 못했습니다: '+say130(e),'w'))}

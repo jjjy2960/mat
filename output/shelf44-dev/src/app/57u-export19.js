@@ -51,7 +51,7 @@ async function exportHub19(){
   $('#pre20Go')?.addEventListener('click',e=>{const f=e.currentTarget.dataset.f20;close();setTimeout(()=>{TD.filter=f||'all';TD.page=0;TD.q='';go('tidy')},0)});
   const close=()=>$('#modalBox .acts button')?.click();
   const find=k=>G.flatMap(g=>g[1]).find(x=>x.k===k);
-  for(const b of $$('#modalBox [data-x19]'))b.onclick=()=>{const x=find(b.closest('tr').dataset.k19);if(!x||x.off)return;const f=x[b.dataset.x19];close();setTimeout(()=>{try{const r=f();r&&r.catch&&r.catch(e=>toast(e.message,'w'))}catch(e){toast(e.message,'w')}},60)};
+  for(const b of $$('#modalBox [data-x19]'))b.onclick=()=>{const x=find(b.closest('tr').dataset.k19);if(!x||x.off)return;const f=x[b.dataset.x19];close();setTimeout(()=>{try{const r=f();r&&r.catch&&r.catch(e=>toast(say130(e),'w'))}catch(e){toast(say130(e),'w')}},60)};
   for(const b of $$('#modalBox [data-p54=backup]'))b.addEventListener('click',()=>setTimeout(close,0));
   await wait}
 StateP.bind('export19',exportHub19);

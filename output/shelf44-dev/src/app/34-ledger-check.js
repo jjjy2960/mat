@@ -485,7 +485,7 @@ async function ledCsv(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)r
   waitUI('CSV 작성');await delayFrame();
   try{const {heads,rows}=formCsvRows(F,R,{sheet:F.sheet,cell:ledCell61(moved)});
     await csvSave(`점검결과_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'점검 결과')}
-  catch(err){toast('CSV 저장 중단 · '+err.message,'w')}finally{stopWait()}}
+  catch(err){toast('CSV 저장 중단 · '+say130(err),'w')}finally{stopWait()}}
 /* v39: 점검 결과 엑셀도 CSV처럼 두 번 누름 막기·진행 창·오류 알림 (예전엔 두 번 누르면 파일 둘, 오류는 말없이) */
 /* v66: 점검을 해마다 하면 결과 칸 묶음이 여럿이라 결과 엑셀만 보고는 이번 점검이 어느 칸인지 몰랐음 → '몇 번째 결과 칸(어느 열부터)'과 지난 차수 위치를 함께 적음 */
 function round66(lg=M&&M.ledger){if(!lg)return '';const ord=['첫','두','세','네','다섯'],o=i=>ord[i]?ord[i]+' 번째':(i+1)+'번째';
@@ -493,7 +493,7 @@ function round66(lg=M&&M.ledger){if(!lg)return '';const ord=['첫','두','세','
  const me=lg.use<0?`오른쪽 끝에 붙인 결과 칸${at?' ('+at+')':''}`:`${o(lg.use)} 결과 칸${at?' ('+at+')':''}`;
  return '이번 점검: '+me+(old.length?' · 지난 점검 결과 칸: '+old.join(', '):'')}
 async function ledXlsx(){if(ledXlsx.busy)return;ledXlsx.busy=1;ledXlsx.w=0;
-  try{await ledXlsx39()}catch(e){toast('엑셀 저장 중단 · '+e.message+' (작업 파일을 먼저 저장한 뒤 다시 누르세요)','w')}finally{ledXlsx.busy=0;if(ledXlsx.w)stopWait()}}
+  try{await ledXlsx39()}catch(e){toast('엑셀 저장 중단 · '+say130(e)+' (작업 파일을 먼저 저장한 뒤 다시 누르세요)','w')}finally{ledXlsx.busy=0;if(ledXlsx.w)stopWait()}}
 async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!F)return toast('대장 양식을 찾지 못했습니다','w');
   if(typeof ExcelJS==='undefined')return toast('엑셀 만들기 도구를 불러오지 못했습니다','w');
   const mvC=TAB==='out'?$('#outMoved'):$('#ckMoved');const moved=!!(mvC&&mvC.checked);

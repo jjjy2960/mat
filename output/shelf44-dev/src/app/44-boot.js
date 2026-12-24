@@ -34,11 +34,11 @@ async function boot(){
   const ok=await dbOpen();
   if(ok)await uiPrefsLoad();
  let lite=false;try{lite=sessionStorage.getItem('lite29')==='1';sessionStorage.removeItem('lite29')}catch{}
- if(lite&&ok&&!dirty23&&!content321){M=await idbGet('meta');if(M){READONLY=true;$('#saveSt').textContent='경량 조회';try{await browse29(curShelf(),[''],true)}catch(e){blockScreen('<h3>경량 조회 오류</h3><p>'+esc(e.message)+'</p>',[{label:'전체 편집으로',fn:()=>reopen321()}])}return}}
+ if(lite&&ok&&!dirty23&&!content321){M=await idbGet('meta');if(M){READONLY=true;$('#saveSt').textContent='경량 조회';try{await browse29(curShelf(),[''],true)}catch(e){blockScreen('<h3>경량 조회 오류</h3><p>'+esc(say130(e))+'</p>',[{label:'전체 편집으로',fn:()=>reopen321()}])}return}}
   if(ok){try{const d=await idbGetAll();if(d.meta){lsSet('slr-idb','1');M=d.meta;I=d.items;let bq=0;try{bq=await BatchQ.restore()}catch(e){quiet(e);setTimeout(()=>toast('일괄 작업 기록 일부를 되살리지 못했습니다. 최근 일괄 작업 결과를 확인하세요','w'),1500)}const nj=bq+journalRecover();if(nj){RECOVERED=nj;for(const id of pendItems)unsaved.add(id);metaUns=pendMeta.v}}fsh=d.fsh||null;try{dirh=(await idbGet("dirh"))||null}catch(e){quiet(e)}
       if(fsh){try{fshOk=(await fsh.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fshOk=false}}}
     catch(e){READONLY=true;M=null;I.clear();
-      blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(e&&e.message||'')})</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
+      blockScreen(`<h2>이 PC에 저장된 자료를 읽지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">계속 같으면 PC를 다시 켠 뒤 여세요. 여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다. (${esc(say130(e))})</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}}
   else if(lsGet('slr-idb')==='1'){READONLY=true;
     blockScreen(`<h2>이 PC의 저장소를 열지 못했습니다</h2><p>입력한 내용이 지워진 것은 아닙니다. 다른 창(탭)을 모두 닫고 다시 열어 보세요.</p><p class="sm mut">여기서 새 조사를 만들면 자료가 두 곳으로 갈라지므로 막아 두었습니다.</p>`,[{label:'저장소 원본 꺼내기',fn:rawDump16},{label:'다시 시도',cls:'p',fn:()=>reopen321()}]);return}
   else mode='ls';

@@ -24,7 +24,7 @@ async function joinFiles30(){if(!M)return;
     try{await flush();for(const x of L){const w=JSON.parse(JSON.stringify(workFile()));w.join30={who:x.who,code:x.code};const txt=await protected23(w);
         await download(new Blob([txt],{type:'application/json'}),`참여_${fileSafe(M.name)}_${x.code}_${fileSafe(x.who)}.json`);given[x.code]=x.who;await new Promise(r=>setTimeout(r,350))}
       try{localStorage.setItem(join30Key(),JSON.stringify(given))}catch{}
-      toast(`참여 파일 ${L.length}개를 만들었습니다 (${L.map(x=>x.code+' '+x.who).join(', ')})`)}catch(err){toast('참여 파일을 만들지 못했습니다: '+err.message,'w')}
+      toast(`참여 파일 ${L.length}개를 만들었습니다 (${L.map(x=>x.code+' '+x.who).join(', ')})`)}catch(err){toast('참여 파일을 만들지 못했습니다: '+say130(err),'w')}
     if(real)real.call(btn,e)}}
   await p}
 

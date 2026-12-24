@@ -31,7 +31,7 @@ function validate35(){
  const dest=warning.dataset.dest;
  let target,message;
  if(kind==='다른 서가'&&(!a.value.trim()||a.value.trim()===dest||/[<>~～,→]/.test(a.value)||a.value.trim().length>80)){
- target=a;message='배치 위치 '+dest+'와 다른 발견 서가 한 곳을 입력하세요.'
+ target=a;message='배치 위치('+dest+')와 다른 서가를 한 곳만 입력하세요.'
  }else if(kind==='권수 불일치'&&!/[0-9０-９]/.test(m.value)){target=m;message='메모에 실제 확인한 권수를 숫자로 적어 주세요. 예시 2권'}
  for(const el of [a,m])el.setAttribute('aria-invalid',String(el===target));
  warning.textContent=message||'';

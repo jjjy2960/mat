@@ -2,6 +2,16 @@
 let DB=null, mode='idb';
 const pendMeta={v:false}, pendItems=new Set();
 let flushT=null, lastSaved=0, saveErr='';
+/* v130: 저장·파일 오류에 브라우저의 영어 원문이 그대로 나오던 것 → 까닭과 할 일을 한글로. 원문은 진단 기록(quiet)에만 남김. 이미 한글인 안내는 그대로 */
+const FAIL130='이 기기에 저장하지 못했습니다. ';
+function say130(e){const m=String(e?.message||e||'');if(/[가-힣]/.test(m))return m;if(e)quiet(e);const t=(e?.name||'')+' '+m;
+  if(/quota|full disk|disk is full|no space|not enough space/i.test(t))return '저장 공간이 가득 찼습니다. 필요 없는 파일이나 앱을 지워 공간을 비우세요';
+  if(/out of memory|allocation|invalid (string|array) length|DataCloneError/i.test(t))return '자료가 커서 기기 메모리가 모자랍니다. 다른 앱과 브라우저 탭을 닫고 다시 하세요';
+  if(/NoModificationAllowed|locked|in use/i.test(t))return '다른 프로그램이 그 파일을 쓰고 있습니다. 파일을 닫고 다시 하세요';
+  if(/NotAllowed|SecurityError|permission|denied/i.test(t))return '브라우저가 파일이나 폴더 사용을 막았습니다. 다시 눌러 [허용]을 고르세요';
+  if(/NotFound|not be found|no such file/i.test(t))return '파일이나 폴더를 찾지 못했습니다. 옮기거나 지웠는지 확인하세요';
+  if(/InvalidState|TransactionInactive|AbortError|clos(ed|ing)|connection|finished|UnknownError|internal error|backing store/i.test(t))return '기기 저장소가 응답하지 않습니다';
+  return '까닭을 알 수 없는 문제가 생겼습니다. 다시 해 보세요'}
 /* 브라우저가 저장을 막은 경우(예: 안드로이드에서 파일을 바로 연 화면): 닫으면 입력이 사라지므로 알림 */
 let STORE_BAD=false;
 /* 다른 창이 잠금을 가져가면(이 창은 멈춤) 저장하지 않음: 다른 창의 새 내용을 옛 내용으로 덮지 않게 */
@@ -158,10 +168,10 @@ function doFlush(){
      changed={finish(){reset30(route,blocks)}}
     }else changed=touch30(store53,ids,I);
     tx.oncomplete=()=>{changed.finish();BatchQ.committed();for(const i of ids)if(!pendItems.has(i))unsaved.delete(i);if(wm&&!pendMeta.v)metaUns=false;journalDrop();lastSaved=now();saveErr='';lsSet('slr-idb','1');showSave();res()};
-    tx.onerror=tx.onabort=()=>{saveErr='이 PC에 저장하지 못했습니다: '+(tx.error&&tx.error.message||'');ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
-  }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr='저장 오류: '+e.message;showSave();res()}})}
+    tx.onerror=tx.onabort=()=>{saveErr=FAIL130+say130(tx.error);ids.forEach(i=>pendItems.add(i));pendMeta.v=true;showSave();res()};
+  }catch(e){try{tx?.abort()}catch{}ids.forEach(i=>pendItems.add(i));pendMeta.v=true;saveErr=FAIL130+say130(e);showSave();res()}})}
 function wipeAll(){if(READONLY||LOCK_LOST)return Promise.resolve(false);unsaved.clear();metaUns=false;pendItems.clear();pendMeta.v=false;clearTimeout(flushT);flushT=null;CLOCK_MAX=0;pendDrop();dirty38.clear();return new Promise(res=>{/* v38: 지우기 실패를 성공처럼 알리던 문제 → 성공 true, 실패 false */
-  const fail=e=>{saveErr='지우지 못했습니다: '+(e&&e.message||'');showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
+  const fail=e=>{saveErr='지우지 못했습니다: '+say130(e);showSave();toast('이 기기 자료를 지우지 못했습니다. 다시 시도하세요','w');res(false)};
   if(mode==='ls'){try{localStorage.removeItem('slr-doc');res(true)}catch(e){fail(e)}return}
   let tx;try{tx=DB.transaction(['kv','items'],'readwrite');{const kv=tx.objectStore('kv');BatchQ.clear(kv);kv.delete('meta');kv.delete('fsh')}tx.objectStore('items').clear()}catch(e){try{tx?.abort()}catch{}return fail(e)}
   tx.oncomplete=()=>{reset30(new Map(),0);res(true)};tx.onerror=tx.onabort=()=>fail(tx.error)})}
@@ -173,11 +183,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* v16 F2: 저장소를 읽다 실패해 막힌 화면에서도 자료를 꺼낼 수 있게, 해석하지 않고 원본 그대로 JSON 파일로 내려받음
    (철 하나가 깨져 있어도 나머지는 남도록 한 건씩 읽음). 다른 PC나 최신 버전에서 [작업 파일 불러오기]로 살펴볼 수 있음
    v39: 전에는 이 파일을 받아 주는 곳이 없었음 → receive가 rawWork39로 작업 파일 모양으로 바꿔 받음 */
-function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+e.message,'w');return res(false)}
+function rawDump16(){return new Promise(res=>{let rq;try{rq=indexedDB.open('shelf-register')}catch(e){toast('저장소를 열 수 없습니다 · '+say130(e),'w');return res(false)}
   rq.onerror=()=>{toast('저장소를 열 수 없습니다','w');res(false)};
   rq.onsuccess=()=>{const d=rq.result,out={rawDump16:1,t:new Date().toISOString(),kv:{},items:[],bad:0};
     const names=[...d.objectStoreNames].filter(n=>n==='kv'||n==='items');if(!names.length){toast('저장된 자료가 없습니다','n');return res(false)}
-    let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+e.message,'w');return res(false)}
+    let tx;try{tx=d.transaction(names,'readonly')}catch(e){toast('저장소를 읽을 수 없습니다 · '+say130(e),'w');return res(false)}
     for(const n of names){const c=tx.objectStore(n).openCursor();c.onsuccess=()=>{const r=c.result;if(!r)return;try{const v=r.value;if(n==='items')out.items.push(v);else out.kv[String(r.key)]=v}catch(e){out.bad++}r.continue()}}
     tx.oncomplete=()=>{try{d.close()}catch{}let txt;try{txt=JSON.stringify(out)}catch(e){toast('원본을 글자로 바꾸지 못했습니다','w');return res(false)}
       /* v39: 건수를 저장 묶음(~, 최대 250철) 수가 아니라 실제 철 수로 셈. 파일에는 깨진 묶음도 보이도록 원본 그대로 둠 */

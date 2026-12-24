@@ -425,7 +425,7 @@ const LedgerExport53=(()=>{
   const make=(start,end)=>rows.slice(start,end).map(x=>[x.lsn??'',titleV(x)||'',x.dept||'',x.task||'',retL(x.ret)||'',x.y1||'',x.y2||'',x.shelf||'',x.chk||'미점검',...defs.map(d=>d[1](x)??'')]);
   waitUI('정렬 결과 준비');
   try{const blob=await excel30([{name:'대장정렬',cols,length:rows.length,split:true,make}],10000);await download(blob,name)}
-  catch(e){toast('분할 출력 중단 · '+e.message,'w')}finally{stopWait()}
+  catch(e){toast('분할 출력 중단 · '+say130(e),'w')}finally{stopWait()}
  }
  return {save}
 })();
