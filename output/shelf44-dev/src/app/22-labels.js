@@ -68,9 +68,10 @@ function renderLabels(){if(!M)return;
   lblRange(true);lblPreview()}
 function lblRange(init){const code=lbCode22();const g=lblGeom();const per=(g.cols*g.rows)||21;
   const done=(M.labels[code]&&M.labels[code].to)||0;
-  if(init||!$('#lbFrom').value){$('#lbFrom').value=done+1;$('#lbTo').value=done+per*(+$('#lbSheets').value||1)-(+$('#lbSkip').value||1)+1}
+  if(init||!$('#lbFrom').value){const led=ledIds134();let from=done+1;while(led?.has(fmtId(code,from)))from++;/* v134: 지난 점검 라벨 번호는 건너뜀 */$('#lbFrom').value=from;$('#lbTo').value=from-1+per*(+$('#lbSheets').value||1)-(+$('#lbSkip').value||1)+1}
   const ids=lblIds(),why=lblWhy39(ids);
-  $('#lbRangeMsg').innerHTML=(why?`<span style="color:var(--warn)">${esc(why)}</span>`+(ids.length?'<br>':''):'')+(ids.length?`<b>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}</b> · ${ids.length}장 라벨 · A4 ${Math.ceil((ids.length+(+$('#lbSkip').value||1)-1)/per)}장${done?` · 기호 ${esc(code)}는 ${esc(fmtId(code,done))}까지 찍었습니다`:''}`:'');
+  const led134=ledIds134(),dup134=led134?.size?ids.filter(x=>led134.has(x)):[];
+  $('#lbRangeMsg').innerHTML=(dup134.length?`<span style="color:var(--warn)">대장에 이미 있는 번호 ${dup134.length}개가 들어 있습니다 (${esc(dup134[0])}${dup134.length>1?' 등':''}). 지난 점검 라벨을 다시 찍는 것이 아니면 번호를 바꾸세요</span><br>`:'')+(why?`<span style="color:var(--warn)">${esc(why)}</span>`+(ids.length?'<br>':''):'')+(ids.length?`<b>${esc(ids[0])} ~ ${esc(ids[ids.length-1])}</b> · ${ids.length}장 라벨 · A4 ${Math.ceil((ids.length+(+$('#lbSkip').value||1)-1)/per)}장${done?` · 기호 ${esc(code)}는 ${esc(fmtId(code,done))}까지 찍었습니다`:''}`:'');
   const lg=Object.entries(M.labels).flatMap(([k,v])=>(v.log||[]).map(x=>({...x,code:k}))).sort((a,b)=>b.at-a.at).slice(0,12);
   $('#lbLog').innerHTML=lg.length?lg.map(x=>`<div>${fmtT(x.at)} · ${esc(x.from)} ~ ${esc(x.to)} (${esc(x.n)}장) ${x.re?'· 다시 찍기':''} · ${esc(x.by||'')}</div>`).join(''):'<span class="mut">아직 없습니다</span>'}
 function lblPreview(){const ids=lblIds();const g=lblGeom();const per=(g.cols*g.rows)||21;

@@ -6,7 +6,7 @@ run(process.argv[2],30,async({pg,tab,errs})=>{
   await pg.waitForTimeout(300);
   {const w=await pg.$eval('#fWarn',e=>e.textContent);if(!/개인정보/.test(w))throw new Error('개인정보 경고 없음: '+w);console.log('ok 개인정보 경고')}
   {const m=await pg.evaluate(()=>[...document.querySelectorAll('[data-mk9]')].map(b=>b.textContent).join('|'));if(!m.includes('제목 임의 부여'))throw new Error('표시 없음');console.log('ok 표시')}
-  await pg.evaluate(()=>{const it=[...window.__slr.I.values()].find(x=>!x.del);setF(it,'title','민원 010-1234-5678 회신');markItem(it)});
+  await pg.evaluate(()=>{const it=[...window.__slr.I.values()].find(x=>!x.del);setF(it,'title','민원 010-1234-5678 회신');markItem(it.id)});
   await pg.evaluate(()=>exportHub19&&0).catch(()=>{});
   await pg.click('#exp19Open',{trial:false}).catch(async()=>{await tab('out');await pg.click('#exp19Open')});
   await pg.waitForTimeout(500);

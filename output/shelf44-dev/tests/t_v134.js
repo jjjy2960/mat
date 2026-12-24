@@ -19,5 +19,9 @@ const n1=(H,t)=>H.filter(h=>h===t).length,val=(B,ti,h)=>{const r=B.rows.find(r=>
   ok('비고는 지난 것에 이어 적음',val(B,'왕복1','비고')==='첫 메모 / 올해 메모',val(B,'왕복1','비고'));ok('같은 메모는 두 번 안 적음',val(B,'왕복2','비고')==='둘째 메모',val(B,'왕복2','비고'));
   ok('상태: 새로 적으면 새 것, 아니면 지난 것',val(B,'왕복2','상태')==='표지 없음'&&val(B,'왕복1','상태')==='훼손, 철침·클립',[val(B,'왕복1','상태'),val(B,'왕복2','상태')]);
   ok('새로 입력한 철도',val(B,'새철하나','등록번호')==='777'&&val(B,'새철하나','상태')==='곰팡이·얼룩'&&val(B,'새철하나','비고')==='새 메모',B.rows.at(-1));ok('옮긴 철은 옮긴 서가, 비고에 옛 서가',B.rows.some(a=>a.includes('왕복3')&&a.includes('02-02')&&a.some(c=>/대장 서가/.test(c))),B.rows.find(a=>a.includes('왕복3')))},D);
+ /* 새 조사에서 지난 파일을 대장으로 쓰면 지난 임시번호(실물에 붙은 라벨)를 새 철에 다시 주지 않음 */
+ await run(process.argv[2],0,async x=>{const {S,tab,pg}=x;await load(x,f1);await tab('input');await w(pg,300);const nx=await S(()=>__slr.M.cur.next);ok('다음 임시번호가 지난 라벨 번호를 건너뜀',nx==='A-0004',nx);
+  await tab('labels');await w(pg,300);const L=()=>S(()=>[+document.querySelector('#lbFrom').value,+document.querySelector('#lbTo').value,document.querySelector('#lbRangeMsg').innerText]);const l=await L();ok('라벨 시작 번호도 건너뜀',l[0]===4&&l[1]===24&&!/이미 있는/.test(l[2]),l);
+  await pg.fill('#lbFrom','2');const m=await L();ok('겹치는 번호를 적으면 알림',/이미 있는 번호 2개/.test(m[2]),m)},D);
  await run(process.argv[2],1,async x=>{const {S}=x;await S(()=>{[...__slr.I.values()][0].title='새철둘'});await load(x,f2);await S(()=>{for(const x of __slr.I.values())if(x.dev==='LEDGER'){x.chk='있음';x.cAt=Date.now();markItem(x.id)}});const f=await led2(x),B=await read(S,f);ok('세 번째에도 칸 수가 늘지 않음',B.H.length===cols&&['등록번호','상태','비고'].every(h=>n1(B.H,h)===1),[cols,B.H]);ok('값이 이어짐',val(B,'왕복1','비고')==='첫 메모 / 올해 메모'&&val(B,'왕복1','등록번호')==='0012-가',B.rows[0])},D);
  console.log(bad?'Error: '+bad+'건 어긋남':'모두 확인')})();

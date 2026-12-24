@@ -22,7 +22,7 @@ const ckIds=(m,k)=>{const v=m.get(k);return v===undefined?[]:typeof v==='string'
 function ckItems(i,k){return ckIds(CK.idx[i],k).sort((a,b)=>CK.rec.get(a).n-CK.rec.get(b).n).map(id=>I.get(id))}
 /* v48 G-7: 묶는 열쇠는 제목·종료연도·부서라 시작연도가 다른 철(해마다 이어 만든 철)도 묶여 거짓 후보가 많았음 → 시작연도가 둘 이상이면 '약한 후보'(dupw)로 따로 두고 접음.
    확실한 묶음부터 보이게: 같은 서가 +2, 같은 서가에서 연이은 자리 +2, 입력 간격 10분 안 +1 */
-function ckDup(k,g,rank){const gk=g.map(x=>x.id).sort().join(',');if(M.dupIgnore[gk])return null;const n=CK.rec.get(g[0].id).n;
+function ckDup(k,g,rank){const gk=g.map(x=>x.id).sort().join(',');if(M.dupIgnore?.[gk])return null;const n=CK.rec.get(g[0].id).n;
   const y1s=new Set(g.map(x=>x.y1).filter(v=>v!=null&&v!==''));
   if(y1s.size>1)return {k,items:g,gk,weak:true,ys:[...y1s].sort(),n};
   const sh=new Set(g.map(x=>x.shelf)),ats=g.map(x=>+x.at||0);let adj=false;
@@ -32,11 +32,11 @@ function ckVolGap(g){const p=g.map(x=>parseVol(x.vol)).filter(Boolean);if(!p.len
   return !Number.isSafeInteger(n)||n<1||have.size!==n||p.some(v=>v.n!==n||v.k<1||v.k>n)||p.length!==have.size}
 function checks(){
   if(CK&&CKv===ver&&!CKd.size)return CK;
-  const base=[M.codes.tasks.map(t=>t.name+'\t'+t.ret).join('\n'),Object.keys(M.dupIgnore||{}).join('\n'),Object.entries(M.boxes||{}).map(([b,x])=>x&&x.loc?b+'\t'+x.loc:'').join('\n')].join('\f');
+  const tasks=M.codes?.tasks||[],base=[tasks.map(t=>t.name+'\t'+t.ret).join('\n'),Object.keys(M.dupIgnore||{}).join('\n'),Object.entries(M.boxes||{}).map(([b,x])=>x&&x.loc?b+'\t'+x.loc:'').join('\n')].join('\f');
   const all=!CK||CKv!==ver||CK.base!==base||CKd.size>I.size/4;
   if(all)CK={base,rec:new Map(),idx:[0,1,2,3,4].map(()=>new Map()),dupR:new Map(),volR:new Set(),boxMix:new Map(),boxDev:new Map(),boxLoc:new Map(),flags:new Map()};
   const {rec,idx,dupR,volR,boxMix,boxDev,boxLoc,flags}=CK,ids=all?[...I.keys()]:[...CKd];CKd.clear();CKv=ver;
-  const taskRet=new Map();for(const t of M.codes.tasks)if(t.name&&t.ret)taskRet.set(t.name,t.ret);
+  const taskRet=new Map();for(const t of tasks)if(t.name&&t.ret)taskRet.set(t.name,t.ret);
   const chg=idx.map(()=>new Set()),touch=new Set(ids);
   for(const id of ids){const it=I.get(id);if(!it)continue;const old=rec.get(id),on=!it.del,k=on?ckKeys(it):[null,null,null,null,null];
     for(let i=0;i<5;i++){const a=old?old.k[i]:null,b=k[i],m=idx[i];if(a!=null)chg[i].add(a);if(b!=null)chg[i].add(b);if(a===b)continue;
@@ -52,7 +52,7 @@ function checks(){
   for(const b of chg[2]){const g=ckItems(2,b);boxMix.delete(b);boxDev.delete(b);boxLoc.delete(b);if(!g.length)continue;
     const ys=new Set(g.map(x=>x.y2||x.y1||'')),rs=new Set(g.map(x=>x.ret||'')),ts=new Set(g.map(x=>x.task||''));
     if(ys.size>1||rs.size>1||ts.size>1)boxMix.set(b,{ys:[...ys],rs:[...rs],ts:[...ts]});
-    {const lc=(M.boxes[b]&&M.boxes[b].loc)||bxMode(g);if(lc)boxLoc.set(b,lc)}
+    {const lc=M.boxes?.[b]?.loc||bxMode(g);if(lc)boxLoc.set(b,lc)}
     const ds=new Set(g.map(x=>x.dev));if(ds.size>1)boxDev.set(b,[...ds]);if(!all)many(2,b)}
   for(const id of touch){const r=rec.get(id);if(!r)continue;if(!r.own){flags.delete(id);continue}const [d,v,b]=r.k,f=r.own.slice(),g=d!=null&&dupR.get(d);
     if(g)f.push(g.weak?'dupw':'dup');if(v!=null&&volR.has(v))f.push('volgap');
