@@ -3,7 +3,7 @@
 function workFile(rows,m=M){fresh119=null;return {schema:'slr-work/1',fmt:FMT,app:VER,sid:m.sid,name:m.name,org:m.org,digits:m.digits,at:now(),
   policy27:m.policy27,from:{id:m.dev?.id,code:m.dev?.code,name:m.dev?.name},sync:m.sync||{},zones:m.zones||{},base:m.base||'',batches:m.batches||[],issues:m.issues||{},
   codes:m.codes,shelves:m.shelves,labels:m.labels,boxes:m.boxes,devs:m.devs,tpl:m.tpl,tplT:m.tplT,tplX:m.tplX||{},apv66:m.apv66,apvT66:m.apvT66,sorts:m.sorts||{},tpls:m.tpls||{},forms:m.forms,formId:m.formId,formT:m.formT,
-  kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,...(m.plan121?{plan121:m.plan121}:{}),...(m.rptNote&&Object.keys(m.rptNote).length?{rptNote:m.rptNote}:{}),...(m.rk?{rk:m.rk}:{}),...(m.lbl?{lbl:m.lbl}:{}),...(m.boxCap?{boxCap:m.boxCap}:{}),items:rows??[...I.values()]}}
+  kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,...(m.resolvedT?{resolvedT:m.resolvedT}:{}),conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,...(m.plan121?{plan121:m.plan121}:{}),...(m.rptNote&&Object.keys(m.rptNote).length?{rptNote:m.rptNote}:{}),...(m.rk?{rk:m.rk}:{}),...(m.lbl?{lbl:m.lbl}:{}),...(m.boxCap?{boxCap:m.boxCap}:{}),items:rows??[...I.values()]}}
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
@@ -332,6 +332,8 @@ async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로
  });
  M=meta;I=items;ver++;lastSaved=now();saveErr='';if(mode==='idb')lsSet('slr-idb','1');journalDrop();stopWait();showSave()
 }
+/* 번호 겹침 결정과 정한 시각 */
+function resolve127(k,v,t){M.resolved[k]=v;if(t)(M.resolvedT??={})[k]=t}
 /* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
 function mergeItem(inc,rep){
   if(!inc||!inc.id||!parseId(inc.id))return;
@@ -403,7 +405,8 @@ function mergeMeta(w){
   Plan121.merge(w);/* v121 모눈 배치도: 더 늦게 고친 쪽 */
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   extraMeta(w);
-  for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
+  /* v127: 마지막에 받은 파일의 결정이 이겨, 두 사람이 반대로 정하면 양쪽 철이 모두 '버림'이 되고 그 뒤의 고침이 조용히 사라졌음 → 나중에 정한 것이 이김 */
+  for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string'){const t=+w.resolvedT?.[k]||0,c=M.resolved[k],u=M.resolvedT?.[k]||0;if(!c||t>u||t===u&&v>c)resolve127(k,v,t)}
   M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
   joinIssues(w);auMerge(w);nmMerge(w);
   regDev();markMeta()}

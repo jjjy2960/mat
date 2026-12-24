@@ -53,7 +53,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
   if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
-  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
+  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&!x.ledOf/* v127: 권별 번호는 입력한 철이 아님(일일 보고와 같게) */&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
   if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 파일로 저장 안 함',s:savedHere()?'입력은 이 기기에 저장되어 있습니다. 기기 고장에 대비해 퇴근 전에 USB나 공유 폴더에도 저장하세요':'퇴근 전에 USB나 공유 폴더에 저장하세요'/* v104: '오늘 저장 안 함'만 보여 입력한 자료가 사라지는 줄 알기 쉬웠음 */,btn:'작업 파일 저장'/* v90: [지금 저장]은 위 띠 [작업 파일 저장]과 같은 일인데 이름이 달랐음. 할 일 단추는 채움 없이(btn s): [시작]에 주 단추가 5개였음 */,lv:'w',act:saveWork});
   return {C,inN,ckN}}
 function todoHtml(){const {C,inN,ckN}=todoCards();

@@ -575,7 +575,7 @@ function renderRecentT(){const box=$('#recentT');if(!box)return;
   box.hidden=!out.length;box.innerHTML=out.length?'<span class="xs mut">최근 제목</span>'+out.map((t,i)=>'<button type="button" class="chip sm" title="'+esc(t)+'" data-rt="'+i+'">'+esc(t.length>18?t.slice(0,17)+'…':t)+'</button>').join(''):'';
   $$('[data-rt]',box).forEach(b=>b.onmousedown=e=>e.preventDefault());
   $$('[data-rt]',box).forEach(b=>b.onclick=()=>{const t=fEl('Title');t.value=out[+b.dataset.rt];t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(9999,9999)})}
-function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
+function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&!x.ledOf/* v127 */&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
   /* v96: 현장 층에는 속도(시간당)를 보이지 않음. 속도 숫자는 정확도보다 빠르기를 재촉함(속도-정확도 맞바꿈). 관리 층과 일일 보고에는 그대로 */
   let rate='';if(mine.length>=10&&uiMode()!=='field'){const a=mine.reduce((t,x)=>Math.min(t,x.at),Infinity),b=mine.reduce((t,x)=>Math.max(t,x.at),0);const h=(b-a)/36e5;if(h>.2)rate=` · 시간당 ${Math.round(mine.length/h)}철`}
   $('#todayCnt').textContent=`오늘 이 기기 ${mine.length}철${rate}`}

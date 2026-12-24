@@ -216,15 +216,15 @@ function renderConflicts(){
   $$('#tdWrap [data-a]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=M.conflicts[+b.dataset.i];if(!c)return;const key=itemKey(c);
     /* v39: [같은 철]·[나중 것이 맞음]은 되돌릴 수 없으므로 한 번 묻고 복구 지점을 남김 (예전엔 바로 실행) */
     if(b.dataset.a!=='re'){const k0=I.get(c.id);if(!await ask61(b.dataset.a==='swap'?`${c.id}: 남아 있는 철을 나중 철로 바꿉니다\n남아 있던 철(${k0?titleV(k0)||'제목 없음':'-'})은 사라지고 확정이 풀립니다`:`${c.id}: 나중에 입력한 철을 버립니다\n버린 철(${titleV(c)||'제목 없음'})은 다시 합쳐도 돌아오지 않습니다`,{ok:b.textContent,danger:true}))return;if(!M.conflicts.includes(c))return;await snapTake('번호 겹침 처리 전',true)}
-    const t=now();
-    if(b.dataset.a==='same'){M.resolved[key]='drop'}
+    const t=now(),k127=I.get(c.id),stay=()=>{if(k127)resolve127(itemKey(k127),'keep',t)};/* v127: 남기기로 한 철도 적어 둠(다른 사람이 먼저 '버림'으로 정했어도 돌아오게) */
+    if(b.dataset.a==='same'){stay();resolve127(key,'drop',t)}
     else if(b.dataset.a==='swap'){const k=I.get(c.id);const n=clone(c);n.ft=n.ft||{};
       /* 남은 철 자리를 겹친 철(작업 파일의 그 철)로 바꿈: 다른 PC에서 다시 합쳐도 같은 철로 이어짐. 일련번호는 남은 철 것 */
       /* v39: 내용이 바뀌므로 확정은 이어받지 않고 풀어서 다시 검토하게 함 (예전엔 남은 철의 확정을 그대로 씀) */
       for(const f of FIELDS){if(f==='serial'){n[f]=clone(k[f]??null);n.ft[f]=(k.ft&&k.ft[f])||0}else{if(f==='ok')n.ok=false;n.ft[f]=t}}
-      M.resolved[itemKey(k)]='drop';M.resolved[key]='keep';I.set(n.id,n);markItem(n.id)}
+      resolve127(itemKey(k),'drop',t);resolve127(key,'keep',t);I.set(n.id,n);markItem(n.id)}
     else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','n');if(I.has(p.id))return toast(I.get(p.id).del?`${p.id}는 지운 철이 쓰던 번호입니다. 다른 번호를 적으세요`:`${p.id}는 이미 있습니다`,'w'); /* v37: 지운 철의 기록을 덮어쓰던 문제 */
-      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
+      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);stay();resolve127(key,'to:'+p.id,t)}
     M.conflicts=M.conflicts.filter(x=>itemKey(x)!==key);markMeta();ver++;renderBanner();renderTidy()})}
 /* 일련번호 */
 $('#tdSerial').onclick=async()=>{const v=await modal(`<h3>일련번호 매기기</h3>

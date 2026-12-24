@@ -5278,7 +5278,7 @@ function regDev(){M.devs[M.dev.id]={code:M.dev.code,name:M.dev.name,t:now()}}
 function workFile(rows,m=M){fresh119=null;return {schema:'slr-work/1',fmt:FMT,app:VER,sid:m.sid,name:m.name,org:m.org,digits:m.digits,at:now(),
   policy27:m.policy27,from:{id:m.dev?.id,code:m.dev?.code,name:m.dev?.name},sync:m.sync||{},zones:m.zones||{},base:m.base||'',batches:m.batches||[],issues:m.issues||{},
   codes:m.codes,shelves:m.shelves,labels:m.labels,boxes:m.boxes,devs:m.devs,tpl:m.tpl,tplT:m.tplT,tplX:m.tplX||{},apv66:m.apv66,apvT66:m.apvT66,sorts:m.sorts||{},tpls:m.tpls||{},forms:m.forms,formId:m.formId,formT:m.formT,
-  kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,...(m.plan121?{plan121:m.plan121}:{}),...(m.rptNote&&Object.keys(m.rptNote).length?{rptNote:m.rptNote}:{}),...(m.rk?{rk:m.rk}:{}),...(m.lbl?{lbl:m.lbl}:{}),...(m.boxCap?{boxCap:m.boxCap}:{}),items:rows??[...I.values()]}}
+  kind:m.kind||'',preset:m.preset||'',au:m.au||null,...(m.auGone?{auGone:m.auGone}:{}),...(m.auLog?.length?{auLog:m.auLog}:{}),...(m.rs?{rs:m.rs}:{}),...(m.rsGone?{rsGone:m.rsGone}:{}),alias:m.alias||{dept:{},task:{}},dupIgnore:m.dupIgnore,resolved:m.resolved,...(m.resolvedT?{resolvedT:m.resolvedT}:{}),conflicts:m.conflicts,fconf:m.fconf||[],settled:m.settled||{},ledger:m.ledger||null,map:m.map||null,draw44:m.draw44||null,...(m.plan121?{plan121:m.plan121}:{}),...(m.rptNote&&Object.keys(m.rptNote).length?{rptNote:m.rptNote}:{}),...(m.rk?{rk:m.rk}:{}),...(m.lbl?{lbl:m.lbl}:{}),...(m.boxCap?{boxCap:m.boxCap}:{}),items:rows??[...I.values()]}}
 let exporting49=false;
 async function saveWork(){return actions49('json')}
 async function actions49(k,id=''){
@@ -5607,6 +5607,8 @@ async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로
  });
  M=meta;I=items;ver++;lastSaved=now();saveErr='';if(mode==='idb')lsSet('slr-idb','1');journalDrop();stopWait();showSave()
 }
+/* 번호 겹침 결정과 정한 시각 */
+function resolve127(k,v,t){M.resolved[k]=v;if(t)(M.resolvedT??={})[k]=t}
 /* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
 function mergeItem(inc,rep){
   if(!inc||!inc.id||!parseId(inc.id))return;
@@ -5678,7 +5680,8 @@ function mergeMeta(w){
   Plan121.merge(w);/* v121 모눈 배치도: 더 늦게 고친 쪽 */
   for(const [k,v] of safeEntries(w.dupIgnore))M.dupIgnore[k]=v;
   extraMeta(w);
-  for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string')M.resolved[k]=v;
+  /* v127: 마지막에 받은 파일의 결정이 이겨, 두 사람이 반대로 정하면 양쪽 철이 모두 '버림'이 되고 그 뒤의 고침이 조용히 사라졌음 → 나중에 정한 것이 이김 */
+  for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string'){const t=+w.resolvedT?.[k]||0,c=M.resolved[k],u=M.resolvedT?.[k]||0;if(!c||t>u||t===u&&v>c)resolve127(k,v,t)}
   M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
   joinIssues(w);auMerge(w);nmMerge(w);
   regDev();markMeta()}
@@ -6118,7 +6121,7 @@ function dirWire(){if(!dirSupported())return;
 async function archIndex(){const x=await idbGet('archIdx');return Array.isArray(x)?x:[]}
 const archOk=()=>mode==='idb'&&!!DB&&!READONLY&&!LOCK_LOST; /* v37: 멈춘 창이 옛 자료로 보관·지우기를 하지 않게 */
 async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr||LOCK_LOST)return false;
-  const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
+  const n=[...I.values()].filter(x=>!x.del&&!x.ledOf/* v127: 권별 번호는 입력한 철이 아님 */&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
   /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
   const idx=await archIndex();if(!archOk())return false;const k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
   if(!await idbPut('arch:'+k,new Blob([JSON.stringify({meta:M,items:[...I.values()]})],{type:'application/json'})))return false; /* v41: Blob 저장 */
@@ -6186,7 +6189,7 @@ async function paintArch(){const els=[$('#stArch'),$('#nsArch')].filter(Boolean)
    - 보관할 때(archPut) 요약 숫자(s52)를 목록에 같이 적어 두고, 옛 보관본은 [보관본 다시 세기]로 한 번 읽어 채움
    - 자료는 바꾸지 않음(읽기만). 엑셀로 낼 수 있음 */
 function sumStats52(meta,items){const Y=THIS_YEAR;const s={n:0,nl:0,chk:0,have:0,miss:0,move:0,ok:0,due:0,shelves:0};const sh=new Set();
-  for(const x of items){if(!x||x.del)continue;const led=x.dev==='LEDGER';if(led){s.nl++;if(x.chk){s.chk++;if(x.chk==='없음')s.miss++;else if(x.chk==='위치다름')s.move++;else s.have++}}else{s.n++;if(x.ok)s.ok++}
+  for(const x of items){if(!x||x.del||x.ledOf)continue;/* v127: 대장 철의 2권째부터 붙인 권별 번호까지 '입력한 철'·'경과'로 세었음 */const led=x.dev==='LEDGER';if(led){s.nl++;if(x.chk){s.chk++;if(x.chk==='없음')s.miss++;else if(x.chk==='위치다름')s.move++;else s.have++}}else{s.n++;if(x.ok)s.ok++}
     if(x.shelf)sh.add(x.shelf);if(led&&x.chk==='없음')continue;const e=expiry(x);if(typeof e==='number'&&e<Y)s.due++}
   s.shelves=sh.size;s.preset=meta&&meta.preset||'';s.kind=meta&&meta.kind||'';return s}
 const SUM52_COLS=[['name','조사',30],['kind','종류',12],['n','입력한 철',10],['ok','확정',8],['nl','대장 철',10],['chk','대장 점검',10],['have','있음',8],['move','위치다름',9],['miss','없음',8],['due','보존기간 경과',12],['shelves','서가',8],['t','마지막',16]];
@@ -6501,7 +6504,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
   if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
-  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
+  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&!x.ledOf/* v127: 권별 번호는 입력한 철이 아님(일일 보고와 같게) */&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
   if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 파일로 저장 안 함',s:savedHere()?'입력은 이 기기에 저장되어 있습니다. 기기 고장에 대비해 퇴근 전에 USB나 공유 폴더에도 저장하세요':'퇴근 전에 USB나 공유 폴더에 저장하세요'/* v104: '오늘 저장 안 함'만 보여 입력한 자료가 사라지는 줄 알기 쉬웠음 */,btn:'작업 파일 저장'/* v90: [지금 저장]은 위 띠 [작업 파일 저장]과 같은 일인데 이름이 달랐음. 할 일 단추는 채움 없이(btn s): [시작]에 주 단추가 5개였음 */,lv:'w',act:saveWork});
   return {C,inN,ckN}}
 function todoHtml(){const {C,inN,ckN}=todoCards();
@@ -7623,7 +7626,7 @@ function renderRecentT(){const box=$('#recentT');if(!box)return;
   box.hidden=!out.length;box.innerHTML=out.length?'<span class="xs mut">최근 제목</span>'+out.map((t,i)=>'<button type="button" class="chip sm" title="'+esc(t)+'" data-rt="'+i+'">'+esc(t.length>18?t.slice(0,17)+'…':t)+'</button>').join(''):'';
   $$('[data-rt]',box).forEach(b=>b.onmousedown=e=>e.preventDefault());
   $$('[data-rt]',box).forEach(b=>b.onclick=()=>{const t=fEl('Title');t.value=out[+b.dataset.rt];t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(9999,9999)})}
-function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
+function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&!x.ledOf/* v127 */&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
   /* v96: 현장 층에는 속도(시간당)를 보이지 않음. 속도 숫자는 정확도보다 빠르기를 재촉함(속도-정확도 맞바꿈). 관리 층과 일일 보고에는 그대로 */
   let rate='';if(mine.length>=10&&uiMode()!=='field'){const a=mine.reduce((t,x)=>Math.min(t,x.at),Infinity),b=mine.reduce((t,x)=>Math.max(t,x.at),0);const h=(b-a)/36e5;if(h>.2)rate=` · 시간당 ${Math.round(mine.length/h)}철`}
   $('#todayCnt').textContent=`오늘 이 기기 ${mine.length}철${rate}`}
@@ -7949,15 +7952,15 @@ function renderConflicts(){
   $$('#tdWrap [data-a]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=M.conflicts[+b.dataset.i];if(!c)return;const key=itemKey(c);
     /* v39: [같은 철]·[나중 것이 맞음]은 되돌릴 수 없으므로 한 번 묻고 복구 지점을 남김 (예전엔 바로 실행) */
     if(b.dataset.a!=='re'){const k0=I.get(c.id);if(!await ask61(b.dataset.a==='swap'?`${c.id}: 남아 있는 철을 나중 철로 바꿉니다\n남아 있던 철(${k0?titleV(k0)||'제목 없음':'-'})은 사라지고 확정이 풀립니다`:`${c.id}: 나중에 입력한 철을 버립니다\n버린 철(${titleV(c)||'제목 없음'})은 다시 합쳐도 돌아오지 않습니다`,{ok:b.textContent,danger:true}))return;if(!M.conflicts.includes(c))return;await snapTake('번호 겹침 처리 전',true)}
-    const t=now();
-    if(b.dataset.a==='same'){M.resolved[key]='drop'}
+    const t=now(),k127=I.get(c.id),stay=()=>{if(k127)resolve127(itemKey(k127),'keep',t)};/* v127: 남기기로 한 철도 적어 둠(다른 사람이 먼저 '버림'으로 정했어도 돌아오게) */
+    if(b.dataset.a==='same'){stay();resolve127(key,'drop',t)}
     else if(b.dataset.a==='swap'){const k=I.get(c.id);const n=clone(c);n.ft=n.ft||{};
       /* 남은 철 자리를 겹친 철(작업 파일의 그 철)로 바꿈: 다른 PC에서 다시 합쳐도 같은 철로 이어짐. 일련번호는 남은 철 것 */
       /* v39: 내용이 바뀌므로 확정은 이어받지 않고 풀어서 다시 검토하게 함 (예전엔 남은 철의 확정을 그대로 씀) */
       for(const f of FIELDS){if(f==='serial'){n[f]=clone(k[f]??null);n.ft[f]=(k.ft&&k.ft[f])||0}else{if(f==='ok')n.ok=false;n.ft[f]=t}}
-      M.resolved[itemKey(k)]='drop';M.resolved[key]='keep';I.set(n.id,n);markItem(n.id)}
+      resolve127(itemKey(k),'drop',t);resolve127(key,'keep',t);I.set(n.id,n);markItem(n.id)}
     else{const p=parseId($(`[data-nid="${b.dataset.i}"]`).value);if(!p)return toast('새 번호를 적으세요 (예: A-9001)','n');if(I.has(p.id))return toast(I.get(p.id).del?`${p.id}는 지운 철이 쓰던 번호입니다. 다른 번호를 적으세요`:`${p.id}는 이미 있습니다`,'w'); /* v37: 지운 철의 기록을 덮어쓰던 문제 */
-      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);M.resolved[key]='to:'+p.id}
+      const n=clone(c);n.id=p.id;n.code=p.code;n.n=p.n;n.ft=Object.fromEntries(FIELDS.map(f=>[f,t]));n.note=(n.note?n.note+', ':'')+`번호 겹침으로 ${c.id}에서 바꿈`;I.set(n.id,n);markItem(n.id);stay();resolve127(key,'to:'+p.id,t)}
     M.conflicts=M.conflicts.filter(x=>itemKey(x)!==key);markMeta();ver++;renderBanner();renderTidy()})}
 /* 일련번호 */
 $('#tdSerial').onclick=async()=>{const v=await modal(`<h3>일련번호 매기기</h3>
@@ -8530,7 +8533,7 @@ function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;co
   const S=shelfList();const doneDay=S.filter(s=>s.done&&s.done>=d0&&s.done<d1);const doneAll=S.filter(s=>s.done&&s.done<d1);
   const fl=k=>D.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
   return {day,D,K,kwho:[...kb.values()].sort((a,b)=>b.n-a.n),who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.dev!=='LEDGER'&&x.at<d1).length+KA.length,ok:L.filter(x=>x.ok).length,
-    boxes:bxItems().size/* v123: 대장 철을 담은 상자가 빠져 [작업 현황]은 1개, 보고서는 0개였음 */,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of L)c.set(x.shelf,(c.get(x.shelf)||0)+1);const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})(),['건너뛴 임시번호(전체)',skip42()]],note:(M.rptNote||{})[day]||''}}
+    boxes:bxItems().size/* v123: 대장 철을 담은 상자가 빠져 [작업 현황]은 1개, 보고서는 0개였음 */,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of foundRows())if(!x.ledOf){const k=locOf(x);c.set(k,(c.get(k)||0)+1)}/* v127: 대장에 적힌 서가로 세어, 다른 서가에서 찾거나 옮긴 철이 있으면 [작업 현황]과 달랐음 */const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})(),['건너뛴 임시번호(전체)',skip42()]],note:(M.rptNote||{})[day]||''}}
 function rpDay(){return $('#rpDate').value||ymdOf(now())}
 function rpRender(){if(!M)return;{const a=$('#rpApv66');if(a&&document.activeElement!==a)a.value=typeof M.apv66==='string'?M.apv66:'작성, 검토, 승인'/* v66: 칸이 비어 흐린 예시만 보이는데 그 이름으로 인쇄되어, 직접 비운 칸(결재란 없음)과 겉보기가 같았음 → 실제 값을 넣어 보임 */}if(!$('#rpDate').value)$('#rpDate').value=ymdOf(now());const r=rpData(rpDay());$('#rpNote').value=r.note;
   const ks=r.K.length?` · 대장 점검 <b>${r.K.length.toLocaleString()}철</b>`:'';

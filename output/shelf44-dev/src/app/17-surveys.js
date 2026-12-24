@@ -4,7 +4,7 @@
 async function archIndex(){const x=await idbGet('archIdx');return Array.isArray(x)?x:[]}
 const archOk=()=>mode==='idb'&&!!DB&&!READONLY&&!LOCK_LOST; /* v37: 멈춘 창이 옛 자료로 보관·지우기를 하지 않게 */
 async function archPut(){if(!M||!archOk())return false;await flush();if(saveErr||LOCK_LOST)return false;
-  const n=[...I.values()].filter(x=>!x.del&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
+  const n=[...I.values()].filter(x=>!x.del&&!x.ledOf/* v127: 권별 번호는 입력한 철이 아님 */&&x.dev!=='LEDGER').length,nl=[...I.values()].filter(x=>x.dev==='LEDGER').length;
   /* v31: 같은 조사가 이미 보관돼 있으면 덮지 않고 따로 보관(보관본·지금 조사가 사라지던 문제). k = 보관 칸 이름 */
   const idx=await archIndex();if(!archOk())return false;const k=idx.some(x=>(x.k||x.sid)===M.sid)?M.sid+'~'+now().toString(36):M.sid;
   if(!await idbPut('arch:'+k,new Blob([JSON.stringify({meta:M,items:[...I.values()]})],{type:'application/json'})))return false; /* v41: Blob 저장 */

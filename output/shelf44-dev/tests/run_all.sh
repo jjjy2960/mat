@@ -270,6 +270,11 @@ run t_rule126 node t_rule126.js "$F"   # 날짜·연도·합계·합치기 규�
 run t_qa126 node t_qa126.js "$F"   # 경계값, 11가지 동작을 세 번씩 모든 순서로, 키보드 초점
 run t_day126 node t_day126.js "$F"   # 틀린 시계, 켜 둔 채 자정·새해 넘기기
 run t_use126 node t_use126.js "$F"   # 시험이 거치지 않던 기능: 권수·메모 창, 맞춰 보기, 이름 모으기, 검토, 충돌 고르기, 상자 맞추기, 복구 지점
+run t_merge127 node t_merge127.js "$F"   # v127 합치기 작은 사례: 받은 순서가 달라도 같은 결과(기준표·지움·점검 충돌·번호 겹침 결정)
+SEED=1 run t_three127_a node t_three127.js "$F"   # v127 세 기기 무작위 작업·합치기
+SEED=6 BASE=1 run t_three127_b node t_three127.js "$F"
+SEED=52 BASE=1 OPS=24 run t_three127_c node t_three127.js "$F"
+run t_sum127 node t_sum127.js "$F"   # v127 화면·보고서 숫자를 규칙대로 따로 세어 맞춰 봄
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"

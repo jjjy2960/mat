@@ -3,7 +3,7 @@
    - 보관할 때(archPut) 요약 숫자(s52)를 목록에 같이 적어 두고, 옛 보관본은 [보관본 다시 세기]로 한 번 읽어 채움
    - 자료는 바꾸지 않음(읽기만). 엑셀로 낼 수 있음 */
 function sumStats52(meta,items){const Y=THIS_YEAR;const s={n:0,nl:0,chk:0,have:0,miss:0,move:0,ok:0,due:0,shelves:0};const sh=new Set();
-  for(const x of items){if(!x||x.del)continue;const led=x.dev==='LEDGER';if(led){s.nl++;if(x.chk){s.chk++;if(x.chk==='없음')s.miss++;else if(x.chk==='위치다름')s.move++;else s.have++}}else{s.n++;if(x.ok)s.ok++}
+  for(const x of items){if(!x||x.del||x.ledOf)continue;/* v127: 대장 철의 2권째부터 붙인 권별 번호까지 '입력한 철'·'경과'로 세었음 */const led=x.dev==='LEDGER';if(led){s.nl++;if(x.chk){s.chk++;if(x.chk==='없음')s.miss++;else if(x.chk==='위치다름')s.move++;else s.have++}}else{s.n++;if(x.ok)s.ok++}
     if(x.shelf)sh.add(x.shelf);if(led&&x.chk==='없음')continue;const e=expiry(x);if(typeof e==='number'&&e<Y)s.due++}
   s.shelves=sh.size;s.preset=meta&&meta.preset||'';s.kind=meta&&meta.kind||'';return s}
 const SUM52_COLS=[['name','조사',30],['kind','종류',12],['n','입력한 철',10],['ok','확정',8],['nl','대장 철',10],['chk','대장 점검',10],['have','있음',8],['move','위치다름',9],['miss','없음',8],['due','보존기간 경과',12],['shelves','서가',8],['t','마지막',16]];
