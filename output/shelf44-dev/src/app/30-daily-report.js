@@ -20,7 +20,9 @@ function rpData(day){const d0=new Date(day+'T00:00:00').getTime(),d1=d0+864e5;co
   const D=L.filter(x=>x.dev!=='LEDGER'&&x.at>=d0&&x.at<d1).sort((a,b)=>a.at-b.at||ncmp(a.id,b.id))/* v123: 입력한 시각 순(전에는 파일을 합친 순서라 받는 기기마다 달랐음) */;const by=new Map();
   for(const x of D){const k=x.by||'?';const g=by.get(k)||{who:k,n:0,sh:[],a:1e15,b:0,ts:[]};g.n++;g.ts.push(x.at);g.sh.push(x.shelf);g.a=Math.min(g.a,x.at);g.b=Math.max(g.b,x.at);by.set(k,g)}
   for(const g of by.values()){const r=act21(g.ts);g.act=r.min;g.rate=r.rate}
-  const S=shelfList();const doneDay=S.filter(s=>s.done&&s.done>=d0&&s.done<d1);const doneAll=S.filter(s=>s.done&&s.done<d1);
+  /* v135: 대장 점검은 대장 철을 모두 점검한 서가를 완료로 셈(doneAt135와 같은 뜻, 지난 날 보고서는 그날 끝의 상태로). 서가 수도 대장 철이 있는 서가만 */
+  const led=isLedSurvey(),fin=new Map();if(led)for(const x of live())if(x.dev==='LEDGER'){const v=dayChk124(x,d1),k=x.shelf||'';fin.set(k,v&&v.chk&&fin.get(k)!==0?Math.max(fin.get(k)||1,v.cAt||1):0)}
+  const at=s=>s.done&&s.done<d1?s.done:fin.get(s.id)||0,S=shelfList().filter(s=>!led||s.done||fin.has(s.id)),doneDay=S.filter(s=>at(s)>=d0),doneAll=S.filter(at);
   const fl=k=>D.filter(x=>(ck.flags.get(x.id)||[]).includes(k)).length;
   return {day,D,K,kwho:[...kb.values()].sort((a,b)=>b.n-a.n),who:[...by.values()].sort((a,b)=>b.n-a.n),doneDay,doneAll,S,cum:L.filter(x=>x.dev!=='LEDGER'&&x.at<d1).length+KA.length,ok:L.filter(x=>x.ok).length,
     boxes:bxItems().size/* v123: 대장 철을 담은 상자가 빠져 [작업 현황]은 1개, 보고서는 0개였음 */,iss:[['보완 필요',fl('need')],['연도 이상',fl('year')],['제목 연도와 다름',fl('tyear')],['보존기간 미정',fl('ret')],(()=>{const c=new Map();for(const x of foundRows())if(!x.ledOf){const k=locOf(x);c.set(k,(c.get(k)||0)+1)}/* v127: 대장에 적힌 서가로 세어, 다른 서가에서 찾거나 옮긴 철이 있으면 [작업 현황]과 달랐음 */const bad=doneDay.filter(s=>{const e=M.shelves[s.id]?.expected;return e!=null&&e!==''&&+e!==(c.get(s.id)||0)}).map(s=>s.id);return ['실물 철 수와 다른 서가',bad.length?bad.length+' ('+bad.slice(0,20).join(', ')+(bad.length>20?' …':'')+')':0]})(),['건너뛴 임시번호(전체)',skip42()]],note:(M.rptNote||{})[day]||''}}

@@ -159,6 +159,8 @@ function ledY32(v){if(v==null||v==='')return null;if(v instanceof Date)return v.
 
 /* ---- 현황 ---- */
 let LIX=null,LIXv=-1;
+/* v135: 서가를 끝낸 때(안 끝났으면 0). 대장 점검에서는 [서가 완료]를 누르지 않아, 모두 점검한 서가도 일일 보고·작업 현황·배치도에서 완료 0곳이었음 → 대장 철을 모두 점검한 서가는 마지막 점검 때 끝난 것으로 봄 */
+function doneAt135(s){if(!s)return 0;if(s.done)return s.done;if(!isLedSurvey())return 0;const a=ledIndex().by.get(s.id);return a&&a.every(x=>x.chk)?a.reduce((m,x)=>Math.max(m,x.cAt||1),1):0}
 function ledIndex(){if(LIX&&LIXv===ver)return LIX;
   const by=new Map(),here=new Map(),ext=new Map();const L=[];
   for(const it of I.values()){if(it.del)continue;

@@ -53,6 +53,15 @@ const rename=async(S,pg,name,v)=>{await S(n=>{window.__ask61manual=true;/* 시�
    const v=await see();ok('배치도: 다 점검한 서가는 완료',v==='A-01 완료/A-02 완료/A-03 미점검/A-04 미점검/A-05 주의',v);
    await S(()=>{const x=[...__slr.I.values()][0];x.chk='';markItem(x.id);renderDraw44()});await w(pg,200);const u=await see();ok('배치도: 점검을 풀면 미점검',u.startsWith('A-01 미점검/'),u)}
   if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* 일일 보고·작업 현황: 대장 점검에서 다 본 서가를 완료로 */
+ await run(F,12,async({S,pg,tab,errs})=>{
+  await S(()=>{const M=__slr.M;M.kind='ledger';M.ledger={fid:'f1',file:'대장.xlsx',cols:[],hdr:[],map:{}};const SH=['A-01','A-02','A-03','A-04','B-01'];M.shelves={};const t=Date.now(),D=864e5;SH.forEach((id,i)=>M.shelves[id]={id,t:i+1,ord:i,expected:id==='A-02'?9:null});
+   [...__slr.I.values()].forEach((x,i)=>{const k=i%4,chk=k<3||i<4?'있음':'';Object.assign(x,{dev:'LEDGER',lsn:i+1,lr:[],fid:'f1',shelf:SH[k],hold:false,real:'',to:'',mvd:null,chk,cAt:!chk?null:k===2?t-D:t-1000,cBy:'김',log:[]});markItem(x.id)});__slr.t16.markMeta();setLayer45('admin')});
+  const rep=n=>S(n=>{const d=new Date(Date.now()-n*864e5),z=v=>String(v).padStart(2,'0'),r=rpData(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()));return [r.doneDay.map(s=>s.id).join(),r.doneAll.map(s=>s.id).join(),r.S.length,r.iss.find(x=>/실물/.test(x[0]))[1]].join('/')},n);
+  const a=await rep(0),b=await rep(1);ok('일일 보고: 오늘 끝낸 서가·진도·실물 수',a==='A-01,A-02/A-01,A-02,A-03/4/1 (A-02)',a);ok('일일 보고: 어제 날짜로 뽑으면 어제 상태',b==='A-03/A-03/4/0',b);
+  await tab('hub');await w(pg,400);const h=await S(()=>[document.querySelector('.mine68')?.textContent,document.querySelector('#eta37')?.textContent,hubData().list.map(g=>g.id+' '+g.state).join()]);
+  ok('작업 현황: 완료한 서가 3 / 4곳',/완료한 서가 3 \/ 4곳/.test(h[0]),h[0]);ok('작업 현황: 남은 서가 1곳',h[1].startsWith('남은 서가 1곳 · 최근'),h[1]);ok('작업 현황: 서가 상태',h[2]==='A-01 작업 끝,A-02 수량차이,A-03 작업 끝,A-04 점검중,B-01 미작업',h[2]);
+  if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
  /* [목록 정리] 한꺼번에 바꾸기 */
  await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await S(()=>{[...__slr.I.values()].forEach((x,i)=>{Object.assign(x,{dept:i?'총무팀':'교무과',task:'',ret:'',ok:false});markItem(x.id)})});await tab('tidy');await w(pg,300);
   await S(()=>{document.querySelectorAll('#t-tidy tbody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()})});await w(pg,200);await S(()=>{document.querySelector('#bkField').value='task';document.querySelector('#bkVal').value='예산 업무';document.querySelector('#bkApply').click()});await w(pg,400);for(let i=0;i<2;i++){await S(()=>{const m=document.querySelector('#modal.on');if(m)[...m.querySelectorAll('.acts button')].pop()?.click()});await w(pg,250)}

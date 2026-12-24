@@ -31,7 +31,7 @@ base(process.argv[2],30,async({pg,tab,S})=>{
  /* '직전 저장' 줄이 보이면 그 줄을 강조(지난 시간·이어서), 아니면 따로 카드 */
  if(!(lk&&!lk2))ok((/이어서 하기/.test(card)&&/마지막: 서가/.test(card))||(/이어서 다음/.test(hl)&&/A-00/.test(hl)),'재개 표시 없음: '+card+' / '+hl);
  // 6) 서가를 미리 만들지 않은 조사: 남은 기간 대신 '알 수 없음'
- const eta=await S(()=>{const L=[{id:'01-01',s:{done:Date.now()},n:3},{id:'01-02',s:{},n:2}];return eta37(L)});
+ const eta=await S(()=>{const L=[{id:'01-01',s:{},work:true,fin:Date.now(),n:3},{id:'01-02',s:{},work:true,fin:0,n:2}];return eta37(L)});
  ok(/남은 서가를 알 수 없음/.test(eta),'남은 서가 모름 안내 없음: '+eta);
  // 7) 3D 도면 보기: 도면 전체가 상자 안에(PC에서 아래가 잘리던 문제)
  await tab('draw');await pg.waitForTimeout(800);await pg.click('#iso38');await pg.waitForTimeout(500);

@@ -22,9 +22,12 @@ run(process.argv[2],1,async({pg,S})=>{const out=await S(async([SEED,N])=>{setLay
    if(led)eq(tag,'작업 현황: 처리/목표',[h.done,h.total],[cnt(L,x=>x.chk),L.length]);else eq(tag,'작업 현황: 처리/목표',[h.done,h.total,h.unknown],[W.length,SH.reduce((a,z)=>a+(M.shelves[z].expected||0),0),cnt(SH,z=>M.shelves[z].expected==null)]);
    const st=s.ledStats(L);eq(tag,'대장 점검 합계',[st.n,st.done,st.ok,st.no,st.mv],[L.length,cnt(L,x=>x.chk),cnt(L,x=>x.chk==='있음'),cnt(L,x=>x.chk==='없음'),cnt(L,x=>x.chk==='위치다름')]);
    // 일일 보고
+   /* v135: 완료 = [서가 완료]를 눌렀거나, 대장 점검에서 그 서가의 대장 철을 그때까지 모두 점검함(마지막 점검 때 끝남) */
+   const fin=(z,b)=>{const d=M.shelves[z].done;if(d&&d<b)return d;const a=L.filter(x=>x.shelf===z);return a.length&&a.every(x=>x.chk&&x.cAt<b)?Math.max(...a.map(x=>x.cAt)):0};
+   eq(tag,'작업 현황: 완료한 서가',cnt(h.list,g=>g.fin),cnt(SH,z=>fin(z,Infinity)));
    for(const back of [0,1,2]){const a=T0-back*day,b=a+day,r=rpData(iso(a));eq(tag+' '+back+'일 전','일일 보고: 입력·점검',[r.D.length,r.K.length,r.cum],[cnt(W,x=>x.at>=a&&x.at<b),cnt(L,x=>x.chk&&x.cAt>=a&&x.cAt<b),cnt(W,x=>x.at<b)+cnt(L,x=>x.chk&&x.cAt<b)]);
-    eq(tag+' '+back+'일 전','일일 보고: 완료한 서가',[r.doneDay.length,r.doneAll.length],[cnt(SH,z=>M.shelves[z].done>=a&&M.shelves[z].done<b),cnt(SH,z=>M.shelves[z].done&&M.shelves[z].done<b)]);
-    const bad=SH.filter(z=>{const e=M.shelves[z];return e.done>=a&&e.done<b&&e.expected!=null&&e.expected!==cnt(there,x=>cur(x)===z)}).sort();eq(tag+' '+back+'일 전','일일 보고: 실물 철 수와 다른 서가',parseInt(r.iss.find(v=>/실물/.test(v[0]))[1])||0,bad.length);
+    eq(tag+' '+back+'일 전','일일 보고: 완료한 서가',[r.doneDay.length,r.doneAll.length],[cnt(SH,z=>fin(z,b)>=a),cnt(SH,z=>fin(z,b))]);
+    const bad=SH.filter(z=>{const e=M.shelves[z];return fin(z,b)>=a&&e.expected!=null&&e.expected!==cnt(there,x=>cur(x)===z)}).sort();eq(tag+' '+back+'일 전','일일 보고: 실물 철 수와 다른 서가',parseInt(r.iss.find(v=>/실물/.test(v[0]))[1])||0,bad.length);
     eq(tag+' '+back+'일 전','일일 보고: 사람별 합',[r.who.reduce((n,g)=>n+g.n,0),r.kwho.reduce((n,g)=>n+g.n,0)],[r.D.length,r.K.length])}
    // 상자
    const bk=x=>x.dev==='LEDGER'?x.pack:x.box,bx=new Map();for(const x of A){const b=bk(x);if(b!=null&&b!=='')bx.set(String(b),(bx.get(String(b))||0)+1)}eq(tag,'상자마다 철 수',[...s.bxList()].map(b=>[String(b.k),b.n??b.items?.length??b.L?.length]).sort(),[...bx].sort());

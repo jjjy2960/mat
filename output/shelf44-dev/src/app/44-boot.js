@@ -78,12 +78,12 @@ function hubData(){
  }
  const list=[...map.values()].sort((a,b)=>ncmp(a.id,b.id));
  for(const g of list){
- const {s,n}=g,ex=s.expected,sg=s.sign;
+ const {s,n}=g,ex=s.expected,sg=s.sign;g.fin=doneAt135(g.s.id&&g.s);g.work=!!g.id&&(!ledger||!!g.fin||ledIndex().by.has(g.id));/* v135: 대장에 철이 없는 서가는 할 일로 세지 않음 */
  if(!ledger){if(ex==null){if(g.id)unknown++}/* v53 B1: 서가 없는 철 묶음('')도 '실물 수 안 적음'으로 세어 등록률·완료 예상이 영영 막혔고 칩 숫자와 달랐음. 그 묶음은 '서가 미지정' 카드로 따로 보임 */else{total+=ex;const z=people.get(s.asg||'미배정')||{w:s.asg||'미배정',n:0,total:0};z.total+=ex;people.set(z.w,z)}}
  g.block=!g.id?'서가 미지정':ex==null?'실물 철 수 안 적음':n!==ex?'수량차이':g.issues?'미해결 충돌':g.left?'점검 미완료':g.missing&&!s.exception?'미발견 기록물':approvalBlock(g);
  g.sig85=JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?x.log.filter(h=>!String(h.by||'').startsWith('병합')).length:0),0) /* v85: 합칠 때 받는 쪽에만 생기는 '병합' 기록까지 세면 다른 기기의 승인이 재검토로 풀림 */,g.items.map(x=>x.id).sort().join(',')]);
  g.sig=JSON.stringify([n,g.q,g.at88||0,ex,g.items.reduce((a,x)=>a+(x.log?x.log.filter(h=>!String(h.by||'').startsWith('병합')&&!MOVEF88.has(h.f)).length:0),0),g.items.map(x=>x.id).sort().join(',')]);/* v88: 이동 계획(옮길 서가·이동 기록)만 바뀐 것은 철 내용이 그대로이므로 승인 표시를 풀지 않음. 전에는 계획을 세우거나 취소하면 승인한 서가가 재검토로 바뀜 */
- g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig&&sg.sig!==g.sig85&&sg.sig!==JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')])||g.block?'재검토':sg.state) /* v85: 앞 판 방식으로 만든 승인 표시도 그대로 인정 */:g.issues?'재검토':ex!=null&&n!==ex?'수량차이':s.done?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
+ g.state=sg?.state&&sg.state!=='해제'?(sg.sig!==g.sig&&sg.sig!==g.sig85&&sg.sig!==JSON.stringify([n,g.q,g.at,ex,g.items.reduce((a,x)=>a+(x.log?.length||0),0),g.items.map(x=>x.id).sort().join(',')])||g.block?'재검토':sg.state) /* v85: 앞 판 방식으로 만든 승인 표시도 그대로 인정 */:g.issues?'재검토':ex!=null&&n!==ex?'수량차이':g.fin?'작업 끝':g.items.length?'점검중':s.asg?'배정':'미작업'
  }
  return {list,actual,people,done,total,unknown,ledger}
 }
@@ -100,15 +100,15 @@ $('#return50').onclick=()=>{
  t.tabIndex=t.tagName==='BUTTON'?0:-1;t.focus({preventScroll:true});t.scrollIntoView({block:'center',behavior:'instant'})
 };
 /* v37 남은 기간 어림: 최근 14일 동안 서가를 마감한 날(작업일)만 세어 하루 평균 마감 서가 수로 나눔. 작업하지 않은 날은 빼므로 '작업일' 기준 */
-function eta37(list){const real=list.filter(g=>g.id);const left=real.filter(g=>!g.s.done).length;if(!real.length)return '';if(!left)return '모든 서가 완료';
+function eta37(list){const real=list.filter(g=>g.work);const left=real.filter(g=>!g.fin).length;if(!real.length)return '';if(!left)return '모든 서가 완료';
  /* v42 G-5: 아직 손대지 않은 빈 서가가 하나도 없으면 서가를 미리 만들지 않은 것 → 남은 서가 수가 '지금 열린 서가'뿐이라 기간이 틀림. 모른다고 밝히고 하루 평균 철 수만 */
- if(real.length>1&&!real.some(g=>!g.s.done&&!g.n)){const from=now()-14*864e5,dd=new Set();let k=0;for(const it of I.values()){if(it.del||it.dev==='LEDGER'||!(it.at>=from))continue;k++;dd.add(new Date(it.at).toDateString())}
+ if(!isLedSurvey()/* v135: 대장 점검은 대장에 서가가 다 있음 */&&real.length>1&&!real.some(g=>!g.fin&&!g.n)){const from=now()-14*864e5,dd=new Set();let k=0;for(const it of I.values()){if(it.del||it.dev==='LEDGER'||!(it.at>=from))continue;k++;dd.add(new Date(it.at).toDateString())}
   return '남은 서가를 알 수 없음(서가 위치를 미리 만들지 않음)'+(k?' · 최근 작업일 하루 평균 '+Math.round(k/dd.size).toLocaleString()+'철':'')+' · [서가·칸]에서 서가 위치를 일괄로 만들면 남은 기간을 어림합니다'}
- const from=now()-14*864e5,days=new Set();let n=0;for(const g of real){const d=+g.s.done||0;if(d>=from){n++;days.add(new Date(d).toDateString())}}
+ const from=now()-14*864e5,days=new Set();let n=0;for(const g of real){const d=+g.fin||0;if(d>=from){n++;days.add(new Date(d).toDateString())}}
  if(!n)return '남은 서가 '+left+'곳 · 서가를 완료하면 남은 기간을 어림합니다';
  const per=n/days.size,need=Math.ceil(left/per);return '남은 서가 '+left+'곳 · 최근 작업일 하루 '+(Math.round(per*10)/10)+'곳 완료 → 약 '+need+' 작업일'}
 /* v68 작업 현황: 작업자가 맨 먼저 궁금한 것(오늘 내가 한 양·지금 서가·마감한 서가)을 맨 위 한 줄로. 전에는 기관 전체 숫자만 있어 자기 진도를 알 수 없었음 */
-function mine68(list,actual,ledger){const me=M.dev.name||'',z=actual.get(me)||[0,0,0],real=list.filter(g=>g.id),fin=real.filter(g=>g.s.done).length,cur=ledger?'':curShelf(),g=cur&&real.find(x=>x.id===cur);
+function mine68(list,actual,ledger){const me=M.dev.name||'',z=actual.get(me)||[0,0,0],real=list.filter(g=>g.work),fin=real.filter(g=>g.fin).length,cur=ledger?'':curShelf(),g=cur&&real.find(x=>x.id===cur);
  return '<div class="mine68"><span class="who68">내 작업 · '+esc(me||'이름 없음')+'</span><span>오늘 <b>'+z[2].toLocaleString()+'</b>철</span>'+(cur?'<span>지금 서가 <b>'+esc(cur)+'</b>'+(g?' · 등록 '+g.n.toLocaleString()+'철':'')+'</span>':'')+'<span>완료한 서가 <b>'+fin.toLocaleString()+'</b> / '+real.length.toLocaleString()+'곳</span><button class="btn p" id="goWork68">'+(ledger?'대장 점검 이어 하기':'입력 이어 하기')+'</button></div>'}
 /* v68: 상자를 쓰는 조사면 상자 수와 담긴 철 수를 현황에서 바로 봄(전에는 서가 이동 › 상자까지 들어가야 보였음) */
 function box68(){const g=bxItems();if(!g.size)return '';let n=0;for(const a of g.values())n+=a.length;return '<button class="btn" id="box68">'+'보존상자 <b>'+g.size.toLocaleString()+'개</b> · 담긴 철 '+n.toLocaleString()+'</button>'}

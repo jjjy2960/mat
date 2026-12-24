@@ -14,12 +14,11 @@ const MapP=(()=>{
  function index(){
   if(stats&&version===ver&&owner===M)return stats;
   stats=new Map();version=ver;owner=M;
-  const get=k=>{if(!stats.has(k))stats.set(k,{n:0,left:0,bad:0,led:0});return stats.get(k)};
+  const get=k=>{if(!stats.has(k))stats.set(k,{n:0,left:0,bad:0});return stats.get(k)};
   const conflicts=new Set([...(M.fconf||[]),...M.conflicts].map(x=>x.id));
   for(const a of I.values()){
    if(a.del||a.ledOf)continue;
    const g=get(a.shelf);
-   if(isLed(a))g.led++;
    if(conflicts.has(a.id)||a.hold)g.bad++;
    if(isLed(a)&&!a.chk)g.left++;
    else if(isLed(a)&&a.chk==='없음')g.bad++;
@@ -32,8 +31,7 @@ const MapP=(()=>{
  const stOf=(g,done)=>g?.bad?'bad':g?.left?'left':done?'done':g?.n?'prog':'none';
  const colOf=k=>ST54.find(x=>x[0]===k)[2];
  const color=(g,done)=>colOf(stOf(g,done));
- /* v135: 대장 점검은 '서가 끝'을 누르지 않으므로 다 점검한 서가도 '조사 중'(모두 위치다름이면 '기록 없음')으로 남았음 → 대장 철을 모두 점검한 서가는 [대장 점검]의 ✓처럼 완료 */
- const dn=id=>{const g=index().get(id);return !!M.shelves?.[id]?.done||!!g?.led&&!g.left};
+ const dn=id=>!!doneAt135(M.shelves?.[id]);
  let hi54=null;
  function paint(root,doc,by,sel,redraw){
   let box=root.querySelector('.map54');const view=root.querySelector('#view38');if(!box){box=document.createElement('div');box.className='map54';view.before(box)}
