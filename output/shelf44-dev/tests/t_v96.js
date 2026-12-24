@@ -5,7 +5,7 @@ run(F,1,async({pg,tab,S})=>{
   await S(()=>setLayer45('field'));await pg.waitForTimeout(300);await tab('input');
   /* 입력 시각을 앞당겨 '시간당'이 나올 조건(10철 이상·0.2시간 넘음)을 만듦 */
   for(let i=2;i<=12;i++){await pg.fill('#fTitle','철'+i);await pg.fill('#fY1','2011');await pg.press('#fTitle','Enter');await pg.waitForTimeout(60)}
-  await S(()=>{let k=0;for(const it of __slr.I.values()){it.at=Date.now()-3600e3+(k++)*300e3}renderTodayCnt()});
+  await S(()=>{let k=0;const t0=Math.max(new Date().setHours(0,0,0,0),Date.now()-3600e3)/* v127: 자정 직후에 돌면 어제 입력이 되어 실패했음 */;for(const it of __slr.I.values()){it.at=t0+(k++)*300e3}renderTodayCnt()});
   const tc=await S(()=>document.querySelector('#todayCnt')?.innerText||'');if(/시간당/.test(tc))bad.push('현장 오늘 칸에 시간당: '+tc);
   await pg.fill('#inShelf','01-02');await pg.press('#inShelf','Enter');await pg.waitForTimeout(500);
   const ts=await S(()=>[...document.querySelectorAll('#toast,.toast,[id^=toast]')].map(e=>e.innerText).join(' | '));
