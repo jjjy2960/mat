@@ -1205,9 +1205,9 @@ html.kb14 body[data-tab] #toast .ts{max-width:min(380px,90vw)}
    <div class="row" style="margin-top:8px"><button class="btn s" id="rkAdd">+ 칸 수가 다른 서가 줄</button></div>
    <details class="more"><summary>번호 모양 <span class="mut" id="rkFmtNow"></span></summary>
     <div class="row" style="margin-top:6px">
-     <label class="fld"><span>서가 자릿수</span><input id="rkPa" inputmode="numeric" style="width:5em"></label>
+     <label class="fld"><span>서가 자릿수</span><input id="rkPa" inputmode="numeric" maxlength="1" style="width:5em"></label>
      <label class="fld"><span>사이 글자</span><input id="rkSep" placeholder="예: /" style="width:5em"></label>
-     <label class="fld"><span>칸 자릿수</span><input id="rkPc" inputmode="numeric" style="width:5em"></label>
+     <label class="fld"><span>칸 자릿수</span><input id="rkPc" inputmode="numeric" maxlength="1" style="width:5em"></label>
      <label class="fld"><span>두 면 표시</span><input id="rkFaces" style="width:6em" placeholder="A,B"></label>
     </div>
     <p class="xs mut">처음 값은 알파벳 서가(A~J)입니다. A-03은 A 서가의 03칸이며, 엑셀에서 열어도 날짜로 바뀌지 않습니다. 현장 서가 번호가 숫자면 01~10처럼 바꾸세요. 예: 01-03은 01 서가의 03칸입니다. 사이 글자를 비우면 0103으로 만듭니다. 두 면 서가는 서가 번호 뒤에 면 표시가 붙습니다 (예: 01A-03, 01B-03).</p>

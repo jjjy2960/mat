@@ -53,6 +53,7 @@ function validRows23(rows){
 /* v128: 검사값이 없는 옛 파일이나 다른 프로그램으로 고친 파일에서, 모양이 깨진 줄이 그대로 저장돼 앱을 새로 열어도 오류가 났음 → 받기 전에 물리침 */
 function validShape128(w){
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),all=(m,ok)=>!obj(m)||Object.values(m).every(ok);
+ if(obj(w.shelves))for(const [k,s] of Object.entries(w.shelves))if(obj(s)&&s.id==null)s.id=k;/* 번호 칸만 빠졌으면 줄 이름으로 채워 받음 */
  const bad=!all(w.shelves,s=>obj(s)&&typeof s.id==='string')?'서가':!all(w.devs,obj)?'기기':!all(w.forms,obj)?'양식':!all(w.sorts,obj)?'정렬':w.items.some(a=>a.shelf!=null&&typeof a.shelf!=='string')?'철의 서가':'';
  if(bad)throw Error(`작업 파일의 ${bad} 자료가 깨져 있어 받지 않았습니다. 보낸 기기에서 다시 저장해 받으세요`)
 }

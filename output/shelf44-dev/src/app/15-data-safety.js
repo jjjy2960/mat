@@ -44,7 +44,8 @@ async function snapDaily(){if(!snapOk())return;const idx=await snapIndex();const
 async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=await snapIndex();const s=idx.find(x=>x.k===k);if(!s)return;
   const v=await modal(`<h3>${esc(fmtT(s.t))} 시점으로 되돌립니다</h3><p>${esc(s.why)} · 철 ${s.n.toLocaleString()}건 (지금 ${live().length.toLocaleString()}건)</p>
    <p class="sm">지금 상태는 ‘되돌리기 전’ 사본으로 남기므로 다시 돌아올 수 있습니다. 다른 PC의 작업 파일을 다시 합치면 그 PC가 고친 내용은 다시 들어옵니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'되돌리기',v:1,cls:'w'}]);
-  if(!v)return;
+  if(!v)return;return hold129('되돌리는 중',()=>snapSwap129(k,s))}
+async function snapSwap129(k,s){
   const raw=await idbGetText(k);let d;try{if(s.sha&&await digest23(raw)!==s.sha)return toast('사본 손상 · 복원 차단','w');d=JSON.parse(raw);validRows23(d.items)}catch(e){return toast('사본을 읽지 못했습니다','w')}
   if(!d||!d.meta||!Array.isArray(d.items))return toast('사본을 읽지 못했습니다','w');
   await flush();if(saveErr||!await snapTake('되돌리기 전',true))return toast('현재 자료 사본 저장 실패 · 복원 중단','w');
@@ -54,7 +55,7 @@ async function snapRestore(k){if(M&&!AccessQ.allow('복원'))return;const idx=aw
   /* v38: 되돌려도 이미 찍은 라벨 번호(M.labels)와 만든 상자 번호(M.boxes)는 잊지 않음 (같은 번호 라벨·상자를 또 내던 문제) */
   try{if(d.meta.dev&&M.dev&&d.meta.dev.id===M.dev.id){d.meta.labels??={};for(const [k,c] of Object.entries(M.labels||{})){const v=d.meta.labels[k];if(!v)d.meta.labels[k]=clone(c);else if((c.to||0)>(v.to||0))d.meta.labels[k]={to:c.to,log:mergeLog(v.log,c.log)}}
     d.meta.boxes??={};for(const [k,b] of Object.entries(M.boxes||{}))if(!(k in d.meta.boxes))d.meta.boxes[k]=clone(b)}}catch(e){quiet(e)}
-  if(await replaceAll(d.meta,d.items)===false){await modal('<h3>되돌리지 못했습니다</h3><p>이 PC에 저장하지 못했습니다. 되돌리기 전 자료는 그대로입니다. 저장 공간을 확인하세요.</p>',[{label:'확인',v:1,cls:'p'}]);reopen321();return}
+  if(await replaceAll(d.meta,d.items)===false){stopWait();await modal('<h3>되돌리지 못했습니다</h3><p>이 PC에 저장하지 못했습니다. 되돌리기 전 자료는 그대로입니다. 저장 공간을 확인하세요.</p>',[{label:'확인',v:1,cls:'p'}]);reopen321();return}
   AccessQ.event('복원 완료','',s.n);ver++;renderAll();toast(`${fmtT(s.t)} 시점으로 되돌렸습니다`)}
 /* 메타·철 전체를 바꿔 씀 (되돌리기·조사 바꾸기) */
 function replaceAll(meta,items){if(migrate(meta,items)===null){toast('더 최신 버전의 자료 형식이라 열지 않았습니다. 최신 버전으로 여세요','w');return Promise.resolve(false)}M=meta;I.clear();for(const it of items)I.set(it.id,it);dirty38.clear();chg85++; /* v85: 되돌린 뒤 같은 철을 고쳐도 '바뀐 것'이 늘도록, 자동 저장도 되돌린 자료를 쓰도록 */try{clockCheck()}catch(e){quiet(e)}pendItems.clear();pendMeta.v=false;unsaved.clear();metaUns=false;try{localStorage.removeItem('slr-pend')}catch(e){quiet(e)}

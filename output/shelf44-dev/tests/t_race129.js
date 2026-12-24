@@ -1,0 +1,30 @@
+// v129 최근 QA 방식(순서 뒤섞기). 되돌리기·조사 보관·보관한 조사 열기 도중 저장한 철이 어디에도 남지 않던 것
+// 시간 순서 뒤섞기: 디스크를 일부러 느리게 하고, 오래 걸리는 일이 끝나기 전에 사람이 누를 수 있는 만큼만 [입력]에서 철을 저장.
+// 약속: '저장'된 철은 지금 조사·보관한 조사·복구 지점 어딘가에 반드시 있어야 하고, 새로 열어도 같아야 함
+const run=require('./base.js');const SLOW=+process.env.SLOW||300;
+const OPS={'이 시점으로 되돌리기':"snap",'조사 보관하고 새로':"stash",'보관한 조사 열기':"open",'작업 파일 합치기':"merge",'한꺼번에 저장 지점':"take"};
+(async()=>{for(const [name,op] of Object.entries(OPS)){if(process.env.ONLY&&process.env.ONLY!==op)continue;await run(process.argv[2],30,async({pg,tab,S,errs})=>{pg.setDefaultTimeout(0);const W=t=>pg.waitForTimeout(t);
+ await S(()=>setLayer45('admin'));await S(async()=>{await snapTake('시험',true)});
+ await tab('start');await W(300);
+ const r=await S(async([op,SLOW])=>{const s=__slr,W=t=>new Promise(z=>setTimeout(z,t)),click=re=>{const b=[...document.querySelectorAll('#modal.on .acts button,dialog.ask61[open] button')].filter(b=>!b.disabled&&re.test(b.innerText)).at(-1);b&&b.click();return !!b};
+  const waitModal=async re=>{for(let i=0;i<200;i++){if(click(re))return true;await W(15)}return false};
+  if(op==='open'){document.querySelector('#stArchGo').click();if(!await waitModal(/보관하고/))return {err:'보관 창 없음'};for(let i=0;i<200&&s.M;i++)await W(20);await W(300);
+    document.querySelector('#nsName').value='둘째';document.querySelector('#nsWho').value='김';document.querySelector('#nsCode').value='B';document.querySelector('#nsGo').click();for(let i=0;i<200&&!s.M;i++)await W(20);await W(900);for(let i=0;i<5;i++){const b=document.querySelector('#modal.on .acts button');b&&b.click();await W(60)}setLayer45('admin')}
+  let file;if(op==='merge'){const w=JSON.parse(await s.workText());delete w.integrity23;delete w.protected23;w.from={...w.from,id:'devX'};w.at=Date.now()+5;for(const x of w.items.slice(0,9)){x.title+=' 고침';x.t=Date.now()+5;x.ft={...x.ft,title:Date.now()+5}}file=new File([JSON.stringify(w)],'w.json')}
+  const go=t=>document.querySelector('#tabs button[data-t='+t+']').click();
+  go('input');await W(150);const sh=document.querySelector('#inShelf');if(!s.M.cur.shelf){sh.value='01-01';sh.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));await W(150)}await s.flush();
+  // 디스크 붙잡기: 다른 연결이 쓰기 거래를 SLOW ms마다 번갈아 잡음
+  const db=await new Promise(z=>{const q=indexedDB.open('shelf-register');q.onsuccess=()=>z(q.result)});let on=true;(async()=>{while(on){await new Promise(z=>{const tx=db.transaction([...db.objectStoreNames],'readwrite'),st=tx.objectStore('kv'),t0=performance.now();const spin=()=>{if(performance.now()-t0<SLOW)st.get('~').onsuccess=spin};spin();tx.oncomplete=z;tx.onabort=z});await W(3)}})();
+  const said=[];let n=0,tries=0;const type=()=>{const e=document.querySelector('#fTitle');if(!e||!e.offsetParent||!s.M)return;const q=e.getBoundingClientRect(),hit=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);tries++;if(hit!==e&&!e.contains(hit))return;if(document.querySelector('dialog[open]:modal'))return;const t='틈새 '+(++n);const c=s.I.size,id0=document.querySelector('#fId').value;e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));const y=document.querySelector('#fY1');y.value='2015';y.dispatchEvent(new Event('input',{bubbles:true}));e.focus();e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));};{const o=()=>{for(const m of (document.querySelector('#toast')?.innerText||'').matchAll(/저장 · (틈새 \d+)/g))if(!said.includes(m[1]))said.push(m[1])};new MutationObserver(o).observe(document.body,{childList:true,subtree:true,characterData:true})}
+  let done=false,p;if(op==='snap'){const k=await new Promise(z=>{const tx=db.transaction('kv').objectStore('kv').get('snapIdx');tx.onsuccess=()=>z(tx.result.find(x=>x.why==='시험').k)});snapRestoreCall(k);waitModal(/^되돌리기/)}
+  if(op==='stash'){go('start');await W(150);document.querySelector('#stArchGo').click();waitModal(/보관하고/)}
+  if(op==='open'){const ix=await s.archIndex();s.archOpen(ix[0].k||ix[0].sid);waitModal(/바꾸기/)}
+  if(op==='merge'){s.importWork([file]);(async()=>{for(let i=0;i<400;i++){for(const c of document.querySelectorAll('#modal.on input[type=checkbox]:not(:checked)')){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}click(/./);await W(40)}})()}
+  if(op==='take')snapTake('시험2',true);
+  function snapRestoreCall(k){(async()=>{for(let i=0;i<300&&!document.querySelector('#modalBox [data-snap="'+k+'"]');i++)await W(15);const b=document.querySelector('#modalBox [data-snap="'+k+'"]');if(!b){window.__no='복구 지점 단추 없음';return}b.click()})();opRun('points')}
+  for(let i=0;i<Math.ceil(SLOW*6/130);i++){await W(130);if(s.M&&document.querySelector('#t-input')?.offsetParent==null&&!document.querySelector('#modal.on')&&!document.querySelector('dialog[open]:modal'))go('input');type()}
+  on=false;await W(SLOW+50);db.close();await W(1500);if(s.M)await s.flush();return {said,tries,name:s.M?.name,err:window.__no}},[op,SLOW]);
+ if(r.err){console.log('Error: 준비 실패',name,r.err);return}if(op!=='stash'&&!r.said.length){console.log('Error: '+name+' · 저장된 철이 없어 시험이 헛돌았음');return}
+ await pg.reload();await W(1500);
+ const f=await S(async said=>{const s=__slr,all={};const put=(w,a)=>{for(const x of a||[])if(!x.del)(all[x.title]??=[]).push(w)};if(s.M)put('지금',[...s.I.values()]);const db=await new Promise(z=>{const q=indexedDB.open('shelf-register');q.onsuccess=()=>z(q.result)});const kv=await new Promise(z=>{const st=db.transaction('kv').objectStore('kv'),o=[];st.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return z(o);if(/^(snap:|arch:)/.test(c.key))o.push([c.key.split(':')[0],c.value]);c.continue()}});for(const [k,v] of kv){const t=typeof v==='string'?v:await v.text();put(k==='snap'?'복구 지점':'보관',JSON.parse(t).items)}return said.map(t=>[t,(all[t]||[]).join('+')])},r.said);
+ const lost=f.filter(x=>!x[1]).map(x=>x[0]);console.log((lost.length?'Error: ':'ok ')+name+' · 도중에 눌러 봄 '+r.tries+'번 · 저장된 것 '+r.said.length+'철 · 어디에도 없는 철 '+lost.length+(lost.length?' ('+lost.slice(0,5).join(', ')+')':'')+' · 지금 조사 '+r.name)},process.env.DEV)}})();

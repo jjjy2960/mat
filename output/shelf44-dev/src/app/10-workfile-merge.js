@@ -204,6 +204,8 @@ function waitUI(label,n=0,total=1,cancel=true){
  $('h3',d).textContent=label;$('progress',d).max=total||1;$('progress',d).value=n;$('p',d).textContent=total>1?n.toLocaleString()+' / '+total.toLocaleString():'처리 중입니다. 창을 닫지 마세요.';$('button',d).disabled=!cancel
 }
 function stopWait(){$('#opWait')?.remove();killJob=null}
+/* v129: 되돌리기·조사 바꾸기는 사본을 만든 뒤 자료를 갈아 끼우는데, 디스크를 기다리는 사이 [입력]에서 저장한 철이 사본에도 새 자료에도 없이 사라졌음 → 끝날 때까지 화면을 막음 */
+async function hold129(label,fn){if(busyImport)return toast('다른 작업이 끝난 뒤 다시 하세요','n');busyImport=true;waitUI(label,0,1,false);try{return await fn()}catch(e){toast(label+' 중단 · '+e.message,'w')}finally{busyImport=false;stopWait()}}
 function workerTask(code,data){
  return new Promise((res,rej)=>{const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let wk;
  const done=(f,v)=>{wk?.terminate();URL.revokeObjectURL(url);killJob=null;f(v)};

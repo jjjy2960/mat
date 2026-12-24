@@ -80,7 +80,7 @@ $('#shPasteGo').onclick=()=>{if(ro65())return;const bad=[],ok=[];let tab65=0;
 function egShelf(t){const f=M&&(M.cur?.shelf||Object.keys(M.shelves||{})[0]);return f&&/^\d/.test(f)?t:t.replace(/(?<!-)\b0(\d)\b/g,(m,d)=>String.fromCharCode(64+ +d))}
 const shelfList=()=>{const out=Object.values(M.shelves).filter(s=>!s.del);const have=new Set(out.map(s=>s.id));for(const it of I.values()){if(!it.del&&it.shelf&&!have.has(it.shelf)){have.add(it.shelf);out.push({id:it.shelf,t:0,done:0,virt:1})}}return out.sort((a,b)=>ncmp(a.id,b.id))};
 /* ---- 서가·칸 만들기: 서가(한 면)마다 칸 수 ---- */
-function rkState(){if(!M.rk)M.rk={rows:[{a:'A',b:'J',face:1,n:6}]/* v59: 처음 값을 알파벳 서가로(A-01은 엑셀·휴대폰에서 날짜로 바뀌지 않음). 현장 번호가 숫자면 01~10으로 고쳐 씀 */,fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};return M.rk}
+function rkState(){if(!M.rk)M.rk={rows:[{a:'A',b:'J',face:1,n:6}]/* v59: 처음 값을 알파벳 서가로(A-01은 엑셀·휴대폰에서 날짜로 바뀌지 않음). 현장 번호가 숫자면 01~10으로 고쳐 씀 */,fmt:{pa:2,sep:'-',pc:2,faces:'A,B'}};const f=M.rk.fmt??={pa:2,sep:'-',pc:2,faces:'A,B'};/* v129: 자릿수 칸에 2015를 넣으면 0을 2015개 붙여 화면이 옆으로 늘어났음 */for(const k of ['pa','pc'])f[k]=Math.max(0,Math.min(9,Math.trunc(+f[k])||0));return M.rk}
 function rkGen(){const R=rkState(),f=R.fmt;const out=[],sum=[],parts=new Map();const faces=String(f.faces||'A,B').split(/[,\s/]+/).filter(Boolean).slice(0,4);
   /* v39: 범위가 틀린 줄(40~35, A1~B3)을 말없이 건너뛰던 것 → sum에 {bad,row}로 남겨 미리보기에 빨갛게, [만들기]는 거절 */
   for(const [ri,w] of R.rows.entries()){const n=+String(w.n??'').normalize('NFKC').trim();if(!Number.isInteger(n)||n<1||n>60)return {out:[],sum:[]};const skip=()=>sum.push({bad:1,row:ri+1});

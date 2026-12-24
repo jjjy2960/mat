@@ -276,6 +276,12 @@ SEED=6 BASE=1 run t_three127_b node t_three127.js "$F"
 SEED=52 BASE=1 OPS=24 run t_three127_c node t_three127.js "$F"
 run t_sum127 node t_sum127.js "$F"   # v127 화면·보고서 숫자를 규칙대로 따로 세어 맞춰 봄
 run t_v128 node t_v128.js "$F"   # v128 깨진 작업 파일은 받기 전에 물리침 · 중복 많은 자료의 점검 속도
+run t_v129 node t_v129.js "$F"   # v129 서가 번호 자릿수 칸 제한
+run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
+LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)
+LANE=1/2 run t_pair129_b node t_pair129.js "$F"
+SEED=15 LAYER=admin run t_always129_pc node t_always129.js "$F"   # v129 늘 지킬 약속(무작위 단추)
+SEED=19 LAYER=field DEV="Galaxy Tab S7+ landscape" run t_always129_tab node t_always129.js "$F"
 run t_v119c node t_v119c.js "$F"   # v119 리뷰: [모두 있음] 되돌리기와 합치기, 다음 서가
 LED=1 run t_monkey   node t_monkey.js "$F"                  # 12-15R7 대장 조사에서 탭마다 단추를 눌러 스크립트 오류 찾기
 DEV="iPhone 13" run t_monkey_phone node t_monkey.js "$F"
