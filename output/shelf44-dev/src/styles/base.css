@@ -506,7 +506,7 @@ body.field #tdBatch,body.field #stDangerD,body.field #stSetup,body.field #stArch
 .kbhelp h4{margin:12px 0 4px}
 .kbt td{padding:3px 8px;vertical-align:top}
 .kbt td:first-child{white-space:nowrap;width:1%}
-.kbt kbd,.kbhelp kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;background:#eef0f2;border:1px solid #cfd4d9;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#3b4148}
+.kbt kbd,.kbhelp kbd,#tdHelp kbd{font-family:inherit;font-size:12px;font-weight:600;line-height:1.5;background:#eef0f2;border:1px solid #cfd4d9;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#3b4148}
 html.tablet #kbBtn{display:none}
 /* ==== 디자인 정리 (피그마 ‘서가 목록 작성 — 디자인 체계’의 입력칸·알림 띠·표·아이콘·고대비 규칙) ==== */
 :root{--rowpad:6px}
@@ -549,6 +549,8 @@ html.dens-l{--rowpad:11px}
 .bulk{position:sticky;top:0;z-index:5;background:var(--brand);border:0;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .bulk .btn{background:#fff;color:var(--ink);border-color:#fff}
 .bulk .btn.p{background:var(--lab);color:var(--labk);border-color:var(--lab)}
+/* v137: 고른 철 막대의 [적용]이 바탕과 같은 색이라 단추로 안 보였음 */
+#tdBulk #bkApply{border-color:#fff!important}
 .bulk select,.bulk input{border-color:#fff}
 .dens{display:inline-flex;border:1.5px solid var(--ctl);border-radius:8px;overflow:hidden;vertical-align:middle}
 .dens button{border:0;background:#fff;padding:0 9px;min-height:44px;font-size:var(--fs-2);color:var(--mut)}

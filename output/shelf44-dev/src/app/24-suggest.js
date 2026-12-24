@@ -25,7 +25,7 @@ function deptSrc(q){if(DSCv!==ver){/* v42 G-9: 많이 쓴 순. 기준표에 없�
   DSC=[...c].sort((a,b)=>b[1]-a[1]||ncmp(a[0],b[0])).map(([v,n])=>({v,s:n===1&&!std.has(v)&&c.size>3?'1철뿐 · 오타?':n?n.toLocaleString()+'철':'기준표'}));DSCv=ver}
   return matchList(DSC,q)}
 function taskSrc(q){const d=fEl('Dept').value.trim();const arr=[];const seen=new Set();
-  for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
+  for(const t of M.codes.tasks){if(d&&t.dept&&t.dept!==d&&dNow58(t.dept)!==dNow58(d)/* v137: 부서 통합 뒤 추천이 비었음 */)continue;if(seen.has(t.name))continue;seen.add(t.name);arr.push({v:t.name,s:[t.dept,retL(t.ret)].filter(Boolean).join(' · ')})}
   for(const it of I.values())if(!it.del/* v70 */&&it.task&&!seen.has(it.task)&&(!d||it.dept===d)){seen.add(it.task);arr.push({v:it.task,s:'입력한 값'})}
   return matchList(arr,q)}
 let TSC=[],TSCv=-1;

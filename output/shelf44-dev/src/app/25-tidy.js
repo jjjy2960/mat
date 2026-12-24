@@ -33,11 +33,11 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
   flush0();
   if(hid)parts.push(`<button type="button" class="zbtn" id="tdZero" aria-expanded="${!!TD.zero}">${TD.zero?'▴ 0인 항목 접기':`▾ 문제 없는 검사·0인 항목 ${hid}개`}</button>`);
   $('#tdFilters').innerHTML=parts.join('');
-  $$('#tdFilters button[data-f]').forEach(b=>b.onclick=()=>{TD.filter=b.dataset.f;TD.page=0;TD.sel.clear();renderTidy()});
+  $$('#tdFilters button[data-f]').forEach(b=>b.onclick=()=>{TD.filter=b.dataset.f;TD.page=0;TD.sel.clear();tdTop137()});
   if($('#tdZero'))$('#tdZero').onclick=()=>{TD.zero=!TD.zero;renderTidy()};
   soFillSelect($('#tdSort'));if(TD.sort.startsWith('p:')&&!soPreset(TD.sort.slice(2)))TD.sort='shelf';
   $('#tdSearch').value=TD.q;$('#tdSort').value=TD.sort;
-  const help={boxloc:'같은 상자에 든 철인데 서가가 상자 위치와 다릅니다. 철의 서가를 고치거나, [이동] > 상자 단위로 옮기기에서 [철 서가 맞추기]를 누르세요.',rvq:'아직 확정하지 않은 철을 한 장씩 봅니다. 1 확정 · 2 되돌림(사유 고르기) · 3 고치기 · → 건너뛰기. 표본 검수에서 넘긴 ‘검토 중’ 철이 먼저 나옵니다.',rvback:'검토자가 사유를 적어 되돌린 철입니다. 눌러서 고치고 저장하면 다시 검토 대기로 갑니다.',names:'띄어쓰기·끝말(과·팀)·글자 하나가 달라 따로 세어지는 부서명·단위과제입니다. 묶음마다 표준 이름을 고르고 합치면, 다음 입력부터 그 이름으로 자동으로 바뀝니다.',tyear:'제목 앞의 연도(예: 2012. ○○○)가 생산연도와 2년 이상 다릅니다 (귀속·학년도 같은 1년 차이는 올리지 않음). 실물을 보고 틀린 쪽을 고치세요.',need:'제목이나 연도가 빈 철입니다. 줄을 눌러 채우세요. 실물을 다시 봐야 하면 비고에 ‘재확인 필요’.',ret:'보존기간이 비었거나 ‘모름’인 철입니다. 같은 단위과제끼리 골라 아래 [적용]으로 한 번에 정할 수 있습니다.',retdiff:'단위과제 기준표의 보존기간과 다른 철입니다. 기록물 성격상 맞는지 확인하세요.',dup:'제목·종료연도·부서가 같은 철입니다(띄어쓰기·기호 무시). 묶음마다 판단하세요.',volgap:'권호에 빠진 권이 있습니다 (예: 1/3, 3/3만 있음). 실물을 다시 확인하세요.',boxmix:'한 상자에 종료연도·보존기간·단위과제가 다른 철이 있습니다. 담기 기준: 생산연도(종료연도)별·보존기간별, 단위과제별.',okchg:'확정한 뒤 다른 기기에서 내용이 바뀐 철입니다. 확인 후 다시 확정하세요.',conf:'같은 임시번호를 두 기기가 서로 다른 철에 썼습니다. 라벨이 두 번 찍혔거나 번호를 잘못 친 경우입니다.',nobox:'아직 상자에 안 담긴 철입니다. [상자 자동 배정]으로 담기 계획을 만들 수 있습니다.'}[TD.filter];
+  const help={boxloc:'같은 상자에 든 철인데 서가가 상자 위치와 다릅니다. 철의 서가나 상자 번호를 고치거나, [서가 이동]의 상자 단위로 옮기기에서 ‘철 서가를 …로 맞추기’를 누르세요.',rvq:'아직 확정하지 않은 철을 한 장씩 봅니다. <kbd>1</kbd> 확정 · <kbd>2</kbd> 되돌림(사유 고르기) · <kbd>3</kbd> 고치기 · <kbd>→</kbd> 건너뛰기. 표본 검수에서 넘긴 ‘검토 중’ 철이 먼저 나옵니다.',rvback:'검토자가 사유를 적어 되돌린 철입니다. 눌러서 고치고 저장하면 다시 검토 대기로 갑니다.',names:'띄어쓰기·끝말(과·팀)·글자 하나가 달라 따로 세어지는 부서명·단위과제입니다. 묶음마다 표준 이름을 고르고 합치면, 다음 입력부터 그 이름으로 자동으로 바뀝니다.',tyear:'제목 앞의 연도(예: 2012. ○○○)가 생산연도와 2년 이상 다릅니다 (귀속·학년도 같은 1년 차이는 올리지 않음). 실물을 보고 틀린 쪽을 고치세요.',need:'제목이나 연도가 빈 철입니다. 줄을 눌러 채우세요. 실물을 다시 봐야 하면 비고에 ‘재확인 필요’.',ret:'보존기간이 비었거나 ‘모름’인 철입니다. 같은 단위과제끼리 골라 아래 [적용]으로 한 번에 정할 수 있습니다.',retdiff:'단위과제 기준표의 보존기간과 다른 철입니다. 기록물 성격상 맞는지 확인하세요.',dup:'제목·종료연도·부서가 같은 철입니다(띄어쓰기·기호 무시). 묶음마다 판단하세요.',volgap:'권호에 빠진 권이 있습니다 (예: 1/3, 3/3만 있음). 제목·연도·부서가 같은 철끼리 보므로, 권마다 연도가 다르면 다 있어도 나올 수 있습니다. 실물을 다시 확인하세요.',boxmix:'한 상자에 종료연도·보존기간·단위과제가 다른 철이 있습니다. 담기 기준: 생산연도(종료연도)별·보존기간별, 단위과제별.',okchg:'확정한 뒤 내용이 바뀐 철입니다. 열어서 확인하고 [저장]을 누르면 다시 확정됩니다.',conf:'같은 임시번호를 두 기기가 서로 다른 철에 썼습니다. 라벨이 두 번 찍혔거나 번호를 잘못 친 경우입니다.',nobox:'아직 상자에 안 담긴 철입니다. [상자 자동 배정]으로 담기 계획을 만들 수 있습니다.'}[TD.filter];
   $('#tdSelHint').classList.toggle('hide',['conf','fconf','names'].includes(TD.filter));
   $('#tdHelp').innerHTML=help?`<div class="note" style="margin-bottom:8px">${help}</div>`:'';
   if(TD.filter==='rvq'){$('#tdHelp').innerHTML+=rvCard();rvWire()}
@@ -54,11 +54,12 @@ function renderTidy(){if(!M)return;const ck=checks();const L=listItems();
     if(gk){const k=gv(x);if(k!==prevK){prevK=k;gh=`<tr class="grph"><td colspan="13">${esc(k)} <span class="mut">· ${gCnt.get(k).toLocaleString()}철</span></td></tr>`}}
     return gh+`<tr data-id="${esc(x.id)}" class="${TD.sel.has(x.id)?'sel':''}${x.del?' del':''}${TD.cur===x.id?' cur':''}${gcls}"><td class="ck32"><input type="checkbox" data-c="${esc(x.id)}" aria-label="${esc(x.id)} 고르기" ${TD.sel.has(x.id)?'checked':''} style="width:auto;min-height:0"></td><td class="nw"><span class="idt">${esc(x.id)}</span></td><td class="nw">${esc(x.shelf)}</td><td>${esc(titleV(x))||'<span class="mut">(제목 없음)</span>'}${x.note?`<div class="xs mut">${esc(x.note)}</div>`:''}</td><td class="n">${esc(x.y1??'')}</td><td class="n">${esc(x.y2??'')}</td><td>${esc(x.dept)}</td><td>${esc(x.task)}</td><td>${esc(retL(x.ret))}</td><td class="n">${esc(x.box??'')}</td><td class="n">${esc(x.serial??'')}</td><td>${x.ok?'<span class="flag o">확정</span>':''}</td><td>${flagHtml(x.id,['unok','rvq','nobox'])}</td></tr>`}).join('')}</tbody></table>`;
   tidy13();if(!P.length)$('#tdWrap').innerHTML+=emptyArt('해당하는 철이 없습니다','찾는 말이나 왼쪽 거르기를 바꿔 보세요.');
-  if(TD.filter==='dup'&&ck.dupWeak.length){$('#tdWrap').insertAdjacentHTML('beforeend',`<div class="row sm" style="margin:10px 0"><button class="btn s" id="dupW48" aria-expanded="${!!TD.dupW}">${TD.dupW?'약한 후보 접기':'약한 후보 '+ck.dupWeak.length.toLocaleString()+'묶음 보기'}</button><span class="xs mut">제목·종료연도·부서는 같지만 시작연도가 달라 해마다 이어 만든 철일 가능성이 큰 묶음</span></div>`);$('#dupW48').onclick=()=>{TD.dupW=!TD.dupW;TD.page=0;renderTidy()}}
+  const weak137=TD.filter==='dup'?ck.dupWeak.filter(g=>g.items.some(x=>!isLed(x))).length:0;/* v137: 대장 철끼리만 겹친 묶음은 표에 안 나오는데 단추 숫자에는 들어갔음 */
+  if(weak137){$('#tdWrap').insertAdjacentHTML('beforeend',`<div class="row sm" style="margin:10px 0"><button class="btn s" id="dupW48" aria-expanded="${!!TD.dupW}">${TD.dupW?'약한 후보 접기':'약한 후보 '+weak137.toLocaleString()+'묶음 보기'}</button><span class="xs mut">제목·종료연도·부서는 같지만 시작연도가 달라 해마다 이어 만든 철일 가능성이 큰 묶음</span></div>`);$('#dupW48').onclick=()=>{TD.dupW=!TD.dupW;TD.page=0;renderTidy()}}
   $('#tdPager').innerHTML=pages>1?`<button class="btn s" id="pgP" ${TD.page?'':'disabled'}>앞</button><span>${TD.page+1} / ${pages} 쪽</span><button class="btn s" id="pgN" ${TD.page<pages-1?'':'disabled'}>다음</button>`:'';
-  if($('#pgP')){$('#pgP').onclick=()=>{TD.page--;renderTidy()};$('#pgN').onclick=()=>{TD.page++;renderTidy()}}
+  if($('#pgP')){$('#pgP').onclick=()=>{TD.page--;tdTop137()};$('#pgN').onclick=()=>{TD.page++;tdTop137()}}
   $$('#tdWrap tbody tr[data-id]').forEach(r=>r.onclick=async e=>{if(e.target.closest('button,input[type=checkbox]'))return;const ck=e.target.closest('td.ck32');if(ck){const c=ck.querySelector('input');c.checked=!c.checked;c.dispatchEvent(new Event('change'));return}if(!await drawerLeave22())return;TD.kc=r.dataset.id;openDrawer(r.dataset.id)});kcPaint();
-  $$('#tdWrap [data-c]').forEach(c=>c.onchange=()=>{c.checked?TD.sel.add(c.dataset.c):TD.sel.delete(c.dataset.c);renderBulk();c.closest('tr').classList.toggle('sel',c.checked)});
+  $$('#tdWrap [data-c]').forEach(c=>c.onchange=()=>{c.checked?TD.sel.add(c.dataset.c):TD.sel.delete(c.dataset.c);renderBulk();c.closest('tr').classList.toggle('sel',c.checked);$('#tdAll').checked=P.every(x=>TD.sel.has(x.id))/* v137: 한 줄을 풀어도 맨 위 네모가 켜져 있었음 */});
   /* v94: 다시 그릴 때 맨 위 네모가 늘 빈 칸이라 두 번째 누름이 '전부 풀기'가 안 되던 것 → 이 쪽이 모두 골라져 있으면 체크해 그림(위 checked). 또 맨 위 [전부 선택]은 작은 네모만 눌려 태블릿에서 빗나감 → 칸 전체를 누르면 바뀌게(줄 칸과 같게) */
   {const th=$('#tdAll').closest('th');th.classList.add('ck32');th.onclick=e=>{if(e.target.closest('input'))return;const c=$('#tdAll');c.checked=!c.checked;c.dispatchEvent(new Event('change'))}}
   $('#tdAll').onchange=()=>{P.forEach(x=>$('#tdAll').checked?TD.sel.add(x.id):TD.sel.delete(x.id));renderTidy()};
@@ -72,37 +73,45 @@ function addDupActions(P,gOf){const ck=checks();const seen=new Set();
     const row=document.createElement('tr');row.innerHTML=`<td colspan="13" style="background:#fff7f2"><div class="row sm"><b>묶음 ${g+1}: ${grp.items.length}철</b>${grp.weak?`<span class="xs mut">약한 후보 · 시작연도 ${esc(grp.ys.join('·'))}</span>`:''}${led.length?`<span class="xs mut">대장 철 ${led.length}개(연번 ${esc(led.map(y=>y.lsn??'').join(', '))})와 제목·연도가 같음. 대장 철은 여기서 바꾸지 않습니다</span>`:''}${own.length>1?`<button class="btn s" data-g="keep">같은 철: ${esc(dupKeep39(own).id)}만 남기고 지우기</button><button class="btn s" data-g="vol">다른 권: 1/${own.length}~${own.length}/${own.length} 붙이기</button>`:''}<button class="btn s" data-g="ign">서로 다른 철 (표시 안 함)</button></div></td>`;
     tr.before(row);row.onclick=e=>e.stopPropagation();
     $$('button',row).forEach(b=>b.onclick=async()=>{const items=own.slice().sort((a,b)=>ncmp(a.shelf,b.shelf)||ordOf136(a)-ordOf136(b));
+      /* v137: 검색으로 안 보이거나 다른 쪽에 있는 철도 묶음이면 함께 바뀌는데 알리지 않았음 */
+      const hid137=(L=>L.length?`\n이 중 ${L.length}철(${L.slice(0,3).map(y=>y.id).join(', ')}${L.length>3?' …':''})은 지금 화면에 안 보입니다`:'')(items.filter(y=>!P.includes(y)&&!(b.dataset.g==='keep'&&y===dupKeep39(own))));
       /* v39: 지우기·권호 덮어쓰기 전에 한 번 묻고, [일괄 실행 취소]에 나오게 묶음 (예전엔 확인 없이 바로 실행) */
-      if(b.dataset.g==='keep'){const k=dupKeep39(own);if(!await ask61(`${k.id}(${titleV(k)||'제목 없음'})만 남기고 ${items.length-1}철을 지웁니다\n‘지운 철’에서 되살릴 수 있고 [일괄 실행 취소]로도 되돌릴 수 있습니다`,{ok:'지우기',danger:true}))return;
+      if(b.dataset.g==='keep'){const k=dupKeep39(own);if(!await ask61(`${k.id}(${titleV(k)||'제목 없음'})만 남기고 ${items.length-1}철을 지웁니다${hid137}\n‘지운 철’에서 되살릴 수 있고 [일괄 실행 취소]로도 되돌릴 수 있습니다`,{ok:'지우기',danger:true}))return;
         const t=now();startGroup('중복 정리');try{for(const y of items)if(y!==k){setF(y,'del',true,t);setF(y,'note',(y.note?y.note+', ':'')+`${k.id}과 같은 철`,t);markItem(y.id)}}finally{endGroup()}toast(`${k.id}만 남겼습니다. 지운 철의 라벨은 실물에서 떼세요`)}
-      if(b.dataset.g==='vol'){const had=items.filter(y=>y.vol);if(had.length&&!await ask61(`권호 ${items.length}철을 새로 붙입니다\n이미 적힌 권호 ${had.length}개(${had.slice(0,3).map(y=>y.vol).join(', ')}${had.length>3?' …':''})를 덮어씁니다`,{ok:'붙이기'}))return;
+      if(b.dataset.g==='vol'){const had=items.filter(y=>y.vol);if((had.length||hid137)&&!await ask61(`권호 ${items.length}철을 새로 붙입니다${hid137}${had.length?`\n이미 적힌 권호 ${had.length}개(${had.slice(0,3).map(y=>y.vol).join(', ')}${had.length>3?' …':''})를 덮어씁니다`:''}`,{ok:'붙이기'}))return;
         const t=now();startGroup('권호 붙이기');try{items.forEach((y,i)=>{setF(y,'vol',`${i+1}/${items.length}`,t);markItem(y.id)})}finally{endGroup()}toast('권호를 붙였습니다')}
       const t=now();
       if(b.dataset.g==='ign'){M.dupIgnore[grp.gk]=t;markMeta();ver++;toast('이 묶음은 중복 후보에서 뺐습니다')}
       renderTidy()})}}
-function renderBulk(){const n=TD.sel.size;{const s=$('#bkField'),cur=s.value;const base=[['dept','생산부서'],['task','단위과제'],['ret','보존기간'],['box','상자번호'],['shelf','서가'],['opinion','처리과 의견'],['form','형태']];s.innerHTML=base.map(([k,l])=>`<option value="${k}">${esc(k==='dept'||k==='task'||k==='form'?fLab(k,l):l)}</option>`).join('')+xCols(true).map(c=>`<option value="x:${esc(c.key)}">${esc(c.nice)}</option>`).join('');if([...s.options].some(o=>o.value===cur))s.value=cur}$('#tdBulk').classList.toggle('hide',!n);$('#tdSelHint').classList.toggle('hide',!!n||['conf','fconf','names'].includes(TD.filter));$('#bkN').textContent=`${n}철 선택`}
-$('#tdSearch').oninput=()=>{TD.q=$('#tdSearch').value;TD.page=0;renderTidy()};
-$('#tdSort').onchange=()=>{TD.sort=$('#tdSort').value;renderTidy()};
+function renderBulk(){/* v137: 지우거나 되살려 목록에서 없어진 철이 'N철 선택'에 남았음 */for(const id of TD.sel){const x=I.get(id);if(!x||!!x.del!==(TD.filter==='del'))TD.sel.delete(id)}const n=TD.sel.size;{const s=$('#bkField'),cur=s.value;const base=[['dept','생산부서'],['task','단위과제'],['ret','보존기간'],['box','상자번호'],['shelf','서가'],['opinion','처리과 의견'],['form','형태']];s.innerHTML=base.map(([k,l])=>`<option value="${k}">${esc(k==='dept'||k==='task'||k==='form'?fLab(k,l):l)}</option>`).join('')+xCols(true).map(c=>`<option value="x:${esc(c.key)}">${esc(c.nice)}</option>`).join('');if([...s.options].some(o=>o.value===cur))s.value=cur}$('#tdBulk').classList.toggle('hide',!n);$('#tdSelHint').classList.toggle('hide',!!n||['conf','fconf','names'].includes(TD.filter));$('#bkN').textContent=`${n}철 선택`}
+/* v137: 쪽을 넘기거나 찾기·정렬·거르기를 바꿔도 표가 내려간 자리에 머물러 새 쪽의 앞 줄을 지나쳤음 */
+function tdTop137(){renderTidy();$('#tdWrap').scrollTop=0}
+$('#tdSearch').oninput=()=>{TD.q=$('#tdSearch').value;TD.page=0;tdTop137()};
+$('#tdSort').onchange=()=>{TD.sort=$('#tdSort').value;tdTop137()};
 $('#bkNone').onclick=()=>{TD.sel.clear();renderTidy()};
 /* v88: 검색으로 숨은 철도 고른 채로 남아 함께 바뀌었음 → 알리고 보이는 철만. v113: 지우기·확정·확정 풀기에도 (전에는 1줄만 보여도 고른 14철이 모두 지워졌음) */
 async function shown113(act){const vis=new Set(tdRows().map(x=>x.id)),hid=[...TD.sel].filter(id=>!vis.has(id)),n=TD.sel.size-hid.length;if(!hid.length)return true;
-  if(!n){toast(`고른 ${hid.length}철이 지금 검색·보기 조건 때문에 화면에 하나도 안 보입니다. 검색을 지우고 다시 하세요`,'w');return false}
-  if(!await ask61(`고른 ${TD.sel.size}철 중 ${hid.length}철은 지금 검색·보기 조건 때문에 화면에 안 보입니다.\n안 보이는 철은 빼고 보이는 ${n}철만 ${act}를 합니다.`,{ok:'보이는 철만 '+act}))return false;for(const id of hid)TD.sel.delete(id);return true}
+  if(!n){toast(`고른 ${hid.length}철이 왼쪽 거르기나 검색 때문에 화면에 하나도 안 보입니다. 보이는 철을 다시 고르세요`,'w');return false}
+  if(!await ask61(`고른 ${TD.sel.size}철 중 ${hid.length}철은 왼쪽 거르기나 검색 때문에 화면에 안 보입니다.\n안 보이는 철은 빼고 보이는 ${n}철만 ${act}${jo131(act,'을','를')} 합니다.`,{ok:'보이는 철만 '+act}))return false;for(const id of hid)TD.sel.delete(id);return true}
 $('#bkApply').onclick=async()=>{
   if(!await shown113('바꾸기'))return;
   snapTake('일괄 바꾸기 전');const f=$('#bkField').value;let v=$('#bkVal').value.trim();
-  if(f.startsWith('x:')){const key=f.slice(2),t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(!it)continue;const x={...(it.x||{})};if(v)x[key]=v;else delete x[key];if(setF(it,'x',x,t)){markItem(id);n++}}toast(`${n}철을 바꿨습니다`);return renderTidy()}
+  if(f.startsWith('x:')){const key=f.slice(2),t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(!it)continue;const x={...(it.x||{})};if(v)x[key]=v;else delete x[key];if(setF(it,'x',x,t)){rvFixed(it,t+1);markItem(id);n++}}toast(`${n}철을 바꿨습니다`);return renderTidy()}
   if(f==='ret'){v=normRet(v);if(v===null)return toast('보존기간: 1·3·5·10·30·준영구·영구·모름','w')}
   if(f==='box')v=v===''?null:(/^\d+$/.test(v)?+v:v);
   if(f==='shelf'&&!v)return toast('서가 번호를 적으세요','n');
   if(f==='shelf'){v=shelfFix32(v);const bad53=shelfBad22(v);if(bad53)return toast(bad53,'w')}  /* v53: 일괄 바꾸기의 서가는 번호 규칙을 안 봐서 범위('01-01~01-05')·한글만·'<…>'도 서가로 들어갔음 */
-  const t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){if(f==='shelf')followMv37(it,v,t);markItem(id);n++}}
+  const t=now();let n=0,r137=0;
+  /* v137: 정해 둔 서가 안 순서를 두고 옮겨, 입력한 순서로 흩어졌음(v136의 [고른 철 옮기기]와 같게) */
+  if(f==='shelf')carryOrd136([...TD.sel].map(id=>I.get(id)).filter(x=>x&&!x.del&&x.shelf!==v).sort((a,b)=>ncmp(a.shelf,b.shelf)||byOrd136(a,b)),v,t);
+  /* v137: 되돌린 철을 막대로 고쳐도 검토 대기로 안 돌아갔음 → rvFixed */
+  for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){if(f==='shelf')followMv37(it,v,t);rvFixed(it,t+1);markItem(id);n++}}
   if(f==='task'&&v){/* v37: 같은 이름의 단위과제가 여러 부서에 있으면 그 철 부서의 보존기간 (첫 부서 것을 모두에 넣던 문제) */
     const tk=M.codes.tasks.filter(x=>x.name===tNow58(v)),one=new Set(tk.map(x=>x.ret)).size===1?tk[0]:null;
-    for(const id of TD.sel){const it=I.get(id);if(!it||it.ret&&it.ret!=='모름')continue;const k=tk.find(x=>x.dept&&x.dept===dNow58(it.dept)/* v135: 통합 전 이름이면 보존기간을 못 채우거나 다른 부서 것을 넣었음 */)||tk.find(x=>!x.dept)||one;if(k?.ret){setF(it,'ret',k.ret,t);markItem(id)}}}
-  toast(`${n}철을 바꿨습니다`);renderTidy()};
+    for(const id of TD.sel){const it=I.get(id);if(!it||it.ret&&it.ret!=='모름')continue;const d=dNow58(it.dept),k=tk.find(x=>x.dept&&x.dept===d/* v135: 통합 전 이름이면 보존기간을 못 채우거나 다른 부서 것을 넣었음 */)||tk.find(x=>x.dept&&dNow58(x.dept)===d)||tk.find(x=>!x.dept)||one;if(k?.ret&&setF(it,'ret',k.ret,t)){rvFixed(it,t+1);markItem(id);r137++}}}
+  toast(`${n}철을 바꿨습니다${r137?` · 보존기간 ${r137}철을 기준표로 채움`:''}`);renderTidy()};
 $('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
-$('#bkOk').onclick=async()=>{if(!await shown113('확정'))return;snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
+$('#bkOk').onclick=async()=>{if(!await shown113('확정'))return;snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0,was=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}if(it.ok&&!okChanged(it)&&!it.rv){was++;continue}/* v137: 이미 확정한 철까지 다시 적어, 손대지 않은 서가의 승인이 재검토로 풀렸음 */setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${was?` · 이미 확정된 ${was}철은 그대로`:''}${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
 /* v48: 제목 찾아 바꾸기 — 같은 제목을 여러 모양으로 적은 것(예: '예산 서류'·'예산서류')을 고치려면 한 철씩 열거나 엑셀로 나가야 했음.
    고른 철 또는 조사 전체(대장 철 제외)에서 글자를 바꾸고, 미리 몇 철이 바뀌는지 보여 준 뒤 확인 한 번. [일괄 실행 취소]로 되돌림. 결과가 빈 제목이 되는 철은 건너뜀 */
 /* v65: 제목만 바꿀 수 있었음 → 생산부서·단위과제·비고도. 줄을 고르지 않아도 [일괄 작업]에서 열림 */
@@ -111,7 +120,7 @@ function rep48(L,a,b,f='title'){const out=[];if(!a||!REP65.includes(f))return ou
 $('#bkRep').onclick=async()=>{if(READONLY)return;
  const own=x=>x&&!x.del&&!x.ledOf&&!isLed(x),vis=new Set(tdRows().map(x=>x.id)),sel=[...TD.sel].filter(id=>vis.has(id))/* v113: 검색으로 숨은 철은 빼고 */.map(id=>I.get(id)).filter(own);
  const p=modal(`<h3>찾아 바꾸기</h3><label class="fld">바꿀 칸<select id="rpF">${REP65.map(f=>`<option value="${f}">${FNAME[f]}</option>`).join('')}</select></label><label class="fld">찾을 말<input id="rpA" autocomplete="off"></label><label class="fld">바꿀 말 <span class="xs mut">(비우면 찾은 말을 지움)</span><input id="rpB" autocomplete="off"></label>
-  <div class="row sm" style="gap:14px"><label><input type="radio" name="rpS" value="sel" ${sel.length?'checked':''} ${sel.length?'':'disabled'} style="width:auto;min-height:0"> 고른 철 ${sel.length.toLocaleString()}철</label><label><input type="radio" name="rpS" value="all" ${sel.length?'':'checked'} style="width:auto;min-height:0"> 조사 전체 (대장 철 제외)</label></div>
+  <div class="row sm" style="gap:14px"><label><input type="radio" name="rpS" value="sel" ${sel.length?'checked':''} ${sel.length?'':'disabled'} style="width:auto;min-height:0"> 고른 철 ${sel.length.toLocaleString()}철</label><label><input type="radio" name="rpS" value="all" ${TD.sel.size?'':'checked'/* v137: 고른 철이 모두 안 보이면 말없이 '조사 전체'로 잡혔음 */} style="width:auto;min-height:0"> 조사 전체 (대장 철 제외)</label></div>${TD.sel.size&&!sel.length?'<p class="sm">고른 철이 왼쪽 거르기나 검색 때문에 안 보입니다. 바꿀 범위를 고르세요.</p>':''}
   <p class="sm" id="rpPrev" aria-live="polite">찾을 말을 적으면 바뀔 철 수와 예시가 나옵니다.</p>`,[{label:'취소',v:null},{label:'바꾸기',v:1,cls:'p'}]);
  const scope=()=>document.querySelector('input[name=rpS]:checked')?.value==='all'?listItems().filter(own):sel;
  const fld=()=>$('#rpF')?.value||'title';
@@ -120,15 +129,17 @@ $('#bkRep').onclick=async()=>{if(READONLY)return;
  if(!await p)return;
  const a=$('#rpA')?.value??'',b=$('#rpB')?.value??'',f=fld(),fn=FNAME[f];const R=rep48(scope(),a,b,f);
  if(!R.length)return toast(a?'바뀔 철이 없습니다':'찾을 말을 적으세요','n');
- if(!await ask61(`${fn} ${R.length.toLocaleString()}철의 ‘${a}’를 ‘${b}’${jo131(b,'으로','로')} 바꿉니다.\n바꾼 뒤 알림의 [되돌리기]나 [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'바꾸기'}))return;
+ if(!await ask61(`${fn} ${R.length.toLocaleString()}철의 ‘${a}’${jo131(a,'을','를')} ‘${b}’${jo131(b,'으로','로')} 바꿉니다.\n바꾼 뒤 알림의 [되돌리기]나 [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'바꾸기'}))return;
  if(!await snapAsk115(fn+' 찾아 바꾸기 전'))return;const t=now();startGroup(fn+' 찾아 바꾸기 · '+a+' → '+b);const old65=[];
- try{for(const [x,nt] of R){const it=I.get(x.id);if(!it||it.del)continue;old65.push([it.id,it[f],nt]);setF(it,f,nt,t);markItem(it.id)}}finally{endGroup()}
- renderTidy();toast(fn+' '+old65.length.toLocaleString()+'철을 바꿨습니다','',{label:'되돌리기',fn:()=>{const t2=now();startGroup(fn+' 찾아 바꾸기 되돌리기');let n=0;try{for(const [id,ov,nv] of old65){const it=I.get(id);if(!it||it.del||String(it[f]??'')!==String(nv))continue;setF(it,f,ov,t2);markItem(id);n++}}finally{endGroup()}renderTidy();toast(n+'철을 되돌렸습니다'+(n<old65.length?' · 그 뒤 다시 고친 '+(old65.length-n)+'철은 두었습니다':''))}})};
+ try{for(const [x,nt] of R){const it=I.get(x.id);if(!it||it.del)continue;old65.push([it.id,it[f],nt]);if(setF(it,f,nt,t))rvFixed(it,t+1);markItem(it.id)}}finally{endGroup()}
+ const op137=M.batches?.find(o=>o.id===fresh119?.id);renderTidy();toast(fn+' '+old65.length.toLocaleString()+'철을 바꿨습니다','',{label:'되돌리기',fn:()=>{const n=op137?UndoP.all(op137).length:0;/* v137: 값만 되돌려 확정한 철이 모두 '확정 뒤 바뀜'으로 남았음 → [일괄 작업 되돌리기]와 같은 길 */renderTidy();toast(n+'철을 되돌렸습니다'+(n<old65.length?' · 그 뒤 다시 고친 '+(old65.length-n)+'철은 두었습니다':''))}})};
 $('#tdRep65').onclick=()=>{$('#tdBatch')?.removeAttribute('open');$('#bkRep').click()};
-$('#bkUnok').onclick=async()=>{if(!await shown113('확정 풀기'))return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'ok',false,t);markItem(id)}}renderTidy()};
-$('#bkDel').onclick=async()=>{if(!await shown113('지우기'))return;const v=await modal(`<h3>${TD.sel.size}철을 지웁니다</h3><p class="sm">‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it){setF(it,'del',true,t);markItem(id)}}TD.sel.clear();renderTidy()};
+$('#bkUnok').onclick=async()=>{if(!await shown113('확정 풀기'))return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,'ok',false,t))markItem(id)}renderTidy()};
+$('#bkDel').onclick=async()=>{if(!await shown113('지우기'))return;const v=await modal(`<h3>${TD.sel.size}철을 지웁니다</h3><p class="sm">‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;const t=now();for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,'del',true,t))markItem(id)}TD.sel.clear();renderTidy()};
 /* 줄 고치기 서랍 */
-function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=id;const d=$('#drawer');
+function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=TD.kc=id;const d=$('#drawer');
+  /* v137: 다음 철로 넘기면 표에는 앞 철이 칠해져 있었음 */
+  $$('#tdWrap tr.cur').forEach(r=>r.classList.remove('cur'));$('#tdWrap tr[data-id="'+CSS.escape(id)+'"]')?.classList.add('cur');kcPaint();
   const R=tdRows();const i=R.findIndex(x=>x.id===id);
   d.innerHTML=`<div class="row" style="justify-content:space-between"><h3><span class="idt" style="font-size:17px">${esc(it.id)}</span> ${it.del?'<span class="flag">지운 철</span>':''}</h3><button class="btn s" id="dwX">닫기</button></div>
   <p class="xs mut">${esc(it.by)} · ${fmtT(it.at)} 입력 · 서가 ${esc(it.shelf)}</p>
@@ -150,42 +161,50 @@ function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=id;const d=$('#dra
   <div class="row" style="margin-top:12px"><button class="btn p" id="dSave">저장 <span class="xs">(Enter)</span></button><button class="btn" id="dPrev" ${i>0?'':'disabled'}>◀ 앞</button><button class="btn" id="dNext" ${i>=0&&i<R.length-1?'':'disabled'}>다음 ▶</button>${it.del?'<button class="btn" id="dUndel">되살리기</button>':'<button class="btn w" id="dDel">지우기</button>'}</div>
   <p class="xs mut" style="margin-top:8px">Enter: 저장하고 다음 줄 · Esc: 닫기</p>`;
   d.classList.add('on');
-  sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=dNow58($('#dDept').value);return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||t.dept===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
+  sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=dNow58($('#dDept').value);return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||dNow58(t.dept)===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
   const readV88=()=>{const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim(),r=normRet($('#dRet').value),b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();
     const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
     {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{if(dx0_88&&i.value===dx0_88[i.dataset.dx])return;/* v88: 안 고친 추가 칸은 지금 값 그대로 */const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}
     return v};
   let dx0_88=null;
   const v0_88=readV88();dx0_88=Object.fromEntries($$('[data-dx]',d).map(i=>[i.dataset.dx,i.value]));/* v88: 열 때 보인 값. 저장할 때 바꾼 칸만 씀 — 전에는 모든 칸을 열 때 값으로 다시 써서, 그 사이 합친 다른 기기 값을 덮어씀 */
-  const save=adv=>{it=I.get(id)||it;/* v88: 합치기로 철 객체가 바뀌었으면 새 것에 씀 */const t=now();const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
+  const ok0=!!it.ok;
+  /* v137: 확정 네모도 바꾼 때만 씀. 칸을 연 뒤 막대로 확정하거나 푼 것이 비고만 고쳐 저장해도 거꾸로 돌아갔음 */
+  const wantOk=()=>{const c=$('#dOk').checked;return c===ok0?!!it.ok:c};
+  const valsOk=()=>{const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim();const r=normRet($('#dRet').value);if($('#dRet').value.trim()&&r===null){toast('보존기간을 확인하세요','w');return false}
     if((y1&&!yOk(parseY(y1)))||(y2&&!yOk(parseY(y2)))){toast('연도를 확인하세요 (모르면 미상)','w');return false}
     {const a=parseY(y1),z=y2?parseY(y2):a;if(typeof a==='number'&&typeof z==='number'&&a>z){toast('시작 연도가 종료 연도보다 늦습니다','w');return false}} /* v85: [입력]은 막는데 서랍 저장은 2015~2010도 받았음 */
     {const sv=$('#dShelf').value.trim();if(sv&&sv!==it.shelf){const b=shelfBad22(shelfFix32(sv));if(b){toast(b,'w');return false}}} /* v85: 서랍에서 '01-01~01-05' 같은 값이 서가로 저장됐음 */
     const b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();if(s&&!/^\d+$/.test(s)){toast('일련번호는 숫자만 적으세요','w');return false}
+    return true};
+  const save=adv=>{it=I.get(id)||it;/* v88: 합치기로 철 객체가 바뀌었으면 새 것에 씀 */if(!valsOk())return false;const t=now();
     const v=readV88(),v088=v0_88;
     const sh38=it.shelf;let ch=false;for(const k of Object.keys(v))if(k==='x'||JSON.stringify(v[k])!==JSON.stringify(v088[k]))ch=setF(it,k,v[k],t)||ch;if(it.shelf!==sh38)followMv37(it,it.shelf,t);
-    const ok=$('#dOk').checked;if(ok!==it.ok||(ok&&ch)){setOk(it,ok,t+1);ch=true}
+    /* v137: '확정 뒤 바뀜' 철은 확인하고 [저장]을 눌러도 다시 확정되지 않았음([앞]·[다음]으로 넘겨만 본 철은 그대로 둠) */
+    const ok=wantOk();if(ok!==!!it.ok||(ok&&(ch||adv===true&&okChanged(it)))){setOk(it,ok,t+1);ch=true}
     if(ok&&it.rv){setF(it,'rv','',t+1);ch=true}else if(ch&&rvFixed(it,t+1))ch=true;
     if(ch)markItem(it.id);
     const R2=tdRows();const j=R2.findIndex(x=>x.id===id);
     renderTidy();
-    if(adv===true){const nx=R2[j+1]||(j<0?R2[Math.min(i,R2.length-1)]:null);if(nx&&nx.id!==id)openDrawer(nx.id);else closeDrawer()}else if(adv===false)openDrawer(id);
+    /* v137: 정렬에 쓰는 칸(서가·제목)을 고치면 새 순서의 다음 철이 열렸음 → 칸을 열 때 순서의 다음 철 */
+    if(adv===true){const nx=i<0?R2[j+1]:R.slice(i+1).map(x=>I.get(x.id)).find(x=>R2.includes(x))||(j<0?R2[Math.min(i,R2.length-1)]:null);if(nx&&nx.id!==id)openDrawer(nx.id);else closeDrawer()}else if(adv===false)openDrawer(id);
     return true};
+  /* v137: 확정 네모를 누를 때 저장된 값으로 물어, 방금 비운 철은 안 묻고 방금 채운 철은 물었음 → 저장할 때 칸에 적힌 값으로 한 번 물음. 원래 비어 있던 확정 철의 다른 칸만 고칠 때는 안 물음 */
+  const askOk=()=>{it=I.get(id)||it;if(!wantOk()||it.ok&&ckMust(it).length)return null;return ckMust({...it,...readV88(),ok:it.ok}).length?ask61(`${it.id}${jo131(it.id,'은','는')} 제목·연도가 비었거나 이상합니다\n그래도 확정할까요? 고친 뒤 확정하는 것이 좋습니다`,{ok:'확정'}):null};
+  const saveThen=(adv,then)=>{if(!valsOk())return;const go=()=>{if(save(adv)&&then)then()},p=askOk();if(p)p.then(y=>{if(y&&TD.cur===id)go()});else go()};
   const snap=()=>$$('input,select',d).map(x=>x.type==='checkbox'?x.checked:x.value).join('\u0001');const snap0=snap();
   const ask=async()=>{if(snap()===snap0){closeDrawer();return true}const v=await modal(`<h3>고친 것을 저장할까요?</h3><p>${esc(it.id)}에서 고친 칸이 있습니다.</p>`,[{label:'계속 고치기',v:null},{label:'고친 것 버리기',v:'d',cls:'w'},{label:'저장하고 닫기',v:'s',cls:'p'}]/* v90: 순서 통일 */);
-    if(v==='s'){if(save(null)){closeDrawer();return true}return false}else if(v==='d'){closeDrawer();return true}else{const f=$('input',d);f&&f.focus();return false}};
+    if(v==='s'){if(!valsOk()||await(askOk()??true)===false)return false;if(save(null)){closeDrawer();return true}return false}else if(v==='d'){closeDrawer();return true}else{const f=$('input',d);f&&f.focus();return false}};
   d.dirty22=()=>d.classList.contains('on')&&snap()!==snap0;d.ask22=ask;
-  $('#dSave').onclick=()=>save(true);$('#dwX').onclick=ask;
-  /* v39: 보완 필요·연도 이상 철을 확정으로 체크하면 한 번 물음 ([한꺼번에 확정]·[1 확정]은 건너뜀) */
-  $('#dOk').onchange=async e=>{const c=e.target;if(!c.checked||it.ok)return;const f=checks().flags.get(id)||[];if(!f.includes('need')&&!f.includes('year'))return;if(!await ask61(`${it.id}${jo131(it.id,'은','는')} 제목·연도가 비었거나 이상합니다\n그래도 확정할까요? 고친 뒤 확정하는 것이 좋습니다`,{ok:'확정'}))c.checked=false};
-  if($('#dPrev'))$('#dPrev').onclick=()=>{if(save(null))openDrawer(R[i-1].id)};
-  if($('#dNext'))$('#dNext').onclick=()=>{if(save(null))openDrawer(R[i+1].id)};
+  $('#dSave').onclick=()=>saveThen(true);$('#dwX').onclick=ask;
+  if($('#dPrev'))$('#dPrev').onclick=()=>saveThen(null,()=>openDrawer(R[i-1].id));
+  if($('#dNext'))$('#dNext').onclick=()=>saveThen(null,()=>openDrawer(R[i+1].id));
   /* v39: [지우기]도 한 번 묻고, 고친 칸이 있으면 저장할지 함께 물음 (예전엔 확인 없이 지우고 고친 칸은 말없이 버림) */
   if($('#dDel'))$('#dDel').onclick=async()=>{if(d.dirty22()){const v=await modal(`<h3>${esc(it.id)}를 지웁니다</h3><p>고친 칸이 있습니다. ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'계속 고치기',v:null},{label:'버리고 지우기',v:'d',cls:'w'},{label:'저장하고 지우기',v:'s',cls:'p'}]/* v90: 순서 통일 */);if(!v){const f=$('input',d);f&&f.focus();return}if(v==='s'){const sv=save(undefined);if(!sv)return}}
     else if(!await ask61(`${it.id}${jo131(it.id,'을','를')} 지웁니다\n‘지운 철’에서 되살릴 수 있습니다`,{ok:'지우기',danger:true}))return;
     setF(it,'del',true);markItem(id);renderTidy();closeDrawer()};
-  if($('#dUndel'))$('#dUndel').onclick=()=>{setF(it,'del',false);markItem(id);renderTidy();openDrawer(id)};
-  d.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.isComposing&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();save(true)}else if(e.key==='Escape'&&!SUG.open){e.preventDefault();ask()}};
+  if($('#dUndel'))$('#dUndel').onclick=()=>{const un=()=>{setF(it,'del',false);markItem(id);renderTidy();openDrawer(id)};d.dirty22()?saveThen(null,un):un()};/* v137: 고친 칸을 두고 되살리면 말없이 버렸음 */
+  d.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.isComposing&&!(SUG.open&&SUG.idx>=0)){e.preventDefault();saveThen(true)}else if(e.key==='Escape'&&!SUG.open){e.preventDefault();ask()}};
   setTimeout(()=>{const f=it.title?(!it.ret||it.ret==='모름'?$('#dRet'):$('#dTitle')):$('#dTitle');f.focus();f.select&&f.select()},30)}
 /* v22: 고치던 칸이 있으면 다른 줄·다른 탭으로 가기 전에 한 번 물음 (예전엔 말없이 버림) */
 async function drawerLeave22(){const d=$('#drawer');if(!d?.dirty22?.())return true;return !!(await d.ask22())}
@@ -196,12 +215,15 @@ function closeDrawer(){if(TD.cur&&$('#drawer').classList.contains('on')){TD.kc=T
 const FNAME={place27:'면·칸',shelf:'서가',title:'제목',y1:'생산연도 시작',y2:'생산연도 종료',dept:'생산부서',task:'단위과제',ret:'보존기간',vol:'권호',reg:'등록구분',regNo:'등록번호',form:'형태',cond:'상태',note:'비고',box:'상자',serial:'일련번호',opinion:'처리과 의견',ok:'확정',del:'지움',x:'양식의 다른 칸',chk:'점검결과',real:'실제 서가',to:'옮길 서가',qty:'실물 권수',pack:'상자',spot:'찾은 서가',rv:'검토 상태',rvWhy:'되돌림 사유',reviewNote:'재조사 메모',evD:'생산부서 의견',evP:'전문요원 심사',evC:'심의 결과',evRet:'재책정 보존기간',evNote:'평가 사유'};
 /* v124: 이름이 없는 칸(점검 시각·누른 사람 같은 속 기록)은 이력·합치기 미리보기에 보이지 않음. 전에는 'cAt 1798…'처럼 속 이름이 나갔음 */
 const inner124=f=>FC_SKIP.has(f)||!FNAME[f]&&!String(f).startsWith('x.');
-const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):f==='ok'||f==='del'?(v?'예':'아니오'):Array.isArray(v)?v.join('·')||'(빈칸)':typeof v==='object'?Object.entries(v).filter(([k,x])=>f==='x'||!inner124(k)&&x!=null&&x!=='').map(([k,x])=>f==='x'?k+' '+x:FNAME[k]+' '+fcV(k,x)).join(', ')||'(빈칸)'/* v124: 충돌 표에 'chk 없음, cAt 1798…'로 보였음 */:String(v);
+/* v137: 충돌 표·합치기 미리보기에 mvd, x.색상처럼 속 이름이 나왔음. mvd를 FNAME에 넣으면 이력에 속 시각이 보여 여기서만 바꿈 */
+const fNm137=f=>f==='mvd'?'이동':String(f).startsWith('x.')?f.slice(2):FNAME[f]||f;
+/* v137: 묶음(확정·되돌림)을 '예'로만 적어 두 값이 똑같이 보였음 → 묶음을 먼저 봄 */
+const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):Array.isArray(v)?v.join('·')||'(빈칸)':f==='reviewNote'&&typeof v==='object'?v.text||'(빈칸)':typeof v==='object'?(v.mvd||v.to&&'mvd' in v?(v.mvd?'옮김 완료, ':'계획만, '):'')+Object.entries(v).filter(([k,x])=>f==='x'||!inner124(k)&&x!=null&&x!=='').map(([k,x])=>f==='x'?k+' '+x:FNAME[k]+' '+fcV(k,x)).join(', ')||'(빈칸)'/* v124: 충돌 표에 'chk 없음, cAt 1798…'로 보였음 */:f==='ok'||f==='del'?(v?'예':'아니오'):f==='rv'?({back:'되돌림',rev:'검토 중'})[v]||String(v):String(v);
 function renderFconf(){const A=M.fconf||[];
   $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
   if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">같은 칸 충돌이 없습니다.</p>';return}
   $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>철</th><th>칸</th><th>공통 기준</th><th>대안 값</th><th>현재 값</th><th>처리</th></tr></thead><tbody>${A.map((c,i)=>{const it=I.get(c.id);
-    return `<tr><td><span class="idt">${esc(c.id)}</span><div class="xs mut">${esc(it?titleV(it):'')}</div></td><td>${esc(FNAME[c.f]||c.f)}</td><td>${c.op29?esc(fcV(c.f,c.base29)):'기준 없음'}</td><td>${esc(fcV(c.f,c.mine))}</td><td>${esc(fcV(c.f,it?(c.group?grpValue(it,c.group):fieldVal(it,c.f)):c.theirs))}<div class="xs mut">${esc(c.who)} · ${c.op29?'동시 수정':esc(fmtT(c.t))}</div></td><td><div class="row"><button class="btn s" data-fc="mine" data-i="${i}">대안 값으로</button><button class="btn s" data-fc="keep" data-i="${i}">지금 값 그대로</button></div></td></tr>`}).join('')}</tbody></table>
+    return `<tr><td><span class="idt">${esc(c.id)}</span><div class="xs mut">${esc(it?titleV(it):'')}</div></td><td>${esc(fNm137(c.f))}</td><td>${c.op29?esc(fcV(c.f,c.base29)):'기준 없음'}</td><td>${esc(fcV(c.f,c.mine))}</td><td>${esc(fcV(c.f,it?(c.group?grpValue(it,c.group):fieldVal(it,c.f)):c.theirs))}<div class="xs mut">${esc(c.who)} · ${c.op29?'동시 수정':esc(fmtT(c.t))}</div></td><td><div class="row"><button class="btn s" data-fc="mine" data-i="${i}">대안 값으로</button><button class="btn s" data-fc="keep" data-i="${i}">지금 값 그대로</button></div></td></tr>`}).join('')}</tbody></table>
    <p class="sm mut" style="padding:8px 12px">공통 기준에서 독립적으로 바꾼 값은 비교 후 확정하세요. 이전 형식은 시각 기준으로 합칩니다. 두 기기가 모두 고친 칸은 여기에 대안 값을 남겨 둡니다. [대안 값으로]를 누르면 그 값이 새로 고친 값이 되어 다른 기기에도 퍼집니다.</p>`;
   $$('#tdWrap [data-fc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=A[+b.dataset.i];if(!c)return;
     resolveField(c,b.dataset.fc==='mine');
@@ -210,12 +232,12 @@ function renderConflicts(){
   $('#tdCount').textContent=`${M.conflicts.length}건`;$('#tdPager').innerHTML='';
   if(!M.conflicts.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">번호 겹침이 없습니다.</p>';return}
   $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>번호</th><th>남아 있는 철 (먼저 입력)</th><th>겹친 철 (나중 입력)</th><th>처리</th></tr></thead><tbody>${M.conflicts.map((c,i)=>{const k=I.get(c.id);
-    const desc=x=>x?`${esc(titleV(x))||'(제목 없음)'}<div class="xs mut">서가 ${esc(x.shelf)} · ${esc(x.y2||'')} · ${esc(x.by)} ${fmtT(x.at)}</div>`:'-';
+    const desc=x=>x?`${x.del?'<span class="flag">지운 철</span> ':''}${esc(titleV(x))||'(제목 없음)'}<div class="xs mut">서가 ${esc(x.shelf)} · ${esc(x.y2||'')} · ${esc(x.by)} ${fmtT(x.at)}</div>`:'-';
     return `<tr><td><span class="idt">${esc(c.id)}</span></td><td>${desc(k)}</td><td>${desc(c)}</td><td><div class="row"><input data-nid="${i}" placeholder="새 번호 예: ${esc(c.code)}-9001" style="width:11em;min-height:36px"><button class="btn s" data-a="re" data-i="${i}">새 번호로 살리기</button><button class="btn s" data-a="same" data-i="${i}">같은 철 (나중 것 버림)</button><button class="btn s" data-a="swap" data-i="${i}">나중 것이 맞음</button></div></td></tr>`}).join('')}</tbody></table>
    <p class="sm mut" style="padding:8px 12px">서로 다른 철이면 [새 번호로 살리기]: 새 라벨을 찍어 겹친 철에 붙이고 그 번호를 적으세요. 처리 결과는 작업 파일에 담겨 다른 기기에서 다시 합쳐도 같은 결과가 됩니다.</p>`;
   $$('#tdWrap [data-a]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=M.conflicts[+b.dataset.i];if(!c)return;const key=itemKey(c);
     /* v39: [같은 철]·[나중 것이 맞음]은 되돌릴 수 없으므로 한 번 묻고 복구 지점을 남김 (예전엔 바로 실행) */
-    if(b.dataset.a!=='re'){const k0=I.get(c.id);if(!await ask61(b.dataset.a==='swap'?`${c.id}: 남아 있는 철을 나중 철로 바꿉니다\n남아 있던 철(${k0?titleV(k0)||'제목 없음':'-'})은 사라지고 확정이 풀립니다`:`${c.id}: 나중에 입력한 철을 버립니다\n버린 철(${titleV(c)||'제목 없음'})은 다시 합쳐도 돌아오지 않습니다`,{ok:b.textContent,danger:true}))return;if(!M.conflicts.includes(c))return;await snapTake('번호 겹침 처리 전',true)}
+    if(b.dataset.a!=='re'){const k0=I.get(c.id);if(!await ask61(b.dataset.a==='swap'?`${c.id}: 남아 있는 철을 나중 철로 바꿉니다\n남아 있던 철(${k0?titleV(k0)||'제목 없음':'-'})은 사라지고 확정이 풀립니다`:`${c.id}: 나중에 입력한 철을 버립니다\n버린 철(${titleV(c)||'제목 없음'})은 다시 합쳐도 돌아오지 않습니다${k0?.del?'\n남아 있는 철은 지운 철이라, 이 번호로 목록에 남는 철이 없습니다':''}`,{ok:b.textContent,danger:true}))return;if(!M.conflicts.includes(c))return;await snapTake('번호 겹침 처리 전',true)}
     const t=now(),k127=I.get(c.id),stay=()=>{if(k127)resolve127(itemKey(k127),'keep',t)};/* v127: 남기기로 한 철도 적어 둠(다른 사람이 먼저 '버림'으로 정했어도 돌아오게) */
     if(b.dataset.a==='same'){stay();resolve127(key,'drop',t)}
     else if(b.dataset.a==='swap'){const k=I.get(c.id);const n=clone(c);n.ft=n.ft||{};
@@ -233,11 +255,11 @@ $('#tdSerial').onclick=async()=>{const v=await modal(`<h3>일련번호 매기기
   <p class="sm mut" style="margin-top:8px">대상이 아닌 철의 일련번호는 지웁니다. 다시 매겨도 됩니다.</p>`,[{label:'취소',v:null},{label:'매기기',v:1,cls:'p'}]);
   if(!v)return;const sv=$('#srS').value.trim()||'1';if(!/^\d+$/.test(sv)||+sv<1||+sv>9999999)return toast('시작 번호는 1 이상 정수로 적으세요','w');const o=$('#srO').value,s=+sv,w=$('#srW').value;const t=now();
   const L=listItems();const T=w==='ok'?L.filter(x=>x.ok):L;
-  const so={box:(a,b)=>ncmp(a.box??'~',b.box??'~')||ncmp(a.shelf,b.shelf)||ordOf136(a)-ordOf136(b),shelf:(a,b)=>ncmp(a.shelf,b.shelf)||ordOf136(a)-ordOf136(b),cls:clsSort,...SORT_DT}[o];
+  const so={box:(a,b)=>ncmpE(a.box,b.box)/* v137: 목록 정렬(v125)과 같게. 상자 없는 철이 1번부터 받았음 */||ncmp(a.shelf,b.shelf)||ordOf136(a)-ordOf136(b),shelf:(a,b)=>ncmp(a.shelf,b.shelf)||ordOf136(a)-ordOf136(b),cls:clsSort,...SORT_DT}[o];
   if(!T.length){toast(w==='ok'&&L.length?`확정된 철이 없어 아무것도 바꾸지 않았습니다. 대상을 '지운 것 빼고 전부'로 바꾸거나 철을 먼저 확정하세요 (전체 ${L.length}철)`:'일련번호를 매길 철이 없습니다','n');return}
   /* v53: 복구 지점을 창을 열 때 force 없이 떠서 다른 복구 지점을 뜬 지 5분 안이면 건너뛰었고, 묶음 기록도 없어 [일괄 실행 취소]에 안 나왔음(되돌릴 길이 없음) → 실행 직전에 반드시 뜨고 묶음으로 기록 */
   if(!await snapAsk115('일련번호 매기기 전'))return;startGroup('일련번호 매기기');let n=s;
-  try{T.sort(so);const set=new Set(T.map(x=>x.id));for(const x of T){setF(x,'serial',n++,t);markItem(x.id)}
+  try{T.sort(so);const set=new Set(T.map(x=>x.id));for(const x of T)if(setF(x,'serial',n++,t))markItem(x.id);/* v137: 번호가 그대로면 서가 승인을 건드리지 않음 */
   for(const x of L)if(!set.has(x.id)&&x.serial!=null){setF(x,'serial',null,t);markItem(x.id)}}finally{endGroup()}
   toast(`${T.length}철에 일련번호 ${s}~${n-1}을 매겼습니다`);TD.sort='serial';renderTidy()};
 const RORD=r=>({'영구':1,'준영구':2,'30':3,'10':4,'5':5,'3':6,'1':7}[r]||9);
@@ -248,8 +270,9 @@ const yEnd=it=>yNum(it.y2)||yNum(it.y1)||0;
 /* v85: 정렬도 화면·엑셀에 보이는 통합 이름(dNow58·tNow58)으로 — 별칭을 쓴 부서가 가나다 순서 끝으로 밀렸음 */
 const SORT_DT={dept:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||ncmpE(tNow58(a.task),tNow58(b.task))||yEnd(a)-yEnd(b)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),
   task:(a,b)=>ncmpE(tNow58(a.task),tNow58(b.task))||ncmpE(dNow58(a.dept),dNow58(b.dept))||yEnd(a)-yEnd(b)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),
-  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||ncmpE(dNow58(a.dept),dNow58(b.dept))||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),
-  dret:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),
+  /* v137: '모름'과 빈칸은 순서값이 같아 섞이고, 묶음 제목이 번갈아 나왔음 → 빈칸을 뒤로(RORD를 고치면 상자 배정이 갈림) */
+  ret:(a,b)=>RORD(a.ret)-RORD(b.ret)||!a.ret-!b.ret||ncmpE(dNow58(a.dept),dNow58(b.dept))||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),
+  dret:(a,b)=>ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||!a.ret-!b.ret||(yEnd(a)||0)-(yEnd(b)||0)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b),
   y2:(a,b)=>(yEnd(a)||9999)-(yEnd(b)||9999)||ncmpE(dNow58(a.dept),dNow58(b.dept))||RORD(a.ret)-RORD(b.ret)||ncmp(locOf(a),locOf(b))||ordOf136(a)-ordOf136(b)};
 /* v45: 목록 정리에서 정렬별 묶음 제목 */
 const TDG45={dept:['dept'],task:['task'],ret:['ret'],dret:['dept','ret'],y2:['y2']};
@@ -263,8 +286,11 @@ $('#tdBoxPlan').onclick=async()=>{const nb=listItems().filter(x=>x.box==null||x.
   <label class="row sm"><input type="checkbox" id="bpD" style="width:auto;min-height:0"> 생산부서</label>
   <label class="row sm"><input type="checkbox" id="bpO" style="width:auto;min-height:0"> 확정된 철만</label>
   <p class="sm mut" style="margin-top:8px">실제 두께는 철마다 달라 계획일 뿐입니다. 포장하면서 넘치면 상자 번호를 고치세요. 결과는 [목록 정리]와 [출력] 상자별 목록에 바로 나옵니다.</p>`,[{label:'취소',v:null},{label:'배정',v:1,cls:'p'}]);
-  if(!v)return;const cap=Math.max(1,+$('#bpC').value||12),st=+$('#bpS').value||maxBox()+1,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;if(!Number.isInteger(st)||st<1||st>9999999)return toast('첫 상자 번호를 1~9999999 숫자로 적으세요','w');M.boxCap=cap;markMeta();
-  const T=listItems().filter(x=>(x.box==null||x.box==='')&&(!onlyOk||x.ok)).sort(clsSort);
+  if(!v)return;const cv=$('#bpC').value.trim()||'12',sv=$('#bpS').value.trim()||String(maxBox()+1);
+  /* v137: 0·음수·2.5·글자를 적어도 말없이 다른 수로 배정했음 */
+  if(!/^\d+$/.test(cv)||+cv<1)return toast('상자 하나에 철 수는 1 이상 정수로 적으세요','w');
+  const cap=+cv,st=/^\d+$/.test(sv)?+sv:NaN,byD=$('#bpD').checked,byT=$('#bpT').checked,onlyOk=$('#bpO').checked;if(!Number.isInteger(st)||st<1||st>9999999)return toast('첫 상자 번호를 1~9999999 숫자로 적으세요','w');M.boxCap=cap;markMeta();
+  const T=listItems().filter(x=>(x.box==null||x.box==='')&&(!onlyOk||x.ok)).sort((a,b)=>RORD(a.ret)-RORD(b.ret)||yEnd(a)-yEnd(b)||ncmp(String(a.y2||a.y1||''),String(b.y2||b.y1||''))||(byD&&!byT?ncmp(dNow58(a.dept),dNow58(b.dept)):0)||clsSort(a,b));/* v137: 나누는 기준과 같은 순서로. 종료 '미상'이 섞이거나 생산부서로만 나누면 같은 기준의 철이 여러 상자로 흩어졌음 */
   let b=st-1,cnt=cap,key=null,b0=null,bn=0;const t=now();
   if(!await snapAsk115('상자 자동 배정 전'))return;startGroup('상자 자동 배정');try{  /* v53: 일련번호 매기기와 같은 까닭 */
   /* v37: 철이 담겼거나 놓인 서가를 적은 상자 번호는 건너뜀 (있던 상자에 섞이고 위치 기록이 지워지던 문제) */

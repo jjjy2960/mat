@@ -40,6 +40,8 @@ async function askLayer45(made){if(!M||READONLY)return;if(layerSet45()){if(made)
   const v=await modal('<div class="mode76"><h3>오늘 이 기기에서 무엇을 하나요?</h3><p>현장 모드는 자주 쓰는 작업만 크게 표시합니다. 관리 모드는 검토·합치기·출력을 포함한 전체 메뉴를 표시합니다.</p><p class="sm mut">'+modeHow102()+'</p></div>',(document.documentElement.dataset.screen==='pc'?[{label:'서고에서 점검·입력 (현장 모드)',v:'field'},{label:'사무실에서 검토·출력 (관리 모드)',v:'admin',cls:'p'}]:[{label:'사무실에서 검토·출력 (관리 모드)',v:'admin'},{label:'서고에서 점검·입력 (현장 모드)',v:'field',cls:'p'}]));
   if(v==='field'||v==='admin')setLayer45(v,made?madeMsg35(v):'');else if(made)toast(madeMsg35(uiMode()))}
 function go(t){if(t!==TAB&&typeof UNDO!=='undefined')UNDO=null;  /* v32: 탭을 옮기면 Ctrl+Z 되돌리기 끝 */
+ /* v137: 이미 열린 [목록 정리]를 다시 누르거나 화면을 다시 그리면, 고치던 칸이 묻지 않고 닫혀 적던 내용이 사라졌음 → 칸을 두고 목록만 새로 그림 */
+ if(TAB==='tidy'&&t==='tidy'&&I.has(TD.cur)&&$('#drawer')?.dirty22?.())return renderTidy();
  if(TAB==='tidy'&&t!=='tidy'&&$('#drawer')?.dirty22?.()){drawerLeave22().then(ok=>{if(ok)go(t)});return}
  /* v22: 현장 모드에서는 현장 탭만 (시작 카드·배너·주소 #으로 관리 탭에 들어가던 길을 막음) */
  if(M&&uiMode()==='field'&&t!=='start'&&!FIELD_TABS[isLedSurvey()?'ledger':'list'].includes(t)){const name=$(`#tabs button[data-t="${t}"]`)?.textContent?.trim();toast(`${name?'['+name+'] 화면은':'그 화면은'} 관리 모드에서 엽니다`/* v39: '목록 정리은'처럼 조사가 틀리던 것 → 받침과 상관없는 문장 */,'n',{label:'관리 모드로',fn:()=>{setLayer45('admin');if(uiMode()==='admin')go(t)}});if(TAB&&TAB!==t&&FIELD_TABS[isLedSurvey()?'ledger':'list'].includes(TAB))return;t=isLedSurvey()?'check':'input'}

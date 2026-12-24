@@ -4,7 +4,7 @@
 const dNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('dept',s):s};
 const tNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('task',s):s};/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
 /* v135: 기준표에서 단위과제 찾기. 통합 전 이름을 적으면 저장할 때 이름만 새것으로 바뀌고, 보존기간은 앞 철에서 이어받은 값이 그대로 저장됐음(5년 단위과제가 10년으로) → 통합한 이름으로 찾음 */
-function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),by=n=>T.find(x=>x.name===n&&(!d||x.dept===d))||T.find(x=>x.name===n),raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
+function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),by=n=>T.find(x=>x.name===n&&(!d||x.dept===d))||T.find(x=>x.name===n&&x.dept&&dNow58(x.dept)===d)/* v137: 기준표에는 통합 전 부서명이 남아 있어, 다른 부서의 보존기간이 들어갔음 */||T.find(x=>x.name===n),raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
 const dSig58=()=>{if(!M)return '';const A=nmA('dept');let t=0,n=0;for(const k in A){n++;t=Math.max(t,A[k].t||0)}return n+':'+t};
 function dUse58(){const m=new Map();for(const it of I.values()){if(it.del)continue;const v=String(it.dept||'').trim();if(!v)continue;const c=m.get(v)||{l:0,g:0};isLed(it)?c.g++:c.l++;m.set(v,c)}
   for(const d of M.codes.depts||[])if(!m.has(d))m.set(d,{l:0,g:0});return m}
@@ -36,8 +36,9 @@ async function deptMerge58(preset){
   const msg=$('#sum58');ok.disabled=!t||!from.length;
   if(!t){msg.textContent='통합 후 부서명을 적으세요.';return}
   if(!from.length){msg.textContent='합칠 옛 부서를 하나 이상 고르세요.';return}
+  const gone=A[t]?.to&&A[t].to!==t?A[t].to:'';/* v137: 통합 후 부서가 이미 다른 부서로 통합돼 있으면 그 규칙이 말없이 풀렸음 */
   const moved=from.filter(n=>A[n]?.to&&A[n].to!==n&&A[n].to!==t);
-  msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b>`+(l?` · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로 둠'}`:'')+(g?` · 대장 ${g.toLocaleString()}철은 원본을 두고 새 부서로 묶어 보임`:'')+(!l&&!g?' · 지금 철은 없고 앞으로 입력하는 철에 적용':'')+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+jo131(n,'은','는')+' 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')};
+  msg.innerHTML=`<b>${from.map(esc).join(', ')}</b> → <b>${esc(t)}</b>`+(l?` · 목록 ${l.toLocaleString()}철${$('#rw58').checked?' 바꿈':' 그대로 둠'}`:'')+(g?` · 대장 ${g.toLocaleString()}철은 원본을 두고 새 부서로 묶어 보임`:'')+(!l&&!g?' · 지금 철은 없고 앞으로 입력하는 철에 적용':'')+(moved.length?`<br><span class="warn58">${moved.map(n=>esc(n)+jo131(n,'은','는')+' 지금 ‘'+esc(A[n].to)+'’로 통합돼 있습니다. 새 통합으로 바꿉니다.').join(' ')}</span>`:'')+(gone?`<br><span class="warn58">${esc(t)}${jo131(t,'은','는')} 지금 ‘${esc(gone)}’${jo131(gone,'으로','로')} 통합돼 있습니다. 계속하면 그 통합이 풀리고, 이미 ‘${esc(gone)}’${jo131(gone,'으로','로')} 바꾼 철은 그대로 남습니다.</span>`:'')};
  list.onchange=e=>{const v=e.target.value;if(e.target.checked)sel.add(v);else sel.delete(v);sum()};
  q.oninput=paint;to.oninput=paint;$('#rw58').onchange=sum;
  $$('#modalBox [data-rm58]').forEach(b=>b.onclick=()=>{const k=b.dataset.rm58;nmDrop37('dept',k);markMeta();NMC=null;b.closest('tr').remove();toast('‘'+k+'’ 통합 규칙을 지웠습니다');refresh58()});
@@ -53,7 +54,7 @@ async function deptMerge58(preset){
    try{for(const it of L){if(setF(it,'dept',target,t)){markItem(it.id);n++}}}finally{endGroup()}
    op=M.batches?.[0]?.name?.startsWith('부서 통합')?M.batches[0]:null}}
  for(const v of from)A[v]={to:target,t,m:1,d:day};
- if(A[target]&&A[target].to!==target)A[target]={to:target,t};
+ if(A[target]&&A[target].to!==target)A[target]={to:target,t,u:1};
  markMeta();NMC=null;AccessQ.event('부서 통합','',from.join(', ')+' → '+target);
  let g=0;for(const it of I.values())if(!it.del&&isLed(it)&&F.has(String(it.dept||'').trim()))g++;
  refresh58();
@@ -88,14 +89,17 @@ function renderNames(){const G=nmAll();
      ${rules.length?`<table class="t"><thead><tr><th>칸</th><th>입력한 이름</th><th>쓰는 이름</th><th>정한 때</th><th></th></tr></thead><tbody>${rules.map(r=>`<tr><td>${esc(NM_F[r.f])}</td><td>${esc(r.k)}</td><td>${r.to===r.k?'<span class="mut">그대로 (다른 이름)</span>':esc(r.to)}${r.m?' <span class="xs mut">부서 통합'+(r.d?' · '+esc(r.d):'')+'</span>':''}</td><td class="xs">${fmtT(r.t)}</td><td><button class="btn s" data-rf="${r.f}" data-rk="${esc(r.k)}">규칙 지우기</button></td></tr>`).join('')}</tbody></table>
      <p class="xs mut">규칙을 지워도 이미 바꾼 철은 그대로입니다. 되돌리려면 [시작] > [복구 지점]에서 ‘이름 합치기 전’으로 되돌리세요.</p>`:'<p class="sm mut">아직 정한 규칙이 없습니다.</p>'}</details></div>`;
   $$('#tdWrap .nmg').forEach(el=>{const g=G[+el.dataset.g];
-    const sync=()=>{const ti=+($('input[type=radio]:checked',el)||{}).value;$$('[data-mi]',el).forEach(c=>{const me=+c.dataset.mi===ti;c.disabled=me;if(me)c.checked=false})};
+    /* v137: 표준을 바꾸면 앞 표준이 합쳐지지 않고 '다른 이름'으로 굳었음 → 처음 그릴 때와 같은 규칙으로 다시 표시 */
+    let was=g.names.findIndex(x=>x.v===g.to);
+    const sync=()=>{const ti=+($('input[type=radio]:checked',el)||{}).value,w=g.names[was];$$('[data-mi]',el).forEach(c=>{const i=+c.dataset.mi,me=i===ti;c.disabled=me;if(me)c.checked=false;else if(i===was)c.checked=!(w.keep||w.dict||w.mg)});was=ti};
     $$('input[type=radio]',el).forEach(r=>r.onchange=()=>{sync();});
     $('[data-a=merge]',el).onclick=async()=>{const ti=+$('input[type=radio]:checked',el).value;const to=g.names[ti].v;
       const from=$$('[data-mi]',el).filter(c=>c.checked).map(c=>g.names[+c.dataset.mi].v);
       const keep=$$('[data-mi]',el).filter(c=>!c.checked&&!c.disabled).map(c=>g.names[+c.dataset.mi].v);
       if(!from.length)return toast('합칠 이름에 표시하세요','n');
+      const stay=keep.filter(v=>!g.names.find(x=>x.v===v).rt);
       const k=from.reduce((s,v)=>s+(g.names.find(x=>x.v===v).n||0),0);
-      const ok=await modal(`<h3>‘${esc(to)}’${jo131(to,'으로','로')} 합치기</h3><p class="sm">${from.map(esc).join(', ')} → <b>${esc(to)}</b> · 목록 철 ${k.toLocaleString()}철을 바꿉니다.</p><p class="xs mut">바꾸기 전에 복구 지점을 남깁니다. 앞으로 [입력]에서 이 이름을 적으면 ‘${esc(to)}’로 바뀝니다.</p>`,[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);
+      const ok=await modal(`<h3>‘${esc(to)}’${jo131(to,'으로','로')} 합치기</h3><p class="sm">${from.map(esc).join(', ')} → <b>${esc(to)}</b> · 목록 철 ${k.toLocaleString()}철을 바꿉니다.</p>${stay.length?`<p class="sm">합치지 않고 그대로 둘 이름: ${stay.map(esc).join(', ')}</p>`:''}<p class="xs mut">바꾸기 전에 복구 지점을 남깁니다. 앞으로 [입력]에서 이 이름을 적으면 ‘${esc(to)}’${jo131(to,'으로','로')} 바뀝니다.</p>`,[{label:'취소',v:null},{label:'합치기',v:1,cls:'p'}]);
       if(!ok)return;const n=await nmApply(g.f,from,to,keep),sk=nmApply.skipped||[];toast(sk.includes(to)?`‘${to}’에는 부서 통합 규칙이 있어 합치지 않았습니다. [부서 통합]에서 바꾸세요`:`${n.toLocaleString()}철을 ‘${to}’${jo131(to,'으로','로')} 바꿨습니다`+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}${jo131(sk.join(', '),'은','는')} 건너뜀 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()};  /* v39 */
     $('[data-a=keep]',el).onclick=async()=>{await nmApply(g.f,[],g.to,g.names.map(x=>x.v));const sk=nmApply.skipped||[];toast('다른 이름으로 두었습니다. 이 묶음은 다시 올리지 않습니다'+(sk.length?` · 부서 통합 규칙이 있는 ${sk.join(', ')}${jo131(sk.join(', '),'은','는')} 그대로 둠 ([부서 통합]에서 바꾸세요)`:''),sk.length?'w':'');renderTidy()}});  /* v39 */
   $('#dm58')&&($('#dm58').onclick=()=>deptMerge58());
@@ -107,13 +111,13 @@ function nmCheck(f,el){if(!M)return;const v=el.value.trim();const h=nmHintEl();h
   const paint=()=>{h.innerHTML=['dept','task'].map(k=>h.dataset[k]||'').join('');$$('[data-nmto]',h).forEach(b=>b.onmousedown=e=>{e.preventDefault();const tg=fEl(b.dataset.nmf==='dept'?'Dept':'Task');tg.value=b.dataset.nmto;if(b.dataset.keep58)tg.dataset.keep58=b.dataset.nmto;else delete tg.dataset.keep58;h.dataset[b.dataset.nmf]='';paint();tg.dispatchEvent(new Event('change',{bubbles:true}));checkForm()})};
   if(!v){paint();return}
   if(el.dataset.keep58&&el.dataset.keep58!==v)delete el.dataset.keep58;
-  if(el.dataset.keep58===v){h.dataset[f]=`<div>${esc(NM_F[f])} ‘${esc(v)}’를 그대로 씁니다 (이 철만).</div>`;paint();return}
+  if(el.dataset.keep58===v){h.dataset[f]=`<div>${esc(NM_F[f])} ‘${esc(v)}’${jo131(v,'을','를')} 그대로 씁니다 (이 철만).</div>`;paint();return}
   const r=nmResolve(f,v);
-  if(r!==v){el.value=r;const mg=nmA(f)[v]?.m;h.dataset[f]=`<div>${mg?'부서 통합':'이름 사전'}에 따라 ${esc(NM_F[f])} ‘${esc(v)}’를 <b>‘${esc(r)}’</b>${jo131(r,'으로','로')} 바꿨습니다. <button type="button" class="btn s" data-nmf="${f}" data-nmto="${esc(v)}" data-keep58="1">이 철은 ‘${esc(v)}’ 그대로</button></div>`;paint();return}
+  if(r!==v){el.value=r;const mg=nmA(f)[v]?.m;h.dataset[f]=`<div>${mg?'부서 통합':'이름 사전'}에 따라 ${esc(NM_F[f])} ‘${esc(v)}’${jo131(v,'을','를')} <b>‘${esc(r)}’</b>${jo131(r,'으로','로')} 바꿨습니다. <button type="button" class="btn s" data-nmf="${f}" data-nmto="${esc(v)}" data-keep58="1">이 철은 ‘${esc(v)}’ 그대로</button></div>`;paint();return}
   const D=nmDict(f),C=nmCounts(f);if(D.has(v)||(C.get(v)||0)>=1&&!(F.mode==='edit'&&(C.get(v)||0)===1)){paint();return}
   const A=nmA(f);if(nmKeep39(A,v)){paint();return}  /* v39: 되돌림 표시(u)는 ‘그대로 둠’이 아님 */
   const cand=[...new Set([...D,...C.keys()])].filter(x=>x!==v&&nmSimilar(x,v)).sort((a,b)=>(D.has(b)-D.has(a))||((C.get(b)||0)-(C.get(a)||0))).slice(0,3);
-  if(cand.length)h.dataset[f]=`<div>${esc(NM_F[f])} ‘${esc(v)}’는 처음 쓰는 이름입니다. 혹시 ${cand.map(c=>`<button type="button" class="btn s" data-nmf="${f}" data-nmto="${esc(c)}">${esc(c)}</button>`).join(' ')} 인가요?</div>`;
+  if(cand.length)h.dataset[f]=`<div>${esc(NM_F[f])} ‘${esc(v)}’${jo131(v,'은','는')} 처음 쓰는 이름입니다. 혹시 ${cand.map(c=>`<button type="button" class="btn s" data-nmf="${f}" data-nmto="${esc(c)}">${esc(c)}</button>`).join(' ')} 인가요?</div>`;
   paint()}
 fEl('Dept').addEventListener('change',()=>nmCheck('dept',fEl('Dept')));
 fEl('Task').addEventListener('change',()=>nmCheck('task',fEl('Task')));

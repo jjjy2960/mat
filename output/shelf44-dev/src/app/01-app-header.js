@@ -2,7 +2,7 @@
    대장 없는 서고에서 임시라벨을 붙인 철마다 목록을 만드는 화면.
    저장: IndexedDB 'shelf-register' (휴대폰 점검 앱의 'shelf-survey'·'ss-*' 와 겹치지 않음)
    여러 PC: [작업 파일 저장] → USB → 다른 PC에서 [불러오기]. 칸마다 나중에 바꾼 값이 이김. */
-const VER='2026-12-23-51';  /* v121: 모눈 배치도(plan121). */ /* 자료 호환 판: 저장 자료에 새 칸·새 뜻이 생기면 올림. 12-15R2(부서 통합 m·d), R3(모드 잠금)에서 올렸어야 했음. v112: 서가 도면에 방 목록(rooms112) */
+const VER='2026-12-24-52';  /* v121: 모눈 배치도(plan121). */ /* 자료 호환 판: 저장 자료에 새 칸·새 뜻이 생기면 올림. 12-15R2(부서 통합 m·d), R3(모드 잠금)에서 올렸어야 했음. v112: 서가 도면에 방 목록(rooms112) */
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

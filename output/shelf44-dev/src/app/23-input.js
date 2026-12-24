@@ -615,9 +615,12 @@ fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$
   e.addEventListener('keydown',()=>{fresh=false});e.addEventListener('blur',()=>{fresh=false})});
 ['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{const v=fEl(k).value;if(parseY(v)==='미상')fEl(k).value='미상';else if(/^\d{2}$/.test(v.trim()))fEl(k).value=yy2(v)}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
-fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t){if(t.ret){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55(A4): 작업자가 고른 보존기간을 단위과제를 고르는 순간 말없이 덮어쓰던 것 → 비었거나 앞 철에서 이어받은 값만 바꾸고, 직접 고른 값은 두고 알림 */
+function retFill137(t){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55(A4): 작업자가 고른 보존기간을 단위과제를 고르는 순간 말없이 덮어쓰던 것 → 비었거나 앞 철에서 이어받은 값만 바꾸고, 직접 고른 값은 두고 알림 */
     if(!cur||F.carried.ret||normRet(cur)===t.ret){fEl('Ret').value=want;if(F.carried.ret){F.carried.ret=0;paintCarried()}paintChips()}
-    else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+'로 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
+    else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+'로 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}
+fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t){if(t.ret)retFill137(t);if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
+/* v137: 단위과제는 두고 부서만 바꾸면 앞 부서의 보존기간이 그대로 저장됐음 → 그 부서의 기준이 기준표에 있을 때만 같은 규칙으로 */
+fEl('Dept').addEventListener('change',()=>{const d=dNow58(fEl('Dept').value),t=d&&taskRow135(fEl('Task').value,d);if(t?.ret&&dNow58(t.dept)===d)retFill137(t);checkForm()});
 fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){/* v39: 묻지 않고 열어 복귀가 꺼져 있으면 적던 새 철이 사라졌음 → 다른 입구와 같이 openEditAsk22 */openEditAsk22(p.id).then(ok=>{if(!ok){fEl('Id').focus();fEl('Id').select()}});return}}fEl('Title').focus()}});
 fEl('Id').addEventListener('blur',()=>{const p=parseId(fEl('Id').value);if(p)fEl('Id').value=p.id;checkForm()});
 $('#form').addEventListener('keydown',e=>{

@@ -19,7 +19,9 @@ const UndoP=(()=>{
   $('#none54').onclick=()=>{rows.forEach(r=>excluded.add(r));show()};$('#match54').onclick=()=>{list.forEach(r=>excluded.delete(r));show()};show();
   if(!await done||sid!==M?.sid||busyImport||READONLY||LOCK_LOST||batch)return;
   const chosen=rows.filter(r=>valid(r)&&!excluded.has(r));if(!chosen.length||!await ask61(chosen.length+'철을 이전 값으로 복원할까요?',{ok:'복원'}))return;
-  restore(op,chosen);await refreshOps()
+  restore(op,chosen,fresh119?.id===op.id?fresh119.m:null);await refreshOps();
+  /* v137: 부서 통합을 여기서 되돌리면 철만 돌아오고 규칙은 남는데 알리지 않았음 */
+  if(chosen.some(r=>{const v=String(I.get(r.id)?.dept||'').trim();return dNow58(v)!==v}))toast('철의 부서명은 되돌렸지만 통합 규칙은 남아 있어 새 부서로 묶여 보입니다. [목록 정리]의 이름 정리 → [부서 통합]에서 규칙을 지우세요','w')
  }
  /* v118: 비교 창 없이 알림의 [되돌리기]에서도 쓰도록 되돌리는 부분만 나눔. 그 뒤에 고친 철은 건드리지 않음 */
  function restore(op,chosen,old){
@@ -28,6 +30,8 @@ const UndoP=(()=>{
     if(!valid(r))continue;const a=I.get(r.id);for(const [f,v] of safeEntries(r.prev))if(FIELDS.includes(f))setF(a,f,f==='ords'?backOrd136(a,v):clone(v));
     /* v119: 되돌린 빈칸에 ‘지금’ 시각이 찍혀, 합칠 때 다른 사람이 먼저 점검한 결과를 지웠음 → 아직 내보낸 파일이 없으면 고친 시각도 원래대로 */
     const p=old?.get(a.id);if(p){a.ft={...p.ft};if(p.clock29)a.clock29=p.clock29;else delete a.clock29}
+    /* v137: 새로 고침했거나 작업 파일을 만든 뒤에도 '확정 뒤 바뀜' 표시는 하기 전대로. 없던 표시가 생기거나, 확정을 풀었다 되돌리면 보지 않은 고침의 표시가 사라졌음 */
+    else if(a.ok&&r.oc!=null&&okChanged(a)!==!!r.oc){const f=WATCH.reduce((m,k)=>(a.ft[k]||0)>(a.ft[m]||0)?k:m);if(r.oc)a.ft[f]=a.ft.ok+1;else a.ft.ok=a.ft[f]}
     markItem(a.id,true);restored.add(r)
    }
    op.rows=rows.filter(r=>!restored.has(r));{const m=M.batches.find(x=>x.id===op.id);if(m)m.rows=op.rows/* 합치면 M이 새 객체라 기록이 줄지 않았음 */}if(!op.rows.length)M.batches=M.batches.filter(x=>x.id!==op.id);markMeta()

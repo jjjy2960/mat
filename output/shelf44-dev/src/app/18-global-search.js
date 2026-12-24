@@ -127,7 +127,7 @@ function kcRows(){return $$('#tdWrap tbody tr[data-id]')}
 function kcPaint(scroll){const R=kcRows();if(!R.length)return;let r=R.find(x=>x.dataset.id===TD.kc);
   R.forEach(x=>x.classList.toggle('kc',x===r));if(r&&scroll)r.scrollIntoView({block:'nearest'})}
 function kcMove(d){const R=kcRows();if(!R.length)return;let i=R.findIndex(x=>x.dataset.id===TD.kc);
-  i=d==='home'?0:d==='end'?R.length-1:(i<0?(d>0?0:R.length-1):Math.max(0,Math.min(R.length-1,i+d)));TD.kc=R[i].dataset.id;kcPaint(true)}
+  i=d==='home'?0:d==='end'?R.length-1:(i<0?(d>0?0:R.length-1):Math.max(0,Math.min(R.length-1,i+d)));TD.kc=R[i].dataset.id;{const a=document.activeElement;if(a?.matches('#tdWrap input'))a.blur()/* v137: 앞서 누른 네모에 초점이 남아 Space가 그 철을 풀었음 */}kcPaint(true)}
 async function kcDelete(){const it=TD.kc&&I.get(TD.kc);if(!it||it.del)return;
   const v=await modal(`<h3>${esc(it.id)}을 지울까요?</h3><p>${esc(it.title||'제목 없음')} · 서가 ${esc(it.shelf)}</p><p class="sm mut">지운 철은 [목록 정리] ‘지운 철’에서 되살릴 수 있습니다.</p>`,[{label:'취소',v:null},{label:'지우기',v:1,cls:'w'}]/* v90: 취소를 왼쪽에(다른 창 76곳과 같게), 이름 통일 */);
   if(!v)return;setF(it,'del',true);markItem(it.id);const R=kcRows();const i=R.findIndex(x=>x.dataset.id===it.id);renderTidy();
@@ -174,9 +174,9 @@ document.addEventListener('keydown',e=>{
     if(TD.filter==='rvq'&&/^[123]$|^ArrowRight$/.test(k))return;    // 검토 카드 키
     if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();kcMove(k==='ArrowDown'?1:-1)}
     else if(k==='Home'||k==='End'){e.preventDefault();kcMove(k==='Home'?'home':'end')}
-    else if((k==='Enter'||k==='F2')&&TD.kc&&I.get(TD.kc)){e.preventDefault();openDrawer(TD.kc)}
+    else if((k==='Enter'||k==='F2')&&$('#tdWrap tr.kc')/* v137: 검색·쪽 넘김으로 안 보이는 줄이 열리거나 지워졌음 */){e.preventDefault();openDrawer(TD.kc)}
     else if(k===' '&&TD.kc){e.preventDefault();const c=$(`#tdWrap input[data-c="${CSS.escape(TD.kc)}"]`);if(c)c.click()}
-    else if(k==='Delete'&&TD.kc){e.preventDefault();kcDelete()}
+    else if(k==='Delete'&&$('#tdWrap tr.kc')){e.preventDefault();kcDelete()}
   }
 });
 

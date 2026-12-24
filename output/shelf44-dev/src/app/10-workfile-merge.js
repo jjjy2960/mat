@@ -243,7 +243,7 @@ const MergeGuard53=(()=>{
    if((b.del&&a&&!a.del)||(b.hold&&!a?.hold))changes.push([id,b.hold?'삭제 보류':'삭제 전환',b.title])
   }
   if(!fields.length&&!collisions.length&&!changes.length&&!deleted)return '';
-  const rows=changes.concat(collisions.map(x=>[x.id,'번호 충돌',x.title]),fields.map(c=>[c.id,FNAME[c.f]||c.f,'대안 '+fcV(c.f,c.mine)+' / 적용 예정 '+fcV(c.f,c.theirs)]));
+  const rows=changes.concat(collisions.map(x=>[x.id,'번호 충돌',x.title]),fields.map(c=>[c.id,fNm137(c.f),'대안 '+fcV(c.f,c.mine)+' / 적용 예정 '+fcV(c.f,c.theirs)]));
   const hint='삭제 전환 '+deleted+' · 삭제 보류 '+changes.filter(r=>r[1]==='삭제 보류').length+' · 새 항목 충돌 '+fields.length+' · 새 번호 충돌 '+collisions.length;
   return '<div class="warnbox"><b>합치기 전 확인</b><p>'+hint+'</p><div style="max-height:23vh;overflow:auto;overflow-wrap:anywhere">'+rows.slice(0,60).map(r=>'<p>'+r.map(t=>esc(String(t??'').slice(0,180))).join(' · ')+'</p>').join('')+'</div><p>최대 60건 표시 · 보류된 철은 목록 정리에서 결정하세요.</p><button type="button" id="risk53" class="btn s">전체 검토 목록 저장</button> <button type="button" class="btn s" id="pre53">합치기 전 작업 저장</button><p><label><input id="ack53" type="checkbox"> 삭제·충돌 내역을 확인했습니다</label></p></div>'
  }
@@ -281,8 +281,8 @@ async function prepareStage(w){
  delete a.m37;pool(a);mergeItem(a,rep)
  }})
  }
- run(()=>{const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a),ex=index.get(k);if(ex&&!M.resolved[k]){if(mergeFields(ex,clone(a)))rep.prior50=(rep.prior50||0)+1;continue} /* v37: 이미 있는 번호 겹침의 새 내용을 버리던 문제 */
- if(!M.resolved[k]&&!index.has(k)&&(!I.has(a.id)||itemKey(I.get(a.id))!==k)){index.set(k,a);M.conflicts.push(a);rep.conf++}}
+ run(()=>{const index=confIndex();for(const a of w.conflicts||[]){const k=itemKey(a),ex=index.get(k);if(ex&&!settled137(a)){if(mergeFields(ex,clone(a)))rep.prior50=(rep.prior50||0)+1;continue} /* v37: 이미 있는 번호 겹침의 새 내용을 버리던 문제 */
+ if(!settled137(a)&&!index.has(k)&&(!I.has(a.id)||itemKey(I.get(a.id))!==k)){index.set(k,a);M.conflicts.push(a);rep.conf++}}
  for(const c of M.fconf){const a=I.get(c.id);if(a)c.theirs=c.group?grpValue(a,c.group):fieldVal(a,c.f)??null}
  M.fconf.sort((a,b)=>ncmp(issueKey(a),issueKey(b)));M.conflicts.sort((a,b)=>ncmp(itemKey(a),itemKey(b)));
  for(const k of ids){const a=I.get(k);if(!a)continue;for(const loc of [i.get(k)?.shelf,a.shelf,a.real,a.to])if(loc&&m.shelves[loc]?.sign&&same(m.shelves[loc].sign,M.shelves[loc]?.sign))invalidate(loc);a.localSeq=++M.sequence}
@@ -335,16 +335,18 @@ async function commitStage(stage){UNDO=null;  /* v32: 합친 뒤에는 Ctrl+Z로
 }
 /* 번호 겹침 결정과 정한 시각 */
 function resolve127(k,v,t){M.resolved[k]=v;if(t)(M.resolvedT??={})[k]=t}
+/* v137: 한 번호에서 두 사람이 서로 다른 철을 '남김'으로 정했으면 아직 끝난 겹침이 아님. 끝난 것으로 치면 기기마다 다른 철이 남거나 한쪽이 말없이 사라졌음 */
+function settled137(c){const r=M.resolved[itemKey(c)],x=I.get(c.id);return !!r&&!(r==='keep'&&x&&itemKey(x)!==itemKey(c)&&M.resolved[itemKey(x)]==='keep')}
 /* 같은 번호를 두 PC가 따로 만든 경우: 먼저 만든 것을 남기고 나중 것은 ‘번호 겹침’으로 보관 */
 function mergeItem(inc,rep){
   if(!inc||!inc.id||!parseId(inc.id))return;
   inc.ft=inc.ft||{};
-  const rk=M.resolved[itemKey(inc)];
+  const rk=settled137(inc)&&M.resolved[itemKey(inc)];
   if(rk){if(rk==='drop')return;if(rk.startsWith('to:')){const nid=rk.slice(3);const cur=I.get(nid);if(cur){if(mergeFields(cur,inc)){markItem(nid);rep.chg++}}else{/* v37: 옮긴 철이 아직 없으면 버리지 않고 그 번호로 넣음 */const p=parseId(nid);if(p){I.set(nid,Object.assign(clone(inc),{id:nid,code:p.code,n:p.n}));markItem(nid);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++}}return}
     /* ‘나중 것이 맞음’으로 정한 철: 번호 겹침으로 다시 올리지 않고 그 철로 합침. 아직 옛 철을 가진 PC는 맞는 철로 바꿈 */
     if(rk==='keep'){const cur=I.get(inc.id);
       if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++;return}
-      if(itemKey(cur)!==itemKey(inc)){const n=clone(inc);n.ft=n.ft||{};for(const f of ['ok','okDev','serial']){if((cur.ft&&cur.ft[f]||0)>(n.ft[f]||0)){n[f]=clone(cur[f]??null);n.ft[f]=cur.ft[f]}}I.set(n.id,n);markItem(n.id);rep.chg++;return}
+      if(itemKey(cur)!==itemKey(inc)){const n=clone(inc);if(M.resolved[itemKey(cur)]!=='drop'){aside137(cur,rep);I.set(n.id,n);markItem(n.id);rep.chg++;return}n.ft=n.ft||{};for(const f of ['ok','okDev','serial']){if((cur.ft&&cur.ft[f]||0)>(n.ft[f]||0)){n[f]=clone(cur[f]??null);n.ft[f]=cur.ft[f]}}I.set(n.id,n);markItem(n.id);rep.chg++;return}
       if(mergeFields(cur,inc)){markItem(inc.id);rep.chg++}else rep.same++;return}}
   const cur=I.get(inc.id);
   if(!cur){I.set(inc.id,sim?inc:clone(inc));markItem(inc.id);if(inc.del)rep.gone23=(rep.gone23||0)+1;else rep.add++;return}
@@ -352,18 +354,19 @@ function mergeItem(inc,rep){
   /* 서로 다른 철 */
   const [keep,other]=(inc.at<cur.at||(inc.at===cur.at&&inc.dev<cur.dev))?[clone(inc),cur]:[cur,clone(inc)];
   if(keep!==cur){I.set(keep.id,keep);markItem(keep.id)}
-  const ok=itemKey(other);
   /* v31: 밀려나는 철도 이미 해결한 겹침인지 확인(관리 PC에서 푼 겹침이 태블릿에 다시 뜨고 같은 철이 둘이 되던 문제) */
-  const ork=M.resolved[ok];
-  if(ork==='drop'){markMeta();return}
-  if(ork&&ork.startsWith('to:')){const nid=ork.slice(3);let c2=I.get(nid);
+  if(M.resolved[itemKey(other)]==='keep'&&settled137(other)){I.set(other.id,clone(other));markItem(other.id);rep.chg++;aside137(keep,rep);return}
+  aside137(other,rep)}
+/* 같은 번호에서 밀려난 철: 정한 대로 버리거나 새 번호의 철에 합치고, 정한 것이 없으면 번호 겹침에 둠.
+   v137: '남길 철'이 들어오는 갈래에는 이 처리가 없어, 상대가 그 사이 고친 내용과 셋째 기기의 철이 말없이 사라지고 확정·일련번호가 다른 철로 옮겨 붙었음 → 모든 갈래가 함께 씀 */
+function aside137(x,rep){const k=itemKey(x),r=M.resolved[k];markMeta();
+  if(r==='drop')return;
+  if(r&&r.startsWith('to:')){const nid=r.slice(3);let c2=I.get(nid);
    /* v37: 미리보기 묶음은 살아 있는 철 객체를 함께 쓰므로, 바꾸기 전에 복사(취소해도 살아 있는 철이 바뀌지 않게) */
-   if(c2){c2=clone(c2);I.set(nid,c2)}
-   if(c2){if(mergeFields(c2,other)){markItem(nid);rep.chg++}else rep.same++}else{const n=clone(other);n.id=nid;{const p=parseId(nid);if(p){n.code=p.code;n.n=p.n}}I.set(nid,n);markItem(nid);rep.add++}markMeta();return}
-  if(ork==='keep'){I.set(other.id,clone(other));markItem(other.id);rep.chg++;markMeta();return}
-  const ex=confIndex().get(ok);
-  if(ex){mergeFields(ex,other);rep.prior50=(rep.prior50||0)+1}else{const copy=clone(other);M.conflicts.push(copy);confIndex().set(ok,copy);rep.conf++}
-  markMeta()}
+   if(c2){c2=clone(c2);I.set(nid,c2);if(mergeFields(c2,x)){markItem(nid);rep.chg++}else rep.same++}
+   else{const n=clone(x),p=parseId(nid);n.id=nid;if(p){n.code=p.code;n.n=p.n}I.set(nid,n);markItem(nid);rep.add++}return}
+  const ex=confIndex().get(k);
+  if(ex){mergeFields(ex,x);rep.prior50=(rep.prior50||0)+1}else{const c=clone(x);M.conflicts.push(c);confIndex().set(k,c);rep.conf++}}
 const BADK=new Set(['__proto__','constructor','prototype']);
 const safeEntries=o=>Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([k])=>!BADK.has(k));
 /* v115: 기준표를 통째로 바꿔, 두 사람이 따로 더한 부서·단위과제 가운데 한쪽이 사라졌음 → 둘을 합침. 같은 항목은 나중 기준표의 값(비었으면 다른 쪽 값).
@@ -408,7 +411,7 @@ function mergeMeta(w){
   extraMeta(w);
   /* v127: 마지막에 받은 파일의 결정이 이겨, 두 사람이 반대로 정하면 양쪽 철이 모두 '버림'이 되고 그 뒤의 고침이 조용히 사라졌음 → 나중에 정한 것이 이김 */
   for(const [k,v] of safeEntries(w.resolved))if(typeof v==='string'){const t=+w.resolvedT?.[k]||0,c=M.resolved[k],u=M.resolvedT?.[k]||0;if(!c||t>u||t===u&&v>c)resolve127(k,v,t)}
-  M.conflicts=M.conflicts.filter(c=>!M.resolved[itemKey(c)]);
+  M.conflicts=M.conflicts.filter(c=>!settled137(c));
   joinIssues(w);auMerge(w);nmMerge(w);
   regDev();markMeta()}
 function mergeLog(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])])m.set(x.at+'|'+x.from+'|'+x.to,x);return [...m.values()].sort((x,y)=>x.at-y.at).slice(-200)}

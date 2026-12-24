@@ -8,12 +8,12 @@ function rvQueue(){return tdRows().filter(x=>!x.ok&&x.rv!=='back'&&!RV.skip.has(
 function rvTodo(){if(!M)return [];const L=listItems(),me=M.dev.id,C=[];
   const back=L.filter(x=>!x.ok&&x.rv==='back'&&x.dev===me);
   if(back.length){const w=[...new Set(back.map(x=>x.rvWhy).filter(Boolean))].slice(0,3).join(' · ');
-    C.push({k:'rvback',t:'되돌아온 철',b:`${back.length}철`,s:w?`사유: ${esc(w)}`:'검토자가 되돌린 내 철입니다',btn:'고치기',lv:'w',act:()=>{if(uiMode()==='field')return fixOpen62(back.map(x=>x.id));TD.filter='rvback';TD.page=0;go('tidy')}})}
+    C.push({k:'rvback',t:'되돌아온 철',b:`${back.length}철`,s:w?`사유: ${esc(w)}`:'검토자가 되돌린 내 철입니다',btn:'고치기',lv:'w',act:()=>{if(uiMode()==='field')return fixOpen62(back.map(x=>x.id));TD.filter='rvback';TD.page=0;TD.q='';TD.sel.clear();go('tidy')}})}
   if(M.dev.rv){const q=L.filter(x=>!x.ok&&x.rv!=='back').length;
-    if(q)C.push({k:'rvq',t:'검토 대기',b:`${q.toLocaleString()}철`,s:'확정 또는 되돌림을 기다리는 철',btn:'검토하기',act:()=>{TD.filter='rvq';TD.page=0;RV.skip.clear();go('tidy')}})}
+    if(q)C.push({k:'rvq',t:'검토 대기',b:`${q.toLocaleString()}철`,s:'확정 또는 되돌림을 기다리는 철',btn:'검토하기',act:()=>{TD.filter='rvq';TD.page=0;TD.q='';TD.sel.clear();RV.skip.clear();go('tidy')}})}
   return C}
 /* v39: 제목·연도가 비었거나 이상한 철은 확정하지 않음 ([한꺼번에 확정]과 같게) */
-function rvOk(it){const f=checks().flags.get(it.id)||[];if(f.includes('need')||f.includes('year')){toast('제목·연도가 비었거나 이상한 철은 먼저 고치세요 (3 고치기)','w');return false}setOk(it,true,now());setF(it,'rv','',now());markItem(it.id);return true}
+function rvOk(it){const f=checks().flags.get(it.id)||[];if(f.includes('need')||f.includes('year')){toast('제목·연도가 비었거나 이상한 철은 먼저 고치세요 (3 고치기)','w');return false}setOk(it,true,now());markItem(it.id);return true}
 async function rvBack(it){
   const v=await modal(`<h3>${esc(it.id)} 되돌리기</h3><p class="sm">${esc(it.title||'(제목 없음)')}</p>
    <div class="row" style="flex-wrap:wrap;gap:6px">${RV_WHY.map((w,i)=>`<label class="row sm"><input type="checkbox" name="rvW" value="${esc(w)}" style="width:auto;min-height:0"> ${esc(w)}</label>`).join('')}</div>
@@ -28,7 +28,7 @@ async function rvBack(it){
 function rvFixed(it,t){if(it&&it.rv==='back'&&!it.ok){setF(it,'rv','',t);setF(it,'rvFix',t,t);return true}return false}
 /* 표본 검수에서 오류율이 높은 입력자 */
 function rvAuditHigh(lim){const au=M.au;if(!au||!au.res)return [];const by=new Map();
-  for(const [id,r] of Object.entries(au.res)){const it=I.get(id);if(!it||isLed(it)||!r||!r.r)continue;const w=it.by||'?';let a=by.get(w);if(!a)by.set(w,a={w,n:0,bad:0});a.n++;if(r.r==='bad')a.bad++}
+  for(const [id,r] of Object.entries(au.res)){const it=I.get(id);if(!it||it.del/* v137: 검수 화면과 같게 */||isLed(it)||!r||!r.r)continue;const w=it.by||'?';let a=by.get(w);if(!a)by.set(w,a={w,n:0,bad:0});a.n++;if(r.r==='bad')a.bad++}
   return [...by.values()].filter(a=>a.n>=5&&a.bad/a.n>lim).map(a=>({...a,pct:Math.round(a.bad/a.n*1000)/10}))}
 function rvCard(){const Q=rvQueue();const hi=rvAuditHigh(0.05);
   const hiH=hi.length?`<p class="sm" style="margin:0 0 8px">표본 검수 오류율이 5%를 넘은 입력자: ${hi.map(a=>`<b>${esc(a.w)}</b> ${a.pct}% (${a.bad}/${a.n}) <button type="button" class="btn s" data-rvall="${esc(a.w)}">그 입력자의 미확정 철 모두 검토 중으로</button>`).join(' ')}</p>`:'';
@@ -51,6 +51,6 @@ function rvWire(){const Q=rvQueue();const it=Q[0];
   $('#rvEdit').onclick=()=>openDrawer(it.id);
   $('#rvSkip').onclick=()=>{RV.skip.add(it.id);renderTidy()}}
 document.addEventListener('keydown',e=>{if(TAB!=='tidy'||TD.filter!=='rvq'||!M)return;
-  if(uiBusy()||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(uiBusy()||e.repeat/* v137: 1을 길게 누르면 안 본 다음 철들까지 확정됐음 */||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.matches&&e.target.matches('input,select,textarea'))return;
   const m={'1':'#rvOk','2':'#rvBack','3':'#rvEdit','ArrowRight':'#rvSkip'}[e.key];if(!m)return;const b=$(m);if(b){e.preventDefault();b.click()}});

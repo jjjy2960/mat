@@ -210,9 +210,9 @@ async function showHistory(id,page=0){
  const it=I.get(id.trim())||I.get(parseId(id)?.id);if(!it)return toast('관리번호를 확인하세요','n');
  const own=new Set((it.log||[]).filter(h=>!String(h.by||'').startsWith('병합')).map(h=>JSON.stringify([h.f,h.b,h.v]))),all=[...(it.log||[])].reverse().filter(h=>!inner124(h.f)&&!(String(h.by||'').startsWith('병합')&&own.has(JSON.stringify([h.f,h.b,h.v]))))/* v123: 점검 시각·점검자 같은 속 기록(cAt·cBy)과, 같은 고침을 합치며 또 적은 줄은 뺌 */.sort((a,b)=>b.t-a.t),L=all.slice(page*30,page*30+30),btn=[{label:'닫기',v:null}];
  if(page)btn.push({label:'이전',v:-1});if(all.length>(page+1)*30)btn.push({label:'다음',v:1});
- const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(FNAME[h.f]||h.f)}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 버전에서 기록한 변경이 없습니다.'}</div></div>`,btn);
+ const p=modal(`<h3>${esc(it.id)} · 변경 이력 ${all.length}건</h3><p>${esc(it.title)} · ${esc(it.by)} · ${fmtT(it.at)} ${it.del?'삭제됨':''}</p><div class="scroll" style="max-height:48vh;overflow-wrap:anywhere"><div class="uxTimeline">${L.map((h,j)=>`<article><time>${fmtT(h.t)}</time> · <small>${esc(h.by)}</small><br><b>${esc(fNm137(h.f))}</b><p><del>${esc(fcV(h.f,h.b))}</del> → <ins>${esc(fcV(h.f,h.v))}</ins></p><button data-restore="${j}" class="btn s">변경 전 값 복원</button></article>`).join('')||'이 버전에서 기록한 변경이 없습니다.'}</div></div>`,btn);
  $$('#modalBox [data-restore]').forEach((b,j)=>b.onclick=async()=>{
- const h=L[j];if(READONLY||LOCK_LOST||!await ask61((FNAME[h.f]||h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?',{ok:'복원'}))return;
+ const h=L[j];if(READONLY||LOCK_LOST||!await ask61(fNm137(h.f)+' 현재 값 '+fcV(h.f,fieldVal(it,h.f))+' → '+fcV(h.f,h.b)+' 로 복원할까요?',{ok:'복원'}))return;
  $('#modalBox .acts button').click();restoreField(it,h);markItem(it.id);await flush();hub();$('#hId').value=it.id;toast(saveErr||'해당 칸을 복원했습니다. 연관된 항목도 확인하세요.')});
  const d=await p;if(d)showHistory(id,page+d)
 }

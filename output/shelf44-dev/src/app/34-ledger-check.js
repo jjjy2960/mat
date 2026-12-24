@@ -255,10 +255,12 @@ function setChk(it,res,real){const t=now(),prev=ver,keep=res!=='위치다름'&&f
 const volsOf=it=>[...I.values()].filter(x=>!x.del&&x.ledOf===it.id).sort((a,b)=>(parseInt(a.vol,10)||0)-(parseInt(b.vol,10)||0));
 /* v124: 한 기기가 권별 번호를 붙이는 사이 다른 기기가 그 대장 철을 상자에 담거나 서가를 바꾸면, 합친 뒤 권별 철만 예전 상자·서가에 남았음 → 대장 철을 따라감. 서가는 늘 locOf(지금 있는 곳, 옮긴 이력까지 봄)로: 점검·권별 번호 붙이기가 따로 적은 식은 이력을 안 봐서, 옮김을 마친 뒤 다시 점검하면 옛 서가로 돌아갔음 */
 function volFollow124(){const t=now();for(const v of I.values()){if(v.del||!v.ledOf)continue;const it=I.get(v.ledOf);if(!it||it.del||it.chk==='없음')continue;const a=setF(v,'box',it.pack??null,t),b=setF(v,'shelf',locOf(it)||'',t);if(a||b)markItem(v.id)}}
-function volSync(it,n){const t=now(),V=volsOf(it),made=[],gone=[];
+/* v137: 권호를 '하'·'별책'으로 고친 권별 철은 숫자로 못 읽어, 권수를 안 바꾸고 [저장]만 눌러도 지워졌음 → 빈 순번을 차지한 것으로 봄 */
+function volNos137(V,n){const N=new Map(V.map(v=>[v,parseInt(v.vol,10)])),used=new Set(N.values());let k=2;for(const v of V)if(Number.isNaN(N.get(v))){while(used.has(k))k++;used.add(k);N.set(v,k)}return N}
+function volSync(it,n){const t=now(),V=volsOf(it),N=volNos137(V),made=[],gone=[];
   const held115=new Set(Object.values(drafts()).filter(x=>x.mode==='new').map(x=>parseId(x.id)?.id||x.id));/* v115: 입력 화면에 적다 둔 초안의 번호를 권별 번호로 써서 두 철이 같은 번호를 두고 다퉜음 */
-  for(const v of V){const k=parseInt(v.vol,10)||0;if(n<=1||k>n||k<2){setF(v,'del',true,t);markItem(v.id);gone.push(v.id)}}
-  if(n>1){const have=new Set(V.map(v=>parseInt(v.vol,10)||0).filter(k=>k>=2&&k<=n));
+  for(const v of V){const k=N.get(v);if(n<=1||k>n||k<2){setF(v,'del',true,t);markItem(v.id);gone.push(v.id)}}
+  if(n>1){const have=new Set(V.map(v=>N.get(v)).filter(k=>k>=2&&k<=n));
     for(let k=2;k<=n;k++){if(have.has(k))continue;
       const p0=parseId(M.cur.next);const id=nextFree(M.dev.code,p0&&p0.code===M.dev.code?p0.n:1,held115);const p=parseId(id);
       const v=blankItem(id);Object.assign(v,{ledOf:it.id,shelf:locOf(it)||'',title:it.title||'',y1:it.y1??null,y2:it.y2??null,dept:it.dept||'',task:it.task||'',ret:it.ret||'',vol:String(k),
@@ -279,13 +281,13 @@ async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
    <fieldset class="qmode" style="margin-top:10px;border:0;padding:0"><legend class="sm"><b>2권 이상일 때</b></legend>
     <label class="sm" style="display:block;margin:4px 0"><input type="radio" name="ckQm" value="one" ${V0.length?'':'checked'}> 한 번호에 권수만 적기 <span class="mut">(대장 철 하나에 ‘실물 n권’)</span></label>
     <label class="sm" style="display:block;margin:4px 0"><input type="radio" name="ckQm" value="each" ${V0.length?'checked':''}> 권마다 임시번호 붙이기 <span class="mut">(2권째부터 이 기기의 다음 번호 ${esc(M.cur.next||'')}…, 제목 복사)</span></label>
-    ${V0.length?`<p class="xs mut" style="margin:4px 0 0">지금 붙인 번호: ${esc(V0.map(v=>`${v.id}(${v.vol}권째)`).join(', '))}</p>`:''}</fieldset>`,
+    ${V0.length?`<p class="xs mut" style="margin:4px 0 0">지금 붙인 번호: ${esc(V0.map(v=>`${v.id}(${/^\d+$/.test(v.vol)?v.vol+'권째':v.vol||'권호 없음'})`).join(', '))}</p>`:''}</fieldset>`,
    [{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);
   if(!v)return false;const n=/^\d+$/.test($('#ckQn').value.trim())?+$('#ckQn').value:NaN; /* v37: 1.5를 1권으로 읽어 권별 철을 지우던 문제 */
   if(!(n>=1&&n<=999)){toast('권수는 1~999 숫자로 적으세요','w');return false}
   const each=n>1&&($('#modalBox input[name=ckQm]:checked')||{}).value==='each';
   setQty(it,n);const r=volSync(it,each?n:1);
-  toast(n<=1?'1권(대장과 같음)으로 되돌렸습니다'+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''):each?(r.made.length?`실물 ${n}권 · 임시라벨 ${r.made.join(', ')}을 2권째부터 붙이세요`:`실물 ${n}권 · 권별 번호 그대로`)+(r.gone.length?` (지움: ${r.gone.join(', ')})`:''):`실물 ${n}권으로 적었습니다`+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''));return true}
+  toast(n<=1?'1권(대장과 같음)으로 되돌렸습니다'+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''):each?(r.made.length?`실물 ${n}권 · 임시라벨을 붙이세요: ${r.made.map(id=>`${id}(${I.get(id).vol}권째)`).join(', ')}`:`실물 ${n}권 · 권별 번호 그대로`)+(r.gone.length?` (지움: ${r.gone.join(', ')})`:''):`실물 ${n}권으로 적었습니다`+(r.gone.length?` · 권별 번호 ${r.gone.join(', ')} 지움`:''));return true}
 document.addEventListener('click',e=>{const b=e.target.closest('#modalBox [data-qv]');if(!b)return;
   $$('#modalBox [data-qv]').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#ckQn');if(i)i.value=b.dataset.qv});
 function ckRow(it,ck){const r=it.chk||'';const fl=autoChk(it,ck);const df=ledDiff(it);
