@@ -84,7 +84,7 @@ function e9Sug(){clearTimeout(e9SugT);e9SugT=setTimeout(()=>{const box=$('#sug9'
   if(!same.length||!(dT||dR)){box.hidden=true;return}
   box.hidden=false;box.innerHTML=`<span>같은 제목 철 ${same.length}건:</span> ${[task?`단위과제 <b>${esc(task.v)}</b>`:'',ret?`보존 <b>${esc(retL(ret.v))}</b>`:''].filter(Boolean).join(' · ')} <button type="button" class="btn s" id="sug9ok">이 값으로</button>`;
   $('#sug9ok').onmousedown=e=>e.preventDefault();
-  $('#sug9ok').onclick=()=>{if(task){fEl('Task').value=task.v;F.carried.task=false}if(ret){fEl('Ret').value=retL(ret.v);F.carried.ret=false}
+  $('#sug9ok').onclick=()=>{const r135=ret||!task?'':taskRet135(task.v);if(task){fEl('Task').value=task.v;F.carried.task=false}putRet135(ret?ret.v:r135);
     ['Task','Ret'].forEach(k=>fEl(k).dispatchEvent(new Event('input',{bubbles:true})));paintChips();box.hidden=true;fEl('Title').focus()}},120)}
 function e9TplChips(){const box=$('#tpl9');if(!box)return;const T=e9TplGet();
   box.hidden=!M||F.mode!=='new'||!T.length||!!fEl('Title').value.trim();if(box.hidden){box.innerHTML='';return}
@@ -94,10 +94,13 @@ function e9After(){if(!M)return;e9Pins();e9MarksPaint();e9TplChips();e9Sug();$('
   $('#line9box')&&($('#line9box').hidden=!(e9Get().line&&F.mode==='new'));$('#line9t')?.setAttribute('aria-pressed',String(!!e9Get().line))}
 
 /* ---- 7 입력 묶음 ---- */
-function e9TplApply(t){if(!t)return;
+/* v135: 한 줄 입력·자주 쓰는 값·같은 제목 추천으로 단위과제가 바뀌면 보존기간은 앞 철에서 이어받은 값이 그대로 저장됐음(칸에 적을 때는 기준표 값) → 비었거나 이어받은 값일 때만 기준표 값. 돌려주는 값은 넣을 보존기간 */
+function taskRet135(task,dept){if(!task||fEl('Ret').value.trim()&&!F.carried.ret||tNow58(task)===tNow58(fEl('Task').value))return '';return taskRow135(task,dept||fEl('Dept').value)?.ret||''}
+function putRet135(r){if(r){fEl('Ret').value=retL(r);F.carried.ret=false}}
+function e9TplApply(t){if(!t)return;const r135=t.ret?'':taskRet135(t.task,t.dept);
   if(t.title&&!fEl('Title').value.trim())fEl('Title').value=t.title;
   for(const [k,el] of [['dept','Dept'],['task','Task']])if(t[k]){fEl(el).value=t[k];F.carried[k]=false}
-  if(t.ret){fEl('Ret').value=retL(t.ret);F.carried.ret=false}if(t.form)F.form=t.form;
+  putRet135(t.ret||r135);if(t.form)F.form=t.form;
   F.via='tpl';paintChips();paintCarried();['Title','Dept','Task','Ret'].forEach(k=>fEl(k).dispatchEvent(new Event('input',{bubbles:true})));
   fEl('Title').focus();fEl('Title').setSelectionRange(9999,9999);toast(`자주 쓰는 값 ‘${t.name}’을 넣었습니다`)}
 /* v39: 첫 네 자리 연도만 빼 '2015-16 학년도 …'가 '-16 학년도 …'로 저장됐음 → 맨 앞 연도(범위·학년도 포함)만 뺌 (tYear와 같은 규칙) */
@@ -142,13 +145,13 @@ function e9Parse(s){const out={toks:[]};const N=e9Names();const words=String(s||
     if(!out.dept&&N.d.has(w)){out.dept=w;out.toks.push(['부서',w]);return}
     if(!out.task&&N.t.has(w)){out.task=w;out.toks.push(['단위과제',w]);return}});
   out.title=words.slice(0,cut).join(' ');return out}
-function e9LinePaint(){const p=e9Parse($('#line9').value);const box=$('#line9p');
+function e9LinePaint(){const p=e9Parse($('#line9').value),r135=p.ret?'':taskRet135(p.task,p.dept);if(r135)p.toks.push(['보존',retL(r135)+' (기준표)']);const box=$('#line9p');
   box.innerHTML=(p.title?`<span class="chip sm on">제목 ${esc(p.title)}</span>`:'')+p.toks.map(([k,v])=>`<span class="chip sm on">${esc(k)} ${esc(v)}</span>`).join('')+(p.title||p.toks.length?'<span class="xs mut">Enter로 저장 · 빠진 칸은 앞 철 값</span>':'');return p}
 async function e9LineSave(){const p=e9Parse($('#line9').value);if(!p.title&&!p.toks.length)return;
-  fEl('Title').value=p.title;
+  const r135=p.ret?p.ret:taskRet135(p.task,p.dept);fEl('Title').value=p.title;
   if(p.y1){fEl('Y1').value=p.y1;fEl('Y2').value=p.y2;F.carried.y1=F.carried.y2=false;F.autoY=false;F.y2user=p.y2!==p.y1}
   if(p.vol)fEl('Vol').value=p.vol;if(p.dept){fEl('Dept').value=p.dept;F.carried.dept=false}if(p.task){fEl('Task').value=p.task;F.carried.task=false}
-  if(p.ret){fEl('Ret').value=retL(p.ret);F.carried.ret=false}
+  putRet135(r135);
   F.via='line';paintChips();paintCarried();checkForm();const before=fEl('Id').value;await saveForm();
   if(fEl('Id').value!==before){$('#line9').value='';e9LinePaint();$('#line9').focus()}}
 function e9LineToggle(){const on=!e9Get().line;e9Put(o=>{o.line=on});e9After();if(on){$('#line9').focus()}else fEl('Title').focus()}
