@@ -12,6 +12,10 @@ function frame16(){const root=document.documentElement,hd=document.getElementByI
  if(!more16){more16=document.createElement('div');more16.id='more16';more16.innerHTML='<button type="button" class="btn s" id="more16b" aria-haspopup="true" aria-expanded="false" title="화면 설정·화면 색">설정 ▾</button><div id="more16p" role="menu" hidden></div>';
   more16.querySelector('#more16b').onclick=e=>{e.stopPropagation();const p=document.getElementById('more16p'),b=document.getElementById('more16b');p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden))};
   document.addEventListener('click',e=>{const p=document.getElementById('more16p');if(p&&!p.hidden&&!e.target.closest('#more16')){p.hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')}});
+  /* v144: Esc로 닫히지 않고, 초점이 떠나도 열려 있어 밑의 단추를 가렸음 */
+  const shut=()=>{document.getElementById('more16p').hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')};
+  more16.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('more16p').hidden){e.preventDefault();e.stopPropagation();shut();document.getElementById('more16b').focus()}});
+  more16.addEventListener('focusout',e=>{if(e.relatedTarget&&!more16.contains(e.relatedTarget))shut()});
   more16.addEventListener('click',e=>{if(e.target.closest('#more16p button')){const p=document.getElementById('more16p');setTimeout(()=>{p.hidden=true;document.getElementById('more16b').setAttribute('aria-expanded','false')},0)}})}
  const pop16=more16&&more16.querySelector('#more16p');
  if(pop16&&!pop16.querySelector('.diag16')){const b=document.createElement('button');b.type='button';b.className='btn diag16';b.textContent='기기 점검';b.title='이 기기의 저장소·브라우저 상태와 최근 오류 기록 보기';b.onclick=()=>typeof diagnostic13==='function'&&diagnostic13();pop16.appendChild(b)}

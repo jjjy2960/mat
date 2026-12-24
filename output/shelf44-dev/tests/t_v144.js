@@ -13,6 +13,7 @@ run(process.argv[2],3,async({pg,tab,S,dl})=>{const w=t=>pg.waitForTimeout(t||500
  T('목록에 대장 권수',/대장 2권/.test(await S(i=>document.querySelector('tr[data-id="'+i+'"]').innerText,ids[0])),1);
  const qty=async(i,n)=>{await S(i=>document.querySelector('tr[data-id="'+i+'"] [data-q]').click(),i);await w();const t=await S(()=>document.querySelector('#modalBox').innerText);await pg.fill('#ckQn',String(n));await btn('저장');return t};
  T('권수 창에 대장 권수',/대장에는 2권/.test(await qty(ids[0],3)),1);await qty(ids[2],2);await S(i=>document.querySelector('tr[data-id="'+i+'"] [data-r="있음"]').click(),ids[1]);await w(700);await qty(ids[3],1);
+ {await S(i=>document.querySelector('tr[data-id="'+i+'"] [data-r="위치다름"]').click(),ids[3]);await w();await pg.fill('#ckWh','');await btn('위치다름으로');T('위치다름 빈칸이면 창이 그대로이고 까닭을 적음',await S(()=>document.querySelector('#modal').classList.contains('on')&&/적으세요/.test(document.querySelector('.bad144')?.textContent||'')),1);await S(()=>{const b=document.querySelector('#modal.on .acts button');b&&b.click()});await w()}
  T('권수를 적으면 있음',await S(i=>i.every(k=>__slr.I.get(k).chk==='있음'),ids.slice(0,3)),1);
  await S(()=>{const b=document.querySelector('#modal.on .acts button');b?.click()});await tab('check');await w();
  const file=await dl(()=>S(()=>void document.querySelector('#ckXlsx').click())).catch(e=>null);let bk=null;if(file)bk=await book(file);

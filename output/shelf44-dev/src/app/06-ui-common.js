@@ -45,7 +45,13 @@ function validate35(){
 /* 12-15R6 창이 떠 있는지 한 곳에서: 키보드 처리기들이 이것만 씀.
    #modal, 맨 위 층 <dialog>(확인 창·도면 창 전체 화면·작업 중 창), 전체 찾기, 옆 서랍. 도면 탭 안에 붙은 도면(show)은 창이 아님 */
 function uiBusy(){if(document.querySelector('#modal.on,#gs.on,#drawer.on'))return true;try{return !!document.querySelector('dialog:modal')}catch{return !!document.querySelector('dialog[open]:not(.embed44)')}}
-function modal(html,buttons){const prior=document.activeElement;return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
+/* v144: 창을 단추로 닫으면 빈칸에 테두리만 돌아오고 커서가 없어, 다시 누르기 전까지 글자가 들어가지 않았음 → 커서 자리를 다시 정함 */
+const pos144=el=>el?.matches?.('input,textarea')?[el.selectionStart,el.selectionEnd]:null;
+function caret144(el,p){if(!p||document.activeElement!==el)return;try{el.setSelectionRange(...p)}catch{/* 숫자 칸 등은 커서 자리를 정할 수 없음 */}}
+/* v144: 창에서 [확인]을 눌렀을 때 틀린 값이면 창을 닫지 않고 칸 밑에 까닭을 적음. bad()는 틀린 까닭(없으면 '') */
+function okIf144(inp,bad){const b=$('#modalBox .acts button.p');b?.addEventListener('click',e=>{const t=bad();let m=$('#modalBox .bad144');if(!t){m?.remove();return}
+ e.stopImmediatePropagation();if(!m){m=document.createElement('p');m.className='bad144 sm';m.setAttribute('role','alert');m.style.color='var(--warn)';inp.closest('label').after(m)}m.textContent=t;inp.setAttribute('aria-invalid','true');inp.focus()},true)}
+function modal(html,buttons){const prior=document.activeElement,at144=pos144(prior);return new Promise(res=>{const m=$('#modal'),b=$('#modalBox');
   b.innerHTML=html+`<div class="acts">${buttons.map((x,i)=>`<button class="btn ${x.cls||''}" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>`;
   m.setAttribute('aria-label',b.querySelector('h3,h2')?.textContent||'작업 확인');m.classList.add('on');if(m.showModal&&!m.open)try{m.showModal()}catch{}b.scrollTop=0;let dirty=false,asking=false;b.oninput=e=>{const t=e.target;if(t.matches?.('textarea,input:not([type=search]):not([type=checkbox]):not([type=radio]):not([data-nodirty])'))dirty=true};
   /* 12-15R23: 적던 내용이 있으면 Esc·뒤로 가기로 바로 닫지 않고 한 번 묻습니다 */
@@ -53,7 +59,7 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
   m.oncancel=e=>{e.preventDefault();leave()};
  const local=!!b.querySelector('#audit37,#note34,#memo34,.events34,#ends34');
  const done=v=>{if(v&&b.querySelector('#warn35')&&!validate35())return;
- m.classList.remove('on');if(m.open)try{m.close()}catch{}if(prior?.isConnected)prior.focus({preventScroll:true});document.removeEventListener('keydown',kd,true);res(v)};
+ m.classList.remove('on');if(m.open)try{m.close()}catch{}if(prior?.isConnected){prior.focus({preventScroll:true});caret144(prior,at144)}document.removeEventListener('keydown',kd,true);res(v)};
   const kd=e=>{
  if(!m.classList.contains('on')||e.target?.closest?.('dialog.ask61'))return;
  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();leave();return}
@@ -79,12 +85,12 @@ function holdIf140(i,check){const b=$(`#modalBox .acts [data-i="${i}"]`),real=b.
    ask61(문구, {ok:'실행 버튼 이름', no:'취소 이름', danger:참이면 빨간 버튼·처음 초점은 취소, title}) → Promise<참/거짓>
    문구는 글자로 넣음(HTML 아님). 첫 줄은 제목, 나머지 줄은 본문. */
 function ask61(text,o={}){return new Promise(res=>{
- const prior=document.activeElement,lines=String(text).split('\n').map(x=>x.trim()).filter(Boolean),d=document.createElement('dialog');
+ const prior=document.activeElement,at144=pos144(prior),lines=String(text).split('\n').map(x=>x.trim()).filter(Boolean),d=document.createElement('dialog');
  const head=o.title||lines.shift()||'확인';d.className='ask61';d.setAttribute('aria-labelledby','h61');d.setAttribute('role','alertdialog');
  d.innerHTML='<h3 id="h61">'+esc(head)+'</h3>'+lines.map(l=>'<p>'+esc(l)+'</p>').join('')+'<div class="acts"><button type="button" class="btn" data-v="0">'+esc(o.no||'취소')+' <kbd>Esc</kbd></button><button type="button" class="btn '+(o.danger?'w':'p')+'" data-v="1">'+esc(o.ok||'계속')+'</button></div>';
  let v=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{v=b.dataset.v==='1';d.close()});
  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.repeat&&e.key==='Enter')e.preventDefault()/* v137: 길게 누른 Enter가 묻는 창까지 눌렀음 */});
- d.onclose=()=>{d.remove();try{if(prior?.isConnected)prior.focus({preventScroll:true})}catch{}res(v)};
+ d.onclose=()=>{d.remove();try{if(prior?.isConnected){prior.focus({preventScroll:true});caret144(prior,at144)}}catch{}res(v)};
  document.body.append(d);d.showModal();d.querySelector(o.danger?'[data-v="0"]':'[data-v="1"]').focus()})}
 function modalEnterIdx(B){const safe=B.findIndex(x=>x.v===null);if(safe>=0&&B.some(x=>/(^| )w( |$)/.test(x.cls||'')))return safe;const pi=B.findIndex(x=>/(^| )p( |$)/.test(x.cls||''));const cancel=x=>x.v===null||x.v===false;
   if(pi>=0&&!cancel(B[pi]))return pi;const a=B.findIndex(x=>!cancel(x));return a>=0?a:(pi>=0?pi:0)}

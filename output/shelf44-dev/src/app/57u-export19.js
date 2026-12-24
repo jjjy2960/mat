@@ -18,7 +18,7 @@ function expList19(){
     {k:'work',name:'전체 작업목록',d:'지운 철·검사 표시까지 모든 칸 (작업 확인용)',c:n(all),off:!all&&'철이 없습니다',xl:click('outWork')},
     {k:'sorted',name:'분류 목록',d:'[출력 > 그 밖의 출력 > 분류 목록]에서 고른 기준으로 묶어 정렬',c:'',xl:click('soXlsx')}]],
    ['대장 점검',[
-    {k:'led',name:'점검 결과',d:'대장 + 대장 밖 철, 현황·불일치 시트',c:led?n(led.n):'',off:!led&&'대장을 먼저 불러오세요 ([대장 점검])',xl:()=>ledXlsx(),csv:()=>ledCsv()},
+    {k:'led',name:'점검 결과',d:'대장 + 대장 밖 철, 현황·불일치 시트, 정수점검서(별지 제7호)',c:led?n(led.n):'',off:!led&&'대장을 먼저 불러오세요 ([대장 점검])',xl:()=>ledXlsx(),csv:()=>ledCsv()},
     {k:'led2',name:'2차 대조용 대장',d:'다음 점검 때 대장으로 다시 불러오는 파일. 등록번호·상태·비고도 들어갑니다',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outLedger')},
     {k:'ledsort',name:'대장 정렬',d:'[대장 점검 > 대장 정렬] 화면에서 묶음·순서를 고른 뒤 저장',c:'',off:!led&&'대장을 먼저 불러오세요',open:()=>{CKS.view='sort';go('check')}}]],
    ['보고',[
@@ -36,8 +36,11 @@ function expList19(){
 function pre20(){try{const L=listItems(),F=checks().flags,K=['need','dup','volgap','year','ret','pii'],c={};
   for(const it of L){for(const f of F.get(it.id)||[])if(K.includes(f))c[f]=(c[f]||0)+1;}
   const parts=K.filter(k=>c[k]).map(k=>FLAGS[k][0]+' '+c[k]+'건');
+  /* v144: 정하지 않은 값과 점검 안 한 철이 있어도 '고칠 것이 없습니다'라고 했음 */
+  const cf=(M.fconf||[]).length+M.conflicts.length;let un=0;if(isLedSurvey())for(const x of I.values())if(isLed(x)&&!x.del&&!x.chk)un++;
+  if(cf)parts.unshift('두 사람이 다르게 적음 '+cf+'건');if(un)parts.push('아직 점검하지 않은 대장 철 '+un.toLocaleString()+'철');const go144=cf?((M.fconf||[]).length?'fconf':'conf'):K.find(k=>c[k]);
   if(!parts.length)return '<div class="pre20 ok sm">내보내기 전 확인: 고칠 것이 없습니다 ('+L.length+'철)</div>';
-  return '<div class="pre20 sm"><b>내보내기 전 확인</b> · '+esc(parts.join(' · '))+' <button type="button" class="btn s" id="pre20Go" data-f20="'+(K.find(k=>c[k]))+'">목록 정리에서 보기</button><div class="xs mut">그대로 내보내도 되지만, 제출용이면 먼저 고치는 것이 좋습니다.</div></div>'}catch(e){return ''}}
+  return '<div class="pre20 sm"><b>내보내기 전 확인</b> · '+esc(parts.join(' · '))+(go144?' <button type="button" class="btn s" id="pre20Go" data-f20="'+go144+'">목록 정리에서 보기</button>':'')+'<div class="xs mut">그대로 내보내도 되지만, 제출용이면 먼저 고치는 것이 좋습니다.</div></div>'}catch(e){return ''}}
 async function exportHub19(){
   if(!M)return toast('조사를 먼저 시작하세요','n');
   const G=expList19(),log=(()=>{try{return JSON.parse(lsGet(EXP19_KEY())||'[]')}catch{return []}})();

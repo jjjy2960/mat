@@ -58,7 +58,7 @@ async function gsShow(){if(!M||gsOpen||uiBusy())return;gsOpen=true;
   const pick=i=>{const a=acts[i];const h=hits[i-acts.length];if(!a&&!h)return;const b=$('#modalBox .acts button');if(b)b.click();if(a){if(!a.k.startsWith('shelf:'))recent34(a.k);setTimeout(a.run,0)}else gsGo(h[1])};
   const recentActs=()=>{const all=acts34(),m=new Map(all.map(a=>[a.k,a]));return recentList34().map(k=>m.get(k)).filter(Boolean)};
   /* v41: 글자마다 모든 철을 훑던 것을 잠깐(철 많을 때 140ms) 모아서 찾음. 한글 조합 중에는 찾지 않음(5만 철에서 글자 하나 0.16~0.34초) */
-  let gsT41=0;const run41=()=>{gsT41=0;const v=q.value.trim();acts=v?[...shelfFind54(v),...actFind34(v)]:recentActs();hits=gsFind(v);sel=0;paint()};
+  let gsT41=0;const run41=()=>{gsT41=0;const v=q.value.trim();acts=v?[...shelfFind54(v),...actFind34(v)]:recentActs();hits=gsFind(v);/* v144: 임시번호를 다 쳐도(A-0001) 서가 A-01이 먼저라 Enter가 서가로 갔음 */sel=hits.length&&!M.shelves[v]&&gsN(hits[0][1].id)===gsN(v)?acts.length:0;paint()};
   q.addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(gsT41);if(I.size<3000)run41();else gsT41=setTimeout(run41,140)});
   q.addEventListener('compositionend',()=>{clearTimeout(gsT41);gsT41=setTimeout(run41,I.size<3000?0:140)});
   q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,acts.length+Math.min(hits.length,30)-1);paint()}
@@ -104,7 +104,7 @@ function kbUndo(e){const t=e.target;
     if(fEl('Title').value.trim()||draftTouched){toast('다음 철 칸에 입력 중인 내용이 있어 되돌리지 않았습니다. 칸을 비우고 다시 Ctrl+Z','w');return true} /* v85 */
     const u=UNDO;UNDO=null;if(u.el)u.el.remove();u.fn();return true}
   if(isTyping(t))return false;
-  toast(TAB==='input'?'되돌릴 것이 없습니다 (방금 새로 저장한 철만 되돌릴 수 있습니다. 합치기는 [작업 도구] > 복구 지점에서 되돌립니다)':'되돌리기는 [입력]에서 방금 저장한 철만 됩니다');return true}
+  toast(TAB==='input'?'되돌릴 것이 없습니다 (방금 새로 저장한 철만 되돌릴 수 있습니다. 합치기는 [작업 도구] > 복구 지점에서 되돌립니다)':'Ctrl+Z는 [입력]에서 방금 저장한 철에만 씁니다. 여기서는 알림의 [되돌리기]나 [작업 도구]의 일괄 작업 이력을 쓰세요');return true}
 
 /* Ctrl+D · Ctrl+': 위 철의 같은 칸 값 넣기 */
 const KB_F={fTitle:'title',fY1:'y1',fY2:'y2',fVol:'vol',fDept:'dept',fTask:'task',fRet:'ret',fRegNo:'regNo',fNote:'note',

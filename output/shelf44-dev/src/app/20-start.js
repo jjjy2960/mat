@@ -46,13 +46,15 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
     C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 완료`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:tot?'배정된 칸을 모두 완료했습니다':`배정된 서가 ${esc(mine.join(', '))}에 대장 철이 없습니다`/* v135: 하나도 안 했는데 '모두 완료'라고 했음 */,btn:nx?(led?'점검하기':'입력하기'):'',lv:nx||!tot?'':'ok',
       act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
   for(const c of rvTodo())C.push(c);
+  /* v144: 두 사람이 다르게 적은 값을 정하지 않은 채 엑셀로 내보내도 어디에도 말이 없었음 */
+  {const f=(M.fconf||[]).length,n=f+M.conflicts.length;if(n&&uiMode()!=='field')C.push({k:'fconf',t:'두 사람이 다르게 적음',b:`${n.toLocaleString()}건`,s:'정하기 전에는 지금 보이는 값이 엑셀에 나갑니다',btn:'고르기',lv:'w',act:()=>{TD.filter=f?'fconf':'conf';TD.page=0;TD.q='';TD.sel.clear();go('tidy')}})}
   {const ck=checks();let n=0,my=0;const myIds=[];for(const [id,it] of I){if(!isLed(it)&&!it.del&&ck.flags.get(id)?.includes('need')){n++;if(it.dev===me){my++;myIds.push(id)}}}
    /* v62: 현장 모드는 [목록 정리]를 못 여니 [고치기]가 알림만 띄웠음 → 내 철을 [입력]에서 하나씩 엶. 내 철이 없으면 단추 없음 */
    const fld=uiMode()==='field';
    if(n)C.push({k:'need',t:'제목·연도 빠짐',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:fld?'다른 입력자의 철입니다 (관리 PC에서 고칩니다)':'다른 입력자의 철입니다',btn:fld&&!my?'':'고치기',lv:'w',act:fld?(my?()=>fixOpen62(myIds):null):()=>{TD.filter='need';TD.page=0;TD.q='';TD.sel.clear();/* v137: 앞서 찾은 말이 남아 0철로 보였음 */go('tidy')}});
    /* v142: '보완 필요'만 고치면 다 된 줄 알았음. 보존기간이 빈 철은 [목록 정리]에만 있었음 */
    if(!fld){let r=0;for(const [id,it] of I)if(!isLed(it)&&!it.del&&ck.flags.get(id)?.includes('ret'))r++;
-    if(r)C.push({k:'ret',t:'보존기간 안 적음',b:`${r.toLocaleString()}철`,s:'보존기간을 아직 적지 않은 철입니다',btn:'채우기',act:()=>{TD.filter='ret';TD.page=0;TD.q='';TD.sel.clear();go('tidy')}})}}
+    if(r)C.push({k:'ret',t:'보존기간 안 적음',b:`${r.toLocaleString()}철`,s:'보존기간을 비웠거나 ‘모름’으로 적은 철입니다'/* v144 */,btn:'채우기',act:()=>{TD.filter='ret';TD.page=0;TD.q='';TD.sel.clear();go('tidy')}})}}
   {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 기기',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}

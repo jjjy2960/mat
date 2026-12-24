@@ -18,7 +18,7 @@ function setXVals(x){$$('#xFields [data-x]').forEach(i=>{i.value=(x&&x[i.dataset
 function getXVals(base){const o={...(base||{})};$$('#xFields [data-x]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.x]=v;else delete o[i.dataset.x]});return o}
 function moreSum(){const e=$('#moreSum');if(!e)return;const a=[];$$('#xFields [data-x]').forEach(i=>{if(i.value.trim()){const c=xCols().find(x=>x.key===i.dataset.x);a.push(`${c?c.nice:i.dataset.x} ${i.value.trim()}`)}});e.textContent=a.length?' · '+a.join(', '):''}
 function chipRow(el,vals,get,set,multi,lab=v=>v){el.innerHTML=vals.map(v=>`<button type="button" class="chip${multi?' sm':''}" data-v="${esc(v)}" aria-pressed="${multi?get().includes(v):get()===v}">${esc(lab(v))}</button>`).join('');
-  $$('button',el).forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(multi){const a=get().slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);set(a)}else set(get()===v&&el.id==='retChips'?'':v);chipRow(el,vals,get,set,multi,lab);paintCarried()})}
+  $$('button',el).forEach(b=>b.onclick=e=>{const kb=document.activeElement===b,v=b.dataset.v;if(multi){const a=get().slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);set(a)}else set(get()===v&&el.id==='retChips'?'':v);chipRow(el,vals,get,set,multi,lab);paintCarried();if(!e.detail&&kb)el.querySelector('[data-v="'+CSS.escape(v)+'"]')?.focus({preventScroll:true})/* v144: 스페이스로 고르면 초점이 사라져 다음 Tab이 처음 단추로 갔음 */})}
 function paintChips(){
   chipRow($('#retChips'),RET,()=>normRet(fEl('Ret').value)||'',v=>{fEl('Ret').value=retL(v);F.carried.ret=false;F.ret137='';checkForm()},false,retL);
   chipRow($('#regChips'),REG,()=>F.reg,v=>{F.reg=v||'미등록'},false);
@@ -639,7 +639,7 @@ $('#form').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&e.target.matches('input')&&e.target!==fEl('Id')){if(SUG.open&&SUG.idx>=0)return;e.preventDefault();saveForm()}
 });
 /* v70: 외장 키보드 Tab이 칩·보조 단추(최근 제목, 다음 해, 연도 모름 …)를 하나씩 거쳐 엑셀보다 느렸음 → 입력칸에서 Tab은 다음 입력칸으로. 칩·단추는 단축키·터치로 씀 */
-$('#form').addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey||!e.target.matches('input:not([type=checkbox]),select'))return;const L=$$('#form input:not([type=checkbox]):not([type=hidden]),#form select').filter(x=>x.offsetParent&&!x.disabled&&!x.readOnly);const i=L.indexOf(e.target),d=e.shiftKey?-1:1;if(i<0)return;for(let k=i+d;k>=0&&k<L.length;k+=d){const n=L[k];n.focus();if(document.activeElement===n){e.preventDefault();sugClose();if(n.select)n.select();return}}e.target.focus()});
+$('#form').addEventListener('keydown',e=>{if(e.key!=='Tab'||F.mode==='edit'/* v144: 고칠 때는 상태·비고·[이 철 지우기]에도 자판으로 가야 함 */||e.altKey||e.ctrlKey||e.metaKey||!e.target.matches('input:not([type=checkbox]),select'))return;const L=$$('#form input:not([type=checkbox]):not([type=hidden]),#form select').filter(x=>x.offsetParent&&!x.disabled&&!x.readOnly);const i=L.indexOf(e.target),d=e.shiftKey?-1:1;if(i<0)return;for(let k=i+d;k>=0&&k<L.length;k+=d){const n=L[k];n.focus();if(document.activeElement===n){e.preventDefault();sugClose();if(n.select)n.select();return}}e.target.focus()});
 $('#fSave').onclick=saveForm;$('#qYear').onclick=yearPlus;$('#qVol').onclick=nextVol;$('#qClear').onclick=clearForm;
 $('#eCancel').onclick=editEsc;/* v70: Esc는 묻는데 이 단추는 묻지 않고 버렸음 */
 $('#eDel').onclick=async()=>{const it=I.get(F.id);if(!it)return;if(READONLY||LOCK_LOST)return toast(why131(),'w');if(isLed(it))return toast('대장 철은 [대장 점검]에서 다룹니다','n');/* v70 *//* v71: 현장 모드에서도 이 기기가 오늘 넣은 철은 지울 수 있음(두 번 넣은 철을 작업자가 바로 지우지 못했음). 지운 철은 되살릴 수 있고 기록에 남음. 그 밖의 철은 지금처럼 관리 모드에서 */const own71=it.dev===M.dev.id&&it.at>=dayStart()&&!it.ok;if(M&&!own71&&!AccessQ.allow('철 지우기',()=>$('#eDel').click()))return;if(own71)AccessQ.event('철 지우기',it.id,'오늘 넣은 철');const v=await modal(`<h3>${esc(it.id)} 철을 지웁니다</h3><p>${esc(it.title)}</p><p class="sm mut">지운 철은 ${uiMode()==='field'?'관리 모드의 ':''}[목록 정리] &gt; ‘지운 철’에서 되살릴 수 있습니다. 라벨이 붙은 실물이 있으면 라벨도 떼세요.</p>`,[{label:'취소',v:null,cls:'p'},{label:'지우기',v:1,cls:'w'}]);if(!v)return;setF(it,'del',true);markItem(it.id);toast(`${it.id} 지웠습니다`,'',{label:'되살리기',fn:()=>{setF(it,'del',false);markItem(it.id);renderList()}});cancelEdit()};
@@ -649,7 +649,7 @@ document.addEventListener('keydown',e=>{if(TAB!=='input'||!M||uiBusy()||document
   else if(e.altKey&&(e.code==='KeyX')){e.preventDefault();clearForm()}
   else if(e.altKey&&(e.code==='KeyB')){e.preventDefault();boxToggle()}
   else if(e.altKey&&(e.code==='KeyN')){e.preventDefault();boxNew()}
-  else if(e.key==='Escape'&&!SUG.open&&F.mode==='edit'){e.preventDefault();editEsc()}});
+  else if(e.key==='Escape'&&!e.defaultPrevented/* v144: 찾기 창을 닫는 Esc가 밑의 고치기까지 닫았음 */&&!SUG.open&&F.mode==='edit'){e.preventDefault();editEsc()}});
 
 
 /* v40 처음 쓰는 작업자: 빈 목록 안내를 한 문장 대신 순서 3단계로. 지금 할 단계를 굵게 */

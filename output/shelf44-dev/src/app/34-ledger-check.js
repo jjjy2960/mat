@@ -286,7 +286,7 @@ function setQty(it,q){const t=now();q=Math.max(1,parseInt(q,10)||1);const on=q>1
   if(on&&(!it.chk||it.chk==='없음')){setF(it,'chk','있음',t);setF(it,'real','',t);setF(it,'cAt',t,t);setF(it,'cBy',M.dev.name,t);if(M.cur.boxOn&&M.cur.box!=null&&(it.pack==null||it.pack==='')){setF(it,'pack',M.cur.box,t);setF(it,'pkBy',M.dev.name,t);const w=pkMix60(it);if(w)toast(w,'w')}}
   markItem(it.id)}
 async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
-  const v=await modal(`<h3>실물 권수</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, ${ledQ144(it)?`대장에는 ${ledQ144(it)}권`:'대장에 권수가 없어 1권으로 봄'})</span></p>
+  const p144=modal(`<h3>실물 권수</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, ${ledQ144(it)?`대장에는 ${ledQ144(it)}권`:'대장에 권수가 없어 1권으로 봄'})</span></p>
    <p class="sm">서가에 실제로 몇 권(책)으로 나뉘어 있는지 고르세요. 적은 수는 결과 엑셀의 ‘실물 권수’ 칸에, 대장과 다르면 ‘권수 차이’ 시트에도 들어갑니다.</p>
    <div class="chips qtys" role="group" aria-label="권수">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" class="chip" data-qv="${n}" aria-pressed="${n===cur}">${n}권</button>`).join('')}</div>
    <label class="fld" style="margin-top:8px"><span>직접 적기</span><input id="ckQn" inputmode="numeric" value="${cur}" autocomplete="off" style="max-width:6em"></label>
@@ -295,6 +295,7 @@ async function ckQty(it){const cur=qtyOf(it);const V0=volsOf(it);
     <label class="sm" style="display:block;margin:4px 0"><input type="radio" name="ckQm" value="each" ${V0.length?'checked':''}> 권마다 임시번호 붙이기 <span class="mut">(2권째부터 이 기기의 다음 번호 ${esc(M.cur.next||'')}…, 제목 복사)</span></label>
     ${V0.length?`<p class="xs mut" style="margin:4px 0 0">지금 붙인 번호: ${esc(V0.map(v=>`${v.id}(${/^\d+$/.test(v.vol)?v.vol+'권째':v.vol||'권호 없음'})`).join(', '))}</p>`:''}</fieldset>`,
    [{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);
+  okIf144($('#ckQn'),()=>{const s=$('#ckQn').value.trim();return /^\d+$/.test(s)&&+s>=1&&+s<=999?'':'권수는 1~999 숫자로 적으세요.'});const v=await p144;
   if(!v)return false;const n=/^\d+$/.test($('#ckQn').value.trim())?+$('#ckQn').value:NaN; /* v37: 1.5를 1권으로 읽어 권별 철을 지우던 문제 */
   if(!(n>=1&&n<=999)){toast('권수는 1~999 숫자로 적으세요','w');return false}
   const each=n>1&&($('#modalBox input[name=ckQm]:checked')||{}).value==='each';
@@ -434,9 +435,10 @@ async function ckTap39(it,r){if(!it)return false;if(it.chk===r&&it.cAt&&now()-it
     {const t2=now();setF(it,'cAt',prev.cAt??null,t2);setF(it,'cBy',prev.cBy,t2);markItem(it.id)}if(TAB==='check')renderCheck()}});
   return true}
 async function ckWhere(it){const S=ledIndex().shelves;const mv39=it.chk==='위치다름';  /* v39: 이미 위치다름이면 그 서가를 채우고 [위치다름 풀기]를 둠 */
-  const v=await modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
+  const p144=modal(`<h3>다른 곳에 있음</h3><p class="sm">${esc(titleV(it))}<br><span class="mut">대장 서가 ${esc(it.shelf)}</span></p>
    <label class="fld"><span>실제로 있는 서가</span><input id="ckWh" list="ckWhL" placeholder="예: 01-06" autocomplete="off" value="${esc(mv39&&it.real?it.real:CKS.shelf!==it.shelf&&CKS.shelf!=='(서가 없음)'?CKS.shelf:'')}"></label><datalist id="ckWhL">${S.filter(x=>x!=='(서가 없음)').map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
    <p class="xs mut">어디 있는지 모르면 [이 서가에 없음]을 누르고, 나중에 찾은 서가에서 ‘대장에서 찾기’로 고치세요.</p>`,[{label:'취소',v:null},...(mv39?[{label:'위치다름 풀기',v:'clear'}]:[]),{label:mv39?'실제 서가 고치기':'위치다름으로',v:1,cls:'p'}]);
+  okIf144($('#ckWh'),()=>{const w=$('#ckWh').value.trim();return !w||w==='(서가 없음)'?'실제로 있는 서가를 적으세요.':w===it.shelf?'대장에 적힌 서가와 같습니다. 그 서가에 있으면 창을 닫고 [있음]을 누르세요.':''});/* v144: 빈칸이면 창이 닫히고 알림만 잠깐 떴음 */const v=await p144;
   if(!v)return null;if(v==='clear')return 'clear';let w=$('#ckWh').value.trim();
   /* v53: '1-2'처럼 적은 대로 저장해 대장 서가 01-02와 다른 서가(1-2)가 생기고, 같은 서가인데도 위치다름이 됐음 → [입력]처럼 번호 모양을 맞추고, 대장 서가 목록에 0만 다른 번호가 있으면 그 번호로 */
   if(w&&w!=='(서가 없음)'&&!S.includes(w)){const nz53=x=>String(x).split(/(\d+)/).map(q=>/^\d+$/.test(q)?String(+q):q).join('');const m53=S.find(x=>nz53(x)===nz53(w));if(m53){toast(`${w} → ${m53} · 대장에 있는 서가 번호로 맞췄습니다`);w=m53}else w=shelfFix32(w)}

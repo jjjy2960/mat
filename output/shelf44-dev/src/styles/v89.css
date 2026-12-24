@@ -16,7 +16,7 @@ html:root:root body #t-input #form .carried:not([aria-invalid=true]){box-shadow:
 html:root:root[data-skin=high] body #t-input #form .carried:not([aria-invalid=true]){box-shadow:inset 6px 0 0 var(--ink)}
 
 /* 3. 초점(지금 입력·선택 중): 테마마다 파랑/노랑/진파랑이던 것을 노랑 3px + 안쪽 검정으로 통일 */
-html:root:root body :focus-visible{outline:3px solid #FFD23F!important;outline-offset:2px;box-shadow:0 0 0 2px #0B0C0C}
+html:root:root body :focus-visible{outline:3px solid #FFD23F!important;outline-offset:2px;box-shadow:0 0 0 2px #0B0C0C!important}/* v144: 눌린 단추는 제 그림자에 밀려 노란 선만 남아 흰 바탕에서 안 보였음 */
 html:root:root:is([data-skin=day],[data-skin=high]) body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#0B0C0C!important;box-shadow:0 0 0 3px #FFD23F!important;outline:2px solid transparent!important}
 html:root:root[data-skin=night] body :is(input,textarea,select):focus:not([aria-invalid=true]){border-color:#FFD23F!important;box-shadow:0 0 0 3px #FFD23F!important;outline:2px solid transparent!important}
 html:root:root body #t-input #form .carried:focus:not([aria-invalid=true]){box-shadow:inset 5px 0 0 #2F7F72,0 0 0 3px #FFD23F!important}

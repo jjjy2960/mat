@@ -1,19 +1,20 @@
 /* ===================== 보존기간 경과 명단 (평가·폐기 검토 대상) =====================
    v26: 대상(대장 철/새로 입력한 철) 고르기, 3년 안 도래 포함, 화면 미리보기·부서별·보존기간별 요약, CSV, 엑셀에 요약·계산 못 한 철 시트 */
-function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value,src=($('#exSrc')&&isLedSurvey())?$('#exSrc').value:'all';const o=memoV7obj('ex|'+Y+'|'+w+'|'+src,()=>exRows0(Y,w,src));return {Y:o.Y,R:o.R.slice(),skip:o.skip,U:o.U.slice()}}
+function exRows(){const Y=+$('#exYear').value||THIS_YEAR,w=$('#exWhat').value,src=($('#exSrc')&&isLedSurvey())?$('#exSrc').value:'all';const o=memoV7obj('ex|'+Y+'|'+w+'|'+src,()=>exRows0(Y,w,src));return {Y:o.Y,R:o.R.slice(),skip:o.skip,U:o.U.slice(),miss:o.miss}}
 function exRows0(Y,w,src='all'){let L=repItems23();if(src==='led')L=L.filter(isLed);else if(src==='new')L=L.filter(x=>!isLed(x));let skip=0;const R=[],U=[];const lim=w==='soon3'?Y+3:w==='pastNow'?Y:Y-1;
   for(const x of L){const e=expiry(x);
     /* v53: [재책정 보존기간을 철에 반영]을 하면 보존기간이 늘어 그 철이 경과 명단·단계 칩·심의 안건 엑셀에서 사라졌음(심의 결과는 남아 있는데 볼 곳이 없음) → 재책정을 반영한 철은 '재책정 반영'으로 명단에 남김 */
     if(x.evC==='재책정'&&x.evRet&&x.evRet===x.ret&&!(typeof e==='number'&&e<=lim)){R.push({x,e:typeof e==='number'?e:retL(x.ret),st:'재책정 반영'+(typeof e==='number'?` (${e}년 말까지)`:''),over:0});continue}
     if(typeof e!=='number'){if(x.ret!=='영구'&&x.ret!=='준영구'){skip++;U.push(x)}continue}
     if(e<=lim)R.push({x,e,st:e<Y?'경과':e===Y?`${Y}년 말 끝남`:`${e}년 말 끝남 (${e-Y}년 뒤)`,over:Y-e})}
-  R.sort((a,b)=>SORT_DT.dept(a.x,b.x));return {Y,R,skip,U}}
+  let miss=0;if(isLedSurvey()&&src!=='new')for(const x of I.values())if(isLed(x)&&!x.del&&x.chk==='없음'){const e=expiry(x);if(typeof e==='number'&&e<=lim)miss++}/* v144: 실물이 없는 철은 말없이 빠졌음 */
+  R.sort((a,b)=>SORT_DT.dept(a.x,b.x));return {Y,R,skip,U,miss}}
 const exSrc26=x=>isLed(x)?'대장':(isLedSurvey()?'새로 입력(대장외)':'입력');
 const exChk26=x=>isLed(x)?(x.chk||'미점검'):'';
 function exCount26(R,f){const m=new Map();for(const r of R){const k=f(r.x)||'(빈칸)';m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])}
-function exRender(){if(!M)return;if(!$('#exYear').value)$('#exYear').value=THIS_YEAR;const led=isLedSurvey();if($('#exSrcL'))$('#exSrcL').classList.toggle('hide',!led);const {Y,R,skip}=exRows();
+function exRender(){if(!M)return;if(!$('#exYear').value)$('#exYear').value=THIS_YEAR;const led=isLedSurvey();if($('#exSrcL'))$('#exSrcL').classList.toggle('hide',!led);const {Y,R,skip,miss}=exRows();
   const past=R.filter(r=>r.st==='경과').length,re115=R.filter(r=>r.st.startsWith('재책정 반영')).length;/* v115: 이미 재책정한 철이 '곧 끝남'에 들어갔음 */
-  $('#exSum').innerHTML=`${Y}년 기준 <b>${R.length.toLocaleString()}철</b>${R.length!==past?` <span class="mut">(이미 경과 ${past.toLocaleString()} · 곧 끝남 ${(R.length-past-re115).toLocaleString()}${re115?` · 재책정함 ${re115.toLocaleString()}`:''})</span>`:''}${skip?` <span class="mut">· 연도·보존기간을 몰라 계산 못 한 철 ${skip.toLocaleString()} (엑셀 '계산 못 한 철' 시트)</span>`:''}`;
+  $('#exSum').innerHTML=`${Y}년 기준 <b>${R.length.toLocaleString()}철</b>${R.length!==past?` <span class="mut">(이미 경과 ${past.toLocaleString()} · 곧 끝남 ${(R.length-past-re115).toLocaleString()}${re115?` · 재책정함 ${re115.toLocaleString()}`:''})</span>`:''}${miss?` <span class="mut">· 실물이 없는 ${miss.toLocaleString()}철은 뺐습니다</span>`:''}${skip?` <span class="mut">· 연도·보존기간을 몰라 계산 못 한 철 ${skip.toLocaleString()} (엑셀 '계산 못 한 철' 시트)</span>`:''}`;
   const by=$('#exBy'),pv=$('#exPrev');if(!by||!pv)return;
   evRender49(R);/* v49 평가심의 진행 */
   $('#exXlsx').textContent=EVF49?`거른 ${R.filter(r=>evMatch49(r.x)).length.toLocaleString()}철 엑셀`:'경과 명단 엑셀';
