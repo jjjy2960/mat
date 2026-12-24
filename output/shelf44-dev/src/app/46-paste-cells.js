@@ -30,7 +30,7 @@ function rememberDraft(){clearTimeout(draftTimer13);
  if(F.key13&&F.key13!==key&&F.storage13===draftKey()&&d[F.key13]?.shelf===shelf)delete d[F.key13];
  F.key13=key;F.storage13=draftKey();draftTimer13=0;
  const v={...formVals(),id:fEl('Id').value,y1:fEl('Y1').value,y2:fEl('Y2').value,ret:fEl('Ret').value};if(F.mode==='new'&&F.volPlan)v.vp70=F.volPlan;/* v70: 다음 권 계획도 초안에 */
- d[key]={id,shelf,mode,t:now(),src:itT(I.get(id)||{}),v};return putDrafts(d)
+ d[key]={id,shelf,mode,t:now(),src:itT(I.get(id)||{}),v,car:F.carried};return putDrafts(d)
 }
 function clearDraft(mode,id){clearTimeout(draftTimer13);
  draftTouched=false;const d=drafts();if(F.storage13===draftKey()&&d[F.key13]?.shelf===curShelf())delete d[F.key13];F.key13=null;delete d[draftId(mode,id,curShelf())];putDrafts(d)
@@ -47,9 +47,10 @@ function recoverDraft(a){
  a??=Object.values(drafts()).filter(d=>d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];if(!a)return;
  const it=I.get(a.id);if(a.mode==='edit'&&(!it||it.del||itT(it)!==a.src)||a.mode==='new'&&it&&!it.del)return pick62?draftShow62(a):toast('원본이 바뀌어 초안 자동 복구를 보류했습니다. [작업 도구] → [초안 관리]에서 내용을 보세요','w',{label:'초안 보기',fn:()=>draftShow62(a)});
  if(draftTouched&&rememberDraft()!==true)return;if(TAB!=='input'){draftTouched=true;go('input')}if(a.shelf!==curShelf())commitShelf13(a.shelf);
- if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);if(a.mode==='new'&&Array.isArray(a.v.vp70))F.volPlan=a.v.vp70;F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
+ if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);if(a.mode==='new'&&Array.isArray(a.v.vp70))F.volPlan=a.v.vp70;F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;if(a.mode==='new'&&a.car){F.carried={...a.car};paintCarried()}/* v141: 새로고침하면 이어받은 칸 표시가 사라져 새 값이 뒤에 붙었음 */draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
 }
-for(const ev of ['input','change'])$('#form').addEventListener(ev,()=>{draftTouched=true;scheduleDraft13()});
+/* v141: 글자 칸의 change는 저장하고 다음 철로 넘어간 뒤에 뒤늦게 와서, 빈 새 철이 '입력 중'이 됐음(되돌리기 거절·고친 뒤 옛 연도가 돌아옴·이어받은 부서 뒤에 새 부서가 붙음). 글자는 input이 이미 알림 */
+for(const ev of ['input','change'])$('#form').addEventListener(ev,e=>{if(ev==='change'&&e.isTrusted&&e.target.matches('input:not([type=checkbox]):not([type=radio])'))return;draftTouched=true;scheduleDraft13()});
 $('#form').addEventListener('click',e=>{if(e.target.closest('.chip')){draftTouched=true;scheduleDraft13()}});
 async function zoneOK(p,s,box,count=1){
  const Z=M.zones||{},a=Z[M.dev.code],warn=[];
@@ -85,7 +86,7 @@ const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 
    ZIP 시험 복원 → [저장·백업 안내 및 실행] 창에 같은 버튼이 있어 목록에서 뺌(기능 그대로).
    분할 Excel(일반) → [내보내기 모음]의 전체 작업목록이 1만 줄마다 시트를 나눠 같은 일을 해서 삭제(납품용 분할은 납품 전 검사에 그대로).
    결과보고서 → 이미 [출력] 탭에만 보였고 찾기 목록에서도 뺌(내보내기 모음 별칭으로 찾힘). 무작위 표본검수 → 이름을 v43 [검수] 카드에 맞춤 */
-const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 엑셀 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 병합 불러오기 다른 PC',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토 충돌 전후 비교',insert:'중간 삽입 끼워 넣기 실물 순서',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 병합 불러오기 다른 PC',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토 충돌 전후 비교',insert:'중간 삽입 끼워 넣기 실물 순서',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
 /* v62: 현장 모드에서도 관리용 도구(기준본 저장·병합·구역 배정 등)가 모두 보이고 눌렸음 → 현장용만 보이고, 나머지는 관리 모드 확인 */
 const FIELD34=new Set(['backupMenu','zip','drafts','handoff','again','health','exports','qa','plan','changes','points']);
 function toolList34(){return uiMode()==='field'?TOOLS34.filter(([k])=>FIELD34.has(k)):TOOLS34}
@@ -258,6 +259,8 @@ function carry27(v){
  for(const k of keys)if(fields27.includes(k))a[k]=v[k];
  if(keys.includes('y1'))a.y2=v.y2;setForm(a,'new');F.carried=Object.fromEntries(keys.map(k=>[k,!!a[k]]));F.carried.y2=!!a.y2;F.xc=keys.includes('x');setXVals(F.xv);paintCarried();e9Snap();bar27();preview50(formVals())
 }
+/* v141: 옮긴 철이 옛 칸 번호를 그대로 달고 나왔음 → 서가가 칸보다 나중에 바뀌었으면 칸은 모르는 것으로 */
+const placeOf141=x=>(x.ft?.shelf||0)>(x.ft?.place27||0)?'':x.place27||'';
 function place27(){const p=pref27();return [p.side,p.level].filter(Boolean).join(' ')}
 function bar27(){
  if(!M)return;context50();
@@ -277,7 +280,7 @@ async function pins27(){
 }
 async function route27(){
  const p=pref27();
- if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>칸 <input id="level27" type="number" min="1" placeholder="1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·칸은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
+ if(!await modal('<h3>작업 위치 이동</h3><div class="pick27"><label>서가 <input id="rack27" list="rackList27" value="'+esc(curShelf())+'"></label><datalist id="rackList27">'+shelfList().map(a=>'<option value="'+esc(a.id)+'">').join('')+'</datalist><label>면 <input id="side27" maxlength="12" placeholder="A면" value="'+esc(p.side||'')+'"></label><label>칸 <input id="level27" type="number" min="1" placeholder="예: 1" value="'+esc(parseInt(p.level)||'')+'"></label></div><p class="sm">면·칸은 신규 철에 기록합니다. 기존 철의 위치는 바뀌지 않습니다.</p>',[cancel27,yes27('위치 적용')]))return;
  const s=$('#rack27').value.trim(),n=$('#level27').value;if(!s||!shelfList().some(x=>x.id===s)||n&&(!Number.isInteger(+n)||n<1))return toast('등록된 서가와 칸 번호를 확인하세요','w');
  if(F.mode==='edit'||draftTouched&&s!==curShelf())return toast('입력하던 철을 저장하거나 비운 뒤 누르세요','n');
  const side=$('#side27').value.trim();if(!await setShelf(s))return;M.cur.p27={...p,side,level:n?n+'칸':''};markMeta();bar27()
@@ -346,14 +349,16 @@ function plan27(){
  modal('<h3>인력 및 일정 계산</h3><p>실측 완료 '+a.done+'철 · 예상 수량 미입력 '+a.unknown+'칸. 남은 철과 가정값을 확인하세요.</p><div class="pick27">'+v.map(([k,n],i)=>'<label>'+k+'<input id="pl27'+i+'" type="number" value="'+n+'"></label>').join('')+'</div><p class="result27" id="ans27"></p>',[cancel27]);
  const update=()=>{const [r,w,p,e,d]=v.map((_,i)=>+$('#pl27'+i).value);$('#ans27').textContent=r>=0&&[r,w,d].every(Number.isInteger)&&w>0&&p>0&&e>0&&e<=100&&d>0?'예상 '+Math.ceil(r*100/(w*p*e))+'작업일 · 목표 달성에 총 '+Math.ceil(r*100/(d*p*e))+'명 필요':'입력값을 확인하세요'};$$('#modalBox input').forEach(x=>x.oninput=update);update()
 }
+/* v141: 대장 점검 결과(있음·없음·위치다름·대장외)가 보고서 첫 장에 없었음 */
+const led141=()=>{if(!LG())return [];const s=ledStats(ledIndex().L);return [['있음',s.ok],['없음',s.no],['위치다름',s.mv],['대장외 발견',live().filter(x=>!isLed(x)&&!x.ledOf).length]]};
 async function report27(){
  await flush();if(saveErr)throw Error(saveErr);
  const {a,units}=auditData(),b=all27(),q=anomalies27(b),s=auStats(),L=a.list,ok=L.filter(g=>g.state==='승인').length;if(I.size>=5000){CK=null;CKv=-1}
  const ex=[...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'&&!x.ok).map(x=>[x.id,x.title,x.shelf,x.rv==='back'&&!x.ok?'반려':x.chk==='위치다름'&&x.real?'위치다름 → '+x.real:x.chk]/* v123: 어디 있는지도 */),...M.conflicts.map(x=>[x.id,x.title,x.shelf,'번호 충돌']),...(M.fconf||[]).map(c=>[c.id,I.get(c.id)?.title,I.get(c.id)?.shelf,'칸 충돌 '+fNm137(c.f)])];
- await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],['확인 필요 철',new Set([...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'&&!x.ok),...M.conflicts,...(M.fconf||[]).map(c=>I.get(c.id)).filter(Boolean)].map(itemKey)).size]/* v37: 사유 수가 아니라 철 수 */,['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0],...merged124()]),
+ await book27('결과보고서',[sheet27('조사 개요',['구분','값'],[['기관',M.org||''],['조사명',M.name],['기준 시각',fmtT(now())],['작성자',M.dev?.name||''],['조사 방식',a.ledger?'대장 점검':'목록 작성'],['처리 철',a.done],['목표 철',a.unknown?'수량 미입력 서가 있음':a.total],['서가 칸 수',L.length],['승인 칸',ok],['번호 충돌',M.conflicts.length],['칸 충돌',M.fconf?.length||0],...led141(),['확인 필요 철',new Set([...live().filter(x=>x.chk==='없음'||x.chk==='위치다름'||x.rv==='back'&&!x.ok),...M.conflicts,...(M.fconf||[]).map(c=>I.get(c.id)).filter(Boolean)].map(itemKey)).size]/* v37: 사유 수가 아니라 철 수 */,['납품 검사 사항',units.length],['품질 후보',q.length],['표본검수 완료',s?.n||0],['표본 불합격',s?.bad||0],...merged124()]),
  sheet27('서가 현황',['서가','담당','실물 철','등록 철','차이','권 수','미점검','미발견','충돌 철','상태','사유','처리자','메모'],L.map(g=>[g.id||'미지정',g.s.asg||'',g.s.expected??'',g.n,g.s.expected==null?'':g.n-g.s.expected,g.q,g.left,g.missing,g.issues,stName91(g.state)/* v92: 엑셀 상태 열도 화면과 같은 이름(조사 중·완료·승인) */,g.block||'',g.s.sign?.by||'',g.s.sign?.note||''])),
  sheet27('작업자 실적',['작업자','입력 철','대장 점검','오늘 합계'],[...a.actual].map(([k,v])=>[k,...v.slice(0,3)])),
- sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units.slice().sort((x,y)=>ncmp(x[0],y[0])||ncmp(x[2]||'',y[2]||'')||ncmp(x[1]||'',y[1]||''))/* v123: 합친 순서에 따라 줄 순서가 달랐음 → 항목·서가·번호 순 */),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.slice().sort((x,y)=>ncmp(locOf(x)||'',locOf(y)||'')||ncmp(x.place27||'',y.place27||'')||ordOf136(x)-ordOf136(y)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',x.place27||'',x.title]))])
+ sheet27('확인 필요',['번호','기록물 제목','서가','확인 사유'],ex),sheet27('납품 검사',['항목','번호','서가','상세'],units.slice().sort((x,y)=>ncmp(x[0],y[0])||ncmp(x[2]||'',y[2]||'')||ncmp(x[1]||'',y[1]||''))/* v123: 합친 순서에 따라 줄 순서가 달랐음 → 항목·서가·번호 순 */),sheet27('품질 후보',qc27,q),sheet27('실물 위치',['번호','서가','면·칸','제목'],b.filter(x=>x.chk!=='없음')/* v141: 서가에 없는 철이 대장 서가에 있는 것처럼 나왔음 */.sort((x,y)=>ncmp(locOf(x)||'',locOf(y)||'')||ncmp(placeOf141(x),placeOf141(y))||ordOf136(x)-ordOf136(y)||ncmp(x.id,y.id))/* v42 G-18: 서가→면·칸→놓인 순서로(입력 순이라 찾기 어려웠음) */.map(x=>[x.id,locOf(x)||'',placeOf141(x),x.title]))])
 }
 const qc27=['검사','번호','서가','내용','제목'];
 $('#pin27').onclick=pins27;$('#route27').onclick=route27;$('#last27').onclick=resume27;$('#cmp27').onclick=physical27;$('#dockSave27').onclick=()=>$('#fSave').click();$('#dockUp27').onclick=()=>step27(1);$('#dockDown27').onclick=()=>step27(-1);
@@ -415,7 +420,7 @@ function tools28(options){
  const aliases=TOOL_AL34;
  const norm=v=>v.toLowerCase().replace(/[\s·]/g,'');
  const order=(field?[0,3,1,2,4]:[0,1,2,3,4]).filter(i=>(groups[i][2]+' '+groups[i][3]).split(' ').some(id=>names.has(id)));/* v62: 현장 모드에서 도구가 하나도 없는 칸(여러 기기 합치기·설정)의 이름 단추가 남았음 */
- modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 엑셀" aria-label="전체 작업 도구 검색">'+
+ modal('<h3>작업 도구</h3><input type="search" id="find28" placeholder="도구 검색  ·  예시  합치기, 백업, 되돌리기" aria-label="전체 작업 도구 검색">'+
  '<div id="toolNav28">'+[-1,...order].map(i=>'<button class="btn s" data-group="'+i+'" aria-pressed="'+(i===-1)+'">'+(i===-1?'전체':groups[i][0])+'</button>').join('')+'</div>'+
  '<div id="hot31" role="group" aria-label="주요 작업"></div><div class="tools28">'+order.map(i=>'<section data-block="'+i+'"><h4>'+ico28(groups[i][1])+groups[i][0]+'</h4>'+(groups[i][3]?'<details class="adv28"><summary>고급 · 평소에는 쓰지 않음</summary></details>':'')+'</section>').join('')+'</div><p id="empty28" role="status" hidden>일치하는 도구가 없습니다. 엑셀·보고서·표본 검수는 [출력] 탭에 있습니다.</p><p class="hint">[변경분 저장] 파일은 같은 [전체 기준본]을 받은 기기끼리만 합칠 수 있습니다.</p>',[{label:'닫기',v:null}]);
  const search=$('#find28'),quick=$('#hot31'),list=$('.tools28'),buttons=new Map();

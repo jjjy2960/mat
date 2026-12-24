@@ -56,6 +56,9 @@ function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점
   if(he>hs&&!grp)for(let k=0;k<leaves.length;k++)F.merges.push([hs,first+k,he,first+k]);else if(he>hs){if(leaves.length>1)F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
   F.nc+=leaves.length;
   const g={};leaves.forEach((l,k)=>g[srcs[k]]=first+k);return g}
+/* v141: 대장에 '서가'와 '칸(단·선반)' 열이 따로 있으면 칸이 말없이 빠져, 같은 서가의 다른 칸에 있는 철을 위치다름으로 적을 수 없었음 → 서가-칸으로 합쳐 읽음 */
+const cellCol141=F=>F.cols.some(c=>c.src==='shelf')&&F.cols.find(c=>c.src==='x'&&/^(칸|단|선반)(번호)?$/.test(gl138(nrm(c.leaf))))||null;
+const join141=(s,c)=>s&&c?s+'-'+c:s;
 async function ledLoad(){
   if(LG())return modal(`<h3>이 조사에는 이미 대장이 있습니다</h3><p class="sm">‘${esc(M.ledger.file)}’ (${M.ledger.n.toLocaleString()}철). 다른 대장으로 점검하려면 [시작] → [이 조사 보관하고 새 조사 만들기 · 다른 조사 열기]로 새 조사를 만드세요.</p>`,[{label:'확인',v:1,cls:'p'}]);
   /* v62: 다른 기기가 L로 입력한 철이 있어도 대장 번호와 겹침 */
@@ -90,8 +93,9 @@ async function ledLoad(){
   const ord=['첫','두','세','네','다섯'];const nm=g=>`${ord[g.i]?ord[g.i]+' 번째':(g.i+1)+'번째'} 결과 칸 (${colL(g.cols.chk)}열~)`;  /* v39: ‘6번째 번째’ */
   const filled=G.filter(g=>g.n);const lastF=filled[filled.length-1];const empty=G.find(g=>!g.n&&(!lastF||g.i>lastF.i))||G.find(g=>!g.n);  /* v39: 새로 점검은 지난 결과 칸 뒤의 빈 칸부터 */
   let use=-1,cont=false;
+  /* 서가 번호가 이미 01-02처럼 두 단이면 기본은 끔 */const cell141=cellCol141(F),at141=a=>[ledS(a[cS-1]),cell141?ledS(a[cell141.c-1]):''],ex141=cell141?(r=>r?`${r[0]}, ${r[1]} → ${join141(...r)}`:'')(data.map(d=>at141(d[1])).find(r=>r[0]&&r[1])):'';
   const info=`<p class="sm"><b>${esc(f.name)}</b> · 시트 ‘${esc(sc.ws.name)}’ · 머리글 ${F.hs}~${F.he}행 · 기록 <b>${data.length.toLocaleString()}</b>줄</p>
-   <p class="sm">자동 연결: ${F.cols.filter(c=>!['x','blank','const'].includes(c.src)&&!RESSRC.has(c.src)&&!['found','at','by','flags','note'].includes(c.src)).map(c=>`${c.letter} ${esc(c.nice)}`).join(', ')}</p>`;
+   <p class="sm">자동 연결: ${F.cols.filter(c=>!['x','blank','const'].includes(c.src)&&!RESSRC.has(c.src)&&!['found','at','by','flags','note'].includes(c.src)).map(c=>`${c.letter} ${esc(c.nice)}`).join(', ')}</p>${(L=>L.length?`<p class="sm mut">점검에 쓰지 않는 열(결과 엑셀에는 그대로 나감): ${L.map(c=>esc(c.nice)).join(', ')}</p>`:'')(F.cols.filter(c=>c.src==='x'&&c!==cell141&&!G.some(g=>Object.values(g.cols).includes(c.c))))}${cell141?`<label class="sm"><input type="checkbox" id="ledCell141" ${data.some(d=>/[^\s]-\S/.test(at141(d[1])[0]))?'':'checked'}> 서가와 ${esc(cell141.nice)}을 합쳐서 봅니다 (예: ${esc(ex141)})</label>`:''}`;
   if(!G.length){const v=await modal(`<h3>대장 불러오기</h3>${info}<p class="sm">‘전수조사 결과’ 칸이 없어서, 결과 엑셀에는 오른쪽 끝에 점검결과·실제 서가번호·비고·점검일시·점검자·자동검사·실물 권수${F.cols.some(x=>RLEAF.pack.test(nrm(x.leaf))&&x.src!=='box')?'':'·점검 보존상자'} 칸을 붙입니다.</p>`/* v75: 점검 보존상자 칸도 늘 붙는데 안내에서 빠졌었음 */,[{label:'취소',v:null},{label:'불러오기',v:1,cls:'p'}]);if(!v)return}
   else{const opts=[];
     if(lastF)opts.push({label:`이어서 점검 (${nm(lastF)}의 ${lastF.n.toLocaleString()}건을 가져옴)`,v:'c'+lastF.i,cls:'p'});
@@ -101,6 +105,7 @@ async function ledLoad(){
      <p class="sm">결과 칸: ${G.map(g=>`${nm(g)} — ${g.n?`점검 ${g.n.toLocaleString()}건${g.last?`, 마지막 ${fmtT(g.last)}`:''}`:'비어 있음'}`).join('<br>')}</p>
      <p class="sm mut">이어서: 그 칸의 있음·없음·위치다름·비고를 가져와 남은 철만 보면 됩니다. 새로: 결과를 비우고 처음부터 봅니다(다른 칸의 지난 결과는 엑셀에 그대로 남고, 화면에 ‘지난 점검’으로 보입니다).</p>`,[{label:'취소',v:null},...opts]);
     if(!v)return;use=+v.slice(1);cont=v[0]==='c'}
+  const both141=!!cell141&&!!$('#ledCell141')?.checked;
   /* 결과 칸을 양식에 연결: 고른 차수 → 점검 값, 다른 차수 → 원래 값 그대로(x) */
   const resCols=new Set();for(const g of G)for(const c of Object.values(g.cols))resCols.add(c);
   for(const c of F.cols){if(resCols.has(c.c)||['found','at','by','flags'].includes(c.src)){c.src='x';c.key=c.key||('r'+c.letter)}}
@@ -126,6 +131,7 @@ async function ledLoad(){
   for(const [r,a] of data){if(G.some(g=>g.cols.chk&&ledS(a[g.cols.chk-1])==='대장외')){skipX++;continue}if(G.some(g=>g.cols.chk&&ledS(a[g.cols.chk-1])==='권별'))continue; /* v85: 권별 철 줄도 대장 철이 아님(대장 철의 권 수로 다시 만들어짐) */  /* v32: 지난 결과 엑셀의 '대장외' 줄은 대장 철이 아님 */
     const it=blankItem(fmtId('L',r));Object.assign(it,{dev:'LEDGER',by:'',at:1,pos:r,code:'L',n:r,lr:a,ft:{}});
     for(const k of mapK){const c=col(k);if(c&&a[c-1]!=null)it[k==='serial'?'lsn':k==='box'?'lbox':k]=k==='serial'||k==='box'?a[c-1]:ledS(a[c-1])}
+    if(both141&&it.shelf){const w=join141(...at141(a));it.shelf=shelfNear29(w)||w}
     /* v32: '2019년'·날짜(2015-03-02)·'2012.3'도 네 자리 연도를 뽑음. '생산년도|종료년도'처럼 시작연도 칸 없이 한 칸 연도와 종료연도가 짝이면 한 칸 연도를 시작연도로 */
     const YY=ledYears39(col,c=>a[c-1]);it.y1=YY.y1;it.y2=YY.y2;const c1=YY.c1,c2=YY.c2,cy=YY.cy;/* v39: 규칙을 ledYears39 하나로(지난 결과 비교와 같게, G-1) */
     {const c=col('ret');if(c){const rv=normRet(a[c-1]);it.ret=rv||'';if(rv==null&&ledS(a[c-1]))badR++}}
@@ -428,7 +434,7 @@ async function ckWhere(it){const S=ledIndex().shelves;const mv39=it.chk==='위�
   if(!v)return null;if(v==='clear')return 'clear';let w=$('#ckWh').value.trim();
   /* v53: '1-2'처럼 적은 대로 저장해 대장 서가 01-02와 다른 서가(1-2)가 생기고, 같은 서가인데도 위치다름이 됐음 → [입력]처럼 번호 모양을 맞추고, 대장 서가 목록에 0만 다른 번호가 있으면 그 번호로 */
   if(w&&w!=='(서가 없음)'&&!S.includes(w)){const nz53=x=>String(x).split(/(\d+)/).map(q=>/^\d+$/.test(q)?String(+q):q).join('');const m53=S.find(x=>nz53(x)===nz53(w));if(m53){toast(`${w} → ${m53} · 대장에 있는 서가 번호로 맞췄습니다`);w=m53}else w=shelfFix32(w)}
-  if(w&&w===it.shelf){toast('대장 서가와 같습니다. 있음으로 점검하세요.','n');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','n');return null}return w}
+  if(w&&w===it.shelf){toast('대장에 적힌 서가와 같습니다. 그 서가에 있으면 [있음]을 누르세요.','n');return null}if(!w||w==='(서가 없음)'){toast('서가를 적으세요','n');return null}return w}
 async function ckMemo(it){const was39=new Set(String(it.note||'').split(/\s*,\s*/).filter(n=>NOTES.includes(n)));  /* v39: 창을 열 때 눌려 있던 비고 칩 */
   const v=await modal(`<h3>메모 · 실물과 다른 칸</h3><p class="sm">${esc(titleV(it))} <span class="mut">(연번 ${esc(it.lsn??'')}, 대장 서가 ${esc(it.shelf)})</span></p>${prevHtml136(it)}
    <div class="chips" style="margin:6px 0">${[...CONDS,...NOTES.filter(n=>n!=='재확인 필요'),'재확인 필요'].map(c=>`<button type="button" class="chip sm" data-c="${esc(c)}" aria-pressed="${(it.cond||[]).includes(c)||String(it.note||'').split(/\s*,\s*/).includes(c)}">${esc(c)}</button>`).join('')}</div>
@@ -495,8 +501,9 @@ for(const k of ['chk','real','cnote','cAt','cBy','cflags','qty','pack']){if(k!==
 function ledRowsAll(){const X=ledIndex();const L=[...X.L].sort((a,b)=>a.pos-b.pos);
   const E=live().filter(x=>!isLed(x)&&!x.ledOf).sort((a,b)=>ncmp(a.shelf,b.shelf)||byOrd136(a,b));return {L,E}}
 /* 점검 결과 대장 칸 값: 대장 철은 원본 값 그대로(결과 칸만 새로), 옮긴 철은 고르면 옮긴 서가로. 엑셀·CSV가 같이 씀 */
-const ledCell61=moved=>{const dC86=new Set(M.forms?.[LG()?.fid]?.dateC86||[]);return (c,it,ctx,st)=>{
+const ledCell61=moved=>{const c141=cellCol141(M.forms?.[LG()?.fid]||{cols:[]});const dC86=new Set(M.forms?.[LG()?.fid]?.dateC86||[]);return (c,it,ctx,st)=>{
     if(moved&&c.src==='shelf'&&(it.mvd||previous34(it)))return locOf(it);
+    if(moved&&c.c===c141?.c&&isLed(it)&&(it.mvd||previous34(it)))return null;/* v141: 옮긴 철은 서가 칸에 새 자리를 적으므로 옛 칸 번호를 비움 */
     if(isLed(it)&&(c.src==='dept'||c.src==='task')){const v=it.lr?it.lr[c.c-1]:null;return v==null||v===''?null:(c.src==='dept'?dNow58(v):tNow58(v))}/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
     if(isLed(it)&&!RESSRC.has(c.src)){const v=it.lr?it.lr[c.c-1]:null;if(v==null||v==='')return null;const m=dC86.has(c.c)&&typeof v==='string'&&/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):v}
     return cellVal(c,it,ctx,st)}};

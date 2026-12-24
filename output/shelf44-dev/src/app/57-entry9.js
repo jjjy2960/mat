@@ -27,7 +27,7 @@ function e9Log(id,v){if(!M)return;const now9=Date.now();
   const ck=F.cs?Object.keys(F.cs).filter(k=>String(F.cs[k]??'')!==String(v[k]??'')):[];
   const e={i:id,s:curShelf(),t:now9,d:F.t0?now9-F.t0:null,c:ck.length,ck,w:F.w9||0,via:F.via||'form'};
   e9Put(o=>{o.log=(o.log||[]).concat(e).slice(-3000)})}
-function e9Stats(shelf,since=0){let L=(e9Get().log||[]).filter(x=>x.s===shelf&&x.t>=since&&I.get(x.i)&&!I.get(x.i).del);
+function e9Stats(shelf,since=0){let L=(e9Get().log||[]).filter(x=>x.s===shelf&&x.t>=since&&I.get(x.i)&&!I.get(x.i).del&&I.get(x.i).shelf===shelf);/* v141: 다른 서가로 옮긴 철까지 세어 '서가 2 마침 · 6철'(실제 5철) */
   /* v53: 저장 → 되돌리기 → 다시 저장하면 같은 번호가 기록에 두 번 남아 '이 기기 입력 2철'로 셌음 → 번호마다 마지막 기록만 */
   {const last53=new Map();for(const x of L)last53.set(x.i,x);L=[...last53.values()]}
   const ds=L.map(x=>x.d).filter(d=>d!=null&&d>0&&d<600000).sort((a,b)=>a-b);

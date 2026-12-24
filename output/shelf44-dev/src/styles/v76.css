@@ -154,7 +154,10 @@ html[data-skin=day] .cktab .ckb button[data-r="있음"][aria-pressed=true]{backg
 html[data-skin=day] .cktab .ckb button[data-r="없음"][aria-pressed=true]{background:#a12439!important}
 html[data-skin=day] .cktab .ckb button[data-r="위치다름"][aria-pressed=true]{background:#824609!important}
 .cktab .ckb button[data-r][aria-pressed=true]:before{content:"✓ ";font-weight:830}
+/* v141: 누르면 ✓만큼 넓어져 모든 줄의 단추가 옆으로 밀렸음 → 눌린 너비를 미리 잡음 */
+.cktab td.ckb .ck-no{min-width:8.6em}.cktab td.ckb .ck-mv{min-width:7.2em}
 html[data-screen=tablet] body .cktab .ckb button[data-r]{min-height:48px;min-width:62px;padding:6px 10px;font-size:16px}
+html[data-screen=tablet] body .cktab .ckb button[data-r="없음"]{min-width:8.6em}html[data-screen=tablet] body .cktab .ckb button[data-r="있음"]{min-width:4.6em}html[data-screen=tablet] body .cktab .ckb button[data-r="위치다름"]{min-width:7.2em}
 html[data-screen=pc] body .cktab .ckb button[data-r]{min-height:42px}
 html[data-skin=day] body #t-hub{--ink:#142a31;--teal:#006359}
 html[data-skin=day] body :is(#t-hub,#t-start) .kpi b{color:#06463f}

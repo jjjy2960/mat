@@ -9,7 +9,7 @@ function toastBox32(){const main=$('#toast');let top=$('#toastTop');
   const dl=[...document.querySelectorAll('dialog:modal')].pop();hide();if(top.parentElement!==dl){dl.appendChild(top);
     /* v37: 창이 닫히거나 지워지면(ask61·opWait는 remove) 알림 상자를 body로 돌려놓음 */
     const back=()=>{if(top.parentElement===dl){[...top.children].forEach(x=>main.appendChild(x));hide();document.body.appendChild(top)}};dl.addEventListener('close',back,{once:true});
-    const mo=new MutationObserver(()=>{if(!dl.isConnected||!dl.open){mo.disconnect();if(!top.isConnected||top.parentElement===dl){hide();document.body.appendChild(top)}}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})}
+    const mo=new MutationObserver(()=>{if(!dl.isConnected||!dl.open){mo.disconnect();if(!top.isConnected||top.parentElement===dl){[...top.children].forEach(x=>main.appendChild(x));/* v141: 진행 창처럼 지워지는 창 위에 뜬 '저장했습니다'가 닫힌 상자에 남아 안 보였음 */hide();document.body.appendChild(top)}}});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})}
   [...main.children].forEach(x=>top.appendChild(x));try{top.showPopover()}catch{}return top}
 /* v131: '99-01(으)로'·'A-0003는'처럼 읽기 어색하던 조사를 끝소리에 맞춤. 숫자·영문은 읽는 소리로(1 일, 3 삼, L 엘) */
 function jo131(w,a,b){const c=String(w).trim().replace(/[)\]’”'"]+$/,'').slice(-1).toUpperCase(),u=c.charCodeAt(0);

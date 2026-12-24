@@ -17,10 +17,11 @@ async function cmpLoad(){const [f]=await pickFiles('.xlsx,.xlsm,.xls');if(!f)ret
   const bad=(h,p)=>modal(`<h3>${h}</h3><p class="sm">${p}</p>`,[{label:'확인',v:1,cls:'p'}]);
   try{wb=await ledBook(f);sc=ledPick(wb)}catch(e){return bad('엑셀을 읽지 못했습니다',esc(e.message))}
   if(!sc||!sc.grps.length)return bad('점검결과 칸이 없는 엑셀입니다','이 프로그램에서 저장한 ‘전수조사결과’ 엑셀이나, 점검결과 칸이 있는 대장을 고르세요.');
-  const F=buildForm(sc,f.name),ws=sc.ws;const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};const cT=col('title'),cS=col('shelf'),cN=col('serial'),cD=col('dept');
+  const F=buildForm(sc,f.name),ws=sc.ws;const col=k=>{const c=F.cols.find(x=>x.src===k);return c?c.c:0};const cT=col('title'),cS=col('shelf'),cN=col('serial'),cD=col('dept'),cC=cellCol141(F)?.c||0;
   /* v39: 연도를 종료연도 칸만 읽어 단년도 철(종료연도 빈 칸)은 ''가 되어 대장 쪽 키(y2||y1)와 안 맞았음 → 대장 불러오기(34-ledger-check.js)와 같은 규칙 */
   const yKey=row=>{const {y1,y2}=ledYears39(col,c=>rawV(row.getCell(c).value));return String(y2||y1||'')};/* v39: 34-ledger-check.js의 ledYears39 하나를 같이 씀(G-1) */
-  let R=[];for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const g=c=>c?ledS(rawV(row.getCell(c).value)):'';const t=g(cT);if(!t&&!g(cS))continue;R.push({t:normT(t),s:g(cS),n:g(cN),y:yKey(row),d:normT(g(cD)),v:sc.grps.map(q=>[g(q.chk),g(q.real),g(q.cAt)])})}
+  let R=[];for(let r=F.he+1;r<=ws.rowCount;r++){const row=ws.getRow(r);const g=c=>c?ledS(rawV(row.getCell(c).value)):'';const t=g(cT);if(!t&&!g(cS))continue;R.push({t:normT(t),s:g(cS),s2:join141(g(cS),g(cC)),n:g(cN),y:yKey(row),d:normT(g(cD)),v:sc.grps.map(q=>[g(q.chk),g(q.real),g(q.cAt)])})}
+  if(R.some(x=>x.s2!==x.s&&ledIndex().by.has(x.s2)))for(const x of R)x.s=x.s2;/* v141: 서가와 칸을 합쳐 읽은 조사면 지난 파일도 합쳐 견줌 */
   let gi=-1;sc.grps.forEach((q,i)=>{if(R.some(x=>RES.includes(x.v[i][0])))gi=i});if(gi<0)return bad('점검 결과가 하나도 없습니다','결과가 적힌 지난번 엑셀을 고르세요.');
   R=R.filter(x=>x.v[gi][0]!=='대장외'); /* v37: '대장외' 줄은 대장 철이 아님 (제목이 같으면 둘 다 못 맞추던 문제) */
   /* 같은 철 맞추기: ① 연번+제목 ② 서가+제목+연도 ③ 제목+연도+부서. 양쪽에 하나씩일 때만 */

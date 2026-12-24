@@ -6,7 +6,7 @@ let freshId=null,freshT=0;       /* 방금 저장한 철: 목록에서 잠깐 �
 const fEl=k=>$('#f'+k);
 /* 양식 이름으로 입력 칸 이름 바꾸기 + 양식의 다른 칸 */
 const LB0={title:'기록물철 제목',y1:'생산연도 시작',y2:'종료',vol:'권호',dept:'생산부서',task:'단위과제',ret:'보존기간',form:'형태',note:'비고'};
-function paintFormLabels(){for(const [k,d] of Object.entries(LB0)){const e=$('#lb_'+k);if(!e)continue;const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));e.textContent=c?plain36(c.nice,d):d;e.classList.toggle('notpl',!c&&k!=='vol')}
+function paintFormLabels(){for(const [k,d] of Object.entries(LB0)){const e=$('#lb_'+k);if(!e)continue;const c=fCol(k)||((k==='y1'||k==='y2')&&fCol('yr'));e.textContent=(c?plain36(c.nice,d):d)+(c?.src==='yr'?k==='y1'?' 시작':' 종료':'')/* v141: 연도가 한 칸인 양식에서 두 칸 이름이 똑같이 '생산연도'였음 */;e.classList.toggle('notpl',!c&&k!=='vol')}
 /* v36 B4: 양식 열 이름이 쉬운 말을 괄호에 넣었으면(단위과제카드명 (기록물철 제목)) 쉬운 말을 앞으로. 엑셀 열 이름은 그대로 */
 function plain36(nice,d){const n=String(nice||''),i=n.indexOf('('+d+')');if(i<=0)return n;const rest=(n.slice(0,i)+n.slice(i+d.length+2)).replace(/\s+/g,' ').trim();return rest?`${d} (${rest})`:d}
   const X=xCols();const el=$('#xFields');const sig=X.map(c=>c.key+'|'+c.nice+'|'+(c.def||'')+'|'+(c.opts||[]).join(',')).join(';');
@@ -214,7 +214,7 @@ function checkForm(){if(composing50)return [];const w=[];const v=formVals();prev
   if(!composing50)$('#fWarn').textContent=w.join(' · ');return w}
 function curShelf(){return M.cur.shelf||''}
 /* 저장을 막은 칸 바로 아래에 이유를 적고 그 칸으로 감 */
-function clearErr(){$('#issues50').hidden=true;$('#issues50').replaceChildren();$$('#t-input input.bad,#t-input [aria-invalid=true]').forEach(e=>{e.classList.remove('bad');e.removeAttribute('aria-invalid');e.removeAttribute('aria-describedby')});const d=$('#ferr');if(d)d.remove()}
+function clearErr(){$$('#t-input .err23').forEach(e=>e.remove());/* v141 */$('#issues50').hidden=true;$('#issues50').replaceChildren();$$('#t-input input.bad,#t-input [aria-invalid=true]').forEach(e=>{e.classList.remove('bad');e.removeAttribute('aria-invalid');e.removeAttribute('aria-describedby')});const d=$('#ferr');if(d)d.remove()}
 function fieldErr(el,msg){clearErr();el.classList.add('bad');el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','ferr');const d=document.createElement('div');d.className='ferr';d.id='ferr';d.setAttribute('role','alert');d.textContent=msg;
   const at=el.closest('.row,.numbox,.grp')||el;at.insertAdjacentElement('afterend',d);el.focus();if(el.select)el.select();el.addEventListener('input',clearErr,{once:true})}
 async function saveForm(){if(saving13||choosing13)return; saving13=true;try{return await write13()}finally{saving13=false}}
@@ -474,6 +474,11 @@ function newIds35(cur){if(!cur)return [];const [rk,sep,cl]=parts49(cur);if(sep==
 function newActs35(cur){const a=newIds35(cur).map(o=>({label:o.label,fn:()=>{setShelf(o.id).then(ok=>{if(ok)focusNext()})}}));if(!a.length)return null;const act=a[0];if(a[1])act.more=a[1];return act}
 function shelfStep(d){const S=shelfList().map(x=>x.id);if(!S.length)return toast('등록한 서가가 아직 없습니다. 서가 번호를 적어 시작하세요','n');let i=S.indexOf(M.cur.shelf);if(i>=0&&(i+d<0||i+d>=S.length))return d<0?toast('첫 서가입니다'):(a=>toast(a?'마지막 서가입니다. 이어서 만들 번호를 고르세요':'마지막 서가입니다. 새 서가는 번호를 적어 시작하세요','',a))(newActs35(M.cur.shelf));i=i<0?0:Math.max(0,Math.min(S.length-1,i+d));setShelf(S[i]).then(ok=>{if(ok)focusNext()})}
 let v21=null;document.addEventListener('input',e=>{if(e.target?.id==='cnt21')v21=e.target.value},true);
+/* v141: 칸 이름을 눌러도 그 칸으로 갔으면 */
+$('#t-input').addEventListener('click',e=>{const l=e.target.closest('.lbl>[id^=lb_]');if(l&&getSelection().isCollapsed)l.closest('.lbl').parentElement.querySelector('input:not([type=checkbox])')?.focus()});
+/* v141: 이미 적힌 번호를 눌러 새로 치면 뒤에 붙었음(실물 철 수 12 → 1212, 칸 1 → 12, 서가 1 → 12) → 누르면 전체 선택 */
+{let on=null;const pick=e=>e.target?.matches?.('#cnt21,#level27,#rack27,#inShelf');document.addEventListener('focusin',e=>{on=null;if(pick(e)&&e.target.value){on=e.target;on.select()}});
+ document.addEventListener('mouseup',e=>{if(on&&e.target===on){e.preventDefault();on.select()}on=null})}
 /* v34 라벨 확인 안내는 이 조사에서 이 기기가 처음 3철을 저장할 때까지만(다시 열어도). 따로 저장하지 않고 자료에서 셈
    (저장 직후 새로 열면 localStorage 기록이 빠질 수 있어 자료 기준으로 함) */
 function exp34(){if(!M||document.body.classList.contains('experienced13'))return;let n=0;const me=M.dev?.name;
@@ -579,7 +584,7 @@ function renderRecentT(){const box=$('#recentT');if(!box)return;
   box.hidden=!out.length;box.innerHTML=out.length?'<span class="xs mut">최근 제목</span>'+out.map((t,i)=>'<button type="button" class="chip sm" title="'+esc(t)+'" data-rt="'+i+'">'+esc(t.length>18?t.slice(0,17)+'…':t)+'</button>').join(''):'';
   $$('[data-rt]',box).forEach(b=>b.onmousedown=e=>e.preventDefault());
   $$('[data-rt]',box).forEach(b=>b.onclick=()=>{const t=fEl('Title');t.value=out[+b.dataset.rt];t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(9999,9999)})}
-function renderTodayCnt(){const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&!x.ledOf/* v127 */&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
+function renderTodayCnt(){uxSideDraw();/* v141: 저장해도 [서가 탐색]의 철 수가 그대로였음 */const t0=dayStart();const mine=[];for(const x of I.values())if(!x.del&&!x.ledOf/* v127 */&&x.dev===M.dev.id&&x.at>=t0)mine.push(x);
   /* v96: 현장 층에는 속도(시간당)를 보이지 않음. 속도 숫자는 정확도보다 빠르기를 재촉함(속도-정확도 맞바꿈). 관리 층과 일일 보고에는 그대로 */
   let rate='';if(mine.length>=10&&uiMode()!=='field'){const a=mine.reduce((t,x)=>Math.min(t,x.at),Infinity),b=mine.reduce((t,x)=>Math.max(t,x.at),0);const h=(b-a)/36e5;if(h>.2)rate=` · 시간당 ${Math.round(mine.length/h)}철`}
   $('#todayCnt').textContent=`오늘 이 기기 ${mine.length}철${rate}`}
@@ -608,7 +613,7 @@ $('#form').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset
 /* 시작연도를 넣으면 종료연도를 같은 값으로 채움. 12-15R8: 이 철에서 종료연도를 직접 쓰지 않았으면(F.y2user) 언제나 따라감.
    전에는 시작연도를 한 글자 치는 순간 '이어받음' 표시가 꺼져, 앞 철 연도 위에 새 연도를 치면 종료연도가 앞 철 값으로 남았음
    (2010 → 2012로 고치면 '종료연도가 앞섭니다'로 막히고, 2009로 고치면 2009~2010으로 말없이 저장). 고치려고 연 범위 철(시작≠종료)은 직접 쓴 것으로 봄. 새 철로 이어받은 범위는 따라감(이어받은 1995~1997 위에 1990을 치면 1990~1997로 말없이 저장되지 않게) */
-fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$/.test(a)&&!F.y2user)fEl('Y2').value=a;else if(/^(미상|\?|？|모름)$/.test(a.trim())&&!F.y2user)fEl('Y2').value='미상';else if(!a.trim()&&!F.y2user)fEl('Y2').value=''});
+fEl('Y1').addEventListener('input',()=>{if(!F.y2user)clearOne50(fEl('Y2'));/* v141: 시작연도를 고치면 종료연도도 따라 바뀌는데 종료연도의 오류 글은 계속 남았음 */const a=yy2(fEl('Y1').value);if(/^\d{4}$/.test(a)&&!F.y2user)fEl('Y2').value=a;else if(/^(미상|\?|？|모름)$/.test(a.trim())&&!F.y2user)fEl('Y2').value='미상';else if(!a.trim()&&!F.y2user)fEl('Y2').value=''});
 /* 12-15R8 앞 철에서 이어받은 칸(연도·부서·단위과제·보존기간)을 누르면 내용이 모두 선택되어, 바로 새 값을 치면 바뀜(지우는 동작이 필요 없음) */
 ['Y1','Y2','Dept','Task','Ret'].forEach(k=>{const e=fEl(k);let fresh=false;
   e.addEventListener('focus',()=>{if(!(e.classList.contains('carried')&&e.value))return;fresh=true;e.select();setTimeout(()=>{if(document.activeElement===e&&fresh)e.select()},0)});
