@@ -749,6 +749,8 @@ body.field #opOpen{display:none!important}
 .chk58{display:block;margin:10px 0}.chk58 input{width:20px;height:20px;vertical-align:middle;margin-right:6px}
 #q58,#d58{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid #b9c7c4;border-radius:8px;box-sizing:border-box;background:#fff}
 .sum58{background:#eef6f4;padding:8px 10px;border-radius:8px}
+/* v140: 어두운 화면에서 흰 바탕에 흰 글자였음 */
+html[data-skin=night] #modalBox .tablewrap{background:transparent}html[data-skin=night] .sum58{background:#17332f}html[data-skin=night] .warn58{color:#fdba74}
 
 /* 12-15R4 저장 상태: 작업 파일이 주, 브라우저 저장은 보조 */
 .savest:has(.sv60){display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}

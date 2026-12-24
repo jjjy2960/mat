@@ -99,12 +99,12 @@ async function stream29(f){
  const line=buf.slice(0,j);buf=buf.slice(j+1);hash=await digest23(hash+line);
  if(!head){head=JSON.parse(line);if(head.type!=='slr-stream/1'||!head.id||!Number.isSafeInteger(head.count)||head.count<0||head.h?.schema!=='slr-work/1')throw Error('분할 파일 형식 오류');
  key=hash;cp=old?.key===key?old:{key,n:0};if(old&&old.key!==key)await clear29(old);continue}
- n++;if(n<=cp.n){if(n===cp.n&&hash!==cp.hash)throw Error('재개 지점 불일치');continue}
+ n++;if(n<=cp.n){if(n===cp.n&&hash!==cp.hash){await clear29(old);return stream29(f)/* v140: 손상된 파일을 먼저 골랐으면 바른 파일도 계속 막혔음 → 임시 자료를 지우고 처음부터 */}continue}
  const rows=JSON.parse(line);if(!Array.isArray(rows)||rows.length>1000)throw Error('잘못된 분할 단위');validRows23(rows);
  if(!await idbPut('stream29:'+key+':'+n,rows)||!await idbPut('pending29',{key,n,hash}))throw Error('임시 저장 공간 부족');
  waitUI('분할 읽기 · 중단 시 같은 파일로 재개',Math.min(n*1000,head.count),head.count);await delayFrame();if(jobCancel)throw Error('읽기 중단 · 같은 파일을 다시 선택하면 재개합니다')
  }}
- if(!head||JSON.parse(buf).hash!==hash||n<cp.n)throw Error('분할 파일 SHA-256 불일치');
+ if(!head||JSON.parse(buf).hash!==hash||n<cp.n){if(head)await clear29({key,n:Math.max(n,cp.n)});throw Error('분할 파일 SHA-256 불일치')}
  const w=head.h;w.items=[];let check=key;
  for(let i=1;i<=n;i++){const a=await idbGet('stream29:'+key+':'+i);check=await digest23(check+JSON.stringify(a));w.items.push(...a);if(jobCancel)throw Error('취소')}
  if(w.items.length!==head.count||check!==hash)throw Error('복원 데이터 불일치');await clear29({key,n});return w

@@ -17,6 +17,7 @@ async function joinFiles30(){if(!M)return;
   if(btn){const real=btn.onclick;btn.onclick=async e=>{const L=[];const W=$$('#modalBox .jw30'),C=$$('#modalBox .jc30');const say=t=>{$('#jm30').textContent=t};
     for(let i=0;i<W.length;i++){const who=W[i].value.trim(),code=C[i].value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);if(!who)continue;
       if(!code)return say(who+': 기호를 영문 1~2자로 적으세요');
+      if(code==='L')return say('L은 대장 철 번호에 쓰는 기호입니다. 다른 글자로 바꾸세요');/* v140 */
       if(used.has(code)||L.some(x=>x.code===code))return say('기호 '+code+'는 이미 쓰거나 위에서 겹칩니다. 다른 글자로 바꾸세요');
       L.push({who,code})}
     if(!L.length)return say('입력자 이름을 한 명 이상 적으세요');

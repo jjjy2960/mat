@@ -67,11 +67,14 @@ function modal(html,buttons){const prior=document.activeElement;return new Promi
   /* Enter = 확인(실행하는 버튼). 진한 버튼이 ‘취소’면 그 옆의 실행 버튼으로. Esc = 취소 */
   const ei=modalEnterIdx(buttons),eb=ei>=0?$(`.acts button[data-i="${ei}"]`,b):null;
   {if(eb){eb.insertAdjacentHTML('beforeend',' <kbd>Enter</kbd>');eb.classList.add('enter')}const c=buttons.findIndex(x=>x.v===null);if(c>=0&&c!==ei)$(`.acts button[data-i="${c}"]`,b).insertAdjacentHTML('beforeend',' <kbd>Esc</kbd>')}
-  b.onkeydown=e=>{if(e.target.id==='search37'&&e.key==='Enter'){e.preventDefault();return}if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();
+  b.onkeydown=e=>{if(e.target.matches('input[type=search]')&&e.key==='Enter'){e.preventDefault();return}/* v140: 검색칸에서 Enter를 누르면 [통합]·[복원]이 실행됐음 */if((local&&e.target.matches('select'))||e.key!=='Enter'||e.isComposing||e.defaultPrevented||!eb||!e.target.matches('input:not([type=checkbox]):not([type=radio]),select'))return;e.preventDefault();
     /* v39: Enter 버튼이 '취소'(위험한 'w' 버튼이 있는 창)일 때 eb.click()은 done(null)을 바로 불러, 글 칸에 적은 내용이 확인 없이 사라졌음 → leave()로 보내 적은 것이 있으면 '버리고 닫을까요'를 묻게 함. 실행 버튼이 Enter인 보통 확인 창은 그대로 */
     const ev=buttons[ei]?.v;if(ev===null||ev===false)leave();else eb.click()};
   const head=local&&$('h3',b);if(head)head.tabIndex=-1;
  const f=head||$('input,select,textarea',b)||eb||$('.acts button',b);setTimeout(()=>{const ae=document.activeElement;if(f&&m.classList.contains('on')&&b.contains(f)&&(!b.contains(ae)||(f===eb&&ae!==eb&&ae?.tagName==='BUTTON')))f.focus({preventScroll:!!head})},30)})}
+/* v140: 값이 틀리면 창이 닫혀 적은 것이 모두 사라졌음 → 창 안에서 알리고 열어 둠. i=실행 단추 차례, check()=틀린 까닭(없으면 '') */
+function holdIf140(i,check){const b=$(`#modalBox .acts [data-i="${i}"]`),real=b.onclick;b.onclick=e=>{const m=check();if(!m)return real.call(b,e);
+ let p=$('#hold140');if(!p){p=document.createElement('p');p.id='hold140';p.className='warn58';p.setAttribute('role','alert');b.closest('.acts').before(p)}p.textContent=m;p.scrollIntoView({block:'center'})/* 아래에 붙은 단추 줄에 가리지 않게 */}}
 /* 12-15R5 확인 창: 브라우저 confirm() 대신. 자기 <dialog>를 맨 위에 띄우므로 #modal이나 도면 창 위에서도 보임.
    ask61(문구, {ok:'실행 버튼 이름', no:'취소 이름', danger:참이면 빨간 버튼·처음 초점은 취소, title}) → Promise<참/거짓>
    문구는 글자로 넣음(HTML 아님). 첫 줄은 제목, 나머지 줄은 본문. */

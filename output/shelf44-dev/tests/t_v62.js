@@ -49,6 +49,6 @@ run(process.argv[2],8,async({pg,tab,toast})=>{
  await S(()=>opRun('zone'));await w(500);
  await pg.fill('#opCode','ZZ');await lastBtn('배정 해제');await w(500);
  const z6=await S(()=>!!(__slr.M.zones||{}).ZZ);
- ok(!z6&&/배정된 구역이 없습니다/.test(await toast()),'배정 없는 기호 해제는 빈 항목을 만들지 않음 → zones.ZZ='+z6+' '+(await toast()).slice(0,50));
+ ok(!z6&&/배정된 구역이 없습니다/.test(await S(()=>document.querySelector('#hold140')?.textContent||''))/* v140: 창 안에서 알림 */,'배정 없는 기호 해제는 빈 항목을 만들지 않음 → zones.ZZ='+z6+' '+(await toast()).slice(0,50));
  if(bad.length)throw Error(bad.length+'건 실패');
 });

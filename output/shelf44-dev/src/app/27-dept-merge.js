@@ -30,8 +30,9 @@ async function deptMerge58(preset){
   [{label:'취소',v:null},{label:'통합',v:1,cls:'p'}]);
  const ok=$('#modalBox .acts [data-i="1"]'),list=$('#list58'),to=$('#to58'),q=$('#q58');
  const paint=()=>{const k=clean52(q.value),t=to.value.trim();
-  list.innerHTML=names.filter(n=>!k||clean52(n).includes(k)||sel.has(n)).slice(0,200).map(n=>{const c=use.get(n),r=A[n]&&A[n].to!==n?A[n].to:'',me=n===t;
+  const hit=names.filter(n=>!k||clean52(n).includes(k)||sel.has(n));list.innerHTML=hit.slice(0,200).map(n=>{const c=use.get(n),r=A[n]&&A[n].to!==n?A[n].to:'',me=n===t;
    return `<label class="row58${me?' me58':''}"><input type="checkbox" value="${esc(n)}" ${sel.has(n)&&!me?'checked':''} ${me?'disabled':''}><b>${esc(n)}</b><span class="xs mut">${[c.l?'목록 '+c.l+'철':'',c.g?'대장 '+c.g+'철':'',!c.l&&!c.g?'철 없음':'',!dict.size||dict.has(n)?'':'기준표에 없음',r?'지금 → '+r:'',me?'통합 후 부서':''].filter(Boolean).join(' · ')}</span></label>`}).join('')||'<p class="sm mut">찾는 부서가 없습니다.</p>';
+  if(hit.length>200)list.insertAdjacentHTML('beforeend','<p class="xs mut" style="padding:8px 12px">'+(hit.length-200)+'개가 더 있습니다. [부서명 찾기]로 좁히세요.</p>');/* v140 */
   sum()};
  const sum=()=>{const t=to.value.trim();const from=[...sel].filter(n=>n!==t);  /* v39: 치는 도중 같은 이름이 되어도 고른 것을 풀지 않음 (예전엔 sel.delete로 말없이 빠짐) */let l=0,g=0;for(const n of from){const c=use.get(n)||{l:0,g:0};l+=c.l;g+=c.g}
   const msg=$('#sum58');ok.disabled=!t||!from.length;

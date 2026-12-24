@@ -77,7 +77,7 @@ for(const k of ['bkApply','bkDel','bkOk','bkUnok']){
  startGroup(k==='bkApply'?'일괄 수정':b.textContent);try{await old.call(b)}finally{endGroup()}}
 }
 const closeOps=()=>$('#modalBox .acts button')?.click();
-async function refreshOps(){await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
+async function refreshOps(){if(ro65())return;/* v140: 다른 창이 조사를 가져간 뒤에도 ‘저장 완료’라고 했음 */await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 /* v34 작업 도구 목록·별칭을 [찾기](Ctrl+K)에서도 같이 씀 */
 const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록 (작업 이력·바뀐 것만 나눠 저장)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단 · 납품 전 검사'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','서가 안 순서 옮기기'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','다른 기기 작업 파일 합치기'],['joinfiles','기기별 참여 파일 만들기'],['collect','작업 파일 회수 현황'],['handoff','인수인계'],['compare','합칠 때 다른 값 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
@@ -107,39 +107,48 @@ function opRun(k){/* v39: 막힌 까닭을 한 줄로 뭉뚱그렸음 → 원인
  })).catch(e=>{stopWait();toast(say130(e),'w')})}
 function opRows(k,page=0,q=''){
  const titles={drafts:'기기에 저장한 초안',trash:'휴지통과 삭제 충돌',again:'재조사 대상',undo:'최근 일괄 작업 12개'};
- const A=k==='drafts'?Object.values(drafts()):k==='undo'?M.batches||[]:[...I.values()].filter(a=>k==='trash'?a.del||a.hold:!a.del&&(a.chk==='없음'||a.chk==='위치다름'||a.rv==='back'&&!a.ok||a.reviewNote&&!a.reviewNote.done));
- const all=A.filter(a=>[a.id,a.title,a.shelf,a.v?.title,a.name].join(' ').includes(q)),rows=all.slice(page*40,page*40+40);
+ const A=k==='drafts'?Object.values(drafts()):k==='undo'?M.batches||[]:[...I.values()].filter(a=>k==='trash'?a.del||a.hold:!a.del&&(a.chk==='없음'||a.chk==='위치다름'||a.rv==='back'&&!a.ok||a.reviewNote?.text&&!a.reviewNote.done&&!(isLed(a)?a.chk==='있음':a.ok)/* v140: 메모를 한 번 쓰면 찾거나 확정해도 목록에 남았음 */));
+ const all=A.filter(a=>[a.id,a.title,a.shelf,a.v?.title,a.name].map(clean52).join(' ').includes(clean52(q)))/* v140 */,rows=all.slice(page*40,page*40+40);
  const acts=[{label:'닫기',v:null}];if(page)acts.push({label:'이전',v:-1});if(all.length>(page+1)*40)acts.push({label:'다음',v:1});
- const p=modal('<h3>'+titles[k]+' · '+all.length+'건</h3><div class="row"><input id="opQ" style="width:60%" placeholder="제목·서가·번호" value="'+esc(q)+'"><button class="btn" id="opFind">검색</button></div><div class="opRows">'+rows.map((a,i)=>{
+ const p=modal('<h3>'+titles[k]+' · '+all.length+'건</h3><div class="row"><input type="search" id="opQ" style="width:60%" placeholder="제목·서가·번호" value="'+esc(q)+'"><button class="btn" id="opFind">검색</button></div><div class="opRows">'+rows.map((a,i)=>{
  const label=k==='undo'?a.name+' · '+a.rows.length+'철 · '+fmtT(a.t):a.id+' · '+(a.shelf||'')+' · '+(a.v?.title||a.title||'');
  const note=k==='drafts'?fmtT(a.t)+' · '+(a.mode==='edit'?'수정':'신규')+' · 현재 원본 '+(I.get(a.id)?.title||'없음')+draftSum62(a):k==='trash'?a.hold?'삭제·수정 충돌':'삭제됨':k==='again'?(a.rv==='back'&&!a.ok?'반려':a.chk||'재조사')+' '+(a.reviewNote?.text||''):'';
  return '<article><b>'+esc(label)+'</b><p>'+esc(note)+'</p>'+linkBtn(i,k==='undo'?'비교·복원':k==='trash'?'유지·복원':k==='again'?'조사 메모':'불러오기')+(a.hold?linkBtn('d'+i,'삭제 승인'):k==='drafts'?linkBtn('d'+i,'초안 삭제'):k==='again'?linkBtn('d'+i,'기록물 열기'):'')+'</article>'
  }).join('')+'</div>',acts);
- $('#opFind').onclick=()=>{const v=$('#opQ').value;closeOps();opRows(k,0,v)};
+ $('#opFind').onclick=()=>{const v=$('#opQ').value;closeOps();opRows(k,0,v)};$('#opQ').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#opFind').click()}};
  $$('#modalBox [data-op]').forEach(b=>b.onclick=async()=>{const x=b.dataset.op,del=x.startsWith('d'),a=rows[parseInt(del?x.slice(1):x)];closeOps();
  if(k==='undo')return UndoP.compare(a);
  if(k==='drafts'){if(!del)return recoverDraft(a);if(await ask61('이 초안을 지울까요?',{ok:'지우기',danger:1})){const d=drafts();const k=draftId(a.mode,a.id,a.shelf);delete d[k];if(putDrafts(d)&&F.key13===k){clearTimeout(draftTimer13);draftTouched=false;F.key13=null}}/* v37: 다른 초안을 지워도 지금 적던 글이 저장 대상에서 빠지던 문제 */return opRows(k,page,q)/* v62: 지울 때마다 창이 닫혔음 */}
- if(k==='trash'){if(!await ask61(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?'),{ok:del?'삭제 승인':'복원',danger:del}))return;decide(a,del)}
+ if(k==='trash'){if(!await ask61(a.id+(del?' 삭제를 승인할까요?':' 목록에 복원할까요?'),{ok:del?'삭제 승인':'복원',danger:del})||ro65())return;decide(a,del);if(!del&&M.shelves[a.shelf]?.del){shSet(M.shelves[a.shelf],'del',0);markMeta()}/* v140: 철만 돌아오고 서가는 지워진 채였음 */}
  else if(del){if(isLed(a)){ckOpen(a.shelf);CKS.q=a.title;renderCheck()}else{go('input');/* v39: openEdit를 바로 부르면 복귀가 꺼져 있을 때 적던 새 철·고치던 값이 묻지 않고 사라졌음 → 묻는 입구로 */await openEditAsk22(a.id)}return}
- else{const v=await modal('<h3>재조사 메모 · '+esc(a.id)+'</h3><label class="fld"><span>담당자·조사 결과·다음 위치</span><textarea id="rvNote16" rows="3">'+esc(a.reviewNote?.text||'')+'</textarea></label>',[{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);if(!v)return;const text=$('#rvNote16')?.value??'';setF(a,'reviewNote',{text,by:M.dev.name,t:now(),done:!!a.chk&&a.chk==='있음'&&a.rv!=='back'});markItem(a.id)}
+ else{const v=await modal('<h3>재조사 메모 · '+esc(a.id)+'</h3><label class="fld"><span>담당자·조사 결과·다음 위치</span><textarea id="rvNote16" rows="3">'+esc(a.reviewNote?.text||'')+'</textarea></label>',[{label:'취소',v:null},{label:'저장',v:1,cls:'p'}]);if(!v||ro65())return;const text=$('#rvNote16')?.value??'';setF(a,'reviewNote',{text,by:M.dev.name,t:now(),done:!!a.chk&&a.chk==='있음'&&a.rv!=='back'});markItem(a.id)}
  await refreshOps();if(k==='trash'||k==='again')opRows(k,page,q)/* v62: 하나 처리할 때마다 창이 닫혀 다시 열어야 했음 */});
  p.then(v=>{if(v)opRows(k,page+v,q)})
 }
 async function insertOne(){
- const v=await modal('<h3>서가 안 순서 옮기기</h3><p>먼저 새 철을 일반 입력으로 저장하세요. 같은 서가의 실물 순서만 조정하며 라벨은 유지합니다.</p><label class="fld">옮길 철<input id="opMove"></label><label class="fld">기준 철<input id="opRef"></label><select id="opBefore"><option value="0">기준 철 앞</option><option value="1">기준 철 뒤</option></select>',[{label:'취소',v:null},{label:'옮기기',v:1,cls:'p'}]);if(!v)return;
- const a=I.get(parseId($('#opMove').value)?.id),b=I.get(parseId($('#opRef').value)?.id);
- if(!a||!b||a===b||a.del||b.del||isLed(a)||isLed(b)||a.shelf!==b.shelf)return toast('같은 서가의 서로 다른 두 목록 번호를 확인하세요','w');
+ const p140=modal('<h3>서가 안 순서 옮기기</h3><p>먼저 새 철을 일반 입력으로 저장하세요. 같은 서가의 실물 순서만 조정하며 라벨은 유지합니다.</p><label class="fld">옮길 철<input id="opMove"></label><label class="fld">기준 철<input id="opRef"></label><select id="opBefore"><option value="0">기준 철 앞</option><option value="1">기준 철 뒤</option></select>',[{label:'취소',v:null},{label:'옮기기',v:1,cls:'p'}]),two=()=>{const a=I.get(parseId($('#opMove').value)?.id),b=I.get(parseId($('#opRef').value)?.id);return !a||!b||a===b||a.del||b.del||isLed(a)||isLed(b)||a.shelf!==b.shelf?null:[a,b]};
+ holdIf140(1,()=>two()?'':'같은 서가의 서로 다른 두 목록 번호를 확인하세요');if(!await p140||ro65())return;const [a,b]=two();
  const s136=a.shelf,l=live().filter(x=>locOf(x)===s136&&x!==a).sort(byOrd136);l.splice(l.indexOf(b)+Number($('#opBefore').value),0,a);
  startGroup('서가 안 순서 옮기기');try{for(const x of l){setOrd136(x,s136,newOrd136());markItem(x.id)}
-  for(const x of live().filter(x=>x.to===s136&&!x.mvd&&locOf(x)!==s136).sort((a,b)=>toOrd136(a)-toOrd136(b))){setOrd136(x,s136,newOrd136());markItem(x.id)}/* 이 서가로 올 계획인 철은 그 뒤 */}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+jo131(a.id,'을','를')+' '+b.id+(+$('#opBefore').value?' 뒤':' 앞')+'로 옮겼습니다')
+  for(const x of live().filter(x=>x.to===s136&&!x.mvd&&locOf(x)!==s136).sort((a,b)=>toOrd136(a)-toOrd136(b))){setOrd136(x,s136,newOrd136());markItem(x.id)}/* 이 서가로 올 계획인 철은 그 뒤 */}finally{endGroup()}/* v62: 중간에 오류가 나면 묶음 기록이 열린 채 남았음 */await refreshOps();toast(a.id+jo131(a.id,'을','를')+' '+b.id+(+$('#opBefore').value?' 뒤로':' 앞으로')+' 옮겼습니다')
 }
 async function zones(){
- const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */,v=await modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 임시번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',M.dev.name],['Lo','시작 번호',1],['Hi','끝 번호',9999],['Bl','첫 상자',top39+1],['Bh','끝 상자',top39+100]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(curShelf())+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);if(!v)return;
- const val=k=>$('#op'+k).value.trim(),c=val('Code').toUpperCase(),s=[...new Set(val('Area').split(',').map(x=>x.trim()).filter(Boolean))],name=val('Name'),lo=+val('Lo'),hi=+val('Hi'),bl=+val('Bl'),bh=+val('Bh'),t=now();
- if(v===2){/* v62: 확인 없이 해제했고, 배정이 없는 기호도 빈 항목을 만들었음 */if(!z[c]||z[c].del)return toast(c+' 기호에는 배정된 구역이 없습니다','n');if(!await ask61(c+' 기호('+z[c].name+')의 구역 배정을 해제할까요?\n서가 '+z[c].s.length+'곳의 담당자 표시도 지웁니다.',{ok:'해제',danger:1}))return}
- if(!/^[A-Z]{1,2}$/.test(c)||v===1&&(!name||!s.length||s.some(k=>!M.shelves[k]?.id||M.shelves[k].del)||![lo,hi,bl,bh].every(n=>Number.isSafeInteger(n)&&n>0)||lo>hi||bl>bh||hi>9999999))return toast('기호·범위·등록된 서가를 확인하세요','w');
- if(v===1){const hit=safeEntries(z).find(([k,a])=>k!==c&&!a.del&&(a.s.some(k=>s.includes(k))||bl<=a.bh&&bh>=a.bl));/* v39: 무엇이 어느 구역과 겹치는지 알림 */
-  if(hit){const [k,a]=hit,sh=a.s.filter(x=>s.includes(x));return toast(k+' 구역('+a.name+')과 '+(sh.length?'서가 '+sh.slice(0,3).join(', '):'상자 '+a.bl+'~'+a.bh)+'가 겹칩니다','w')}}
+ const z=M.zones||{},top39=Math.max(0,...safeEntries(z).filter(([,a])=>!a.del).map(([,a])=>+a.bh||0))/* v39: 상자 기본값이 늘 1~100이라 두 번째 구역이 늘 겹쳐 막혔음 */;
+ /* v140: 한 칸만 고치려고 열어도 새 배정 값이 채워져, 저장하면 앞서 배정한 서가와 담당자가 말없이 빠졌음 → 그 기호의 배정을 채움 */
+ const def=c=>{const a=z[c]&&!z[c].del?z[c]:null;return a?{Name:a.name,Lo:a.lo,Hi:a.hi,Bl:a.bl,Bh:a.bh,Area:a.s.join(', ')}:{Name:M.dev.name,Lo:1,Hi:9999,Bl:top39+1,Bh:top39+100,Area:curShelf()}};let d0=def(M.dev.code);
+ const p140=modal('<h3>구역·번호 배정</h3><p class="sm">이미 등록한 서가를 쉼표로 구분하세요. 임시번호는 기호별로 독립적이며 상자와 서가는 중복 배정할 수 없습니다.</p><div class="opRows">'+safeEntries(z).filter(([k,a])=>!a.del).map(([k,a])=>'<p>'+esc(k+' · '+a.name+' · '+a.s.join(', ')+' · '+a.lo+'~'+a.hi+' · 상자 '+a.bl+'~'+a.bh)+'</p>').join('')+'</div><div class="grid2">'+[['Code','기호',M.dev.code],['Name','작업자',d0.Name],['Lo','시작 번호',d0.Lo],['Hi','끝 번호',d0.Hi],['Bl','첫 상자',d0.Bl],['Bh','끝 상자',d0.Bh]].map(([k,l,v])=>'<label class="fld">'+l+'<input id="op'+k+'" value="'+esc(v)+'"></label>').join('')+'</div><label class="fld">서가 목록<input id="opArea" value="'+esc(d0.Area)+'"></label>',[{label:'닫기',v:null},{label:'기호 배정 해제',v:2},{label:'배정 저장',v:1,cls:'p'}]);
+ const val=k=>$('#op'+k).value.trim(),read=()=>({c:val('Code').toUpperCase(),s:[...new Set(val('Area').split(',').map(x=>x.trim()).filter(Boolean))],name:val('Name'),lo:+val('Lo'),hi:+val('Hi'),bl:+val('Bl'),bh:+val('Bh')});
+ $('#opCode')?.addEventListener('change',()=>{const d=def(val('Code').toUpperCase());for(const k in d)if(val(k)===String(d0[k]))$('#op'+k).value=d[k];d0=d});/* 손으로 고친 칸은 그대로 둠 */
+ const bad=save=>{const {c,s,name,lo,hi,bl,bh}=read();if(!save)return !z[c]||z[c].del?c+' 기호에는 배정된 구역이 없습니다':'';
+  if(!/^[A-Z]{1,2}$/.test(c))return '기호는 영문 1~2자로 적으세요';if(!name)return '작업자 이름을 적으세요';if(!s.length)return '서가를 적으세요';
+  const no=s.filter(k=>!M.shelves[k]?.id||M.shelves[k].del);if(no.length)return '등록되지 않은 서가입니다: '+no.slice(0,5).join(', ');
+  if(![lo,hi,bl,bh].every(n=>Number.isSafeInteger(n)&&n>0)||lo>hi||bl>bh||hi>9999999)return '번호와 상자의 처음과 끝을 확인하세요';
+  const hit=safeEntries(z).find(([k,a])=>k!==c&&!a.del&&(a.s.some(k=>s.includes(k))||bl<=a.bh&&bh>=a.bl));/* v39: 무엇이 어느 구역과 겹치는지 알림 */
+  if(hit){const [k,a]=hit,sh=a.s.filter(x=>s.includes(x));return k+' 구역('+a.name+')과 '+(sh.length?'서가 '+sh.slice(0,3).join(', '):'상자 '+a.bl+'~'+a.bh)+'가 겹칩니다'}return ''};
+ holdIf140(1,()=>bad(false));holdIf140(2,()=>bad(true));const v=await p140;if(!v)return;const {c,s,name,lo,hi,bl,bh}=read(),t=now();
+ if(v===2){/* v62: 확인 없이 해제했음 */if(!await ask61(c+' 기호('+z[c].name+')의 구역 배정을 해제할까요?\n서가 '+z[c].s.length+'곳의 담당자 표시도 지웁니다.',{ok:'해제',danger:1}))return}
+ if(v===1&&z[c]&&!z[c].del){const out=z[c].s.filter(k=>!s.includes(k));if(out.length&&!await ask61(c+' 기호의 배정에서 서가 '+out.length+'곳이 빠집니다.\n'+out.slice(0,8).join(', ')+(out.length>8?' 외':'')+'\n이 서가의 담당자 표시도 지웁니다.',{ok:'저장'}))return}
+ if(ro65())return;
  for(const id of z[c]&&!z[c].del&&z[c].s||[])/* v37: 해제한 배정이 다른 구역 담당을 지우던 문제 */if(M.shelves[id]?.asg===z[c].name)shSet(M.shelves[id],'asg','',t);
  z[c]={t,s,name,lo,hi,bl,bh,del:v===2};if(v===1)for(const id of s)shSet(M.shelves[id],'asg',name,t);M.zones=z;markMeta();await refreshOps()
 }
@@ -316,8 +325,8 @@ function anomalies27(a,similar=true){
  }return rows
 }
 async function policy27(){
- const p=rules27();if(!await modal('<h3>기관별 검사 기준</h3><p>'+esc(M.org||M.name)+' · 현재 조사에 적용</p><div class="pick27">'+entries27(['title','y1','dept','task','ret','form'],p.required||[])+'</div><label>생산연도 하한 <input id="min27" type="number" placeholder="제한 없음" value="'+esc(p.min||'')+'"></label><p class="sm">선택한 필수값 누락과 하한 미달은 납품 전 검사에 포함합니다. 기존 작업에는 합치기로 기준을 덮어쓰지 않습니다.</p>',[cancel27,yes27('기준 저장')]))return;
- const min=+$('#min27').value;if(!Number.isInteger(min)||min<0||min>THIS_YEAR)return toast('연도를 확인하세요','w');M.policy27={required:chosen27(),min};markMeta();toast('검사 기준 저장')
+ const p=rules27(),p140=modal('<h3>기관별 검사 기준</h3><p>'+esc(M.org||M.name)+' · 현재 조사에 적용</p><div class="pick27">'+entries27(['title','y1','dept','task','ret','form'],p.required||[])+'</div><label>생산연도 하한 <input id="min27" type="number" placeholder="제한 없음" value="'+esc(p.min||'')+'"></label><p class="sm">선택한 필수값 누락과 하한 미달은 납품 전 검사에 포함합니다. 기존 작업에는 합치기로 기준을 덮어쓰지 않습니다.</p>',[cancel27,yes27('기준 저장')]),yr=()=>+$('#min27').value;
+ holdIf140(1,()=>Number.isInteger(yr())&&yr()>=0&&yr()<=THIS_YEAR?'':'생산연도 하한을 확인하세요 ('+THIS_YEAR+' 이하)');if(!await p140||ro65())return;const min=yr();M.policy27={required:chosen27(),min};markMeta();toast('검사 기준 저장')
 }
 async function projects27(){
  if(!archOk())return toast('이 브라우저에서는 조사를 보관할 수 없습니다','n');
@@ -328,12 +337,12 @@ async function projects27(){
 async function sample27(){
  const n=auPop({}).length;if(!n)return toast('추출할 철이 없습니다');
  if(M.au){card48='au';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60);return}
- if(!await modal('<h3>무작위 표본검수</h3><p>대상 '+n+'철 · 기본 5%, 최소 30철 이내에서 모집단 크기로 제한</p><input id="sn27" type="number" value="'+Math.min(n,Math.max(30,Math.ceil(.05*n)))+'">',[cancel27,yes27('표본 추출')]))return;
- const k=+$('#sn27').value;if(!Number.isInteger(k)||k<1||k>n)return toast('표본 수를 확인하세요');
+ const p140=modal('<h3>무작위 표본검수</h3><p>대상 '+n+'철 · 기본 5%, 최소 30철 이내에서 모집단 크기로 제한</p><input id="sn27" type="number" value="'+Math.min(n,Math.max(30,Math.ceil(.05*n)))+'">',[cancel27,yes27('표본 추출')]),num=()=>+$('#sn27').value;
+ holdIf140(1,()=>Number.isInteger(num())&&num()>=1&&num()<=n?'':'표본 수는 1에서 '+n+' 사이로 적으세요');if(!await p140||ro65())return;const k=num();
  const seed=crypto.getRandomValues(new Uint32Array(1))[0]%2147483646+1;M.au={id:'AU'+rid(),t:now(),by:M.dev.name,seed,meth:'rand',scope:{},ids:auDraw(k,'rand',{},seed),res:{}};markMeta();AU.flt='all';AU.side='fwd';card48='au';go('out');setTimeout(()=>$('#auBody').scrollIntoView(),60)
 }
 function plan27(){
- const a=hubData(),v=[['남은 철',Math.max(0,a.total-a.done)],['작업자 수',4],['1인당 하루 처리량',500],['효율 (%)',85],['목표 작업일',10]];
+ const a=hubData(),v=[['남은 철',a.ledger?Math.max(0,a.total-a.done):a.list.reduce((s,g)=>s+Math.max(0,(g.s.expected??g.n)-g.n),0)/* v140: 실물 수를 안 적은 서가의 철까지 빼서 남은 철이 0으로 나왔음 */],['작업자 수',4],['1인당 하루 처리량',500],['효율 (%)',85],['목표 작업일',10]];
  modal('<h3>인력 및 일정 계산</h3><p>실측 완료 '+a.done+'철 · 예상 수량 미입력 '+a.unknown+'칸. 남은 철과 가정값을 확인하세요.</p><div class="pick27">'+v.map(([k,n],i)=>'<label>'+k+'<input id="pl27'+i+'" type="number" value="'+n+'"></label>').join('')+'</div><p class="result27" id="ans27"></p>',[cancel27]);
  const update=()=>{const [r,w,p,e,d]=v.map((_,i)=>+$('#pl27'+i).value);$('#ans27').textContent=r>=0&&[r,w,d].every(Number.isInteger)&&w>0&&p>0&&e>0&&e<=100&&d>0?'예상 '+Math.ceil(r*100/(w*p*e))+'작업일 · 목표 달성에 총 '+Math.ceil(r*100/(d*p*e))+'명 필요':'입력값을 확인하세요'};$$('#modalBox input').forEach(x=>x.oninput=update);update()
 }
@@ -499,7 +508,7 @@ function pre29(w,meta){
 function collectRows65(){const n=new Map(),last=new Map();for(const x of I.values()){if(x.del||x.dev==='LEDGER'||!x.dev)continue;n.set(x.dev,(n.get(x.dev)||0)+1);const a=x.at||0;if(a>(last.get(x.dev)||0))last.set(x.dev,a)}
  const day=864e5,t=now();return safeEntries(M.devs||{}).map(([id,d])=>{const s=(M.sync||{})[id],me=id===M.dev.id;
   const st=me?'이 기기':!s?'아직 안 받음':t-(s.l||0)>day?'하루 넘게 안 받음':'받음';
-  return {id,code:d.code||'',name:d.name||'',me,r:s?.r||0,l:s?.l||0,n:n.get(id)||0,lastAt:last.get(id)||0,st}}).sort((a,b)=>(b.me-a.me)||String(a.code).localeCompare(String(b.code)))}
+  return {id,code:d.code||'',name:d.name||'',me,r:s?.r||0,l:s?.l||0,n:n.get(id)||0,lastAt:last.get(id)||0,st}}).concat(Object.entries(join30Given()).filter(([c])=>!Object.values(M.devs||{}).some(d=>d.code===c)).map(([code,name])=>({id:'join30:'+code,code,name,me:false,r:0,l:0,n:0,lastAt:0,st:'참여 파일 줌 · 아직 안 받음'}))/* v140: 파일을 나눠 줬는데 한 번도 안 보낸 사람이 안 보였음 */).sort((a,b)=>(b.me-a.me)||String(a.code).localeCompare(String(b.code)))}
 /* v124: 결과보고서만 보고도 어느 기기 자료까지 합쳤는지 알 수 있게. 변경분 파일로 받은 기기는 합친 시각이 남지 않아 회차로 적음 */
 function merged124(){const R=collectRows65().filter(r=>!r.me);if(!R.length)return [];
  const V=R.map(r=>{const d=Object.entries(M.rounds29||{}).filter(([k,a])=>JSON.parse(k)[0]===M.base&&a.code===r.code).map(([,a])=>a.high);return [r,r.l?'마지막 합친 때 '+fmtT(r.l):d.length?'변경분 '+Math.max(...d)+'회까지 합침':'합친 기록 없음']}),no=V.filter(v=>v[1]==='합친 기록 없음').length;

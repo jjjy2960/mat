@@ -22,7 +22,7 @@ function expList19(){
     {k:'led2',name:'2차 대조용 대장',d:'다음 점검 때 대장으로 다시 불러오는 파일. 등록번호·상태·비고도 들어갑니다',c:n(out),off:!out&&'내보낼 철이 없습니다',xl:click('outLedger')},
     {k:'ledsort',name:'대장 정렬',d:'[대장 점검 > 대장 정렬] 화면에서 묶음·순서를 고른 뒤 저장',c:'',off:!led&&'대장을 먼저 불러오세요',open:()=>{CKS.view='sort';go('check')}}]],
    ['보고',[
-    {k:'report',name:'결과보고서 (7종 · 1만 줄이 넘는 표는 시트가 나뉨)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all),off:!all&&'철이 없습니다',xl:()=>opRun('report')},
+    {k:'report',name:'결과보고서 (7종 · 1만 줄이 넘는 표는 시트가 나뉨)',d:'조사 개요·서가 현황·작업자 실적·확인 필요·납품 검사·품질·실물 위치',c:n(all27().length)/* v140: 지운 철까지 셌음 */,off:!all&&'철이 없습니다',xl:()=>opRun('report')},
     {k:'daily',name:'일일보고',d:'[출력 > 보고서]에서 고른 날짜 ('+rpDay()+')',c:'',xl:click('rpXlsx')},
     (()=>{let n=null,f='';try{const o=exOut114();n=o.R.length;f=o.f}catch{}return {k:'retain',name:'보존기간 경과 명단 (평가·폐기 검토)',d:'[출력]에서 고른 기준 연도'+(f?` · 지금 ‘${f}’ 단계만 거른 상태`:'')/* v115: 파일은 거른 철만인데 철 수는 전체로 보였음 */,c:n==null?'':n+'건',off:n===0?(f?`‘${f}’ 단계인 철이 없습니다`:'기준 연도에 경과한 철이 없습니다'):'',xl:click('exXlsx')}})(),
     (()=>{let L=[];try{L=exRows().R.map(r=>r.x).filter(x=>x.evC==='폐기')}catch(e){quiet(e)}return {k:'drop',name:'폐기 목록',d:'평가심의에서 ‘폐기’로 정한 철 ([출력]에서 고른 기준 연도). 결재용 목록과 서가별 꺼내기',c:n(L.length),off:!L.length&&'심의 결과가 ‘폐기’인 철이 없습니다 ([출력 > 보존기간 경과])',xl:()=>evDrop115(L)}})(),
@@ -41,7 +41,7 @@ function pre20(){try{const L=listItems(),F=checks().flags,K=['need','dup','volga
 async function exportHub19(){
   if(!M)return toast('조사를 먼저 시작하세요','n');
   const G=expList19(),log=(()=>{try{return JSON.parse(lsGet(EXP19_KEY())||'[]')}catch{return []}})();
-  const row=x=>`<tr data-k19="${x.k}"><td><b>${esc(x.name)}</b><div class="xs mut">${esc(x.d)}</div>${x.off?`<div class="xs" style="color:#B45309">${esc(x.off)}</div>`:''}</td><td class="sm" style="white-space:nowrap;text-align:right">${esc(x.c||'')}</td><td style="white-space:nowrap">`+
+  const row=x=>`<tr data-k19="${x.k}"><td><b>${esc(x.name)}</b><div class="xs mut">${esc(x.d)}</div>${x.off?`<div class="xs warn58">${esc(x.off)}</div>`:''}</td><td class="sm" style="white-space:nowrap;text-align:right">${esc(x.c||'')}</td><td style="white-space:nowrap">`+
     (x.json?'<button class="btn s" data-p54="backup">저장</button>':x.open?`<button class="btn s" data-x19="open" ${x.off?'disabled':''}>화면 열기</button>`:`<button class="btn s" data-x19="xl" ${x.off?'disabled':''}>엑셀</button>`+(x.csv?` <button class="btn s" data-x19="csv" ${x.off?'disabled':''}>CSV</button>`:''))+'</td></tr>';
   const pre=pre20();
   const html='<h3>내보내기 모음</h3>'+pre+'<p class="sm">엑셀·CSV로 내보내는 것을 모두 모았습니다. 각 화면의 버튼과 같은 파일을 만듭니다. 기관 제출용은 <b>엑셀</b>, 다른 프로그램에 넣을 때는 <b>CSV</b>를 쓰세요.</p>'+
