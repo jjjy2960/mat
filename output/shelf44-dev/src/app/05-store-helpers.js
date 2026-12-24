@@ -50,6 +50,12 @@ function validRows23(rows){
  const seen=new Set();
  for(const a of rows){if(a?.moves34!=null&&(!Array.isArray(a.moves34)||a.moves34.some(e=>!e||typeof e.id!=='string'||!Object.hasOwn(labels34,e.k)||!Number.isFinite(e.t)||e.replaces!=null&&!Array.isArray(e.replaces))||new Set(a.moves34.map(e=>e.id)).size!==a.moves34.length))throw Error('이동 기록 형식 오류');if(!a||typeof a.id!=='string'||!/^[A-Z]{1,2}-?[0-9]{1,7}$/i.test(a.id)||seen.has(a.id))throw Error('관리번호 누락·중복 또는 형식 오류');seen.add(a.id)}
 }
+/* v128: 검사값이 없는 옛 파일이나 다른 프로그램으로 고친 파일에서, 모양이 깨진 줄이 그대로 저장돼 앱을 새로 열어도 오류가 났음 → 받기 전에 물리침 */
+function validShape128(w){
+ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),all=(m,ok)=>!obj(m)||Object.values(m).every(ok);
+ const bad=!all(w.shelves,s=>obj(s)&&typeof s.id==='string')?'서가':!all(w.devs,obj)?'기기':!all(w.forms,obj)?'양식':!all(w.sorts,obj)?'정렬':w.items.some(a=>a.shelf!=null&&typeof a.shelf!=='string')?'철의 서가':'';
+ if(bad)throw Error(`작업 파일의 ${bad} 자료가 깨져 있어 받지 않았습니다. 보낸 기기에서 다시 저장해 받으세요`)
+}
 async function archiveRead23(f,delta){
  const z=XLSX.CFB.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
  const part=k=>{const a=z.FileIndex.filter(x=>x.name===k);if(a.length!==1)throw Error('백업 구성 오류 · '+k);return new TextDecoder('utf-8',{fatal:true}).decode(a[0].content)};

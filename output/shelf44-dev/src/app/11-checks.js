@@ -22,8 +22,8 @@ function checks(){
       const pv=parseVol(it.vol);if(pv){let g=volG.get(k);if(!g)volG.set(k,g=[]);g.push(pv)}}
     if(it.box!=null&&it.box!==''){let g=boxG.get(String(it.box));if(!g)boxG.set(String(it.box),g=[]);g.push(it)}
   }
-  const dupGroups=[],dupWeak=[],SR48=new Map();
-  const shRank48=sv=>{let m=SR48.get(sv);if(!m){m=new Map();[...I.values()].filter(x=>!x.del&&x.shelf===sv).sort((a,b)=>a.pos-b.pos).forEach((x,i)=>m.set(x.id,i));SR48.set(sv,m)}return m};
+  const dupGroups=[],dupWeak=[],SR48=new Map();let byS=null;/* v128: 중복이 있는 서가마다 전체 철을 다시 훑어, 5만 철에서 한 철 저장에 0.4초가 더 걸렸음 → 서가별로 한 번만 나눔 */
+  const shRank48=sv=>{let m=SR48.get(sv);if(!m){if(!byS){byS=new Map();for(const x of L){const a=byS.get(x.shelf);a?a.push(x):byS.set(x.shelf,[x])}}m=new Map();(byS.get(sv)||[]).sort((a,b)=>a.pos-b.pos).forEach((x,i)=>m.set(x.id,i));SR48.set(sv,m)}return m};
   /* v48 G-7: 묶는 열쇠는 제목·종료연도·부서라 시작연도가 다른 철(해마다 이어 만든 철)도 묶여 거짓 후보가 많았음 → 시작연도가 둘 이상이면 '약한 후보'(dupw)로 따로 두고 접음.
      확실한 묶음부터 보이게: 같은 서가 +2, 같은 서가에서 연이은 자리 +2, 입력 간격 10분 안 +1 */
   for(const [k,g] of dupG){if(!Array.isArray(g)||g.length<2)continue;const gk=g.map(x=>x.id).sort().join(',');if(M.dupIgnore[gk])continue;
