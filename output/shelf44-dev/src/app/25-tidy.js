@@ -98,8 +98,8 @@ $('#bkApply').onclick=async()=>{
   if(f==='shelf'){v=shelfFix32(v);const bad53=shelfBad22(v);if(bad53)return toast(bad53,'w')}  /* v53: 일괄 바꾸기의 서가는 번호 규칙을 안 봐서 범위('01-01~01-05')·한글만·'<…>'도 서가로 들어갔음 */
   const t=now();let n=0;for(const id of TD.sel){const it=I.get(id);if(it&&setF(it,f,v,t)){if(f==='shelf')followMv37(it,v,t);markItem(id);n++}}
   if(f==='task'&&v){/* v37: 같은 이름의 단위과제가 여러 부서에 있으면 그 철 부서의 보존기간 (첫 부서 것을 모두에 넣던 문제) */
-    const tk=M.codes.tasks.filter(x=>x.name===v),one=new Set(tk.map(x=>x.ret)).size===1?tk[0]:null;
-    for(const id of TD.sel){const it=I.get(id);if(!it||it.ret&&it.ret!=='모름')continue;const k=tk.find(x=>x.dept&&x.dept===it.dept)||tk.find(x=>!x.dept)||one;if(k?.ret){setF(it,'ret',k.ret,t);markItem(id)}}}
+    const tk=M.codes.tasks.filter(x=>x.name===tNow58(v)),one=new Set(tk.map(x=>x.ret)).size===1?tk[0]:null;
+    for(const id of TD.sel){const it=I.get(id);if(!it||it.ret&&it.ret!=='모름')continue;const k=tk.find(x=>x.dept&&x.dept===dNow58(it.dept)/* v135: 통합 전 이름이면 보존기간을 못 채우거나 다른 부서 것을 넣었음 */)||tk.find(x=>!x.dept)||one;if(k?.ret){setF(it,'ret',k.ret,t);markItem(id)}}}
   toast(`${n}철을 바꿨습니다`);renderTidy()};
 $('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
 $('#bkOk').onclick=async()=>{if(!await shown113('확정'))return;snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);renderTidy()};
@@ -150,7 +150,7 @@ function openDrawer(id){let it=I.get(id);if(!it)return;TD.cur=id;const d=$('#dra
   <div class="row" style="margin-top:12px"><button class="btn p" id="dSave">저장 <span class="xs">(Enter)</span></button><button class="btn" id="dPrev" ${i>0?'':'disabled'}>◀ 앞</button><button class="btn" id="dNext" ${i>=0&&i<R.length-1?'':'disabled'}>다음 ▶</button>${it.del?'<button class="btn" id="dUndel">되살리기</button>':'<button class="btn w" id="dDel">지우기</button>'}</div>
   <p class="xs mut" style="margin-top:8px">Enter: 저장하고 다음 줄 · Esc: 닫기</p>`;
   d.classList.add('on');
-  sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=$('#dDept').value.trim();return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||t.dept===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
+  sugAttach($('#dDept'),deptSrc);sugAttach($('#dTask'),q=>{const dd=dNow58($('#dDept').value);return matchList(M.codes.tasks.filter(t=>!dd||!t.dept||t.dept===dd).map(t=>({v:t.name,s:retL(t.ret)})),q)});
   const readV88=()=>{const y1=$('#dY1').value.trim(),y2=$('#dY2').value.trim(),r=normRet($('#dRet').value),b=$('#dBox').value.trim(),s=$('#dSerial').value.trim();
     const v={title:$('#dTitle').value.replace(/\s+/g,' ').trim(),y1:parseY(y1),y2:y2?parseY(y2):parseY(y1),vol:$('#dVol').value.trim(),dept:$('#dDept').value.trim(),task:$('#dTask').value.trim(),ret:r||'',box:b===''?null:(/^\d+$/.test(b)?+b:b),shelf:$('#dShelf').value.trim()&&$('#dShelf').value.trim()!==it.shelf?shelfFix32($('#dShelf').value.trim()):it.shelf,reg:$('#dReg').value,regNo:$('#dRegNo').value.trim(),form:$('#dForm').value,serial:s===''?null:+s,cond:$('#dCond').value.split(',').map(x=>x.trim()).filter(Boolean),note:$('#dNote').value.trim(),opinion:$('#dOp').value.trim()};
     {const x={...(it.x||{})};$$('[data-dx]',d).forEach(i=>{if(dx0_88&&i.value===dx0_88[i.dataset.dx])return;/* v88: 안 고친 추가 칸은 지금 값 그대로 */const s=i.value.trim();if(s)x[i.dataset.dx]=s;else delete x[i.dataset.dx]});v.x=x}

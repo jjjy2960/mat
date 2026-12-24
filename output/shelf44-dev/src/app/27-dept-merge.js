@@ -3,6 +3,8 @@
    목록 철은 고르면 새 이름으로 바꾸고(일괄 작업 하나, 원래 이름은 철 이력), 대장 철은 원본을 두고 묶을 때만 새 이름을 쓴다. */
 const dNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('dept',s):s};
 const tNow58=v=>{const s=String(v??'').trim();return s&&M?nmResolve('task',s):s};/* v58: 실과 통일 뒤에도 내보내기에 옛 부서명이 그대로 나왔음 → 통일된 이름으로 */
+/* v135: 기준표에서 단위과제 찾기. 통합 전 이름을 적으면 저장할 때 이름만 새것으로 바뀌고, 보존기간은 앞 철에서 이어받은 값이 그대로 저장됐음(5년 단위과제가 10년으로) → 통합한 이름으로 찾음 */
+function taskRow135(name,dept){const T=M.codes?.tasks||[],d=dNow58(dept),by=n=>T.find(x=>x.name===n&&(!d||x.dept===d))||T.find(x=>x.name===n),raw=String(name??'').trim();return raw?by(tNow58(raw))||by(raw):undefined}
 const dSig58=()=>{if(!M)return '';const A=nmA('dept');let t=0,n=0;for(const k in A){n++;t=Math.max(t,A[k].t||0)}return n+':'+t};
 function dUse58(){const m=new Map();for(const it of I.values()){if(it.del)continue;const v=String(it.dept||'').trim();if(!v)continue;const c=m.get(v)||{l:0,g:0};isLed(it)?c.g++:c.l++;m.set(v,c)}
   for(const d of M.codes.depts||[])if(!m.has(d))m.set(d,{l:0,g:0});return m}

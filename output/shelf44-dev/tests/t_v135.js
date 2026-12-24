@@ -1,4 +1,4 @@
-// v135 [시작]: 같은 이름·기호의 두 기기, 대장 철 없는 배정, 이름 고치기(배정·오늘 실적), 다른 기호일 때 남은 라벨. node t_v135.js <html>
+// v135 [시작]·[입력]: 같은 이름·기호의 두 기기, 대장 철 없는 배정, 이름 고치기(배정·오늘 실적), 다른 기호일 때 남은 라벨. node t_v135.js <html>
 const run=require('./base.js'),D=process.env.DEV||undefined;let bad=0;const ok=(n,c,x)=>{console.log((c?'확인 ':'Error: ')+n+(c?'':' '+JSON.stringify(x??'').slice(0,400)));if(!c)bad++};
 const w=(pg,t)=>pg.waitForTimeout(t),F=process.argv[2];
 const prep=S=>S(()=>[...document.querySelectorAll('.prep35 li')].map(x=>x.textContent).join(' | '));
@@ -22,4 +22,17 @@ const rename=async(S,pg,name,v)=>{await S(n=>{window.__ask61manual=true;/* 시�
   await S(()=>{__slr.M.shelves['88-01'].asg='새 이름'});const b=await rename(S,pg,'고친 이름',1);t=await todo(S);ok('옮기면 [내 서가]가 이어짐',b&&t.카드.some(x=>x.startsWith('rack')&&x.includes('1 / 1칸')),t);
   await S(()=>{__slr.M.devs.x3={code:'Q',name:__slr.M.dev.name,t:1}});const c=await rename(S,pg,'또 다른 이름',1);ok('같은 이름의 다른 기기가 있으면 묻지 않고 배정도 그대로',!c&&await S(()=>__slr.M.shelves['88-01'].asg)==='고친 이름');
   if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* [입력]: 통합 전 이름을 적어도 기준표의 보존기간. 앞 철에서 10년을 이어받은 채로 봄 */
+ const dict=S=>S(()=>{const M=__slr.M;M.codes.depts=['총무과','교무과'];M.codes.tasks=[{dept:'교무과',name:'예산',ret:'3'},{dept:'총무과',name:'예산',ret:'5'},{dept:'',name:'인사',ret:'10'}];M.alias={dept:{'총무팀':{to:'총무과',t:1,m:1}},task:{'예산 업무':{to:'예산',t:1}}};__slr.t16.markMeta()});
+ for(const [n,task,dept] of [['새 이름','예산','총무과'],['단위과제 옛 이름','예산 업무','총무과'],['둘 다 옛 이름','예산 업무','총무팀']])await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await tab('input');await w(pg,200);
+  const put=async(id,v)=>{await pg.fill(id,v);await pg.press(id,'Tab');await w(pg,100)},save=async()=>{await S(()=>document.querySelector('#fSave').click());await w(pg,450)};
+  await put('#fTitle','앞 철');await put('#fY1','2015');await put('#fDept','총무과');await put('#fTask','인사');await put('#fRet','10');await save();const car=await pg.inputValue('#fRet');
+  await put('#fTitle','이번 철');await put('#fY1','2015');await put('#fDept',dept);await put('#fTask',task);await save();const r=await S(()=>[...__slr.I.values()].filter(x=>x.title==='이번 철').map(x=>[x.dept,x.task,x.ret])[0]);ok('입력 보존기간: '+n,/10/.test(car)&&JSON.stringify(r)==='["총무과","예산","5"]',[car,r]);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* [목록 정리] 한꺼번에 바꾸기 */
+ await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await S(()=>{[...__slr.I.values()].forEach((x,i)=>{Object.assign(x,{dept:i?'총무팀':'교무과',task:'',ret:'',ok:false});markItem(x.id)})});await tab('tidy');await w(pg,300);
+  await S(()=>{document.querySelectorAll('#t-tidy tbody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()})});await w(pg,200);await S(()=>{document.querySelector('#bkField').value='task';document.querySelector('#bkVal').value='예산 업무';document.querySelector('#bkApply').click()});await w(pg,400);for(let i=0;i<2;i++){await S(()=>{const m=document.querySelector('#modal.on');if(m)[...m.querySelectorAll('.acts button')].pop()?.click()});await w(pg,250)}
+  const r=await S(()=>[...__slr.I.values()].map(x=>x.dept+':'+x.ret));ok('한꺼번에 바꾸기 보존기간',JSON.stringify(r)==='["교무과:3","총무팀:5"]',r);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* 지난 점검 라벨 번호를 새 철에 적으면 알림(막지는 않음) */
+ await run(F,2,async({S,tab,pg,errs})=>{await S(()=>{const M=__slr.M;M.ledger={fid:'f1',file:'시험.xlsx',n:1,t:1};const y=blankItem('L-0001');Object.assign(y,{dev:'LEDGER',lsn:'A-0009',lr:[],fid:'f1',title:'지난 철',shelf:'01-01',at:1,by:'z'});__slr.I.set(y.id,y);markItem(y.id)});await tab('input');await w(pg,200);
+  const t=async id=>{await pg.fill('#fId',id);await pg.fill('#fTitle','새 철');await w(pg,150);return pg.textContent('#fWarn')};const a=await t('A-0009'),b=await t('A-0010');ok('지난 점검 라벨 번호 알림',a.includes('지난 점검')&&!b.includes('지난 점검'),[a,b]);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
  console.log(bad?'Error: '+bad+'건 어긋남':'모두 확인')})();

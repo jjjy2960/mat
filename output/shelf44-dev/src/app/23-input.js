@@ -201,7 +201,7 @@ $('#form').addEventListener('compositionstart',()=>composing50=true);
 $('#form').addEventListener('compositionend',()=>{composing50=false;checkForm()});
 function checkForm(){if(composing50)return [];const w=[];const v=formVals();preview50(v);const idp=parseId(fEl('Id').value);
   if(!idp)w.push('임시번호 모양이 다릅니다 (예: A-0042)');
-  else if(F.mode==='new'){const ex=I.get(idp.id);if(ex&&!ex.del)w.push(`${idp.id}${jo131(idp.id,'은','는')} 이미 입력했습니다 (${ex.title||'제목 없음'}, 서가 ${ex.shelf}). 저장하면 고치기로 엽니다`)}
+  else if(F.mode==='new'){const ex=I.get(idp.id);if(ex&&!ex.del)w.push(`${idp.id}${jo131(idp.id,'은','는')} 이미 입력했습니다 (${ex.title||'제목 없음'}, 서가 ${ex.shelf}). 저장하면 고치기로 엽니다`);else if(ledIds134()?.has(idp.id))w.push(`${idp.id}${jo131(idp.id,'은','는')} 지난 점검 때 붙인 번호로 대장에 있습니다. 이 철에 그 라벨이 붙어 있으면 [대장 점검]에서 찾으세요`)/* v135: 지난 점검 라벨 번호를 새 철에 적어도 알리지 않아 같은 번호가 두 철에 남았음 */}
   else if(idp.id!==F.id){const ex=I.get(idp.id);if(ex&&!ex.del)w.push(`${idp.id}${jo131(idp.id,'은','는')} 다른 철이 씁니다`)}
   if(fEl('Ret').value.trim()&&normRet(fEl('Ret').value)===null)w.push('보존기간은 1·3·5·10·30·준영구·영구·모름 중 하나');
   {const ty=tYear(v.title);if(tyOff(ty,v.y1,v.y2,0))w.push(`제목의 연도(${ty[0]}${ty[1]!==ty[0]?'~'+ty[1]:''})와 생산연도가 다릅니다${tyOff(ty,v.y1,v.y2,1)?'':' (귀속·학년도라 맞으면 그대로 저장)'}`)}
@@ -220,7 +220,7 @@ function fieldErr(el,msg){clearErr();el.classList.add('bad');el.setAttribute('ar
 async function saveForm(){if(saving13||choosing13)return; saving13=true;try{return await write13()}finally{saving13=false}}
 async function write13(){if(M&&!AccessQ.allow('입력'))return;
   /* v22: 단위과제 칸에서 바로 Enter로 저장해도 기준표의 보존기간을 채움(Tab으로 넘길 때와 같게) */
-  if(M&&F.mode!=='edit'/* v70 */&&!fEl('Ret').value.trim()&&fEl('Task').value.trim()){const n=fEl('Task').value.trim(),d=fEl('Dept').value.trim(),t=M.codes.tasks.find(x=>x.name===n&&(!d||x.dept===d))||M.codes.tasks.find(x=>x.name===n);if(t?.ret){fEl('Ret').value=retL(t.ret);paintChips()}}
+  if(M&&F.mode!=='edit'/* v70 */&&!fEl('Ret').value.trim()&&fEl('Task').value.trim()){const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t?.ret){fEl('Ret').value=retL(t.ret);paintChips()}}
   /* v56(B1): 마지막 글자를 조합하는 중 [저장]을 누르면 아무 반응이 없었음 → 칸을 놓아 조합을 끝낸 뒤 이어서 저장 */
   if(composing50){const a=document.activeElement;if(a&&a.blur)a.blur();await new Promise(r=>setTimeout(r,80));composing50=false}
   if(busyImport||READONLY||LOCK_LOST||!M){/* v70: 아무 반응 없이 끝나 저장된 줄 알고 계속 입력했음 */if(M)toast(busyImport?'파일을 합치는 중입니다. 끝난 뒤 다시 저장하세요':LOCK_LOST?'다른 창이 이 조사를 열어 이 창에서는 저장할 수 없습니다. 이 철은 저장되지 않았습니다':'읽기 전용이라 저장할 수 없습니다. 이 철은 저장되지 않았습니다','w');return}
@@ -615,7 +615,7 @@ fEl('Y1').addEventListener('input',()=>{const a=yy2(fEl('Y1').value);if(/^\d{4}$
   e.addEventListener('keydown',()=>{fresh=false});e.addEventListener('blur',()=>{fresh=false})});
 ['Y1','Y2'].forEach(k=>fEl(k).addEventListener('blur',()=>{const v=fEl(k).value;if(parseY(v)==='미상')fEl(k).value='미상';else if(/^\d{2}$/.test(v.trim()))fEl(k).value=yy2(v)}));
 fEl('Ret').addEventListener('blur',()=>{const r=normRet(fEl('Ret').value);if(r)fEl('Ret').value=retL(r)});
-fEl('Task').addEventListener('change',()=>{const t=M.codes.tasks.find(x=>x.name===fEl('Task').value.trim()&&(!fEl('Dept').value||x.dept===fEl('Dept').value.trim()))||M.codes.tasks.find(x=>x.name===fEl('Task').value.trim());if(t){if(t.ret){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55(A4): 작업자가 고른 보존기간을 단위과제를 고르는 순간 말없이 덮어쓰던 것 → 비었거나 앞 철에서 이어받은 값만 바꾸고, 직접 고른 값은 두고 알림 */
+fEl('Task').addEventListener('change',()=>{const t=taskRow135(fEl('Task').value,fEl('Dept').value);if(t){if(t.ret){const cur=fEl('Ret').value.trim(),want=retL(t.ret);/* v55(A4): 작업자가 고른 보존기간을 단위과제를 고르는 순간 말없이 덮어쓰던 것 → 비었거나 앞 철에서 이어받은 값만 바꾸고, 직접 고른 값은 두고 알림 */
     if(!cur||F.carried.ret||normRet(cur)===t.ret){fEl('Ret').value=want;if(F.carried.ret){F.carried.ret=0;paintCarried()}paintChips()}
     else toast(`보존기간은 고른 값(${cur})을 그대로 둡니다. 기준표의 이 단위과제는 ${want}입니다`,'w',{label:want+'로 바꾸기',fn:()=>{fEl('Ret').value=want;paintChips();checkForm()}})}if(!fEl('Dept').value&&t.dept)fEl('Dept').value=t.dept}checkForm()});
 fEl('Id').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const p=parseId(fEl('Id').value);if(p){fEl('Id').value=p.id;const ex=I.get(p.id);if(ex&&!ex.del&&F.mode==='new'){/* v39: 묻지 않고 열어 복귀가 꺼져 있으면 적던 새 철이 사라졌음 → 다른 입구와 같이 openEditAsk22 */openEditAsk22(p.id).then(ok=>{if(!ok){fEl('Id').focus();fEl('Id').select()}});return}}fEl('Title').focus()}});
