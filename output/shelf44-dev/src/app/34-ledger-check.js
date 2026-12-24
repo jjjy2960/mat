@@ -35,7 +35,7 @@ async function ledBook(f){
   let buf=await readBuf(f);
   /* v118: 작업 파일이나 빈 파일을 골라도 '머리글을 찾지 못했습니다'라고만 했음 */
   if(!buf.byteLength)throw Error('빈 파일입니다. 대장 엑셀 파일을 다시 받아 고르세요');
-  if(/^\s*\{/.test(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(16,buf.byteLength))).replace(/^\uFEFF/,'')))throw Error('조사 작업 파일을 고르셨습니다. 대장은 엑셀 파일(.xlsx)로 고르세요. 다른 기기의 작업 파일은 [시작]의 [다른 기기 작업 파일 합치기]에서 엽니다');
+  if(/^\s*\{/.test(new TextDecoder().decode(new Uint8Array(buf,0,Math.min(16,buf.byteLength))).replace(/^\uFEFF/,'')))throw Error('조사 작업 파일을 고르셨습니다. 대장은 엑셀 파일(.xlsx)로 고르세요. 다른 기기의 작업 파일은 [시작]의 [다른 직원 파일 합치기]에서 엽니다');
   if(!/\.xls[xm]$/i.test(f.name)){ /* 옛 .xls: SheetJS로 읽어 .xlsx로 바꿈 (서식은 일부 빠짐) */
     if(typeof XLSX==='undefined')throw new Error('옛 엑셀(.xls) 도구를 불러오지 못했습니다');
     const w=XLSX.read(buf,{type:'array'});buf=XLSX.write(w,{bookType:'xlsx',type:'array'})}
@@ -50,7 +50,7 @@ function ledPickAll(wb){const all=[];
 /* 결과 칸이 없는 대장: 오른쪽 끝에 ‘전수조사 결과’ 6칸을 붙임 */
 function ledAddCols(F,leaves=['점검결과','실제 서가번호','비고','점검일시','점검자','자동검사','실물 권수'],srcs=['chk','real','cnote','cAt','cBy','cflags','qty'],w=[10,10,22,16,9,22,9],grp='전수조사 결과'/* v134: ''이면 묶음 머리글 없이 한 칸씩 */){
   const first=F.nc+1;const hs=F.hs,he=F.he;
-  const hst=(F.top.find(x=>x.r===he)||F.top[F.top.length-1]).cells.slice(-1)[0];const sty=hst&&hst.s?clone(hst.s):clone(DEFST);
+  const hst=(F.top.find(x=>x.r===he)||F.top[F.top.length-1]).cells.slice(-1)[0];/* v143: 끝 칸이 합쳐진 칸이면 서식이 비어 있어 덧붙인 결과 열 머리글에 테두리·색이 없고 글이 잘렸음 → 서식이 있는 끝 머리글을 본뜸 */const hs143=[hst,...F.top.filter(x=>x.r>=hs&&x.r<=he).reverse().flatMap(x=>x.cells.slice().reverse())].find(c=>c&&c.s&&(c.s.border&&Object.keys(c.s.border).length||c.s.fill?.fgColor)),sty=clone(hs143?hs143.s:hst&&hst.s||DEFST);sty.alignment={...sty.alignment,horizontal:'center',vertical:'middle',wrapText:true};delete sty.alignment.shrinkToFit;
   for(const tr of F.top)for(let k=0;k<leaves.length;k++)tr.cells.push(tr.r<hs?{v:null,s:{}}:{v:tr.r===hs?(he>hs&&grp?grp:leaves[k]):(grp&&tr.r===hs+1?leaves[k]:null),s:clone(sty)});
   leaves.forEach((l,k)=>{const c=first+k;F.cols.push({c,letter:colL(c),label:grp?grp+' › '+l:l,leaf:l,grp,top:'',nice:l,src:srcs[k]});F.widths.push(w[k]);if(F.dstyle)F.dstyle.push(clone(F.dstyle[F.dstyle.length-1]||DEFST))});
   if(he>hs&&!grp)for(let k=0;k<leaves.length;k++)F.merges.push([hs,first+k,he,first+k]);else if(he>hs){if(leaves.length>1)F.merges.push([hs,first,hs,first+leaves.length-1]);if(he>hs+1)for(let k=0;k<leaves.length;k++)F.merges.push([hs+1,first+k,he,first+k])}
@@ -153,7 +153,7 @@ async function ledLoad(){
   markMeta();ver++;await flush();CKS.shelf='';renderAll();
   toast(`대장 ${n.toLocaleString()}철을 불러왔습니다${cont?` (점검 결과 ${G[use].n.toLocaleString()}건 이어받음)`:''}${skipX?` · 지난번 대장외 ${skipX}줄은 대장 철로 넣지 않았습니다`:''}${badY||badR?` · 연도를 읽지 못한 철 ${badY}, 보존기간을 읽지 못한 철 ${badR} (대장 점검에서 고칠 수 있음)`:''}`,badY||badR?'w':'');
   /* v61: 지난 결과 파일의 '대장외' 줄은 대장 철이 아니라 불러오지 않음 → 이대로 저장하면 결과 엑셀에서 빠진다는 것을 분명히 알림 */
-  if(skipX&&!uiBusy())await modal(`<h3>지난번 대장외 철 ${skipX}줄</h3><p>불러온 결과 파일에 <b>대장에 없는 철(대장외) ${skipX}줄</b>이 있습니다. 이 줄은 대장 철이 아니어서 불러오지 않았습니다.</p><p>이대로 점검 결과 엑셀을 저장하면 <b>그 ${skipX}철은 결과 파일에서 빠집니다.</b> 지난번 철까지 함께 남기려면 지난 조사의 <b>작업 파일</b>을 [다른 기기 작업 파일 합치기]로 넣으세요.</p>`,[{label:'알겠습니다',v:1,cls:'p'}])}
+  if(skipX&&!uiBusy())await modal(`<h3>지난번 대장외 철 ${skipX}줄</h3><p>불러온 결과 파일에 <b>대장에 없는 철(대장외) ${skipX}줄</b>이 있습니다. 이 줄은 대장 철이 아니어서 불러오지 않았습니다.</p><p>이대로 점검 결과 엑셀을 저장하면 <b>그 ${skipX}철은 결과 파일에서 빠집니다.</b> 지난번 철까지 함께 남기려면 지난 조사의 <b>작업 파일</b>을 [다른 직원 파일 합치기]로 넣으세요.</p>`,[{label:'알겠습니다',v:1,cls:'p'}])}
 /* v32: 대장 연도 칸 값에서 연도 하나 (날짜·'2019년'·'2012.3' 포함). 비면 null, 미상이면 '미상', 못 읽으면 NaN */
 /* v39: 대장 연도 칸 읽기 규칙 하나(G-1). 대장 불러오기와 지난 결과 비교(39-compare-past.js)가 함께 씀. col(k)→열 번호, val(c)→칸 값
    y1/y2/yr 칸, 종료연도만 있고 한 칸 연도(yr)가 있으면 그것이 시작연도, yr 하나뿐이면 첫 해·끝 해, 종료연도가 비면 시작연도 */

@@ -68,7 +68,7 @@ $('#rpXlsx').onclick=async()=>{const r=rpData(rpDay());
   await xlsxSave(`일일보고_${fileSafe(M.name)}_${r.day}.xlsx`,[
    {name:'입력자별',title:`일일 작업 보고 ${r.day} · ${M.org||''} ${M.name}`,cols:[{name:'입력자',w:14},{name:'철 수',w:8},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8},{name:'실제 입력(분)',w:12},{name:'시간당 철',w:10}],
     rows:r.who.map(g=>[g.who,g.n,shelfRanges(g.sh),hmOf(g.a),hmOf(g.b),g.act||'',g.rate??'']).concat([['합계',r.D.length,'완료한 서가: '+(shelfRanges(r.doneDay.map(s=>s.id))||'없음'),'','','','']])},
-   {name:'요약',cols:[{name:'항목',w:22},{name:'값',w:40,wrap:1}],rows:[...r.iss.map(([n,v])=>['이날 '+n,v]),[isLedSurvey()?'누적 입력·점검':'누적 입력',r.cum],['완료한 서가',`${r.doneAll.length} / ${r.S.length}`],['확정(현재)',r.ok],['상자(현재)',r.boxes],['특이사항',r.note]]},
+   {name:'요약',cols:[{name:'항목',w:36},{name:'값',w:40,wrap:1}],rows:[...r.iss.map(([n,v])=>['이날 '+n,v]),[isLedSurvey()?'누적 입력·점검':'누적 입력',r.cum],['완료한 서가',`${r.doneAll.length} / ${r.S.length}`],['확정(현재)',r.ok],['상자(현재)',r.boxes],['특이사항',r.note]]},
    {name:'이날 입력한 철',cols:[{name:'임시번호',w:10},{name:'서가',w:9},{name:'기록물철 제목',w:46,wrap:1},{name:'생산연도(시작)',w:9},{name:'생산연도(종료)',w:9},{name:'생산부서',w:14},{name:'단위과제',w:20},{name:'보존기간',w:9},{name:'입력자',w:10},{name:'입력 시각',w:8}],
     rows:r.D.slice().sort((a,b)=>a.at-b.at).map(x=>[x.id,x.shelf,titleV(x),x.y1??'',x.y2??'',dNow58(x.dept),tNow58(x.task),retL(x.ret),x.by||'',hmOf(x.at)])},
    ...(r.K.length?[{name:'이날 대장 점검',cols:[{name:'점검자',w:12},{name:'철 수',w:8},{name:'있음',w:8},{name:'없음',w:8},{name:'위치다름',w:9},{name:'서가',w:40,wrap:1},{name:'처음',w:8},{name:'마지막',w:8}],

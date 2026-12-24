@@ -23,7 +23,7 @@ const AccessQ=(()=>{
   flushLog();const {el}=PanelQ.start('작업 기록','workQ');
   el.insertAdjacentHTML('beforeend',`<section><b>작업 이력 · ${esc(M.dev.name)}</b><p class="sm">합치기·복원·일괄 처리 같은 관리 작업 기록이 이 브라우저에 남습니다.</p>
   <button class="btn s" id="logQ">작업 이력 ${get('log',[]).length}건 저장</button></section>
-  <section><b>바뀐 것만 나눠 저장</b><p>동일 기준본을 사용한 기기끼리만 합칠 수 있습니다. 받은 ZIP은 그대로 [다른 기기 작업 파일 합치기]에 고르면 안의 조각을 모두 합칩니다. 압축을 풀었다면 안의 delta-….json 조각을 모두 함께 고르세요. 일부만 고르면 나머지 변경이 빠집니다.<!-- v39: 변경분 ZIP을 바로 읽게 되어 문구를 맞춤(J-2) --></p><div class="qline"><select aria-label="조각당 철 수" id="sizeQ"><option value="500">500철</option><option value="2000">2,000철</option><option value="5000">5,000철</option></select><button class="btn" id="splitQ">변경분 ZIP 저장</button></div><small role="status" id="partsQ"></small></section>`);
+  <section><b>바뀐 것만 나눠 저장</b><p>동일 기준본을 사용한 기기끼리만 합칠 수 있습니다. 받은 ZIP은 그대로 [다른 직원 파일 합치기]에 고르면 안의 조각을 모두 합칩니다. 압축을 풀었다면 안의 delta-….json 조각을 모두 함께 고르세요. 일부만 고르면 나머지 변경이 빠집니다.<!-- v39: 변경분 ZIP을 바로 읽게 되어 문구를 맞춤(J-2) --></p><div class="qline"><select aria-label="조각당 철 수" id="sizeQ"><option value="500">500철</option><option value="2000">2,000철</option><option value="5000">5,000철</option></select><button class="btn" id="splitQ">변경분 ZIP 저장</button></div><small role="status" id="partsQ"></small></section>`);
   const q=k=>el.querySelector('#'+k+'Q');
   q('split').onclick=async()=>{
    q('split').disabled=true;q('parts').textContent='변경분을 확인하고 있습니다';

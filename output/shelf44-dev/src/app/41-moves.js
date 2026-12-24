@@ -119,7 +119,9 @@ function union34(x,y){
 }
 /* v88: 이동 계획 칸. 계획을 세우거나 취소하는 것은 철 내용을 바꾸지 않으므로 서가 승인을 풀지 않음 */
 const MOVEF88=new Set(['to','mvd','mvBy','mvFrom','leg34','moves34','ords']),noInv88=new Map();
-function record34(x,action,from,to,method,note='',t=now()){
+/* v143: 옮긴 철의 칸(면·칸)도 적음. 안 적으면 비움(옛 칸이 새 서가의 칸처럼 보이지 않게) */
+function setPl143(x,pl,t){setF(x,'place27',pl||(x.place27?'':x.place27),t);if(pl)x.ft.place27=Math.max(x.ft.place27||0,x.ft.shelf||0)/* 같은 칸 이름이면 setF가 시각을 안 바꿔 옛 칸으로 여김 */}
+function record34(x,action,from,to,method,note='',t=now(),pl=''){
  const last=current34(x),ref=last?.id||null;
  if(action==='plan'||action==='cancel'){noInv88.set(x.id,x.shelf+'|'+(x.real||''));queueMicrotask(()=>noInv88.delete(x.id))}
  if(action==='plan'){
@@ -134,11 +136,11 @@ function record34(x,action,from,to,method,note='',t=now()){
  }else if(action==='wait'){
  const e=push34(x,'move',from,to,method,{ref,note},t);
  setF(x,'mvFrom',from,t);setF(x,'mvd',t,t);setF(x,'mvBy',M.dev.name,t);setF(x,'leg34',e.id,t);
- if(!isLed(x))setF(x,'shelf',to,t)
+ if(!isLed(x))setF(x,'shelf',to,t);setPl143(x,pl,t)
  }else if(action==='done'){
  push34(x,'undo',to,from,method,{ref,note},t);
  setF(x,'mvd',null,t);setF(x,'mvBy','',t);setF(x,'leg34',last?.ref||null,t);
- if(!isLed(x)&&from)setF(x,'shelf',from,t)
+ if(!isLed(x)&&from)setF(x,'shelf',from,t);setPl143(x,'',t)
  }
 }
 function reviewResult34(x,leg=active34(x)){
@@ -351,7 +353,7 @@ function focus36(){
  document.body.classList.toggle('field36',!!(active&&uiMode()==='field'));update44();
  if(!active||$('#tools36'))return;
  const head=document.createElement('div');head.id='tools36';
- head.innerHTML='<button class="btn" id="refresh36">새로 고침</button><button class="btn" id="save36">마감 점검</button>';
+ head.innerHTML='<button class="btn" id="refresh36">새로 고침</button><button class="btn" id="save36">끝내기 전 확인</button>';
  host.prepend(head);
  $('#refresh36').onclick=refresh321;$('#save36').onclick=finish32
 }
@@ -455,7 +457,7 @@ function renderMove(){
  old.replaceChildren();
  const d=moveData33(),names=[...d.places.keys()].sort(ncmp),v=p.view,plan=v==='plan',waiting=v==='wait',map=waiting?d.wait:d.done;
  p.waitCount=d.pending;p.doneCount=d.finished;status28();const place=s=>d.places.get(s)||{q:0,skip:0,rows:[]};
- if(!p.from||!d.places.has(p.from))p.from=[CKS.shelf,curShelf()].find(s=>s&&place(s).rows.length)||names.find(s=>place(s).rows.length)||names[0]||'';
+ if((!p.from||!d.places.has(p.from))&&!map.has(route33(p.from,p.to))/* v143: 등록 안 된 서가가 다 옮겨져 비면 방금 옮긴 경로를 버리고 다른 경로를 보여 줬음 */)p.from=[CKS.shelf,curShelf()].find(s=>s&&place(s).rows.length)||names.find(s=>place(s).rows.length)||names[0]||'';
  let routes=plan||v==='review'||v==='history'?[]:[...map.keys()].sort(ncmp);
  if(!plan&&routes.length&&!map.has(route33(p.from,p.to))){[p.from,p.to]=JSON.parse(routes.find(k=>JSON.parse(k)[0]===p.from)||routes[0]);clean33(p)}
  if(plan&&p.from===p.to)p.to='';
@@ -508,7 +510,7 @@ function renderMove(){
  $('#page33').innerHTML='<span>'+filtered.length.toLocaleString()+'철 · 선택 <b id="n33"></b></span><button id="jump33" class="btn s">'+(plan?'도착지 ↓':'처리 ↓')+'</button><button class="btn s" id="clear33">선택 해제</button>'+(n>1?'<button class="btn s" id="prev33" '+(!p.page?'disabled':'')+'>이전</button>'+(p.page+1)+'/'+n+'<button class="btn s" id="next33" '+(p.page===n-1?'disabled':'')+'>다음</button>':'');
  $('#jump33').onclick=()=>{$('#move33 aside').scrollIntoView({block:'start'})};$('#clear33').onclick=()=>{p.ids.clear();rows()};
  if(n>1)for(const [id,step] of [['prev33',-1],['next33',1]])$('#'+id).onclick=()=>{p.page+=step;rows();$('#page33').scrollIntoView({block:'center'})};
- $('#rows33').scrollTop=0;$('#rows33').innerHTML=filtered.slice(p.page*size,(p.page+1)*size).map(x=>`<label class="pick33"><input type="checkbox" data-row33="${esc(x.id)}" ${p.ids.has(x.id)?'checked':''} ${plan&&d.blocked.has(x.id)?'disabled':''}><span>${badge37(x)}<small>${isLed(x)?'연번 '+esc(x.lsn??x.n)+' · ':''}${esc(x.id)} · ${esc(x.dept||'')} ${esc(yrs(x))}</small><strong>${esc(title33(x))}</strong><small>${v==='done'?esc(x.mvBy||'')+' · '+esc(fmtT(x.mvd)):d.blocked.has(x.id)?'점검 상태·충돌 확인 필요':isLed(x)?esc(x.chk||'미점검')+' · 대장 '+esc(x.shelf||'-'):'대장 외'}${hasPack(x)?' · 상자 '+esc(packOf(x)):''}</small></span><b>${qtyOf(x)}권</b></label>`).join('')||'<p class="hint33">'+(q?'검색 결과가 없습니다.':plan?'선택할 철이 없습니다. 점검 상태와 배치 대기를 확인하세요.':waiting?'배치를 기다리는 철이 없습니다.':'아직 완료된 이동이 없습니다.')+'</p>';
+ $('#rows33').scrollTop=0;$('#rows33').innerHTML=filtered.slice(p.page*size,(p.page+1)*size).map(x=>`<label class="pick33"><input type="checkbox" data-row33="${esc(x.id)}" ${p.ids.has(x.id)?'checked':''} ${plan&&d.blocked.has(x.id)?'disabled':''}><span>${badge37(x)}<small>${isLed(x)?'연번 '+esc(x.lsn??x.n)+' · ':''}${esc(x.id)} · ${esc(x.dept||'')} ${esc(yrs(x))}</small><strong>${esc(title33(x))}</strong><small>${v==='done'?(placeOf141(x)?'<b>'+esc(placeOf141(x))+'</b> · ':'')+esc(x.mvBy||'')+' · '+esc(fmtT(x.mvd)):d.blocked.has(x.id)?'점검 상태·충돌 확인 필요':isLed(x)?esc(x.chk||'미점검')+' · 대장 '+esc(x.shelf||'-'):'대장 외'}${hasPack(x)?' · 상자 '+esc(packOf(x)):''}</small></span><b>${qtyOf(x)}권</b></label>`).join('')||'<p class="hint33">'+(q?'검색 결과가 없습니다.':plan?'선택할 철이 없습니다. 점검 상태와 배치 대기를 확인하세요.':waiting?'배치를 기다리는 철이 없습니다.':'아직 완료된 이동이 없습니다.')+'</p>';
  $('#bulk33').disabled=!filtered.length;$('#bulk33').textContent=q?'검색 결과 선택':'전체 선택';
  review()
  }
@@ -557,15 +559,17 @@ function renderMove(){
  const msg=action==='plan'?'[계획 저장]은 위치를 바꾸지 않습니다. 실물을 옮긴 뒤 ‘옮길 차례’에서 [옮겼습니다]를 누르세요. 이미 옮겼으면 [이미 옮겼습니다]를 누르세요.':action==='wait'?'실물을 옮길 서가에 놓았는지 확인하세요.':action==='done'?'실물을 원래 서가로 되돌렸는지 확인하세요. 기록은 ‘옮길 차례’로 돌아갑니다.':'고른 철의 계획만 지웁니다. 지금 위치는 바뀌지 않습니다.';
  const destNew=plan&&(!M.shelves[to]||M.shelves[to].del),pack=a.some(hasPack),signed=[from,to].some(s=>['승인','요청'].includes(M.shelves[s]?.sign?.state));
  const z=action==='cancel'?null:compare36(from,to,d,a,action);
- const ok=await modal('<h3>'+kind+'</h3><div class="path33"><b>'+esc(from)+'</b> → <b>'+esc(to)+'</b></div><p><b>'+a.length+'철 · '+qty(a)+'권</b> '+(match35&&a.some(x=>!match35.has(x.id))?' · 검색 밖 '+a.filter(x=>!match35.has(x.id)).length+'철 포함':'')+(destNew?' · 새 서가 생성':'')+'</p><p>'+msg+'</p>'+(z?diff36(z):'')+(pack?'<p class="notice33">상자에 담긴 철이 있습니다. 상자 자체를 옮기려면 고급 · 상자에서 처리하세요.</p>':'')+(signed?'<p class="notice33">이미 승인·요청된 서가는 재검토로 바뀝니다.</p>':'')+'<label class="fld">이동 사유·방법 (선택)<input id="memo34" maxlength="300" placeholder="예시  보존기간별 재배치 · 3번 상자"></label><details><summary>선택 내역 확인</summary>'+a.slice(0,60).map(x=>'<p>'+esc(x.id)+' · '+esc(title33(x))+'</p>').join('')+(a.length>60?'앞 60철 표시':'')+'</details>',[{label:'취소',v:null},...(action==='plan'?[{label:'이미 옮겼습니다 (바로 완료)',v:2}]:[]),{label:kind,v:1,cls:action==='cancel'||action==='done'?'w':'p'}]);/* v67: 계획 저장 → 옮길 차례에서 같은 철을 다시 골라 완료, 두 번 하던 것을 이미 옮긴 경우 한 번에 */
+ const ok=await modal('<h3>'+kind+'</h3><div class="path33"><b>'+esc(from)+'</b> → <b>'+esc(to)+'</b></div><p><b>'+a.length+'철 · '+qty(a)+'권</b> '+(match35&&a.some(x=>!match35.has(x.id))?' · 검색 밖 '+a.filter(x=>!match35.has(x.id)).length+'철 포함':'')+(destNew?' · 새 서가 생성':'')+'</p><p>'+msg+'</p>'+(z?diff36(z):'')+(pack?'<p class="notice33">상자에 담긴 철이 있습니다. 상자 자체를 옮기려면 고급 · 상자에서 처리하세요.</p>':'')+(signed?'<p class="notice33">이미 승인·요청된 서가는 재검토로 바뀝니다.</p>':'')+(action==='plan'||action==='wait'?'<div class="pl143"><label class="fld">놓은 칸 (선택)<input id="lv143" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 2" value="'+esc(p.pl143?.[0]===to?p.pl143[2]:'')+'"></label><label class="fld">면 (선택)<input id="sd143" maxlength="12" placeholder="예: A면" value="'+esc(p.pl143?.[0]===to?p.pl143[1]:'')+'"></label><p class="hint33">'+(a.length>1?'고른 '+a.length+'철에 모두 같은 칸을 적습니다. 칸이 다르면 나눠서 옮기세요.':'옮길 서가의 몇 번째 칸인지 적습니다.')+'</p></div>':'')+'<label class="fld">이동 사유·방법 (선택)<input id="memo34" maxlength="300" placeholder="예시  보존기간별 재배치 · 3번 상자"></label><details><summary>선택 내역 확인</summary>'+a.slice(0,60).map(x=>'<p>'+esc(x.id)+' · '+esc(title33(x))+'</p>').join('')+(a.length>60?'앞 60철 표시':'')+'</details>',[{label:'취소',v:null},...(action==='plan'?[{label:'이미 옮겼습니다 (바로 완료)',v:2}]:[]),{label:kind,v:1,cls:action==='cancel'||action==='done'?'w':'p'}]);/* v67: 계획 저장 → 옮길 차례에서 같은 철을 다시 골라 완료, 두 번 하던 것을 이미 옮긴 경우 한 번에 */
  if(!ok||lock33)return;
- const note67=$('#memo34')?.value.trim()||'';
+ const note67=$('#memo34')?.value.trim()||'',lv143=$('#lv143')?.value.trim()||'',sd143=$('#sd143')?.value.trim()||'';
+ if($('#lv143')?.validity.badInput||lv143&&!/^[1-9]\d*$/.test(lv143))return toast('칸은 1, 2처럼 숫자로 적으세요','w');
+ const pl143=[sd143,lv143&&lv143+'칸'].filter(Boolean).join(' ');p.pl143=action==='plan'&&ok===1&&pl143?[to,sd143,lv143]:null;/* 계획만 저장하면 다음 [옮겼습니다] 창에 미리 채움 */
  if(READONLY||LOCK_LOST||busyImport||M!==base||ver!==orig||TAB!=='move')return toast(why131(),'w');
  lock33=true;
  try{
  await flush();
  if(saveErr||STORE_BAD||pendItems.size||metaUns&&mode==='idb'||M!==base||ver!==orig||LOCK_LOST||busyImport||TAB!=='move')throw Error('저장 상태 또는 작업 변경 확인 필요');
- const stage=stage33(a,action,from,to,d,note67);
+ const stage=stage33(a,action,from,to,d,note67,pl143);
  if(z&&action!=='plan'){
  z.batch=uid();
  for(const x of a){const y=stage.items.get(x.id),event=y.moves34.at(-1);
@@ -576,7 +580,7 @@ function renderMove(){
  if(z?.batch)lsSet(uxKey()+':receipt36',JSON.stringify(z));
  let now67=false;
  if(action==='plan'&&ok===2){/* v67: 방금 저장한 계획을 이어서 완료로. 실패하면 계획만 남고 ‘옮길 차례’에서 다시 누르면 됨 */
-  const d2=moveData33(),a2=a.map(x=>I.get(x.id)),z2=compare36(from,to,d2,a2,'wait'),st2=stage33(a2,'wait',from,to,d2,note67);
+  const d2=moveData33(),a2=a.map(x=>I.get(x.id)),z2=compare36(from,to,d2,a2,'wait'),st2=stage33(a2,'wait',from,to,d2,note67,pl143);
   z2.batch=uid();for(const x of a2){const y=st2.items.get(x.id),event=y.moves34.at(-1);if(locOf(y)!==z2.dst||event.to!==z2.dst||event.from!==z2.src)throw Error('옮긴 결과가 예상과 다릅니다. 계획은 저장했으니 [옮길 차례]에서 다시 눌러 주세요');event.batch36=z2.batch;z2.t=event.t}
   await commitStage(st2);lsSet(uxKey()+':receipt36',JSON.stringify(z2));now67=true}
  clean33(p);
@@ -590,7 +594,7 @@ function renderMove(){
  $('#apply33').onclick=()=>run(v);if(waiting)$('#cancel33').onclick=()=>run('cancel');
  $('#sheet33').onclick=moveXlsx;rows()
 }
-function stage33(rows,action,from,to,d,note=''){
+function stage33(rows,action,from,to,d,note='',pl=''){
  const base=M,old=I,meta=clone(M),items=new Map(I),ids=new Set(),t=now();
  function copy(x){if(ids.has(x.id))throw Error('중복 선택');const it=clone(x);items.set(it.id,it);ids.add(it.id);return it}
  function finish(x){versionItem(x);for(const s of [x.shelf,x.real,x.to,from,to])if(s)invalidate(s)}
@@ -600,10 +604,10 @@ function stage33(rows,action,from,to,d,note=''){
  for(const a of rows){
  if(!a||a.del||old.get(a.id)!==a||a.ledOf||(action==='plan'?locOf(a)!==from||!!a.to&&!a.mvd:mvFromOf(a)!==from||!!a.mvd!==(action==='done')||a.to!==to))throw Error('이동 대상이 달라졌습니다');
  const x=copy(a);
- record34(x,action,from,to,'서가 이동',note,t);
+ record34(x,action,from,to,'서가 이동',note,t,pl);
  if(action==='wait'||action==='done'){
  const done=action==='wait';
- for(const a2 of d.kids.get(a.id)||[]){const child=copy(a2);if(done&&ordAt136(child,to)!=null)setOrd136(child,to,null,t);/* v136: 권별 철은 대장 철을 따라감 */setF(child,'shelf',done?to:from,t);push34(child,done?'move':'undo',done?from:to,done?to:from,'권별 이동 · '+x.id,{note,ref:x.leg34},t);finish(child)}
+ for(const a2 of d.kids.get(a.id)||[]){const child=copy(a2);if(done&&ordAt136(child,to)!=null)setOrd136(child,to,null,t);/* v136: 권별 철은 대장 철을 따라감 */setF(child,'shelf',done?to:from,t);setPl143(child,done?pl:'',t);push34(child,done?'move':'undo',done?from:to,done?to:from,'권별 이동 · '+x.id,{note,ref:x.leg34},t);finish(child)}
  }
  finish(x)
  }
@@ -678,15 +682,15 @@ function setMoved(it,on,how68){if(held37().has(it.id)){toast(`${it.id} 점검 �
 async function moveXlsx(){const P=movePlanned().sort((a,b)=>ncmp(mvFromOf(a),mvFromOf(b))||ncmp(a.to,b.to)||toOrd136(a)-toOrd136(b));if(!P.length)return;const no136=putNo136(P);
   const totals33=new Map();for(const x of P){const f=mvFromOf(x);let a=totals33.get(f);if(!a)totals33.set(f,a=[0,0]);a[0]++;if(x.mvd)a[1]++}
  const rows=[];let g=null;for(const x of P){const f=mvFromOf(x);if(f!==g){g=f;const a=totals33.get(f);rows.push({grp:`보낼 서가 ${f} · ${a[0]}철 (옮김 ${a[1]})`})}
-    rows.push([f,x.to,no136.get(x.id),isLed(x)?x.lsn??'':'',isLed(x)?'':x.id,titleV(x),qtyOf(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),x.mvd?'옮김':'',x.mvd?fmtT(x.mvd):'',x.mvBy||''])}
+    rows.push([f,x.to,x.mvd?placeOf141(x):'',no136.get(x.id),isLed(x)?x.lsn??'':'',isLed(x)?'':x.id,titleV(x),qtyOf(x),dNow58(x.dept),x.y2||x.y1||'',retL(x.ret),x.mvd?'옮김':'',x.mvd?fmtT(x.mvd):'',x.mvBy||''])}
   const byTo=new Map();for(const x of P){if(!byTo.has(x.to))byTo.set(x.to,[]);byTo.get(x.to).push(x)}
   await xlsxSave(`이동목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[
-   {name:'이동 목록',title:`${M.name} · 이동 목록 ${P.length}철 (옮김 ${P.filter(x=>x.mvd).length}) · ${ymd()}`,cols:[{name:'보낼 서가',w:10},{name:'받을 서가',w:10},{name:'놓을 순서',w:9},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'권수',w:6},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'옮김',w:7},{name:'옮긴 때',w:16},{name:'옮긴 사람',w:9}],rows},
+   {name:'이동 목록',title:`${M.name} · 이동 목록 ${P.length}철 (옮김 ${P.filter(x=>x.mvd).length}) · ${ymd()}`,cols:[{name:'보낼 서가',w:10},{name:'받을 서가',w:10},{name:'놓은 칸',w:9},{name:'놓을 순서',w:9},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'권수',w:6},{name:'부서명',w:18},{name:'생산연도',w:9},{name:'보존기간',w:9},{name:'옮김',w:7},{name:'옮긴 때',w:16},{name:'옮긴 사람',w:9}],rows},
    {name:'놓는 순서',title:'받을 서가마다 놓는 순서 (그 서가에 이미 있던 철 뒤로)',cols:[{name:'받을 서가',w:10},{name:'놓을 순서',w:9},{name:'보낼 서가',w:10},{name:'연번',w:8},{name:'임시번호',w:10},{name:'기록물철 제목',w:46,wrap:1},{name:'권수',w:6},{name:'옮김',w:7}],
     rows:P.slice().sort((a,b)=>ncmp(a.to,b.to)||no136.get(a.id)-no136.get(b.id)).map(x=>[x.to,no136.get(x.id),mvFromOf(x),isLed(x)?x.lsn??'':'',isLed(x)?'':x.id,titleV(x),qtyOf(x),x.mvd?'옮김':''])},
    {name:'받을 서가별',title:'받을 서가별 철 수',cols:[{name:'받을 서가',w:12},{name:'계획(철)',w:9},{name:'권',w:8},{name:'옮김',w:9},{name:'남음',w:9}],rows:[...byTo.entries()].sort((a,b)=>ncmp(a[0],b[0])).map(([s,a])=>{const d=a.filter(x=>x.mvd).length;return [s,a.length,a.reduce((m,x)=>m+qtyOf(x),0),d,a.length-d]})}]);
   toast('이동 목록 엑셀을 저장했습니다')}
 
 /* v37: 상자 옮기기·서가 옮기기·일괄 서가 바꾸기처럼 이동 기록 밖에서 서가를 바꿀 때, 이미 끝난 이동의 목적지(to)도 따라가게 함
-   (그대로 두면 마감 점검이 '경로 확인'으로 잡고 검토 화면에 옛 목적지 서가에 있다고 나옴) */
-function followMv37(x,sh,t){if(x&&x.mvd&&x.to&&x.to!==sh)setF(x,'to',sh,t);else if(x&&!isLed(x)&&!x.mvd&&x.to&&x.to===x.shelf){record34(x,'cancel',sh,x.to,'서가 바꿈','',t);noInv88.delete(x.id)}} /* v88: 계획의 받을 서가로 철을 직접 옮기면(서가 검토의 철 옮기기·목록 정리 일괄 바꾸기) 보낼 곳=받을 곳인 계획이 남아 완료도 못 했음 → 상자 옮기기(v85)처럼 계획을 끝냄 */
+   (그대로 두면 끝내기 전 확인이 '경로 확인'으로 잡고 검토 화면에 옛 목적지 서가에 있다고 나옴) */
+function followMv37(x,sh,t){if(x&&x.mvd&&x.to&&x.to!==sh){setF(x,'to',sh,t);if(isLed(x))setPl143(x,'',t)}else if(x&&!isLed(x)&&!x.mvd&&x.to&&x.to===x.shelf){record34(x,'cancel',sh,x.to,'서가 바꿈','',t);noInv88.delete(x.id)}} /* v88: 계획의 받을 서가로 철을 직접 옮기면(서가 검토의 철 옮기기·목록 정리 일괄 바꾸기) 보낼 곳=받을 곳인 계획이 남아 완료도 못 했음 → 상자 옮기기(v85)처럼 계획을 끝냄 */

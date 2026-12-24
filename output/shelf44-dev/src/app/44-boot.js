@@ -144,14 +144,14 @@ function hub(){
   const conf=(M.fconf||[]).length;
   /* v111: 0건인 칸이 절반이라 자리를 차지하고 하나가 다음 줄로 밀렸음 → 0건은 이름만 한 줄로 */
   const all111=[...rows.map(([k,l,n])=>[l,n,'data-f46="'+k+'" aria-pressed="'+(f46===k)+'"','']),...ext.map(([k,l,n])=>[l,n,'data-st46="'+k+'" title="대장 정렬에서 보기"',' l46'])];
-  if(uiMode()!=='field')all111.push(['같은 칸 충돌',conf,'id="conf46" title="목록 정리에서 보기"',' l46']);
+  if(uiMode()!=='field')all111.push(['두 사람이 다르게 적음',conf,'id="conf46" title="목록 정리에서 보기"',' l46']);
   const none111=all111.filter(x=>!x[1]).map(x=>x[0]);
   $('#board46').innerHTML='<h3 class="h46">처리할 일</h3><div class="chips46" role="group" aria-label="처리할 일">'+
    all111.filter(x=>x[1]).map(([l,n,at,c])=>'<button type="button" class="c46'+c+'" '+at+'><b>'+n.toLocaleString()+'</b><span>'+l+'</span></button>').join('')+
    '</div>'+(none111.length?'<p class="zero46">0건: '+none111.join(' · ')+'</p>':'');
   $$('#board46 [data-f46]').forEach(b=>b.onclick=()=>{const k=b.dataset.f46;f46=f46===k?'':k;$('#hState').value='';$('#hFind').value='';page=0;draw();board46();$('#hTilesH').tabIndex=-1;$('#hTilesH').focus({preventScroll:true});$('#hTilesH').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})});
   $$('#board46 [data-st46]').forEach(b=>b.onclick=()=>{back50={sid:M.sid,label:b.querySelector('span').textContent};CKS.view='sort';S44.st=b.dataset.st46;S44.open=null;S44.q='';S44.diff=S44.only=false;S44.limit=80;go('check');renderCheck()});
-  if($('#conf46'))$('#conf46').onclick=()=>{back50={sid:M.sid,label:'같은 칸 충돌'};TD.filter='fconf';go('tidy')};
+  if($('#conf46'))$('#conf46').onclick=()=>{back50={sid:M.sid,label:'두 사람이 다르게 적음'};TD.filter='fconf';go('tidy')};
   $('#hTilesH').textContent='서가별 수량과 상태'+(f46?' · '+N46[f46]+'만':'');$('#hAll46').hidden=!f46&&!$('#hFind').value&&!$('#hState').value&&!page;
  }
  function draw(){const q=$('#hFind').value.trim().toLowerCase(),st=$('#hState').value,L=list.filter(g=>(!st||g.state===st)&&(!f46||P46[f46](g))&&(g.id+' '+(g.s.asg||'')).toLowerCase().includes(q));
@@ -176,7 +176,7 @@ function hub(){
 }
 function workday(n){const d=new Date();if(n>1000000)return '범위 초과';while(d.getDay()%6===0&&n){d.setDate(d.getDate()+1);if(d.getDay()===1)n--}d.setDate(d.getDate()+7*Math.floor(n/5));n%=5;while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d.toLocaleDateString('ko-KR')}
 /* v39: 막힘 사유만 보이고 어디서 무엇을 할지 말하지 않았음 → 사유별 다음 할 일 */
-const NEXT39={'서가 미지정':'목록 정리에서 이 철들의 서가를 지정하세요.','실물 철 수 안 적음':'위 칸에 센 실물 철 수를 적고 [수량 저장]을 누르세요.','수량차이':'등록 수와 실물 수를 맞추세요 (누락·중복 확인 후 [수량 저장]).','미해결 충돌':'목록 정리에서 같은 칸 충돌을 먼저 처리하세요.','삭제 충돌':'목록 정리에서 삭제 충돌을 먼저 처리하세요.','점검 미완료':'대장 점검에서 이 서가의 남은 철을 점검하세요.','미발견 기록물':'관리자가 [미발견 사유]를 적어야 합니다.','반려 미처리':'반려된 철을 고친 뒤 다시 확정하세요.','미확정 철':'목록 정리 탭에서 이 서가의 철을 골라 [확정]하세요.','필수값 확인':'제목·생산연도가 비었거나 틀린 철을 고치세요.'};
+const NEXT39={'서가 미지정':'목록 정리에서 이 철들의 서가를 지정하세요.','실물 철 수 안 적음':'위 칸에 센 실물 철 수를 적고 [수량 저장]을 누르세요.','수량차이':'등록 수와 실물 수를 맞추세요 (누락·중복 확인 후 [수량 저장]).','미해결 충돌':'[목록 정리]의 ‘두 사람이 다르게 적음’이나 ‘번호 겹침’에서 맞는 값을 고르세요.','삭제 충돌':'목록 정리에서 삭제 충돌을 먼저 처리하세요.','점검 미완료':'대장 점검에서 이 서가의 남은 철을 점검하세요.','미발견 기록물':'관리자가 [미발견 사유]를 적어야 합니다.','반려 미처리':'반려된 철을 고친 뒤 다시 확정하세요.','미확정 철':'목록 정리 탭에서 이 서가의 철을 골라 [확정]하세요.','필수값 확인':'제목·생산연도가 비었거나 틀린 철을 고치세요.'};
 async function shelfPanel(g){
  const {id,s}=g;if(!id)return toast('목록 정리에서 서가를 지정하세요','n');
  const sg=s.sign,acts=[{label:'닫기',v:null},{label:'수량 저장',v:'count',cls:'p'},{label:'입력으로',v:'input'},{label:'서가 이동',v:'move'},{label:'3D 위치',v:'map54'}];
@@ -185,7 +185,7 @@ async function shelfPanel(g){
  if(sg&&sg.state!=='해제'&&(uiMode()!=='field'||g.state!=='승인'))acts.push({label:'승인 해제',v:'해제',cls:'dz90'})/* v90: 되돌리기 어려운 [반려]·[마감 해제]가 일반 단추 사이에 붙어 있었음 → dz90으로 왼쪽에 떼어 둠(순서·Enter는 그대로) */;
  const dialog=modal(`<h3>${esc(id)} · ${esc(stName91(g.state))}</h3><p>배정 ${esc(s.asg||'없음')} · 등록 ${g.n}철 / ${g.q}권 · 미점검 ${g.left} · 미발견 ${g.missing} · 충돌 ${g.issues}</p>
  <label class="fld">실물 철 수<input type="number" id="expected" min="0" value="${esc(s.expected??'')}"></label><p id="hDiff"></p>
- <p>${esc(g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>${g.block&&NEXT39[g.block]?'<p class="sm">'+esc(NEXT39[g.block])+' 이 일을 마치면 [승인 요청]이 나타납니다.</p>':''}
+ <p>${esc(g.block==='미해결 충돌'?'두 사람이 다르게 적은 것이 있음'/* v143: 엑셀에 나가는 값은 그대로 */:g.block||'수량 일치')} · 수량을 바꾸면 먼저 저장하세요.</p>${g.block&&NEXT39[g.block]?'<p class="sm">'+esc(NEXT39[g.block])+' 이 일을 마치면 [승인 요청]이 나타납니다.</p>':''}
  ${sg?'<p>최근 처리 '+esc(sg.state)+' · '+esc(sg.by)+' · '+fmtT(sg.t)+' '+esc(sg.note)+'</p>':''}
  <label class="fld">처리 메모<input id="signMemo" placeholder="반려 사유 등"></label><details><summary>포함된 기록물 ${g.items.length}철</summary>${g.items.slice(0,100).map(it=>'<p>'+esc(it.id)+' '+esc(it.title)+'</p>').join('')}<small>최대 100건 표시</small></details>`,acts);
  /* v39: 수를 고친 채 [마감 요청]·[승인]·[반려]를 누르면 창이 닫히며 적은 수·메모가 사라졌음 → 저장 전에는 그 버튼을 끄고 알림 */

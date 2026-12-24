@@ -11,7 +11,7 @@ run(process.argv[2],0,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log((
  await pg.keyboard.press('Enter');await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>document.body.dataset.tab||document.querySelector('#tabs [aria-selected=true]')?.dataset.t)==='tidy','Enter로 목록 정리 화면으로 감');
  await open();await pg.fill('#gsQ','ㅎㅊㄱ');await pg.waitForTimeout(150);L=await list();
- ok(L.some(x=>x.includes('작업 파일 합치기')),'초성 ㅎㅊㄱ → 작업 파일 합치기 '+L.slice(0,3).join(' / '));
+ ok(L.some(x=>x.includes('파일 합치기')),'초성 ㅎㅊㄱ → 작업 파일 합치기 '+L.slice(0,3).join(' / '));
  await pg.fill('#gsQ','철1');await pg.waitForTimeout(150);L=await list();ok(L.some(x=>x.includes('A-0001')),'철 찾기는 그대로 (철1 → A-0001)');
  await pg.fill('#gsQ','');await pg.waitForTimeout(150);L=await list();ok(L[0]&&L[0].includes('목록 정리'),'비우면 최근 쓴 기능: '+L.join(' / '));
  await close();

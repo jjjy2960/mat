@@ -1,6 +1,6 @@
 /* ===================== 목록 정리 ===================== */
 const TD={filter:'all',q:'',sort:'shelf',page:0,sel:new Set(),per:100,cur:null};
-const FILTERS=[['all','전체'],['need','보완 필요'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 미정'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['pii','개인정보 모양'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','같은 칸 충돌'],['del','지운 철']];
+const FILTERS=[['all','전체'],['need','제목·연도 빠짐'],['year','연도 이상'],['tyear','제목 연도와 다름'],['ret','보존기간 안 적음'],['retdiff','기준표와 다름'],['dup','중복 후보'],['volgap','권호 빈틈'],['boxmix','상자 섞임'],['boxloc','상자 위치 다름'],['nobox','상자 없음'],['names','이름 정리'],['pii','개인정보 모양'],['-'],['unok','미확정'],['rvq','검토 대기'],['rvback','되돌린 철'],['okchg','확정 뒤 바뀜'],['ok','확정'],['conf','번호 겹침'],['fconf','두 사람이 다르게 적음'],['del','지운 철']];
 /* v19: 같은 자료·같은 조건이면 정렬 결과를 기억(5만 철에서 탭 열 때마다 다시 정렬하던 65ms) */
 function tdRows(){return memoV('td19:'+TD.filter+'\u0001'+TD.q+'\u0001'+TD.sort+(TD.dupW?'\u0001w':''),tdRows0)}/* v48: 약한 후보 펼침도 기억 열쇠에 */
 function tdRows0(){const ck=checks();let L;
@@ -113,7 +113,7 @@ $('#bkApply').onclick=async()=>{
     for(const id of TD.sel){const it=I.get(id);if(!it||it.ret&&it.ret!=='모름')continue;const d=dNow58(it.dept),k=tk.find(x=>x.dept&&x.dept===d/* v135: 통합 전 이름이면 보존기간을 못 채우거나 다른 부서 것을 넣었음 */)||tk.find(x=>x.dept&&dNow58(x.dept)===d)||tk.find(x=>!x.dept)||one;if(k?.ret&&k.ret!=='모름'&&setF(it,'ret',k.ret,t)){rvFixed(it,t+1);markItem(id);r137++}}}
   toast(`${n}철을 바꿨습니다${r137?` · 보존기간 ${r137}철을 기준표로 채움`:''}${b137?` · 되돌린 ${b137}철은 검토 대기로 갔습니다`:''}`);selSeen142();renderTidy()};
 $('#bkVal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#bkApply').click()}});
-$('#bkOk').onclick=async()=>{if(!await shown113('확정'))return;snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0,was=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}if(it.ok&&!okChanged(it)&&!it.rv){was++;continue}/* v137: 이미 확정한 철까지 다시 적어, 손대지 않은 서가의 승인이 재검토로 풀렸음 */setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${was?` · 이미 확정된 ${was}철은 그대로`:''}${skip?` · 보완 필요·연도 이상 ${skip}철은 건너뜀`:''}`);selSeen142();renderTidy()};
+$('#bkOk').onclick=async()=>{if(!await shown113('확정'))return;snapTake('한꺼번에 확정 전');const t=now();let n=0,skip=0,was=0;const ck=checks();for(const id of TD.sel){const it=I.get(id);if(!it||it.del)continue;const f=ck.flags.get(id)||[];if(f.includes('need')||f.includes('year')){skip++;continue}if(it.ok&&!okChanged(it)&&!it.rv){was++;continue}/* v137: 이미 확정한 철까지 다시 적어, 손대지 않은 서가의 승인이 재검토로 풀렸음 */setOk(it,true,t);markItem(id);n++}toast(`${n}철 확정${was?` · 이미 확정된 ${was}철은 그대로`:''}${skip?` · 제목·연도가 빠졌거나 이상한 ${skip}철은 건너뜀`:''}`);selSeen142();renderTidy()};
 /* v48: 제목 찾아 바꾸기 — 같은 제목을 여러 모양으로 적은 것(예: '예산 서류'·'예산서류')을 고치려면 한 철씩 열거나 엑셀로 나가야 했음.
    고른 철 또는 조사 전체(대장 철 제외)에서 글자를 바꾸고, 미리 몇 철이 바뀌는지 보여 준 뒤 확인 한 번. [일괄 실행 취소]로 되돌림. 결과가 빈 제목이 되는 철은 건너뜀 */
 /* v65: 제목만 바꿀 수 있었음 → 생산부서·단위과제·비고도. 줄을 고르지 않아도 [일괄 작업]에서 열림 */
@@ -223,7 +223,7 @@ const fNm137=f=>f==='mvd'?'이동':String(f).startsWith('x.')?f.slice(2):FNAME[f
 const fcV=(f,v)=>v==null||v===''?'(빈칸)':f==='ret'?retL(v):Array.isArray(v)?v.join('·')||'(빈칸)':f==='reviewNote'&&typeof v==='object'?v.text||'(빈칸)':typeof v==='object'?(v.mvd||v.to&&'mvd' in v?(v.mvd?'옮김 완료, ':'계획만, '):'')+Object.entries(v).filter(([k,x])=>f==='x'||!inner124(k)&&x!=null&&x!=='').map(([k,x])=>f==='x'?k+' '+x:FNAME[k]+' '+fcV(k,x)).join(', ')||'(빈칸)'/* v124: 충돌 표에 'chk 없음, cAt 1798…'로 보였음 */:f==='ok'||f==='del'?(v?'예':'아니오'):f==='rv'?({back:'되돌림',rev:'검토 중'})[v]||String(v):String(v);
 function renderFconf(){const A=M.fconf||[];
   $('#tdCount').textContent=`${A.length}건`;$('#tdPager').innerHTML='';
-  if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">같은 칸 충돌이 없습니다.</p>';return}
+  if(!A.length){$('#tdWrap').innerHTML='<p class="mut" style="padding:14px">두 사람이 다르게 적은 것이 없습니다.</p>';return}
   $('#tdWrap').innerHTML=`<table class="t"><thead><tr><th>철</th><th>칸</th><th>공통 기준</th><th>대안 값</th><th>현재 값</th><th>처리</th></tr></thead><tbody>${A.map((c,i)=>{const it=I.get(c.id);
     return `<tr><td><span class="idt">${esc(c.id)}</span><div class="xs mut">${esc(it?titleV(it):'')}</div></td><td>${esc(fNm137(c.f))}</td><td>${c.op29?esc(fcV(c.f,c.base29)):'기준 없음'}</td><td>${esc(fcV(c.f,c.mine))}</td><td>${esc(fcV(c.f,it?(c.group?grpValue(it,c.group):fieldVal(it,c.f)):c.theirs))}<div class="xs mut">${esc(c.who)} · ${c.op29?'동시 수정':esc(fmtT(c.t))}</div></td><td><div class="row"><button class="btn s" data-fc="mine" data-i="${i}">대안 값으로</button><button class="btn s" data-fc="keep" data-i="${i}">지금 값 그대로</button></div></td></tr>`}).join('')}</tbody></table>
    <p class="sm mut" style="padding:8px 12px">공통 기준에서 독립적으로 바꾼 값은 비교 후 확정하세요. 이전 형식은 시각 기준으로 합칩니다. 두 기기가 모두 고친 칸은 여기에 대안 값을 남겨 둡니다. [대안 값으로]를 누르면 그 값이 새로 고친 값이 되어 다른 기기에도 퍼집니다.</p>`;

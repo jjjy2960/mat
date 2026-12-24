@@ -81,12 +81,12 @@ const closeOps=()=>$('#modalBox .acts button')?.click();
 async function refreshOps(){if(ro65())return;/* v140: 다른 창이 조사를 가져간 뒤에도 ‘저장 완료’라고 했음 */await flush();renderAll();if(saveErr)StateP.notify();else toast('저장 완료')}
 const linkBtn=(k,label)=>'<button class="btn" data-op="'+k+'">'+label+'</button>';
 /* v34 작업 도구 목록·별칭을 [찾기](Ctrl+K)에서도 같이 씀 */
-const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','백업 ZIP']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록 (작업 이력·바뀐 것만 나눠 저장)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단 · 납품 전 검사'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','서가 안 순서 옮기기'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','다른 기기 작업 파일 합치기'],['joinfiles','기기별 참여 파일 만들기'],['collect','작업 파일 회수 현황'],['handoff','인수인계'],['compare','합칠 때 다른 값 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
+const TOOLS34=[['backupMenu','저장·백업 안내 및 실행'],['zip','전체 자료 복사본(ZIP)']/* v62: 프로젝트 전환(=시작 화면의 조사 열기)·일괄 실행 취소·병합 회차(=[이력 조회·복원] 안 단추)는 목록에서만 뺌. 이름으로 부르면 그대로 됨 */,['dmerge','부서 통합'],['lock','작업 기록 (작업 이력·바뀐 것만 나눠 저장)'/* v39: J-1 이름 맞춤 */],['rules','기관별 검사 기준'],['qa','이상·유사 제목 검사'],['sample','검수 (표본·다시 입력)'],['plan','인력·일정 계산'],['exports','내보내기 모음 (엑셀·CSV)'],['points','복구 지점'],['changes','이력 조회·복원'],['health','상태 진단 · 납품 전 검사'],['drafts','초안 관리'],['trash','휴지통·삭제 충돌'],['again','재조사'],['insert','서가 안 순서 옮기기'],['zone','구역·번호 배정'],['base','전체 기준본 저장'],['delta','변경분 저장'],['import','다른 직원 파일 합치기'],['joinfiles','기기별 참여 파일 만들기'],['collect','작업 파일 회수 현황'],['handoff','인수인계'],['compare','합칠 때 다른 값 비교'],['performance','성능 진단 · 경량 조회'],['stream','분할 JSONL 저장'],['resume','분할 파일 재개·정리']];
 /* v44: 작업 도구에서 다른 입구와 겹치는 것을 정리.
    ZIP 시험 복원 → [저장·백업 안내 및 실행] 창에 같은 버튼이 있어 목록에서 뺌(기능 그대로).
    분할 Excel(일반) → [내보내기 모음]의 전체 작업목록이 1만 줄마다 시트를 나눠 같은 일을 해서 삭제(납품용 분할은 납품 전 검사에 그대로).
    결과보고서 → 이미 [출력] 탭에만 보였고 찾기 목록에서도 뺌(내보내기 모음 별칭으로 찾힘). 무작위 표본검수 → 이름을 v43 [검수] 카드에 맞춤 */
-const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 백업 ZIP 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업',import:'합치기 병합 불러오기 다른 PC',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토 충돌 전후 비교',insert:'중간 삽입 끼워 넣기 실물 순서',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
+const TOOL_AL34={sample:'무작위 표본검수 AQL 다시 입력 역방향',joinfiles:'참여 파일 기기 기호 태블릿 나눠 주기 입력자 배포',lock:'작업 설정 작업 이력 감사 변경분 분할 저장',dmerge:'부서 통합 조직 개편 실과 부서명 변경 합치기 폐지',prefs:'글자 크기 화면',dev:'입력자 이름 라벨 기호 기기',collect:'회수 기기별 받은 파일 누락 안 받음 모으기',health:'납품 전 검사 납품용 최종 검사 일괄 확정 승인',backupMenu:'전체 JSON 파일 다운로드 저장 전체 자료 복사본(ZIP) 압축 시험 복원',changes:'이력 되돌리기 이동 병합 변경 전후 대조 일괄 실행 취소 병합 회차 복구',undo:'되돌리기 취소 이력',zip:'압축 백업 ZIP',import:'합치기 병합 불러오기 다른 PC 다른 기기 작업 파일 합치기',exports:'결과보고서 분할 엑셀 엑셀 CSV 내보내기 다운로드 목록대장 이관목록 출력 저장 모음 xlsx',report:'엑셀 xlsx 결과보고서 종합보고서 관리자 보고서 7시트',trash:'복원 되살리기',points:'되돌리기',performance:'메모리 속도',compare:'검토 충돌 전후 비교',insert:'중간 삽입 끼워 넣기 실물 순서',delta:'보내기',base:'json 전체 작업',rounds:'병합 취소'};
 /* v62: 현장 모드에서도 관리용 도구(기준본 저장·병합·구역 배정 등)가 모두 보이고 눌렸음 → 현장용만 보이고, 나머지는 관리 모드 확인 */
 const FIELD34=new Set(['backupMenu','zip','drafts','handoff','again','health','exports','qa','plan','changes','points']);
 function toolList34(){return uiMode()==='field'?TOOLS34.filter(([k])=>FIELD34.has(k)):TOOLS34}
@@ -219,7 +219,7 @@ async function diagnose(final){
  if(v===5)return diagnose(true);
  if(v===1)await hlpXlsx('검사표',[{name:'검사',cols:['사유','번호','서가','상세'].map(name=>({name,w:25})),rows:units.length?units:[['통과','','','']]}]);
  if(v===2)await excelParts(true);
- if(v===3){if(!await ask61(`미확정 철 ${okL.length.toLocaleString()}철을 모두 확정합니다.\n보완 필요·연도 이상인 철과 되돌린 철은 빼고 확정합니다. [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'확정'}))continue;
+ if(v===3){if(!await ask61(`미확정 철 ${okL.length.toLocaleString()}철을 모두 확정합니다.\n제목·연도가 빠졌거나 이상한 철과 되돌린 철은 빼고 확정합니다. [작업 도구] → [이력 조회·복원]에서 되돌릴 수 있습니다.`,{ok:'확정'}))continue;
   if(!await snapAsk115('납품 전 일괄 확정 전'))continue;const t=now();startGroup('납품 전 일괄 확정');let n=0;try{for(const x of okL){const it=I.get(x.id);if(!it||it.del||it.ok)continue;setOk(it,true,t);markItem(it.id);n++}}finally{endGroup()}
   /* v85: 여기서 모든 서가를 invalidate 하면 손대지 않은 승인 서가까지 재검토로 풀림 — 바뀐 철의 서가는 markItem이 이미 처리 */markMeta();renderAll();toast(n.toLocaleString()+'철을 확정했습니다');continue}
  if(v===4){if(!await ask61(`수량이 맞고 막힘이 없는 서가 ${sgL.length.toLocaleString()}곳을 모두 승인합니다.\n되돌리려면 그 서가 카드에서 [승인 해제]를 누르세요.`,{ok:'승인'}))continue;
@@ -230,7 +230,7 @@ async function diagnose(final){
  return}
 }
 async function handoff(){
- const a=hubData(),last=live().filter(x=>x.dev===M.dev.id||x.cBy===M.dev.name).sort((x,y)=>itT(y)-itT(x))[0],msg=[M.name+' · '+fmtT(now()),'작업자 '+M.dev.name,'현재 서가 '+(curShelf()||'-')+' · 상자 '+(M.cur.box??'-'),'최근 변경 철 '+(last?.id||'-')+' · 다음 번호 '+M.cur.next,'오늘 등록·점검 '+(a.actual.get(M.dev.name)?.[2]||0)+'철','미발견 '+a.list.reduce((n,g)=>n+g.missing,0)+'철 · 미해결 충돌 '+(M.conflicts.length+(M.fconf||[]).length),'마지막 전체 내보내기 요청 '+(M.lastExport?fmtT(M.lastExport):'없음'),'남은 서가',...a.list.filter(g=>g.state!=='승인').map(g=>g.id+' · '+stName91(g.state)+' · '+g.block),'다음 작업 및 특이사항',''].join('\n');
+ const a=hubData(),last=live().filter(x=>x.dev===M.dev.id||x.cBy===M.dev.name).sort((x,y)=>itT(y)-itT(x))[0],msg=[M.name+' · '+fmtT(now()),'작업자 '+M.dev.name,'현재 서가 '+(curShelf()||'-')+' · 상자 '+(M.cur.box??'-'),'최근 변경 철 '+(last?.id||'-')+' · 다음 번호 '+M.cur.next,'오늘 등록·점검 '+(a.actual.get(M.dev.name)?.[2]||0)+'철','미발견 '+a.list.reduce((n,g)=>n+g.missing,0)+'철 · 두 사람이 다르게 적은 것 '+(M.conflicts.length+(M.fconf||[]).length),'마지막 전체 내보내기 요청 '+(M.lastExport?fmtT(M.lastExport):'없음'),'남은 서가',...a.list.filter(g=>g.state!=='승인').map(g=>g.id+' · '+stName91(g.state)+' · '+g.block),'다음 작업 및 특이사항',''].join('\n');
  if(await modal('<h3>인수인계</h3><pre class="opRows" style="white-space:pre-wrap">'+esc(msg)+'</pre><input id="opNote" placeholder="다음 작업 및 특이사항">',[{label:'닫기',v:null},{label:'텍스트 저장',v:1,cls:'p'}]))download(new Blob(['\ufeff',msg,$('#opNote').value],{type:'text/plain;charset=utf-8'}),'인수인계_'+stamp()+'.txt')
 }
 async function excelParts(final){
@@ -287,7 +287,9 @@ async function route27(){
 }
 async function resume27(){const r=M.cur.stop27;if(!r||F.mode==='edit'||draftTouched||!M.shelves[r.s]||M.shelves[r.s].del)return toast('입력하던 철을 저장하거나 비운 뒤 누르세요','n');if(!await setShelf(r.s))return;M.cur.p27={...pref27(),side:r.side,level:r.level};markMeta();bar27();focusNext()}
 function step27(n){if(draftTouched||F.mode==='edit')return toast('현재 입력을 먼저 저장하세요','n');M.cur.p27={...pref27(),level:Math.max(1,(parseInt(pref27().level)||1)+n)+'칸'};markMeta();bar27()}
-function sheet27(name,cols,rows){return {name,cols:cols.map(name=>({name,w:24})),rows:rows.length?rows:[['해당 없음']]}}
+/* v143: 모든 열이 24칸이라 종이로 뽑으면 글자가 아주 작고 긴 제목은 옆으로 넘쳤음 → 내용에 맞는 너비, 긴 글 칸은 줄바꿈 */
+const W143={'기록물 제목':46,'제목':46,'상세':46,'내용':40,'확인 사유':30,'사유':20,'메모':24,'검사':16,'구분':20,'값':36,'항목':16,'담당':12,'처리자':12,'작업자':14,'상태':10,'번호':11,'서가':11,'면·칸':10};
+function sheet27(name,cols,rows){return {name,cols:cols.map(name=>({name,w:W143[name]||11,wrap:W143[name]>=20})),rows:rows.length?rows:[['해당 없음']]}}
 function compare27(ids,a){
  const order=new Map(a.map((x,i)=>[x.id,i])),seen=new Set(),t=[],at=[],prev=[],keep=new Set(),rows=[];
  ids.forEach((id,i)=>{if(seen.has(id)){rows[i]=['중복 입력',id,i+1,''];return}seen.add(id);const j=order.get(id);if(j==null){rows[i]=['목록 외',id,i+1,''];return}
@@ -523,7 +525,7 @@ async function collect65(){const R=collectRows65(),bad=R.filter(r=>!r.me&&r.st!=
   +'<div class="tablewrap"><table><thead><tr><th>기호</th><th>작업자</th><th>상태</th><th>마지막으로 받은 때</th><th>받은 파일 저장 시각</th><th>이 기기에 있는 그 기기 철</th></tr></thead><tbody>'
   +R.map(r=>'<tr'+(r.st!=='받음'&&!r.me?' class="warn"':'')+'><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.st)+'</td><td>'+(r.me?'-':r.l?esc(fmtT(r.l)):'-')+'</td><td>'+(r.me?'-':r.r?esc(fmtT(r.r)):'-')+'</td><td>'+r.n.toLocaleString()+'철</td></tr>').join('')+'</tbody></table></div>'
   +'<p class="sm">변경분 파일로만 받은 기기는 [합치기 이력] 기록에 따로 남아 여기서는 "아직 안 받음"으로 보일 수 있습니다. 받은 파일 저장 시각이 오래됐으면 그 기기에서 작업 파일을 새로 저장해 받으세요.</p>',
-  [{label:'닫기',v:null},...(R.length>1?[{label:'엑셀로 저장',v:1}]:[]),{label:'다른 기기 작업 파일 합치기',v:2,cls:'p'}]);
+  [{label:'닫기',v:null},...(R.length>1?[{label:'엑셀로 저장',v:1}]:[]),{label:'다른 직원 파일 합치기',v:2,cls:'p'}]);
  if(v===1)await hlpXlsx('회수현황',[{name:'회수 현황',cols:['기호','작업자','상태','마지막으로 받은 때','받은 파일 저장 시각','그 기기 철 수'].map(name=>({name,w:18})),rows:R.map(r=>[r.code,r.name,r.st,r.me?'':r.l?fmtT(r.l):'',r.me?'':r.r?fmtT(r.r):'',r.n])}]);
  if(v===2)opRun('import')}
 async function rounds29(){

@@ -38,7 +38,7 @@ function plainErr39(e,only){const m=String(e?.message||e||'');let t='';
  if(/고르셨습니다|고르세요/.test(m))return m;/* v118: 이미 쉬운 말인 안내에 'ZIP'이 들어 있어 '엑셀 파일이 아니거나 깨졌습니다'가 앞에 붙었음 */
  if(/not a spreadsheet|Unsupported file/i.test(m))t='엑셀 파일이 아닙니다. 대장 엑셀 파일을 고르세요';
  else if(/SHA-256 불일치|검증값 누락|검증값 없음/.test(m))t='파일이 저장된 뒤 바뀌었거나 옮기는 중 손상되었습니다. 보낸 기기에서 파일을 다시 저장해 받으세요';
- else if(/백업 구성 오류/.test(m))t='백업 ZIP 안의 파일이 빠졌거나 손상되었습니다. 백업 ZIP을 다시 만들거나 다시 받으세요';
+ else if(/백업 구성 오류/.test(m))t='전체 자료 복사본(ZIP) 안의 파일이 빠졌거나 손상되었습니다. 전체 자료 복사본(ZIP)을 다시 만들거나 다시 받으세요';
  /* v72: 브라우저·엑셀 읽기 도구의 영어 원문이 그대로 나오던 것 */
  else if(/JSON|Unexpected (end|token)|Unterminated/.test(m))t='파일이 비었거나 중간에 잘렸습니다. 보낸 기기에서 다시 저장해 받으세요';
  else if(/zip|central directory|End of data|size mismatch/i.test(m))t='엑셀 파일이 아니거나 받는 중에 깨졌습니다. 파일을 다시 받아 보세요';
@@ -62,9 +62,9 @@ async function archiveRead23(f,delta){
  const part=k=>{const a=z.FileIndex.filter(x=>x.name===k);if(a.length!==1)throw Error('백업 구성 오류 · '+k);return new TextDecoder('utf-8',{fatal:true}).decode(a[0].content)};
  /* v39: [변경분 ZIP 저장](splitQ) 파일은 work.json 없이 delta-NNNNN-of-N.json 조각과 manifest만 있어 '백업 구성 오류 · work.json'으로 늘 실패했음(J-2)
     → 합치기(delta 참)에서는 manifest·조각 수를 검사한 뒤 조각들을 돌려주고, 백업 검증 쪽에서는 할 일을 알려 줌 */
- if(z.FileIndex.some(x=>x.name==='workbook.xml'))throw Error('엑셀 파일을 고르셨습니다. 여기서는 다른 기기에서 저장한 작업 파일(.json)이나 백업 ZIP을 고르세요. 대장 엑셀은 [대장 점검]에서 불러옵니다');/* v118: 엑셀도 속은 ZIP이라 '백업 ZIP이 손상되었습니다'라고 했음 */
+ if(z.FileIndex.some(x=>x.name==='workbook.xml'))throw Error('엑셀 파일을 고르셨습니다. 여기서는 다른 기기에서 저장한 작업 파일(.json)이나 전체 자료 복사본(ZIP)을 고르세요. 대장 엑셀은 [대장 점검]에서 불러옵니다');/* v118: 엑셀도 속은 ZIP이라 '전체 자료 복사본(ZIP)이 손상되었습니다'라고 했음 */
  if(!z.FileIndex.some(x=>x.name==='work.json')&&z.FileIndex.some(x=>/^delta-\d+-of-\d+\.json$/.test(x.name))){
-  if(!delta)throw Error('변경분 ZIP입니다. 전체 백업이 아니므로 [다른 기기 작업 파일 합치기]로 합치세요');return {deltaParts39:await deltaZip39(z,part)}}
+  if(!delta)throw Error('변경분 ZIP입니다. 전체 백업이 아니므로 [다른 직원 파일 합치기]로 합치세요');return {deltaParts39:await deltaZip39(z,part)}}
  const txt=part('work.json'),sum=part('manifest-sha256.txt').trim();
  if(sum!==await digest23(txt)+'  work.json')throw Error('ZIP 파일 SHA-256 불일치');
  const w=JSON.parse(txt);if(!w.integrity23||w.schema!=='slr-work/1')throw Error('검증 가능한 전체 백업이 아닙니다');return w
@@ -111,8 +111,8 @@ async function package23(test=false){const who32=identity32,at32=rev32();
  waitUI('ZIP 다시 읽기 · 손상 검사',2,4,false);
  const w=await archiveRead23(f);waitUI('임시 저장소에 복원 후 원본 대조',3,4,false);
  const p=await sandbox23(w);stopWait();
- const ok=await modal('<h3>시험 복원 통과</h3><p>'+esc(w.name)+' · 삭제 포함 '+p.count.toLocaleString()+'철 · 서가 그룹 '+p.shelves.length+'개</p><p>전체 작업 데이터와 서가별 SHA-256 일치</p><p class="sm">현재 조사는 바뀌지 않았습니다. 다른 기기에서는 첫 화면의 작업 파일 불러오기에서 ZIP을 선택하세요. 지금 조사에 합치려면 [다른 기기 작업 파일 합치기]를 이용하세요. 로컬 초안과 기기 내 사본은 포함하지 않습니다.</p>',test?[{label:'닫기',v:null}]:[{label:'취소',v:null},{label:'ZIP 저장',cls:'p',v:1}]);
- /* v38: 검증한 백업 ZIP도 작업 파일 저장으로 셈 (머리줄·배터리 경고가 계속 '저장 안 함'이던 문제) */
+ const ok=await modal('<h3>시험 복원 통과</h3><p>'+esc(w.name)+' · 삭제 포함 '+p.count.toLocaleString()+'철 · 서가 그룹 '+p.shelves.length+'개</p><p>전체 작업 데이터와 서가별 SHA-256 일치</p><p class="sm">현재 조사는 바뀌지 않았습니다. 다른 기기에서는 첫 화면의 작업 파일 불러오기에서 ZIP을 선택하세요. 지금 조사에 합치려면 [다른 직원 파일 합치기]를 이용하세요. 로컬 초안과 기기 내 사본은 포함하지 않습니다.</p>',test?[{label:'닫기',v:null}]:[{label:'취소',v:null},{label:'ZIP 저장',cls:'p',v:1}]);
+ /* v38: 검증한 전체 자료 복사본(ZIP)도 작업 파일 저장으로 셈 (머리줄·배터리 경고가 계속 '저장 안 함'이던 문제) */
  if(ok&&await download(f,f.name)!==false&&!test){if(M&&identity32===who32&&rev32()===at32){M.lastExport=now();markMeta();M.dirtyAtExport=M.dirty;dirty38.clear();exported32(who32,rev32());renderBanner()}else exported32(who32,at32)}
  }catch(e){stopWait();const t39=plainErr39(e,true);/* v39: 쉬운 문장 먼저, 원문은 작게 */await modal('<h3>백업 검증 실패</h3><p>'+esc(t39||say130(e))+'</p>'+(t39?'<p class="sm mut">'+esc(e.message)+'</p>':'')+'<p>기존 자료를 유지했습니다. 원본과 저장 공간을 확인하세요.</p>',[{label:'닫기',v:null}])}
 }

@@ -107,7 +107,7 @@ const S3=async()=>{
   await put('Ret','3');await put('Dept','총무과');eq('직접 고른 보존기간은 두고 알리기만',await ret(),'3년');
  });
  await sec('할 일 카드',async h=>{const {load,filt,S,tab}=h;
-  await load([{title:''},{title:'다른 철'}]);await filt('all','없는 말');await tab('start');await h.w(250);const r=await S(()=>{const b=[...document.querySelectorAll('#t-start button')].find(b=>/고치기/.test(b.textContent)&&/보완/.test(b.closest('.card,.todo,li,article,div')?.innerText||''));if(!b)return null;b.click();return 1});await h.w(150);if(r)eq('보완 필요 카드는 앞서 찾은 말을 지우고 엶',await S(()=>[document.querySelector('#tdSearch').value,[...document.querySelectorAll('#tdWrap tr[data-id]')].map(r=>r.dataset.id)]),['',['A-0001']]);else ok('보완 필요 카드가 있음',false,await S(()=>document.querySelector('#t-start').innerText.slice(0,300)));
+  await load([{title:''},{title:'다른 철'}]);await filt('all','없는 말');await tab('start');await h.w(250);const r=await S(()=>{const b=[...document.querySelectorAll('#t-start button')].find(b=>/고치기/.test(b.textContent)&&/보완|연도 빠짐/.test(b.closest('.card,.todo,li,article,div')?.innerText||''));if(!b)return null;b.click();return 1});await h.w(150);if(r)eq('보완 필요 카드는 앞서 찾은 말을 지우고 엶',await S(()=>[document.querySelector('#tdSearch').value,[...document.querySelectorAll('#tdWrap tr[data-id]')].map(r=>r.dataset.id)]),['',['A-0001']]);else ok('보완 필요 카드가 있음',false,await S(()=>document.querySelector('#t-start').innerText.slice(0,300)));
  });
 };
 /* 세 기기를 한 화면에서 바꿔 끼우며 합침 */

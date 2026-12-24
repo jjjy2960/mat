@@ -22,7 +22,7 @@ run(F,60,async({pg,tab,S})=>{const w=t=>pg.waitForTimeout(t||350);const tablet=/
  await S(()=>document.querySelector('#opOpen').click());await w(500);const T=await S(()=>[...document.querySelectorAll('dialog[open] button')].map(b=>b.textContent.trim()).filter(t=>/병합/.test(t)));need(!T.length,"도구 창 단추에 '병합': "+T);
  need(await S(()=>[...document.querySelectorAll('dialog[open]')].every(d=>!/병합/.test(d.innerText))),"도구 창 설명에 '병합'이 남음");
  const fnd=await S(async()=>{const i=document.querySelector('dialog[open] input');i.value='병합';i.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,400));return [...document.querySelectorAll('dialog[open] button')].filter(b=>b.getClientRects().length).map(b=>b.textContent.trim()).filter(t=>/합치/.test(t))});
- need(fnd.some(t=>/작업 파일 합치기/.test(t)),"'병합'으로 찾으면 [작업 파일 합치기]가 안 나옴: "+fnd);await pg.keyboard.press('Escape');await w(300);await S(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+ need(fnd.some(t=>/파일 합치기/.test(t)),"'병합'으로 찾으면 [작업 파일 합치기]가 안 나옴: "+fnd);await pg.keyboard.press('Escape');await w(300);await S(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  // 3 태블릿 키보드 막대: 저장 하나, 보존기간 여덟, 서가 번호 보임, 눌러서 저장됨
  if(tablet){const v=pg.viewportSize();for(const rot of [0,1]){const V=rot?{width:v.height,height:v.width}:v,at=rot?'세로: ':'가로: ';await pg.setViewportSize(V);await w(500);await pg.tap('#fTitle');await pg.setViewportSize({width:V.width,height:rot?620:305});await w(700);
    const k=await S(()=>{const vis=e=>{const r=e.getBoundingClientRect();if(!r.width||r.bottom<=0||r.top>=innerHeight||r.right>innerWidth+1)return false;const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!h&&(e.contains(h)||h.contains(e))};

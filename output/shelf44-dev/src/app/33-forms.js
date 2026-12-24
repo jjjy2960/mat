@@ -26,7 +26,7 @@ const TS={
  found:['점검결과 (있음)',it=>isLed(it)?(it.chk||''):'있음'],
  at:['입력 일시',it=>fmtT(isLed(it)?it.cAt:it.at)],  /* v39: 대장 철은 불러온 시각·기기 대신 점검한 시각·사람 (TS.cAt·cBy와 같은 규칙) */
  by:['입력자',it=>isLed(it)?it.cBy||'':it.by||''],
- flags:['자동검사 (검사 결과)',(it,c)=>(c.ck.flags.get(it.id)||[]).filter(f=>!['unok','nobox','rvq','rvback'].includes(f)).map(f=>FLAGS[f][0]).join(', ')],
+ flags:['자동검사 (검사 결과)',(it,c)=>(c.ck.flags.get(it.id)||[]).filter(f=>!['unok','nobox','rvq','rvback'].includes(f)).map(flagX).join(', ')],
  ok:['확정 여부',it=>it.ok?'확정':''],
  rv:['검토 상태',it=>isLed(it)?'':rvSt(it)],
  rvWhy:['되돌림 사유',it=>it.rv==='back'&&!it.ok?it.rvWhy||'':''],

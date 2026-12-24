@@ -113,7 +113,7 @@ async function stream29(f){
 async function clear29(c){if(c){for(let i=1;i<=c.n;i++)await idbDel('stream29:'+c.key+':'+i);await idbDel('pending29')}}
 
 const compact32=matchMedia('(max-width:620px), (max-height:500px) and (max-width:960px) and (pointer:coarse)');
-const choices32={move:'서가 이동',find:'철 찾기',check:'대장 점검',input:'입력',hub:'작업 현황',map:'배치도',save:'작업 파일 (전체)',zip:'백업 ZIP',drafts:'초안',delta:'변경분',import:'파일 합치기',compare:'충돌 검토',health:'상태 진단',report:'결과보고서',undo:'일괄 취소',trash:'휴지통',handoff:'인수인계'};
+const choices32={move:'서가 이동',find:'철 찾기',check:'대장 점검',input:'입력',hub:'작업 현황',map:'배치도',save:'작업 파일 (전체)',zip:'전체 자료 복사본(ZIP)',drafts:'초안',delta:'변경분',import:'파일 합치기',compare:'충돌 검토',health:'상태 진단',report:'결과보고서',undo:'일괄 취소',trash:'휴지통',handoff:'인수인계'};
 let identity32='',prefs32={},recent32='',lastCheck32='',auto32='',barKey32='',seqAt32=0;
 const phone32=()=>mode44()==='phone';
 function sync32(){
@@ -137,7 +137,7 @@ async function refresh321(){
   await flush();
   if(M!==m||t!==TAB||LOCK_LOST||READONLY)return;
   if(saveErr||STORE_BAD||pendItems.size||mode==='idb'&&(unsaved.size||metaUns)){
-   toast('기기 저장을 확인하세요. 마감 점검에서 작업 파일(전체)을 저장하세요.','w');return
+   toast('기기 저장을 확인하세요. 끝내기 전 확인에서 작업 파일(전체)을 저장하세요.','w');return
   }
   if(t==='check'&&LG()&&CKS.view==='chk'){
    ckHeadOnly();ckPackCount();if(CKS.seq&&$('#ckSeq'))sqPaint()
@@ -164,7 +164,7 @@ function draw32(){
  update44();$('#help321').hidden=!content321||!M||TAB!=='start';/* v105: 가리키는 [새로 고침]이 [시작] 탭에만 있는데 안내는 모든 탭에서 한 줄을 차지했음 *//* v39: 조사가 없을 때만 보여, 가리키는 [화면 새로 고침](아래 bar32, 조사가 있어야 그림)이 없었음(L-17) → 조사가 있을 때 보임 */if(!M)return;
  const key=[identity32,isPhone,mode44(),simple,scope,TAB,fav32().join(','),prefs32.hand].join('|');if(barKey32===key)return;barKey32=key;
  const favs=fav32().filter(k=>!((simple||mode44()==='tablet')&&['input','move','find','check','hub'].includes(k)));  /* 12-15R13 태블릿은 위 탭·메뉴줄에 같은 버튼이 있음 */  /* 12-15R8 현장 모드는 위 메뉴줄에 같은 버튼이 있음 */
- host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 즐겨찾기</button><button id="safe321" type="button" title="현재 화면 새로 고침 · 파일 다시 열지 않음" aria-label="새로 고침">'+icon13("refresh")+' 새로 고침</button><button id="end32">마감 점검</button></div>';
+ host.innerHTML='<div class="fav32" aria-label="즐겨찾기">'+favs.map(k=>'<button type="button" data-fav32="'+k+'" '+(TAB===k?'aria-current="page"':'')+'>'+choices32[k]+'</button>').join('')+'</div><div class="ctl32"><button id="edit32" title="즐겨찾기 · 좌우 손 · 사용 통계">'+icon13('star')+' 즐겨찾기</button><button id="safe321" type="button" title="현재 화면 새로 고침 · 파일 다시 열지 않음" aria-label="새로 고침">'+icon13("refresh")+' 새로 고침</button><button id="end32">끝내기 전 확인</button></div>';
   $('#safe321').onclick=refresh321;$('#edit32').onclick=settings32;$('#end32').onclick=finish32;
  $$('[data-fav32]',host).forEach(b=>b.onclick=()=>{
  const k=b.dataset.fav32;
@@ -215,7 +215,7 @@ function leave32(){
  rememberDraft();if(mode==='idb'&&(unsaved.size||metaUns))journal();flush();markEnd32()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave32();else markEnd32()});
-const labels37=['전체 확인','합친 변경','이동 대기','미검수','오배치 의심','이동 미발견','권수 확인','중복 검수','미점검','대장 미발견','위치 다름','작업자 충돌','기본 정보','경로 확인'];
+const labels37=['모두','합쳐서 바뀐 철','아직 안 옮긴 철','옮긴 뒤 확인 안 함','다른 서가에 있음','옮긴 뒤 못 찾음','권수가 다름','확인 기록이 둘','점검 안 한 철','실물이 없는 철','대장과 서가가 다름','두 사람이 다르게 적음','제목·연도·보존기간 확인','이동 기록이 어긋남'];
 const bits37=['신규','점검','위치','수량','재검수','서지','삭제 상태','기타','번호 변경'];
 function change37(a,b){
  if(!a)return 1;
@@ -334,7 +334,7 @@ function mount37(report,initial,choose){
  filter()
 }
 async function jump37(k,x){
- if(I.get(x.id)!==x)return toast('자료가 바뀌었습니다. 마감 점검을 다시 여세요.','w');
+ if(I.get(x.id)!==x)return toast('자료가 바뀌었습니다. 끝내기 전 확인을 다시 여세요.','w');
  if(k==='go'){
  if(isLed(x)){Object.assign(CKS,{view:'chk',seq:true,shelf:x.shelf||'(서가 없음)',cid:x.id,flt:'all',q:'',hist:[]});go('check');goCard32()}
  else gsGo(x);return
@@ -344,9 +344,13 @@ async function jump37(k,x){
  clean33(p);Object.assign(p,{view:k,classic:false,from:mvFromOf(x)||'',to:x.to||'',dest34:x.to||'',filter34:'전체',query34:x.id,page35:0,q:k==='wait'?x.id:'',anchor36:itemKey(x)});
  go('move');window.scrollTo(0,0)
 }
-function body37(r,flags){
- const c=r.counts,n=c[0],m=M.last37;
- return '<h3 tabindex="-1" id="head37">마감 점검</h3><div id="audit37"><div class="summary37"><small>중복을 제외한 확인 대상</small><strong>'+n.toLocaleString()+'철</strong><div>'+flags.map(esc).join(' · ')+'</div></div>'+(r.alert?'<div class="notice33" role="alert">'+esc(r.alert)+'</div>':'')+'<p>한 철에 여러 사유가 있을 수 있습니다. 합친 변경만 있는 철은 확인 합계에서 제외합니다.</p><div id="grid37">'+labels37.map((s,i)=>'<button type="button" data-filter37="'+i+'" '+(!c[i]&&i>1?'disabled':'')+'>'+s+'<b>'+c[i].toLocaleString()+'</b></button>').join('')+'</div><p>'+(m?'최근 합친 변경 '+esc(when34(m.t))+' · 마지막 반영자 기준. ':'')+'이동 대기는 실물 확인 전 계획입니다. 미검수는 배치 후 확인 전이며, 오배치 의심은 다른 위치가 보고된 철입니다. 대장 미발견은 점검 결과가 ‘없음’인 철입니다.</p><input id="search37" type="search" aria-label="마감 대상 검색" placeholder="임시번호 · 제목 · 서가 · 작업자"><div class="buttons37"><button class="btn s" id="prev37">이전</button><span id="total37" role="status"></span><button class="btn s" id="next37">다음</button></div><div id="list37"></div></div>'
+/* v143: 0철인 칸까지 14개가 늘 보이고 설명이 길어 무엇을 누를지 몰랐음 → 할 일을 위에, 0철인 칸은 빼고, 나머지 기능은 접어 둠 */
+function body37(r,todo,more){
+ const c=r.counts,m=M.last37,on=labels37.map((_,i)=>i).filter(i=>c[i]),btn=([k,l])=>'<button type="button" class="btn s" data-op143="'+k+'">'+esc(l)+'</button>';
+ return '<h3 tabindex="-1" id="head37">끝내기 전 확인</h3><div id="audit37"><div id="todo143">'+todo.map(([t,w,b])=>'<div class="'+(w?'w143':'')+'"><span>'+esc(t)+'</span>'+(b?btn(b):'')+'</div>').join('')+'</div>'+(r.alert?'<div class="notice33" role="alert">'+esc(r.alert)+'</div>':'')
+ +(on.length?'<h4>'+(c[0]?'확인할 철 '+c[0].toLocaleString()+'철':'확인할 철이 없습니다')+'</h4><p>누르면 그 철만 아래에 나옵니다.'+(on.length>2?' 한 철이 여러 단추에 들어갈 수 있습니다.':'')+(c[1]&&m?' 최근에 합친 때: '+esc(when34(m.t))+'.':'')+'</p>':'<p id="none143">확인할 철이 없습니다.</p>')
+ +'<div '+(on.length?'':'hidden')+'><div id="grid37">'+on.map(i=>'<button type="button" data-filter37="'+i+'">'+labels37[i]+'<b>'+c[i].toLocaleString()+'</b></button>').join('')+'</div><input id="search37" type="search" aria-label="확인할 철 찾기" placeholder="임시번호 · 제목 · 서가 · 작업자"><div class="buttons37"><button class="btn s" id="prev37">이전</button><span id="total37" role="status"></span><button class="btn s" id="next37">다음</button></div><div id="list37"></div></div>'
+ +'<details id="more143"><summary>그 밖의 기능</summary><div class="buttons37">'+more.map(btn).join('')+'</div></details></div>'
 }
 
 async function finish32(initial=0){
@@ -354,11 +358,17 @@ async function finish32(initial=0){
  rememberDraft();await flush();
  const bad=!!(saveErr||STORE_BAD||pendItems.size||mode==='idb'&&(unsaved.size||metaUns)),external=lsGet(identity32+':export32')===rev32(),draft=Object.keys(drafts()).length,conflicts=M.conflicts.length+(M.fconf||[]).length;
  const chk=LG()?ledStats(ledIndex().L):null,report=audit37();
- const flags=[bad?'저장 확인 필요 · '+(saveErr||'저장소 확인'):'기기 저장 확인',external?'현재 자료 내보내기 요청됨 · 파일 확인 필요':'최신 전체 백업 확인 필요','초안 '+draft+'건 · 충돌 '+conflicts+'건',...(chk?['대장 점검 '+chk.done.toLocaleString()+' / '+chk.n.toLocaleString()+'철']:[])];
- let open=null;
- const pending=modal(body37(report,flags)+'<small>초안은 백업에 포함되지 않습니다. 저장 파일을 확인하세요.</small>',[{label:'닫기',v:null},...(draft?[{label:'초안',v:'drafts'}]:[]),...(conflicts?[{label:'충돌',v:'compare'}]:[]),{label:'전체 진단',v:'health'},...(chk&&zipOk30()?[{label:'점검표 Excel',v:'compact'}]:[]),{label:'백업 ZIP',v:'zip'},{label:'전체 JSON',v:'save',cls:'p'}]);
- mount37(report,initial===1?1:0,(k,x)=>{open=[k,x];$('#modalBox .acts button[data-i="0"]').click()});
- const action=await pending;
+ const left=chk?chk.n-chk.done:0,todo=[
+  ...(bad?[['이 기기에 저장되지 않은 내용이 있습니다 · '+(saveErr||'저장소를 확인하세요'),1]]:[]),
+  external?['작업 파일을 내보냈습니다. 파일이 받아졌는지 확인하세요.',0]:['작업 파일을 아직 저장하지 않았습니다. 아래 [작업 파일 저장]을 누르세요.',1],
+  ...(draft?[['쓰다 만 철이 '+draft+'건 있습니다. 작업 파일에는 들어가지 않습니다.',1,['drafts','보기']]]:[]),
+  ...(conflicts?[['두 사람이 다르게 적은 것이 '+conflicts+'건 있습니다.',1,['compare','맞는 값 고르기']]]:[]),
+  ...(left>0?[['대장 점검이 '+left.toLocaleString()+'철 남았습니다. ('+chk.done.toLocaleString()+' / '+chk.n.toLocaleString()+'철 끝냄)',0]]:[])];
+ let open=null,op143=null;const close143=()=>$('#modalBox .acts button[data-i="0"]').click();
+ const pending=modal(body37(report,todo,[['health','상태 진단'],...(chk&&zipOk30()?[['compact','점검표 엑셀']]:[]),['zip','전체 자료 복사본(ZIP) 저장']]),[{label:'닫기',v:null},{label:'작업 파일 저장',v:'save',cls:'p'}]);
+ for(const b of $$('#audit37 [data-op143]'))b.onclick=()=>{op143=b.dataset.op143;close143()};
+ mount37(report,initial===1&&report.counts[1]?1:0,(k,x)=>{open=[k,x];close143()});
+ const action=await pending||op143;
  if(open)return jump37(...open);
  if(action==='compact')return fastLedger32();if(action==='save')try{await saveWork()}catch(e){toast(say130(e),'w')}else if(action)opRun(action)
 }

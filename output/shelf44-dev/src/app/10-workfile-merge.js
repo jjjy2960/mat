@@ -17,7 +17,7 @@ async function actions49(k,id=''){
  if(k==='moves'){go('move');if(!$('[data-mode33="history"]')&&$('#simple33'))$('#simple33').click();/* v67 L10: ‘서가 통째로’ 화면이 열려 있으면 기록 단추가 없어 아무 일도 안 했음 */$('[data-mode33="history"]')?.click();return}
  if(k==='rounds')return READONLY||LOCK_LOST?toast('읽기 전용입니다','w'):rounds29();
  if(k==='backupMenu'){
-  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 입력하다 만 철은 파일에 포함되지 않습니다.</p><p><b>작업 파일</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>백업 ZIP</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 파일',v:'json'},{label:'백업 ZIP',v:'zip',cls:'p'}]);
+  const v=await modal('<h3>저장·백업</h3><p>철 등록은 입력 화면에서 합니다. 입력하다 만 철은 파일에 포함되지 않습니다.</p><p><b>작업 파일</b>은 다른 기기에서 이어서 작업할 때 사용합니다.</p><p><b>전체 자료 복사본(ZIP)</b>은 복원 시험을 거쳐 전체 작업을 백업합니다. 복구 지점은 현재 브라우저에만 남습니다.</p>',[{label:'닫기',v:null},{label:'복구 지점',v:'points'},{label:'ZIP 시험 복원',v:'trial'},{label:'작업 파일',v:'json'},{label:'전체 자료 복사본(ZIP)',v:'zip',cls:'p'}]);
   if(v)return actions49(v);return
  }
  if((READONLY||LOCK_LOST)&&['points','trial','zip'].includes(k))return toast(why131(),'n');if(k==='points')return points23();
@@ -218,7 +218,7 @@ async function parseFile(f){
  if(f._w)return f._w;if(/\.jsonl$/i.test(f.name))return stream29(f);
  if(/\.zip$/i.test(f.name))return archiveRead23(f,true);/* v39: 변경분 ZIP도 받음(J-2) */
  {const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===0x50&&h[1]===0x4B)return archiveRead23(f,true);
-  const head=new TextDecoder().decode(h.subarray(h[0]===0xEF?3:0)).trimStart();if(f.size&&head&&!/^[{\[]/.test(head))throw Error('작업 파일(.json)이나 백업 ZIP이 아닙니다. 이 앱에서 저장한 파일을 고르세요')}
+  const head=new TextDecoder().decode(h.subarray(h[0]===0xEF?3:0)).trimStart();if(f.size&&head&&!/^[{\[]/.test(head))throw Error('작업 파일(.json)이나 전체 자료 복사본(ZIP)이 아닙니다. 이 앱에서 저장한 파일을 고르세요')}
  waitUI('작업 파일 분석');
  if(f.size>8000000){const w=JSON.parse(await f.text());if(jobCancel)throw Error('취소');return w}return workerTask(`onmessage=async({data})=>{try{const w=JSON.parse(await data.text());if(Array.isArray(w.items)){for(const x of w.items)if(!x||typeof x.id!=='string')throw Error('관리번호 누락')}postMessage({out:w})}catch(e){postMessage({err:e.message})}}`,f)
 }
@@ -430,7 +430,7 @@ function otherSurvey35(w){const codes=o=>new Set(Object.values(o?.devs||{}).map(
     (same.length?'<p class="sm"><b>라벨 기호 '+same.map(esc).join(', ')+'가 두 조사에 모두 있습니다.</b> 합치면 겹친 임시번호는 새 번호를 받으므로, 바뀐 철의 라벨을 다시 붙여야 합니다.</p>':'<p class="sm">라벨 기호는 겹치지 않아 임시번호는 그대로입니다.</p>')+
     '<p class="xs mut">다음부터는 한 기기에서 조사를 만들고 [작업 도구]의 기기별 참여 파일로 다른 기기를 시작하세요.</p>';
   return '<h3>다른 조사입니다</h3><p>'+esc(w.name)+' · 자료가 섞일 수 있습니다.</p>'}
-async function importWork(files,note){if(M&&!AccessQ.allow('다른 기기 작업 파일 합치기'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
+async function importWork(files,note){if(M&&!AccessQ.allow('다른 직원 파일 합치기'))return;if(busyImport||LOCK_LOST||READONLY)return;const prior36=TAB==='check'&&CKS.view==='chk'&&CKS.seq&&CKS.flt==='left'&&I.get(CKS.cid);
  const hold36=prior36&&!prior36.chk?{id:prior36.id,key:itemKey(prior36),sid:M.sid,s:CKS.shelf}:null;
  busyImport=true;try{await receive(files,note);
  if(hold36&&M?.sid===hold36.sid&&TAB==='check'&&CKS.seq&&CKS.view==='chk'&&CKS.flt==='left'&&CKS.cid===hold36.id&&CKS.shelf===hold36.s){

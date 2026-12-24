@@ -93,12 +93,13 @@ function xlsxAddSheets(wb,sheets){
   const used29=new Set(wb.worksheets.map(w=>w.name.toLowerCase()));
   const thin={style:'thin',color:{argb:'FF999999'}},line={top:thin,left:thin,bottom:thin,right:thin};
   /* v134: 칸마다 서식을 새로 만들어 10만 줄에서 저장이 15초 넘게 굳었음 → 같은 모양은 서식 하나를 같이 씀 (글자 칸은 텍스트 서식: v58 02-53이 날짜로 바뀌지 않게) */
-  const ST={},sty=(v,wrap)=>{const s=typeof v==='string';return ST[(s?'s':v instanceof Date?'d':'n')+(wrap?1:0)]??={border:line,...(s?{numFmt:'@'}:{}),...(wrap?{alignment:{wrapText:true,vertical:'top'}}:{})}};
+  const ST={},sty=(v,wrap)=>{const s=typeof v==='string';return ST[(s?'s':v instanceof Date?'d':'n')+(wrap?1:0)]??={border:line,...(s?{numFmt:'@'}:{}),alignment:{vertical:'top',...(wrap?{wrapText:true}:{})}/* v143: 제목이 여러 줄이면 옆 칸 글이 아래에 붙어 어긋나 보였음 */}};
   for(const sh of sheets){const ws=wb.addWorksheet(xlName(sh.name,used29),{views:[{state:'frozen',ySplit:sh.title?2:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
     let r0=1;
     if(sh.title){ws.mergeCells(1,1,1,sh.cols.length);const c=ws.getCell(1,1);c.value=xlVal(sh.title);c.font={bold:true,size:13};r0=2}
     const hr=ws.getRow(r0);sh.cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=xlVal(c.name);cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFEFEF'}};cell.border={top:thin,left:thin,bottom:thin,right:thin};cell.alignment={vertical:'middle',horizontal:'center',wrapText:true};ws.getColumn(i+1).width=c.w||12});
-    hr.height=22;
+    /* v143: 높이가 22로 고정이라 두 줄 머리글(생산연도(시작)·상자(묶음)번호)이 잘렸음 */
+    hr.height=Math.max(22,...sh.cols.map(c=>{const u=[...String(c.name??'')].reduce((n,h)=>n+(h>'\u00ff'?2:1),0);return Math.ceil(u*1.15/Math.max(4,(c.w||12)-2))*15+4}));ws.headerFooter={oddFooter:'&C&P / &N'};
     sh.rows.forEach((row,ri)=>{const r=ws.getRow(r0+1+ri);
       if(row&&row.grp!=null){ws.mergeCells(r0+1+ri,1,r0+1+ri,sh.cols.length);const c=r.getCell(1);c.value=xlVal(row.grp);c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2EFED'}};c.border={top:thin,left:thin,bottom:thin,right:thin};return}
       row.forEach((v,i)=>{const cell=r.getCell(i+1);cell.value=xlVal(v);cell.style=sty(v,sh.cols[i]?.wrap)})});
@@ -126,7 +127,7 @@ $('#outWork').onclick=async()=>{const R=[...I.values()].sort((a,b)=>ncmp(locOf(a
   const posIdx=new Map();const byS=new Map();for(const it of R){if(it.del)continue;const k=locOf(it);byS.set(k,(byS.get(k)||0)+1);posIdx.set(it.id,byS.get(k))}
   await xlsxSave(`작업목록_${fileSafe(M.name)}_${stamp()}.xlsx`,[{name:'작업목록',cols:cols.map(c=>({name:c[0],w:c[2],wrap:c[1]==='title'||c[1]==='note'})),rows:R.map(it=>cols.map(([n,k])=>{if(k&&k.startsWith('x:'))return (it.x||{})[k.slice(2)]??'';if(k)return it[k]??'';
     if(n==='서가')return locOf(it)??'';if(n==='상자번호')return bxKey(it)??'';if(n==='일련번호')return (isLed(it)?it.lsn:it.serial)??'';
-    if(n==='생산부서')return dNow58(it.dept);if(n==='통일 전 부서명'){const d=String(it.dept||'').trim();return d!==dNow58(d)?d:''}/* v58: 통일된 이름과 입력한 이름을 함께 */if(n==='서가 안 순서')return posIdx.get(it.id)||'';if(n==='보존기간')return retL(it.ret);if(n==='보존기간 만료연도')return expiry(it);if(n==='상태')return (it.cond||[]).join(', ');if(n==='확정')return it.ok?'확정':'';if(n==='검사')return (ck.flags.get(it.id)||[]).filter(f=>!['unok','rvq','nobox'].includes(f)).map(f=>FLAGS[f][0]).join(', ');if(n==='입력 시각')return fmtT(it.at);if(n==='지움')return it.del?'지움':'';if(n==='면·칸')return placeOf141(it);return ''}))}]);
+    if(n==='생산부서')return dNow58(it.dept);if(n==='통일 전 부서명'){const d=String(it.dept||'').trim();return d!==dNow58(d)?d:''}/* v58: 통일된 이름과 입력한 이름을 함께 */if(n==='서가 안 순서')return posIdx.get(it.id)||'';if(n==='보존기간')return retL(it.ret);if(n==='보존기간 만료연도')return expiry(it);if(n==='상태')return (it.cond||[]).join(', ');if(n==='확정')return it.ok?'확정':'';if(n==='검사')return (ck.flags.get(it.id)||[]).filter(f=>!['unok','rvq','nobox'].includes(f)).map(flagX).join(', ');if(n==='입력 시각')return fmtT(it.at);if(n==='지움')return it.del?'지움':'';if(n==='면·칸')return placeOf141(it);return ''}))}]);
   toast('전체 작업목록을 저장했습니다')};
 {const k=$('#csvKeep58');if(k){k.checked=csvKeep58();k.onchange=e=>{try{localStorage.setItem('slr_csvKeep58',e.target.checked?'1':'0')}catch{}}}}/* v58 */
 $('#outSplit45').onchange=e=>{M.outSplit45=e.target.checked?1:0;markMeta()};
@@ -135,7 +136,7 @@ $('#outForm').onclick=async()=>{const R=outRows();if(R.length){M.outT=now();mark
   const sp=!!$('#outSplit45')?.checked,o45={split45:sp};
   if(!await formXlsx(`${fileSafe(F.name)}${sp?'_부서별':''}_${fileSafe(M.name)}_${stamp()}.xlsx`,R,o45))return;
   const ck=checks(),bad=R.filter(x=>(ck.flags.get(x.id)||[]).some(f=>['need','year','tyear','ret'].includes(f))).length;
-  $('#outMsg').innerHTML=`${R.length.toLocaleString()}철을 ‘${esc(F.name)}’ 양식으로 저장했습니다${o45.sheets45?` · 시트 ${o45.sheets45}개(전체 + 부서 ${o45.sheets45-1}개)`:''} (${((performance.now()-t0)/1000).toFixed(1)}초).${bad?` <span style="color:var(--warn)">보완 필요·연도·보존기간 문제가 있는 철 ${bad}개가 들어 있습니다.</span>`:''}`};
+  $('#outMsg').innerHTML=`${R.length.toLocaleString()}철을 ‘${esc(F.name)}’ 양식으로 저장했습니다${o45.sheets45?` · 시트 ${o45.sheets45}개(전체 + 부서 ${o45.sheets45-1}개)`:''} (${((performance.now()-t0)/1000).toFixed(1)}초).${bad?` <span style="color:var(--warn)">제목·연도·보존기간을 확인할 철 ${bad}개가 들어 있습니다.</span>`:''}`};
 $('#outFormCsv').onclick=async()=>{const R=outRows();if(!R.length){$('#outMsg').textContent=outScope()==='ok'?'확정된 철이 없습니다. [목록 정리]에서 확정하거나 ‘지운 것 빼고 전부’를 고르세요.':'철이 없습니다.';return}
   const F=form();try{const {heads,rows}=formCsvRows(F,R);
   if(await csvSave(`${fileSafe(F.name)}_${fileSafe(M.name)}_${stamp()}.csv`,heads,rows,'목록대장')){M.outT=now();markMeta();$('#outMsg').textContent=`${R.length.toLocaleString()}철을 ‘${F.name}’ 양식의 열 순서로 CSV 저장했습니다${$('#outSplit45')?.checked?' · CSV는 시트가 없어 부서별로 나누지 않고 한 표로 저장합니다':''}.`}}

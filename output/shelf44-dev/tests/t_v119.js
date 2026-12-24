@@ -6,8 +6,8 @@ run(process.argv[2],60,async({pg,tab,S,errs})=>{pg.setDefaultTimeout(4000);const
  await S(()=>setLayer45('admin'));
  // 1) 이름
  await S(()=>operationHome());await w(300);const T=await S(()=>[...document.querySelectorAll('#modalBox [data-op]')].map(b=>b.textContent.trim()).join('|'));await S(()=>document.querySelector('#modal.on .acts button').click());await w();
- ok('작업 도구 이름',['다른 기기 작업 파일 합치기','합칠 때 다른 값 비교','서가 안 순서 옮기기'].every(x=>T.includes(x))&&!/충돌 전후 비교|중간 삽입/.test(T),T.slice(0,200));
- ok('[자주 쓰는 값]',await S(()=>document.querySelector('#tpl9b')?.textContent)==='자주 쓰는 값');await tab('start');await w();ok('[시작]도 같은 합치기 이름',await S(()=>document.querySelector('#stImport')?.textContent)==='다른 기기 작업 파일 합치기');
+ ok('작업 도구 이름',['다른 직원 파일 합치기','합칠 때 다른 값 비교','서가 안 순서 옮기기'].every(x=>T.includes(x))&&!/충돌 전후 비교|중간 삽입/.test(T),T.slice(0,200));
+ ok('[자주 쓰는 값]',await S(()=>document.querySelector('#tpl9b')?.textContent)==='자주 쓰는 값');await tab('start');await w();ok('[시작]도 같은 합치기 이름',await S(()=>document.querySelector('#stImport')?.textContent)==='다른 직원 파일 합치기');
  // 2) 방: m와 mm를 모두 받고, 못 읽는 값은 놓지 않음
  await tab('draw');await w(400);await pg.click('#draw112');await w(300);
  ok('[이 방 놓기]가 스크롤 없이 보임',await shown('[data-a=make]'));

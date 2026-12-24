@@ -71,3 +71,15 @@ body.simple32.one32 #ckBody#ckBody:has(.sqcard.done)>.grid2{display:grid!importa
 @media(max-width:600px){:is(#toast,#toastTop) .ts>span{-webkit-line-clamp:4}}
 /* v142: 아래에 고정한 [저장]을 알림이 덮지 않게 */
 body:has(.drawer.on) #toast#toast{bottom:88px}
+
+/* v143 끝내기 전 확인 창·놓은 칸 */
+#todo143>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+#todo143>div.w143{border-color:var(--warn);font-weight:700}
+#todo143 .btn{flex:none}
+#audit37 h4{margin:14px 0 0;font-size:17px}
+#audit37 #more143{margin-top:14px}
+#audit37 #more143 summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#more143 .buttons37{justify-content:flex-start}
+#grid37:has(+#search37){margin-bottom:8px}
+.pl143{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.pl143 .hint33{grid-column:1/-1;margin:2px 0 6px}

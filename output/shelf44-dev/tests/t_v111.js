@@ -16,8 +16,8 @@ run(process.argv[2],20,async({pg,tab,S})=>{const bad=[],need=(c,m)=>{if(!c)bad.p
    await S(()=>setLayer45('field'));await tab('check');await w();need(!(await m()).more,'현장 모드에 [더 보기]가 보임');await S(()=>setLayer45('admin'));await tab('check');await w();await pg.click('#ckSeqBtn');await w();need(await S(()=>!!document.querySelector('#ckBody tr.ckr'))&&!(await m()).more,'목록 보기 이상')}
  }
  // 3) 0건은 한 줄
- await tab('hub');await w();const h=await S(()=>({n:[...document.querySelectorAll('#board46 .c46 b')].map(e=>e.textContent),z:document.querySelector('#board46 .zero46')?.textContent||''}));console.log(JSON.stringify(h));need(h.n.length&&!h.n.includes('0')&&/같은 칸 충돌/.test(h.z),'0건 칸 '+JSON.stringify(h));
- await S(()=>{__slr.M.fconf=[{}]});await tab('input');await tab('hub');await w();need(await S(()=>!!document.querySelector('#conf46')),'1건이 되어도 [같은 칸 충돌]이 안 나옴');await S(()=>{__slr.M.fconf=[]});
+ await tab('hub');await w();const h=await S(()=>({n:[...document.querySelectorAll('#board46 .c46 b')].map(e=>e.textContent),z:document.querySelector('#board46 .zero46')?.textContent||''}));console.log(JSON.stringify(h));need(h.n.length&&!h.n.includes('0')&&/두 사람이 다르게 적음/.test(h.z),'0건 칸 '+JSON.stringify(h));
+ await S(()=>{__slr.M.fconf=[{}]});await tab('input');await tab('hub');await w();need(await S(()=>!!document.querySelector('#conf46')),'1건이 되어도 [두 사람이 다르게 적음]이 안 나옴');await S(()=>{__slr.M.fconf=[]});
  // 4) 긴 조사 이름
  await S(n=>{__slr.M.name=n;renderHead()},NAME);await w();if(scr!=='phone'){for(const how of ['click','key']){if(how==='click')await pg.click('#svInfo>b');else{await S(()=>document.querySelector('#svInfo>b').focus());await pg.keyboard.press('Enter')}await w();need((await S(()=>document.querySelector('#modal.on #modalBox')?.innerText||'')).includes(NAME),'조사 이름 전체가 안 나옴('+how+')');await pg.keyboard.press('Escape');await w()}}
  // 5) 정면도: 화면은 크게, 저장 그림은 전과 같은 용지
