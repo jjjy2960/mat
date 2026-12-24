@@ -14718,11 +14718,12 @@ const MapP=(()=>{
  function index(){
   if(stats&&version===ver&&owner===M)return stats;
   stats=new Map();version=ver;owner=M;
-  const get=k=>{if(!stats.has(k))stats.set(k,{n:0,left:0,bad:0});return stats.get(k)};
+  const get=k=>{if(!stats.has(k))stats.set(k,{n:0,left:0,bad:0,led:0});return stats.get(k)};
   const conflicts=new Set([...(M.fconf||[]),...M.conflicts].map(x=>x.id));
   for(const a of I.values()){
    if(a.del||a.ledOf)continue;
    const g=get(a.shelf);
+   if(isLed(a))g.led++;
    if(conflicts.has(a.id)||a.hold)g.bad++;
    if(isLed(a)&&!a.chk)g.left++;
    else if(isLed(a)&&a.chk==='없음')g.bad++;
@@ -14735,10 +14736,12 @@ const MapP=(()=>{
  const stOf=(g,done)=>g?.bad?'bad':g?.left?'left':done?'done':g?.n?'prog':'none';
  const colOf=k=>ST54.find(x=>x[0]===k)[2];
  const color=(g,done)=>colOf(stOf(g,done));
+ /* v135: 대장 점검은 '서가 끝'을 누르지 않으므로 다 점검한 서가도 '조사 중'(모두 위치다름이면 '기록 없음')으로 남았음 → 대장 철을 모두 점검한 서가는 [대장 점검]의 ✓처럼 완료 */
+ const dn=id=>{const g=index().get(id);return !!M.shelves?.[id]?.done||!!g?.led&&!g.left};
  let hi54=null;
  function paint(root,doc,by,sel,redraw){
   let box=root.querySelector('.map54');const view=root.querySelector('#view38');if(!box){box=document.createElement('div');box.className='map54';view.before(box)}
-  const snap=index(),groups=new Map(),dn=id=>!!M.shelves?.[id]?.done;
+  const snap=index(),groups=new Map();
   for(const [id,r] of by){const g=snap.get(id)||{n:0,left:0,bad:0};if(!groups.has(r))groups.set(r,{n:0,left:0,bad:0,ids:[],done:0});const v=groups.get(r);v.ids.push(id);v.n+=g.n;v.left+=g.left;v.bad+=g.bad;if(dn(id))v.done++}
   const rst=g=>g.bad?'bad':g.left?'left':g.ids.length&&g.done===g.ids.length?'done':g.n?'prog':'none';
   for(const el of view.querySelectorAll('[data-obj]')){
@@ -14784,7 +14787,7 @@ const MapP=(()=>{
    if(LG()){CKS.shelf=id;CKS.view='chk';CKS.flt='all';go('check')}else{if(await setShelf(id)===false)return;go('input')}
   }
  }
- return {paint,focus,next,kinds:ST54,st:id=>stOf(index().get(id),!!M.shelves?.[id]?.done),cell:id=>color(index().get(id),!!M.shelves?.[id]?.done),hi:()=>hi54,n:id=>index().get(id)?.n||0}
+ return {paint,focus,next,kinds:ST54,st:id=>stOf(index().get(id),dn(id)),cell:id=>color(index().get(id),dn(id)),hi:()=>hi54,n:id=>index().get(id)?.n||0}
 })();
 const PanelQ={
  start(title,id){

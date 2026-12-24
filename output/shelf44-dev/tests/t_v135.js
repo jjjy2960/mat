@@ -42,6 +42,17 @@ const rename=async(S,pg,name,v)=>{await S(n=>{window.__ask61manual=true;/* 시�
    put(L[0],'T-01');put(L[9],'Z-09');put(L[10],'Z-09');out.빈칸만=f({to:'T-02~T-03'});out.찬칸=f({cap:'3'});out.모자람=f({to:'T-01'});out.자기칸=f({from:'S-01',to:'S-01~S-02'});return out});
   const want={있는칸:'T-01:1,T-02:4,T-03:1/0',올예정:'T-01:1,T-02:2,T-03:3/0',나갈예정:'T-01:2,T-02:2,T-03:2/0',빈칸만:'T-02:4,T-03:2/0',찬칸:'T-02:3,T-03:3/0',모자람:'T-01:1/5',자기칸:'S-01:4,S-02:2/0'};
   for(const k in want)ok('차례로 채우기: '+k,r[k]===want[k],[r[k],want[k]]);if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
+ /* [서가 도면] 배치도 색: 대장 점검에서 다 본 서가는 완료 */
+ await run(F,12,async({S,pg,tab,errs})=>{
+  await S(()=>{const M=__slr.M;M.kind='ledger';M.ledger={fid:'f1',file:'대장.xlsx',cols:[],hdr:[],map:{}};const SH=['A-01','A-02','A-03','A-04','A-05'];M.shelves={};SH.forEach((id,i)=>M.shelves[id]={id,t:i+1,ord:i});
+   [...__slr.I.values()].forEach((x,i)=>{const k=i<4?0:i<6?1:i<8?2:i<10?3:4;Object.assign(x,{dev:'LEDGER',lsn:i+1,lr:[],fid:'f1',shelf:SH[k],hold:false,real:'',to:'',mvd:null,chk:['있음','위치다름',i===6?'있음':'','','없음'][k]});if(k===1)x.real='A-01';markItem(x.id)});
+   M.plan121={t:Date.now(),by:'',d:{v:1,items:[{k:'rack',x:3,y:4,w:20,h:3,s:0,n:5,m:1,ax:'h',gaps:[],rule:{t:'A-01',c:0,l:0,dc:1,dl:1},lab:{},t:''}]}};__slr.t16.markMeta();setLayer45('admin')});
+  await tab('draw');await w(pg,300);
+  if(await S(()=>document.documentElement.dataset.screen)!=='phone'){if(await pg.getAttribute('#plan121 [data-pane=plan]','aria-pressed')!=='true')await pg.click('#plan121 [data-pane=plan]');await w(pg,300);
+   const see=()=>S(()=>[...document.querySelectorAll('#plan121 [data-cell]')].map(c=>c.getAttribute('aria-label')).join('/'));
+   const v=await see();ok('배치도: 다 점검한 서가는 완료',v==='A-01 완료/A-02 완료/A-03 미점검/A-04 미점검/A-05 주의',v);
+   await S(()=>{const x=[...__slr.I.values()][0];x.chk='';markItem(x.id);renderDraw44()});await w(pg,200);const u=await see();ok('배치도: 점검을 풀면 미점검',u.startsWith('A-01 미점검/'),u)}
+  if(errs.length)ok('화면 오류 없음',false,errs[0])},D);
  /* [목록 정리] 한꺼번에 바꾸기 */
  await run(F,2,async({S,tab,pg,errs})=>{await dict(S);await S(()=>{[...__slr.I.values()].forEach((x,i)=>{Object.assign(x,{dept:i?'총무팀':'교무과',task:'',ret:'',ok:false});markItem(x.id)})});await tab('tidy');await w(pg,300);
   await S(()=>{document.querySelectorAll('#t-tidy tbody input[type=checkbox]').forEach(c=>{if(!c.checked)c.click()})});await w(pg,200);await S(()=>{document.querySelector('#bkField').value='task';document.querySelector('#bkVal').value='예산 업무';document.querySelector('#bkApply').click()});await w(pg,400);for(let i=0;i<2;i++){await S(()=>{const m=document.querySelector('#modal.on');if(m)[...m.querySelectorAll('.acts button')].pop()?.click()});await w(pg,250)}
