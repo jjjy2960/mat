@@ -34,7 +34,7 @@ run(process.argv[2],14,async({pg,tab,toast,modal,dl})=>{
   await S(()=>{const b=[...document.querySelectorAll('.ts.act button')].find(b=>b.textContent==='되돌리기');b&&b.click()});await w(500);
   const back=await S(()=>[...__slr.I.values()].filter(x=>!x.del&&x.dept==='총무과').length);
   ok(back===before,'[되돌리기]로 원래 부서명 '+back+'/'+before);
-  const ub=await S(()=>(__slr.M.batches||[]).map(b=>b.name).slice(-3));ok(ub.some(n=>/^생산부서 찾아 바꾸기/.test(n)),'일괄 작업 기록 이름 → '+JSON.stringify(ub));
+  const ub=await S(()=>(__slr.M.batches||[]).map(b=>b.name).slice(-3));ok(ub.some(n=>/^(복원 · )?생산부서 찾아 바꾸기/.test(n)/* v137: 알림의 [되돌리기]도 일괄 작업 되돌리기와 같은 길 → 기록 이름이 ‘복원 · …’ */),'일괄 작업 기록 이름 → '+JSON.stringify(ub));
  }
  // 3) 회수 현황
  await S(()=>{__slr.M.devs['dev-x']={code:'Z',name:'셋째',t:Date.now()}});
