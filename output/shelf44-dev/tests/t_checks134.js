@@ -1,4 +1,4 @@
-// v134 점검: 바뀐 것만 다시 보는 checks()가 전체를 처음부터 보는 옛 점검(v133의 것. 상자 섞임의 뜻만 v134와 같게)과 늘 같은지.
+// v134 점검: 바뀐 것만 다시 보는 checks()가 전체를 처음부터 보는 옛 점검(v133의 것. 상자 섞임·기준표와 다름의 뜻만 v134와 같게)과 늘 같은지.
 // 까다로운 자료로 철을 무작위로 바꾸고 지우고 되살리고 번호·상자·서가·기준표·무시한 중복을 바꾸며 매번 비교
 const run=require('./base.js');const SEED=+(process.env.SEED||0),N=+(process.env.N||700);
 const OLD=String.raw`function oldChecks(){
@@ -11,7 +11,7 @@ const OLD=String.raw`function oldChecks(){
     if(tyOff(tYear(it.title),it.y1,it.y2,1))add(it.id,'tyear');
     if(!it.ret||it.ret==='모름')add(it.id,'ret');
     if(pii20(it.title+' '+(it.note||'')))add(it.id,'pii');
-    if(it.ret&&it.ret!=='모름'&&it.task&&taskRet.has(it.task)&&taskRet.get(it.task)!==it.ret)add(it.id,'retdiff'); /* v41: 빈 보존기간은 '미정'에만(두 번 세던 문제) */
+    {const tr=it.task&&(taskRet.get(nmResolve('task',it.task))||taskRet.get(it.task));if(it.ret&&it.ret!=='모름'&&tr&&tr!==it.ret)add(it.id,'retdiff')} /* v41: 빈 보존기간은 '미정'에만(두 번 세던 문제) */
     if(it.box==null||it.box==='')add(it.id,'nobox');
     if(!it.ok){add(it.id,'unok');if(!isLed(it))add(it.id,it.rv==='back'?'rvback':'rvq')}
     if(okChanged(it))add(it.id,'okchg');
@@ -46,14 +46,14 @@ const OLD=String.raw`function oldChecks(){
 const HTML=require('fs').readFileSync(process.argv[2],'utf8').split('\n');
 const DEF=['NT7','normT0','normT','parseVol','tYear','tyOff','YMIN','yOk','yNum','isLed','WATCH','okChanged'].map(n=>{const l=HTML.find(x=>x.startsWith('const '+n+'='));if(!l)console.log('Error: 정의를 못 찾음 '+n);return (l||'').replace(/^const /,'var ')}).join('\n')+'\nvar THIS_YEAR=new Date().getFullYear();var live=()=>[...__slr.I.values()].filter(x=>!x.del);';
 run(process.argv[2],1,async({pg,S,errs})=>{let bad=0;
- for(const seed of SEED?[SEED]:[1,2,3]){const r=await S(async([OLD,seed,N])=>{window.oldChecks=new Function(OLD+'\n;return oldChecks')();const normT=window.oldNorm=new Function(OLD+'\n;return normT')();const s=__slr;let q=seed*7919;const R=n=>(q=(q*1103515245+12345)&0x7fffffff)%n,P=a=>a[R(a.length)];
+ for(const seed of SEED?[SEED]:[1,2,3]){const r=await S(async([OLD,seed,N])=>{window.oldChecks=new Function(OLD+'\n;return oldChecks')();const normT=window.oldNorm=new Function(OLD+'\n;return normT')();const s=__slr;let q=seed*7919;const R=n=>{q=(Math.imul(q,1103515245)+12345)&0x7fffffff;return Math.floor(q/0x80000000*n)}/* 아래 자리만 쓰면 홀짝이 번갈아 나와 어떤 동작은 한 번도 안 눌렸음 */,P=a=>a[R(a.length)];
   const T=['예산 서류','예산서류','학적부 2010','2010~2012 인사','회의록?','','제목 (1)','Ａ급 공사','991231-1234567 명단'],D=['총무과','인사과',''],K=['예산','인사',''],Y=[2009,2010,2010,2011,null,'미상',1850],V=['','','','1/2','2/2','1/3','상권'],SH=['A-01','A-02','B-01','B-01',''],B=[null,'',1,1,2,'3-1'],RT=['5','10','모름','','영구'];
   const mk=(id,i)=>{const x=blankItem(id);Object.assign(x,{at:1.7e12+R(60)*6e4,by:'김',dev:P(['d1','d1','d2','LEDGER']),n:i,pos:R(200),title:P(T),y1:P(Y),y2:P(Y),dept:P(D),task:P(K),vol:P(V),shelf:P(SH),box:P(B),ret:P(RT),ok:R(4)===0,rv:R(6)?'':'back'});if(x.dev==='LEDGER'){x.lsn=i;x.lr=[]}return x};
   const A=[];for(let i=1;i<=60;i++)A.push(mk('A-'+String(i).padStart(4,'0'),i));const m=JSON.parse(JSON.stringify(s.M));m.boxes={};m.dupIgnore={};m.codes.tasks=[{name:'예산',dept:'총무과',ret:'5'}];await replaceAll(m,A);
   const J=c=>JSON.stringify({f:[...c.flags].filter(e=>e[1].length).sort((a,b)=>a[0]<b[0]?-1:1),g:c.dupGroups.map(g=>[g.k,g.gk,g.sc,g.items.map(x=>x.id),g.items.every(x=>s.I.get(x.id)===x)]),w:c.dupWeak.map(g=>[g.k,g.gk,g.weak,g.ys,g.items.map(x=>x.id)]),a:c.dupAll.length,m:[...c.boxMix].sort(),d:[...c.boxDev].sort()});
   const list=()=>{const f=(nt,y)=>[...s.I.values()].find(x=>!x.del&&!x.vol&&normT(x.title)===nt&&String(x.y2||x.y1||'')===String(y||''))?.id;for(let i=0;i<4;i++){const x=P([...s.I.values()]);const y=x.y2||x.y1,a=sameTitle(normT(x.title),y)?.id,b=f(normT(x.title),y);if(a!==b)return '같은 제목 '+a+' ≠ '+b}
    for(const sh of SH){const a=ckItems(4,sh).map(x=>x.id).join(),b=[...s.I.values()].filter(x=>!x.del&&(x.shelf??'')===sh).map(x=>x.id).join();if(a!==b)return '서가 '+sh+' 목록'}return ''};
-  let no=60,steps=0;const did=[];
+  let no=60,steps=0;const did=[],kinds=new Set();
   for(let k=0;k<N;k++){const L=[...s.I.values()],x=P(L),o=R(20);let w='';
    if(o<11){const f=P(['title','y1','y2','dept','task','vol','shelf','box','ret','note']);const v={title:T,y1:Y,y2:Y,dept:D,task:K,vol:V,shelf:SH,box:B,ret:RT,note:['','010-1234-5678']}[f];setF(x,f,P(v),Date.now()+k);markItem(x.id);w=x.id+' '+f}
    else if(o<13){setF(x,'del',!x.del,Date.now()+k);markItem(x.id);w=x.id+' 지움/되살림'}
@@ -63,11 +63,11 @@ run(process.argv[2],1,async({pg,S,errs})=>{let bad=0;
    else if(o===17){const g=P(checks().dupGroups.concat([null]));if(g){if(R(2))s.M.dupIgnore[g.gk]=1;else for(const z in s.M.dupIgnore)delete s.M.dupIgnore[z];markMeta();markItem(x.id)}w='중복 무시'}
    else if(o===18){s.M.boxes[P(['1','2'])]={loc:P(['A-01','',undefined])};markMeta();markItem(x.id);w='상자 자리'}
    else{if(R(2))s.M.codes.tasks[0].ret=P(['5','10','']);else s.M.alias={dept:{},task:R(2)?{'인사':{to:'예산',t:1}}:{}};markMeta();markItem(x.id);w='기준표·이름 통합'}
-   did.push(w);if(R(3)===0)continue;/* 여러 번 바꾼 뒤 한 번에 점검하는 때도 */
+   did.push(w);kinds.add(w.replace(/^A-\d+ /,''));if(R(3)===0)continue;/* 여러 번 바꾼 뒤 한 번에 점검하는 때도 */
    steps++;const a=J(checks()),b=J(oldChecks());if(a!==b){let i=0;while(a[i]===b[i])i++;return {k,did:did.slice(-4),a:a.slice(Math.max(0,i-80),i+120),b:b.slice(Math.max(0,i-80),i+120)}}
    const l=list();if(l)return {k,did:did.slice(-4),l}}
-  return {steps,n:s.I.size}},[DEF+'\n'+OLD.replace('function oldChecks(){','function oldChecks(){const M=__slr.M,I=__slr.I;'),seed,N]);
-  if(r.steps)console.log('씨앗',seed,'비교',r.steps+'번 모두 같음 · 철',r.n);else{bad++;console.log('Error: 씨앗',seed,JSON.stringify(r))}}
+  return {steps,n:s.I.size,kinds:kinds.size}},[DEF+'\n'+OLD.replace('function oldChecks(){','function oldChecks(){const M=__slr.M,I=__slr.I;'),seed,N]);
+  if(r.steps){console.log('씨앗',seed,'비교',r.steps+'번 모두 같음 · 철',r.n,'· 동작',r.kinds+'가지');if(r.kinds<17){bad++;console.log('Error: 안 해 본 동작이 있음')}}else{bad++;console.log('Error: 씨앗',seed,JSON.stringify(r))}}
  /* 속도: 2만 철에서 한 철 바꾼 뒤 점검이 처음부터 점검보다 훨씬 빨라야 함 */
  const t=await S(async()=>{const s=__slr,A=[];for(let i=1;i<=20000;i++){const x=blankItem('B-'+String(i).padStart(5,'0'));Object.assign(x,{at:1.7e12+i*1e6,by:'김',dev:'d1',title:'대장 '+i%9000,shelf:'S-'+i%1000,y1:2010,y2:2010,ret:'5',dept:'가',pos:i,box:i%2000+1});A.push(x)}const T=async(f,n)=>{const g=[];for(let i=0;i<n;i++){await f(i);const a=performance.now();checks();g.push(performance.now()-a)}return g.sort((a,b)=>a-b)[n>>1]};const all=await T(()=>replaceAll(JSON.parse(JSON.stringify(s.M)),A),4),one=await T(i=>markItem('B-0000'+(i+1)),9);return [all,one].map(x=>+x.toFixed(1))});
  console.log('처음부터 '+t[0]+'ms · 한 철 바꾼 뒤 '+t[1]+'ms');if(t[1]>t[0]/3)console.log('Error: 한 철만 바꿔도 전체를 다시 봄');

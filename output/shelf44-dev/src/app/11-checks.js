@@ -12,7 +12,8 @@ function ckOwn(it,taskRet){const f=[],tt=String(it.title||'').trim();
   if(tyOff(tYear(it.title),it.y1,it.y2,1))f.push('tyear');
   if(!it.ret||it.ret==='모름')f.push('ret');
   if(pii20(it.title+' '+(it.note||'')))f.push('pii');
-  if(it.ret&&it.ret!=='모름'&&it.task&&taskRet.has(it.task)&&taskRet.get(it.task)!==it.ret)f.push('retdiff'); /* v41: 빈 보존기간은 '미정'에만(두 번 세던 문제) */
+  const tr=it.task&&(taskRet.get(tNow58(it.task))||taskRet.get(it.task));/* v134: 통합한 단위과제는 기준표에서 못 찾아 다른 보존기간을 놓쳤음 */
+  if(it.ret&&it.ret!=='모름'&&tr&&tr!==it.ret)f.push('retdiff'); /* v41: 빈 보존기간은 '미정'에만(두 번 세던 문제) */
   if(it.box==null||it.box==='')f.push('nobox');
   if(!it.ok){f.push('unok');if(!isLed(it))f.push(it.rv==='back'?'rvback':'rvq')}
   if(okChanged(it))f.push('okchg');
