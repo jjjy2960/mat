@@ -38,7 +38,7 @@ function hcSet(on){if(lsGet('slr-fs36')==null&&hcGet())lsSet('slr-fs36','l');lsS
 /* v36 B2: 글자 크기(보통·크게·아주 크게)를 고대비와 나눔. 이 기기 설정. 예전 '큰 글자·고대비'를 켠 기기는 '크게'로 옮겨 화면이 그대로 */
 const FS36={m:'글자 보통',l:'글자 크게',xl:'글자 아주 크게'};
 function fsGet(){const v=lsGet('slr-fs36');if(v&&Object.hasOwn(FS36,v))return v;return hcGet()?'l':'m'}
-function fsApply(){const v=fsGet(),r=document.documentElement;r.classList.toggle('fsL',v==='l');r.classList.toggle('fsXL',v==='xl');const b=document.getElementById('fs36');if(b){b.textContent='가 '+FS36[v];b.setAttribute('aria-label','글자 크기: '+FS36[v]+' (누르면 바뀜)')}}
+function fsApply(){const v=fsGet(),r=document.documentElement;r.classList.toggle('fsL',v==='l');r.classList.toggle('fsXL',v==='xl');const b=document.getElementById('fs36');if(b){/* v142: '가 글자 아주 크게'만 보여 누르면 커지는 줄 알았음(실제로는 보통으로 작아짐) → 지금 상태로 읽히게 */const n=FS36[v].replace('글자 ','');b.textContent='글자 크기: '+n;b.setAttribute('aria-label','글자 크기: '+n+' (누르면 바뀜)')}}
 function fsSet(v){lsSet('slr-fs36',v);fsApply();uiPrefsSave();if(typeof uxDevice==='function')uxDevice()}
 function uiPrefsSave(){idbPut('uiprefs',{hc:hcGet(),dens:densGet(),fs:fsGet()})}
 async function uiPrefsLoad(){const v=await idbGet('uiprefs')||{};

@@ -26,7 +26,7 @@ run(process.argv[2],10,async({pg,tab,S,dl,errs})=>{const w=t=>pg.waitForTimeout(
  await open(A);await pg.click('#ckNext117');await w();await num(nA);await btn('맞춰 보기');ok('맞으면 바로 다음 서가',await cur()===B&&/맞습니다/.test(await toast()),[await cur(),await toast()]);
  await open(A);await pg.click('#ckNext117');await w();ok('이미 맞춘 서가는 묻지 않음',await cur()===B&&!await box(),await box());
  // 건너뛰기
- await set([B],'있음');await open(B);if(await pg.$('#ckNext117'))await pg.click('#ckNext117');await w();await btn('건너뛰기');ok('건너뛰면 적지 않고 다음',await cur()===SH[2]&&await ex(B)===null,[await cur(),await ex(B)]);
+ await set([B],'있음');await open(B);if(await pg.$('#ckNext117'))await pg.click('#ckNext117');await w();await btn('세지 않고 넘어가기');ok('건너뛰면 적지 않고 다음',await cur()===SH[2]&&await ex(B)===null,[await cur(),await ex(B)]);
  // 권별·위치다름·대장외를 넣은 수
  await S(([a,c])=>{const L=[...__slr.I.values()].filter(x=>x.dev==='LEDGER');const y=L.find(x=>x.shelf===c);y.chk='위치다름';y.real=a;L.find(x=>x.shelf===a).chk='없음'},[A,SH[2]]);await open(A);if(await pg.$('#ckNext117'))await pg.click('#ckNext117');await w();ok('옮겨 온 철은 더하고 없는 철은 빼면 그대로 맞음',await cur()===SH[2]&&!await box(),[await cur(),await box()]);
  // 마지막 서가: 따로 세기 단추

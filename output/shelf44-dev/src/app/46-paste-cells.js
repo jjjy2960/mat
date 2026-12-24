@@ -42,12 +42,12 @@ async function draftShow62(a){const rows=draftVals62(a);const txt=rows.map(([f,v
  const v=await modal('<h3>초안 내용 · '+esc(a.id||'')+'</h3><p class="sm">원본이 초안을 만든 뒤에 바뀌어 자동으로 불러오지 않았습니다. 아래 값을 보고 [입력]에서 직접 고치세요.</p><div class="opRows">'+(rows.map(([f,v])=>'<p><b>'+esc(FNAME[f]||f)+'</b> '+esc(String(v))+'</p>').join('')||'<p>저장된 값이 없습니다</p>')+'</div>',[{label:'닫기',v:null},{label:'값 복사',v:1},{label:'원본 열기',v:2,cls:'p'}]);
  if(v===1){try{await navigator.clipboard.writeText(txt);toast('초안 값을 복사했습니다')}catch{toast('복사하지 못했습니다. 값을 직접 옮겨 적으세요','w')}}
  if(v===2&&I.get(a.id)&&!I.get(a.id).del){go('input');await openEditAsk22(a.id)}}
-function recoverDraft(a){
+function recoverDraft(a,from142){/* v142: 고친 철을 저장한 직후 '초안을 불러왔습니다. 확인 후 저장하세요'만 보여 저장이 안 된 줄 알았음 → 고쳤다는 말을 함께 */
  const pick62=!!a;if(!M||!pick62&&ux.resume===false)return;
  a??=Object.values(drafts()).filter(d=>d.shelf===curShelf()).sort((a,b)=>b.t-a.t)[0];if(!a)return;
  const it=I.get(a.id);if(a.mode==='edit'&&(!it||it.del||itT(it)!==a.src)||a.mode==='new'&&it&&!it.del)return pick62?draftShow62(a):toast('원본이 바뀌어 초안 자동 복구를 보류했습니다. [작업 도구] → [초안 관리]에서 내용을 보세요','w',{label:'초안 보기',fn:()=>draftShow62(a)});
  if(draftTouched&&rememberDraft()!==true)return;if(TAB!=='input'){draftTouched=true;go('input')}if(a.shelf!==curShelf())commitShelf13(a.shelf);
- if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);if(a.mode==='new'&&Array.isArray(a.v.vp70))F.volPlan=a.v.vp70;F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;if(a.mode==='new'&&a.car){F.carried={...a.car};paintCarried()}/* v141: 새로고침하면 이어받은 칸 표시가 사라져 새 값이 뒤에 붙었음 */draftTouched=true;checkForm();toast('초안을 불러왔습니다. 확인 후 저장하세요.')
+ if(a.mode==='edit')openEdit(a.id);setForm(a.v,a.mode);if(a.mode==='new'&&Array.isArray(a.v.vp70))F.volPlan=a.v.vp70;F.key13=draftId(a.mode,a.id,a.shelf);F.storage13=draftKey();F.id=a.id;fEl('Ret').value=a.v.ret;if(a.mode==='new'&&a.car){F.carried={...a.car};paintCarried()}/* v141: 새로고침하면 이어받은 칸 표시가 사라져 새 값이 뒤에 붙었음 */draftTouched=true;checkForm();toast((from142?from142+' ':'')+'입력하다 만 새 철을 다시 열었습니다. 이어서 적고 저장하세요')
 }
 /* v141: 글자 칸의 change는 저장하고 다음 철로 넘어간 뒤에 뒤늦게 와서, 빈 새 철이 '입력 중'이 됐음(되돌리기 거절·고친 뒤 옛 연도가 돌아옴·이어받은 부서 뒤에 새 부서가 붙음). 글자는 input이 이미 알림 */
 for(const ev of ['input','change'])$('#form').addEventListener(ev,e=>{if(ev==='change'&&e.isTrusted&&e.target.matches('input:not([type=checkbox]):not([type=radio])'))return;draftTouched=true;scheduleDraft13()});
@@ -452,7 +452,7 @@ function tools28(options){
 }
 const statusSize31=new ResizeObserver(([e])=>document.documentElement.style.setProperty('--offset31',Math.ceil(e.target.getBoundingClientRect().height)+'px'));statusSize31.observe($('#status28'));
 async function jump28(i){
- const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(F.mode==='new'&&ux.resume!==false&&!await ask61('입력 중인 내용이 있습니다. 다른 철을 열까요?',{ok:'다른 철 열기'}))return}/* v39: 고치던 철(바뀐 값)과 복귀를 끈 새 철은 아래 openEditAsk22가 묻습니다(두 번 묻지 않게) */
+ const it=I.get(i[1]);if(it&&!it.del){if(draftTouched){rememberDraft();if(!isLed(it)/* v142: [직전 점검] 줄은 입력 칸을 건드리지 않는데 '입력 중인 내용이 있습니다'라고 물었음 */&&F.mode==='new'&&ux.resume!==false&&!await ask61('입력 중인 내용이 있습니다. 다른 철을 열까요?',{ok:'다른 철 열기'}))return}/* v39: 고치던 철(바뀐 값)과 복귀를 끈 새 철은 아래 openEditAsk22가 묻습니다(두 번 묻지 않게) */
  if(isLed(it)){CKS.cid=it.id;CKS.seq=true;CKS.shelf=it.shelf||'(서가 없음)';CKS.view='chk';CKS.q='';CKS.flt='all';go('check');sqGo(it);goCard32()}
  else{go('input');/* v39: openEdit 직접 호출 → 고치던 값·적던 새 철을 묻는 입구로. 거절하면 그대로 둠 */if(!await openEditAsk22(it.id))return;$('#fTitle').scrollIntoView({block:'center'});target32(i[0])}return}
  if(i[2]){const g=hubData().list.find(x=>x.id===i[2]);if(g)return shelfPanel(g)}

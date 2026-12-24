@@ -21,7 +21,7 @@ function sv60(e=$('#saveSt'),dev){if(!e||!M||saveErr)return;
   // 좁은 화면(태블릿 세로)에서는 .svp60·.svq60을 숨겨 '저장 안 함 · 6건'처럼 짧게 보임
   const P='',Q=w=>'<span class="svq60">'+w+'</span>';
   if(!t){main=P+(savedHere()?Q('이 ')+'기기에 저장됨 · 파일은 아직':'파일 저장 전')+(unsaved?' '+unsaved.toLocaleString()+'건':'')/* v104: '내보내기 전'만 보여 자료가 저장되지 않은 줄 알기 쉬웠음 */;warn=unsaved>CFG.reminder.unsaved&&!auto/* v47: 설정 한곳(CFG)과 어긋나지 않게 — v46에서 위 띠만 CFG를 쓰고 머리줄 경고는 30·2가 그대로였음 */}
-  else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 요청'+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');if(unsaved&&savedHere())main=P+Q('이 ')+'기기에 저장됨 · 파일에 없는 것 '+unsaved.toLocaleString()+'건'/* v105: v104는 파일로 한 번도 저장하지 않은 조사에만 '기기에 저장됨'을 보였음 */;warn=unsaved>CFG.reminder.unsaved&&hrs>CFG.reminder.hours&&!auto}
+  else{main=P+(today?fmtHM(t):new Date(t).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))+' 내보냄'/* v142: '요청'은 저장됐는지 알 수 없는 말이었음. 파일이 다 받아졌는지는 웹이 알 수 없어 '저장됨'이라고는 쓰지 않음 */+(unsaved?' · '+Q('그 뒤 ')+unsaved.toLocaleString()+'건':'');if(unsaved&&savedHere())main=P+Q('이 ')+'기기에 저장됨 · 파일에 없는 것 '+unsaved.toLocaleString()+'건'/* v105: v104는 파일로 한 번도 저장하지 않은 조사에만 '기기에 저장됨'을 보였음 */;warn=unsaved>CFG.reminder.unsaved&&hrs>CFG.reminder.hours&&!auto}
   const h='<button type="button" class="sv60'+(warn?' warn':'')+'" title="작업 파일 저장 (Ctrl+S) · 다른 기기로 옮길 JSON 파일 내려받기">'+icon13('backup')+'<span class="svt60"><b class="sv76">작업 파일 저장</b><span class="sv76state">'+main+'</span></span></button><small class="dev60">'+esc(dev)+'</small>';
   if(e.innerHTML!==h){e.innerHTML=h;e.firstChild.onclick=()=>saveWork().catch(x=>toast(say130(x),'w'))}
   e.className='savest'}

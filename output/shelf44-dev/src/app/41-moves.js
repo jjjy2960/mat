@@ -542,7 +542,7 @@ function renderMove(){
  if(outside.length){$('span',warning).textContent='선택 중 '+outside.length+'철은 검색 결과 밖에 있습니다.';$('button',warning).onclick=()=>{outside.forEach(x=>p.ids.delete(x.id));rows()}}
  $('#review33').innerHTML='<div class="path33"><b>'+esc(from33(p.from))+'</b><span>→</span><b>'+esc(to||'도착지')+'</b></div><strong>'+text+' 선택</strong>'+
  (to&&plan?'<p>옮긴 뒤 이 서가 <b>'+total.toLocaleString()+'권</b> <span class="hint33">(지금 '+g.q+' + 옮길 차례 '+incoming+' + 고른 '+q+')</span></p>'+(g.skip?'<p class="notice33">이 서가에 점검 안 됨·없음·보류인 철이 있습니다. 따로 확인하세요.</p>':'')+(!M.shelves[to]||M.shelves[to].del?'<p class="notice33">새 서가로 등록됩니다.</p>':''):'')+
- (a.length&&err?'<p role="alert" class="notice33">'+esc(err)+'</p>':!a.length?'<p class="hint33">② 왼쪽에서 옮길 철을 고르세요.</p>':'');
+ (a.length&&err?'<p role="alert" class="notice33">'+esc(err)+'</p>':!a.length?'<p class="hint33">② 왼쪽에서 '+(plan?'옮길':p.view==='done'?'완료를 취소할':'옮긴')+' 철을 고르세요.</p>':'');
  /* v67: 옮기기 전·후 표는 저장 전 확인 창에서 보여 줌(여기 있으면 카드가 길어져 태블릿에서 저장 단추가 화면 밖으로 밀렸음) */
  {const n67=plan&&to&&!d.places.has(to)?near67(to,names):'';if(n67){$('#review33').insertAdjacentHTML('beforeend','<button type="button" class="btn" id="near67">‘'+esc(n67)+'’로 바꾸기</button>');$('#near67').onclick=()=>{$('#to33').value=p.to=n67;review()}}}
  $('#jump33').disabled=!a.length;$('#apply33').disabled=!!err||!a.length||lock33;

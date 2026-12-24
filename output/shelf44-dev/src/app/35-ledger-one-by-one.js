@@ -40,7 +40,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
      ${badge37(it)}${cue37(it)}<div class="xs mut"><b>${esc(it.id)}</b> · 연번 <b>${esc(it.lsn??'')}</b>${it.lbox!=null&&it.lbox!==''?` · 대장 상자 ${esc(it.lbox)}`:''}${r?` · 지금 결과 <b>${esc(resT132(r))}${r==='위치다름'?' ('+esc(it.real||'?')+')':''}</b>`:''}</div>
      ${it.to?'<div class="where33">'+(it.mvd?'배치 완료 · 현재 ':'배치 대기 · 목적지 ')+esc(it.to)+'</div>':''}
      <div class="sqt">${esc(titleV(it))||'(제목 없음)'}</div>
-     <div class="sm">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}</div>
+     <div class="sm">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}</div>${it.note?`<div class="sm">메모: ${esc(it.note)}</div>`:''/* v142: 메모를 적어도 카드에 표시가 없었음 */}
      <div>${hasPack(it)?`<span class="flag pk">상자 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}</div>${prevHtml136(it)}</div>
    <div class="sqbtns" role="group" aria-label="점검 결과 입력">
     <button type="button" class="btn big ck-ok" data-sr="있음" aria-pressed="${r==='있음'}">있음 <kbd>1</kbd></button>
@@ -60,10 +60,10 @@ async function sqSet(res){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)r
   const nx=sqNext(it.id);/* 결과를 바꾸기 전에 다음 철을 정함 (‘남은 것’ 보기에서 지금 철이 빠져도 순서가 그대로) */
   /* v39: 이미 위치다름인 철에서 3을 눌러도 창을 열어 실제 서가를 고치거나 [위치다름 풀기]로 풂 (예전엔 말없이 결과·실제 서가·상자를 지움) */
   if(res==='위치다름'){const was=it.chk==='위치다름';const v=await ckWhere(it);if(v==null)return;if(v==='clear'){setChk(it,'');ckHeadOnly();sqPaint();return}if(was&&v===it.real)return;setChk(it,res,v)}
-  else if(it.chk===res){setChk(it,res);ckHeadOnly();sqPaint();return}/* 같은 결과를 다시 누르면 취소하고 그 철에 머묾 */
+  else if(it.chk===res){setChk(it,res);ckHeadOnly();sqPaint();toast(`${it.lsn!=null?'연번 '+it.lsn:it.id}의 ‘${resT132(res)}’을 풀었습니다`,'n',{label:'되돌리기',fn:()=>{const x=I.get(it.id);if(x&&!x.del&&!x.chk&&!READONLY&&!LOCK_LOST){setChk(x,res);ckHeadOnly();sqPaint()}}})/* v142: 한 번 더 누르면 결과가 말없이 지워졌음 */;return}/* 같은 결과를 다시 누르면 취소하고 그 철에 머묾 */
   else setChk(it,res);
   ckHeadOnly();if($('#ckPackN'))ckPackCount();sqGo(nx)}
-function sqBack(){const p=CKS.hist.pop();if(!p)return;CKS.cid=p;sqPaint()}
+function sqBack(){let p=CKS.hist.pop();while(p&&p===CKS.cid)p=CKS.hist.pop();/* v142: [직전 점검] 줄로 앞 철을 연 뒤 [앞 철] 첫 누름이 제자리였음 */if(!p)return sqPaint();CKS.cid=p;sqPaint()}
 document.addEventListener('keydown',e=>{if(TAB!=='check'||CKS.view!=='chk'||!CKS.seq||!M||!LG())return;
   if(uiBusy())return;
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;

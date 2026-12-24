@@ -15,7 +15,7 @@ run(process.argv[2],40,async({pg,modal,toast,dl,S})=>{
     await pg.waitForTimeout(800);
     a=await st();console.log('after',JSON.stringify(a),'file',f&&require('path').basename(f));
     if(!f)bad('머리줄 단추로 작업 파일이 저장되지 않음');
-    /* v83: 저장 뒤 'HH:MM 요청'(내려받기를 요청했다는 뜻) */ if(!/작업 파일 \d{1,2}:\d{2} 저장|작업 파일 저장\s*\d{1,2}:\d{2} 요청/.test(a.t)||a.warn)bad('저장 후 표시: '+a.t);
+    /* v83: 저장 뒤 'HH:MM 내보냄'(내려받기를 요청했다는 뜻) */ if(!/작업 파일 \d{1,2}:\d{2} 저장|작업 파일 저장\s*\d{1,2}:\d{2} 내보냄/.test(a.t)||a.warn)bad('저장 후 표시: '+a.t);
   }else{
     // 휴대폰은 머리줄이 숨으므로 노란 띠 저장 안내(30건 넘을 때)를 그대로 씀
     /* v44: 조건을 휴대폰 전용에서 터치 기기(휴대폰·태블릿, screen!=='pc')로 넓힘 */

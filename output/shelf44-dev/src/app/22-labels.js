@@ -128,5 +128,5 @@ $('#lbPrint').onclick=async()=>{const ids=lblIds(),why=lblWhy39(ids);if(why)retu
   const rec={at:now(),from:ids[0],to:ids[ids.length-1],n:ids.length,re,by:M.dev.name};lab.log=[...(lab.log||[]),rec].slice(-200);markMeta();
   /* v39: 인쇄 창을 취소해도 찍은 것으로 기록됐음(브라우저는 취소를 알려 주지 않음) → 기록을 되돌리는 버튼 */
   toast(`${ids[0]}${ids.length>1?' ~ '+ids[ids.length-1]:''} 인쇄로 기록했습니다`,'',{label:'인쇄 안 됨 · 되돌리기',fn:()=>{if(M?.labels?.[code]!==lab)return;lab.to=prevTo;lab.log=(lab.log||[]).filter(x=>x!==rec);markMeta();lblRange(!re);lblPreview();toast('인쇄 기록을 되돌렸습니다')}});
-  setTimeout(()=>lblRange(!re),300)};
+  setTimeout(()=>{lblRange(!re);lblPreview()/* v142: 시작 번호는 다음으로 넘어가는데 미리보기는 방금 찍은 번호였음 */},300)};
 

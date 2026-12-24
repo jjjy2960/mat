@@ -16,7 +16,7 @@ run(C,60,async({pg,tab,S,dl})=>{const bad=[],need=(c,m)=>{if(!c)bad.push(m)},w=t
  need(c.y>50&&c.b>=c.s-1&&c.hit==='ckShelf','대장 점검 도구 줄이 가림 '+JSON.stringify(c));await pg.screenshot({path:path.join(__dirname,'out','v105_check.png')});
  // 파일로 저장한 뒤에도 기기에 저장된 것을 말함
  await S(()=>{const M=__slr.M;M.lastExport=Date.now()-864e5;M.dirtyAtExport=0;M.dirty=124;sv60()});const t=await S(()=>document.querySelector('#saveSt .sv76state').innerText);need(/기기에 저장됨 · 파일에 없는 것 124건/.test(t),'저장한 뒤 문구: '+t);
- await S(()=>{const M=__slr.M;M.dirtyAtExport=124;sv60()});need(/요청$/.test(await S(()=>document.querySelector('#saveSt .sv76state').innerText.trim())),'바뀐 것이 없을 때 문구');
+ await S(()=>{const M=__slr.M;M.dirtyAtExport=124;sv60()});need(/내보냄$/.test(await S(()=>document.querySelector('#saveSt .sv76state').innerText.trim())),'바뀐 것이 없을 때 문구');
  for(const W of [1325,1120]){await pg.setViewportSize({width:W,height:660});await w();const o=await S(()=>{__slr.M.dirtyAtExport=0;__slr.M.dirty=12345;sv60();const h=document.querySelector('#hd');return h.scrollWidth-h.clientWidth+Math.max(0,Math.round(document.querySelector('#saveSt').getBoundingClientRect().right-innerWidth))});need(o<=1,W+' 머리줄 넘침 '+o)}
  console.log(bad.length?'Error: '+bad.join(' / '):'통과 t_v105');
 },DEV).finally(()=>fs.unlinkSync(C));

@@ -11,7 +11,7 @@ function ledStepsHtml(L){const G=LG();const X=G?ledIndex():null;const a=X?ledSta
     ['서가별 점검','check',!!G&&a.done===a.n&&a.n>0,G?`${pctS(a.done,a.n)}% · ${a.done.toLocaleString()}/${a.n.toLocaleString()}`:'',0],
     ['대장외 입력','input',L.length>0,L.length?L.length.toLocaleString()+'철':'없으면 건너뜀',1],
     ['이동','move',P.length>0&&mvd===P.length,P.length?`${mvd}/${P.length}철`:'옮길 때만',1],
-    ['결과 엑셀','check',!!M.ckOutT,M.ckOutT?fmtT(M.ckOutT).slice(5,10):'',0]];
+    ['결과 엑셀',uiMode()==='field'?'out':'check'/* v142: 현장 모드에서는 엑셀 단추가 없는 점검 화면으로 갔음 → 관리 모드 안내 */,!!M.ckOutT,M.ckOutT?fmtT(M.ckOutT).slice(5,10):'',0]];
   let nx=S.findIndex(x=>!x[2]&&!x[4]);if(nx<0)nx=4;
   return `<ol class="steps steps5">${S.map((x,i)=>`<li class="${x[2]?'ok':''}${i===nx?' now':''}${x[4]&&!x[2]?' opt':''}"><button class="stp" data-go="${x[1]}"><span class="n">${x[2]?'✓':i+1}</span><span>${x[0]}${x[3]?` <small>${x[3]}</small>`:''}</span></button></li>`).join('')}</ol>
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${G?'<button class="btn" data-go="input" id="goInput">대장에 없는 철 입력</button>':''}</div>${X&&a.done<a.n?last124(X):''}`}
@@ -49,7 +49,10 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
   {const ck=checks();let n=0,my=0;const myIds=[];for(const [id,it] of I){if(!isLed(it)&&!it.del&&ck.flags.get(id)?.includes('need')){n++;if(it.dev===me){my++;myIds.push(id)}}}
    /* v62: 현장 모드는 [목록 정리]를 못 여니 [고치기]가 알림만 띄웠음 → 내 철을 [입력]에서 하나씩 엶. 내 철이 없으면 단추 없음 */
    const fld=uiMode()==='field';
-   if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:fld?'다른 입력자의 철입니다 (관리 PC에서 고칩니다)':'다른 입력자의 철입니다',btn:fld&&!my?'':'고치기',lv:'w',act:fld?(my?()=>fixOpen62(myIds):null):()=>{TD.filter='need';TD.page=0;TD.q='';TD.sel.clear();/* v137: 앞서 찾은 말이 남아 0철로 보였음 */go('tidy')}})}
+   if(n)C.push({k:'need',t:'보완 필요',b:`${n.toLocaleString()}철`,s:my?`그중 내가 입력한 철 ${my}철`:fld?'다른 입력자의 철입니다 (관리 PC에서 고칩니다)':'다른 입력자의 철입니다',btn:fld&&!my?'':'고치기',lv:'w',act:fld?(my?()=>fixOpen62(myIds):null):()=>{TD.filter='need';TD.page=0;TD.q='';TD.sel.clear();/* v137: 앞서 찾은 말이 남아 0철로 보였음 */go('tidy')}});
+   /* v142: '보완 필요'만 고치면 다 된 줄 알았음. 보존기간이 빈 철은 [목록 정리]에만 있었음 */
+   if(!fld){let r=0;for(const [id,it] of I)if(!isLed(it)&&!it.del&&ck.flags.get(id)?.includes('ret'))r++;
+    if(r)C.push({k:'ret',t:'보존기간 미정',b:`${r.toLocaleString()}철`,s:'보존기간을 아직 적지 않은 철입니다',btn:'채우기',act:()=>{TD.filter='ret';TD.page=0;TD.q='';TD.sel.clear();go('tidy')}})}}
   {const late=Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([k,d])=>{const s=M.sync&&M.sync[k];return {n:d.name||d.code||'다른 기기',d:s?Math.floor((now()-(s.l||0))/864e5):null}}).filter(x=>x.d==null||x.d>=TODO_DAYS);
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
@@ -125,7 +128,7 @@ function renderStart(){
     <div class="grid2" style="margin-top:6px"><label class="fld"><span>입력자 이름</span><input id="stWho" value="${esc(M.dev.name)}"></label><label class="fld"><span>라벨 기호</span><input id="stCode" value="${esc(M.dev.code)}" maxlength="2" autocapitalize="characters" lang="en" autocomplete="off" style="text-transform:uppercase"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stDev">입력자·라벨 기호 바꾸기</button></div>
     <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stRv" ${M.dev.rv?'checked':''} style="width:auto;min-height:0"> 이 기기에서 검토함 <span class="xs mut">(켜면 [시작]에 ‘검토 대기’가 보입니다. 권한이 아니라 표시입니다)</span></label>
-    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 테두리 굵게 (이 기기) <span class="xs mut">(입력칸·단추 테두리와 초점 표시를 굵게. 색까지 바꾸려면 머리줄 [설정 ▾]의 [화면 색]을 고대비로. 글자 크기는 머리줄 [설정 ▾]의 [가 글자 …])</span></label>
+    <label class="row sm" style="margin-top:8px"><input type="checkbox" id="stHc" ${hcGet()?'checked':''} style="width:auto;min-height:0"> 테두리 굵게 (이 기기) <span class="xs mut">(입력칸·단추 테두리와 초점 표시를 굵게. 색까지 바꾸려면 머리줄 [설정 ▾]의 [화면 색]을 고대비로. 글자 크기는 머리줄 [설정 ▾]의 [글자 크기]. 휴대폰은 둘 다 [메뉴] 아래쪽)</span></label>
     <div class="grid2" style="margin-top:10px"><label class="fld"><span>조사 이름</span><input id="stName" value="${esc(M.name)}"></label><label class="fld"><span>기관명</span><input id="stOrg" value="${esc(M.org||'')}"></label></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="stSv">조사 정보 저장</button></div></details>
     <h3>이 기기에 보관한 조사</h3><div id="stArch" class="scroll" style="max-height:240px"></div><div id="sum52" class="sum52 hide"></div>

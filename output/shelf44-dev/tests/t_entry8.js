@@ -26,8 +26,8 @@ run(process.argv[2],40,async({pg,tab})=>{let bad=0;const ok=(c,m)=>{console.log(
  // 3) 최근 제목 칩: 비어 있을 때만, 이 서가 것만, 누르면 제목에 들어감
  let chips=await pg.$$eval('#recentT [data-rt]',b=>b.map(x=>x.textContent));console.log('chips',chips);ok(chips.length>=3&&chips.length<=4,'최근 제목 칩 '+chips.length+'개');
  await pg.click('#recentT [data-rt="2"]');await pg.waitForTimeout(150);const tv=await pg.inputValue('#fTitle');ok(tv===chips[2]||tv.startsWith(chips[2].replace('…','')),'칩을 누르면 제목에 들어감: '+tv);
- ok(await pg.$eval('#recentT',e=>e.hidden),'제목이 차면 칩 숨김');ok(await pg.evaluate(()=>document.activeElement.id)==='fTitle','커서는 제목칸');
+ ok(await pg.$eval("#recentT",e=>e.hidden||getComputedStyle(e).visibility==="hidden"),'제목이 차면 칩 숨김');ok(await pg.evaluate(()=>document.activeElement.id)==='fTitle','커서는 제목칸');
  await pg.fill('#fTitle','');await pg.dispatchEvent('#fTitle','input');await pg.fill('#inShelf','03-02');await pg.press('#inShelf','Enter');await pg.waitForTimeout(400);
- ok(await pg.$eval('#recentT',e=>e.hidden),'다른 서가(빈 서가)에서는 칩 없음');
+ ok(await pg.$eval("#recentT",e=>e.hidden||getComputedStyle(e).visibility==="hidden"),'다른 서가(빈 서가)에서는 칩 없음');
  console.log(bad?'실패 '+bad:'통과');if(bad)throw new Error('entry8 '+bad);
 },process.env.DEV);
