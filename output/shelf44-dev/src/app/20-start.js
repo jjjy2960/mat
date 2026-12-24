@@ -24,12 +24,13 @@ function stepsHtml(L,shelves,okN){if(isLedSurvey())return ledStepsHtml(L);const 
    ${prep35()}
    <div class="row" style="margin-top:10px"><button class="btn p" data-go="${S[nx][1]}" id="goNext">다음: ${S[nx][0]} →</button>${S[nx][1]!=='input'&&L.length?'<button class="btn" data-go="input" id="goInput">입력 계속</button>':''}</div>`}
 /* v35 A5: 처음 가는 날 확인 두 줄 — 이 기기 라벨을 몇 번까지 찍었나, 기기마다 기호가 다른가 (새 칸 없이 있는 자료만 읽음) */
-function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[code]?.to||0,nx=parseId(M.cur?.next||'')?.n||1;
+function prep35(){const code=M.dev?.code;if(!code)return '';const to=M.labels?.[code]?.to||0,pn=parseId(M.cur?.next||''),nx=pn?.code===code?pn.n:parseId(nextFree(code,1)).n;/* v135: 다음 번호가 다른 기호(예: B-0040)면 그 숫자로 A 라벨 남은 장수를 셌음 */
   const lab=to?`라벨 <b>${esc(fmtId(code,to))}</b>까지 출력 · 남은 ${Math.max(0,to-nx+1).toLocaleString()}장`:'이 기기 기호 <b>'+esc(code)+'</b> 라벨을 아직 출력하지 않았습니다';
-  const by=new Map();for(const d of Object.values(M.devs||{})){if(!d?.code)continue;const a=by.get(d.code)||new Set();a.add(d.name||'');by.set(d.code,a)}
+  const by=new Map();for(const d of Object.values(M.devs||{})){if(!d?.code)continue;const a=by.get(d.code)||new Set();a.add(d.name||'');a.n=(a.n||0)+1;by.set(d.code,a)}
+  const same=[...by].filter(([,a])=>a.size===1&&a.n>1);/* v135: 이름까지 같은 두 기기가 같은 기호를 써도 '겹침 없음'이었음. 같은 기기를 다시 시작해도 기록이 둘이 되므로 경고가 아니라 사실만 알림 */
   const dup=[...by].filter(([,a])=>a.size>1);
   const dev=dup.length?`<span style="color:var(--warn)">⚠ 기호 ${dup.map(([c,a])=>esc(c)+'('+[...a].map(esc).join('·')+')').join(', ')}를 여러 기기가 씁니다. 한쪽 기기 기호를 바꾸세요</span>`
-    :`기기 기호 ${[...by].map(([c,a])=>'<b>'+esc(c)+'</b> '+[...a].map(esc).join('·')).join(', ')||esc(code)} · 겹침 없음`;
+    :`기기 기호 ${[...by].map(([c,a])=>'<b>'+esc(c)+'</b> '+[...a].map(esc).join('·')).join(', ')||esc(code)} · ${same.length?`<b>기호 ${same.map(([c,a])=>esc(c)).join(', ')}를 쓴 기기 기록이 둘 이상입니다.</b> 기기를 두 대 쓰면 한쪽 기호를 바꾸세요 (한 대로 다시 시작한 것이면 괜찮습니다)`:'겹침 없음'}`;
   /* v36 C2: 여러 기기면 다른 기기 자료를 언제 합쳤는지 — 오늘 나가기 전에 최신 작업 파일로 시작했는지 보게 */
   const others=Object.entries(M.devs||{}).filter(([k])=>k!==M.dev.id);
   const syn=others.length?'<li>'+others.map(([k,d])=>{const s=M.sync?.[k];return esc(d.name||d.code||'다른 기기')+' 자료 '+(s?.l?'합친 때 '+fmtT(s.l).slice(5,16):'<span style="color:var(--warn)">아직 안 합침</span>')}).join(' · ')+' <span class="xs">(나가기 전에 관리 PC의 최신 작업 파일을 합치세요)</span></li>':'';
@@ -42,7 +43,7 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
     /* v39: 대장 조사는 대장 철이 있는 칸만 셈(분모에 빈 칸이 들어가 '3 / 10칸 끝'과 '모두 끝냈습니다'가 함께 나왔음, 점검 지도와 숫자도 달랐음) */
     if(led){const by=ledIndex().by;const st=s=>{const a=by.get(s.id)||[];return a.length>0&&a.every(x=>x.chk)};const sh2=sh.filter(s=>(by.get(s.id)||[]).length);tot=sh2.length;fin=sh2.filter(st).length;nx=sh2.find(s=>!st(s))}
     else{fin=sh.filter(s=>s.done).length;nx=sh.find(s=>!s.done)}
-    C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 완료`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:'배정된 칸을 모두 완료했습니다',btn:nx?(led?'점검하기':'입력하기'):'',lv:nx?'':'ok',
+    C.push({k:'rack',t:'내 서가',b:`${fin} / ${tot}칸 완료`,s:nx?`다음 칸 ${esc(nx.id)} · 배정 ${esc(mine.join(', '))}`:tot?'배정된 칸을 모두 완료했습니다':`배정된 서가 ${esc(mine.join(', '))}에 대장 철이 없습니다`/* v135: 하나도 안 했는데 '모두 완료'라고 했음 */,btn:nx?(led?'점검하기':'입력하기'):'',lv:nx||!tot?'':'ok',
       act:nx?()=>{if(led){CKS.view='chk';CKS.shelf=nx.id;CKS.cid='';CKS.hist=[];go('check')}else setShelf(nx.id).then(ok=>{if(ok!==false)go('input')})}:null})}
   for(const c of rvTodo())C.push(c);
   {const ck=checks();let n=0,my=0;const myIds=[];for(const [id,it] of I){if(!isLed(it)&&!it.del&&ck.flags.get(id)?.includes('need')){n++;if(it.dev===me){my++;myIds.push(id)}}}
@@ -53,7 +54,9 @@ function todoCards(){const C=[],t0=dayStart(),me=M.dev.id,led=isLedSurvey()&&!!L
    if(late.length)C.push({k:'sync',t:'합치기',b:`${late.length}대`,s:late.map(x=>`${esc(x.n)} ${x.d==null?'아직 안 합침':x.d+'일째'}`).join(' · '),btn:dirSupported()&&dirh?'폴더에서 합치기':'작업 파일 불러오기',lv:'w',
      act:async()=>{if(dirSupported()&&dirh)return dirMerge(false);const fs=await pickFiles('.json,.jsonl,.zip,application/json',true);if(fs.length)importWork(fs)}})}
   if(fsh&&!fshOk)C.push({k:'fs',t:'자동 저장 파일',b:'끊김',s:'브라우저를 다시 열면 한 번 연결해야 합니다',btn:'다시 연결',lv:'w',act:fsReconnect});
-  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&!x.ledOf/* v127: 권별 번호는 입력한 철이 아님(일일 보고와 같게) */&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&x.cBy===M.dev.name)ckN++}
+  /* v135: 이름을 고치면 그날 점검한 것이 0이 되어 아래 '오늘 파일로 저장 안 함'이 사라졌음 → 이 기기가 쓰던 이름도 셈(다른 기기가 쓰는 이름은 뺌) */
+  const them=new Set(Object.entries(M.devs||{}).filter(([k])=>k!==me).map(([,d])=>d.name)),mineN=new Set([M.dev.name,...(M.dev.was||[]).filter(n=>!them.has(n))]);
+  let inN=0,ckN=0;for(const x of I.values()){if(x.del)continue;if(!isLed(x)&&!x.ledOf/* v127: 권별 번호는 입력한 철이 아님(일일 보고와 같게) */&&x.dev===me&&(x.at||0)>=t0)inN++;if(isLed(x)&&(x.cAt||0)>=t0&&mineN.has(x.cBy))ckN++}
   if((inN||ckN)&&(M.lastExport||0)<t0&&!(DESK&&deskLast>=t0&&!deskErr))C.push({k:'save',t:'작업 파일',b:'오늘 파일로 저장 안 함',s:savedHere()?'입력은 이 기기에 저장되어 있습니다. 기기 고장에 대비해 퇴근 전에 USB나 공유 폴더에도 저장하세요':'퇴근 전에 USB나 공유 폴더에 저장하세요'/* v104: '오늘 저장 안 함'만 보여 입력한 자료가 사라지는 줄 알기 쉬웠음 */,btn:'작업 파일 저장'/* v90: [지금 저장]은 위 띠 [작업 파일 저장]과 같은 일인데 이름이 달랐음. 할 일 단추는 채움 없이(btn s): [시작]에 주 단추가 5개였음 */,lv:'w',act:saveWork});
   return {C,inN,ckN}}
 function todoHtml(){const {C,inN,ckN}=todoCards();
@@ -145,6 +148,10 @@ function renderStart(){
     const other=Object.entries(M.devs).find(([k,d])=>k!==M.dev.id&&d.code===code);
     /* v39: 겹침 경고가 바로 뒤 '바꿨습니다'에 덮여 사라졌음 → 바꾸기 전에 묻기 */
     if(other&&!await ask61(`기호 ${code}는 ${other[1].name} 님 기기도 씁니다. 같은 라벨 번호가 두 번 나올 수 있습니다. 그래도 바꿀까요?`,{ok:'그래도 바꾸기',danger:true}))return;
+    /* v135: 이름을 고치면 [내 서가]가 말없이 사라졌음(배정은 이름으로 적혀 있음). 이름을 바로잡은 것인지 사람이 바뀐 것인지 앱이 알 수 없어 물음 */
+    const was=M.dev.name;if(was!==who){const R=Object.values(M.shelves||{}).filter(r=>r&&!r.del&&r.asg===was);
+      if(R.length&&!Object.entries(M.devs).some(([k,d])=>k!==M.dev.id&&d.name===was)&&await ask61(`‘${was}’ 이름으로 배정된 서가가 ${R.length}칸 있습니다.\n이름을 바로잡은 것이면 배정도 옮기세요. 다른 사람이 이어받는 것이면 그대로 두세요.`,{ok:`‘${who}’${jo131(who,'으로','로')} 옮기기`,no:'그대로 두기'})){const t=now();for(const r of R)shSet(r,'asg',who,t)}
+      M.dev.was=[...new Set([...(M.dev.was||[]),was])].filter(n=>n&&n!==who).slice(-5)}
     const codeChanged=code!==M.dev.code;M.dev.name=who;M.dev.code=code;regDev();
     if(codeChanged){let mx=0;for(const k of I.keys()){const p=parseId(k);if(p&&p.code===code)mx=Math.max(mx,p.n)}M.cur.next=nextFree(code,mx+1)}/* v53 B5: 1부터 찾으면 지운 철 번호를 다시 써서 새 철이 지운 철 기록을 덮었음 */markMeta();renderHead();renderStart();toast('바꿨습니다')};
   $('#stHc').onchange=()=>hcSet($('#stHc').checked);
