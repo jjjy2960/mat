@@ -39,7 +39,7 @@ function auMerge0(w){const x=w&&w.au;{const g=w&&w.auGone;if(g&&typeof g.id==='s
    if(M.au&&M.auGone&&M.au.id===M.auGone.id)M.au=null}
   if(!M.au||M.au.id!==x.id){if(!M.au||newer(x,M.au))M.au=clone(x);return}
   const R=M.au.res||(M.au.res={});for(const [k,v] of safeEntries(x.res||{})){const c=R[k];if(!c||v.t>c.t||v.t===c.t&&((!v.r&&c.r)||!!v.r===!!c.r&&(v.r==='bad'&&c.r!=='bad'||v.r===c.r&&stable(v)>stable(c))))R[k]=clone(v)}}
-const auRow=x=>isLed(x)?{no:'연번 '+(x.lsn??''),rec:`${x.chk||''}${x.chk==='위치다름'&&x.real?' → '+x.real:''}${qtyOf(x)>1?' · '+qtyOf(x)+'권':''}${hasPack(x)?' · '+packTxt(x):''}`}:{no:x.id,rec:`${x.y1&&x.y2&&x.y1!==x.y2?x.y1+'~'+x.y2:(x.y2||x.y1||'')} · ${x.dept||''}${x.task?' · '+x.task:''} · ${retL(x.ret)}`};
+const auRow=x=>isLed(x)?{no:'연번 '+(x.lsn??''),rec:`${x.chk||''}${x.chk==='위치다름'&&x.real?' → '+x.real:''}${x.qty?' · '+qtyOf(x)+'권':''}${hasPack(x)?' · '+packTxt(x):''}`}:{no:x.id,rec:`${x.y1&&x.y2&&x.y1!==x.y2?x.y1+'~'+x.y2:(x.y2||x.y1||'')} · ${x.dept||''}${x.task?' · '+x.task:''} · ${retL(x.ret)}`};
 const AU={flt:'all',side:'fwd'};
 /* v43: 검수 화면 = 위쪽 두 갈래(목록→실물 표본 검수 / 실물→목록 빠진 철 찾기). 아래 auMain에 그림 */
 function renderAudit(){const box=$('#auBody');if(!box||!M)return;

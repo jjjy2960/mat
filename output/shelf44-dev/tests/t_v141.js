@@ -27,7 +27,7 @@ run(process.argv[2],1,async({pg,tab,S,errs})=>{const w=t=>pg.waitForTimeout(t||1
  const mv=await S(()=>{const x=[...__slr.I.values()].find(x=>x.title==='다음철');setF(x,'place27','2칸',x.ft.shelf);markItem(x.id);return x.id});await w(30);const rp=async()=>Object.fromEntries(await get(()=>S(()=>{opRun('report')})))['실물 위치'].find(r=>r[0]===mv);T('칸이 나옴',(await rp())[2],'2칸');await S(id=>{const x=__slr.I.get(id);setF(x,'shelf','02-01');markItem(id)},mv);await w(400);T('옮기면 옛 칸이 빠짐',(await rp())[2]??'','');
  // 대장: 서가 + 칸
  await tab('check');await w(300);const f=await mk([H,...R],'대장.xlsx');const load=async()=>{const p=pg.waitForEvent('filechooser');await S(()=>document.querySelector('#ckLoad').click());await(await p).setFiles(f);await pg.waitForSelector('#modal.on');await w(300)};await load();
- const t=await box();T('합칠지 묻고 안 쓰는 열을 알림',[/서가와 칸을 합쳐서 봅니다 \(예: 01, 01 → 01-01\)/.test(t),/점검에 쓰지 않는 열[^:]*: 권수/.test(t)],[true,true]);await last();await w(900);
+ const t=await box();T('합칠지 묻고 권수 열을 씀',[/서가와 칸을 합쳐서 봅니다 \(예: 01, 01 → 01-01\)/.test(t),!/점검에 쓰지 않는 열[^:]*:[^\n]*권수/.test(t)],[true,true]);await last();await w(900);
  const led=()=>S(()=>[...__slr.I.values()].filter(x=>x.dev==='LEDGER').map(x=>x.shelf));T('서가-칸으로 읽음',await led(),['01-01','01-02','02-01','02-02']);
  await tab('input');await w(300);T('연도 두 칸 이름',await S(()=>['y1','y2'].map(k=>document.querySelector('#lb_'+k).textContent)),['생산연도 시작','생산연도 종료']);await tab('check');await w(300);
  // 점검: 눌러도 다른 줄 단추가 밀리지 않음, 같은 서가 다른 칸은 위치다름

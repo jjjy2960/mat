@@ -83,3 +83,6 @@ body:has(.drawer.on) #toast#toast{bottom:88px}
 #grid37:has(+#search37){margin-bottom:8px}
 .pl143{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .pl143 .hint33{grid-column:1/-1;margin:2px 0 6px}
+
+/* v144: 현장 모드 한 철씩 점검은 위 도구 줄을 숨기므로 목록으로 돌아가는 단추를 카드 위에 둠 */
+.tolist144{display:none}body.simple32.one32 .tolist144{display:inline-flex;margin-left:auto}

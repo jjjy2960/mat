@@ -92,7 +92,7 @@ function renderStart(){
     <div class="kpi"><b>${a.mv.toLocaleString()}</b><span>위치다름</span></div>
     <div class="kpi"><b>${L.length.toLocaleString()}</b><span>대장외 입력한 철</span></div>
    </div>
-   <p class="sm mut" style="margin:6px 0 0">${G?`대장 점검 · ${esc(G.file)} · 진행 ${pctS(a.done,a.n)}%${a.qd?` · 여러 권 ${a.qd}철 (+${a.qx}권)`:''} · 오늘 이 기기 대장외 ${mineToday}철`:'대장 점검 조사입니다. 먼저 대장 엑셀을 불러오세요.'}</p>`})():`<div class="kpis">
+   <p class="sm mut" style="margin:6px 0 0">${G?`대장 점검 · ${esc(G.file)} · 진행 ${pctS(a.done,a.n)}%${a.qd?` · 권수 다름 ${a.qd}철 (${sgn144(a.qx)}권)`:''} · 오늘 이 기기 대장외 ${mineToday}철`:'대장 점검 조사입니다. 먼저 대장 엑셀을 불러오세요.'}</p>`})():`<div class="kpis">
     <div class="kpi"><b>${L.length.toLocaleString()}</b><span>입력한 철 (전체)</span></div>
     <div class="kpi"><b>${mineToday.toLocaleString()}</b><span>오늘 이 기기</span></div>
     <div class="kpi"><b>${done} / ${shelves.length}</b><span>완료한 서가</span></div>

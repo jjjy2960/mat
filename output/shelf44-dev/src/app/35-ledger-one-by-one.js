@@ -1,7 +1,7 @@
 /* ---------------- 대장 점검: 한 철씩 (연속 모드) ----------------
    서가 안 대장 순서대로 한 철을 크게 띄우고, 1 있음 · 2 없음 · 3 다른 곳 · 4 권수 · 5 메모 를 누르면 다음 철로 넘어감.
    ← 앞 철(방금 본 철)로, → 건너뛰기. 보기 칩(전체·남은 것·없음…)이 어떤 철을 차례로 볼지 정함. */
-const sqPred=x=>CKS.flt==='all'||(CKS.flt==='left'&&!x.chk)||(CKS.flt==='bad'&&(x.chk==='없음'||x.chk==='위치다름'||qtyOf(x)>1||ledDiff(x).length));
+const sqPred=x=>CKS.flt==='all'||(CKS.flt==='left'&&!x.chk)||(CKS.flt==='bad'&&(x.chk==='없음'||x.chk==='위치다름'||qDif144(x)||ledDiff(x).length));
 const sqList=()=>ledIndex().by.get(CKS.shelf)||[];
 /* 지금 철: 정해 둔 철이 있으면 그것, 없으면 처음으로 보기에 맞는 철 */
 function sqCur(){const L=sqList();let it=CKS.cid?L.find(x=>x.id===CKS.cid):null;
@@ -23,11 +23,11 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
   const L=sqList();const st=ledStats(L);
   const it=CKS.cid==='#end'?null:sqCur();
   const pos=it?L.indexOf(it)+1:L.length;const left=L.filter(x=>!x.chk).length;
-  const head=`${document.body.classList.contains('handQ')?'<button class="btn" data-p54="exitHandQ">한 손 모드 닫기</button>':''}<button type="button" class="preview32"  id="lastC32" hidden></button><div class="row sqhead"><span class="sm"><b>서가 ${esc(CKS.shelf)}</b> · ${pos} / ${L.length}째 · 남은 ${left}철</span>
+  const head=`${document.body.classList.contains('handQ')?'<button class="btn" data-p54="exitHandQ">한 손 모드 닫기</button>':''}<button type="button" class="preview32"  id="lastC32" hidden></button><div class="row sqhead"><span class="sm"><b>서가 ${esc(CKS.shelf)}</b> · ${pos} / ${L.length}째 · 남은 ${left}철</span><button type="button" class="btn s tolist144" onclick="document.querySelector('#ckSeqBtn')?.click()">목록으로 보기</button>
     <span class="xs mut" style="margin-left:auto">키: <kbd>1</kbd> 있음 <kbd>2</kbd> 이 서가에 없음 <kbd>3</kbd> 위치다름 <kbd>4</kbd> 권수 <kbd>5</kbd> 메모 <kbd>←</kbd> 앞 철 <kbd>→</kbd> 건너뛰기</span></div>`;
   if(!it){const nx=nextLed117(CKS.shelf);/* v117: 뒤에 남은 서가가 없으면 앞에서 건너뛴 서가로, 다른 사람 배정은 건너뜀 */
     box.innerHTML=head+`<div class="sqcard done"><div class="sqt">${left?`이 보기에서 볼 철을 다 봤습니다`:`서가 ${esc(CKS.shelf)} 점검 끝`}</div>
-      <p class="sm">있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 여러 권 ${st.qd}`:''}${left?` · <b>아직 ${left}철 남음</b>`:''}</p>
+      <p class="sm">있음 ${st.ok} · 없음 ${st.no} · 위치다름 ${st.mv}${st.qd?` · 권수 다름 ${st.qd}`:''}${left?` · <b>아직 ${left}철 남음</b>`:''}</p>
       <div class="row">${nx?`<button class="btn p big" id="sqShelf">다음 서가 ${esc(nx)} ▶ <kbd>Enter</kbd></button>`:`<span class="sm">${ledIndex().L.every(x=>x.chk)?'대장 철을 모두 점검했습니다.':ledIndex().L.some(x=>!x.chk&&x.shelf!==CKS.shelf)?'남은 서가는 다른 입력자 배정입니다.':'이 서가가 마지막입니다.'}</span>`}
       ${!nx&&!left&&canCount132(CKS.shelf)?'<button class="btn" id="sqCnt132">실물 철 수 세기</button>':''}${left?`<button class="btn" id="sqLeft">남은 ${left}철 보기</button>`:''}<button class="btn" id="sqBack">◀ 앞 철</button></div>
       <p class="xs mut">명단에 없는데 이 서가에 있는 철은 아래 ‘이 서가에 있는데 목록에 없는 철’에서 찾거나 새로 입력하세요.</p></div>`;
@@ -40,8 +40,8 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
      ${badge37(it)}${cue37(it)}<div class="xs mut"><b>${esc(it.id)}</b> · 연번 <b>${esc(it.lsn??'')}</b>${it.lbox!=null&&it.lbox!==''?` · 대장 상자 ${esc(it.lbox)}`:''}${r?` · 지금 결과 <b>${esc(resT132(r))}${r==='위치다름'?' ('+esc(it.real||'?')+')':''}</b>`:''}</div>
      ${it.to?'<div class="where33">'+(it.mvd?'배치 완료 · 현재 ':'배치 대기 · 목적지 ')+esc(it.to)+'</div>':''}
      <div class="sqt">${esc(titleV(it))||'(제목 없음)'}</div>
-     <div class="sm">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}</div>${it.note?`<div class="sm">메모: ${esc(it.note)}</div>`:''/* v142: 메모를 적어도 카드에 표시가 없었음 */}
-     <div>${hasPack(it)?`<span class="flag pk">상자 ${esc(it.pack)}</span>`:''}${qtyOf(it)>1?`<span class="flag q">실물 ${qtyOf(it)}권</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}</div>${prevHtml136(it)}</div>
+     <div class="sm">${esc(it.dept||'')} · ${esc(it.y1&&it.y2&&it.y1!==it.y2?it.y1+'~'+it.y2:(it.y2||it.y1||''))} · ${esc(retL(it.ret))}${ledQ144(it)?` · 대장 ${ledQ144(it)}권`:''}</div>${it.note||(it.cond||[]).length?`<div class="sm">메모: ${esc([it.note,...(it.cond||[])].filter(Boolean).join(' · '))}</div>`:''/* v142: 메모를 적어도 카드에 표시가 없었음 */}
+     <div>${hasPack(it)?`<span class="flag pk">상자 ${esc(it.pack)}</span>`:''}${it.qty?`<span class="flag q">실물 ${qtyOf(it)}권 (대장 ${qBase144(it)}${qDif144(it)?'':', 같음'})</span>`:''}${df.length?`<span class="flag">실물과 다름: ${esc(df.map(d=>d[0]).join('·'))}</span>`:''}${fl.map(x=>`<span class="flag i">${esc(x)}</span>`).join('')}</div>${prevHtml136(it)}</div>
    <div class="sqbtns" role="group" aria-label="점검 결과 입력">
     <button type="button" class="btn big ck-ok" data-sr="있음" aria-pressed="${r==='있음'}">있음 <kbd>1</kbd></button>
     <button type="button" class="btn big ck-no" data-sr="없음" aria-pressed="${r==='없음'}">이 서가에 없음 <kbd>2</kbd></button>
@@ -51,7 +51,7 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
    <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>${mode44()!=='pc'&&!document.body.classList.contains('handQ')?'<button type="button" class="btn s" data-p54="handQ">한 손 모드</button>':''/* v107: [시작]의 빠른 작업 줄에만 있던 입구를 쓰는 곳으로 옮김 */}
     <span class="xs mut">다음: ${nx?esc(Array.from(titleV(nx)||'').slice(0,40).join(''))||'(제목 없음)':'이 서가 끝'}</span></div>${compare44(L,pos)}`;
   $$('[data-sr]',box).forEach(b=>b.onclick=()=>sqSet(b.dataset.sr));
-  $('[data-sq=q]',box).onclick=async()=>{if(await ckQty(it)){ckHeadOnly();sqPaint()}};
+  $('[data-sq=q]',box).onclick=async()=>{if(await ckQty(it)){ckHeadOnly();if(it.chk)sqGo(nx);else sqPaint()}/* v144: 권수를 적으면 ‘있음’이 되는데 그 철에 머물러, 습관대로 [있음]을 누르면 풀렸음 → 다른 단추처럼 다음 철로 */};
   $('[data-sq=m]',box).onclick=async()=>{await ckMemo(it);ckHeadOnly();sqPaint()};
   $('#sqPrev').onclick=sqBack;$('#sqSkip').onclick=()=>sqGo(sqNext(it.id));paint32()}
 async function sqSet(res){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)return;

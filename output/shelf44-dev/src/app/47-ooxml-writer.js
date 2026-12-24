@@ -267,7 +267,7 @@ function movement37(x){
  else if(r.result==='권수 불일치')m|=64;
  else if(r.result==='중복 확인')m|=128;
  else if(r.result!=='일치')m|=8192;
- if((r?.qty??e?.qty)!=null&&Number(r?.qty??e.qty)!==qtyOf(x))m|=64;
+ if((r?.qty??e?.qty)!=null&&(!isLed(x)||x.qty)&&Number(r?.qty??e.qty)!==qtyOf(x))m|=64;
  if(isLed(x)&&x.cAt>x.mvd&&(!r||x.cAt>r.t)){
  if(x.chk==='없음')m|=32;
  if(x.chk==='위치다름'&&x.real&&x.real!==x.to)m|=16
@@ -314,8 +314,8 @@ function mount37(report,initial,choose){
  results.innerHTML=shown.map((j,i)=>{
  const x=rows[j],m=masks[j],r=x.mvd?reviewResult34(x):null;
  const reason=labels37.filter((_,k)=>k>=2&&(m&(1<<k))).join(' · ');
- const loc=x.del?'삭제됨':x.to?(x.mvd?'배치 ':'계획 ')+(x.mvFrom||locOf(x)||'?')+' → '+x.to:'서가 '+(locOf(x)||'미지정');
- const found=r?.actual&&r.result==='다른 서가'?' · 발견 '+r.actual:x.chk==='위치다름'?' · 점검 '+(x.real||'위치 미입력'):'';
+ const loc=x.del?'삭제됨':x.to?(x.mvd?'배치 ':'계획 ')+(x.mvFrom||locOf(x)||'?')+' → '+x.to:x.chk==='위치다름'?'대장 '+(x.shelf||'미지정')+' → 실제 '+(x.real||'위치 미입력')/* v144: 대장 서가가 안 나왔음 */:'서가 '+(locOf(x)||'미지정');
+ const found=r?.actual&&r.result==='다른 서가'?' · 발견 '+r.actual:'';
  return '<article>'+badge37(x)+'<small>'+esc(x.id)+' · '+esc(x.dept||'')+' · '+qtyOf(x)+'권</small><strong>'+esc(title33(x))+'</strong><div>'+esc(loc+found+((m&8192)?' · 등록 위치 '+(locOf(x)||'미지정'):'')+(r?.result==='권수 불일치'&&r.note?' · '+r.note:''))+'</div>'+(reason?'<b>'+esc(reason)+'</b>':'')+'<div class="buttons37">'+(!x.del&&!x.ledOf?'<button class="btn s" data-go37="'+i+'">철 열기</button>':'')+(x.mvd&&x.to&&!x.del&&!x.ledOf?'<button class="btn s" data-review37="'+i+'">재검수</button>':'')+(x.to&&!x.mvd&&!x.del&&!x.ledOf?'<button class="btn s" data-wait37="'+i+'">배치 대기</button>':'')+(x.moves34?.length||x.mvd?'<button class="btn s" data-history37="'+i+'">이력</button>':'')+'</div></article>'
  }).join('')||'<p>해당하는 철이 없습니다.</p>';
  for(const k of ['go','review','wait','history'])for(const b of $$('[data-'+k+'37]',results))b.onclick=()=>choose(k,rows[shown[+b.getAttribute('data-'+k+'37')]])

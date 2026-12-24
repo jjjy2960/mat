@@ -26,7 +26,7 @@ run(process.argv[2],14,async({pg,tab,S,errs})=>{const w=t=>pg.waitForTimeout(t||
  await btn('이미 옮겼습니다');T('옮긴 철에 칸이 적힘',JSON.stringify(await X(id))==='["C-01","A면 2칸",1]',await X(id));T('옮김 완료 목록에 칸이 보임',await S(()=>/A면 2칸/.test(document.querySelector('#rows33').innerText)),1);
  // 같은 칸 이름으로 옮겨도 칸이 나감
  const id2=await pick();await S(id=>{const x=__slr.I.get(id);setF(x,'place27','2칸');markItem(id)},id2);await dest('C-01');if(await S(()=>!!document.querySelector('#lv143')))await pg.fill('#lv143','2');await btn('이미 옮겼습니다');
- const mv=await get(()=>S(()=>document.querySelector('#sheet33').click())),m0=mv['이동 목록'],ci=m0.rows[1].indexOf('놓은 칸');T('이동 지시서에 놓은 칸',ci>0&&m0.rows.some(r=>r[ci]==='A면 2칸')&&m0.rows.some(r=>r[ci]==='2칸'),m0.rows.slice(1,6));
+ const mv=await get(()=>S(()=>document.querySelector('#sheet33').click())),m0=mv['이동 목록'],ci=m0.rows[1].indexOf('놓을 칸');T('이동 지시서에 놓은 칸',ci>0&&m0.rows.some(r=>r[ci]==='A면 2칸')&&m0.rows.some(r=>r[ci]==='2칸'),m0.rows.slice(1,6));
  // 칸을 안 적으면 옛 칸이 남지 않음, 완료 취소하면 비움
  const id3=await pick();await S(id=>{const x=__slr.I.get(id);setF(x,'place27','3칸');markItem(id)},id3);await dest('C-02');await btn('이미 옮겼습니다');T('칸을 안 적으면 옛 칸을 지움',(await X(id3))[1]===''&&(await X(id3))[0]==='C-02',await X(id3));
  // 계획만 저장: 칸이 다음 창에 미리 적혀 있음
