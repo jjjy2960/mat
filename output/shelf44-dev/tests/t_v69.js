@@ -9,8 +9,8 @@ run(process.argv[2],30,async({pg,tab})=>{const w=n=>pg.waitForTimeout(n);const S
  const h1=await S(()=>Math.round(document.querySelector('#t-input .ibar').getBoundingClientRect().height));
  /* v75: 탭 S7+ 가로(in75)는 [입력 설정]·[실물 대조]가 위 줄에 올라와, 상자 담기를 켜면 상자 줄이 둘째 줄로 감(일부러). 그때는 [서가 완료]가 첫 줄 끝에 있고 제목 칸이 화면 위쪽 70% 안에 있는지 봄 */
  const in75=await S(()=>document.documentElement.classList.contains('in75'));
- if(in75){const r=await S(()=>{const t=s=>document.querySelector(s).getBoundingClientRect();return {same:Math.abs(t('#shDone').top-t('#pin27').top)<8,box2:t('#boxToggle').top>t('#pin27').bottom,tb:t('#fTitle').bottom/innerHeight}});
-  ok(r.same&&r.box2&&r.tb<0.7,'상자 담기를 켜면 서가 완료는 첫 줄, 상자 줄은 둘째 줄, 제목 칸은 위쪽 → '+JSON.stringify(r))}
+ if(in75){const r=await S(()=>{const t=s=>document.querySelector(s).getBoundingClientRect();return {same:Math.abs(t('#shDone').top-t('#pin27').top)<8,tog:Math.abs(t('#boxToggle').top-t('#pin27').top)<8,box2:t('#boxNo').top>t('#pin27').bottom,tb:t('#fTitle').bottom/innerHeight}});
+  ok(r.same&&r.tog&&r.box2&&r.tb<0.7,'상자 담기를 켜면 서가 완료·담기 단추는 첫 줄, 상자 번호는 둘째 줄(v146), 제목 칸은 위쪽 → '+JSON.stringify(r))}
  else ok(h1<=h0+4,'상자 담기를 켜도 윗줄 높이가 그대로 → '+h0+' → '+h1);
  const lab=await S(()=>document.querySelector('#boxToggle').textContent);
  ok(/보존상자 담기/.test(lab),'목록 조사 입력의 단추가 [보존상자 담기] → '+lab);

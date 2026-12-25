@@ -42,6 +42,13 @@ function validate35(){
  warning.textContent=message||'';
  if(target){target.focus();return false}return true
 }
+/* v146: 두 번 누르는 버릇이 있으면 첫 누름으로 창이 닫히거나 화면이 바뀐 뒤, 둘째 누름이 그 자리에 새로 온 다른 단추·줄을 눌렀음
+   (예: [지우기] 창을 닫자마자 뒤 목록의 다른 철이 열림). 0.4초 안, 같은 자리인데 눌리는 것이 달라졌으면 둘째 누름을 버림 */
+{let last=null,drop=false;const hit=el=>el.closest?.('button,a,input,select,textarea,summary,label,tr,[role=button]');
+ addEventListener('pointerdown',e=>{const el=hit(e.target),k=el?(el.id||el.tagName+el.textContent.trim()):'';
+  drop=!!last&&!!el&&el!==last.el&&k!==last.k&&e.timeStamp-last.t<400&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<12;
+  last={el,k,t:e.timeStamp,x:e.clientX,y:e.clientY}},true);
+ addEventListener('click',e=>{if(drop&&e.isTrusted&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true)}
 /* 12-15R6 창이 떠 있는지 한 곳에서: 키보드 처리기들이 이것만 씀.
    #modal, 맨 위 층 <dialog>(확인 창·도면 창 전체 화면·작업 중 창), 전체 찾기, 옆 서랍. 도면 탭 안에 붙은 도면(show)은 창이 아님 */
 function uiBusy(){if(document.querySelector('#modal.on,#gs.on,#drawer.on'))return true;try{return !!document.querySelector('dialog:modal')}catch{return !!document.querySelector('dialog[open]:not(.embed44)')}}

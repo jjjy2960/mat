@@ -22,3 +22,19 @@ html[data-skin=night] body #tabs .grp92{color:#A9BDBC!important;-webkit-text-fil
 
 /* v94: [목록 정리] 고르기 칸을 줄·맨 위 모두 44px 이상 누를 자리로 (t_v94_tl) */
 html body #t-tidy #tdWrap :is(td.ck32,th.ck32){height:44px;cursor:pointer}
+
+/* v146: [목록 정리] 고른 철 막대는 표 아래. 표가 길어도 화면 아래에 붙어 보임. 휴대폰은 막대가 높아 표를 덮으므로 표 위에 그대로 둠 */
+html body #t-tidy #tdBulk{top:auto;bottom:0;margin:8px 0 0}
+html[data-screen=phone] #t-tidy .tidy>div:last-child{display:flex;flex-direction:column}
+html[data-screen=phone] #t-tidy #tdBulk{order:1;bottom:auto;margin:0 0 8px}
+html[data-screen=phone] #t-tidy :is(#tdWrap,#tdPager){order:2}
+/* v146: 태블릿에서 [보존상자 담기]를 켜면 묶음이 통째로 둘째 줄로 가고 그 자리에 [서가 완료]가 와서, 두 번 누르면 서가 끝내기 창이 열렸음 → 켜고 끄는 단추는 제자리, 번호 칸만 둘째 줄 */
+html:root.in75[data-screen=tablet] body #t-input .ibar.boxon69 .grp:has(#boxToggle){display:contents}
+html:root.in75[data-screen=tablet] body #t-input .ibar.boxon69 #boxToggle{order:2}
+html:root.in75[data-screen=tablet] body #t-input .ibar.boxon69::after{content:"";order:3;flex:0 0 100%;height:0}
+html:root.in75[data-screen=tablet] body #t-input .ibar.boxon69 :is(#boxNo,#boxSt,#boxNew){order:4}
+html:root.in75[data-screen=tablet] body #t-input .ibar.boxon69 #boxNo{margin-left:auto}
+/* v146: 새 줄의 [줄 빼기]가 방금 누른 [+ 칸 수가 다른 서가 줄] 자리에 왔음 → 줄 오른쪽 끝 */
+#rkRows [data-rm]{margin-left:auto}
+/* v146: 아래로 온 막대의 단추를 알림이 가리지 않게 막대 위에 띄움 */
+html:root:not([data-screen=phone]) body[data-tab=tidy]:has(#tdBulk:not(.hide)) #toast{bottom:136px!important}

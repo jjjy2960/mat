@@ -50,12 +50,12 @@ function sqPaint(){const box=$('#ckSeq');if(!box)return;
     <button type="button" class="btn" data-sq="m">메모 <kbd>5</kbd></button></div>
    <div class="row sqnav"><button type="button" class="btn s" id="sqPrev" ${CKS.hist.length?'':'disabled'}>◀ 앞 철</button><button type="button" class="btn s" id="sqSkip">건너뛰기 ▶</button>${mode44()!=='pc'&&!document.body.classList.contains('handQ')?'<button type="button" class="btn s" data-p54="handQ">한 손 모드</button>':''/* v107: [시작]의 빠른 작업 줄에만 있던 입구를 쓰는 곳으로 옮김 */}
     <span class="xs mut">다음: ${nx?esc(Array.from(titleV(nx)||'').slice(0,40).join(''))||'(제목 없음)':'이 서가 끝'}</span></div>${compare44(L,pos)}`;
-  $$('[data-sr]',box).forEach(b=>b.onclick=()=>sqSet(b.dataset.sr));
+  $$('[data-sr]',box).forEach(b=>b.onclick=e=>sqSet(b.dataset.sr,e.detail>0));
   $('[data-sq=q]',box).onclick=async()=>{if(await ckQty(it)){ckHeadOnly();if(it.chk)sqGo(nx);else sqPaint()}/* v144: 권수를 적으면 ‘있음’이 되는데 그 철에 머물러, 습관대로 [있음]을 누르면 풀렸음 → 다른 단추처럼 다음 철로 */};
   $('[data-sq=m]',box).onclick=async()=>{await ckMemo(it);ckHeadOnly();sqPaint()};
   $('#sqPrev').onclick=sqBack;$('#sqSkip').onclick=()=>sqGo(sqNext(it.id));paint32()}
-async function sqSet(res){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)return;
- const ts=performance.now();if((phone32()||matchMedia('(pointer:coarse)').matches)&&seqAt32&&ts-seqAt32<260){toast('너무 빨리 눌러 한 번만 적었습니다. 지금 보이는 철을 확인하세요');return}seqAt32=ts;
+async function sqSet(res,tap){if(CKS.cid==='#end'||READONLY||LOCK_LOST||busyImport)return;
+ const ts=performance.now();if(tap&&seqAt32&&ts-seqAt32<400){/* v146: PC 마우스로 두 번 누르면 다음 철까지 ‘있음’이 되었음. 숫자 키는 그대로 */toast('너무 빨리 눌러 한 번만 적었습니다. 지금 보이는 철을 확인하세요');return}seqAt32=ts;
  const it=sqCur();if(!it)return;
   const nx=sqNext(it.id);/* 결과를 바꾸기 전에 다음 철을 정함 (‘남은 것’ 보기에서 지금 철이 빠져도 순서가 그대로) */
   /* v39: 이미 위치다름인 철에서 3을 눌러도 창을 열어 실제 서가를 고치거나 [위치다름 풀기]로 풂 (예전엔 말없이 결과·실제 서가·상자를 지움) */
