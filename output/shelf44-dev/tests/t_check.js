@@ -17,7 +17,9 @@ run(process.argv[2],300,async({pg,tab,modal,toast,dl,card})=>{
   console.log('점검 전',await chk());
   const btn=async(t,n=0)=>{const b=(await pg.$$('#t-check tr.ckr button:has-text("'+t+'")')).filter(Boolean);if(b[n]){await b[n].click();await pg.waitForTimeout(250);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('  ',t,'모달:',m.slice(0,160))}}else console.log('  단추 없음',t)};
   await btn('있음',0);await btn('없음',0);console.log('있음·없음 후',await chk(),'알림',(await toast()).slice(0,60));
-  await btn('위치다름',0);console.log('위치다름 후',await chk());
+  /* v144: 서가를 비우면 창이 닫히지 않음 → 서가를 적고 저장 */
+  {const b=await pg.$('#t-check tr.ckr button:has-text("위치다름")'),n0=JSON.parse(await chk())['위치다름']||0;await b.click();await pg.waitForSelector('#ckWh');await pg.fill('#ckWh','99-01');await modal('last');await pg.waitForTimeout(250);const n1=JSON.parse(await chk())['위치다름']||0;if(n1!==n0+1)console.log('Error: 위치다름이 저장되지 않음',n0,n1)}
+  console.log('위치다름 후',await chk());
   const all=await pg.$('#ckAllOk');if(all){console.log('모두 있음 단추:',await all.innerText());await all.click();await pg.waitForTimeout(300);for(let i=0;i<2;i++){const m=await modal('last');if(m)console.log('   모두있음 모달:',m.slice(0,160))}}
   console.log('모두 있음 후',await chk());
   // 다음 서가로 이동하며 반복
