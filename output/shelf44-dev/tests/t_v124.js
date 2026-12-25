@@ -24,7 +24,7 @@ run(process.argv[2],1,async({pg,tab,S,errs})=>{const w=(p,t)=>p.waitForTimeout(t
  let r=await dl();ok('혼자 쓰면 기기 줄 없음',/표본 불합격/.test(r)&&!/다른 기기/.test(r),r);
  await S(()=>{const M=__slr.M;M.base=M.base||'b1';M.devs.dA={code:'K',name:'김작업',t:1};M.devs.dB={code:'M',name:'이작업',t:1};M.devs.dC={code:'P',name:'박작업',t:1};M.sync={...(M.sync||{}),dA:{r:Date.now()-5e6,l:Date.now()-4e6}};M.rounds29={[JSON.stringify([M.base,'dB'])]:{by:'이작업',code:'M',high:3,seen:{}}};markMeta();return __slr.flush()});r=await dl();
  ok('합친 기기와 빠진 기기',/다른 기기\|3대 \(합친 기록 없는 기기 1대\)/.test(r)&&/기기 K · 김작업\|마지막 합친 때 20/.test(r)&&/기기 M · 이작업\|변경분 3회까지 합침/.test(r)&&/기기 P · 박작업\|합친 기록 없음/.test(r),r);
- await S(()=>{const b=document.createElement('button');b.dataset.p54='preview';document.body.append(b);b.click();b.remove()});await w(pg,500);const fr=await pg.frameLocator('#sheet54').locator('body').innerText();ok('인쇄용 작업 요약에도',/박작업/.test(fr)&&/합친 기록 없음/.test(fr),fr);
+ await S(()=>{const b=document.createElement('button');b.dataset.p54='preview';document.body.append(b);b.click();b.remove()});await w(pg,500);const fr=await pg.frameLocator('#sheet54').locator('body').innerText();ok('한 장 보고에 합치지 않은 기기'/* v145 */,/합치지 않은 기기\s*1대/.test(fr),fr);
  await S(()=>{const d=document.querySelector('#print54');if(d)d.close()});
  // 4) 권별 번호였다가 지운 번호로 대장에 없는 철을 입력해도 목록에서 빠지지 않음
  await S(async()=>{const L=__slr.I.get('L-0012');__slr.setQty(L,2);window.__v=__slr.volSync(L,2).made[0];__slr.setQty(L,1);__slr.volSync(L,1);await __slr.flush()});const vid=await S(()=>__v);await tab('input');await w(pg,300);if(!await pg.inputValue('#inShelf')){await pg.fill('#inShelf','01-01');await pg.press('#inShelf','Enter');await w(pg,300)}

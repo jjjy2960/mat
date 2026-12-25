@@ -539,6 +539,10 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
  const v=await modal('<h3>대용량 대장 출력</h3><p>점검표는 핵심 19개 열을 1만 행 단위로 나누어 저장합니다. 원본 양식과 부가 시트가 필요하면 메모리가 충분한 PC에서 원본 양식 출력을 선택하세요.</p>',[{label:'취소',v:null},{label:'원본 양식 출력',v:1},{label:'분할 점검표',v:2,cls:'p'}]);
  if(!v)return;if(v===2)return fastLedger32()
  }
+ /* v145: 상태를 적지 않은 철이 묻지 않고 '이상 없음'으로 나갔음 → 빈칸으로 두고, 저장할 때 작업자가 정함. 없음·점검 안 한 철은 실물을 보지 않았으므로 늘 빈칸 */
+ const noCond=x=>!(x.cond||[]).length&&(!isLed(x)||!!x.chk&&x.chk!=='없음'),nc=R.filter(noCond).length;
+ const cv=nc?await modal(`<h3>상태를 적지 않은 철 ${nc.toLocaleString()}철</h3><p id="cond145">정수점검서의 ‘육안 상태점검’ 칸을 어떻게 적을까요?</p><p class="sm">모든 철의 상태를 눈으로 확인했을 때만 ‘이상 없음’으로 적으세요.</p>`,[{label:'취소',v:null},{label:'‘이상 없음’으로 적기',v:2},{label:'빈칸으로 두기',v:1,cls:'p'}]):1;
+ if(!cv)return;
  waitUI('점검 결과 엑셀 작성',0,1,false);ledXlsx.w=1;await delayFrame();  /* v39 */
  const wb=new ExcelJS.Workbook();wb.creator='서가 목록 작성';wb.created=new Date();
   formSheet(wb,F,R,{sheet:F.sheet,cell:ledCell61(moved)});
@@ -557,7 +561,7 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
   const PK=live().filter(hasPack).sort((a,b)=>ncmp(String(packOf(a)),String(packOf(b)))||ncmp(at115(a),at115(b))||byOrd136(a,b));const pkN=new Set(PK.map(x=>String(packOf(x)))).size;
   /* v60: 정수점검ㆍ상태검사서 — 공공기록물법 시행규칙 별지 제7호 서식의 열 이름·순서. 대장 철 + 대장외 발견 철 */
   const act60=x=>!isLed(x)?'대장외 발견 (등록 필요)':x.chk==='없음'?'없음 (소재 확인 필요)':x.chk==='위치다름'?`위치다름 → ${x.real||''}`:x.chk?'':'점검 안 함';
-  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',at115(x),isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(x.chk&&x.chk!=='없음'||!isLed(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'보존상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
+  const s7=R.map(x=>[x.regNo??'',isLed(x)?x.lsn??'':x.id,titleV(x),x.form||'',at115(x),isLed(x)?x.lbox??'':x.box??'',(x.cond||[]).join('·')||(cv===2&&noCond(x)?'이상 없음':''),act60(x),[TS.cnote[1](x),hasPack(x)?'보존상자 '+packOf(x):''].filter(Boolean).join(' / ')]);
   const sheets=[
    {name:'정수점검서(별지7호)',title:`${M.org?M.org+' · ':''}정수점검ㆍ상태검사서 (공공기록물 관리에 관한 법률 시행규칙 별지 제7호 서식) · ${ymd()}`,cols:[{name:'시스템번호',w:14},{name:'관리번호',w:12},{name:'철 제목',w:46,wrap:1},{name:'기록물 유형',w:11},{name:'소장 위치',w:11},{name:'보존 상자번호',w:11},{name:'육안 상태점검',w:18,wrap:1},{name:'점검목록 조치사항',w:24,wrap:1},{name:'비고',w:26,wrap:1}],rows:s7},
    {name:'보존기간별 현황',title:`${M.name} · 보존기간별 현황 (${ymd()}) · ${round66()}`,cols:[{name:'보존기간',w:12},{name:'대장',w:9},{name:'점검',w:9},{name:'있음',w:9},{name:'없음',w:9},{name:'위치다름',w:10},{name:'진행률(%)',w:10}],rows:retRows},
@@ -577,4 +581,4 @@ async function ledXlsx39(){const G=LG();if(!G)return;const F=M.forms[G.fid];if(!
   xlsxAddSheets(wb,sheets);
   const name=`전수조사결과_${fileSafe(M.name)}_${stamp()}.xlsx`;
   const buf=await xlBuf(wb);download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name);
-  M.outT=M.ckOutT=now();markMeta();toast(`점검 결과 엑셀을 저장했습니다 (대장 ${L.length.toLocaleString()}철 + 대장외 ${E.length}철${qd.length?` · 권수 다름 ${qd.length}철`:''})`)}
+  M.outT=M.ckOutT=now();markMeta();toast(`점검 결과 엑셀을 저장했습니다 (대장 ${L.length.toLocaleString()}철 + 대장외 ${E.length}철${qd.length?` · 권수 다름 ${qd.length}철`:''}${nc&&cv===1?` · 상태 빈칸 ${nc.toLocaleString()}철`:''})`)}

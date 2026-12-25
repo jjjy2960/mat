@@ -203,7 +203,7 @@ function cards48(){const host=$('#t-out');if(!host||!M)return;const grid=host.qu
   if(!tf){const d=[...listPan.querySelectorAll('details')].find(x=>(x.querySelector(':scope>summary')?.textContent||'').startsWith('이관목록'));
    if(d){tf=document.createElement('div');tf.className='pan';tf.id='tfPan48';tf.innerHTML='<h2>이관목록 엑셀</h2><p class="sm mut">열을 직접 골라 목록대장과 따로 만듭니다.</p>';listPan.after(tf);tf.append(d);d.open=true;d.style.marginTop='0';d.querySelector(':scope>summary').hidden=true}}
   let rep=$('#rep48');
-  if(!rep&&$('#rpPan')){rep=document.createElement('div');rep.className='pan';rep.id='rep48';rep.innerHTML='<h2>결과보고서</h2><p class="sm mut">조사 전체를 한 창에서 봅니다. 화면에서 고른 표는 인쇄·PDF로, 전체(7시트)는 [Excel 저장]으로 만듭니다.</p><button type="button" class="btn p" data-p54="preview">결과보고서 열기</button>';$('#rpPan').before(rep)}
+  if(!rep&&$('#rpPan')){rep=document.createElement('div');rep.className='pan';rep.id='rep48';rep.innerHTML='<h2>결과보고서</h2><p class="sm mut">결재란이 있는 한 장 보고와 서가별·작업자별 표를 인쇄·PDF로 만듭니다. 전체 자료(7시트)는 [Excel 저장]으로 만듭니다.</p><button type="button" class="btn p" data-p54="preview">결과보고서 열기</button>';$('#rpPan').before(rep)}
   const ex26=$('#exPan');if(ex26&&!ex26.dataset.m26){ex26.dataset.m26='1';listPan.after(ex26)}
   /* v65: '담을 철'·'줄 순서'·안내 글이 [목록대장] 패널 안에만 있어, [이관목록] 카드에서는 범위를 고를 수 없고 '저장할 철이 없습니다' 안내도 숨은 패널에 써져 아무 반응이 없어 보였음
      → 두 카드 위 공통 칸으로 옮김(요소를 옮기므로 id·동작은 그대로) */

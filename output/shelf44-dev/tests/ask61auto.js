@@ -4,6 +4,8 @@
   window.__ask61log = [];
   const start = () => new MutationObserver(ms => {
     for (const m of ms) for (const n of m.addedNodes) {
+      /* v145: 점검 결과 엑셀의 상태 묻기 창은 기본(빈칸으로 두기)으로 답함 */
+      if (n.id === 'cond145' && !window.__ask61manual) setTimeout(() => document.querySelector('#modalBox .acts .p')?.click(), 30);
       if (n.nodeType !== 1 || !n.matches('dialog.ask61')) continue;
       window.__ask61log.push(n.innerText.replace(/\s+/g, ' ').slice(0, 160));
       if (!window.__ask61manual) setTimeout(() => n.querySelector('[data-v="1"]')?.click(), 30);

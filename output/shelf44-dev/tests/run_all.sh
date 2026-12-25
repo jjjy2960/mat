@@ -312,6 +312,8 @@ DEV="Galaxy Tab S7+ landscape" run t_v144_tab node t_v144.js "$F"
 run t_v144b node t_v144b.js "$F"   # v144 창을 닫고 바로 치기·고치기 Tab·Esc·다르게 적은 값 알림
 DEV="Galaxy Tab S7+ landscape" run t_v144b_tab node t_v144b.js "$F"
 DEV="iPhone 13" run t_v144b_phone node t_v144b.js "$F"
+run t_v145 node t_v145.js "$F"   # v145 육안 상태점검 묻고 적기, 결과보고서 한 장(결재란·합계·A4 한 장)
+DEV="Galaxy Tab S7+ landscape" run t_v145_tab node t_v145.js "$F" "Galaxy Tab S7+ landscape"
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)
