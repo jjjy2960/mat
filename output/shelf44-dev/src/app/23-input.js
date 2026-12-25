@@ -233,7 +233,7 @@ async function write13(){if(M&&!AccessQ.allow('입력'))return;
   {const tt=v.title;
    /* v41: 저장 직후 2.5초 안에 빈 폼으로 또 [저장]을 누르면 빈 철을 묻지 않고 방금 저장했다고 알림(단위과제 Enter 뒤 [저장] 두 번으로 제목 없는 철이 생기던 문제) */
    if(!tt&&F.mode==='new'&&lastNew&&Date.now()-lastNewT41<2500){/* 이어받은 연도·부서는 남아 있으므로 제목만 봄 */toast(`방금 ${lastNew}를 저장했습니다. 다음 철 제목을 적으세요`);fEl('Title').focus();return}
-   if(!tt){const k=fEl('Id').value;if(warnT44!==k||Date.now()-warnT44t>15000){warnT44=k;warnT44t=Date.now();return fieldErr(fEl('Title'),'제목이 비었습니다. 이대로 저장하려면 한 번 더 저장하세요 (못 읽으면 ? 하나). 빈 제목 철은 [목록 정리]의 ‘제목·연도 빠짐’에 나옵니다')}}
+   if(!tt){const k=fEl('Id').value;const d44=Date.now()-warnT44t;/* v147: 두 번 누르면 안내를 읽기 전에 제목 없는 철이 저장됐음 → 안내 뒤 0.6초 안의 누름은 확인으로 치지 않음 */if(warnT44!==k||d44>15000||d44<600){if(warnT44!==k||d44>15000)warnT44t=Date.now();warnT44=k;return fieldErr(fEl('Title'),'제목이 비었습니다. 이대로 저장하려면 한 번 더 저장하세요 (못 읽으면 ? 하나). 빈 제목 철은 [목록 정리]의 ‘제목·연도 빠짐’에 나옵니다')}}
    warnT44=''}
   if(M.shelves[curShelf()]?.sign?.state==='승인'&&!await ask61('승인한 서가입니다. 저장하면 재검토가 필요합니다. 계속할까요?',{ok:'저장하고 재검토로'}))return;
   /* v56(B3): 상자 담기가 켜져 있는데 상자 번호를 지우면 말없이 상자 없는 철로 저장되던 것 → 알리고 멈춤 */

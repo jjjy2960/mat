@@ -317,6 +317,11 @@ DEV="Galaxy Tab S7+ landscape" run t_v145_tab node t_v145.js "$F" "Galaxy Tab S7
 run t_v146 node t_v146.js "$F"   # v146 누른 자리가 밀려 다른 단추가 눌리던 것(마우스)
 DEV="Galaxy Tab S7+ landscape" run t_v146_tab node t_v146.js "$F"
 DEV="iPhone 13" run t_v146_ph node t_v146.js "$F"
+run t_v147 node t_v147.js "$F"   # v147 두 번 누르면 다음 줄까지 처리되던 것, 빈 제목 저장, 창에서 Enter 두 번
+DEV="Galaxy Tab S7+ landscape" run t_v147_tab node t_v147.js "$F"
+LED=1 DEV="Galaxy Tab S7+ landscape" LIM=140 TABS="check:맞춰 보기,check,move" run t_twice147_a node t_twice147.js "$F"   # v147 모든 단추를 한 번·두 번 눌러 자료 견줌
+DEV="Galaxy Tab S7+ landscape" LIM=140 TABS="tidy:[data-f=fconf],tidy:[data-f=del],tidy:[data-f=names]" run t_twice147_b node t_twice147.js "$F"
+DEV="Galaxy Tab S7+ landscape" LIM=140 TABS="shelf,out,start,input" run t_twice147_c node t_twice147.js "$F"
 run t_gap129 node t_gap129.js "$F"   # v129 실행 범위 재기에서 나온 빈 곳: 이동 이력·실물 표본·불러온 양식·상자 인쇄
 run t_race129 node t_race129.js "$F"   # v129 순서 뒤섞기: 디스크가 느릴 때 되돌리기·조사 바꾸기 도중 저장한 철
 LANE=0/2 run t_pair129_a node t_pair129.js "$F"   # v129 두 설정 짝짓기(28벌을 둘로)
