@@ -45,7 +45,14 @@ function fx(key) {
   const file = load(path.join(FIXTURES, folder, pick(path.join(FIXTURES, folder), f)));
   const list = JSON.parse(must(() => fs.readFileSync(path.join(FIXTURES, '목록.json'), 'utf8')));
   const entry = list.find(x => x.file === `${folder}/${file.name}`);
-  return { ...file, orig: entry ? entry.orig : null };
+  return {
+    ...file,
+    // 조사 프로그램이 붙인 원래 이름. 모르면 이 값을 쓰는 시험만 실패한다
+    get orig() {
+      if (!entry?.orig) throw new Error(`목록.json에 원래 이름이 없습니다: ${folder}/${file.name}`);
+      return entry.orig;
+    },
+  };
 }
 
 // big('대장' | '목록')

@@ -35,8 +35,8 @@ function checkSqlite(version) {
   }
 }
 
-// Windows 모양의 경로는 어느 운영체제에서든 Windows 규칙으로 다룬다
-const pathFor = p => (/^[A-Za-z]:|\\/.test(p) ? path.win32 : path.posix);
+// Windows 모양의 경로(//서버/공유도)는 어느 운영체제에서든 Windows 규칙으로 다룬다
+const pathFor = p => (/^[A-Za-z]:|\\|^\/\/[^/]/.test(p) ? path.win32 : path.posix);
 
 // 견주기 위한 모양: 소문자, 구분자는 /, 끝 구분자 없음
 function plain(p) {
@@ -69,28 +69,65 @@ function realPlace(dir, realpath) {
 
 function checkPlace(dir, env, realpath = fs.realpathSync.native) {
   const real = realPlace(dir, realpath);
-  if (real.startsWith('\\\\')) {
+  if (plain(real).startsWith('//')) {
     throw new HomeError('NETWORK', '자료 폴더가 네트워크 자리에 있습니다. 이 PC의 디스크에 있어야 합니다.');
   }
+  const inOneDrive = folder => {
+    let place;
+    try {
+      place = realPlace(folder, realpath);
+    } catch {
+      // OneDrive가 끊겼거나 읽을 수 없어도 시작은 해야 한다. 적힌 글자로 견준다
+      return [real, dir].some(p => inside(plain(folder), plain(p)));
+    }
+    return inside(plain(place), plain(real));
+  };
   for (const name of ['OneDrive', 'OneDriveCommercial', 'OneDriveConsumer']) {
-    if (env[name] && inside(plain(realPlace(env[name], realpath)), plain(real))) {
+    if (env[name] && inOneDrive(env[name])) {
       throw new HomeError('ONEDRIVE', '자료 폴더가 OneDrive 안에 있습니다. OneDrive 밖에 있어야 합니다.');
     }
   }
+}
+
+// Windows에서는 다른 프로그램이 읽는 동안 이름을 바꾸거나 지울 수 없다. 1초까지 다시 해 본다
+function patient(work) {
+  for (let left = 20; ; left--) {
+    try {
+      return work();
+    } catch (e) {
+      if (!left || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+}
+
+const replace = (from, to) => patient(() => fs.renameSync(from, to));
+const remove = file => patient(() => fs.rmSync(file, { force: true }));
+
+// 남아도 해가 없는 임시 파일. 못 지워도 하던 일을 막지 않는다
+function dropTmp(file) {
+  try {
+    fs.rmSync(file, { force: true });
+  } catch { /* 다음에 켤 때 다시 치운다 */ }
 }
 
 // 임시 파일 → fsync → 이름 바꾸기. 쓰다가 꺼져도 옛 내용이 남는다
 function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  const fd = fs.openSync(tmp, 'w');
   try {
-    fs.writeFileSync(fd, JSON.stringify(value));
-    fs.fsyncSync(fd);
-  } finally {
-    fs.closeSync(fd);
+    const fd = fs.openSync(tmp, 'w');
+    try {
+      fs.writeFileSync(fd, JSON.stringify(value));
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    replace(tmp, file);
+  } catch (e) {
+    dropTmp(tmp);
+    throw e;
   }
-  fs.renameSync(tmp, file);
 }
 
 // 깨졌으면 null
@@ -117,8 +154,13 @@ const prevFile = home => path.join(home, 'current.json.prev');
 const runFile = home => path.join(home, 'run.json');
 const errorFile = home => path.join(home, 'start-error.json');
 
+// 위의 네 파일을 쓰다가 꺼져서 남은 것
+const TMP = /^(current\.json|current\.json\.prev|run\.json|start-error\.json)\.\d+\.tmp$/;
+
+const isName = name => typeof name === 'string' && /^data-\d{4,}$/.test(name);
+
 function checkName(name) {
-  if (typeof name !== 'string' || !/^data-\d{4,}$/.test(name)) {
+  if (!isName(name)) {
     throw new HomeError('BAD_CURRENT', '지금 쓰는 자료 폴더를 적은 current.json이 잘못되었습니다.');
   }
   return name;
@@ -129,7 +171,7 @@ const FIRST = 'data-0001';
 // 폴더를 먼저 만들고 current.json을 쓴다. 그 사이에 꺼져도 다음에 그대로 열린다.
 // 쓰던 흔적이 있으면 처음이 아니다. 새로 시작하면 옛 자료나 빈 자료가 정상처럼 열린다
 function startFirst(home) {
-  if (fs.readdirSync(home).some(n => n === 'current.json.prev' || (/^data-\d{4,}$/.test(n) && n !== FIRST))) {
+  if (fs.readdirSync(home).some(n => n === 'current.json.prev' || (isName(n) && n !== FIRST))) {
     throw new HomeError('BAD_CURRENT', '지금 쓰는 자료 폴더를 적은 current.json이 없어졌습니다.');
   }
   fs.mkdirSync(path.join(home, FIRST), { recursive: true });
@@ -173,8 +215,9 @@ function openHome(home, env = process.env) {
   fs.mkdirSync(home, { recursive: true });
   const release = lock(home);
   try {
-    fs.rmSync(runFile(home), { force: true });
-    fs.rmSync(errorFile(home), { force: true });
+    remove(runFile(home));
+    remove(errorFile(home));
+    fs.readdirSync(home).filter(n => TMP.test(n)).forEach(n => dropTmp(path.join(home, n)));
     const name = currentData(home);
     const dataDir = path.join(home, name);
     // 없는 폴더를 만들면 잃은 자료가 빈 자료로 정상처럼 열린다
@@ -182,6 +225,7 @@ function openHome(home, env = process.env) {
       throw new HomeError('DATA_MISSING',
         `자료 폴더(${name})가 없습니다. 옮겼으면 제자리에 돌려놓고, 지워졌으면 백업에서 복원해 주세요.`);
     }
+    checkPlace(dataDir, env); // 다른 자리를 가리키는 연결일 수 있다
     const tmpDir = path.join(dataDir, 'tmp');
     fs.mkdirSync(tmpDir, { recursive: true });
     return { home, dataDir, tmpDir, release };
@@ -191,23 +235,25 @@ function openHome(home, env = process.env) {
   }
 }
 
+const dataIn = file => readJson(file)?.data;
+
+// current.json.prev는 "마지막으로 확인된 자료 폴더"다. 확인하기 전에 또 바꿔도 처음 것을 지킨다.
+// prev를 먼저 쓰므로 그 사이에 꺼지면 둘이 같다. 그때는 바뀐 것이 없으니 되돌릴 것도 없다
 function switchData(home, name) {
   checkName(name);
-  writeJson(prevFile(home), { data: currentData(home) });
+  if (!isName(dataIn(prevFile(home)))) writeJson(prevFile(home), { data: currentData(home) });
   writeJson(currentFile(home), { data: name });
 }
 
+// 정말로 되돌렸을 때만 true
 function undoSwitch(home) {
-  try {
-    fs.renameSync(prevFile(home), currentFile(home));
-    return true;
-  } catch (e) {
-    if (e.code === 'ENOENT') return false;
-    throw e;
-  }
+  const prev = dataIn(prevFile(home));
+  if (!isName(prev) || prev === dataIn(currentFile(home))) return false;
+  replace(prevFile(home), currentFile(home));
+  return true;
 }
 
-const confirmSwitch = home => fs.rmSync(prevFile(home), { force: true });
+const confirmSwitch = home => remove(prevFile(home));
 
 const writeStartError = (home, { code, message, at }) => writeJson(errorFile(home), { code, message, at });
 const readStartError = home => readJson(errorFile(home));
