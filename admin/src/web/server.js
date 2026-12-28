@@ -1,0 +1,210 @@
+'use strict';
+// HTTP와 문지기. 모든 요청이 handle()의 순서대로 검사를 지난다(설계 11.1)
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { verify } = require('../ticket');
+const { ACTS } = require('./authz');
+const { same } = require('./session');
+
+const MAX_JSON = 1024 * 1024;
+const UI = path.join(__dirname, '..', '..', 'ui');
+
+const HEADERS = {
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+    + "font-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'; "
+    + "frame-ancestors 'none'; object-src 'none'; require-trusted-types-for 'script'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Cache-Control': 'no-store',
+};
+
+// 할 일 이름 없이 여는 길은 이것뿐이다: /open, /launcher/stop, 그리고 아래 파일.
+// 요청에 적힌 주소로 파일 경로를 만들지 않는다. 화면 파일을 더하면 여기에도 적는다
+const FILES = [
+  ['/', 'index.html', 'text/html; charset=utf-8'],
+  ['/app.css', 'app.css', 'text/css; charset=utf-8'],
+  ['/js/main.js', 'js/main.js', 'text/javascript; charset=utf-8'],
+];
+
+// 사람에게 보여도 되는 오류. 그 밖의 오류는 번호만 보인다
+class HttpError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const notFound = () => new HttpError(404, 'NOT_FOUND', '없는 주소입니다.');
+const noSession = () => new HttpError(401, 'NO_SESSION', '바탕화면 아이콘으로 여세요.');
+const denied = () => new HttpError(403, 'DENIED', '받을 수 없는 요청입니다. 바탕화면 아이콘으로 다시 여세요.');
+
+function checkRoute({ method, path: p, act }) {
+  if (!ACTS.includes(act)) throw new Error(`할 일 이름이 없는 길입니다: ${method} ${p}`);
+  if (method !== 'GET' && method !== 'POST') throw new Error(`길은 GET과 POST만 됩니다: ${method} ${p}`);
+}
+
+// '/api/surveys/:id'와 견준다. 맞으면 {id}, 아니면 null
+function match(pattern, pathname) {
+  const want = pattern.split('/'), have = pathname.split('/');
+  if (want.length !== have.length) return null;
+  const params = {};
+  for (let i = 0; i < want.length; i++) {
+    if (!want[i].startsWith(':')) {
+      if (want[i] !== have[i]) return null;
+      continue;
+    }
+    try {
+      params[want[i].slice(1)] = decodeURIComponent(have[i]);
+    } catch {
+      return null;
+    }
+    if (!have[i]) return null;
+  }
+  return params;
+}
+
+function readBody(req) {
+  return new Promise((done, fail) => {
+    const tooBig = () => fail(new HttpError(413, 'TOO_BIG', '보낸 내용이 너무 큽니다.'));
+    if (Number(req.headers['content-length']) > MAX_JSON) return tooBig();
+    let size = 0;
+    const chunks = [];
+    req.on('data', chunk => { // 넘친 뒤에도 끝까지 흘려보내야 답이 전해진다
+      size += chunk.length;
+      if (size > MAX_JSON) tooBig();
+      else chunks.push(chunk);
+    });
+    req.on('end', () => done(Buffer.concat(chunks)));
+    req.on('error', () => fail(new HttpError(400, 'CUT', '요청이 중간에 끊겼습니다.')));
+  });
+}
+
+async function readJson(req) {
+  const bytes = await readBody(req);
+  let value;
+  try {
+    value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch { /* 아래에서 거절 */ }
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new HttpError(400, 'BAD_JSON', '요청의 모양이 잘못되었습니다.');
+  }
+  return value;
+}
+
+function sendJson(res, value) {
+  const text = JSON.stringify(value);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(text);
+}
+
+// authenticate(req) → {actor, token} | null, openSession(req) → Set-Cookie 값, logError(e) → 번호.
+// app은 처리기에 ctx.app으로 건넨다
+function createServer({
+  getOrigin, routes, authenticate, openSession, authorize, ticketKey, now, onStop, logError, app,
+}) {
+  routes.forEach(checkRoute);
+  const files = new Map(FILES.map(([url, file, type]) => [url, { type, bytes: fs.readFileSync(path.join(UI, file)) }]));
+  const used = new Map(); // 쓴 서명. /open과 /launcher/stop이 함께 쓴다
+  const signed = text => verify(ticketKey, text, now(), used);
+
+  // 이 길에서 되는 방법이 아니면 거절
+  function only(req, res, ...methods) {
+    if (methods.includes(req.method)) return;
+    res.setHeader('Allow', methods.join(', '));
+    throw new HttpError(405, 'BAD_METHOD', '이 주소에서 할 수 없는 요청입니다.');
+  }
+
+  function open(req, res, query) {
+    if (!signed(query.get('k'))) throw noSession();
+    res.setHeader('Set-Cookie', openSession(req));
+    res.setHeader('Location', '/');
+    res.statusCode = 303;
+    res.end();
+  }
+
+  // 실행기만 부른다. 세션 대신 서명을 보고, 브라우저가 보낸 것(Origin이 있음)은 거절한다
+  function stop(req, res) {
+    if (req.headers.origin !== undefined || !signed(req.headers['x-shelf-launcher'])) throw denied();
+    res.on('close', onStop); // 답을 다 보낸 뒤에 닫는다
+    res.setHeader('Connection', 'close');
+    sendJson(res, { ok: true });
+  }
+
+  function checkChange(req, token) {
+    const site = req.headers['sec-fetch-site'];
+    if (req.headers.origin !== getOrigin() || !same(req.headers['x-shelf-token'], token)
+      || (site !== undefined && site !== 'same-origin')) throw denied();
+  }
+
+  async function handle(req, res) {
+    // Node는 Host가 둘이면 첫째만 보여 준다. 받은 그대로 세어 본다
+    const hosts = req.rawHeaders.filter((name, i) => i % 2 === 0 && name.toLowerCase() === 'host');
+    if (hosts.length !== 1 || req.headers.host !== new URL(getOrigin()).host) {
+      throw new HttpError(421, 'BAD_HOST', '주소가 맞지 않습니다. 바탕화면 아이콘으로 여세요.');
+    }
+    // 'http://…/' 모양이나 '*'는 앞단 서버에 보내는 요청이다
+    if (!req.url.startsWith('/')) throw new HttpError(400, 'BAD_TARGET', '요청의 모양이 잘못되었습니다.');
+    only(req, res, 'GET', 'POST');
+
+    const [pathname] = req.url.split('?', 1);
+    const query = new URLSearchParams(req.url.slice(pathname.length));
+    if (pathname === '/open') {
+      only(req, res, 'GET');
+      return open(req, res, query);
+    }
+    if (pathname === '/launcher/stop') {
+      only(req, res, 'POST');
+      return stop(req, res);
+    }
+
+    const session = authenticate(req);
+    if (!session) throw noSession();
+    if (req.method !== 'GET') checkChange(req, session.token);
+
+    const file = files.get(pathname);
+    if (file) {
+      only(req, res, 'GET');
+      res.setHeader('Content-Type', file.type);
+      return res.end(file.bytes);
+    }
+
+    const found = routes.map(route => ({ route, params: match(route.path, pathname) })).filter(f => f.params);
+    if (!found.length) throw notFound();
+    only(req, res, ...found.map(f => f.route.method));
+    const { route, params } = found.find(f => f.route.method === req.method);
+
+    const { actor, token } = session;
+    const ctx = { app, actor, token, params, query, body: undefined, req, res };
+    // 어느 조사의 일인지 몸에 적힌 길도 있어 허락보다 먼저 읽는다
+    if (req.method !== 'GET' && !route.raw) ctx.body = await readJson(req);
+    const target = route.target ? await route.target(ctx) ?? null : undefined;
+    if (!authorize(actor, route.act, target)) throw new HttpError(403, 'NOT_ALLOWED', '이 일을 할 권한이 없습니다.');
+
+    const value = await route.handler(ctx);
+    if (!res.headersSent) sendJson(res, value ?? {}); // 스스로 답한 길(내려받기)은 그대로 둔다
+  }
+
+  function fail(req, res, e) {
+    const known = e instanceof HttpError;
+    const message = known ? e.message : `문제가 생겼습니다(번호 ${logError(e)})`;
+    if (res.headersSent) return res.destroy(); // 보내던 답이 온전한 것처럼 끝나지 않게 끊는다
+    res.statusCode = known ? e.status : 500;
+    if (req.url.startsWith('/api/')) return sendJson(res, { error: message, code: known ? e.code : 'ERROR' });
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end(message);
+  }
+
+  return http.createServer({
+    requireHostHeader: false, // 빠진 Host도 위에서 같은 머리글로 거절한다
+    headersTimeout: 10000,
+    connectionsCheckingInterval: 1000,
+  }, (req, res) => {
+    for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
+    handle(req, res).catch(e => fail(req, res, e));
+  });
+}
+
+module.exports = { createServer, HttpError };

@@ -6,7 +6,8 @@
     "build": "node tools/build_app.js",
     "check": "node tools/check_fragments.js",
     "test": "node tests/run-all.js",
-    "admin:test": "node --disable-warning=ExperimentalWarning --expose-gc --test --test-concurrency=1 \"admin/tests/*.test.js\""
+    "admin:test": "node --disable-warning=ExperimentalWarning --expose-gc --test --test-concurrency=1 \"admin/tests/*.test.js\"",
+    "admin:start": "node --disable-warning=ExperimentalWarning admin/src/main.js"
   },
   "devDependencies": {
     "eslint": "^10.17.0",

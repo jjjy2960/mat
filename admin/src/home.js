@@ -1,7 +1,8 @@
 'use strict';
-// 자료 폴더 정하기, 안전 검사, 잠금, current.json, run.json, start-error.json
+// 자료 폴더 정하기, 안전 검사, 잠금, current.json, run.json, start-error.json, log/
 const fs = require('node:fs');
 const path = require('node:path');
+const { randomBytes } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { MIN_SQLITE } = require('./constants');
 
@@ -259,9 +260,33 @@ const writeStartError = (home, { code, message, at }) => writeJson(errorFile(hom
 const readStartError = home => readJson(errorFile(home));
 const writeRun = (home, { port, key, pid, startedAt }) => writeJson(runFile(home), { port, key, pid, startedAt });
 const readRun = home => readJson(runFile(home));
+const removeRun = home => remove(runFile(home));
+
+const LOG_MAX = 1024 * 1024;
+
+// 오류의 자리만 적는다. 오류 글에는 제목이나 이름이 섞일 수 있어 빼고 적는다
+function places(e) {
+  const stack = String(e?.stack ?? ''), message = String(e?.message ?? '');
+  const from = stack.includes(message) ? stack.indexOf(message) + message.length : 0;
+  return stack.slice(from).split('\n').filter(line => /^\s+at .*(:\d+:\d+|native|<anonymous>|index \d+)\)?$/.test(line)).join('\n');
+}
+
+// 사람에게 보일 번호를 돌려준다. 적지 못해도 하던 일을 막지 않는다
+function logError(home, e, at) {
+  const number = randomBytes(3).toString('hex');
+  const file = path.join(home, 'log', 'error.log');
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    if (fs.statSync(file, { throwIfNoEntry: false })?.size > LOG_MAX) fs.renameSync(file, `${file}.1`);
+    fs.appendFileSync(file, `${JSON.stringify({
+      at, number, name: String(e?.name ?? typeof e), code: e?.code ?? null, stack: places(e),
+    })}\n`);
+  } catch { /* 번호는 그대로 보인다 */ }
+  return number;
+}
 
 module.exports = {
   HomeError, defaultHome, checkSqlite, checkPlace, overlap, openHome,
   switchData, undoSwitch, confirmSwitch,
-  writeStartError, readStartError, writeRun, readRun,
+  writeStartError, readStartError, writeRun, readRun, removeRun, logError,
 };
