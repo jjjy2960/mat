@@ -94,6 +94,11 @@ async function readJson(req) {
   return value;
 }
 
+// 모든 답에 붙는 머리글
+function setCommon(res) {
+  for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
+}
+
 function sendJson(res, value) {
   const text = JSON.stringify(value);
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -191,7 +196,14 @@ function createServer({
     const known = e instanceof HttpError;
     const message = known ? e.message : `문제가 생겼습니다(번호 ${logError(e)})`;
     if (res.headersSent) return res.destroy(); // 보내던 답이 온전한 것처럼 끝나지 않게 끊는다
-    res.statusCode = known ? e.status : 500;
+    // 처리기가 적어 둔 머리글(길이, 파일 이름, 압축)이 남으면 오류 글을 읽을 수 없다
+    const status = known ? e.status : 500;
+    for (const name of res.getHeaderNames()) {
+      if (status !== 405 || name !== 'allow') res.removeHeader(name);
+    }
+    setCommon(res);
+    res.statusCode = status;
+    res.statusMessage = undefined;
     if (req.url.startsWith('/api/')) return sendJson(res, { error: message, code: known ? e.code : 'ERROR' });
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.end(message);
@@ -202,7 +214,7 @@ function createServer({
     headersTimeout: 10000,
     connectionsCheckingInterval: 1000,
   }, (req, res) => {
-    for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
+    setCommon(res);
     handle(req, res).catch(e => fail(req, res, e));
   });
 }

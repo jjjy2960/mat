@@ -10,7 +10,7 @@ const { APP_VERSION } = require('../src/constants');
 const { openHome, readRun, readStartError, logError } = require('../src/home');
 const { sign } = require('../src/ticket');
 const { startApp } = require('../src/app');
-const { createServer } = require('../src/web/server');
+const { createServer, HttpError } = require('../src/web/server');
 const { makeSessions } = require('../src/web/session');
 const { ACTS, makeAuthorize } = require('../src/web/authz');
 const { tmpHome, raw, login, client } = require('./helpers');
@@ -338,6 +338,42 @@ test('기록에는 번호와 자리만, 제목·이름·검색어는 없음', as
   assert.equal(entry.name, 'Error');
   assert.match(entry.stack, /^\s*at .*web\.test\.js/);
   assert.doesNotMatch(log, /김철수|박영희|boom/);
+});
+
+// 내려받기 길은 파일을 열기 전에 머리글부터 적는다
+test('처리기가 머리글을 적은 뒤 실패해도 오류 답은 온전함', async t => {
+  const missing = path.join(shared, '없는 파일.zip');
+  const cases = [
+    ['아는 오류', () => { throw new HttpError(404, 'X', '자료가 없습니다'); }, 404, /^자료가 없습니다$/],
+    ['모르는 오류', () => fs.promises.open(missing), 500, /^문제가 생겼습니다\(번호 [0-9a-f]+\)$/],
+  ];
+  const names = r => [...r.headers.keys()].filter(n => n !== 'content-length' && n !== 'transfer-encoding').sort();
+  for (const [name, fail, status, message] of cases) {
+    for (const length of [3, 1000]) {
+      const a = await start(t, { extraRoutes: [
+        route('GET', '/api/plain', 'survey.view', fail),
+        route('GET', '/api/file', 'survey.view', ({ res }) => {
+          res.statusMessage = 'Partial';
+          res.setHeader('Content-Length', length);
+          res.setHeader('Content-Disposition', 'attachment; filename="x.zip"');
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Content-Security-Policy', "default-src 'self'");
+          res.setHeader('Allow', 'GET');
+          return fail();
+        }),
+      ] });
+      const d = client(a);
+      const plain = await d.get('/api/plain');
+      await plain.text();
+      const r = await d.get('/api/file');
+      assert.equal(r.status, status, name);
+      assert.equal(r.statusText, plain.statusText, name);
+      assert.match((await r.json()).error, message);
+      assert.deepEqual(names(r), names(plain), name); // 처리기가 적은 것은 남지 않음
+      assert.equal(r.headers.get('content-security-policy'), CSP);
+      assert.equal((await d.get('/api/state')).status, 200); // 이어지는 요청도 됨
+    }
+  }
 });
 
 test('기록 파일은 1MB쯤에서 갈아 끼우고, 못 적어도 멈추지 않음', t => {
