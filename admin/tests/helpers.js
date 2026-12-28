@@ -6,6 +6,7 @@ const path = require('node:path');
 const { sign } = require('../src/ticket');
 
 const NO_DATA = '규칙 묶음을 먼저 만드세요: npm run admin:rules -- <v174 HTML 경로>';
+const RULES = path.join(__dirname, '..', 'rules');
 const FIXTURES = path.join(__dirname, 'fixtures');
 const BIG = path.join(__dirname, 'corpus', 'big');
 
@@ -56,6 +57,13 @@ function must(read) {
     if (e.code !== 'ENOENT') throw e;
     throw new Error(NO_DATA);
   }
+}
+
+// 조사 프로그램에서 뽑은 규칙 묶음 {code: {agg, merge}, meta}
+function loadRules(dir = RULES) {
+  const [js, meta] = ['v174.js', 'v174.meta.json'].map(name => path.join(dir, name));
+  must(() => fs.accessSync(js));
+  return { code: require(js), meta: JSON.parse(must(() => fs.readFileSync(meta, 'utf8'))) };
 }
 
 // 앞 글자로 하나를 고른다. 확장자를 뺀 이름이 똑같으면 그것이 먼저다
@@ -140,4 +148,4 @@ function client(app) {
   };
 }
 
-module.exports = { tmpHome, until, fx, big, raw, login, client };
+module.exports = { tmpHome, until, loadRules, fx, big, raw, login, client };
