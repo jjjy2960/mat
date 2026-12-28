@@ -7,6 +7,7 @@
     "check": "node tools/check_fragments.js",
     "test": "node tests/run-all.js",
     "admin:test": "node --disable-warning=ExperimentalWarning --expose-gc --test --test-concurrency=1 \"admin/tests/*.test.js\"",
+    "admin:e2e": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"admin/tests/e2e/*.test.js\"",
     "admin:start": "node --disable-warning=ExperimentalWarning admin/src/main.js"
   },
   "devDependencies": {

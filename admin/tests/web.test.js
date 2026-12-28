@@ -6,11 +6,13 @@ const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
 const { APP_VERSION } = require('../src/constants');
-const { openHome, readRun, readStartError, logError } = require('../src/home');
+const { openHome, readRun, readStartError, logError, testSetting } = require('../src/home');
 const { sign } = require('../src/ticket');
 const { startApp } = require('../src/app');
-const { createServer, HttpError } = require('../src/web/server');
+const { createServer, HttpError, SENT } = require('../src/web/server');
 const { makeSessions } = require('../src/web/session');
 const { ACTS, makeAuthorize } = require('../src/web/authz');
 const { tmpHome, raw, login, client } = require('./helpers');
@@ -234,6 +236,22 @@ test('열 번호가 모두 막히면 쉬운 말로 멈춤', async t => {
   assert.deepEqual(tried, Array.from({ length: 10 }, (_, i) => 47174 + i));
   assert.equal(readRun(home), null);
   openHome(home).release();
+});
+
+test('막힌 번호를 지나도 서버에 쓰고 난 귀가 남지 않음', async t => {
+  const heard = [], listen = net.Server.prototype.listen;
+  t.mock.method(net.Server.prototype, 'listen', function (options, ...rest) {
+    if (options.port === 47183) return listen.call(this, { ...options, port: 0 }, ...rest);
+    if (rest[0]) this.once('listening', rest[0]); // Node도 이렇게 붙인다
+    process.nextTick(() => {
+      this.emit('error', Object.assign(new Error('x'), { code: 'EADDRINUSE' }));
+      process.nextTick(() => heard.push([this.listenerCount('listening'), this.listenerCount('error')]));
+    });
+    return this;
+  });
+  await start(t, { port: undefined });
+  assert.equal(heard.length, 9);
+  assert.deepEqual(new Set(heard.map(String)).size, 1, String(heard)); // 번호마다 늘지 않는다
 });
 
 test('번호 탓이 아닌 오류는 다시 해 보지 않음', async t => {
@@ -476,6 +494,257 @@ test('세션: 다시 열면 이어 쓰고, 오래 안 쓴 것부터 버림', () 
   assert.equal(s.authenticate({ headers: {} }), null);
 });
 
+const until = async (ok, what) => {
+  for (const end = now() + 5000; now() < end;) {
+    if (await ok()) return;
+    await new Promise(done => setTimeout(done, 10));
+  }
+  throw new Error(`기다려도 되지 않음: ${what}`);
+};
+const refused = (a, target = '/') => fetch(a.origin + target).then(() => false, () => true);
+const logOf = home => {
+  try {
+    return fs.readFileSync(path.join(home, 'log', 'error.log'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  } catch {
+    return [];
+  }
+};
+const socketTo = a => {
+  const s = net.connect(portOf(a), '127.0.0.1').on('error', () => {});
+  s.got = '';
+  s.setEncoding('utf8').on('data', d => { s.got += d; });
+  s.over = new Promise(done => s.on('close', done));
+  return new Promise(done => s.on('connect', () => done(s)));
+};
+const lines = (a, head, cookie) => `${head} HTTP/1.1\r\nHost: 127.0.0.1:${portOf(a)}\r\nCookie: ${cookie}\r\n\r\n`;
+
+test('닫기: 쓰지 않는 연결은 곧바로 끊음', async t => {
+  const a = await start(t), { cookie } = await login(a);
+  const never = await socketTo(a), used = await socketTo(a), half = await socketTo(a);
+  used.write(lines(a, 'GET /api/state', cookie));
+  half.write('GET / HTT');
+  await until(() => used.got.includes('version'), '첫 답');
+  const at = now();
+  await a.close();
+  await Promise.all([never.over, used.over, half.over]);
+  assert.ok(now() - at < 1000, `${now() - at}ms`);
+});
+
+test('닫기: 하던 일을 기다린 뒤에 run.json과 잠금을 놓고, 새 요청은 503', async t => {
+  let go, ended = false;
+  const gate = new Promise(done => { go = done; });
+  const a = await start(t, { extraRoutes: [route('GET', '/api/slow', 'survey.view', async () => {
+    await gate;
+    ended = true;
+    return { ok: 1 };
+  })] });
+  const { cookie } = await login(a);
+  const s = await socketTo(a);
+  s.write(lines(a, 'GET /api/slow', cookie));
+  await until(async () => (await fetch(`${a.origin}/api/state`, { headers: { cookie } })).ok, '앞 요청이 들어감');
+  let shut = false;
+  const closing = a.close().then(() => { shut = true; });
+  s.write(lines(a, 'GET /api/state', cookie)); // 살아 있는 연결로 온 새 요청
+  assert.equal(await refused(a), true); // 새 연결
+  await new Promise(done => setTimeout(done, 2500)); // 예전에는 2초 뒤에 끊었다
+  assert.equal(shut, false);
+  assert.notEqual(readRun(a.home), null);
+  assert.throws(() => openHome(a.home), { code: 'LOCKED' });
+  const at = now();
+  go();
+  await closing;
+  assert.ok(now() - at < 1000); // 답을 마친 연결이 붙잡지 않는다
+  await s.over;
+  assert.equal(ended, true);
+  assert.match(s.got, /^HTTP\/1\.1 200[^]*\{"ok":1\}HTTP\/1\.1 503/);
+  assert.match(s.got.split('HTTP/1.1 503')[1], /content-security-policy: default-src 'none'[^]*끝내는 중/i);
+  assert.equal(readRun(a.home), null);
+  openHome(a.home).release();
+});
+
+test('닫기: 보는 이가 끊었어도 처리기가 끝날 때까지 잠금을 쥠', async t => {
+  let go, began = false;
+  const gate = new Promise(done => { go = done; });
+  const a = await start(t, { extraRoutes: [route('GET', '/api/slow', 'survey.view', async () => { began = true; await gate; return {}; })] });
+  const { cookie } = await login(a), s = await socketTo(a);
+  s.write(lines(a, 'GET /api/slow', cookie));
+  await until(() => began, '처리기 시작');
+  s.destroy();
+  const closing = a.close();
+  await new Promise(done => setTimeout(done, 200));
+  assert.throws(() => openHome(a.home), { code: 'LOCKED' });
+  go();
+  await closing;
+  openHome(a.home).release();
+});
+
+test('닫기: 끝나지 않는 일은 정한 시간까지만 기다림', async t => {
+  let began = false;
+  const a = await start(t, { closeWait: 300, extraRoutes: [route('GET', '/api/never', 'survey.view', () => { began = true; return new Promise(() => {}); })] });
+  const { cookie } = await login(a), s = await socketTo(a);
+  s.write(lines(a, 'GET /api/never', cookie));
+  await until(() => began, '처리기 시작');
+  const at = now();
+  await a.close();
+  await s.over;
+  assert.ok(now() - at >= 290 && now() - at < 2000);
+  assert.equal(readRun(a.home), null);
+  assert.equal(logOf(a.home)[0].code, 'CLOSE_TIMEOUT');
+});
+
+test('오류 답을 만들다 실패해도 서버는 죽지 않음', async t => {
+  const loop = {};
+  loop.loop = loop;
+  const bad = {
+    circular: () => loop,
+    bigint: () => ({ n: 1n }),
+    reason: ({ res }) => { res.statusMessage = '줄\n바꿈'; return {}; },
+    status: () => { throw new HttpError(9999, 'X', '이상한 번호'); },
+    message: () => { const e = new HttpError(400, 'X', ''); e.message = 1n; throw e; },
+    nothing: () => { throw Object.create(null); },
+    code: () => { throw Object.assign(new Error('x'), { code: 1n }); },
+    getter: () => { throw { get name() { throw new Error('김철수'); } }; },
+  };
+  const a = await start(t, { extraRoutes: Object.entries(bad).map(([name, f]) => route('GET', `/api/${name}`, 'survey.view', f)) });
+  const d = client(a);
+  for (const name of Object.keys(bad)) {
+    const was = logOf(a.home).length;
+    const r = await d.get(`/api/${name}`);
+    assert.equal(r.status, 500, name);
+    assert.equal(r.headers.get('content-security-policy'), CSP, name);
+    assert.match((await r.json()).error, /^문제가 생겼습니다/, name);
+    assert.equal(logOf(a.home).length > was, true, name);
+    assert.equal((await d.get('/api/state')).status, 200, name);
+  }
+  assert.doesNotMatch(JSON.stringify(logOf(a.home)), /김철수/);
+});
+
+test('스스로 답하는 처리기는 SENT를 돌려줌. 아무것도 안 돌려주면 빈 답이 아니라 오류', async t => {
+  const text = '가'.repeat(50000);
+  const flow = () => Readable.from([Buffer.from(text)]);
+  const a = await start(t, { extraRoutes: [
+    route('GET', '/api/waited', 'survey.view', async ({ res }) => { await pipeline(flow(), res); return SENT; }),
+    route('GET', '/api/unwaited', 'survey.view', ({ res }) => { setTimeout(() => flow().pipe(res), 20); return SENT; }),
+    route('GET', '/api/forgot', 'survey.view', ({ res }) => { setTimeout(() => flow().pipe(res), 20); }),
+    route('GET', '/api/early', 'survey.view', ({ res }) => { res.write('반'); }),
+    route('GET', '/api/none', 'survey.view', () => null),
+  ] });
+  const d = client(a);
+  for (const p of ['waited', 'unwaited']) assert.equal(await (await d.get(`/api/${p}`)).text(), text, p);
+  for (const p of ['forgot', 'none']) {
+    const r = await d.get(`/api/${p}`);
+    assert.equal(r.status, 500, p);
+    assert.match((await r.json()).error, /번호/, p);
+  }
+  await assert.rejects(async () => (await d.get('/api/early')).text()); // 이미 보내기 시작했으면 끊는다
+  assert.equal(logOf(a.home).length, 3);
+  assert.equal((await d.get('/api/state')).status, 200);
+});
+
+test('올리다가 끊긴 것은 프로그램 오류로 적지 않고, 진짜 오류는 적음', async t => {
+  let began = 0, failed = 0;
+  const upload = work => async ctx => {
+    began++;
+    try { return await work(ctx); } catch (e) { failed++; throw e; }
+  };
+  const a = await start(t, { extraRoutes: [
+    route('POST', '/api/loop', 'file.import', upload(async ({ req }) => { let size = 0; for await (const chunk of req) size += chunk.length; return { size }; }), { raw: true }),
+    route('POST', '/api/pipe', 'file.import', upload(async ({ req, app: { tmpDir } }) => { await pipeline(req, fs.createWriteStream(path.join(tmpDir, 'x'))); return {}; }), { raw: true }),
+    route('POST', '/api/full', 'file.import', upload(async ({ req }) => { for await (const chunk of req) throw Object.assign(new Error(String(chunk)), { code: 'ENOSPC' }); }), { raw: true }),
+  ] });
+  const { cookie, token } = await login(a);
+  const send = async p => {
+    const was = began, s = await socketTo(a);
+    s.write(`POST ${p} HTTP/1.1\r\nHost: 127.0.0.1:${portOf(a)}\r\nCookie: ${cookie}\r\nOrigin: ${a.origin}\r\nX-Shelf-Token: ${token}\r\nContent-Length: 1000\r\n\r\nabc`);
+    await until(() => began > was, p);
+    return s;
+  };
+  for (const p of ['/api/loop', '/api/pipe']) {
+    const was = failed;
+    (await send(p)).destroy();
+    await until(() => failed > was, p);
+  }
+  await new Promise(done => setTimeout(done, 50));
+  assert.deepEqual(logOf(a.home), []);
+  await send('/api/full');
+  await until(() => logOf(a.home).length, '기록');
+  assert.equal(logOf(a.home)[0].code, 'ENOSPC');
+});
+
+test('Node가 스스로 하는 거절에도 같은 머리글이 붙음', async () => {
+  const headers = { expect: '200-ok' };
+  assert.equal(statusOf(await raw(app, 'GET', '/', { headers })), 417);
+  assert.equal(statusOf(await raw(app, 'GET', '/', { headers, host: 'evil.test' })), 421);
+  const long = { 'x-long': 'a'.repeat(20000) };
+  const answers = [
+    [417, await raw(app, 'GET', '/', { headers })],
+    [421, await raw(app, 'GET', '/', { headers, host: 'evil.test' })],
+    [400, await raw(app, 'G@T', '/')],
+    [400, await raw(app, 'GET', '/a b')],
+    [431, await raw(app, 'GET', '/', { headers: long })],
+  ];
+  const wanted = (await c.get('/api/state')).headers;
+  for (const [status, text] of answers) {
+    assert.equal(statusOf(text), status);
+    const head = text.split('\r\n\r\n')[0].toLowerCase();
+    for (const name of ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'cross-origin-resource-policy', 'cache-control']) {
+      assert.ok(head.includes(`${name}: ${wanted.get(name).toLowerCase()}`), `${status} ${name}`);
+    }
+    const body = text.slice(text.indexOf('\r\n\r\n') + 4);
+    assert.equal(Number(/content-length: (\d+)/.exec(head)[1]), Buffer.byteLength(body));
+    assert.match(body, /[가-힣]/);
+  }
+});
+
+test('기록 파일을 갈아 끼우지 못해도 이어서 적음', t => {
+  const home = tmpHome(t), file = path.join(home, 'log', 'error.log');
+  logError(home, new Error('x'), 1);
+  fs.appendFileSync(file, `${'x'.repeat(1024 * 1024)}\n`);
+  t.mock.method(fs, 'renameSync', () => { throw Object.assign(new Error('쓰는 중'), { code: 'EPERM' }); });
+  const number = logError(home, new Error('y'), 2);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8').trim().split('\n').at(-1)).number, number);
+});
+
+test('쓰기 시험은 백신이 잠깐 잡고 있으면 다시 해 봄', async t => {
+  for (const name of ['writeFileSync', 'readFileSync', 'rmSync']) {
+    const real = fs[name];
+    let left = 2;
+    t.mock.method(fs, name, (file, ...rest) => {
+      if (path.basename(String(file)) === 'write-test' && left-- > 0) throw Object.assign(new Error('쓰는 중'), { code: 'EBUSY' });
+      return real(file, ...rest);
+    });
+  }
+  const a = await start(t);
+  assert.equal((await (await client(a).get('/api/about')).json()).canWrite, true);
+  assert.deepEqual(logOf(a.home), []);
+});
+
+test('시험용 값은 SHELF_ADMIN_TEST=1일 때만 읽음', () => {
+  assert.equal(testSetting({ SHELF_ADMIN_TEST: '1', SHELF_ADMIN_TEST_PORT: '0' }, 'PORT'), '0');
+  for (const flag of [undefined, '', '0', 'true']) {
+    assert.equal(testSetting({ SHELF_ADMIN_TEST: flag, SHELF_ADMIN_TEST_PORT: '0' }, 'PORT'), undefined);
+  }
+});
+
+test('main: 켜진 뒤 잡지 못한 오류는 기록하고 run.json을 치운 뒤 0이 아닌 값으로 끝남', async t => {
+  const crash = path.join(tmpHome(t), 'crash.js'); // main.js를 고치지 않고 밖에서 오류를 낸다
+  for (const [how, boom] of [['던짐', 'null.김철수'], ['버린 약속', "Promise.reject(new TypeError('김철수'))"]]) {
+    fs.writeFileSync(crash, `process.on('SIGUSR2', () => { ${boom}; });`);
+    const home = tmpHome(t);
+    const one = runMain(t, home, {}, ['-r', crash]);
+    await waitRun(home);
+    one.child.kill('SIGUSR2');
+    const { code } = await one.ended;
+    assert.notEqual(code, 0, how);
+    assert.equal(readRun(home), null, how);
+    const [entry] = logOf(home);
+    assert.equal(entry.name, 'TypeError', how);
+    assert.match(entry.stack, /^\s*at /);
+    assert.doesNotMatch(JSON.stringify(entry), /김철수/);
+    openHome(home).release();
+  }
+});
+
 test('첫 화면: 안에 적은 스크립트와 모양이 없고 판 번호를 보임', async () => {
   const page = await c.get('/');
   assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8');
@@ -512,9 +781,11 @@ test('쓰기 시험이 실패하면 켜지되 그렇다고 보임', async t => {
 });
 
 // main.js를 따로 띄운다
-function runMain(t, home, env = {}) {
-  const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', require.resolve('../src/main')],
-    { env: { ...process.env, SHELF_ADMIN_HOME: home, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+function runMain(t, home, env = {}, options = []) {
+  const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', ...options, require.resolve('../src/main')], {
+    env: { ...process.env, SHELF_ADMIN_HOME: home, SHELF_ADMIN_TEST: '1', SHELF_ADMIN_TEST_PORT: '0', ...env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
   t.after(() => child.kill('SIGKILL'));
   let said = '';
   for (const s of [child.stdout, child.stderr]) s.setEncoding('utf8').on('data', d => { said += d; });
@@ -532,9 +803,10 @@ async function waitRun(home) {
 
 test('main: 켜고, 두 번째는 조용히 끝나고, 신호나 끝내기 요청으로 깨끗이 꺼짐', async t => {
   const home = tmpHome(t);
-  for (const how of ['SIGTERM', 'SIGINT', 'stop']) {
-    const one = runMain(t, home, { SHELF_ADMIN_TEST_SQLITE: '3.1.0' }); // SHELF_ADMIN_TEST가 없으면 무시
+  for (const how of ['SIGTERM', 'SIGINT', 'SIGHUP', 'stop']) {
+    const one = runMain(t, home);
     const run = await waitRun(home);
+    assert.ok(run.port < 47174 || run.port > 47183, String(run.port)); // 시험이 쓰는 이의 번호를 건드리지 않음
     assert.equal(run.pid, one.child.pid);
     if (how === 'SIGTERM') {
       assert.deepEqual(await runMain(t, home).ended, { code: 0, said: '' });
@@ -551,7 +823,7 @@ test('main: 켜고, 두 번째는 조용히 끝나고, 신호나 끝내기 요�
 
 test('main: 시작하지 못하면 이유를 start-error.json에 적고 0이 아닌 값으로 끝남', async t => {
   const home = tmpHome(t), at = now();
-  const old = await runMain(t, home, { SHELF_ADMIN_TEST: '1', SHELF_ADMIN_TEST_SQLITE: '3.50.4' }).ended;
+  const old = await runMain(t, home, { SHELF_ADMIN_TEST_SQLITE: '3.50.4' }).ended;
   assert.notEqual(old.code, 0);
   const e = readStartError(home);
   assert.equal(e.code, 'OLD_SQLITE');
@@ -560,7 +832,8 @@ test('main: 시작하지 못하면 이유를 start-error.json에 적고 0이 아
   assert.equal(fs.existsSync(path.join(home, 'log')), false);
 
   fs.symlinkSync('current.json', path.join(home, 'current.json')); // 까닭을 모르는 오류
-  assert.notEqual((await runMain(t, home).ended).code, 0);
+  // SHELF_ADMIN_TEST가 1이 아니면 시험용 값은 무시된다
+  assert.notEqual((await runMain(t, home, { SHELF_ADMIN_TEST: '', SHELF_ADMIN_TEST_SQLITE: '3.1.0' }).ended).code, 0);
   const odd = readStartError(home);
   assert.equal(odd.code, 'UNKNOWN');
   const [, number] = /^프로그램을 시작하지 못했습니다\(번호 ([0-9a-f]{6})\)\.$/.exec(odd.message);

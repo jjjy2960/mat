@@ -20,6 +20,9 @@ const HEADERS = {
   'Cache-Control': 'no-store',
 };
 
+// 처리기가 "답은 내가 했다"고 알리는 값. 약속은 routes.js에 적었다
+const SENT = Symbol('SENT');
+
 // 할 일 이름 없이 여는 길은 이것뿐이다: /open, /launcher/stop, 그리고 아래 파일.
 // 요청에 적힌 주소로 파일 경로를 만들지 않는다. 화면 파일을 더하면 여기에도 적는다
 const FILES = [
@@ -105,6 +108,21 @@ function sendJson(res, value) {
   res.end(text);
 }
 
+// 요청으로 읽히지 않아 res가 없는 연결에 보내는 답
+const BROKEN = { HPE_HEADER_OVERFLOW: 431, HPE_CHUNK_EXTENSIONS_OVERFLOW: 413, ERR_HTTP_REQUEST_TIMEOUT: 408 };
+function brokenAnswer(code) {
+  const status = BROKEN[code] ?? 400, text = '요청을 읽을 수 없습니다.';
+  const headers = {
+    ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': Buffer.byteLength(text), Connection: 'close',
+  };
+  return [`HTTP/1.1 ${status} ${http.STATUS_CODES[status]}`,
+    ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`), '', text].join('\r\n');
+}
+
+// 보던 이가 연결을 끊어서 난 오류. 프로그램의 잘못이 아니므로 기록하지 않는다
+const cutOff = (socket, e) => socket.destroyed && ['ECONNRESET', 'ERR_STREAM_PREMATURE_CLOSE'].includes(e?.code);
+
+// 돌려주는 서버의 end(기다릴 시간)로 닫는다.
 // authenticate(req) → {actor, token} | null, openSession(req) → Set-Cookie 값, logError(e) → 번호.
 // app은 처리기에 ctx.app으로 건넨다
 function createServer({
@@ -144,12 +162,16 @@ function createServer({
       || (site !== undefined && site !== 'same-origin')) throw denied();
   }
 
-  async function handle(req, res) {
+  function checkHost(req) {
     // Node는 Host가 둘이면 첫째만 보여 준다. 받은 그대로 세어 본다
     const hosts = req.rawHeaders.filter((name, i) => i % 2 === 0 && name.toLowerCase() === 'host');
     if (hosts.length !== 1 || req.headers.host !== new URL(getOrigin()).host) {
       throw new HttpError(421, 'BAD_HOST', '주소가 맞지 않습니다. 바탕화면 아이콘으로 여세요.');
     }
+  }
+
+  async function handle(req, res) {
+    checkHost(req);
     // 'http://…/' 모양이나 '*'는 앞단 서버에 보내는 요청이다
     if (!req.url.startsWith('/')) throw new HttpError(400, 'BAD_TARGET', '요청의 모양이 잘못되었습니다.');
     only(req, res, 'GET', 'POST');
@@ -189,7 +211,23 @@ function createServer({
     if (!authorize(actor, route.act, target)) throw new HttpError(403, 'NOT_ALLOWED', '이 일을 할 권한이 없습니다.');
 
     const value = await route.handler(ctx);
-    if (!res.headersSent) sendJson(res, value ?? {}); // 스스로 답한 길(내려받기)은 그대로 둔다
+    if (value === SENT) return;
+    if (value === undefined || value === null) throw new Error('처리기가 값도 SENT도 돌려주지 않았습니다');
+    sendJson(res, value);
+  }
+
+  // 새어 나간 오류 하나에 서버가 꺼지므로, 오류 답을 만들다 또 실패해도 여기서 끝낸다
+  function refuse(req, res, e, socket) {
+    try {
+      if (cutOff(socket, e)) return res.destroy();
+      fail(req, res, e);
+    } catch (worse) {
+      try {
+        fail(req, res, worse);
+      } catch {
+        res.destroy();
+      }
+    }
   }
 
   function fail(req, res, e) {
@@ -209,14 +247,73 @@ function createServer({
     res.end(message);
   }
 
-  return http.createServer({
+  const sockets = new Set();
+  const running = new Set(); // 하고 있는 일. 처리기가 끝나고 답도 다 나가야 빠진다
+  let closing = false, whenDone;
+
+  function serve(req, res, work) {
+    const { socket } = req; // 끊기면 req에서는 사라진다
+    const job = { socket, res };
+    running.add(job);
+    const sent = new Promise(done => {
+      job.gone = done;
+      res.on('close', done);
+    });
+    setCommon(res);
+    const worked = work(req, res).catch(e => refuse(req, res, e, socket));
+    Promise.all([worked, sent]).then(() => {
+      running.delete(job);
+      if (closing) dropIdle();
+    });
+  }
+
+  function dropIdle() {
+    const busy = new Set([...running].map(job => job.socket));
+    for (const socket of sockets) if (!busy.has(socket)) socket.destroySoon();
+    if (!running.size) whenDone();
+  }
+
+  // 새 요청은 곧바로 거절하고 하던 일은 기다린다. limit(ms) 안에 다 끝났으면 true
+  async function end(limit) {
+    closing = true;
+    const closed = new Promise(done => server.close(done));
+    const finished = new Promise(done => { whenDone = done; });
+    dropIdle();
+    let timer;
+    const late = new Promise(done => { timer = setTimeout(done, limit, false); });
+    const ok = await Promise.race([Promise.all([closed, finished]).then(() => true), late]);
+    clearTimeout(timer);
+    server.closeAllConnections();
+    return ok;
+  }
+
+  const server = http.createServer({
     requireHostHeader: false, // 빠진 Host도 위에서 같은 머리글로 거절한다
     headersTimeout: 10000,
     connectionsCheckingInterval: 1000,
-  }, (req, res) => {
-    setCommon(res);
-    handle(req, res).catch(e => fail(req, res, e));
+  }, (req, res) => serve(req, res, async () => {
+    if (closing) throw new HttpError(503, 'CLOSING', '프로그램을 끝내는 중입니다.');
+    await handle(req, res);
+  }));
+  server.on('connection', socket => {
+    sockets.add(socket);
+    socket.on('close', () => {
+      sockets.delete(socket);
+      for (const job of running) if (job.socket === socket) job.gone();
+    });
   });
+  // 아래 둘은 듣지 않으면 Node가 머리글 없이 스스로 답한다
+  server.on('checkExpectation', (req, res) => serve(req, res, async () => {
+    checkHost(req);
+    throw new HttpError(417, 'BAD_EXPECT', '받을 수 없는 요청입니다.');
+  }));
+  server.on('clientError', (e, socket) => {
+    const answering = [...running].some(job => job.socket === socket && job.res.headersSent);
+    if (e.code === 'ECONNRESET' || !socket.writable || answering) return socket.destroy();
+    socket.write(brokenAnswer(e.code));
+    socket.destroySoon();
+  });
+  return Object.assign(server, { end });
 }
 
-module.exports = { createServer, HttpError };
+module.exports = { createServer, HttpError, SENT };

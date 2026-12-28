@@ -4,22 +4,24 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { PORT, PORT_TRIES } = require('./constants');
-const { HomeError, openHome, writeRun, removeRun, logError } = require('./home');
+const { HomeError, openHome, writeRun, removeRun, logError, patient } = require('./home');
 const { createServer } = require('./web/server');
 const { makeSessions } = require('./web/session');
 const { makeAuthorize } = require('./web/authz');
 const routes = require('./web/routes');
 
 const LOCAL = '127.0.0.1';
-const CLOSE_WAIT = 2000;
+const CLOSE_WAIT = 30000; // 실행기가 끝나기를 기다리는 60초보다 짧아야 한다
 
 function listen(server, port) {
   return new Promise((done, fail) => {
-    server.once('error', fail);
-    server.listen({ host: LOCAL, port }, () => {
-      server.off('error', fail);
-      done();
-    });
+    const finish = settle => value => {
+      server.off('listening', ready).off('error', failed);
+      settle(value);
+    };
+    const ready = finish(done), failed = finish(fail);
+    server.on('listening', ready).on('error', failed);
+    server.listen({ host: LOCAL, port });
   });
 }
 
@@ -41,9 +43,9 @@ async function listenFrom(server, first) {
 function tryWrite(tmpDir, onError) {
   const file = path.join(tmpDir, 'write-test'), text = randomBytes(16).toString('hex');
   try {
-    fs.writeFileSync(file, text);
-    const back = fs.readFileSync(file, 'utf8');
-    fs.rmSync(file);
+    patient(() => fs.writeFileSync(file, text));
+    const back = patient(() => fs.readFileSync(file, 'utf8'));
+    patient(() => fs.rmSync(file));
     return back === text;
   } catch (e) {
     onError(e);
@@ -51,18 +53,7 @@ function tryWrite(tmpDir, onError) {
   }
 }
 
-// 새 연결을 막고, 하던 답은 잠깐 기다렸다가 끊는다
-function endServer(server) {
-  return new Promise(done => {
-    const timer = setTimeout(() => server.closeAllConnections(), CLOSE_WAIT);
-    server.close(() => {
-      clearTimeout(timer);
-      done();
-    });
-  });
-}
-
-async function startApp({ home, now, port = PORT, bind = LOCAL, policy, extraRoutes = [] }) {
+async function startApp({ home, now, port = PORT, bind = LOCAL, policy, extraRoutes = [], closeWait = CLOSE_WAIT }) {
   if (bind !== LOCAL) {
     throw new HomeError('BAD_BIND', `로그인이 없는 동안에는 이 PC(${LOCAL})에서만 열 수 있습니다.`);
   }
@@ -88,9 +79,10 @@ async function startApp({ home, now, port = PORT, bind = LOCAL, policy, extraRou
       }
       return closed.promise;
     };
-    // 잠금은 맨 나중에 놓는다. 먼저 놓으면 다음 서버의 run.json을 지울 수 있다
+    // 잠금은 맨 나중에 놓는다. 먼저 놓으면 다음 서버의 run.json을 지울 수 있다.
+    // 시간이 지나도 안 끝나는 일이 있으면 두고 닫는다. main.js는 곧바로 프로세스를 끝낸다
     async function shut() {
-      await endServer(server);
+      if (!await server.end(closeWait)) report(Object.assign(new Error(), { code: 'CLOSE_TIMEOUT' }));
       try {
         removeRun(home);
       } catch (e) {
@@ -113,7 +105,7 @@ async function startApp({ home, now, port = PORT, bind = LOCAL, policy, extraRou
     writeRun(home, { port: actual, key, pid: process.pid, startedAt: now() });
     return app;
   } catch (e) {
-    if (server?.listening) await endServer(server);
+    if (server?.listening) await server.end(closeWait);
     release();
     throw e;
   }

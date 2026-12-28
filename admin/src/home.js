@@ -17,6 +17,9 @@ class HomeError extends Error {
 // 잠금 연결은 여기에 붙잡아 둔다. 지역 변수에만 두면 메모리 정리 때 잠금이 풀린다(설계 10.3)
 const locks = new Map();
 
+// 시험에서만 쓰는 값. SHELF_ADMIN_TEST=1이 아니면 없는 것으로 본다
+const testSetting = (env, name) => (env.SHELF_ADMIN_TEST === '1' ? env[`SHELF_ADMIN_TEST_${name}`] : undefined);
+
 function defaultHome(env, platform) {
   if (platform === 'win32') {
     if (env.LOCALAPPDATA) return path.win32.join(env.LOCALAPPDATA, 'ShelfAdmin');
@@ -271,22 +274,34 @@ function places(e) {
   return stack.slice(from).split('\n').filter(line => /^\s+at .*(:\d+:\d+|native|<anonymous>|index \d+)\)?$/.test(line)).join('\n');
 }
 
+function describe(e) {
+  try {
+    return { name: String(e?.name ?? typeof e), code: e?.code == null ? null : String(e.code), stack: places(e) };
+  } catch {
+    return { name: '읽을 수 없는 오류', code: null, stack: '' };
+  }
+}
+
+function rotate(file) {
+  try {
+    if (fs.statSync(file, { throwIfNoEntry: false })?.size > LOG_MAX) fs.renameSync(file, `${file}.1`);
+  } catch { /* 누가 열어 보는 중이다. 조금 넘치더라도 이어서 적는다 */ }
+}
+
 // 사람에게 보일 번호를 돌려준다. 적지 못해도 하던 일을 막지 않는다
 function logError(home, e, at) {
   const number = randomBytes(3).toString('hex');
   const file = path.join(home, 'log', 'error.log');
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    if (fs.statSync(file, { throwIfNoEntry: false })?.size > LOG_MAX) fs.renameSync(file, `${file}.1`);
-    fs.appendFileSync(file, `${JSON.stringify({
-      at, number, name: String(e?.name ?? typeof e), code: e?.code ?? null, stack: places(e),
-    })}\n`);
+    rotate(file);
+    fs.appendFileSync(file, `${JSON.stringify({ at, number, ...describe(e) })}\n`);
   } catch { /* 번호는 그대로 보인다 */ }
   return number;
 }
 
 module.exports = {
-  HomeError, defaultHome, checkSqlite, checkPlace, overlap, openHome,
+  HomeError, testSetting, defaultHome, checkSqlite, checkPlace, overlap, openHome, patient,
   switchData, undoSwitch, confirmSwitch,
   writeStartError, readStartError, writeRun, readRun, removeRun, logError,
 };
