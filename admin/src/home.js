@@ -214,6 +214,18 @@ function lock(home) {
   };
 }
 
+// 서버가 떠 있는지. 폴더도 파일도 만들지 않는다
+function isRunning(home) {
+  if (!fs.existsSync(path.join(home, 'instance.lock.db'))) return false;
+  try {
+    lock(home)();
+    return false;
+  } catch (e) {
+    if (e.code === 'LOCKED') return true;
+    throw e;
+  }
+}
+
 function openHome(home, env = process.env) {
   checkPlace(home, env);
   fs.mkdirSync(home, { recursive: true });
@@ -267,11 +279,15 @@ const removeRun = home => remove(runFile(home));
 
 const LOG_MAX = 1024 * 1024;
 
-// 오류의 자리만 적는다. 오류 글에는 제목이나 이름이 섞일 수 있어 빼고 적는다
+const PROGRAM = path.join(__dirname, '..') + path.sep;
+
+// 오류의 자리만 적는다. 오류 글에는 제목이나 이름이 섞일 수 있어 빼고 적는다.
+// 프로그램 폴더의 경로도 뺀다. 그 안에 Windows 사용자 이름이 있다
 function places(e) {
   const stack = String(e?.stack ?? ''), message = String(e?.message ?? '');
   const from = stack.includes(message) ? stack.indexOf(message) + message.length : 0;
-  return stack.slice(from).split('\n').filter(line => /^\s+at .*(:\d+:\d+|native|<anonymous>|index \d+)\)?$/.test(line)).join('\n');
+  return stack.slice(from).split('\n').filter(line => /^\s+at .*(:\d+:\d+|native|<anonymous>|index \d+)\)?$/.test(line)).join('\n')
+    .replaceAll(PROGRAM, '');
 }
 
 function describe(e) {
@@ -301,7 +317,7 @@ function logError(home, e, at) {
 }
 
 module.exports = {
-  HomeError, testSetting, defaultHome, checkSqlite, checkPlace, overlap, openHome, patient,
+  HomeError, testSetting, defaultHome, checkSqlite, checkPlace, overlap, openHome, isRunning, patient,
   switchData, undoSwitch, confirmSwitch,
   writeStartError, readStartError, writeRun, readRun, removeRun, logError,
 };

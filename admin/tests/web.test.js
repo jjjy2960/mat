@@ -10,7 +10,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { APP_VERSION } = require('../src/constants');
 const { openHome, readRun, readStartError, logError, testSetting } = require('../src/home');
-const { sign } = require('../src/ticket');
+const { sign, verify } = require('../src/ticket');
 const { startApp } = require('../src/app');
 const { createServer, HttpError, SENT } = require('../src/web/server');
 const { makeSessions } = require('../src/web/session');
@@ -302,6 +302,26 @@ test('끝내기 요청은 서명만 보고 Origin이 있으면 거절', async t 
   await assert.rejects(fetch(a.origin));
 });
 
+test('살아 있는지 묻는 길: 서명만 보고, 열쇠를 안다는 증거로 답하고, 세션을 만들지 않음', async t => {
+  const a = await start(t);
+  const ping = (headers, method = 'POST') => raw(a, method, '/launcher/ping', { headers });
+  const good = () => ({ 'x-shelf-launcher': sign(a.key, now()) });
+  assert.equal(statusOf(await ping({ ...good(), origin: a.origin })), 403);
+  assert.equal(statusOf(await ping({ ...good(), origin: 'null' })), 403);
+  assert.equal(statusOf(await ping({})), 403);
+  assert.equal(statusOf(await ping({ 'x-shelf-launcher': sign('다른 열쇠', now()) })), 403);
+  assert.equal(statusOf(await ping(good(), 'GET')), 405);
+  const once = good();
+  const text = await ping(once);
+  assert.equal(statusOf(text), 200);
+  assert.doesNotMatch(text, /set-cookie/i);
+  const { proof } = JSON.parse(text.split('\r\n\r\n')[1]);
+  assert.equal(verify(a.key, proof, now(), new Map()), true);
+  assert.notEqual(proof, once['x-shelf-launcher']);
+  assert.equal(statusOf(await ping(once)), 403); // 서명은 한 번만
+  assert.notEqual(readRun(a.home), null);
+});
+
 test('끝내기의 답은 닫기 전에 다 보냄', async () => {
   let origin;
   const server = createServer({ ...base, routes: [], getOrigin: () => origin, onStop() { server.closeAllConnections(); server.close(); } });
@@ -356,6 +376,9 @@ test('기록에는 번호와 자리만, 제목·이름·검색어는 없음', as
   assert.equal(entry.name, 'Error');
   assert.match(entry.stack, /^\s*at .*web\.test\.js/);
   assert.doesNotMatch(log, /김철수|박영희|boom/);
+  // 사람이 보내 주는 파일이다. 프로그램이 깔린 경로에는 Windows 사용자 이름이 들어 있다
+  assert.equal(entry.stack.includes(path.join(__dirname, '..')), false, entry.stack);
+  assert.match(entry.stack, /src.web.server\.js:\d+/);
 });
 
 // 내려받기 길은 파일을 열기 전에 머리글부터 적는다
@@ -750,6 +773,7 @@ test('첫 화면: 안에 적은 스크립트와 모양이 없고 판 번호를 �
   assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8');
   const html = await page.text();
   assert.match(html, /서가조사 관리자/);
+  assert.match(html, /시험판[^]*실제 조사 파일은 넣지 마세요/);
   assert.doesNotMatch(html, /<style|\sstyle=|\son\w+=|javascript:|<script(?![^>]*\ssrc=)/i);
   for (const [, url] of html.matchAll(/(?:src|href)="(\/[^"]*)"/g)) assert.equal((await c.get(url)).status, 200, url);
   assert.equal((await c.get('/js/main.js')).headers.get('content-type'), 'text/javascript; charset=utf-8');

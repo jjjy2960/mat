@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { verify } = require('../ticket');
+const { sign, verify } = require('../ticket');
 const { ACTS } = require('./authz');
 const { same } = require('./session');
 
@@ -23,7 +23,7 @@ const HEADERS = {
 // 처리기가 "답은 내가 했다"고 알리는 값. 약속은 routes.js에 적었다
 const SENT = Symbol('SENT');
 
-// 할 일 이름 없이 여는 길은 이것뿐이다: /open, /launcher/stop, 그리고 아래 파일.
+// 할 일 이름 없이 여는 길은 이것뿐이다: /open, /launcher/stop, /launcher/ping, 그리고 아래 파일.
 // 요청에 적힌 주소로 파일 경로를 만들지 않는다. 화면 파일을 더하면 여기에도 적는다
 const FILES = [
   ['/', 'index.html', 'text/html; charset=utf-8'],
@@ -130,7 +130,7 @@ function createServer({
 }) {
   routes.forEach(checkRoute);
   const files = new Map(FILES.map(([url, file, type]) => [url, { type, bytes: fs.readFileSync(path.join(UI, file)) }]));
-  const used = new Map(); // 쓴 서명. /open과 /launcher/stop이 함께 쓴다
+  const used = new Map(); // 쓴 서명. 서명을 보는 세 길이 함께 쓴다
   const signed = text => verify(ticketKey, text, now(), used);
 
   // 이 길에서 되는 방법이 아니면 거절
@@ -149,8 +149,19 @@ function createServer({
   }
 
   // 실행기만 부른다. 세션 대신 서명을 보고, 브라우저가 보낸 것(Origin이 있음)은 거절한다
-  function stop(req, res) {
+  function checkLauncher(req) {
     if (req.headers.origin !== undefined || !signed(req.headers['x-shelf-launcher'])) throw denied();
+  }
+
+  // 떠 있는지 묻는 길. /open으로 물으면 볼 사람 없는 세션이 남는다.
+  // 같은 번호를 쓰는 다른 프로그램과 가리도록 열쇠를 안다는 증거를 답한다
+  function ping(req, res) {
+    checkLauncher(req);
+    sendJson(res, { ok: true, proof: sign(ticketKey, now()) });
+  }
+
+  function stop(req, res) {
+    checkLauncher(req);
     res.on('close', onStop); // 답을 다 보낸 뒤에 닫는다
     res.setHeader('Connection', 'close');
     sendJson(res, { ok: true });
@@ -185,6 +196,10 @@ function createServer({
     if (pathname === '/launcher/stop') {
       only(req, res, 'POST');
       return stop(req, res);
+    }
+    if (pathname === '/launcher/ping') {
+      only(req, res, 'POST');
+      return ping(req, res);
     }
 
     const session = authenticate(req);

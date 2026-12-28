@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const C = require('../src/constants');
 const {
-  HomeError, defaultHome, checkPlace, checkSqlite, overlap, openHome,
+  HomeError, defaultHome, checkPlace, checkSqlite, overlap, openHome, isRunning,
   switchData, undoSwitch, confirmSwitch,
   writeStartError, readStartError, writeRun, readRun,
 } = require('../src/home');
@@ -188,6 +188,19 @@ test('두 번째로 열면 LOCKED, 놓으면 다시 열림', t => {
   a.release(); // 옛 손잡이를 다시 놓아도 새 잠금은 그대로
   assert.throws(() => openHome(h), {code:'LOCKED'});
   b.release();
+});
+
+test('떠 있는지 볼 때는 아무것도 만들거나 바꾸지 않음', t => {
+  const h = tmpHome(t), none = path.join(h, '없음');
+  assert.equal(isRunning(none), false);
+  assert.equal(fs.existsSync(none), false);
+  const a = openHome(h);
+  writeRun(h, { port: 1, key: 'k', pid: 1, startedAt: 1 });
+  assert.equal(isRunning(h), true);
+  a.release();
+  assert.equal(isRunning(h), false);
+  assert.equal(readRun(h).key, 'k'); // 옛 기록은 서버만 치운다
+  openHome(h).release(); // 본 뒤에 잠금이 남지 않음
 });
 
 test('다른 프로세스도 잠금에 막히고, 메모리 정리에는 안 풀리고, 죽으면 풀린다', async t => {

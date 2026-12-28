@@ -15,10 +15,12 @@ function explain(home, e) {
 function stopStarting(home, e) {
   if (e?.code === 'LOCKED') return process.exit(0); // 이미 떠 있다. 실패가 아니다
   const why = home ? explain(home, e) : { message: e.message };
-  console.error(why.message);
   try {
     if (home) writeStartError(home, { ...why, at: now() });
-  } catch { /* 적을 수 없는 자리다. 위에서 이미 말했다 */ }
+  } catch { /* 적을 수 없는 자리다 */ }
+  try {
+    console.error(why.message);
+  } catch { /* 글을 적을 창이 없다 */ }
   process.exit(1);
 }
 
