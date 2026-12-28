@@ -5,7 +5,12 @@
   "scripts": {
     "build": "node tools/build_app.js",
     "check": "node tools/check_fragments.js",
-    "test": "node tests/run-all.js"
+    "test": "node tests/run-all.js",
+    "admin:test": "node --disable-warning=ExperimentalWarning --expose-gc --test --test-concurrency=1 \"admin/tests/*.test.js\"",
+    "admin:e2e": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"admin/tests/e2e/*.test.js\"",
+    "admin:start": "node --disable-warning=ExperimentalWarning admin/src/main.js",
+    "admin:rules": "node --disable-warning=ExperimentalWarning admin/tools/extract_rules.js --test",
+    "admin:package": "node --disable-warning=ExperimentalWarning admin/tools/build_package.js"
   },
   "devDependencies": {
     "eslint": "^10.17.0",

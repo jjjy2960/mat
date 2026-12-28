@@ -1,0 +1,1648 @@
+[
+ {
+  "file": "A_목록작성형/01_참여_B_이태블.json",
+  "orig": "참여_2027_본청_지하서고_목록조사(가상)_B_이태블.json",
+  "bytes": 29345,
+  "sha256": "f0fcbfc9f8f13bf04aee99087f40e0836944b42c227f861543e3ed7814cbfb47",
+  "note": "A가 만든 기기별 참여 파일(join30 있음). 이것은 조사 결과가 아니라 배포용",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-15 09:40",
+  "atMs": 1797295202664,
+  "sync": {},
+  "join30": {
+   "who": "이태블",
+   "code": "B"
+  },
+  "items": 16,
+  "live": 16,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "93c68ed288a92f74",
+  "itemsFp": "56ca8996be3420d2"
+ },
+ {
+  "file": "A_목록작성형/02_A기기_1판_이전.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_A_김등록_20261215_1700.json",
+  "bytes": 29305,
+  "sha256": "b596c43826b5dfc96349fd2c4e7b9ea70c7d3cc689da9a51f4229786dd593220",
+  "note": "A 기기 첫 저장(16철). 03은 나중 판",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-15 17:00",
+  "atMs": 1797321600516,
+  "sync": {},
+  "items": 16,
+  "live": 16,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "7e1caaef93bb91d5",
+  "itemsFp": "56ca8996be3420d2"
+ },
+ {
+  "file": "A_목록작성형/03_B기기_1판_이전.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_B_이태블_20261215_1710.json",
+  "bytes": 43524,
+  "sha256": "315e043da00e553d6330de695fb9f987a28ba4f44b224add3fe12cce8e664dc0",
+  "note": "B 기기 첫 저장. A의 16철+B의 8철",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Dxmbr998al7",
+   "code": "B",
+   "name": "이태블"
+  },
+  "at": "2026-12-15 17:10",
+  "atMs": 1797322200452,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797295202664,
+    "l": 1797297002444
+   }
+  },
+  "items": 24,
+  "live": 24,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "173d8a22dd797b62",
+  "itemsFp": "c0941a8818af63d9"
+ },
+ {
+  "file": "A_목록작성형/04_B기기_2판_최신.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_B_이태블_20261216_1600.json",
+  "bytes": 47543,
+  "sha256": "73f6210983e8d9eec7285763057c63a24b57b1f14915a8e743353b5a9ffe8c26",
+  "note": "B 기기 둘째 저장. A-0002 제목·A-0004 비고 고침, B-0003 지움, 2철 추가",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Dxmbr998al7",
+   "code": "B",
+   "name": "이태블"
+  },
+  "at": "2026-12-16 16:00",
+  "atMs": 1797404400408,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797295202664,
+    "l": 1797297002444
+   }
+  },
+  "items": 26,
+  "live": 25,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "65d202ed24e9eab8",
+  "itemsFp": "999a9d6f96f44638"
+ },
+ {
+  "file": "A_목록작성형/05_A기기_2판_합치기전.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_A_김등록_20261216_1100.json",
+  "bytes": 29724,
+  "sha256": "83a30aa95bd33c014ef0f5f4d4f1edf24dd4c9c1d796b7dea9fdfd4866ce5800",
+  "note": "A 기기 둘째 저장(합치기 전). A-0002 제목을 B와 다르게 고침, A-0004 지움",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-16 11:00",
+  "atMs": 1797386400386,
+  "sync": {},
+  "items": 16,
+  "live": 15,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "463ac1cd362a5a9f",
+  "itemsFp": "f43acb05f8642057"
+ },
+ {
+  "file": "A_목록작성형/06_C기기_기호겹침.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_B_박현장_20261215_1800.json",
+  "bytes": 34776,
+  "sha256": "e4c4d1ce412e5131272c4b3dcb96af25aa78b889565d99d4a74609e0a5c4bf83",
+  "note": "C 기기가 B의 참여 파일을 같이 써서 기호 B가 겹친 파일(B-0001~3이 다른 철)",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Drl9ynr0lcy",
+   "code": "B",
+   "name": "박현장"
+  },
+  "at": "2026-12-15 18:00",
+  "atMs": 1797325200414,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797295202664,
+    "l": 1797300002394
+   }
+  },
+  "items": 19,
+  "live": 19,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "e7a96bc669ea111a",
+  "itemsFp": "2a96732a7aea56dc"
+ },
+ {
+  "file": "A_목록작성형/07_A기기_3판_합친뒤_충돌있음.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_A_김등록_20261216_1720.json",
+  "bytes": 54352,
+  "sha256": "84ed05b16df480bf60d8232847a0827d937588d3b1b20bad564b02f05b9d5eaf",
+  "note": "A가 B 2판과 C를 합친 결과. 칸 충돌·번호 겹침·삭제 보류가 풀리지 않은 상태",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-16 17:20",
+  "atMs": 1797409200433,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 26,
+  "live": 25,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 2,
+  "conflicts": 3,
+  "fingerprint": "adb8567dee9c3035",
+  "itemsFp": "442887b3a9630ca0"
+ },
+ {
+  "file": "A_목록작성형/08_A기기_4판_최종.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_A_김등록_20261217_1000.json",
+  "bytes": 67010,
+  "sha256": "d937127191a4c0bfa60347e4ca01e1186919abce83df20cec7604696936a563a",
+  "note": "충돌을 풀고 확정·서가 완료·승인까지 한 A 기기 최종 판. 미확정 철 몇 개가 남음",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "da04d6cd51578437",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "A_목록작성형/09_B기기_3판_시계가_두달_빠름.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_B_이태블_20270220_0900.json",
+  "bytes": 49254,
+  "sha256": "a9dcfca2fe96be0ecd8e417bfbca4bfbb62ed014f7e3fd75bfa4bee159c6b83b",
+  "note": "B 기기 시계를 두 달 앞으로 돌려 저장. at이 미래",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Dxmbr998al7",
+   "code": "B",
+   "name": "이태블"
+  },
+  "at": "2027-02-20 09:00",
+  "atMs": 1803081601699,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797295202664,
+    "l": 1797297002444
+   }
+  },
+  "items": 27,
+  "live": 26,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "aae22cfcdb1408d2",
+  "itemsFp": "10f6b2eada9779b6"
+ },
+ {
+  "file": "A_목록작성형/10_전체복사본.zip",
+  "orig": "서가백업_2027_본청_지하서고_목록조사(가상)_20261217_1010.zip",
+  "bytes": 33526,
+  "sha256": "a7606ca798607944743cee38edce41efc17f207a840e81c340a44aff3dc4ee86",
+  "note": "08과 같은 상태의 전체 자료 복사본(ZIP): work.json + manifest-sha256.txt",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:10",
+  "atMs": 1797469800491,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "da04d6cd51578437",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "A_목록작성형/20_목록대장_전부.xlsx",
+  "orig": "보존문서기록대장_(기본)_2027_본청_지하서고_목록조사(가상)_20261217_1010.xlsx",
+  "bytes": 12531,
+  "sha256": "78f5b919f8fbbcd72d510c63db22ce337813280c30fced08bead4fb079aef0fb",
+  "note": "목록대장(기본 양식), 지운 것 빼고 전부",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/21_목록대장_확정만.xlsx",
+  "orig": "보존문서기록대장_(기본)_2027_본청_지하서고_목록조사(가상)_20261217_1010.xlsx",
+  "bytes": 11993,
+  "sha256": "2c5c80a1c9e73c39ec5b3775305ecb031fddd7b7401e65424243f170f2494116",
+  "note": "목록대장, 확정된 철만",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/22_목록대장.csv",
+  "orig": "보존문서기록대장_(기본)_2027_본청_지하서고_목록조사(가상)_20261217_1010.csv",
+  "bytes": 7246,
+  "sha256": "1e78d6e6d4d6cb42ac16f116f9480c2da3ef4216f8909dc0946ba4c5f597333e",
+  "note": "목록대장 CSV",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/23_이관목록.xlsx",
+  "orig": "이관목록_2027_본청_지하서고_목록조사(가상)_20261217_1010.xlsx",
+  "bytes": 10369,
+  "sha256": "0d34335964e58ad2e76563f32fd725fbac28a25b84d90d194bf75f82e004348a",
+  "note": "이관목록(기본 열)",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/24_전체작업목록.xlsx",
+  "orig": "작업목록_2027_본청_지하서고_목록조사(가상)_20261217_1010.xlsx",
+  "bytes": 11592,
+  "sha256": "0506024eca58a764c0742cc74a6dfd0500db09737ca63d414c6709be278e2c38",
+  "note": "전체 작업목록(지운 철·검사 표시까지)",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/25_분류목록.xlsx",
+  "orig": "분류목록_2027_본청_지하서고_목록조사(가상)_생산부서→단위과제→보존기간→생산연도_2026-12-17.xlsx",
+  "bytes": 10888,
+  "sha256": "0cd98fda09ff5b800714520a37ed0ea36d0e76ed4e70781e2c5204ff0b54d288",
+  "note": "정렬해서 내보내기",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/26_2차대조용_대장.xlsx",
+  "orig": "2차대조용_대장_2027_본청_지하서고_목록조사(가상)_20261217_1010.xlsx",
+  "bytes": 11780,
+  "sha256": "82af0be13eb587cc0e7265c9da39f56d228aeda66660719b31fec9e7256b9926",
+  "note": "2차 대조용 대장",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/27_결과보고서.xlsx",
+  "orig": "결과보고서_2027_본청_지하서고_목록조사(가상)_20261217_1010.xlsx",
+  "bytes": 14957,
+  "sha256": "e942d38724a14595b24719af49b04e7387d27f0567d88c9c64ee93bf143b19d4",
+  "note": "결과보고서 7시트",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/28_일일보고.xlsx",
+  "orig": "일일보고_2027_본청_지하서고_목록조사(가상)_2026-12-15.xlsx",
+  "bytes": 11440,
+  "sha256": "547a3da1efad25e2fae0d828047d4de853d342de736b5df0fda9879fcc82f771",
+  "note": "일일 작업 보고",
+  "how": "화면"
+ },
+ {
+  "file": "A_목록작성형/29_보존기간경과명단.xlsx",
+  "orig": "보존기간경과_2027_본청_지하서고_목록조사(가상)_2026.xlsx",
+  "bytes": 10689,
+  "sha256": "b91a1de41ebfb273b730c3a26f391495797e6bf267a81193b176f06fa81469b9",
+  "note": "보존기간 경과 명단",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/00_입력용_대장원본.xlsx",
+  "orig": null,
+  "bytes": 7836,
+  "sha256": "43ac7e153c3f301cca99b134dcc6d087b76f9a69c01e976e06b7001e8014ddd7",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "B_대장점검형/01_참여_B_정현장.json",
+  "orig": "참여_2026_기록관_정수점검(가상)_B_정현장.json",
+  "bytes": 33835,
+  "sha256": "dd4011a2ab7636925d96c7bed6f6b9a8b5bbb9e7e8b3e98f608dc7c6808a6e51",
+  "note": "대장이 들어 있는 참여 파일(배포용)",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Shqdfrsizvm",
+  "name": "2026 기록관 정수점검(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "D2bfntgizvm",
+   "code": "A",
+   "name": "박점검"
+  },
+  "at": "2026-12-10 09:00",
+  "atMs": 1796860804419,
+  "sync": {},
+  "join30": {
+   "who": "정현장",
+   "code": "B"
+  },
+  "items": 30,
+  "live": 30,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "1c23e7a3706b6c54",
+  "itemsFp": "43c6cd543e9e69d3"
+ },
+ {
+  "file": "B_대장점검형/02_A기기_1판_이전.json",
+  "orig": "목록작성_2026_기록관_정수점검(가상)_A_박점검_20261210_1700.json",
+  "bytes": 51627,
+  "sha256": "18d18504ae72651f91a3ebddc881139ef8058d9b1cd1fed28f96a448e70c0151",
+  "note": "A(박점검) 12/30철 점검, 대장외 2철, 메모·실물 3권",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Shqdfrsizvm",
+  "name": "2026 기록관 정수점검(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "D2bfntgizvm",
+   "code": "A",
+   "name": "박점검"
+  },
+  "at": "2026-12-10 17:00",
+  "atMs": 1796889600339,
+  "sync": {},
+  "items": 32,
+  "live": 32,
+  "ok": 0,
+  "chk": 12,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "a65c0e61e665f94a",
+  "itemsFp": "53961097d599c73f"
+ },
+ {
+  "file": "B_대장점검형/03_B기기_1판.json",
+  "orig": "목록작성_2026_기록관_정수점검(가상)_B_정현장_20261210_1730.json",
+  "bytes": 50766,
+  "sha256": "58e4a8bbd8f23d787f6a569c5a02776a463527d5c636551ee5ba4e2ff1fb9ae5",
+  "note": "B(정현장) 13~24번 점검, L-0008을 A와 반대로 점검",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Shqdfrsizvm",
+  "name": "2026 기록관 정수점검(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "D9xy5gylkwj",
+   "code": "B",
+   "name": "정현장"
+  },
+  "at": "2026-12-10 17:30",
+  "atMs": 1796891400357,
+  "sync": {
+   "D2bfntgizvm": {
+    "r": 1796860804419,
+    "l": 1796862601765
+   }
+  },
+  "items": 31,
+  "live": 31,
+  "ok": 0,
+  "chk": 13,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "0848d7a947a1390c",
+  "itemsFp": "683c233dde793039"
+ },
+ {
+  "file": "B_대장점검형/04_A기기_2판_합친뒤.json",
+  "orig": "목록작성_2026_기록관_정수점검(가상)_A_박점검_20261211_0910.json",
+  "bytes": 70202,
+  "sha256": "3ab7c7abde297235789d136ce9339a9083d18e676e81eb121cb728142d0bd0fb",
+  "note": "A가 B를 합친 뒤(칸 충돌 남음, 25~30번 미점검)",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Shqdfrsizvm",
+  "name": "2026 기록관 정수점검(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "D2bfntgizvm",
+   "code": "A",
+   "name": "박점검"
+  },
+  "at": "2026-12-11 09:10",
+  "atMs": 1796947800317,
+  "sync": {
+   "D9xy5gylkwj": {
+    "r": 1796891400357,
+    "l": 1796947201188
+   }
+  },
+  "items": 33,
+  "live": 33,
+  "ok": 0,
+  "chk": 24,
+  "fconf": 1,
+  "conflicts": 0,
+  "fingerprint": "5fba12f6e3337edf",
+  "itemsFp": "8e433c5f8cce44c1"
+ },
+ {
+  "file": "B_대장점검형/05_A기기_3판_최종.json",
+  "orig": "목록작성_2026_기록관_정수점검(가상)_A_박점검_20261212_1000.json",
+  "bytes": 86590,
+  "sha256": "846329dafb114fb67bb743db4f09981ea67474d87ef71f57a68e484814c9cd47",
+  "note": "점검 30/30, 이동 일부, 표본 검수, 평가심의 결과까지 든 최종 판",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Shqdfrsizvm",
+  "name": "2026 기록관 정수점검(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "D2bfntgizvm",
+   "code": "A",
+   "name": "박점검"
+  },
+  "at": "2026-12-12 10:00",
+  "atMs": 1797037200336,
+  "sync": {
+   "D9xy5gylkwj": {
+    "r": 1796891400357,
+    "l": 1796947201188
+   }
+  },
+  "items": 33,
+  "live": 33,
+  "ok": 0,
+  "chk": 30,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "aee9703bf6474421",
+  "itemsFp": "05a8243a59deea8a"
+ },
+ {
+  "file": "B_대장점검형/10_전체복사본.zip",
+  "orig": "서가백업_2026_기록관_정수점검(가상)_20261212_1000.zip",
+  "bytes": 35410,
+  "sha256": "b0edc3de8c5fd3fe2da04f8934d8f9c61684b83c0903d390488299e5aaf28407",
+  "note": "05와 같은 상태의 ZIP",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Shqdfrsizvm",
+  "name": "2026 기록관 정수점검(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "D2bfntgizvm",
+   "code": "A",
+   "name": "박점검"
+  },
+  "at": "2026-12-12 10:00",
+  "atMs": 1797037201138,
+  "sync": {
+   "D9xy5gylkwj": {
+    "r": 1796891400357,
+    "l": 1796947201188
+   }
+  },
+  "items": 33,
+  "live": 33,
+  "ok": 0,
+  "chk": 30,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "aee9703bf6474421",
+  "itemsFp": "05a8243a59deea8a"
+ },
+ {
+  "file": "B_대장점검형/20_점검결과.xlsx",
+  "orig": "전수조사결과_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 24012,
+  "sha256": "74b8873d3528979cce7c4c134710801411557c93fda64a86e671c99758662c10",
+  "note": "점검 결과 엑셀(대장+대장외, 현황 시트)",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/21_점검결과.csv",
+  "orig": "점검결과_2026_기록관_정수점검(가상)_20261212_1000.csv",
+  "bytes": 9384,
+  "sha256": "779d6439187217e18ce464954c73aa52a89783bf5e079fd66e26591126063724",
+  "note": "점검 결과 CSV",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/22_전체작업목록.xlsx",
+  "orig": "작업목록_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 11987,
+  "sha256": "53b91d69d39c367427ead8436892f124cbd5ef56b7a872c548e77beaa07724bd",
+  "note": "전체 작업목록",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/23_목록대장.xlsx",
+  "orig": "00_입력용_대장원본_(대장_점검)_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 11430,
+  "sha256": "26bf179fe25e0da2524086bca15c295c186837bfce2baed9fbf09ad103ce421a",
+  "note": "목록대장",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/24_이관목록.xlsx",
+  "orig": "이관목록_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 10421,
+  "sha256": "28792ad0aabda92e27041646383e4c1ac63d3ccf0e7b697787788849ebc79958",
+  "note": "이관목록",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/25_2차대조용_대장.xlsx",
+  "orig": "2차대조용_대장_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 10076,
+  "sha256": "f8cefc20445767fe6abd930cfa7e334b6e1d19f916971f9373fe58d6bba2264b",
+  "note": "2차 대조용 대장",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/26_결과보고서.xlsx",
+  "orig": "결과보고서_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 14973,
+  "sha256": "70f3fac6b4a275828e1a93a3bc15fa78871ed32f714189f2e76b92fd07e89a44",
+  "note": "결과보고서 7시트",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/27_일일보고.xlsx",
+  "orig": "일일보고_2026_기록관_정수점검(가상)_2026-12-11.xlsx",
+  "bytes": 10496,
+  "sha256": "81d01d2550744b5011f654acc2378e2c5d1e34808e43cf0a363b4c92c4bd4d37",
+  "note": "일일보고",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/28_보존기간경과명단.xlsx",
+  "orig": "보존기간경과_2026_기록관_정수점검(가상)_2026.xlsx",
+  "bytes": 9614,
+  "sha256": "8a2b0f35f785c0837deb7f9895ca1fb612321acd0013f1c6fa14820a19bd342c",
+  "note": "경과 명단",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/29_폐기목록.xlsx",
+  "orig": "폐기목록_2026_기록관_정수점검(가상)_2026.xlsx",
+  "bytes": 9769,
+  "sha256": "df1674cba3295b6ef5a11fbd377bc91f75bb07b19b4391030fbe99f7a9c5ba1f",
+  "note": "폐기 목록",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/30_표본검수.xlsx",
+  "orig": "표본검수_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 9095,
+  "sha256": "1ec877dc1f109e16832bd93c90f24121365aaef03e4be1f38cc989068274bdff",
+  "note": "표본 검수",
+  "how": "화면"
+ },
+ {
+  "file": "B_대장점검형/31_이동목록.xlsx",
+  "orig": "이동목록_2026_기록관_정수점검(가상)_20261212_1000.xlsx",
+  "bytes": 10108,
+  "sha256": "e10b743bfd8f6d671e60c353822fd75fa95e8c734e6b58f72a627037a1d10410",
+  "note": "이동 목록",
+  "how": "화면"
+ },
+ {
+  "file": "C_다른형식/01_변경없이_저장1.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_D_최복사_20261218_0900.json",
+  "bytes": 61969,
+  "sha256": "0f17053cc667a275c59cc9e7388b6a8ee4804c07ab1c4fb3c26e28d1b61dd8f9",
+  "note": "ZIP으로 참여한 D 기기가 아무것도 안 고치고 저장",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Di39sgp1tcm",
+   "code": "D",
+   "name": "최복사"
+  },
+  "at": "2026-12-18 09:00",
+  "atMs": 1797552003011,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797469800491,
+    "l": 1797552001772
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "51b2990d21f7d646",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "C_다른형식/02_변경없이_저장2.json",
+  "orig": "목록작성_2027_본청_지하서고_목록조사(가상)_D_최복사_20261218_0905.json",
+  "bytes": 61969,
+  "sha256": "a1f9554a5c51b65fe2aa745c854dac473dc5169dd99691df4f6d2e9e6b8af3e0",
+  "note": "5분 뒤 변경 없이 다시 저장. at만 다를 것",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Di39sgp1tcm",
+   "code": "D",
+   "name": "최복사"
+  },
+  "at": "2026-12-18 09:05",
+  "atMs": 1797552300322,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797469800491,
+    "l": 1797552001772
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "51b2990d21f7d646",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "C_다른형식/03_자동저장파일.json",
+  "orig": "목록작성_자동저장_2027_본청_지하서고_목록조사(가상)_D.json",
+  "bytes": 61969,
+  "sha256": "7c6b353c26794d73db9914251d5e5e2cbecfe503f024b95bdc091e9908a553d9",
+  "note": "자동 저장 파일과 같은 내용(함수 workText)",
+  "how": "함수",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Di39sgp1tcm",
+   "code": "D",
+   "name": "최복사"
+  },
+  "at": "2026-12-18 09:05",
+  "atMs": 1797552300663,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797469800491,
+    "l": 1797552001772
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "51b2990d21f7d646",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "C_다른형식/04_전체기준.json",
+  "orig": "전체기준_2027_본청_지하서고_목록조사(가상)_D_20261218_1000.json",
+  "bytes": 62005,
+  "sha256": "4e3e6c5bf471e42128760749406be565f757ac04fc776b971248abdd7f764ab2",
+  "note": "전체 기준본(base 있음, schema는 slr-work/1)",
+  "how": "함수 opRun(base) + 창",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Di39sgp1tcm",
+   "code": "D",
+   "name": "최복사"
+  },
+  "at": "2026-12-18 10:00",
+  "atMs": 1797555600297,
+  "sync": {
+   "D6p60c9qa23": {
+    "r": 1797469800491,
+    "l": 1797552001772
+   }
+  },
+  "base": "6b4e9c24-2c42-4aaf-9b3f-c3f07f519c3a",
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "efa38631bf77dcb2",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "C_다른형식/05_변경분.json",
+  "orig": "변경분_2027_본청_지하서고_목록조사(가상)_E_20261218_1200.json",
+  "bytes": 12990,
+  "sha256": "fc2cc774c807e9983dd0dbb996aefb30976e9b5428957d490949cd210c68f441",
+  "note": "누적 변경분(schema slr-delta/1). 전체 자료가 아님",
+  "how": "함수 opRun(delta) + 창",
+  "schema": "slr-delta/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D8rvutrc4rl",
+   "code": "E",
+   "name": "정변경"
+  },
+  "at": "2026-12-18 12:00",
+  "atMs": 1797562800299,
+  "sync": {
+   "Di39sgp1tcm": {
+    "r": 1797555600297,
+    "l": 1797559201591
+   }
+  },
+  "base": "6b4e9c24-2c42-4aaf-9b3f-c3f07f519c3a",
+  "items": 3,
+  "live": 3,
+  "ok": 0,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "211939a06d217b2c",
+  "itemsFp": "2376f8f420ec7749"
+ },
+ {
+  "file": "C_다른형식/06_변경분_분할.zip",
+  "orig": "변경분_20261218_1200.zip",
+  "bytes": 13331,
+  "sha256": "b92ae5cc92c1919d0224c9fb776d9b7f250b48b895c065a34946a43f62e79c2a",
+  "note": "변경분 ZIP(delta-NNNNN-of-N.json + manifest). work.json 없음",
+  "how": "작업 기록 창 단추"
+ },
+ {
+  "file": "C_다른형식/07_분할JSON.jsonl",
+  "orig": "서가_20261218_1200.jsonl",
+  "bytes": 70546,
+  "sha256": "133026525ab64253ea1e492f9db7f74d300ebe7b85e39bbaabd33a0a6e0f3a80",
+  "note": "줄 단위 분할 JSON(slr-stream/1), 연쇄 해시",
+  "how": "함수 opRun(stream)"
+ },
+ {
+  "file": "C_다른형식/08_저장소원본.json",
+  "orig": "저장소원본_2026-12-18-03-00-06.json",
+  "bytes": 70590,
+  "sha256": "a423f1838013a52032cf5c0c2cd720dcbab10ce7b8d95c1567a9a4b17394b368",
+  "note": "저장소 원본 꺼내기(rawDump16). 묶음 저장이라 items 모양이 다름",
+  "how": "함수 rawDump16()"
+ },
+ {
+  "file": "D_손상_변조/01_같은파일_이름만_다름 (1).json",
+  "orig": null,
+  "bytes": 67010,
+  "sha256": "d937127191a4c0bfa60347e4ca01e1186919abce83df20cec7604696936a563a",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "da04d6cd51578437",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/02_중간에_잘림.json",
+  "orig": null,
+  "bytes": 40219,
+  "sha256": "fc549a4472b6020d217dab1aa9f4e33c5f9c8a50e03226958b9e1f912501cba3",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "D_손상_변조/03_빈파일.json",
+  "orig": null,
+  "bytes": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "D_손상_변조/04_철_제목_한칸_바뀜.json",
+  "orig": null,
+  "bytes": 67011,
+  "sha256": "755e60b5a71397d1f0ef5a7e88c80644168d67235fc33cc98c64ab65e38209b8",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "b52d76f38d54de6d",
+  "itemsFp": "be43120f5e738cae"
+ },
+ {
+  "file": "D_손상_변조/05_조사이름_바뀜.json",
+  "orig": null,
+  "bytes": 66988,
+  "sha256": "9a8bb057a4d2f78f26229a34cd1f1797de2b1e2d22b6155cd641794c5758d000",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "이름을 바꾼 조사",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "d314a49fc8c84d00",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/06_철_하나_빠짐.json",
+  "orig": null,
+  "bytes": 64580,
+  "sha256": "5ad22c60871acd4de26457803bef1b2296a97c40150fadd04ab5d8cfab0bd93c",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 27,
+  "live": 26,
+  "ok": 22,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "79d556dc2f058852",
+  "itemsFp": "6658bc680bc33a7b"
+ },
+ {
+  "file": "D_손상_변조/07_검증값만_지움.json",
+  "orig": null,
+  "bytes": 66401,
+  "sha256": "1cb6a5444012a790c2abbb9e5ed809af3a25d353f4ef327485a079a026e58050",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "da04d6cd51578437",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/08_검증값과_표시_둘다_지움.json",
+  "orig": null,
+  "bytes": 66382,
+  "sha256": "3642931ce1fe7b7453d4382927cb10ad6a500c990c22e43b0ae414904da09197",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "eac84ac02208545b",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/09_BOM_붙음.json",
+  "orig": null,
+  "bytes": 67013,
+  "sha256": "28668c10c7bb483aa3d264fe204da8ea301537bb4a76cfb199b95e27073009e3",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "da04d6cd51578437",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/10_보기좋게_들여씀.json",
+  "orig": null,
+  "bytes": 115413,
+  "sha256": "0c6f057ce9b0f03e7134e5b0023a27610f2819688b0803ccb55c535bf3efc24e",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "da04d6cd51578437",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/11_내용_고치고_검증값도_다시계산.json",
+  "orig": null,
+  "bytes": 67011,
+  "sha256": "6f37332279210aa2df5ad50cadb7064d14096dda0f8d0d67924c1bfc52135253",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "61c55abc76102fff",
+  "itemsFp": "168c6cc17d66a18b"
+ },
+ {
+  "file": "D_손상_변조/12_번호중복_검증값맞음.json",
+  "orig": null,
+  "bytes": 68988,
+  "sha256": "aa010197d4b4616e622ebbb403e6d4c11931ceed434289395f25a894c28146ca",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 29,
+  "live": 28,
+  "ok": 24,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "8f089af65c2f9d6a",
+  "itemsFp": "af745d7142f06511"
+ },
+ {
+  "file": "D_손상_변조/13_더새버전_파일.json",
+  "orig": null,
+  "bytes": 67010,
+  "sha256": "00892b77f7c93fb68f8b17387dea00d2e1a2eb701699b0b80c8082b83adfbc5c",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2028-01-01-1",
+  "fmt": 99,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:00",
+  "atMs": 1797469200410,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "e75b63bfd68b5f4e",
+  "itemsFp": "be58844528ffccd1"
+ },
+ {
+  "file": "D_손상_변조/20_ZIP_잘림.zip",
+  "orig": null,
+  "bytes": 16763,
+  "sha256": "d646fe58152d5af05b52a5dd182b2c4e948a5ff6b84e0b3893667b4be1a94868",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "D_손상_변조/21_ZIP_한바이트_바뀜.zip",
+  "orig": null,
+  "bytes": 33526,
+  "sha256": "8d3adc0b4230b76044be668d48a0ca6ddcb1c9e73fc90d0e8987e0868134efeb",
+  "note": "",
+  "how": "",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S4w6e63qa23",
+  "name": "2027 본청 지하서고 목록조사(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D6p60c9qa23",
+   "code": "A",
+   "name": "김등록"
+  },
+  "at": "2026-12-17 10:10",
+  "atMs": 1797469800491,
+  "sync": {
+   "Dxmbr998al7": {
+    "r": 1797404400408,
+    "l": 1797408001534
+   },
+   "Drl9ynr0lcy": {
+    "r": 1797325200414,
+    "l": 1797408006295
+   }
+  },
+  "items": 28,
+  "live": 27,
+  "ok": 23,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "7863e261b13367ba",
+  "itemsFp": "20787a556a1853cd"
+ },
+ {
+  "file": "D_손상_변조/30_다른프로그램_설정.json",
+  "orig": null,
+  "bytes": 11,
+  "sha256": "0ea09e73d0357bb61ddf17c9e622566c90016909939ebeb446d21c558c9d2c0a",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "D_손상_변조/31_작업중_임시파일.json.crdownload",
+  "orig": null,
+  "bytes": 2048,
+  "sha256": "09b98f6643887503a93c10a7854ad537d198bbd8279e335842d13575f3352339",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "E_대용량/결과보고서_20000철.xlsx",
+  "orig": "결과보고서_대용량_목록조사_20000철(가상)_20261205_1700.xlsx",
+  "bytes": 579443,
+  "sha256": "70b641f5cb51321e63e50eab99ca7bb7d64113ca9a9397583b0eb1c26d25e633",
+  "note": "결과보고서",
+  "how": "화면"
+ },
+ {
+  "file": "E_대용량/결과보고서_5000철.xlsx",
+  "orig": "결과보고서_대용량_목록조사_5000철(가상)_20261205_1700.xlsx",
+  "bytes": 151126,
+  "sha256": "8d700de0ba31d7c790f0f753cac1c7c6c11ce333d02c9436058be3841ec7b4dc",
+  "note": "결과보고서",
+  "how": "화면"
+ },
+ {
+  "file": "E_대용량/대장점검_20000철.json",
+  "orig": "목록작성_대용량_대장점검_20000철(가상)_A_박대량_20261205_1700.json",
+  "bytes": 30768948,
+  "sha256": "e6fb24e214f7f2186e482e7ed01ece75b5e9ebb4767a0a96f0932cc3151ad729",
+  "note": "대장 점검형 20000철(대장 엑셀은 화면으로 읽고, 점검 결과는 함수로 채움)",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Skj1ldgkbu6",
+  "name": "대용량 대장점검 20000철(가상)",
+  "kind": "ledger",
+  "from": {
+   "id": "Do35rkhkbu6",
+   "code": "A",
+   "name": "박대량"
+  },
+  "at": "2026-12-05 17:00",
+  "atMs": 1796457600531,
+  "sync": {},
+  "items": 20000,
+  "live": 20000,
+  "ok": 0,
+  "chk": 19000,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "b6486ddd91e6b306",
+  "itemsFp": "54b805c05859d860"
+ },
+ {
+  "file": "E_대용량/목록_20000철.json",
+  "orig": "목록작성_대용량_목록조사_20000철(가상)_A_김대량_20261205_1700.json",
+  "bytes": 42381184,
+  "sha256": "5d6f3a9c5e4fe9d6d281ee91c598c7b66f2aacdcf343056d59f87b539d95ad22",
+  "note": "목록 작성형 20000철(함수로 채운 뒤 화면에서 저장)",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Sjns2i1kbth",
+  "name": "대용량 목록조사 20000철(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D2yevt0kbth",
+   "code": "A",
+   "name": "김대량"
+  },
+  "at": "2026-12-05 17:00",
+  "atMs": 1796457600669,
+  "sync": {},
+  "items": 20000,
+  "live": 19793,
+  "ok": 17814,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "7f1fa0fa9a156cfe",
+  "itemsFp": "6c59624ea4e67c1c"
+ },
+ {
+  "file": "E_대용량/목록_20000철.zip",
+  "orig": "서가백업_대용량_목록조사_20000철(가상)_20261205_1700.zip",
+  "bytes": 19877603,
+  "sha256": "563327bca1d04c2426e6769a4a1345d7923bc9f6fb3e600be456d405c1e51f4f",
+  "note": "ZIP",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "Sjns2i1kbth",
+  "name": "대용량 목록조사 20000철(가상)",
+  "kind": "list",
+  "from": {
+   "id": "D2yevt0kbth",
+   "code": "A",
+   "name": "김대량"
+  },
+  "at": "2026-12-05 17:00",
+  "atMs": 1796457603164,
+  "sync": {},
+  "items": 20000,
+  "live": 19793,
+  "ok": 17814,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "7f1fa0fa9a156cfe",
+  "itemsFp": "6c59624ea4e67c1c"
+ },
+ {
+  "file": "E_대용량/목록_5000철.json",
+  "orig": "목록작성_대용량_목록조사_5000철(가상)_A_김대량_20261205_1700.json",
+  "bytes": 10570387,
+  "sha256": "2043844da84ee4fe2f3536a901f813dcb93226264e461dad81f1d248077e3f98",
+  "note": "목록 작성형 5000철(함수로 채운 뒤 화면에서 저장)",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S2xeupzkbuv",
+  "name": "대용량 목록조사 5000철(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Dnlwzonkbuv",
+   "code": "A",
+   "name": "김대량"
+  },
+  "at": "2026-12-05 17:00",
+  "atMs": 1796457600492,
+  "sync": {},
+  "items": 5000,
+  "live": 4948,
+  "ok": 4453,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "a7e4bf2ecf191ea2",
+  "itemsFp": "247cff734bf5e0b6"
+ },
+ {
+  "file": "E_대용량/목록_5000철.zip",
+  "orig": "서가백업_대용량_목록조사_5000철(가상)_20261205_1700.zip",
+  "bytes": 4963896,
+  "sha256": "bded2eda16dbbea79d9ed8d5c0a714c34c88bcaeb378e469650830d6109bfb38",
+  "note": "ZIP",
+  "how": "화면",
+  "schema": "slr-work/1",
+  "app": "2026-12-24-52",
+  "fmt": 2,
+  "sid": "S2xeupzkbuv",
+  "name": "대용량 목록조사 5000철(가상)",
+  "kind": "list",
+  "from": {
+   "id": "Dnlwzonkbuv",
+   "code": "A",
+   "name": "김대량"
+  },
+  "at": "2026-12-05 17:00",
+  "atMs": 1796457601700,
+  "sync": {},
+  "items": 5000,
+  "live": 4948,
+  "ok": 4453,
+  "chk": 0,
+  "fconf": 0,
+  "conflicts": 0,
+  "fingerprint": "a7e4bf2ecf191ea2",
+  "itemsFp": "247cff734bf5e0b6"
+ },
+ {
+  "file": "E_대용량/입력용_대장_20000줄.xlsx",
+  "orig": null,
+  "bytes": 1262186,
+  "sha256": "e570e287c60a9ed06a330165d6680cba550bd13c15701530b48b64e9ec9187f3",
+  "note": "",
+  "how": ""
+ },
+ {
+  "file": "E_대용량/전체작업목록_20000철.xlsx",
+  "orig": "작업목록_대용량_목록조사_20000철(가상)_20261205_1700.xlsx",
+  "bytes": 2458251,
+  "sha256": "6b5ee47460d5bec39865ce16e1278e8ac5e4efcb43ba2629ce7023006dc091bd",
+  "note": "전체 작업목록",
+  "how": "화면"
+ },
+ {
+  "file": "E_대용량/전체작업목록_5000철.xlsx",
+  "orig": "작업목록_대용량_목록조사_5000철(가상)_20261205_1700.xlsx",
+  "bytes": 619052,
+  "sha256": "7ba14cd22b6f916032edcd430be973ac7e4276edb7be964d0d64b6c8f277bd46",
+  "note": "전체 작업목록",
+  "how": "화면"
+ },
+ {
+  "file": "E_대용량/점검결과_20000철.xlsx",
+  "orig": "전수조사결과_대용량_대장점검_20000철(가상)_20261205_1700.xlsx",
+  "bytes": 3347373,
+  "sha256": "3b3edcc1933f246773f03e0609f27fa31964f0ca3852a4bd16058dd6ec80a63b",
+  "note": "점검 결과",
+  "how": "화면"
+ }
+]

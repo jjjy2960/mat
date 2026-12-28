@@ -5,3 +5,10 @@ node_modules/
 desktop/dist/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
+
+# 관리자 프로그램: 만들어지는 파일과 조사 프로그램에서 뽑은 것 (커밋 금지)
+admin/rules/v*.js
+admin/rules/*.meta.json
+admin/tests/golden/
+admin/tests/corpus/
+admin/dist/
