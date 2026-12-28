@@ -3,7 +3,8 @@
 ;   자료(data-*, current.json, backup.json, log)는 같은 ShelfAdmin 폴더에 있다. 설치는 손대지 않는다.
 ;   새 판은 program.new에 모두 푼 뒤 이름을 바꾼다. 중간에 끊겨도 옛 파일과 섞이지 않는다.
 ; 조용히 설치·제거: /S (제거 때 자료는 남긴다)
-; 종료 코드: 0 됨, 3 켜져 있는 프로그램을 끝내지 못함(아무것도 안 바꿈), 4 파일을 풀지 못함, 5 설치했으나 node.exe가 실행되지 않음
+; 종료 코드: 0 됨, 3 켜져 있는 프로그램을 끝내지 못함(아무것도 안 바꿈), 4 파일을 풀지 못함, 5 설치했으나 node.exe가 실행되지 않음,
+;            6 제거했으나 지우지 못한 것이 있음
 
 Unicode true
 Target amd64-unicode
@@ -53,6 +54,8 @@ VIAddVersionKey /LANG=1042 "LegalCopyright" "${APPNAME}"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
+!define MUI_INSTFILESPAGE_ABORTHEADER_TEXT "지우지 못한 것이 있습니다"
+!define MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT "제거가 끝나지 않았습니다."
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "Korean"
@@ -106,6 +109,13 @@ VIAddVersionKey /LANG=1042 "LegalCopyright" "${APPNAME}"
   ${Next}
 !macroend
 
+; 지운 뒤에도 남아 있으면 $R9에 사람이 알아볼 이름을 더한다
+!macro CheckGone PATH LABEL
+  ${If} ${FileExists} "${PATH}"
+    StrCpy $R9 "$R9$\r$\n- ${LABEL}"
+  ${EndIf}
+!macroend
+
 ; 자리는 늘 여기다. /D= 로 바꿀 수 없다
 Function .onInit
   StrCpy $INSTDIR "$LOCALAPPDATA\ShelfAdmin"
@@ -132,7 +142,10 @@ Section "install"
     !insertmacro Fail 3 "프로그램을 끝낸 뒤 다시 해 주세요.$\r$\n$\r$\n바뀐 것은 없습니다. 시작 메뉴의 [프로그램 끝내기]가 되지 않으면 PC를 다시 켠 뒤 해 주세요."
   ${EndIf}
 
-  RMDir /r "$INSTDIR\program.old"
+  ; program이 없는데 program.old가 있으면 위에서 되돌리지 못한 것이다. 하나뿐인 옛 프로그램이므로 새것을 놓은 뒤에 지운다
+  ${If} ${FileExists} "$INSTDIR\program\*.*"
+    RMDir /r "$INSTDIR\program.old"
+  ${EndIf}
   RMDir /r "$INSTDIR\program.new"
   SetOutPath "$INSTDIR\program.new"
   ClearErrors
@@ -160,8 +173,13 @@ Section "install"
   ${EndIf}
   !insertmacro MoveFolder "program.new" "program"
   ${If} $2 == 0
-    Rename "$INSTDIR\program.old" "$INSTDIR\program"
     RMDir /r "$INSTDIR\program.new"
+    ${If} ${FileExists} "$INSTDIR\program.old\*.*"
+      !insertmacro MoveFolder "program.old" "program"
+      ${If} $2 == 0
+        !insertmacro Fail 4 "프로그램 폴더를 제자리에 놓지 못했습니다. 백신이 막았을 수 있습니다.$\r$\n$\r$\n전에 설치한 프로그램도 되돌리지 못해 지금은 열리지 않습니다. PC를 다시 켠 뒤 이 설치 파일을 한 번 더 실행해 주세요. 백신이 띄운 글이 있으면 적어 주세요."
+      ${EndIf}
+    ${EndIf}
     !insertmacro Fail 4 "프로그램 폴더를 제자리에 놓지 못했습니다. 백신이 막았을 수 있습니다.$\r$\n$\r$\n전에 설치한 프로그램이 있으면 그대로 되돌렸습니다. 백신이 띄운 글이 있으면 적어 주세요."
   ${EndIf}
   RMDir /r "$INSTDIR\program.old"
@@ -232,11 +250,18 @@ Section "Uninstall"
     ${EndIf}
   ${EndIf}
 
+  ; 무엇을 지우지 못했는지 모아 끝에 말한다
+  StrCpy $R9 ""
   RMDir /r "$INSTDIR\program.old"
+  !insertmacro CheckGone "$INSTDIR\program.old" "program.old (프로그램 파일)"
   RMDir /r "$INSTDIR\program.new"
+  !insertmacro CheckGone "$INSTDIR\program.new" "program.new (프로그램 파일)"
   RMDir /r "$INSTDIR\browser" ; 이 프로그램만 쓰던 브라우저 설정
+  !insertmacro CheckGone "$INSTDIR\browser" "browser (화면 설정)"
   Delete "$DESKTOP\${APPNAME}.lnk"
+  !insertmacro CheckGone "$DESKTOP\${APPNAME}.lnk" "바탕화면 아이콘"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
+  !insertmacro CheckGone "$SMPROGRAMS\${APPNAME}" "시작 메뉴의 ${APPNAME}"
   DeleteRegKey HKCU "${REGKEY}"
 
   MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONEXCLAMATION "보관한 자료도 지울까요?$\r$\n$\r$\n[아니요]를 누르면 자료를 남겨 두고, 다시 설치하면 그대로 이어서 씁니다.$\r$\n[예]를 누르면 되돌릴 수 없습니다." /SD IDNO IDNO keep
@@ -245,19 +270,33 @@ Section "Uninstall"
       Call un.IsDataName
       ${If} $2 == 1
         RMDir /r "$INSTDIR\$1"
+        !insertmacro CheckGone "$INSTDIR\$1" "$1 (보관한 자료)"
       ${EndIf}
       FindNext $0 $1
     ${Loop}
     FindClose $0
     RMDir /r "$INSTDIR\log"
+    !insertmacro CheckGone "$INSTDIR\log" "log (진행 기록)"
     Delete "$INSTDIR\current.json"
+    !insertmacro CheckGone "$INSTDIR\current.json" "current.json"
     Delete "$INSTDIR\current.json.prev"
+    !insertmacro CheckGone "$INSTDIR\current.json.prev" "current.json.prev"
     Delete "$INSTDIR\backup.json"
+    !insertmacro CheckGone "$INSTDIR\backup.json" "backup.json"
     Delete "$INSTDIR\run.json"
+    !insertmacro CheckGone "$INSTDIR\run.json" "run.json"
     Delete "$INSTDIR\start-error.json"
+    !insertmacro CheckGone "$INSTDIR\start-error.json" "start-error.json"
     Delete "$INSTDIR\instance.lock.db"
+    !insertmacro CheckGone "$INSTDIR\instance.lock.db" "instance.lock.db"
     Delete "$INSTDIR\instance.lock.db-journal"
+    !insertmacro CheckGone "$INSTDIR\instance.lock.db-journal" "instance.lock.db-journal"
   keep:
   SetOutPath "$TEMP"
   RMDir "$INSTDIR" ; 비었을 때만 지워진다
+  ${If} $R9 != ""
+    MessageBox MB_ICONEXCLAMATION|MB_OK "지우지 못한 것이 있습니다.$\r$\n$R9$\r$\n$\r$\n열려 있는 [${APPNAME}] 화면을 모두 닫고, 그래도 안 되면 PC를 다시 켜세요. 그런 다음 탐색기 주소창에 %LOCALAPPDATA%\ShelfAdmin 을 넣어 폴더를 열고 위에 적힌 것만 직접 지워 주세요." /SD IDOK
+    SetErrorLevel 6
+    Abort "지우지 못한 것이 있습니다."
+  ${EndIf}
 SectionEnd

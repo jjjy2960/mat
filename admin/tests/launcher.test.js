@@ -14,25 +14,14 @@ const { startApp } = require('../src/app');
 const {
   ensureServer, stopServer, findBrowser, openPage, notify,
 } = require('../launcher/launcher');
-const { tmpHome, client } = require('./helpers');
+const { tmpHome: home, until, client } = require('./helpers');
 
 const LAUNCHER = require.resolve('../launcher/launcher');
 const now = Date.now;
 
-function kill(pid) {
-  try { process.kill(pid, 'SIGKILL'); } catch { /* 이미 끝남 */ }
-}
-
-// 떼어 놓고 띄운 서버가 시험 뒤에 남지 않게 한다
-function home(t) {
-  const h = tmpHome(t), servers = new Set();
-  t.after(() => {
-    const run = readRun(h);
-    if (run && run.pid !== process.pid) servers.add(run.pid);
-    servers.forEach(kill);
-  });
-  return h;
-}
+const alive = pid => {
+  try { return process.kill(pid, 0); } catch { return false; }
+};
 
 // 실행기를 바탕화면 아이콘처럼 띄운다. notice는 사람에게 보인 알림
 function runLauncherFull(env, ...args) {
@@ -84,7 +73,7 @@ test('강제 종료 뒤 다른 프로그램이 그 포트를 써도 새 서버�
     const a = await ensureServer({ home: h });
     const { pid } = readRun(h);
     process.kill(pid, 'SIGKILL');
-    while (isRunning(h)) await new Promise(done => setTimeout(done, 20));
+    await until(() => !isRunning(h));
     await occupy(t, a.port, stranger());
     assert.equal(readRun(h).key, a.key); // 옛 기록이 남아 있다
     const b = await ensureServer({ home: h });
@@ -114,7 +103,7 @@ test('--stop은 하던 일이 끝나기를 기다리고, 켜지는 중인 서버
   ] });
   t.after(() => app.close());
   const slow = client(app).get('/api/slow');
-  while (!go) await new Promise(done => setTimeout(done, 10));
+  await until(() => go);
   let over = false;
   const stopping = stopServer({ home: h }).then(v => { over = true; return v; });
   await new Promise(done => setTimeout(done, 700));
@@ -129,16 +118,51 @@ test('--stop은 하던 일이 끝나기를 기다리고, 켜지는 중인 서버
   assert.equal(await later, true);
 });
 
-// 시계를 앞으로 돌려 기다림을 줄인다
-const fast = () => {
-  let at = 1e12;
-  return { now: () => at, wait: async ms => { at += ms * 20; await new Promise(done => setImmediate(done)); } };
+test('시험이 도중에 멈춰도 띄운 서버가 남지 않음', async () => {
+  const hooks = [], h = home({ after: f => hooks.push(f) });
+  await ensureServer({ home: h });
+  const { pid } = readRun(h);
+  fs.rmSync(path.join(h, 'run.json')); // 아직 적지 않은 서버도 찾아야 한다
+  assert.equal(alive(pid), true);
+  for (const f of hooks) await f();
+  await until(() => !alive(pid));
+  assert.equal(fs.existsSync(h), false);
+});
+
+// 흐른 시간을 앞으로 돌려 기다림을 줄인다. wall은 PC 시계
+const fast = (wall = () => 1e12) => {
+  let at = 0;
+  return { now: () => wall(at), clock: () => at, wait: async ms => { at += ms * 20; await new Promise(done => setImmediate(done)); } };
 };
 
 test('60초 안에 끝나지 않으면 --stop은 끝냈다고 하지 않음', async t => {
   const h = home(t), held = openHome(h);
   assert.equal(await stopServer({ home: h, ...fast() }), false);
   held.release();
+});
+
+test('--stop: 60초 안에 끝나지 않으면 종료 코드 3이고, 꺼졌다고 하지 않음', async t => {
+  const h = home(t), held = openHome(h);
+  const r = await runLauncherFull({ SHELF_ADMIN_HOME: h, SHELF_ADMIN_TEST_STOP_WAIT: '300' }, '--stop');
+  assert.equal(r.code, 3);
+  assert.match(r.said, /끝내지 못했습니다/);
+  assert.doesNotMatch(r.said, /꺼졌습니다/);
+  held.release();
+});
+
+test('PC 시계가 바뀌어도 60초는 60초', async t => {
+  const silent = () => Object.assign(new EventEmitter(), { unref() {}, pid: 1 });
+  for (const step of [3600e3, -3600e3]) {
+    const wall = at => 1e12 + (at > 10000 ? step : 0); // 기다리는 동안 시계가 한 시간 옮겨짐
+    let f = fast(wall);
+    await assert.rejects(ensureServer({ home: home(t), spawn: silent, ...f }), /60초/);
+    assert.ok(f.clock() >= 60000 && f.clock() < 70000, String(f.clock()));
+    const h = home(t), held = openHome(h);
+    f = fast(wall);
+    assert.equal(await stopServer({ home: h, ...f }), false);
+    assert.ok(f.clock() >= 60000 && f.clock() < 70000, String(f.clock()));
+    held.release();
+  }
 });
 
 test('60초가 지나도 켜지지 않으면 이유를 말하고, 그동안 서버를 거듭 띄우지 않음', async t => {
@@ -210,7 +234,7 @@ test('옛 실패 기록은 보지 않고, 내가 띄운 뒤의 것만 봄', asyn
 });
 
 test('OneDrive 안이면 서버를 띄우지 않고 이유를 말함', async t => {
-  const one = tmpHome(t);
+  const one = home(t);
   const r = await runLauncherFull({ SHELF_ADMIN_HOME: one + '/x', OneDrive: one });
   assert.notEqual(r.code, 0);
   assert.match(r.notice, /OneDrive/);
@@ -268,7 +292,7 @@ test('쓸 수 있는 연결 번호가 없으면 말함', async t => {
 
 // 창이 없이 띄우면 Windows에서는 process.stdout을 읽는 것부터 던질 수 있다
 test('글을 적을 자리가 없어도 하던 일을 함', async t => {
-  const h = home(t), dir = tmpHome(t), mute = path.join(dir, 'mute.js');
+  const h = home(t), dir = home(t), mute = path.join(dir, 'mute.js');
   fs.writeFileSync(mute, `for (const name of ['stdout', 'stderr', 'stdin']) {
     Object.defineProperty(process, name, { get() { throw Object.assign(new Error('open EBADF'), { code: 'EBADF' }); } });
   }`);
@@ -295,20 +319,25 @@ test('--foreground는 창에 남고, 끝내면 함께 끝남', async t => {
   const h = home(t);
   const r = runLauncherFull({ SHELF_ADMIN_HOME: h }, '--foreground');
   t.after(() => r.child.kill('SIGKILL'));
-  for (const end = now() + 10000; !r.said().includes('이 창을 닫으면');) {
-    assert.ok(now() < end, r.said());
-    await new Promise(done => setTimeout(done, 20));
-  }
+  await until(() => r.said().includes('이 창을 닫으면'), r.said);
   assert.match(r.said(), /열기 http[^]*이 창을 닫으면 프로그램이 꺼집니다/);
   const again = await runLauncherFull({ SHELF_ADMIN_HOME: h }, '--foreground'); // 이미 켜져 있으면 붙잡지 않는다
   assert.equal(again.code, 0);
-  assert.match(again.said, /이미/);
+  assert.match(again.said, /이미 켜져 있습니다. 켜져 있던 화면을 열었습니다/);
+  // 브라우저를 열지 못했으면(여기에는 cmd.exe가 없다) 열었다고 하지 않는다
+  const unseen = await runLauncherFull({ SHELF_ADMIN_HOME: h, SHELF_ADMIN_TEST_PLATFORM: 'win32' }, '--foreground');
+  assert.equal(unseen.code, 1);
+  assert.match(unseen.notice, /브라우저를 열지 못했습니다\(ENOENT\)/);
+  assert.doesNotMatch(unseen.said, /열었습니다/);
+  const unasked = await runLauncherFull({ SHELF_ADMIN_HOME: h }, '--foreground', '--no-open');
+  assert.equal(unasked.code, 0);
+  assert.doesNotMatch(unasked.said, /열었습니다/);
   assert.equal(r.child.exitCode, null);
   assert.equal(await runLauncher(h, '--stop'), 0);
   assert.equal((await r).code, 0);
 
   const closed = runLauncherFull({ SHELF_ADMIN_HOME: h }, '--foreground');
-  while (!closed.said().includes('이 창을 닫으면')) await new Promise(done => setTimeout(done, 20));
+  await until(() => closed.said().includes('이 창을 닫으면'), closed.said);
   closed.child.kill('SIGTERM');
   assert.equal((await closed).code, 0);
   assert.equal(readRun(h), null);
@@ -371,7 +400,7 @@ test('Windows: 주소창 없는 창과 전용 프로필로 열고, 안 되면 �
 });
 
 test('Windows 알림: 글을 HTML 파일로 적어 브라우저로 열고, 이름이 든 경로로 명령을 만들지 않음', async t => {
-  const dir = path.join(tmpHome(t), '김 R&D (1)');
+  const dir = path.join(home(t), '김 R&D (1)');
   fs.mkdirSync(dir);
   const said = [], common = { platform: 'win32', env: WIN, dirs: [dir], say: text => said.push(text) };
   const text = '이유 <b>&"글"\n둘째 줄';
@@ -397,7 +426,7 @@ test('Windows 알림: 글을 HTML 파일로 적어 브라우저로 열고, 이�
 });
 
 test('프로그램 파일이 빠져 있으면 그렇다고 말함', async t => {
-  const dir = path.join(tmpHome(t), 'launcher');
+  const dir = path.join(home(t), 'launcher');
   fs.mkdirSync(dir);
   fs.copyFileSync(LAUNCHER, path.join(dir, 'launcher.js'));
   const child = spawn(process.execPath, [path.join(dir, 'launcher.js')], { env: { ...process.env, SHELF_ADMIN_HOME: path.join(dir, 'h') }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -409,7 +438,7 @@ test('프로그램 파일이 빠져 있으면 그렇다고 말함', async t => {
 
 // 설치기는 --stop이 3이면 멈추고, 0도 3도 아니면 제가 가져온 성한 실행기로 다시 묻는다(installer/admin.nsi)
 test('파일이 빠진 실행기의 --stop은 3이 아니고, 성한 실행기는 켜진 서버를 끝냄', async t => {
-  const h = home(t), dir = tmpHome(t);
+  const h = home(t), dir = home(t);
   for (const part of ['src', 'launcher']) fs.cpSync(path.join(__dirname, '..', part), path.join(dir, part), { recursive: true });
   fs.rmSync(path.join(dir, 'src', 'home.js'));
   const damaged = () => new Promise(done => spawn(process.execPath,
@@ -432,7 +461,15 @@ test('잠금 파일이 깨졌을 때 --stop: 켜진 서버는 끝내고, 꺼져 
   assert.notEqual(await runLauncher(h, '--stop'), 3);
   assert.equal(readRun(h), null);
   fs.writeFileSync(file, junk);
-  assert.equal(await runLauncher(h, '--stop'), 1);
+  const off = await runLauncherFull({ SHELF_ADMIN_HOME: h }, '--stop');
+  assert.equal(off.code, 1);
+  const opened = await runLauncherFull({ SHELF_ADMIN_HOME: h });
+  assert.equal(opened.code, 1);
+  for (const { said } of [off, opened]) {
+    assert.match(said, /instance\.lock\.db\)이 깨져/);
+    assert.doesNotMatch(said, /뜻밖/);
+  }
+  assert.deepEqual(fs.readFileSync(file), junk);
 });
 
 test('run.json이 이상해도 멈추지 않음', async t => {

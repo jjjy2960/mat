@@ -44,6 +44,15 @@ function programFiles({ nodeExe, license }) {
   ].map(({ name, from }) => ({ name, data: fs.readFileSync(from) }));
 }
 
+// 파일이 빠졌을 때의 한글 안내. cmd 파일은 ASCII여야 하므로 한글을 숫자로 적은 HTML을 브라우저로 보인다
+const MISSING = '<!DOCTYPE html><html lang="ko"><title>서가조사 관리자</title>'
+  + '<h1>프로그램 파일이 빠져 있습니다</h1>'
+  + '<p>압축 파일을 마우스 오른쪽 단추로 누르고 [압축 풀기]로 모두 푸세요. 그리고 푼 폴더에서 다시 여세요.</p>'
+  + '<p>이미 모두 풀었다면 백신이 파일을 지웠을 수 있습니다. 백신이 띄운 글이 있으면 적어 주세요.</p></html>';
+
+// cmd의 echo가 그대로 적게 한다. 따옴표 안에서는 ^가 글자로 남으므로 따옴표도 ^로 막는다
+const forEcho = html => html.replace(/[^\x20-\x7e]/g, c => `&#${c.codePointAt(0)};`).replace(/[&<>|^"]/g, '^$&');
+
 // ASCII만 쓰고, 경로는 따옴표 안에만, 괄호 묶음 밖에만 둔다. 폴더 이름의 한글·빈칸·&·괄호 때문이다
 function cmdFile(what, option, always) {
   const run = `"%~dp0program\\node.exe" --disable-warning=ExperimentalWarning "%~dp0program\\launcher\\launcher.js"${option}`;
@@ -64,6 +73,9 @@ function cmdFile(what, option, always) {
     'set code=1',
     'echo Files are missing. Please extract the whole zip file first ("Extract All"),',
     'echo then open this file again in the extracted folder. Please see README.txt.',
+    'set "note=%TEMP%\\shelf-admin-missing.html"',
+    `>"%note%" echo ${forEcho(MISSING)}`,
+    'if exist "%note%" start "" "%note%"',
     'pause',
     ':end',
     'exit /b %code%',
@@ -141,11 +153,11 @@ function checkSum(file, name, sums) {
 const download = (name, to) => execFileSync('curl', ['-fsSL', '--retry', '3', '-o', to, NODE_URL + name], { stdio: 'inherit' });
 
 // 받아 둔 것이 있어도 쓸 때마다 다시 견준다. 다르면 새로 받고, 그래도 다르면 멈춘다
-function nodeFile(name, sums) {
-  const file = path.join(CACHE, `v${NODE_VERSION}-${name.replaceAll('/', '-')}`);
+function nodeFile(name, sums, { cache = CACHE, get = download } = {}) {
+  const file = path.join(cache, `v${NODE_VERSION}-${name.replaceAll('/', '-')}`);
   if (fs.existsSync(file) && checkSum(file, name, sums)) return file;
   const tmp = `${file}.tmp`;
-  download(name, tmp);
+  get(name, tmp);
   if (!checkSum(tmp, name, sums)) throw new Error(`받은 ${name}이 SHASUMS256.txt와 다릅니다. 멈춥니다.`);
   fs.renameSync(tmp, file);
   return file;
@@ -173,4 +185,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { buildPortable, checkSum, collect };
+module.exports = { buildPortable, checkSum, nodeFile, collect };

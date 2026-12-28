@@ -203,7 +203,12 @@ function lock(home) {
     db.exec('BEGIN EXCLUSIVE');
   } catch (e) {
     db.close();
-    if ((e.errcode & 0xff) === 5) throw new HomeError('LOCKED', '이미 실행 중입니다.'); // SQLITE_BUSY
+    const why = e.errcode & 0xff;
+    if (why === 5) throw new HomeError('LOCKED', '이미 실행 중입니다.'); // SQLITE_BUSY
+    if (why === 11 || why === 26) { // SQLITE_CORRUPT, SQLITE_NOTADB
+      throw new HomeError('BAD_LOCK', '두 번 켜지지 않게 막는 파일(instance.lock.db)이 깨져 있습니다. '
+        + '이 파일에는 조사 자료가 없습니다. 파일을 직접 지우지 말고 이 글을 그대로 보내 주세요.');
+    }
     throw e;
   }
   locks.set(file, db);

@@ -29,6 +29,9 @@ const POLL = 200;
 const ANSWER_WAIT = 3000; // 바쁜 서버가 답할 시간
 const AGAIN = 2000; // 띄운 것이 LOCKED로 끝났을 때 다시 띄우기까지
 
+// 흐른 시간. PC 시계(Date.now)는 기다리는 동안 바뀔 수 있어 한도를 재는 데 쓰지 않는다
+const elapsed = () => performance.now();
+
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
 // 글을 적을 창이 없으면 Windows에서는 console.log가 던진다. 그래도 하던 일은 해야 한다
@@ -86,12 +89,12 @@ async function isOurs(run, now) {
   return heard !== null && heard.answer?.proof === ticket.prove(run.key, heard.signature);
 }
 
-// 서버를 띄운다. ended는 끝난 뒤에 채워진다: {at, code} 또는 {at, error}
-function startServer({ dir, start, now, foreground }) {
+// 서버를 띄운다. ended는 끝난 뒤에 채워진다: {at, code} 또는 {at, error}. at은 흐른 시간
+function startServer({ dir, start, clock, foreground }) {
   const server = { pid: undefined, ended: null };
   server.over = new Promise(done => {
     const end = how => {
-      server.ended ??= { at: now(), ...how };
+      server.ended ??= { at: clock(), ...how };
       done(server.ended);
     };
     const options = foreground ? { stdio: 'inherit' } : { detached: true, windowsHide: true, stdio: 'ignore' };
@@ -123,8 +126,10 @@ function whyEnded(dir, { error, code }, began) {
   return new LaunchError(`프로그램이 켜지자마자 꺼졌습니다(종료 번호 ${code}).`);
 }
 
-async function bringUp({ home: dir, spawn: start = spawn, now = Date.now, wait = sleep, say = () => {}, foreground = false }) {
-  const began = now();
+async function bringUp({
+  home: dir, spawn: start = spawn, now = Date.now, clock = elapsed, wait = sleep, say = () => {}, foreground = false,
+}) {
+  const began = now(), until = clock() + START_WAIT;
   let server = null;
   for (;;) {
     const run = tryRead(home.readRun, dir);
@@ -133,11 +138,11 @@ async function bringUp({ home: dir, spawn: start = spawn, now = Date.now, wait =
       const why = whyEnded(dir, server.ended, began);
       if (why) throw why;
     }
-    if (now() - began >= START_WAIT) {
+    if (clock() >= until) {
       throw new LaunchError('60초가 지나도 프로그램이 켜지지 않았습니다. PC를 다시 켠 뒤 열어 주세요.');
     }
     if (!server) say('시작하는 중입니다. 잠시 기다려 주세요.');
-    if (!server || (server.ended && now() - server.ended.at >= AGAIN)) server = startServer({ dir, start, now, foreground });
+    if (!server || (server.ended && clock() - server.ended.at >= AGAIN)) server = startServer({ dir, start, clock, foreground });
     await wait(POLL);
   }
 }
@@ -149,11 +154,11 @@ async function ensureServer(options) {
 }
 
 // 끝내 달라고 하고 잠금이 풀릴 때까지 기다린다. 60초 안에 꺼졌으면(꺼져 있었으면) true
-async function stopServer({ home: dir, now = Date.now, wait = sleep }) {
-  const until = now() + STOP_WAIT;
+async function stopServer({ home: dir, now = Date.now, clock = elapsed, wait = sleep, limit = STOP_WAIT }) {
+  const until = clock() + limit;
   let asked = null;
   while (home.isRunning(dir)) {
-    if (now() >= until) return false;
+    if (clock() >= until) return false;
     const run = tryRead(home.readRun, dir);
     if (run && run.key !== asked && await ask(run, 'stop', now)) asked = run.key;
     await wait(POLL);
@@ -272,7 +277,8 @@ function reason(e, dir) {
 
 async function stop(env) {
   print('프로그램을 끝내는 중입니다. 잠시 기다려 주세요.');
-  if (await stopServer({ home: home.defaultHome(env, process.platform) })) {
+  const limit = Number(home.testSetting(env, 'STOP_WAIT') ?? STOP_WAIT);
+  if (await stopServer({ home: home.defaultHome(env, process.platform), limit })) {
     print('프로그램이 꺼졌습니다.');
     return 0;
   }
@@ -294,18 +300,18 @@ async function open(env, dir, { foreground, page }) {
   home.checkPlace(dir, env);
   fs.mkdirSync(dir, { recursive: true });
   const { run, server } = await bringUp({ home: dir, say: print, foreground });
+  const mine = foreground && server?.pid === run.pid; // 이 창에서 도는 서버
   if (page) {
     const url = `http://127.0.0.1:${run.port}/open?k=${ticket.sign(run.key, Date.now())}`;
     try {
-      await openPage(url, { env, platform, home: dir });
+      await openPage(url, { env, platform: home.testSetting(env, 'PLATFORM') ?? platform, home: dir });
     } catch (e) {
-      if (!foreground) throw e;
+      if (!mine) throw e;
       await notify(reason(e, dir), { env, platform }); // 창을 끝내면 서버도 꺼진다
     }
   }
-  if (!foreground) return;
-  if (server && server.pid === run.pid) return stay(server);
-  print('이미 켜져 있습니다. 켜져 있던 화면을 열었습니다.');
+  if (mine) return stay(server);
+  if (foreground) print(`이미 켜져 있습니다.${page ? ' 켜져 있던 화면을 열었습니다.' : ''}`);
 }
 
 async function main(argv, env) {

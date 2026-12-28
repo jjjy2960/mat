@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { DatabaseSync } = require('node:sqlite');
 const C = require('../src/constants');
 const {
   HomeError, defaultHome, checkPlace, checkSqlite, overlap, openHome, isRunning,
@@ -218,6 +219,28 @@ test('다른 프로세스도 잠금에 막히고, 메모리 정리에는 안 풀
   holder.child.kill('SIGKILL');
   await holder.exited;
   openHome(h).release();
+});
+
+test('깨진 잠금 파일은 이름 있는 오류로 말하고, 지우거나 새로 만들지 않음', t => {
+  const h = tmpHome(t), file = path.join(h, 'instance.lock.db'); openHome(h).release();
+  const db = new DatabaseSync(file); // 진짜 SQLite 파일의 가운데가 깨진 것
+  db.exec('CREATE TABLE x (y)');
+  db.close();
+  const broken = fs.readFileSync(file);
+  broken.fill(0xff, 100, 200);
+  for (const junk of [Buffer.alloc(4096, 'x'), Buffer.from('짧은 글'), broken]) {
+    fs.writeFileSync(file, junk);
+    for (const work of [openHome, isRunning]) {
+      try {
+        work(h)?.release?.();
+        assert.equal(junk, broken); // 잠그는 데 지장이 없으면 열려도 된다
+      } catch (e) {
+        assert.equal(e.code, 'BAD_LOCK', e.stack);
+        assert.match(e.message, /instance\.lock\.db.*깨져/);
+      }
+    }
+    assert.deepEqual(fs.readFileSync(file), junk);
+  }
 });
 
 test('같은 순간에 여럿이 켜도 꼭 하나만 열린다', async t => {

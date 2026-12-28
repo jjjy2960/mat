@@ -9,11 +9,43 @@ const NO_DATA = '규칙 묶음을 먼저 만드세요: npm run admin:rules -- <v
 const FIXTURES = path.join(__dirname, 'fixtures');
 const BIG = path.join(__dirname, 'corpus', 'big');
 
-// 시험이 끝나면 지워지는 빈 폴더
+// 자료 폴더가 dir 안인 프로세스를 모두 죽인다. 떼어 놓고 띄운 서버는 시험이 멈춰도 남기 때문이다.
+// run.json을 아직 쓰지 않은 서버도 있으므로 환경 변수로 찾는다. 더 없을 때까지 다시 본다
+function killServers(dir) {
+  if (process.platform !== 'linux') return;
+  const mark = `\0SHELF_ADMIN_HOME=${dir}`;
+  const uses = pid => {
+    try {
+      return `\0${fs.readFileSync(`/proc/${pid}/environ`, 'utf8')}`.includes(mark);
+    } catch {
+      return false; // 그 사이 끝났다
+    }
+  };
+  for (const end = performance.now() + 5000; performance.now() < end;) {
+    const left = fs.readdirSync('/proc').filter(pid => /^\d+$/.test(pid) && Number(pid) !== process.pid && uses(pid));
+    if (!left.length) return;
+    for (const pid of left) {
+      try { process.kill(pid, 'SIGKILL'); } catch { /* 이미 끝남 */ }
+    }
+  }
+}
+
+// 시험이 끝나면 지워지는 빈 폴더. 정리는 적은 차례대로 돌므로 서버를 죽이는 일도 여기서 한다
 function tmpHome(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shelf-admin-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  t.after(() => {
+    killServers(dir);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  });
   return dir;
+}
+
+// 될 때까지 기다린다. 10초 안에 안 되면 실패한다
+async function until(check, detail = () => check.toString()) {
+  for (const end = performance.now() + 10000; !await check();) {
+    if (performance.now() >= end) throw new Error(`10초를 기다려도 되지 않음: ${detail()}`);
+    await new Promise(done => setTimeout(done, 20));
+  }
 }
 
 // 자료가 없으면 건너뛰지 않고 실패한다
@@ -108,4 +140,4 @@ function client(app) {
   };
 }
 
-module.exports = { tmpHome, fx, big, raw, login, client };
+module.exports = { tmpHome, until, fx, big, raw, login, client };
