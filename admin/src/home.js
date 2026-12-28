@@ -93,12 +93,21 @@ function writeJson(file, value) {
   fs.renameSync(tmp, file);
 }
 
-// 없거나 읽을 수 없으면 null
+// 깨졌으면 null
+function parseJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// 없거나 깨졌으면 null
 function readJson(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return parseJson(fs.readFileSync(file, 'utf8'));
   } catch (e) {
-    if (e.code === 'ENOENT' || e instanceof SyntaxError) return null;
+    if (e.code === 'ENOENT') return null;
     throw e;
   }
 }
@@ -115,15 +124,35 @@ function checkName(name) {
   return name;
 }
 
-// current.json이 아예 없을 때만 새로 만든다. 깨졌을 때 새로 만들면 빈 자료가 정상처럼 열린다
+const FIRST = 'data-0001';
+
+// 폴더를 먼저 만들고 current.json을 쓴다. 그 사이에 꺼져도 다음에 그대로 열린다.
+// 쓰던 흔적이 있으면 처음이 아니다. 새로 시작하면 옛 자료나 빈 자료가 정상처럼 열린다
+function startFirst(home) {
+  if (fs.readdirSync(home).some(n => n === 'current.json.prev' || (/^data-\d{4,}$/.test(n) && n !== FIRST))) {
+    throw new HomeError('BAD_CURRENT', '지금 쓰는 자료 폴더를 적은 current.json이 없어졌습니다.');
+  }
+  fs.mkdirSync(path.join(home, FIRST), { recursive: true });
+  writeJson(currentFile(home), { data: FIRST });
+  return FIRST;
+}
+
+// current.json이 아예 없을 때만 처음으로 본다. 깨졌거나 읽지 못하면 멈춘다
 function currentData(home) {
-  if (!fs.existsSync(currentFile(home))) writeJson(currentFile(home), { data: 'data-0001' });
-  return checkName(readJson(currentFile(home))?.data);
+  let text;
+  try {
+    text = fs.readFileSync(currentFile(home), 'utf8');
+  } catch (e) {
+    if (e.code === 'ENOENT') return startFirst(home);
+    throw e;
+  }
+  return checkName(parseJson(text)?.data);
 }
 
 function lock(home) {
   const file = path.join(home, 'instance.lock.db');
-  const db = new DatabaseSync(file);
+  // 잠깐 기다리게 한다. 기다리지 않으면 같은 순간에 켠 둘이 서로를 막아 둘 다 LOCKED가 된다
+  const db = new DatabaseSync(file, { timeout: 300 });
   try {
     db.exec('BEGIN EXCLUSIVE');
   } catch (e) {
@@ -146,7 +175,13 @@ function openHome(home, env = process.env) {
   try {
     fs.rmSync(runFile(home), { force: true });
     fs.rmSync(errorFile(home), { force: true });
-    const dataDir = path.join(home, currentData(home));
+    const name = currentData(home);
+    const dataDir = path.join(home, name);
+    // 없는 폴더를 만들면 잃은 자료가 빈 자료로 정상처럼 열린다
+    if (!fs.statSync(dataDir, { throwIfNoEntry: false })?.isDirectory()) {
+      throw new HomeError('DATA_MISSING',
+        `자료 폴더(${name})가 없습니다. 옮겼으면 제자리에 돌려놓고, 지워졌으면 백업에서 복원해 주세요.`);
+    }
     const tmpDir = path.join(dataDir, 'tmp');
     fs.mkdirSync(tmpDir, { recursive: true });
     return { home, dataDir, tmpDir, release };

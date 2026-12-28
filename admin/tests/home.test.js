@@ -43,6 +43,36 @@ function other(t, home) {
   return { child, said, exited };
 }
 
+// 여러 프로세스가 같은 순간에 openHome을 한다. 판마다 [답, ...]을 돌려준다
+async function race(t, count, homes) {
+  const code = `
+    const { openHome } = require(${JSON.stringify(HOME_JS)});
+    process.on('message', ({ home, at }) => {
+      while (Date.now() < at); // 약속한 순간까지 기다린다
+      let said = 'OPEN';
+      try { openHome(home); } catch (e) { said = String(e.code); }
+      process.send(said);
+    });
+    process.send('READY');`;
+  const children = Array.from({ length: count }, () => spawn(process.execPath,
+    ['--disable-warning=ExperimentalWarning', '-e', code], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] }));
+  t.after(() => children.forEach(c => c.kill('SIGKILL')));
+  const answers = () => Promise.all(children.map(c => new Promise((done, fail) => {
+    const died = n => fail(new Error(`자식이 말없이 끝남: ${n}`));
+    c.once('exit', died);
+    c.once('message', m => { c.off('exit', died); done(m); });
+  })));
+  await answers();
+  const rounds = [];
+  for (const home of homes) {
+    const said = answers();
+    const at = Date.now() + 30;
+    children.forEach(c => c.send({ home, at }));
+    rounds.push(await said);
+  }
+  return rounds;
+}
+
 test('한계값', () => {
   assert.deepEqual(C, {
     APP_VERSION: '0.1.0', SCHEMA: 1, PORT: 47174, PORT_TRIES: 10,
@@ -138,6 +168,14 @@ test('다른 프로세스도 잠금에 막히고, 메모리 정리에는 안 풀
   openHome(h).release();
 });
 
+test('같은 순간에 여럿이 켜도 꼭 하나만 열린다', async t => {
+  const homes = Array.from({ length: 10 }, () => tmpHome(t));
+  homes.slice(0, 5).forEach(h => openHome(h).release()); // 반은 쓰던 폴더, 반은 새 폴더
+  for (const said of await race(t, 4, homes)) {
+    assert.deepEqual(said.sort(), ['LOCKED', 'LOCKED', 'LOCKED', 'OPEN']);
+  }
+});
+
 test('되돌리기는 확인하기 전까지만', t => {
   const h = tmpHome(t); openHome(h).release(); switchData(h, 'data-0002');
   assert.equal(undoSwitch(h), true);
@@ -157,6 +195,89 @@ test('current.json이 깨졌으면 새로 만들지 않고 멈춘다', t => {
   fs.rmSync(file);
   openHome(h).release(); // 실패한 뒤에 잠금이 남지 않음
   assert.throws(() => switchData(h, '../밖'), { code: 'BAD_CURRENT' });
+});
+
+test('쓰던 자료 폴더가 없으면 빈 폴더를 만들지 않고 멈춘다', t => {
+  const h = tmpHome(t), a = openHome(h);
+  a.release();
+  fs.rmSync(a.dataDir, { recursive: true });
+  for (let i = 0; i < 2; i++) { // 두 번째도 LOCKED가 아니라 같은 이유여야 한다
+    assert.throws(() => openHome(h), e => e instanceof HomeError && e.code === 'DATA_MISSING' && /백업/.test(e.message));
+    assert.equal(fs.existsSync(a.dataDir), false);
+  }
+  assert.equal(dataName(h), 'data-0001');
+  fs.writeFileSync(a.dataDir, ''); // 같은 이름의 파일은 자료 폴더가 아님
+  assert.throws(() => openHome(h), { code: 'DATA_MISSING' });
+});
+
+test('바꾼 폴더가 없어도 되돌리면 옛 자료로 열린다', t => {
+  const h = tmpHome(t); openHome(h).release(); switchData(h, 'data-0002');
+  assert.throws(() => openHome(h), { code: 'DATA_MISSING' });
+  assert.equal(undoSwitch(h), true);
+  const a = openHome(h);
+  assert.match(a.dataDir, /data-0001$/);
+  a.release();
+});
+
+test('자료 폴더가 없어졌어도 다른 폴더로 바꿀 수 있다', t => {
+  const h = tmpHome(t), a = openHome(h);
+  a.release();
+  fs.rmSync(a.dataDir, { recursive: true });
+  fs.mkdirSync(path.join(h, 'data-0002'));
+  switchData(h, 'data-0002');
+  const b = openHome(h);
+  assert.match(b.dataDir, /data-0002$/);
+  b.release();
+});
+
+test('처음 켤 때는 폴더를 만든 뒤에 current.json을 쓴다', t => {
+  const h = tmpHome(t), dir = path.join(h, 'data-0001'), file = path.join(h, 'current.json');
+  const rename = fs.renameSync;
+  const stop = t.mock.method(fs, 'renameSync', (from, to) => {
+    if (to === file) throw new Error('여기서 꺼짐');
+    return rename(from, to);
+  });
+  assert.throws(() => openHome(h), { message: '여기서 꺼짐' });
+  stop.mock.restore();
+  assert.equal(fs.existsSync(file), false);
+  assert.ok(fs.statSync(dir).isDirectory());
+
+  fs.writeFileSync(path.join(dir, '표시'), '1');
+  const a = openHome(h); // 그 사이에 꺼졌어도 다음에는 그대로 열린다
+  assert.equal(a.dataDir, dir);
+  assert.equal(fs.readFileSync(path.join(dir, '표시'), 'utf8'), '1');
+  assert.equal(dataName(h), 'data-0001');
+  a.release();
+});
+
+test('current.json만 없어졌으면 처음으로 보지 않고 멈춘다', t => {
+  const stopped = h => {
+    const before = fs.readdirSync(h).sort();
+    assert.throws(() => openHome(h), e => e instanceof HomeError && e.code === 'BAD_CURRENT');
+    assert.deepEqual(fs.readdirSync(h).filter(n => n !== 'instance.lock.db').sort(), before);
+  };
+  const both = tmpHome(t);
+  fs.mkdirSync(path.join(both, 'data-0001')); fs.mkdirSync(path.join(both, 'data-0002'));
+  stopped(both);
+
+  const later = tmpHome(t);
+  fs.mkdirSync(path.join(later, 'data-0002'));
+  stopped(later);
+
+  const prev = tmpHome(t);
+  fs.mkdirSync(path.join(prev, 'data-0001'));
+  fs.writeFileSync(path.join(prev, 'current.json.prev'), '{"data":"data-0001"}');
+  stopped(prev);
+  assert.equal(undoSwitch(prev), true);
+  openHome(prev).release();
+});
+
+test('current.json을 읽지 못하면 덮어쓰지 않는다', t => {
+  const h = tmpHome(t), file = path.join(h, 'current.json');
+  fs.symlinkSync('current.json', file); // 자기를 가리키는 연결: 있지만 읽을 수 없음
+  assert.throws(() => openHome(h), { code: 'ELOOP' });
+  assert.ok(fs.lstatSync(file).isSymbolicLink());
+  assert.equal(fs.existsSync(path.join(h, 'data-0001')), false);
 });
 
 test('run.json과 start-error.json 적고 읽기', t => {
