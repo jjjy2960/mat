@@ -69,12 +69,12 @@
 | 묶음 | 뿌리 함수 | 쓰임 | 조사에서 확인한 것 |
 |---|---|---|---|
 | 집계 | `hubData, ledStats, expiry, yEnd151, locOf, qtyOf, dNow58, okChanged, ledDiff, onePage145, dupMv159, auditData, merged124, sameConf124, stName91, gone163` | 현황, 결과 문서 | 선언 142개로 닫힘. 파일 18개의 값이 실제 앱과 모두 같음 |
-| 합치기 | `prepareStage, migrate, mvLoop159, volFollow124, sameConf124` | 포함 판정(6절) | 선언 200여 개, 약 130KB로 닫힘. 시험 파일의 모든 쌍에서 판정이 기대와 같음. 앱의 실제 함수로 기기 세 대를 돌린 무작위 시험 740회(파일 쌍 138,244개)에서 틀린 "담음" 0 |
+| 합치기 | `prepareStage, migrate, mvLoop159, volFollow124, sameConf124, rawWork39` | 포함 판정(6절) | 선언 200여 개, 약 130KB로 닫힘. 시험 파일의 모든 쌍에서 판정이 기대와 같음. 앱의 실제 함수로 기기 세 대를 돌린 무작위 시험 1,920회(파일 쌍 371,028개)에서 틀린 "담음" 0 |
 
 - 뽑은 코드는 `vm`의 새 문맥에서 돌린다. 화면이 필요한 함수는 아무 일도 하지 않는 대역으로 끊는다. 끊을 목록은 코드에 이름으로 적는다. 모르는 화면 의존이 새로 나오면 생성이 실패해야 한다.
   - 집계: `zones, flush, quiet, markMeta`를 끊고 `document.querySelector('meta[name=app-version]')`만 대역으로 준다. 문맥에 `MCTX=null, READONLY=false, LOCK_LOST=false`를 준다.
-  - 합치기: `zones, flush, quiet, markMeta, waitUI, stopWait, delayFrame, MergeGuard53, mode44, invalidate, regDev, keepDraw115, busyImport, ro65, toast, modal, renderCodes, ask61, renderDraw44, MapP, ckOpen, setShelf, go, schedule`를 끊는다. `Plan121`은 화면 코드가 섞여 있지만 `merge`가 필요하므로 남긴다.
-- **올해**(`yearNow126`, 4776줄)는 두 자리 연도 읽기에 영향을 준다. 규칙 묶음에 기준 연도를 넣어 주고, 결과 문서에 그 값을 저장해 다시 만들어도 같게 한다.
+  - 합치기: `zones, flush, quiet, markMeta, waitUI, stopWait, delayFrame, MergeGuard53, mode44, invalidate, regDev, keepDraw115, busyImport, ro65, toast, modal, renderCodes, ask61, renderDraw44, MapP, ckOpen, setShelf, go, schedule`를 끊는다. 끊은 뒤 남는 바깥 이름은 `document, localStorage, crypto, setTimeout, clearTimeout, requestAnimationFrame, ResizeObserver`뿐이다(확인함). 이 밖의 이름이 나오면 생성이 실패한다. `Plan121`은 화면 코드가 섞여 있지만 `merge`가 필요하므로 남긴다.
+- **올해**(`yearNow126`, 4776줄)는 두 자리 연도 읽기에 영향을 준다. 두 묶음 모두 `BUILD_YEAR`와 `yearNow126`을 끊고 기준 연도를 돌려주는 대역으로 바꾼다. 이 값을 결과 문서에 저장해 다시 만들어도 같게 한다.
 - 규칙 묶음은 저장된 자료를 바꾸지 않는다. 늘 파일에서 읽은 사본에 돌린다.
 
 ### 3.2 조사 프로그램이 새 판이 되면
@@ -165,8 +165,8 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 - 5번 직전에 자료 폴더의 `arrivals.jsonl`에 한 줄(해시, 받은 파일/만든 문서 구분, 원래 이름, 때, 사람, 들어온 길)을 덧붙이고 fsync한다. DB를 잃어도 원본의 이름과 받은 때를 되찾기 위한 것이다.
   - 늘 `줄바꿈 + JSON + 줄바꿈`을 한 번에 덧붙인다. 앞에 쓰다 만 조각이 있어도 새 줄이 붙지 않게 하기 위해서다. 읽지 못하는 줄은 건너뛰고 개수를 진행 기록에 남긴다.
   - 같은 해시가 여럿이면 "받은 파일" 줄이 하나라도 있을 때 받은 파일로 보고, 이름·때·사람은 가장 먼저 받은 줄을 쓴다. 주인 없는 원본을 다시 처리할 때 이미 줄이 있으면 덧붙이지 않는다.
-- **판정을 기다리는 판을 "담긴 판"처럼 보이지 않는다.** 판정이 끝나면 `coverage`, 관련된 모든 판의 `head·dev_head·same_as`, `judged=1`을 한 트랜잭션으로 적는다. 제외, 되돌리기, 규칙 묶음 교체는 다시 견줄 판을 같은 트랜잭션에서 `judged=0`으로 만든다. 시작할 때 0인 판을 받은 순서대로 이어서 판정한다. 견줄 원본을 못 읽으면 "확인 필요(원본을 읽을 수 없음)"로 끝낸다.
-- 파일을 먼저, DB를 나중에 쓴다. 도중에 꺼지면 "주인 없는 원본"이 남을 뿐 목록에만 있고 실물이 없는 일은 없다. 시작할 때 주인 없는 원본을 찾아 `arrivals.jsonl`의 이름으로 4번부터 다시 한다. 줄이 없으면 이름을 "이름 모름"으로 적는다. **이 프로그램이 만든 문서는 다시 받지 않는다.**
+- **판정을 기다리는 판을 "담긴 판"처럼 보이지 않는다.** 판정이 끝나면 `coverage`, 관련된 모든 판의 `head·dev_head·same_as`, `judged=1`을 한 트랜잭션으로 적는다. 제외, 되돌리기, 규칙 묶음 교체, 없어진 원본을 되찾음(다시 넣기, 백업 사본으로 되돌리기)은 다시 견줄 판을 같은 트랜잭션에서 `judged=0`으로 만든다. 시작할 때 0인 판을 받은 순서대로 이어서 판정한다. 견줄 원본을 못 읽으면 "확인 필요(원본을 읽을 수 없음)"로 끝낸다.
+- 파일을 먼저, DB를 나중에 쓴다. 도중에 꺼지면 "주인 없는 원본"이 남을 뿐 목록에만 있고 실물이 없는 일은 없다. 시작할 때 주인 없는 원본을 찾아 `arrivals.jsonl`의 이름으로 4번부터 다시 한다. 줄이 없으면 이름을 "이름 모름"으로 적는다. 이미 보관된 원본을 다시 처리할 때는 거절하거나 묻지 않는다. 잘림·형식 오류는 격리로, 모르는 종류는 딸린 자료(보관만)로 적는다. **이 프로그램이 만든 문서는 다시 받지 않는다.**
 - **원본은 되돌려받을 때 한 바이트도 다르지 않다.** JSON과 분할 저장은 gzip으로 담고(크기가 약 1/6), ZIP과 엑셀은 그대로 담는다. 해시는 언제나 원래 바이트로 계산한다. **[내 결정]**
 - 원래 파일 이름과 경로는 표시용으로 DB에만 둔다. 이 값으로 디스크 경로를 만들지 않는다.
 - 잠김, 공간 부족, 네트워크 끊김은 파일 잘못이 아니다. 거절하지 않고 간격을 늘리며 다시 시도한다.
@@ -244,19 +244,20 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
  5 그 밖 → 담음
      알림(판정은 그대로 담음):
        가. A에 있는 철(번호 겹침 포함)을 B가 "버림"으로 정했다. 시각과 상관없이 늘 번호와 A의 값을 보인다.
+           결정이 "to:번호"이면 그 번호의 결정을 끝까지 따라가 버림인지 본다.
            A에서 마지막으로 고친 때가 버린 때보다 늦으면 "버린 뒤에 고침"이라고 강조한다
        나. A의 설정값이 B의 값과 다르다(B에 남은 값이 이긴 것). 칸마다 두 값을 보인다
 ```
 - **"담음"의 뜻은 "A를 B에 더 합쳐도 얻을 것이 없다"이다.** A의 모든 값이 B에 그대로 보인다는 뜻이 아니다. 조사 프로그램은 서가 실물 수나 도면 같은 설정을 늦게 고친 쪽으로 덮고 충돌로 남기지 않는다. `rk, lbl, boxCap, preset`은 받는 쪽에 없을 때만 받고, 조사 이름과 기관은 합치지 않는다. 그래서 정상으로 합친 파일에서도 진 값은 사라진다. 이것을 "안 담음"으로 하면 합친 뒤에도 옛 파일이 영영 남은 판이 되므로, 판정은 담음으로 하고 알림 나로 진 값을 보인다. 같은 기기의 앞뒤 판이면 고친 이력일 뿐이므로 알림 나를 접어 둔다.
 - 3에서 비교할 때 빼는 것
   - 철: `localSeq, m37, revision, recordId, clock29`
-  - 설정: `sequence, sync, dev, devs, from, at, app, batches, integrity23, protected23, join30`
+  - 설정: `sequence, sync, dev, devs, from, at, app, batches, integrity23, protected23, join30, mapSources`(`mapSources`는 합칠 때만 생기는 임시 기록이라 저장 파일에 없다. 빼지 않으면 배치도를 저장한 판이 영영 안 담긴다)
   - 키 없음, `null`, `''`, `false`, 빈 배열, 빈 객체는 같은 빈값으로 본다.
   - `fconf`는 앱의 `issueKey` 집합으로만 비교한다.
   - `dupIgnore`와 `settled`는 합친 결과로 비교하지 않는다. A의 열쇠가 B에 모두 있으면 같은 것으로 본다(앱이 시각을 견주지 않고 덮으므로 시각까지 보면 끝나지 않는다).
-  - `codes`는 시각(`t, dt, s, r, x`)을 빼고 부서 이름 목록과 단위과제의 부서·이름·보존기간·코드만 비교한다.
+  - `codes`는 기준표 전체의 시각 `t`와 `s`, `x`만 빼고 비교한다. 부서와 단위과제 줄의 시각(`dt`, `tasks[].t`. 없으면 기준표 전체의 `t`)과 `r`은 넣는다. 값만 보면 다음 합치기에서 이길 쪽이 다른 두 판이 같다고 묶인다.
   - A에만 있는 서가가 `typed37`이고 실물 수·완료·배정·승인·예외가 모두 비었으면 바뀐 것으로 치지 않는다(잘못 친 서가 번호).
-- 위 규칙들은 정상으로 합친 옛 파일이 영영 남은 판으로 뜨는 것을 막는다. 무작위 시험에서 이런 회차가 740회 중 137회에서 8회로 줄었고, 틀린 "담음"은 늘지 않았다. 남는 경우는 6.3.1의 제외로 처리한다.
+- 위 규칙들은 정상으로 합친 옛 파일이 영영 남은 판으로 뜨는 것을 막는다. 무작위 시험의 처음 740회에서 이런 회차가 137회에서 8회로 줄었다. 새 씨앗까지 모두 1,920회(파일 쌍 371,028개)를 이 절의 규칙으로 다시 돌렸을 때 이런 회차는 14회, 틀린 "담음"은 0이었다. 남는 경우는 6.3.1의 제외로 처리한다.
 - **2와 4를 빼면 틀린다.** 대장이 다른 두 파일을 가상으로 합치면 30철의 제목이 모두 다른데도 철이 하나도 안 바뀐다고 나온다(재현함). 버린 철을 계속 고친 경우도 합치기는 말없이 지나간다(재현함).
 - `sync` 기록은 판정에 쓰지 않는다. 놓침이 많고, 기기를 되돌린 경우 틀리게 "합쳐짐"이라고 한다.
 - 비용: 2만 철 한 번에 5~8초(개발 컨테이너). 처리기에서 뒤로 돌리고 화면에는 "확인 중"을 보인다. A에만 있는 철처럼 분명히 안 담긴 경우를 먼저 거르는 지름길은 결과가 같다는 시험을 두면 넣어도 된다.
@@ -274,13 +275,14 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 |---|---|---|
 | O | X | R을 "이전 판"으로 접는다 |
 | X | O | N을 "이미 담긴 판"으로 접는다 |
-| O | O, 지문 같음 | "같은 내용". 한 줄로 묶고 대표 하나(최종본 > 먼저 받은 것) |
-| O | O, 지문 다름 | "철은 같고 설정만 다름". 한 줄로 묶고 다른 칸을 두 값으로 보인다(예: 기관 가 → 나). 대표는 최종본 > 같은 기기면 나중에 받은 것 > 먼저 받은 것. 묶인 판 가운데 어느 것이든 최종본으로 고를 수 있다 |
+| O | O, 지문 같음 | "같은 내용". 한 줄로 묶고 대표 하나(고르는 법은 아래) |
+| O | O, 지문 다름 | "철은 같고 설정만 다름". 한 줄로 묶고 다른 칸을 두 값으로 보인다(예: 기관 가 → 나). 묶인 판 가운데 어느 것이든 최종본으로 고를 수 있다 |
 | X | X | 둘 다 남는다 |
 
 - "확인 필요"는 담지 않은 것으로 치고 이유를 보인다. 그래서 "일부 이상"인 판은 정상 판을 접지 못한다.
-- 대표가 바뀌거나 새 판이 와도 이미 접힌 판은 다시 펴지 않는다. 담음은 이어지기 때문이다(A⊂B, B⊂C이면 A⊂C. 무작위 시험의 사슬 150,022개 중 4개만 어긋났고, 모두 시계가 틀린 한 회차였다). 규칙 묶음이 바뀌면 처음부터 다시 계산한다.
-- 최종본을 지정할 때와 새 판이 올 때, **최종본과 남은 판의 판정이 없으면 계산한다.** 접힌 옛 판이 최종본일 수 있기 때문이다.
+- 대표가 바뀌거나 새 판이 와도 이미 접힌 판은 다시 펴지 않는다. 담음은 거의 이어지기 때문이다(A⊂B, B⊂C이면 A⊂C). 늘 이어지지는 않는다. 가운데 판이 어떤 철을 "버림"으로 정하고 끝 판은 "남김"으로 정하면, 옛 판의 고침이 끝 판에 없을 수 있다(무작위 시험에서 이어진 세 판 423,836벌 가운데 27벌). 그래서 **남은 판 목록은 할 일을 줄이는 데만 쓰고, 최종본이 자료를 다 담았는지는 6.4처럼 모든 판을 직접 견주어 말한다.** 규칙 묶음이 바뀌면 처음부터 다시 계산한다.
+- 최종본을 지정할 때와 새 판·딸린 자료가 올 때, **최종본과 이 조사의 모든 판(접힌 판, 제외한 판 포함)의 판정 가운데 없는 것을 계산한다.** 변경분, 저장소 원본, 참여 파일도 같다(`attachment_coverage`). 다 끝날 때까지 "확인 중"이다. 결과 문서의 파일 이력도 이 판정을 쓴다. 접혔다고 해서 최종본에 들어 있다고 적지 않는다.
+- 대표는 받은 순서와 상관없이 고른다: 최종본 > 같은 기기면 저장 시각이 늦은 것("시계 확인"이 붙은 판은 뒤로) > `content_sha` 순. 시각은 대표를 고르는 데만 쓰고 담음 판정에는 쓰지 않는다. 사람이 고치지 않은 조사 이름과 기관은 최종본의 값, 없으면 남은 판 가운데 같은 순서로 고른 판의 값이다.
 - **기기별 최신본**은 같은 방법을 그 기기의 판들 안에서만 한 것이다. 한 기기에서 두 판이 서로 담지 않으면 "되돌렸거나 갈라진 판"으로 둘 다 보인다.
 - 같은 기기, 같은 저장 시각인데 내용이 다르면 "확인하세요"를 붙인다.
 
@@ -306,12 +308,12 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 ### 6.4 최종본
 - 사람이 지정한다. 프로그램은 권하기만 한다.
 - **"모든 자료가 들어 있다"고 말하지 않는다.** 이 프로그램은 받은 파일만 안다. 아래가 모두 맞을 때만 "**받은 파일의 자료가 모두 이 판에 있습니다**"라고 권하고, 하나라도 아니면 그 목록을 "빠졌을 수 있는 자료"로 보인다.
-  1. 이 조사에 판정을 기다리는 판이 없다("확인 중인 파일").
-  2. 제외하지 않은 남은 판을 **이 판이 모두 담는다**(자기 자신이거나 판정이 담음). "남은 판이 하나"만 보면 안 된다. 접힌 옛 판을 최종본으로 골라도 그 조건은 참이기 때문이다.
+  1. 이 조사에 판정을 기다리는 판이나 딸린 자료가 없다("확인 중인 파일").
+  2. 제외하지 않은 **모든 판을 이 판이 직접 담는다**(접힌 판 포함. 자기 자신이거나 판정이 담음). "남은 판이 하나"만 보면 안 된다. 접힌 옛 판을 최종본으로 골라도 그 조건은 참이기 때문이다.
   3. 이 조사의 격리 파일이 없다(확인함 제외).
-  4. 이 조사의 변경분이 모두 이 판에 들어 있다. 변경분도 앱과 같이 `prepareStage`로 합쳐지므로 6.2의 2~4단계로 본다. `base`가 다르거나 이 판에 `base`가 없으면 앱도 합치지 않으므로 "확인 필요"다.
+  4. 이 조사의 변경분, 저장소 원본, 참여 파일이 모두 이 판에 들어 있다(확인함 제외). 변경분과 참여 파일도 앱과 같이 `prepareStage`로 합쳐지므로 6.2의 2~4단계로 본다. 저장소 원본은 앱의 `rawWork39`와 같은 방법으로 작업 파일 모양으로 바꾼 뒤 본다. 못 읽으면 "확인 필요"다. `base`가 다르거나 이 판에 `base`가 없으면 앱도 합치지 않으므로 "확인 필요"다.
   5. 파일을 한 번도 받지 못한 기기가 없다. 받은 판들의 `devs`에 있는데 그 기기의 판도 변경분도 없으면 여기에 든다(확인함 제외). `sync`에 합친 기록이 있으면 "12-15 14:00 저장분까지 합친 기록이 있음", 없으면 "합친 기록 없음"이라고 한다(조사 프로그램의 `merged124`와 같은 뜻).
-  6. 이 조사의 판을 받은 적이 있는 감시 파일 가운데, 바뀌었는데 아직 읽지 않은 것이 없다. 있으면 이름과 바뀐 시각을 적고 [지금 받기]를 보인다. 저절로 읽지는 않는다(자동 저장을 끊지 않기 위해).
+  6. 이 조사의 판을 받은 적이 있는 감시 파일 가운데, 바뀌었는데 아직 읽지 않은 것이 없다. 있으면 이름과 바뀐 시각을 적고 [지금 받기]를 보인다. 읽기 전에 파일이 지워졌거나 감시를 그만두었으면 "못 읽고 사라진 저장분"으로 적고, 이유를 적어 "확인함"으로 처리할 수 있다. 그 뒤 파일이 다시 바뀌면 확인함은 풀린다. 저절로 읽지는 않는다(자동 저장을 끊지 않기 위해).
 - 한 번도 못 읽어 조사를 모르는 감시 파일, 보이지 않는 감시 폴더, 조사를 모르는 손상 파일은 최종본을 정하는 화면과 문서를 만드는 화면에 알리고 문서에는 적지 않는다.
 - 빠졌을 수 있는 자료가 있거나 검사값이 없거나 "일부 이상"이면, 무엇이 빠졌는지 보여 주고 다시 묻는다. 막지는 않는다.
 - 최종본을 정한 뒤 거기 담기지 않은 판이 오면 "최종본 뒤에 새 자료가 있습니다"를 띄운다. **최종본은 저절로 바뀌지 않는다.**
@@ -346,7 +348,7 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
   - 묶는 열쇠는 조사 + `lineage`이고, **판이 서로 다를 때만** 묶는다. 대장 철(`dev='LEDGER'`)의 `lineage`는 앞에 `ledger.t|ledger.fid|`를 붙인다. 대장이 다르면 같은 번호라도 다른 철이기 때문이다.
   - 한 판 안에 `lineage`가 같은 줄이 둘 이상이면 묶지 않고 줄마다 어느 판인지 적고 "같은 번호가 두 줄"을 붙인다.
 - 구현: 칸마다 따로 `normT0`로 정규화한 뒤 U+0001로 이어 한 칸(`hay`)에 두고 `instr`로 찾는다(값과 낱말에 든 U+0001은 먼저 지운다). 그냥 이으면 앞 칸 끝과 뒤 칸 처음이 한 낱말이 되어 엉뚱한 철이 수천 개 맞는다. 보존기간은 화면 표기(`30년`)로, 서가는 적힌 서가와 지금 서가를 둘 다 넣는다. 정규화해 빈 글자가 된 낱말은 버리고, 남은 낱말이 없으면 찾지 않고 "찾을 낱말을 적어 주세요"라고 한다. **전문 검색 색인(FTS5 trigram)은 쓰지 않는다.** 두 글자 낱말("예산")을 0건으로 돌려주기 때문이다. 10만 철에서 약 25~40ms였다. 서버 단계에서 수십만 철을 넘으면 두 글자 토막 색인을 더한다.
-- 검색 줄(`item`)은 찾는 범위에 드는 판만 만들고, 벗어나면 지운다. 언제든 원본에서 다시 만들 수 있다.
+- 검색 줄(`item`)은 찾는 범위에 드는 판만 만들고, 벗어나면 지운다. 다 만들면 마지막 묶음과 같은 트랜잭션에서 `version.items_ready`를 적는다. 시작할 때 범위에 드는데 준비되지 않은 판은 다시 만들고, 그동안 찾기 화면에 "이 조사는 아직 찾을 준비 중"을 보인다. 언제든 원본에서 다시 만들 수 있다.
 
 ## 9. 결과 문서
 
@@ -419,7 +421,7 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 ```
 1. `VACUUM INTO`로 임시 파일을 만든다(실행 중인 DB 파일을 복사하지 않는다. 최근 내용이 빠진 채 멀쩡해 보인다).
 2. `quick_check` → 해시 → 백업 자리로 복사 → 다시 읽어 해시 비교.
-3. 이 DB가 가리키는 원본 중 백업에 없는 것을, 백업 폴더 안에 임시 이름으로 복사 → fsync → 다시 읽어 해시 확인 → 이름 바꾸기로 넣는다. 이미 있어도 크기 점검에서 틀리면 없는 것으로 본다. PC에도 백업에도 맞는 사본이 없는 원본은 manifest의 "빠진 원본"에 적고 나머지로 끝낸다. 결과는 "일부 빠짐"이며 첫 화면에 붉은 줄로 알리고, "확인됨"으로 세지 않는다.
+3. 이 DB가 가리키는 원본 중 백업에 없는 것을, 백업 폴더 안에 임시 이름으로 복사 → fsync → 다시 읽어 해시 확인 → 이름 바꾸기로 넣는다. 이미 있어도 크기 점검에서 틀리면 없는 것으로 본다. PC에도 백업에도 맞는 사본이 없는 원본은 manifest의 "빠진 원본"에 적고 나머지로 끝낸다. 결과는 "일부 빠짐"이며 첫 화면에 붉은 줄로 알리고, "확인됨"으로 세지 않는다. 사람이 이유를 적어 "잃은 원본으로 확인함"(`aside`)을 남긴 원본은 "알고 있는 빠진 원본"으로 옮기고, 나머지가 모두 맞으면 "확인됨(알고 있는 빠진 원본 n개)"으로 센다. 그러지 않으면 한 번 잃은 뒤로는 어떤 백업도 확인됨이 되지 않는다.
 4. `manifest.json`(만든 때, 까닭, 프로그램·스키마·규칙 판, 표별 줄 수, 필요한 원본의 해시·원래 크기·압축 여부)을 쓰고 폴더 이름을 완성 이름으로 바꾼다.
 5. **시험 복원**: DB를 임시로 풀어 열고 줄 수를 비교하고, 원본의 있음·크기 전체와 무작위 20개의 해시를 본다. 주 1회는 모든 원본의 해시를 본다. 틀린 원본이 나오면 PC의 원본 해시를 확인한 뒤 맞는 것으로 바꿔 넣고 다시 시험한다. 통과하면 그 스냅샷 폴더에 `verified.json`(시각, 결과, manifest의 SHA-256)을 쓰고, 그래야 "확인됨"이다.
    - 크기 점검: 그대로 담은 원본은 파일 크기를, 압축해 담은 원본은 gzip 표지와 끝 4바이트(원래 크기)를 `blob.size`와 견준다. 압축한 크기는 같은 원본도 다를 수 있으므로 근거로 쓰지 않는다.
@@ -439,8 +441,9 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 ### 10.3 시작할 때와 평소 점검
 - 두 번 실행되면 이미 떠 있는 화면을 연다. 잠금은 `instance.lock.db`의 배타 잠금이며 서버만 오래 잡는다. 연결은 프로그램이 끝날 때까지 전역에 붙잡아 둔다(지역 변수로 두면 메모리 정리 때 잠금이 풀린다). 서버는 잠금을 얻으면 **점검보다 먼저 옛 `run.json`을 지우고**, 포트를 연 뒤 새 열쇠로 임시 파일을 써서 이름을 바꾼다. 실행기는 잠금이 있는데 `run.json`이 없으면 "시작하는 중입니다"를 보이고 기다린다.
 - DB를 열면 먼저 `user_version`을 본다. 이 프로그램이 아는 판보다 높으면 아무것도 쓰지 않고 "더 새 판으로 쓰던 자료입니다. 새 판 프로그램으로 여세요"라고 하고 멈춘다.
-- `quick_check`가 실패하면 쓰기를 멈추고, 손상된 DB를 따로 남기고, 마지막 확인된 백업 복원을 권한다.
+- `quick_check`가 실패하면 쓰기를 멈추고, 손상된 DB를 따로 남기고, 마지막 확인된 백업 복원을 권한다. 그보다 새로운 "일부 빠짐" 백업이 있으면 함께 보인다.
 - 원본의 있음과 크기는 시작할 때마다, 해시는 하루에 1/30씩 돌아가며 본다. 이상이 있으면 백업에 맞는 사본이 있는지 찾아 [이 사본으로 되돌리기]를 권한다. 말없이 고치지 않는다.
+- 원본이 "없음"이 될 때 그 원본에 손상 파일로 확인함(`aside`)이 켜져 있으면 저절로 끈다. 손상을 확인한 것과 잃은 것을 확인한 것은 다르기 때문이다. 다시 이유를 적어야 "잃은 원본으로 확인함"이 된다.
 
 ## 11. 보안과 나중의 서버 전환
 
@@ -559,13 +562,19 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 | 조사 하나의 설정만 바꿈(서가 실물 수, 부서 통합, 중복 아님, 하루 메모, 상자 자리) | 다섯 가지 모두 "안 담음" |
 | 같은 `sid`에 다른 대장 | 확인 필요 "대장이 다름" |
 | 버린 철을 그 뒤에 고침(A/06의 B-0003) | 담음 + 알림 |
-| 시각이 모두 0인데 값이 다름 | 확인 필요 |
+| 시각이 모두 0인데 값이 다름 | 비고·상자처럼 충돌을 남기지 않는 칸은 확인 필요, 제목·연도·부서·단위과제·보존기간은 안 담음 |
+| 배치도를 저장한 판 → 같은 기기에서 철 하나를 더 고친 판 | 담음 |
+| 가운데 판은 버림, 끝 판은 남김으로 정한 철을 옛 판이 고침 | 끝 판이 최종본이면 권하는 문구 없음 |
+| 기준표: C가 10년으로, 그 뒤 A가 10년 → 5년으로, B는 그대로 5년. 여섯 순서로 받음 | 남은 판이 모두 같고 A가 남음 |
+| 결정이 to:A-9001이고 A-9001이 다시 버림 | 담음 + 알림 가 |
+| A/08 최종 + 저장소 원본 C/08 | 권하는 문구 없음, 1쪽 경고(E-0001~0003) |
+| A 02~09를 받고 09가 최종 | 파일 이력: 02·03·04 담김, 05·06·07·08 안 담김 |
 | uid 없는 이력이 A에만 있음 / 양쪽 같은 철에 있고 서로 다름 | 안 담음 / 확인 필요(승인되지 않은 서가의 철로 만든다) |
 | 버리기 전 시각에 고쳤지만 버린 기기가 못 본 철 | 담음 + 알림 가 |
 | A/02~08을 받고 02를 최종본으로 / 접힌 최종본을 담는 새 판이 옴 | 권하는 문구가 없고 1쪽 경고가 나옴 |
 | 같은 쌍을 두 기기가 다른 시각으로 "중복 아님" / 합친 뒤 앱이 치운 충돌 / "병합 · " 이력만 다름 | 합친 판이 옛 판을 담음 |
-| 조사 이름·기관만 고친 새 판 | "설정만 다름", 같은 기기면 새 판이 대표 |
-| 같은 파일들을 여러 순서로 넣음 | 남은 판, 조사 연결, 6.4의 목록이 모두 같음 |
+| 조사 이름·기관만 고쳐 나중에 저장한 판 | "설정만 다름", 받은 순서와 상관없이 나중에 저장한 판이 대표 |
+| A 묶음, B 묶음, 딸린 자료를 여러 순서로 넣음 | 남은 판, 대표, 조사 연결, 6.4의 목록이 모두 같음 |
 | 제외한 판과 내용이 같은 파일이 다시 옴 | 함께 제외 |
 | 변경분 C/05를 받고 C/04가 최종 / 이력이 빈 철만 든 변경분 / 서가만 바뀐 변경분 | 모두 "들어 있지 않음" |
 | 서로 모르는 두 기기가 같은 서가의 실물 수를 30, 28로 적음 | 늦은 쪽이 담음 + 알림 나(30 → 28) |
@@ -609,7 +618,7 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 | 31 받는 중 임시 파일 | 감시에서 무시 |
 | 뒤 절반이 0인 파일을 감시에 둔 뒤 온전한 파일로 바꿈 | 격리 없이 새 판 하나 |
 
-**무작위 시험**: 기기 세 대가 새 철·고침·지움·확정·점검·번호 바꾸기·되돌리기·시계 오차를 섞어 일하고 서로 합치게 한 뒤, 파일 쌍마다 따로 추적한 정답과 비교한다. 정답의 뜻: A에서 한 **철 작업**은 모두 B의 이력에 있거나, B의 충돌·버림 결정에 나타나야 한다. A에서 바꾼 **설정**은 B에 그 값이 있거나, B에 더 늦게 정한 값이 있어야 한다. **틀린 "담음"은 0이어야 한다.** 버린 철과 진 설정값에는 알림이 붙어야 한다.
+**무작위 시험**: 기기 세 대가 새 철·고침·지움·확정·점검·번호 바꾸기·되돌리기·시계 오차를 섞어 일하고 서로 합치게 한 뒤, 파일 쌍마다 따로 추적한 정답과 비교한다. 정답의 뜻: A에서 한 **철 작업**은 모두 B의 이력에 있거나, B의 충돌·버림 결정에 나타나야 한다. A에서 바꾼 **설정**은 B에 그 값이 있거나, B에 더 늦게 정한 값이 있어야 한다. 앱이 합치지 않거나 받는 쪽에 없을 때만 받는 설정(`name, org, rk, lbl, boxCap, preset`)은 알림 나가 붙으면 맞는 것으로 본다. 받은 순서를 섞으면 남은 판이 더 뜨는 것은 괜찮지만 6.4의 목록에서 빠지는 자료가 있으면 안 된다. **틀린 "담음"은 0이어야 한다.** 버린 철과 진 설정값에는 알림이 붙어야 한다.
 
 **강제 종료**: 받는 중 아무 때나 100번 죽인다. "보관했습니다"라고 한 파일이 사라지거나 해시가 틀린 원본이 있으면 실패. 다시 시작한 뒤의 남은 판이 끄지 않았을 때와 같아야 한다. 복원 전환 앞뒤에서도 죽여 본다. 쓰다 만 `arrivals.jsonl` 줄 뒤에 다른 파일을 받고 DB를 지운 뒤 이름을 되찾는지 본다. 없어진 원본을 다시 넣으면 되찾는지 본다.
 
@@ -663,9 +672,9 @@ DB 쓰기 연결은 하나만 둔다. 2만 철 파일을 받는 동안에도 다
 | 단계 | 내용 | 끝난 것으로 보는 기준 |
 |---|---|---|
 | 0 | 빈 화면만 뜨는 작은 설치본과 폴더판 | 사용자가 회사 PC에서 13.3의 1~3을 확인 |
-| 1 | 규칙 묶음, 보관소, 받기, 정리, 최종본 | 13.2의 포함 판정·손상 파일·강제 종료 시험 통과 |
-| 2 | 감시 폴더, 백업·복원 | 백업 시험 통과. **실제 자료는 이 단계 뒤부터 넣는다** |
-| 3 | 찾기, 비교 | 비교 정답, 찾기 속도 |
+| 1 | 규칙 묶음, 보관소, 받기, 정리, 최종본 | 13.2의 포함 판정, 손상 파일의 끌어놓기 줄, 받기 중 강제 종료 시험 통과 |
+| 2 | 감시 폴더, 백업·복원 | 손상 파일의 감시 줄, 백업 시험, 복원 전환 앞뒤의 강제 종료 시험 통과. **실제 자료는 이 단계 뒤부터 넣는다** |
+| 3 | 찾기, 비교 | 비교와 찾기 정답(D/12의 찾기 줄 포함), 찾기 속도 |
 | 4 | 결과 문서(인쇄·엑셀) | 집계 정답, 보안 시험 |
 | 5 | 설치판 마무리, 사용 안내 | 13.3 전부를 회사 PC에서 확인 |
 | 이후 | 사무실 서버로 옮기기 | 따로 설계 |
@@ -680,10 +689,10 @@ HTTP 주소와 화면 부품의 모양, 처리기와 본체 사이의 통신, �
 node:sqlite(SQLite 3.54.1)에서 만들어 제약과 5·6·8·9·10절의 흐름을 시험했다. 시각은 모두 밀리초 정수(UTC)다. 스키마 판은 `PRAGMA user_version`에 두고, 이전하기 전에 백업한다.
 
 - `version.head`: 조사에서 남은 판, `dev_head`: 그 기기에서 남은 판, `same_as`: 서로 담는 묶음의 대표(지문이 같으면 "같은 내용", 다르면 "설정만 다름"). `judged`가 0이면 앞의 세 값은 아직 뜻이 없다.
-- `coverage`, `item`, `summary`, `head`, `dev_head`는 원본에서 다시 만들 수 있는 값이다. 되살릴 수 없는 것은 최종본 지정, 제외, 이름·기관·기기 묶음, 딸린 자료 연결, 접수와 기록이며 백업이 지킨다.
+- `coverage`, `attachment_coverage`, `item`, `summary`, `head`, `dev_head`는 원본에서 다시 만들 수 있는 값이다. 되살릴 수 없는 것은 최종본 지정, 제외, 이름·기관·기기 묶음, 딸린 자료 연결, 접수와 기록이며 백업이 지킨다.
 - `item`은 파일의 줄마다 하나다. 번호와 계통이 같은 줄이 둘 있어도 `seq`로 구별해 둘 다 찾을 수 있다.
 - `item.shelf`는 적힌 서가, `shelf_now`는 `locOf`의 값이다.
-- `aside`는 제외와 "확인함"의 기록이다. 대상은 판, 원본, 기기 가운데 하나다. 대상마다 가장 늦은 줄이 지금 상태다. 남은 판·찾기·경고는 지문까지 본 `version_aside`를 쓴다.
+- `aside`는 제외와 "확인함"의 기록이다. 대상은 판, 원본, 기기, 감시 파일의 한 변경(`watch_key` = `root_id|rel|mtime`) 가운데 하나다. 대상마다 가장 늦은 줄이 지금 상태다. 남은 판·찾기·경고는 지문까지 본 `version_aside`를 쓴다.
 - 못 받은 기기도 `devs`를 보고 `device`에 적어 둔다. 그래야 "확인함"을 달 수 있다.
 - `quarantine`은 원본에서 다시 만들 수 있지만 `linked_by='사람'`인 줄의 조사 연결은 되살릴 수 없다.
 - `receipt.result`는 처리 결과가 정해진 뒤에 한 번만 적는다. 격리한 파일을 나중에 다시 처리하면 `source='다시 처리'`로 새 줄을 더한다.
@@ -721,6 +730,7 @@ CREATE TABLE version(
   same_as INTEGER REFERENCES version(id),
   head INTEGER NOT NULL DEFAULT 0, dev_head INTEGER NOT NULL DEFAULT 0,
   rules TEXT NOT NULL, summary TEXT NOT NULL, judged INTEGER NOT NULL DEFAULT 0,
+  items_ready TEXT,
   FOREIGN KEY(survey_id, dev_id) REFERENCES device(survey_id, dev_id));
 CREATE INDEX version_survey ON version(survey_id, head);
 CREATE INDEX version_fp ON version(survey_id, fp);
@@ -747,7 +757,7 @@ CREATE TABLE item(
   state TEXT NOT NULL CHECK(state IN('목록','삭제','번호 겹침')), hay TEXT NOT NULL,
   PRIMARY KEY(version_id, seq)) WITHOUT ROWID;
 CREATE TABLE attachment(
-  sha256 TEXT PRIMARY KEY REFERENCES blob(sha256), sid_hint TEXT, survey_id INTEGER REFERENCES survey(id),
+  sha256 TEXT PRIMARY KEY REFERENCES blob(sha256), sid_hint TEXT, survey_id INTEGER REFERENCES survey(id), dev_id TEXT,
   kind TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0, suggest TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE quarantine(
   sha256 TEXT PRIMARY KEY REFERENCES blob(sha256), sid_hint TEXT, survey_id INTEGER REFERENCES survey(id),
@@ -755,20 +765,25 @@ CREATE TABLE quarantine(
   CHECK((survey_id IS NULL)=(linked_by IS NULL)));
 CREATE TABLE aside(
   id INTEGER PRIMARY KEY, version_id INTEGER REFERENCES version(id), sha256 TEXT REFERENCES blob(sha256),
-  survey_id INTEGER, dev_id TEXT,
+  survey_id INTEGER, dev_id TEXT, watch_key TEXT,
   is_on INTEGER NOT NULL CHECK(is_on IN(0,1)), reason TEXT NOT NULL, at INTEGER NOT NULL,
   actor TEXT NOT NULL REFERENCES users(id), prev_id INTEGER UNIQUE REFERENCES aside(id),
   FOREIGN KEY(survey_id, dev_id) REFERENCES device(survey_id, dev_id),
   CHECK((survey_id IS NULL)=(dev_id IS NULL)),
-  CHECK((version_id IS NOT NULL)+(sha256 IS NOT NULL)+(dev_id IS NOT NULL)=1),
+  CHECK((version_id IS NOT NULL)+(sha256 IS NOT NULL)+(dev_id IS NOT NULL)+(watch_key IS NOT NULL)=1),
   CHECK(is_on=0 OR length(trim(reason))>0));
 CREATE UNIQUE INDEX aside_first_v ON aside(version_id) WHERE prev_id IS NULL AND version_id IS NOT NULL;
 CREATE UNIQUE INDEX aside_first_b ON aside(sha256) WHERE prev_id IS NULL AND sha256 IS NOT NULL;
 CREATE UNIQUE INDEX aside_first_d ON aside(survey_id, dev_id) WHERE prev_id IS NULL AND dev_id IS NOT NULL;
+CREATE UNIQUE INDEX aside_first_w ON aside(watch_key) WHERE prev_id IS NULL AND watch_key IS NOT NULL;
 CREATE VIEW aside_now AS SELECT a.* FROM aside a
   WHERE a.is_on=1 AND NOT EXISTS(SELECT 1 FROM aside b WHERE b.prev_id = a.id);
 CREATE VIEW version_aside AS SELECT DISTINCT v.id FROM version v
   JOIN version x ON x.survey_id=v.survey_id AND x.fp=v.fp JOIN aside_now a ON a.version_id=x.id;
+CREATE TABLE attachment_coverage(
+  holder INTEGER NOT NULL REFERENCES version(id), sha256 TEXT NOT NULL REFERENCES attachment(sha256),
+  result TEXT NOT NULL CHECK(result IN('담음','확인 필요','안 담음')), detail TEXT NOT NULL DEFAULT '{}',
+  rules TEXT NOT NULL, PRIMARY KEY(holder, sha256));
 CREATE TABLE document(
   id INTEGER PRIMARY KEY, survey_id INTEGER NOT NULL REFERENCES survey(id),
   final_id INTEGER NOT NULL REFERENCES final_mark(id), version_id INTEGER NOT NULL REFERENCES version(id),
@@ -778,7 +793,7 @@ CREATE TABLE document(
 CREATE TABLE watch_root(id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE, slow INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE watch_file(
   root_id INTEGER NOT NULL REFERENCES watch_root(id), rel TEXT NOT NULL,
-  size INTEGER, mtime INTEGER, state TEXT NOT NULL CHECK(state IN('기다림','완료','격리','무시')),
+  size INTEGER, mtime INTEGER, state TEXT NOT NULL CHECK(state IN('기다림','완료','격리','무시','사라짐')),
   tries INTEGER NOT NULL DEFAULT 0, next_at INTEGER, last_read INTEGER, sha256 TEXT, note TEXT,
   PRIMARY KEY(root_id, rel));
 CREATE TABLE backup_run(
@@ -802,7 +817,7 @@ CREATE TRIGGER aside_no_update BEFORE UPDATE ON aside BEGIN SELECT RAISE(ABORT,'
 CREATE TRIGGER aside_no_delete BEFORE DELETE ON aside BEGIN SELECT RAISE(ABORT,'추가만 가능'); END;
 CREATE TRIGGER aside_same_target BEFORE INSERT ON aside
   WHEN new.prev_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM aside p WHERE p.id=new.prev_id AND p.version_id IS new.version_id
-    AND p.sha256 IS new.sha256 AND p.survey_id IS new.survey_id AND p.dev_id IS new.dev_id)
+    AND p.sha256 IS new.sha256 AND p.survey_id IS new.survey_id AND p.dev_id IS new.dev_id AND p.watch_key IS new.watch_key)
   BEGIN SELECT RAISE(ABORT,'다른 대상의 기록'); END;
 CREATE TRIGGER aside_not_final BEFORE INSERT ON aside
   WHEN new.is_on=1 AND EXISTS(SELECT 1 FROM final_now f JOIN version v ON v.id=f.version_id
