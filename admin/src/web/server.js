@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { sign, verify } = require('../ticket');
+const { verify, prove } = require('../ticket');
 const { ACTS } = require('./authz');
 const { same } = require('./session');
 
@@ -157,7 +157,7 @@ function createServer({
   // 같은 번호를 쓰는 다른 프로그램과 가리도록 열쇠를 안다는 증거를 답한다
   function ping(req, res) {
     checkLauncher(req);
-    sendJson(res, { ok: true, proof: sign(ticketKey, now()) });
+    sendJson(res, { ok: true, proof: prove(ticketKey, req.headers['x-shelf-launcher']) });
   }
 
   function stop(req, res) {

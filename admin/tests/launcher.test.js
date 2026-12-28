@@ -73,11 +73,11 @@ const occupy = async (t, port, s = net.createServer()) => {
 };
 
 test('강제 종료 뒤 다른 프로그램이 그 포트를 써도 새 서버가 열림', async t => {
-  // 답 없이 붙잡는 것, 무엇에나 200을 주는 것, 받은 서명을 그대로 돌려주는 것
   const strangers = [
-    () => net.createServer(s => t.after(() => s.on('error', () => {}).destroy())),
-    () => http.createServer((req, res) => res.end('{"ok":true}')),
-    () => http.createServer((req, res) => res.end(JSON.stringify({ ok: true, proof: req.headers['x-shelf-launcher'] }))),
+    () => net.createServer(s => t.after(() => s.on('error', () => {}).destroy())), // 답 없이 붙잡음
+    () => net.createServer(s => s.on('error', () => {}).end('HTTP/1.1 101 OK\r\nConnection: upgrade\r\nUpgrade: x\r\n\r\n')),
+    // 무엇에나 200
+    ...['{"ok":true}', '<html>ok</html>', '', '{"ok":tr', 'null'].map(text => () => http.createServer((req, res) => res.end(text))),
   ];
   for (const stranger of strangers) {
     const h = home(t);
@@ -146,6 +146,28 @@ test('60초가 지나도 켜지지 않으면 이유를 말하고, 그동안 서�
   const silent = () => { count++; return Object.assign(new EventEmitter(), { unref() {}, pid: 1 }); };
   await assert.rejects(ensureServer({ home: home(t), spawn: silent, ...fast() }), /60초/);
   assert.equal(count, 1);
+});
+
+test('열쇠를 모르는 프로그램은 받은 서명으로 답을 꾸며도 믿지 않음', async t => {
+  const silent = () => Object.assign(new EventEmitter(), { unref() {}, pid: 1 });
+  for (const trick of [
+    got => ({ proof: got }),
+    got => ({ proof: got, signature: 'x' }),
+    (got, before) => ({ proof: before }), // 바로 앞 물음의 서명
+    (got, before) => ({ proof: before, signature: before }),
+  ]) {
+    let before, asked = 0;
+    const s = await occupy(t, 0, http.createServer((req, res) => {
+      const got = req.headers['x-shelf-launcher'];
+      res.end(JSON.stringify({ ok: true, ...trick(got, before) }));
+      before = got;
+      asked++;
+    }));
+    const h = home(t);
+    writeRun(h, { port: s.address().port, key: 'K', pid: 1, startedAt: 1 });
+    await assert.rejects(ensureServer({ home: h, spawn: silent, ...fast() }), /60초/);
+    assert.ok(asked > 2);
+  }
 });
 
 test('띄운 서버가 곧바로 죽거나 띄울 수 없으면 기다리지 않고 말함', async t => {
@@ -383,6 +405,34 @@ test('프로그램 파일이 빠져 있으면 그렇다고 말함', async t => {
   child.stdout.setEncoding('utf8').on('data', d => { said += d; });
   assert.notEqual(await new Promise(done => child.on('close', done)), 0);
   assert.match(said, /열지 못했습니다[^]*파일이 빠져/);
+});
+
+// 설치기는 --stop이 3이면 멈추고, 0도 3도 아니면 제가 가져온 성한 실행기로 다시 묻는다(installer/admin.nsi)
+test('파일이 빠진 실행기의 --stop은 3이 아니고, 성한 실행기는 켜진 서버를 끝냄', async t => {
+  const h = home(t), dir = tmpHome(t);
+  for (const part of ['src', 'launcher']) fs.cpSync(path.join(__dirname, '..', part), path.join(dir, part), { recursive: true });
+  fs.rmSync(path.join(dir, 'src', 'home.js'));
+  const damaged = () => new Promise(done => spawn(process.execPath,
+    ['--disable-warning=ExperimentalWarning', path.join(dir, 'launcher', 'launcher.js'), '--stop'],
+    { env: { ...process.env, SHELF_ADMIN_HOME: h }, stdio: 'ignore' }).on('close', done));
+  assert.equal(await damaged(), 1);
+  assert.equal(await runLauncher(h, '--stop'), 0);
+  await ensureServer({ home: h });
+  assert.equal(await damaged(), 1);
+  assert.equal(isRunning(h), true);
+  assert.equal(await runLauncher(h, '--stop'), 0);
+  assert.equal(isRunning(h), false);
+});
+
+test('잠금 파일이 깨졌을 때 --stop: 켜진 서버는 끝내고, 꺼져 있으면 3이 아님', async t => {
+  const h = home(t), file = path.join(h, 'instance.lock.db'), junk = Buffer.alloc(4096, 'x');
+  await ensureServer({ home: h });
+  fs.writeFileSync(file, junk);
+  assert.equal(isRunning(h), true); // 잡고 있는 서버가 있으면 내용을 보기 전에 안다
+  assert.notEqual(await runLauncher(h, '--stop'), 3);
+  assert.equal(readRun(h), null);
+  fs.writeFileSync(file, junk);
+  assert.equal(await runLauncher(h, '--stop'), 1);
 });
 
 test('run.json이 이상해도 멈추지 않음', async t => {

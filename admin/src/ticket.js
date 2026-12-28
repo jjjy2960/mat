@@ -30,4 +30,7 @@ function verify(key, text, now, used) {
   return true;
 }
 
-module.exports = { sign, verify };
+// 열쇠를 안다는 증거. 받은 서명마다 다르므로 전에 받은 것을 되돌려 줄 수 없고, 서명으로도 쓸 수 없다
+const prove = (key, signature) => mac(key, `proof:${signature}`);
+
+module.exports = { sign, verify, prove };

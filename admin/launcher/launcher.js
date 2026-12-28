@@ -3,7 +3,8 @@
 //   (없음)         열기
 //   --no-open      서버만 띄움
 //   --foreground   서버를 이 창에서 돌림. 숨겨서 띄우는 것이 막힌 PC용
-//   --stop         끝내기. 60초 안에 꺼지면 종료 코드 0, 아니면 3
+//   --stop         끝내기. 60초 안에 꺼지면(꺼져 있으면) 종료 코드 0, 꺼지지 않으면 3.
+//                  그 밖의 코드는 켜져 있는지 알 수 없다는 뜻이다(파일이 빠졌거나 잠금 파일을 읽지 못함)
 //   --pause        끝날 때 Enter를 기다림(글을 읽을 수 있게)
 const fs = require('node:fs');
 const http = require('node:http');
@@ -51,10 +52,12 @@ function tryRead(read, dir) {
   }
 }
 
-// run.json에 적힌 서버에게 서명해서 묻는다. 200이면 답의 JSON, 아니면 null
-function ask(run, action, now) {
+// run.json에 적힌 서버에게 서명해서 묻는다. 200이고 JSON이면 보낸 서명과 답, 아니면 null.
+// 답은 남의 것일 수 있으므로 보낸 서명과 섞지 않는다
+async function ask(run, action, now) {
+  let signature;
   const request = new Promise((done, fail) => {
-    const signature = ticket.sign(run.key, now());
+    signature = ticket.sign(run.key, now());
     const req = http.request({
       host: '127.0.0.1', port: run.port, method: 'POST', path: `/launcher/${action}`, agent: false,
       headers: { 'x-shelf-launcher': signature, 'content-length': 0 }, signal: AbortSignal.timeout(ANSWER_WAIT),
@@ -63,20 +66,24 @@ function ask(run, action, now) {
       res.setEncoding('utf8').on('error', fail).on('data', d => {
         text += d;
         if (text.length > 10000) req.destroy(new Error('이 프로그램의 답이 아님'));
-      }).on('end', () => done(res.statusCode === 200 ? { signature, ...JSON.parse(text) } : null));
+      }).on('end', () => done({ status: res.statusCode, text }));
     });
-    req.on('error', fail).end();
+    // 답도 오류도 없이 닫히기도 한다(101로 답하는 프로그램)
+    req.on('error', fail).on('close', () => fail(new Error('답이 없음'))).end();
   });
-  return request.catch(() => null);
+  try {
+    const { status, text } = await request;
+    return status === 200 ? { signature, answer: JSON.parse(text) } : null;
+  } catch {
+    return null;
+  }
 }
 
-// 살아 있고, 정말로 이 열쇠를 아는 서버인가. 다른 프로그램이 같은 번호를 쓸 수 있다
+// 살아 있고, 정말로 이 열쇠를 아는 서버인가. 다른 프로그램이 같은 번호를 쓸 수 있다.
+// 증거는 이번에 보낸 서명에 대한 것이어야 한다. 서명을 되돌려 준 것이나 전에 받은 것은 증거가 아니다
 async function isOurs(run, now) {
-  const answer = await ask(run, 'ping', now);
-  if (!answer) return false;
-  const used = new Map();
-  ticket.verify(run.key, answer.signature, now(), used); // 보낸 서명을 그대로 돌려준 것은 증거가 아니다
-  return ticket.verify(run.key, answer.proof, now(), used);
+  const heard = await ask(run, 'ping', now);
+  return heard !== null && heard.answer?.proof === ticket.prove(run.key, heard.signature);
 }
 
 // 서버를 띄운다. ended는 끝난 뒤에 채워진다: {at, code} 또는 {at, error}

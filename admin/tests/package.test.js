@@ -116,5 +116,14 @@ test('설치 스크립트: 자료를 통째로 지우는 줄이 없고 프로그
   const removed = code.join('\n').match(/RMDir \/r "[^"]+"/g);
   const allowed = /^RMDir \/r "(\$INSTDIR\\(program|program\.new|program\.old|browser|log|\$1)|\$SMPROGRAMS\\\$\{APPNAME\})"$/;
   for (const line of removed) assert.match(line, allowed);
-  assert.equal(code.filter(line => /^\s*File /.test(line)).length, 1);
+  // 파일을 푸는 자리는 둘: program.new와, 끝나면 저절로 지워지는 $PLUGINSDIR
+  const placed = [...code.join('\n').matchAll(/SetOutPath "([^"]+)"\n(?:\s*ClearErrors\n)?\s*File /g)].map(m => m[1]);
+  assert.deepEqual(placed, ['$PLUGINSDIR\\stop', '$INSTDIR\\program.new']);
+  assert.equal(code.filter(line => /^\s*File /.test(line)).length, placed.length);
+});
+
+test('설치 스크립트: 깔린 실행기가 고장 나도 설치와 제거를 막지 않음. 못 끝냈을 때(3)만 멈춤', () => {
+  const nsi = fs.readFileSync(path.join(__dirname, '..', 'installer', 'admin.nsi'), 'utf8');
+  const after = [...nsi.matchAll(/!insertmacro StopServer\n\s*(.+)/g)].map(m => m[1]);
+  assert.deepEqual(after, ['${If} $0 == 3', '${If} $0 == 3']);
 });

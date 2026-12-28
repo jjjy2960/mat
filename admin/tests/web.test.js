@@ -10,7 +10,7 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { APP_VERSION } = require('../src/constants');
 const { openHome, readRun, readStartError, logError, testSetting } = require('../src/home');
-const { sign, verify } = require('../src/ticket');
+const { sign, prove } = require('../src/ticket');
 const { startApp } = require('../src/app');
 const { createServer, HttpError, SENT } = require('../src/web/server');
 const { makeSessions } = require('../src/web/session');
@@ -316,8 +316,8 @@ test('살아 있는지 묻는 길: 서명만 보고, 열쇠를 안다는 증거�
   assert.equal(statusOf(text), 200);
   assert.doesNotMatch(text, /set-cookie/i);
   const { proof } = JSON.parse(text.split('\r\n\r\n')[1]);
-  assert.equal(verify(a.key, proof, now(), new Map()), true);
-  assert.notEqual(proof, once['x-shelf-launcher']);
+  assert.equal(proof, prove(a.key, once['x-shelf-launcher'])); // 바로 이 물음에 대한 증거
+  assert.notEqual(proof, prove('다른 열쇠', once['x-shelf-launcher']));
   assert.equal(statusOf(await ping(once)), 403); // 서명은 한 번만
   assert.notEqual(readRun(a.home), null);
 });

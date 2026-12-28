@@ -63,17 +63,32 @@ VIAddVersionKey /LANG=1042 "LegalCopyright" "${APPNAME}"
   Quit
 !macroend
 
-; 이미 깔린 실행기로 서버를 끝낸다. $0이 0이면 파일을 바꿔도 된다
+; 이미 깔린 실행기로 서버를 끝낸다. $0이 3이면 켜져 있는데 끝내지 못한 것이다. 아니면 파일을 바꿔도 된다.
+; 0도 3도 아니면 깔린 것이 고장 나 켜져 있는지 모르는 것이다(백신이 파일을 지움). 고장 난 것을 고치거나 지울 수 있어야
+; 하므로 멈추지 않고, 가져온 성한 실행기를 임시 폴더에 풀어 다시 묻는다. 그래도 모르면 쓰는 중일 때 아래의 이름 바꾸기가 막힌다.
+; node.exe는 깔린 것을 쓴다. 그것이 없거나 실행되지 않으면 그것으로 켠 서버도 없다
 !macro StopServer
   StrCpy $0 0
   ${If} ${FileExists} "$INSTDIR\program\node.exe"
-  ${AndIf} ${FileExists} "$INSTDIR\program\launcher\launcher.js"
     DetailPrint "켜져 있으면 끝내는 중입니다. 60초까지 기다립니다."
-    ClearErrors
-    ExecWait '"$INSTDIR\program\node.exe" ${NODEARGS} --stop' $0
-    ${If} ${Errors}
-      StrCpy $0 0 ; node.exe를 실행할 수 없는 PC. 쓰는 중이면 아래의 이름 바꾸기가 막힌다
+    !insertmacro AskStop "$INSTDIR\program"
+    ${If} $0 != 0
+    ${AndIf} $0 != 3
+      InitPluginsDir
+      SetOutPath "$PLUGINSDIR\stop"
+      File /r /x node.exe "${STAGE}\*.*"
+      SetOutPath "$INSTDIR"
+      !insertmacro AskStop "$PLUGINSDIR\stop"
     ${EndIf}
+  ${EndIf}
+!macroend
+
+; FOLDER의 실행기에게 끝내 달라고 한다. $0은 종료 코드, node.exe가 실행되지 않으면 -1
+!macro AskStop FOLDER
+  ClearErrors
+  ExecWait '"$INSTDIR\program\node.exe" --disable-warning=ExperimentalWarning "${FOLDER}\launcher\launcher.js" --stop' $0
+  ${If} ${Errors}
+    StrCpy $0 -1
   ${EndIf}
 !macroend
 
@@ -113,8 +128,8 @@ Section "install"
   ${EndIf}
 
   !insertmacro StopServer
-  ${If} $0 != 0
-    !insertmacro Fail 3 "프로그램을 끝낸 뒤 다시 해 주세요(번호 $0).$\r$\n$\r$\n바뀐 것은 없습니다. 시작 메뉴의 [프로그램 끝내기]가 되지 않으면 PC를 다시 켠 뒤 해 주세요."
+  ${If} $0 == 3
+    !insertmacro Fail 3 "프로그램을 끝낸 뒤 다시 해 주세요.$\r$\n$\r$\n바뀐 것은 없습니다. 시작 메뉴의 [프로그램 끝내기]가 되지 않으면 PC를 다시 켠 뒤 해 주세요."
   ${EndIf}
 
   RMDir /r "$INSTDIR\program.old"
@@ -206,8 +221,8 @@ FunctionEnd
 Section "Uninstall"
   SetOutPath "$INSTDIR"
   !insertmacro StopServer
-  ${If} $0 != 0
-    !insertmacro Fail 3 "프로그램을 끝낸 뒤 다시 해 주세요(번호 $0).$\r$\n$\r$\n지운 것은 없습니다. 시작 메뉴의 [프로그램 끝내기]가 되지 않으면 PC를 다시 켠 뒤 해 주세요."
+  ${If} $0 == 3
+    !insertmacro Fail 3 "프로그램을 끝낸 뒤 다시 해 주세요.$\r$\n$\r$\n지운 것은 없습니다. 시작 메뉴의 [프로그램 끝내기]가 되지 않으면 PC를 다시 켠 뒤 해 주세요."
   ${EndIf}
   RMDir /r "$INSTDIR\program.old"
   ${If} ${FileExists} "$INSTDIR\program\*.*"
