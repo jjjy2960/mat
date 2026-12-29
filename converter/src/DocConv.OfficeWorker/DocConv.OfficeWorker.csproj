@@ -1,14 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
-  </ItemGroup>
-
+  <!-- 다듬기(trim)나 AOT로 배포하면 COM 자동화가 꺼지므로 쓰지 않는다. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishTrimmed>false</PublishTrimmed>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DocConv.Documents\Office\Shared\*.cs" LinkBase="Shared" />
+  </ItemGroup>
 
 </Project>

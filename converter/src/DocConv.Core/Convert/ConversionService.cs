@@ -195,7 +195,8 @@ public sealed class ConversionService
                 var stage = await StageAsync(final, input, job.Target, route.ToPdf is null ? 0 : 0.6, 0.95).ConfigureAwait(false);
                 if (!Accept(final, stage, keepIncomplete)) continue;
                 stage = await FitAsync(final, input, stage).ConfigureAwait(false);
-                var issues = before.Concat(stage.Issues).Select(i => i.Level == IssueLevel.Error ? i with { Level = IssueLevel.Warning } : i).Concat(Simplified(route.First));
+                var issues = before.Concat(stage.Issues).Select(i => i.Level == IssueLevel.Error ? i with { Level = IssueLevel.Warning } : i).ToList();
+                if (issues.All(i => i.Code != "BuiltInHwp")) issues.AddRange(Simplified(route.First)); // LibreOffice는 스스로 더 센 말로 알린다
                 return new(stage.Files, engine.Length > 0 ? engine : stage.Engine, [.. issues.DistinctBy(i => (i.Code, i.Message))]);
             }
             return null;

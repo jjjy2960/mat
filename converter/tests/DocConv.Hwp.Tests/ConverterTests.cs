@@ -28,8 +28,7 @@ public sealed class ConverterTests(EngineFixture engine) : Workspace, IClassFixt
         var result = await converter.ConvertAsync(Request(source, OutputFormat.Pdf), new Collect(progress), CancellationToken.None);
 
         Assert.True(result.Success, string.Join(" ", result.Issues));
-        Assert.Equal("rhwp", result.Engine);
-        Assert.Contains(result.Issues, i => i is { Level: IssueLevel.Info, Code: "simplified" });
+        Assert.Equal("내장 HWP 엔진", result.Engine);
         Assert.DoesNotContain(result.Issues, i => i.Level == IssueLevel.Warning);
         Assert.Equal(1, progress[^1]);
 

@@ -1,10 +1,6 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {
-      "docconv.core": {
-        "type": "Project"
-      }
-    }
+    "net10.0-windows7.0": {}
   }
 }

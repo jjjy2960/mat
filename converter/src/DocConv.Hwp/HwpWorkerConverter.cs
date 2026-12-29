@@ -61,7 +61,7 @@ public sealed class HwpWorkerConverter : IConverter, IDisposable
         if (reply is null) return failure!;
         if (!reply.Ok) return Fail(reply.ErrorCode ?? "engine-error", reply.Message ?? "내장 HWP 엔진이 이 문서를 처리하지 못했습니다.");
         if (reply.Files.Count == 0 || !reply.Files.All(f => IsInside(job.OutDir, f) && File.Exists(f))) return Fail("no-output", "내장 HWP 엔진이 결과 파일을 남기지 않았습니다.");
-        return new(true, reply.Files, EngineId, [.. Issues(request, reply)]);
+        return new(true, reply.Files, DisplayName, [.. Issues(request, reply)]);
     }
 
     /// <summary>
@@ -121,7 +121,6 @@ public sealed class HwpWorkerConverter : IConverter, IDisposable
 
     static IEnumerable<Issue> Issues(ConvertRequest request, WorkerReply reply)
     {
-        yield return new(IssueLevel.Info, "simplified", "간이 변환: 한글 프로그램과 쪽 나눔이나 글자 간격이 다를 수 있습니다.");
         if (request.Source.Encrypted) yield return new(IssueLevel.Info, "password-removed", "원본에는 여는 암호가 있지만 결과 파일에는 암호가 없습니다.");
         if (request.Target == OutputFormat.Hwpx) yield return new(IssueLevel.Warning, "hwpx-check", "HWPX로 바꾼 파일은 한글에서 열어 내용과 모양을 확인해 주세요.");
         if (request.Source.Kind is FileKind.Hwp3 or FileKind.HwpMl) yield return new(IssueLevel.Warning, "old-format", "오래된 형식이라 빠진 내용이 있을 수 있습니다. 결과를 원본과 비교해 주세요.");

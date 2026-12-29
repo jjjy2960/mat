@@ -1,10 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);wine/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DocConv.Documents\DocConv.Documents.csproj" />
+    <!-- 작업자는 윈도우 전용 실행 파일이라 참조할 수 없어 COM을 부르는 순서만 소스로 넣어 시험한다. -->
+    <Compile Include="..\..\src\DocConv.OfficeWorker\Apps\*.cs" LinkBase="Worker" />
   </ItemGroup>
 
 </Project>
