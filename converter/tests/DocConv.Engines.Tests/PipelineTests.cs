@@ -116,7 +116,7 @@ public sealed class PipelineTests : IDisposable
         new ImageService().Save(new RasterImage(w, h, pixels, 200), path, OutputFormat.Png, new ConvertOptions());
 
         var page = new EditPage(path, 0, new PageEdits { Stains = [new RectD(0.3, 0.3, 0.3, 0.4)] });
-        var r = await engines.Exporter.SaveAsync(new ExportRequest([page], OutputFormat.Png, new ConvertOptions(), Path.Combine(root, "결과"), "도장"));
+        var r = await engines.Exporter.SaveAsync(new ExportRequest([page], OutputFormat.Png, Path.Combine(root, "결과"), "도장", new ConvertOptions()));
         Assert.True(r.Saved);
         Assert.StartsWith("1쪽:", Assert.Single(r.Issues, i => i.Code == "stain-red-ink").Message);
         var saved = new ImageService().Load(r.Outputs[0]);
