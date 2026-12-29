@@ -2,6 +2,18 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "bblanchon.PDFium.Linux": {
+        "type": "Direct",
+        "requested": "[162.0.8244, 162.0.8244]",
+        "resolved": "162.0.8244",
+        "contentHash": "QfRWcZ5LSUJP/FsEXI8M+P15L1+MRQmFXtNXnGiD7wtJImg7sQrDU931guXhGIDVvmCrXh07X6W2Sk9k5suNDA=="
+      },
+      "bblanchon.PDFium.Win32": {
+        "type": "Direct",
+        "requested": "[162.0.8244, 162.0.8244]",
+        "resolved": "162.0.8244",
+        "contentHash": "bgOhiN1HRbDp0UUABq3e4ho9IUHmnpXm7mCfhADqD35DbfzkDyCZ11c02HVoHSIG9oIzyxzu7ZURgclA/v3n3g=="
+      },
       "docconv.core": {
         "type": "Project"
       }

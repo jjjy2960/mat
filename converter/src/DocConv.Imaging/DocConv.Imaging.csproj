@@ -1,13 +1,23 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
-  </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
+    <PackageReference Include="Magick.NET-Q16-x64" Version="[15.1.2]" />
+    <PackageReference Include="OpenCvSharp4" Version="[4.14.0.20261127]" />
+    <PackageReference Include="OpenCvSharp4.runtime.win.slim" Version="[4.14.0.20261127]" />
+    <InternalsVisibleTo Include="DocConv.Imaging.Tests" />
+  </ItemGroup>
+
+  <!-- 글자 표시에 쓰는 글꼴. 이 프로젝트를 쓰는 프로그램의 fonts 폴더로 따라간다. -->
+  <ItemGroup>
+    <None Include="..\..\assets\fonts\*" Link="fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

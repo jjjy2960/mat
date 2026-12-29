@@ -1,13 +1,19 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
-  </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
+    <!-- PDFium BSD-3-Clause/Apache-2.0, 묶음 Apache-2.0. Linux용은 시험과 명령줄에서 쓴다. -->
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="[162.0.8244]" />
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="[162.0.8244]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DocConv.Pdf.Tests" />
+  </ItemGroup>
 
 </Project>
