@@ -345,13 +345,14 @@ public partial class EditorView : UserControl
         int number = session.CurrentIndex + 1, count = session.Pages.Count;
         var now = tool;
         bool full = fullSize;
+        var notes = new List<Issue>();
         var busy = Task.Delay(300);
         var work = Task.Run(() =>
         {
             if (now == EditorTool.Corner) return (Bitmaps.From(renderer.Load(page.Page, full)), null, (RasterImage?)null);
             if (now == EditorTool.Crop) return (Bitmaps.From(renderer.Uncropped(page.Page, full)), null, null);
             var before = renderer.Before(page.Page, full);
-            var after = renderer.After(page.Page, full, number, count, withLayout: now == EditorTool.Layout);
+            var after = renderer.After(page.Page, full, number, count, withLayout: now == EditorTool.Layout, notes);
             return ((BitmapSource?)Bitmaps.From(before), (BitmapSource?)Bitmaps.From(after), (RasterImage?)after);
         });
         if (await Task.WhenAny(work, busy) == busy && version == renderVersion) BusyTag.Visibility = Visibility.Visible;
@@ -365,7 +366,7 @@ public partial class EditorView : UserControl
                 Aspect = (double)raster.Width / raster.Height;
                 SyncItems(page.Edits);
             }
-            StatusMessage.Text = "";
+            StatusMessage.Text = string.Join(" ", notes.Select(n => n.Message).Distinct());
             _ = ShowResolutionAsync(page, version);
         }
         catch (Exception ex)

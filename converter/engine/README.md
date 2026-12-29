@@ -29,7 +29,7 @@ powershell -ExecutionPolicy Bypass -File tools\build_all.ps1
 리눅스에서 만든 `engine/out` 폴더를 통째로 복사해 와도 된다. 그러면 파이썬과 `build_engine.ps1`이 필요 없다.
 
 - 관리자 권한, Visual Studio, 7-Zip, 자바는 필요 없다. MSI는 윈도우 기능(msi.dll, setupapi)으로 읽고, 자바는 받은 JDK 안의 jlink로 줄인다. `msiexec /a`는 쓰지 않는다.
-- `HwpGate.dll`은 32비트 gcc로 만들어 윈도우 스크립트는 만들지 않는다. 리눅스에서 `native/HwpGate/build.sh`로 만든 것을 `native\HwpGate\bin\HwpGate.dll`에 두면 들어간다. 없으면 경고하고 한글 연동의 승인 모듈만 빠진다.
+- `HwpGate.dll`은 32비트 gcc로 만들어 윈도우 스크립트는 만들지 않는다. 그래서 만든 것(약 14KB)을 `native/HwpGate/bin/`에 넣어 두었다. `HwpGate.c`를 고치면 리눅스에서 `native/HwpGate/build.sh`로 다시 만들어 함께 저장한다. 같은 소스로 만들면 같은 파일이 나온다.
 - `.sh`는 리눅스용이다. Git Bash에서는 `.ps1`을 부른다.
 
 ### 확인한 것과 아직인 것

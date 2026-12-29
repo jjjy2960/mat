@@ -2,8 +2,11 @@ using DocConv.Core;
 
 namespace DocConv.Session;
 
+/// <summary>편집기가 하지 않은 보정(도장이 든 얼룩 등)을 알림으로 돌려주는 그리기</summary>
+public delegate RasterImage RenderWithIssues(RasterImage source, PageEdits edits, int number, int count, IList<Issue> issues);
+
 /// <summary>쪽을 읽고 편집을 적용한다. 이미지와 PDF 쪽을 같은 방식으로 다룬다. 여러 스레드에서 불러도 된다.</summary>
-public sealed class PageRenderer(IImageService images, IPdfService pdf, IPageEditor editor)
+public sealed class PageRenderer(IImageService images, IPdfService pdf, IPageEditor editor, RenderWithIssues? renderWithIssues = null)
 {
     public const int PreviewLongSide = 2000;
     /// <summary>글자·선으로 된 PDF 쪽을 그림으로 바꿀 때의 dpi</summary>
@@ -92,11 +95,13 @@ public sealed class PageRenderer(IImageService images, IPdfService pdf, IPageEdi
     public RasterImage Before(EditPage page, bool full) =>
         editor.RenderGeometry(Load(page, full), Shape(page.Edits));
 
-    public RasterImage After(EditPage page, bool full, int number, int count, bool withLayout = true)
+    public RasterImage After(EditPage page, bool full, int number, int count, bool withLayout = true, IList<Issue>? issues = null)
     {
         var edits = CoordinateMap.ForRender(page.Edits);
         if (!withLayout) edits = edits with { Layout = null };
-        return editor.Render(Load(page, full), edits, number, count);
+        return issues is not null && renderWithIssues is not null
+            ? renderWithIssues(Load(page, full), edits, number, count, issues)
+            : editor.Render(Load(page, full), edits, number, count);
     }
 
     /// <summary>자르기를 고르는 화면: 자르기 전까지만 적용</summary>

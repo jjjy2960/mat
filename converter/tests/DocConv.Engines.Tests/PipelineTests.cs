@@ -1,6 +1,7 @@
 using DocConv.Core;
 using DocConv.Engines;
 using DocConv.Imaging;
+using DocConv.Session;
 
 namespace DocConv.Engines.Tests;
 
@@ -101,5 +102,24 @@ public sealed class PipelineTests : IDisposable
         using var plan = await engines.Planner.PrepareAsync(new SubmissionRequest(files, profile, BundleMode.OnePdf, new ConvertOptions()));
         Assert.True(plan.Ready, string.Join(" / ", plan.Issues));
         Assert.True(plan.TotalBytes <= small * 2 + 60_000);
+    }
+
+    [Fact]
+    public async Task 도장이_든_얼룩은_지우지_않고_저장할_때_쪽을_밝혀_알린다()
+    {
+        const int w = 600, h = 400;
+        var pixels = new byte[w * h * 3];
+        Array.Fill(pixels, (byte)245);
+        for (int y = 150; y < 250; y++)
+            for (int x = 200; x < 300; x++) (pixels[(y * w + x) * 3], pixels[(y * w + x) * 3 + 1], pixels[(y * w + x) * 3 + 2]) = (40, 40, 210);
+        string path = Path.Combine(root, "도장.png");
+        new ImageService().Save(new RasterImage(w, h, pixels, 200), path, OutputFormat.Png, new ConvertOptions());
+
+        var page = new EditPage(path, 0, new PageEdits { Stains = [new RectD(0.3, 0.3, 0.3, 0.4)] });
+        var r = await engines.Exporter.SaveAsync(new ExportRequest([page], OutputFormat.Png, new ConvertOptions(), Path.Combine(root, "결과"), "도장"));
+        Assert.True(r.Saved);
+        Assert.StartsWith("1쪽:", Assert.Single(r.Issues, i => i.Code == "stain-red-ink").Message);
+        var saved = new ImageService().Load(r.Outputs[0]);
+        Assert.True(saved.Bgr[(200 * w + 250) * 3 + 2] > saved.Bgr[(200 * w + 250) * 3] + 100, "도장이 남아 있어야 한다");
     }
 }

@@ -114,7 +114,7 @@ public sealed class PageExporter(PageRenderer renderer, IImageService images, IP
             {
                 if (rotations[i] is not null) continue;
                 ct.ThrowIfCancellationRequested();
-                var (image, hidden) = Draw(pages, i);
+                var (image, hidden) = Draw(pages, i, issues);
                 areas.AddRange(hidden.Select(a => new RedactedArea(i, a)));
                 yield return new(image, null, null);
                 progress.Report((i + 1.0) / pages.Count * 0.9);
@@ -168,7 +168,7 @@ public sealed class PageExporter(PageRenderer renderer, IImageService images, IP
         for (int i = 0; i < request.Pages.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
-            var (image, hidden) = Draw(request.Pages, i);
+            var (image, hidden) = Draw(request.Pages, i, issues);
             string path = Path.Combine(folder, $"{i:0000}.{OutputFormatInfo.Extension(request.Format)}");
             images.Save(image, path, request.Format, options);
             var saved = images.Load(path);
@@ -181,10 +181,12 @@ public sealed class PageExporter(PageRenderer renderer, IImageService images, IP
         return files;
     }
 
-    (RasterImage Image, IReadOnlyList<RectD> Hidden) Draw(IReadOnlyList<EditPage> pages, int index)
+    (RasterImage Image, IReadOnlyList<RectD> Hidden) Draw(IReadOnlyList<EditPage> pages, int index, List<Issue> issues)
     {
         var page = pages[index];
-        var image = renderer.After(page, full: true, index + 1, pages.Count);
+        var notes = new List<Issue>();
+        var image = renderer.After(page, full: true, index + 1, pages.Count, issues: notes);
+        issues.AddRange(notes.Select(n => n with { Message = $"{index + 1}쪽: {n.Message}" }));
         var hidden = HasMasks(page.Edits) ? maskAreas(renderer.Load(page, full: true), CoordinateMap.ForRender(page.Edits)) : [];
         return (image, hidden);
     }

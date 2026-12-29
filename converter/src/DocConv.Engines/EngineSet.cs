@@ -35,7 +35,8 @@ public sealed class EngineSet : IDisposable
         Paths = paths;
         Images = new ImageService();
         Pdf = new PdfService(Images);
-        Renderer = new(Images, Pdf, new PageEditor());
+        var editor = new PageEditor();
+        Renderer = new(Images, Pdf, editor, (source, edits, number, count, issues) => editor.Render(source, edits, number, count, issues));
         Exporter = new(Renderer, Images, Pdf, PageEditor.MaskAreasInResult, paths);
 
         var found = EngineLocation.Find(appDir);
