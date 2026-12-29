@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
+    <!-- PDFium BSD-3-Clause/Apache-2.0, 묶음 Apache-2.0. Linux용은 시험과 명령줄에서 쓴다. -->
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="[162.0.8244]" />
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="[162.0.8244]" />
+  </ItemGroup>
+
+  <!-- 윈도우에서 빌드한 폴더에서 바로 돌리거나 시험할 때 쓴다. 설치본은 engine\qpdf에 있어 게시할 때는 넣지 않는다. -->
+  <ItemGroup>
+    <None Include="..\..\engine\out\qpdf\*.dll" LinkBase="qpdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DocConv.Pdf.Tests" />
+  </ItemGroup>
+
+</Project>

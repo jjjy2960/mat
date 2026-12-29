@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- 한 번에 한 파일만 다룬다. 메모리를 적게 쓰는 쪽을 고른다. -->
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DocConv.Hwp.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ClearScript.V8" Version="[7.5.1.1]" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.win-x64" Version="[7.5.1.1]" />
+    <PackageReference Include="Microsoft.ClearScript.V8.Native.linux-x64" Version="[7.5.1.1]" />
+    <PackageReference Include="SkiaSharp" Version="[4.159.0]" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="[4.159.0]" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="[4.159.0]" />
+    <PackageReference Include="HarfBuzzSharp" Version="[15.0.0.100]" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Win32" Version="[15.0.0.100]" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="[15.0.0.100]" />
+  </ItemGroup>
+
+  <!-- rhwp는 fetch-rhwp.sh가 받는다(31MB라 저장소에 넣지 않는다). 없으면 빌드는 되고 엔진만 꺼진다. -->
+  <ItemGroup>
+    <None Include="rhwp\*.js;rhwp\*.wasm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="fonts\*.ttf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- SkiaSharp·HarfBuzz의 디버그 기호(131MB)는 함께 주지 않는다. -->
+  <Target Name="DropNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb'" />
+    </ItemGroup>
+  </Target>
+
+</Project>

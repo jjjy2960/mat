@@ -1,0 +1,83 @@
+# 엔진과 설치 도구의 판을 고정한다. 받은 파일의 SHA-256이 다르면 쓰지 않는다.
+# optional = yes: 받지 못해도 계속한다. 판을 올리면 licenses/THIRD_PARTY.md도 고친다.
+
+[libreoffice]
+version = 26.8.4
+file = LibreOffice_26.8.4_Win_x86-64.msi
+url = https://download.documentfoundation.org/libreoffice/stable/26.8.4/win/x86_64/LibreOffice_26.8.4_Win_x86-64.msi
+sha256 = ee44cbdb322e78eb730ccc4f6a3363443f71918b8ac7970dd3297a44da4588db
+note = Visual C++ 런타임(x64)도 이 안에서 꺼낸다
+
+[openjdk]
+version = 21.0.13.1
+file = microsoft-jdk-21.0.13.1-windows-x64.zip
+url = https://download.visualstudio.microsoft.com/download/pr/c7db485c-2083-4fc8-a5a9-2cf98504c914/b3fb2b4e521c24f2c4073cc642a9524d/microsoft-jdk-21.0.13.1-windows-x64.zip
+sha256 = 071c10e8e7fa62cfef83137b152f5f40e37012dd48e4d5586c5125667cf0b8de
+note = jlink로 필요한 모듈만 묶는다. aka.ms/download-jdk 주소는 같은 이름으로 다른 빌드를 준 적이 있어, 발표된 해시(…zip.sha256sum.txt)와 맞는 빌드의 고정 주소를 쓴다
+
+[h2orestart]
+version = 0.9.1
+file = H2Orestart-v0.9.1.oxt
+url = https://extensions.libreoffice.org/assets/downloads/7641/1798253913/H2Orestart-v0.9.1.oxt
+sha256 = cab574883b624d1218851b8f6e3ce53e83695db4e42b27c8a56b6aa8554e4115
+
+[h2orestart-src]
+version = 0.9.1
+file = H2Orestart-0.9.1-src.tar.gz
+url = https://github.com/ebandal/H2Orestart/archive/refs/tags/v0.9.1.tar.gz
+sha256 = 4dd5e2e6f04e56608dd9ac3e622bac595d5baf32b706bcd02b7e7f74721e0e36
+note = GPLv3라 소스를 함께 준다(engine/sources). 고치지 않은 원본
+
+[pikepdf]
+version = 10.20.0
+file = pikepdf-10.20.0-cp313-cp313-win_amd64.whl
+url = https://files.pythonhosted.org/packages/69/8e/953fb1662039b94335a09c3685c948fd2472052da0bf3e26ee078e02bbef/pikepdf-10.20.0-cp313-cp313-win_amd64.whl
+sha256 = be504e722546e682b7a9a9ced75bea0da6d7413e42ec2666a14b37cf3d97e468
+note = qpdf30.dll만 꺼낸다. pikepdf 자체는 넣지 않는다
+
+[fonts-nanum]
+version = 20250212
+file = fonts-nanum_20250212-1_all.deb
+url = https://deb.debian.org/debian/pool/main/f/fonts-nanum/fonts-nanum_20250212-1_all.deb
+sha256 = d1881800e57111fa5e034f1e7ef5fc3ff0f56ff2e63039146c309139e1055b30
+
+[font-batang]
+version = 6.0.1
+file = fontsource-batang-6.0.1.tgz
+url = https://registry.npmjs.org/@fontsource/batang/-/batang-6.0.1.tgz
+sha256 = bd7a4ddbaf1a8f405e609eff8aee80dba5ce80a3b39d16c4a499987c1bbeb21c
+note = 조각난 woff2를 하나의 ttf로 합친다(engine/fonts/build_fonts.py)
+
+[font-dotum]
+version = 6.0.1
+file = fontsource-dotum-6.0.1.tgz
+url = https://registry.npmjs.org/@fontsource/dotum/-/dotum-6.0.1.tgz
+sha256 = ea2adf71aea2ca36abe1e6d8adbe525e576036be3b2967c17de04e706d72aa20
+
+[font-gulim]
+version = 6.0.1
+file = fontsource-gulim-6.0.1.tgz
+url = https://registry.npmjs.org/@fontsource/gulim/-/gulim-6.0.1.tgz
+sha256 = f753818e621c0acb8e4e8e80a06bbe924ad78c0aa352ea35f370005eead5c6ac
+
+[font-gungsuh]
+version = 6.0.1
+file = fontsource-gungsuh-6.0.1.tgz
+url = https://registry.npmjs.org/@fontsource/gungsuh/-/gungsuh-6.0.1.tgz
+sha256 = 01412412806d97d6f28a1e5c6b9721b420eb641ed04a145de66fcd5f96493160
+
+[innosetup]
+version = 7.1.1
+file = tools.innosetup.7.1.1.nupkg
+url = https://api.nuget.org/v3-flatcontainer/tools.innosetup/7.1.1/tools.innosetup.7.1.1.nupkg
+sha256 = 116cc1548c861f2f9bb9aef9b3017ed834e49804b6435853a8b6ba2e8f76ba67
+note = 설치 파일을 만드는 도구. 프로그램에는 들어가지 않는다
+
+# 깃허브 배포본. 리눅스 컨테이너에서는 막혀 있어 PC에서 받는다(fetch on PC). 없으면 HWP는 LibreOffice로 바꾼다.
+[rhwp]
+version = 0.9.3
+file = rhwp-v0.9.3-windows-x86_64.zip
+url = https://github.com/edwardkim/rhwp/releases/download/v0.9.3/rhwp-v0.9.3-windows-x86_64.zip
+sha256 = 07054649e84507c05bd412fac9c95a45b002b36c6403e2b5efdb53df30b9ae8c
+optional = yes
+note = fetch on PC. 견주어 볼 때만 쓰는 명령줄 판(76MB)이다. 프로그램은 DocConv.HwpWorker 안의 rhwp(WASM)를 쓴다. 넣으려면: fetch 뒤에 rhwp를 적고 엔진을 다시 만든다

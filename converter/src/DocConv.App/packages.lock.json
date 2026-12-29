@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "bblanchon.PDFium.Linux": {
+        "type": "Transitive",
+        "resolved": "162.0.8244",
+        "contentHash": "QfRWcZ5LSUJP/FsEXI8M+P15L1+MRQmFXtNXnGiD7wtJImg7sQrDU931guXhGIDVvmCrXh07X6W2Sk9k5suNDA=="
+      },
+      "bblanchon.PDFium.Win32": {
+        "type": "Transitive",
+        "resolved": "162.0.8244",
+        "contentHash": "bgOhiN1HRbDp0UUABq3e4ho9IUHmnpXm7mCfhADqD35DbfzkDyCZ11c02HVoHSIG9oIzyxzu7ZURgclA/v3n3g=="
+      },
+      "Magick.NET-Q16-x64": {
+        "type": "Transitive",
+        "resolved": "15.1.2",
+        "contentHash": "T7QS1Z2GHySwppQTbuvZQ7PhuZVcAr5LznZpsba2adMw212k1cUgZFaZ5rOcyVwOinaXpr8ccpw0mhZ2EN1J7Q==",
+        "dependencies": {
+          "Magick.NET.Core": "15.1.2"
+        }
+      },
+      "Magick.NET.Core": {
+        "type": "Transitive",
+        "resolved": "15.1.2",
+        "contentHash": "M22/jgdjaHrV4Msda2fv3VHs1WPT1zfSzYtBSd2QBBJR37ovaK+pOEb0WDD3ouKfnaKR7ZyxsTbgbAJ07ARzBA=="
+      },
+      "OpenCvSharp4": {
+        "type": "Transitive",
+        "resolved": "4.14.0.20261127",
+        "contentHash": "3hryJS8kw169RQHyyr3RWgyFzgvz5G9w+VdLxzqv9NwsiZ/UeMTtL6kQEWjwNVsheaQDN4yeFtv9g9SD+ENS3Q=="
+      },
+      "OpenCvSharp4.runtime.win.slim": {
+        "type": "Transitive",
+        "resolved": "4.14.0.20261127",
+        "contentHash": "GG0qdQHaLEqGXnhRou4ofKYR4jdp1GWLfitDIycA4ACR79MqF1XFdw6J97jC5qB6c4hf3+iH6t2/ZnUWIFRnTg=="
+      },
+      "docconv.core": {
+        "type": "Project"
+      },
+      "docconv.documents": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )"
+        }
+      },
+      "docconv.engines": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )",
+          "DocConv.Documents": "[0.1.0, )",
+          "DocConv.Hwp": "[0.1.0, )",
+          "DocConv.Imaging": "[0.1.0, )",
+          "DocConv.Pdf": "[0.1.0, )",
+          "DocConv.Session": "[0.1.0, )"
+        }
+      },
+      "docconv.hwp": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )"
+        }
+      },
+      "docconv.imaging": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )",
+          "Magick.NET-Q16-x64": "[15.1.2, 15.1.2]",
+          "OpenCvSharp4": "[4.14.0.20261127, 4.14.0.20261127]",
+          "OpenCvSharp4.runtime.win.slim": "[4.14.0.20261127, 4.14.0.20261127]"
+        }
+      },
+      "docconv.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )",
+          "bblanchon.PDFium.Linux": "[162.0.8244, 162.0.8244]",
+          "bblanchon.PDFium.Win32": "[162.0.8244, 162.0.8244]"
+        }
+      },
+      "docconv.session": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )"
+        }
+      }
+    }
+  }
+}

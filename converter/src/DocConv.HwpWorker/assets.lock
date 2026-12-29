@@ -1,0 +1,28 @@
+# 저장소에 넣지 않고 받아 쓰는 것과 대체 글꼴의 원본. 형식은 engine/versions.lock과 같다.
+# SHA-256이 다르면 쓰지 않는다. rhwp의 판을 올리면 OpenError.cs의 문구도 확인한다.
+
+[rhwp-core]
+version = 0.9.3
+file = rhwp-core-0.9.3.tgz
+url = https://registry.npmjs.org/@rhwp/core/-/core-0.9.3.tgz
+sha256 = 6e4d77579599fedbe753af95303a3114b8e1126f20bb7aae6f2f891237334d8d
+note = rhwp.js와 rhwp_bg.wasm만 꺼낸다(fetch-rhwp.sh)
+
+[noto-sans-kr]
+version = 0.4.4
+file = noto-sans-kr-0.4.4.tgz
+url = https://registry.npmjs.org/@expo-google-fonts/noto-sans-kr/-/noto-sans-kr-0.4.4.tgz
+sha256 = fabc22bd03ec09aacd59377d912cf2f453ece85ac33599654665e72b83c06861
+note = fonts/build_fallback.py의 재료. 만든 글꼴은 저장소에 있다
+
+[noto-sans-symbols-2]
+version = 0.4.1
+file = noto-sans-symbols-2-0.4.1.tgz
+url = https://registry.npmjs.org/@expo-google-fonts/noto-sans-symbols-2/-/noto-sans-symbols-2-0.4.1.tgz
+sha256 = 3bf3d6333487df36e88d146e032a9ed8246617ca2dfe1513a8a382c3fad12ac4
+
+[noto-sans-math]
+version = 0.4.2
+file = noto-sans-math-0.4.2.tgz
+url = https://registry.npmjs.org/@expo-google-fonts/noto-sans-math/-/noto-sans-math-0.4.2.tgz
+sha256 = 652041ca903e7adcc1502a0621350526463e91416757310391370ff5f8fb3ce8

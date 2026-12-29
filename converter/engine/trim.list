@@ -1,0 +1,45 @@
+# LibreOffice 26.8.4(윈도우 x64)에서 화면 없는 변환에 필요 없는 것.
+# "- 지울 것", "+ 남길 것". 마지막에 맞은 줄이 이긴다. 바꾸면 꼭 build_engine → tools/smoke_wine.sh를 다시 돌린다.
+
+# 도움말·견본·확장
+- help/**
+- readmes/**
+- share/{extensions,gallery,template,wizards,autotext,firebird,Scripts,labels,wordbook,fingerprint,classification,tipoftheday,skia,toolbarmode,sdbc,numbertext,opencl}/**
++ share/extensions/H2Orestart/**
+- share/dtd/officedocument/**
+
+# 언어: 한국어와 영어만
+- program/resource/*/**
++ program/resource/{ko,common,en-US}/**
+- share/registry/Langpack-*
++ share/registry/Langpack-{ko,en-US}.xcd
+- share/registry/res/**
++ share/registry/res/*_{ko,en-US}.xcd
+- share/config/images_*.zip
++ share/config/images_colibre.zip
+- share/registry/{librelogo,onlineupdate}.xcd
+
+# 파이썬(매크로)
+- program/python-core*/**
+- program/python*.dll
+- program/{python.exe,pythonloader.py,pyuno.pyd}
+- program/pyuno*
+- program/pythonloader*
+- program/*.{py,pyi}
+- program/services/{pyuno,scriptproviderforpython}.rdb
+
+# 데이터베이스·풀이기·갱신·셸·닷넷·ActiveX·오류 보고
+- program/{wizards,shlxthdl,opencl,intl}/**
+- program/{Engine12,ib_util,fbclient,postgresql-sdbc-impllo,libpq,hsqldb}.dll
+- program/{so_activex,inprocserv,updchklo,updatecheckuilo,PresentationMinimizerlo,officebean}.dll
+- program/cli_*
+- program/policy.1.0.cli_*
+- program/spsupp*
+- program/updater*
+- program/{minidump_upload,update_service,mar,quickstart,odbcconfig,opencltest,twain32shim,senddoc,gengal,uno,unoinfo,regview,gpgme-w32spawn}.exe
+- program/{sbase,scalc,sdraw,simpress,smath,sweb,swriter}.exe
+- program/intro*.png
+
+# 자바: H2Orestart에 필요한 것만 남김
+- program/classes/{hsqldb,sdbc_hsqldb,smoketest,bsh,js,flow-engine,sac,commonwizards,form,query,table,java_websocket,liblayout,officebean}.jar
+- program/classes/{report*,Script*,flute*,lib*-1.*}.jar
