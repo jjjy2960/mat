@@ -65,6 +65,23 @@ public sealed class PaletteAndRuntimeTests : IDisposable
         Assert.Equal(raised.Select((_, i) => Pick(raised, i % w, i / w, 1 - size, false)).ToArray(), Closing.Apply(gray, w, h, size));
     }
 
+    /// <summary>갑자기 꺼져도 다음 시작 때 지워지도록, 넘친 화소는 작업 폴더에만 쓴다.</summary>
+    [Fact]
+    public void Pixels_over_the_memory_limit_go_to_the_work_folder()
+    {
+        MagickSetup.Ensure();
+        var (memory, before) = (ResourceLimits.Memory, Directory.GetFiles(Path.GetTempPath(), "magick-*"));
+        try
+        {
+            ResourceLimits.Memory = 1 << 20;
+            using var image = new MagickImage(MagickColors.White, 2000, 2000);
+            var mine = Directory.GetDirectories(AppPaths.Default.WorkRoot, Environment.ProcessId + "-*");
+            Assert.Contains(mine, d => Directory.GetFiles(d, "magick-*").Length > 0);
+            Assert.Empty(Directory.GetFiles(Path.GetTempPath(), "magick-*").Except(before));
+        }
+        finally { ResourceLimits.Memory = memory; }
+    }
+
     [Fact]
     public void Leaves_no_temp_files_behind()
     {

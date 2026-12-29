@@ -21,7 +21,6 @@ internal sealed record Route(ProfileKind Profile, string Extension, string? Impo
 internal static class LibreOfficeRoutes
 {
     // 구분자 쉼표(44), 따옴표(34), UTF-8(76). 마지막 -1은 시트마다 파일 하나씩.
-    private const string CsvImport = "Text - txt - csv (StarCalc):44,34,76,1,,1042";
     private const string CsvExport = "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false,-1";
 
     private static readonly Dictionary<FileKind, (string App, string Extension)> Sources = new()
@@ -51,6 +50,10 @@ internal static class LibreOfficeRoutes
         [("draw", OutputFormat.Png)] = "png:draw_png_Export",
     };
 
+    /// <summary>열/2는 그 열을 글자로 읽으라는 뜻. 마지막 false는 지번 1-2, 분수 3/4을 날짜로 바꾸지 않게 한다(2024-01-05는 그대로 날짜).</summary>
+    public static string CsvImport(IEnumerable<int> textColumns) =>
+        $"Text - txt - csv (StarCalc):44,34,76,1,{string.Join('/', textColumns.Select(c => $"{c}/2"))},1042,false,false";
+
     public static Route? Find(FileKind kind, OutputFormat target)
     {
         if (!Sources.TryGetValue(kind, out var source) || !Exports.TryGetValue((source.App, target), out var export)) return null;
@@ -64,7 +67,7 @@ internal static class LibreOfficeRoutes
         var import = kind switch
         {
             FileKind.Txt => "Text (encoded):UTF8",
-            FileKind.Csv => CsvImport,
+            FileKind.Csv => CsvImport([]), // 글자로 읽을 열은 파일을 보고 정한다
             FileKind.Html => "HTML (StarWriter)",
             _ => null,
         };

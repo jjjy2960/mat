@@ -62,7 +62,7 @@ internal sealed class OfficeWorkerClient(string app, string displayName, Func<IW
     private async Task<WorkerReply?> StartAsync(string folder, CancellationToken ct)
     {
         _files = 0;
-        gate?.Register(folder);
+        if (gate?.Register(folder) == false) return Error(WorkerErrors.AppRunning, $"다른 창에서 {Josa.With(displayName)} 변환하고 있습니다.");
         try { _worker = launch(); }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException)
         {
@@ -184,11 +184,16 @@ internal sealed class OfficeWorkerClient(string app, string displayName, Func<IW
         }
     }
 
-    /// <summary>작업자는 우리 것이라 늘 끝낸다. 한글·오피스는 우리가 띄웠고 다른 문서가 없을 때만 끝낸다.</summary>
+    /// <summary>
+    /// 한글·오피스는 우리가 띄웠고 다른 문서가 없을 때만 끝낸다. 남겨 둘 때는 작업자도 끝내지 않는다.
+    /// 알림 끄기 같은 설정을 되돌리는 일은 작업자만 할 수 있다.
+    /// </summary>
     private void Abandon()
     {
-        _worker!.Kill();
-        if (KillPolicy.MayKill(_server, _worker.StartedUtc)) _server!.Kill();
+        var mayKill = KillPolicy.MayKill(_server, _worker!.StartedUtc);
+        if (mayKill || _server is { HasExited: true }) _worker.Kill();
+        else _worker.CloseInput();
+        if (mayKill) _server!.Kill();
         else if (_server is null or { HasExited: false })
             DisabledReason ??= $"{Josa.Subject(displayName)} 아직 켜져 있어 이번에는 쓰지 않습니다. 쓰던 문서가 있으면 저장하고 닫아 주세요.";
         Close();

@@ -112,6 +112,19 @@ public class ReadingTests : Workspace
         AssertNoLeftovers();
     }
 
+    [Theory]
+    [InlineData(false, false), InlineData(true, false), InlineData(false, true)]
+    public void 인쇄와_복사를_막은_것을_알린다(bool print, bool copy)
+    {
+        Restricted.Save(Letter(), At("제한.pdf"), allowPrint: print, allowCopy: copy);
+        var info = Service.GetInfo(At("제한.pdf"));
+        Assert.Equal((3, print, copy), (info.PageCount, info.CanPrint, info.CanCopyText));
+        var owner = Service.GetInfo(At("제한.pdf"), "owner");
+        Assert.True(owner.CanPrint && owner.CanCopyText);
+        var free = Service.GetInfo(Letter());
+        Assert.True(free.CanPrint && free.CanCopyText);
+    }
+
     [Fact]
     public void 서명란과_실제_서명을_구분한다()
     {

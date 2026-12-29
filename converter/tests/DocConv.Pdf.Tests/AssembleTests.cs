@@ -142,6 +142,17 @@ public class AssembleTests : Workspace
         Assert.False(File.Exists(At("p.pdf")));
     }
 
+    [Theory]
+    [InlineData(false, false), InlineData(true, false), InlineData(false, true)]
+    public void 인쇄나_복사만_막은_PDF도_나누면서_제한을_풀지_않는다(bool print, bool copy)
+    {
+        Restricted.Save(Numbered("A", 2), At("제한.pdf"), allowPrint: print, allowCopy: copy, allowAssemble: true);
+        Assert.Equal("restricted", Assert.Throws<PdfException>(() => Service.Assemble([new(At("제한.pdf"), 0)], At("o.pdf"))).Code);
+        Assert.False(File.Exists(At("o.pdf")));
+        Service.Assemble([new(At("제한.pdf"), 1, Password: "owner")], At("o.pdf"));
+        Assert.Equal(["A-2"], Texts(At("o.pdf")));
+    }
+
     [Fact]
     public void 잘못된_요청을_알린다()
     {

@@ -36,7 +36,8 @@ public abstract class OfficeConverter : IConverter, IDisposable
         && !source.Kind.ToString().Equals(target.ToString(), StringComparison.OrdinalIgnoreCase);
 
     /// <returns>쓰면 안 되는 까닭. 괜찮으면 null</returns>
-    private protected virtual Issue? Refuse(DetectedFile source) => null;
+    private protected virtual Issue? Refuse(DetectedFile source) => RemoteLinks.Exist(source)
+        ? new Issue(IssueLevel.Warning, "RemoteLink", $"인터넷이나 다른 컴퓨터의 파일에 연결된 문서라 {Josa.With(DisplayName)} 열지 않습니다.") : null;
     private protected virtual Task<string?> PrepareAsync(CancellationToken ct) => Task.FromResult<string?>(null);
     private protected virtual IEnumerable<Issue> Review(ConvertRequest request) => [];
 
@@ -63,7 +64,7 @@ public abstract class OfficeConverter : IConverter, IDisposable
     {
         // 승인 DLL과 오피스가 짧은 영문 이름의 사본만 보게 한다. 새로 쓴 사본에는 인터넷 표시가 없어 제한된 보기로 열리지 않는다.
         var job = Directory.CreateDirectory(Path.Combine(Path.GetFullPath(request.WorkDir), "of" + Guid.NewGuid().ToString("N")[..8])).FullName;
-        var input = Path.Combine(job, "in." + Extension(request.Source.Kind));
+        var input = Path.Combine(job, "in." + Extension(request.Source));
         await CopyWithoutZoneMarkAsync(request.Source, input, ct).ConfigureAwait(false);
         var format = request.Target.ToString().ToLowerInvariant();
         var command = new WorkerCommand("convert", Source: input, Output: Path.Combine(job, "out." + format), Format: format,
@@ -83,17 +84,23 @@ public abstract class OfficeConverter : IConverter, IDisposable
         return new EngineResult(true, files, Id, issues);
     }
 
-    private static string Extension(FileKind kind) => kind switch
+    private static string Extension(DetectedFile source)
     {
-        FileKind.Hwp3 or FileKind.Hwp5 => "hwp",
-        FileKind.HwpMl => "hml",
-        _ => kind.ToString().ToLowerInvariant(),
-    };
+        // 매크로·서식 파일(.xlsm, .dotx 등)을 .xlsx로 바꿔 부르면 오피스가 열지 않는다.
+        var own = KindInfo.ExtensionOf(source.Path);
+        if (source.Kind is FileKind.Docx or FileKind.Xlsx or FileKind.Pptx && KindInfo.Extensions(source.Kind).Contains(own)) return own;
+        return source.Kind switch
+        {
+            FileKind.Hwp3 or FileKind.Hwp5 => "hwp",
+            FileKind.HwpMl => "hml",
+            _ => source.Kind.ToString().ToLowerInvariant(),
+        };
+    }
 
     private static async Task CopyWithoutZoneMarkAsync(DetectedFile source, string input, CancellationToken ct)
     {
-        // 텍스트는 워드·엑셀이 글자 코드를 묻는 창을 띄우지 않게 UTF-8(BOM)로 맞춘다.
-        if (source.Kind is FileKind.Txt or FileKind.Csv)
+        // 텍스트는 워드가 글자 코드를 묻는 창을 띄우지 않게 UTF-8(BOM)로 맞춘다.
+        if (source.Kind == FileKind.Txt)
         {
             PlainText.WriteUtf8Bom(input, PlainText.Read(source.Path));
             return;
@@ -121,7 +128,7 @@ public abstract class OfficeConverter : IConverter, IDisposable
             open = ServerProcess.Open;
             if (app == "hangul" && engine.HwpGateDll is { } dll)
             {
-                var registration = new HwpGateRegistration(dll);
+                var registration = new HwpGateRegistration(dll, Path.Combine(engine.StateDir, "hwpgate.lock"));
                 registration.RemoveLeftover();
                 gate = registration;
             }

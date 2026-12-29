@@ -15,7 +15,8 @@ public sealed class SupervisionTests : Workspace
         Directory.CreateDirectory(Path.Combine(folder, "rhwp"));
         foreach (var name in new[] { "rhwp.js", "rhwp_bg.wasm" }) File.WriteAllText(Path.Combine(folder, "rhwp", name), "");
         var path = Path.Combine(folder, OperatingSystem.IsWindows() ? "worker.cmd" : "worker.sh");
-        if (OperatingSystem.IsWindows()) File.WriteAllText(path, $"@echo off\r\necho x>>\"{StartLog}\"\r\necho {Ready}\r\n{windows}\r\n", System.Text.Encoding.Default);
+        // cmd는 이 파일을 CP949로 읽는다. 한글 경로를 적지 않고 %~dp0(이 파일의 폴더)으로 StartLog를 가리킨다.
+        if (OperatingSystem.IsWindows()) File.WriteAllText(path, $"@echo off\r\necho x>>\"%~dp0..\\starts.txt\"\r\necho {Ready}\r\n{windows}\r\n");
         else
         {
             File.WriteAllText(path, $"#!/bin/sh\necho x >> '{StartLog}'\necho '{Ready}'\n{linux}\n");

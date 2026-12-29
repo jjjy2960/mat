@@ -8,8 +8,10 @@ namespace DocConv.Pdf;
 /// </summary>
 internal static class PdfAssembler
 {
-    public static void Assemble(IReadOnlyList<PdfPageRef> pages, string output)
+    /// <param name="stripMetadata">사진 속 촬영 위치 같은 숨은 정보도 지운다.</param>
+    public static IReadOnlyList<Issue> Assemble(IReadOnlyList<PdfPageRef> pages, string output, bool stripMetadata = false, CancellationToken ct = default)
     {
+        var issues = new List<Issue>();
         if (pages.Count == 0) throw PdfException.NoPages();
         var sources = new Dictionary<(string, string?), QpdfDocument>();
         try
@@ -34,11 +36,12 @@ internal static class PdfAssembler
                 if (p.Rotate % 360 != 0)
                     added.Set("/Rotate", target.NewInt(((added["/Rotate"].Integer + p.Rotate) % 360 + 360) % 360));
             }
-            OutputFile.Create(output, temporary =>
+            if (stripMetadata) HiddenInfo.Remove(target, issues, ct);
+            return OutputFile.Create(output, temporary =>
             {
                 target.Write(temporary, sources: [.. sources.Values]);
                 Verify(pages, temporary);
-                return true;
+                return issues;
             });
         }
         finally { foreach (var source in sources.Values) source.Dispose(); }
@@ -70,8 +73,9 @@ internal static class PdfAssembler
     {
         using (var look = PdfiumDocument.Open(path, password))
         {
-            if (look.HasSecurity && !look.CanAssemble)
-                throw new PdfException("restricted", $"'{Path.GetFileName(path)}'은(는) 편집이 제한된 PDF라 쪽을 옮길 수 없습니다.");
+            // 새 파일에는 제한이 남지 않으므로 인쇄나 복사만 막은 파일도 옮기지 않는다.
+            if (look.HasSecurity && !(look.CanAssemble && look.CanPrint && look.CanCopyText))
+                throw new PdfException("restricted", $"'{Path.GetFileName(path)}'은(는) 편집·인쇄·복사가 제한된 PDF라 쪽을 옮길 수 없습니다.");
             foreach (var p in pages)
                 if (p.Page < 0 || p.Page >= look.PageCount) throw new PdfException("pdf-page-range", $"'{Path.GetFileName(path)}'에 {p.Page + 1}쪽이 없습니다(전체 {look.PageCount}쪽).");
         }

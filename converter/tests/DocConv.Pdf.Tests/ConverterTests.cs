@@ -152,24 +152,54 @@ public class ConverterTests : Workspace
     public async Task 고칠_것이_없는_JPEG만_그대로_넣는다()
     {
         var path = Write("사진.jpg", FakeImages.Jpeg(Pictures.Photo(), 95));
+        var kept = false;
         async Task<int> Loads(ConvertOptions options, string? file = null)
         {
             Images.Loads = 0;
             var r = await ToPdf.ConvertAsync(Request(file ?? path, FileKind.Jpg, OutputFormat.Pdf, options), null, default);
             Assert.True(r.Success, string.Join(' ', r.Issues));
             AssertValid(r.Files[0]);
+            kept = File.ReadAllBytes(r.Files[0]).AsSpan().IndexOf(Scan(File.ReadAllBytes(file ?? path))) > 0;
             File.Delete(r.Files[0]);
             return Images.Loads;
         }
         var best = Options(QualityPreset.NearOriginal);
-        Assert.Equal(0, await Loads(best));
-        Assert.Equal(0, await Loads(best with { MaxLongSide = 5000 }));
-        Assert.Equal(1, await Loads(best with { MaxLongSide = 500 }));
-        Assert.Equal(1, await Loads(best with { Color = ColorMode.Gray }));
-        Assert.Equal(1, await Loads(Options(QualityPreset.Small)));
-        Assert.Equal(1, await Loads(best, Write("cmyk.jpg", FakeImages.Jpeg(Pictures.Photo(), edit: m => m.ColorSpace = ColorSpace.CMYK))));
-        Assert.Equal(1, await Loads(best, Write("p3.jpg", FakeImages.Jpeg(Pictures.Photo(), edit: m => m.SetProfile(ColorProfiles.AdobeRGB1998)))));
-        Assert.Equal(0, await Loads(best, Write("srgb.jpg", FakeImages.Jpeg(Pictures.Photo(), edit: m => m.SetProfile(ColorProfiles.SRGB)))));
+        // 그대로 넣어도 손상을 알아보려고 한 번은 읽는다.
+        Assert.Equal((1, true), (await Loads(best), kept));
+        Assert.Equal((1, true), (await Loads(best with { MaxLongSide = 5000 }), kept));
+        Assert.Equal((1, false), (await Loads(best with { MaxLongSide = 500 }), kept));
+        Assert.Equal((1, false), (await Loads(best with { Color = ColorMode.Gray }), kept));
+        Assert.Equal((1, false), (await Loads(Options(QualityPreset.Small)), kept));
+        Assert.Equal((1, false), (await Loads(best, Write("cmyk.jpg", FakeImages.Jpeg(Pictures.Photo(), edit: m => m.ColorSpace = ColorSpace.CMYK))), kept));
+        Assert.Equal((1, false), (await Loads(best, Write("p3.jpg", FakeImages.Jpeg(Pictures.Photo(), edit: m => m.SetProfile(ColorProfiles.AdobeRGB1998)))), kept));
+        Assert.Equal((1, true), (await Loads(best, Write("srgb.jpg", FakeImages.Jpeg(Pictures.Photo(), edit: m => m.SetProfile(ColorProfiles.SRGB)))), kept));
+    }
+
+    /// <summary>JPEG의 화소 자료. 다시 압축하지 않았으면 결과에도 그대로 있다.</summary>
+    static byte[] Scan(byte[] jpeg) => jpeg[jpeg.AsSpan().LastIndexOf([(byte)0xFF, (byte)0xDA])..];
+
+    [Theory]
+    [InlineData(QualityPreset.NearOriginal, 95u), InlineData(QualityPreset.Normal, 95u), InlineData(QualityPreset.Normal, 60u), InlineData(QualityPreset.Small, 95u)]
+    public async Task 손상된_사진으로_만든_PDF는_확인하라고_알린다(QualityPreset quality, uint jpegQuality)
+    {
+        var path = Write("사진.jpg", FakeImages.Jpeg(Pictures.Photo(), jpegQuality));
+        foreach (var damaged in (bool[])[true, false])
+        {
+            Images.Damaged = damaged;
+            var r = await ToPdf.ConvertAsync(Request(path, FileKind.Jpg, OutputFormat.Pdf, Options(quality)), null, default);
+            Assert.Equal(damaged ? 1 : 0, r.Issues.Count(i => i is { Code: "damaged", Level: IssueLevel.Warning }));
+            File.Delete(Assert.Single(r.Files));
+        }
+    }
+
+    [Fact]
+    public async Task 여러_쪽을_나눠도_손상을_한_번만_알린다()
+    {
+        var path = At("스캔.tif");
+        using (var all = new MagickImageCollection([FakeImages.ToMagick(Pictures.Corners()), FakeImages.ToMagick(Pictures.Corners())])) all.Write(path);
+        Images.Damaged = true;
+        var r = await ToPdf.ConvertAsync(Request(path, FileKind.Tiff, OutputFormat.Pdf, Options() with { SplitPages = true }), null, default);
+        Assert.Equal((2, 1), (r.Files.Count, r.Issues.Count(i => i.Code == "damaged")));
     }
 
     [Theory]
@@ -179,8 +209,7 @@ public class ConverterTests : Workspace
         var jpeg = FakeImages.Jpeg(Pictures.Photo(), quality);
         var r = await ToPdf.ConvertAsync(Request(Write("사진.jpg", jpeg), FileKind.Jpg, OutputFormat.Pdf, Options()), null, default);
         var pdf = File.ReadAllBytes(Assert.Single(r.Files));
-        var scan = jpeg.AsSpan(jpeg.AsSpan().LastIndexOf([(byte)0xFF, (byte)0xDA])).ToArray();
-        Assert.Equal(same, pdf.AsSpan().IndexOf(scan) > 0);
+        Assert.Equal(same, pdf.AsSpan().IndexOf(Scan(jpeg)) > 0);
         Assert.True(pdf.Length < jpeg.Length + 2000);
         Assert.Single(Directory.GetFiles(work));
     }

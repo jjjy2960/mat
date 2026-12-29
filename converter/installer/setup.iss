@@ -57,11 +57,11 @@ Name: "explorer"; Description: "탐색기 오른쪽 단추 메뉴와 보내기�
 Name: "desktopicon"; Description: "바탕 화면에 아이콘 만들기"; Flags: unchecked
 
 [InstallDelete]
-; 옛 판의 파일이 섞이지 않게 먼저 지운다
-Type: filesandordirs; Name: "{app}\engine"
-Type: filesandordirs; Name: "{app}\licenses"
-Type: files; Name: "{app}\*.dll"
-Type: files; Name: "{app}\*.json"
+; 옛 판의 파일이 섞이지 않게 먼저 지운다. 우리 프로그램이 없던 폴더에서는 아무것도 지우지 않는다.
+Type: filesandordirs; Name: "{app}\engine"; Check: AppIsOurs
+Type: filesandordirs; Name: "{app}\licenses"; Check: AppIsOurs
+Type: files; Name: "{app}\*.dll"; Check: AppIsOurs
+Type: files; Name: "{app}\*.json"; Check: AppIsOurs
 
 [Files]
 Source: "*"; DestDir: "{app}"; Excludes: "\{#FontDir}\*"; Flags: recursesubdirs ignoreversion
@@ -82,3 +82,38 @@ Type: dirifempty; Name: "{app}"
 
 #include "explorer.iss"
 #include "uninstall.iss"
+
+[Code]
+{ HwpGate.dll은 한글이 쥐고 있으면 제거한 뒤에도 남는다. 그 폴더에는 다시 설치할 수 있어야 한다. }
+function IsOurs(const Dir: String): Boolean;
+begin
+  Result := FileExists(AddBackslash(Dir) + '{#AppExe}') or FileExists(AddBackslash(Dir) + 'HwpGate.dll');
+end;
+
+function AppIsOurs: Boolean;
+begin
+  Result := IsOurs(ExpandConstant('{app}'));
+end;
+
+function IsEmptyDir(const Dir: String): Boolean;
+var
+  Found: TFindRec;
+begin
+  Result := True;
+  if not FindFirst(AddBackslash(Dir) + '*', Found) then exit;
+  try
+    repeat
+      if (Found.Name <> '.') and (Found.Name <> '..') then Result := False;
+    until not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
+end;
+
+{ 남의 파일이 있는 폴더에 설치하면 제거하거나 새 판을 깔 때 그 파일이 지워질 수 있다. 조용한 설치에서도 불리고, False면 설치를 그만둔다. }
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := (CurPageID <> wpSelectDir) or IsOurs(WizardDirValue) or IsEmptyDir(WizardDirValue);
+  if not Result then
+    SuppressibleMsgBox('이 폴더에는 다른 파일이 있습니다.' + #13#10 + '비어 있는 폴더나 새 폴더를 골라 주세요.', mbError, MB_OK, IDOK);
+end;

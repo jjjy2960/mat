@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Threading.Channels;
 using DocConv.Core;
 using DocConv.Documents.LibreOffice;
@@ -71,8 +72,68 @@ public sealed class OfficeClientTests : IDisposable
         await Run(client, 0.05);
 
         Assert.Equal(0, _server.Kills);
-        Assert.True(_workers[0].Killed);
+        // 작업자를 끝내면 사용자의 프로그램이 알림이 꺼진 채 남는다. 입력만 닫아 스스로 되돌리고 끝나게 한다.
+        Assert.Equal((false, true), (_workers[0].Killed, _workers[0].InputClosed));
         Assert.Contains("켜져 있어", client.DisabledReason);
+    }
+
+    [Fact]
+    public async Task 사용자_문서가_열린_채_취소하면_작업자가_설정을_되돌릴_수_있다()
+    {
+        _answer = _ => null;
+        _server.Windows = [new AppWindow("XLMAIN", "내 문서.xlsx", false)];
+        using var client = Client();
+        using var cancel = new CancellationTokenSource(50);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.RunAsync(File, "C:\\job", TimeSpan.FromSeconds(30), cancel.Token));
+
+        Assert.Equal((false, true, 0), (_workers[0].Killed, _workers[0].InputClosed, _server.Kills));
+    }
+
+    [LinuxFact]
+    public async Task 입력을_닫으면_진짜_작업자도_하던_일을_마치고_정리한다()
+    {
+        var proof = _temp.File("정리함");
+        using var worker = new WorkerProcess(_temp.Script("worker.sh", $"while read -r line; do sleep 0.3; done\ntouch '{proof}'\n"));
+        await worker.SendAsync("{}");
+        worker.CloseInput();
+
+        Assert.True(await worker.WaitForExitAsync(TimeSpan.FromSeconds(10)));
+        Assert.True(System.IO.File.Exists(proof));
+        worker.CloseInput(); // 이미 끝났어도 괜찮다
+    }
+
+    [Fact]
+    public async Task 다른_창이_한글로_변환하는_동안에는_등록을_건드리지_않는다()
+    {
+        _gate.Busy = true;
+        using (var client = Client())
+        {
+            Assert.Equal(WorkerErrors.AppRunning, (await Run(client)).Code);
+            Assert.Null(client.DisabledReason);
+            Assert.Empty(_workers);
+            Assert.Empty(_gate.Log);
+
+            _gate.Busy = false;
+            Assert.Equal("done", (await Run(client)).Type);
+        }
+    }
+
+    [Fact]
+    public void 잠금은_한_번에_하나만_쥔다()
+    {
+        var path = _temp.File("새 폴더/hwpgate.lock");
+        FileLock first = new(path), second = new(path);
+
+        Assert.True(first.TryTake());
+        Assert.True(first.TryTake());
+        Assert.False(second.TryTake());
+        Assert.False(second.IsHeld);
+        second.Release();
+        Assert.False(second.TryTake());
+        first.Release();
+        Assert.True(second.TryTake());
+        second.Release();
     }
 
     [Fact]
@@ -286,13 +347,51 @@ public sealed class OfficeClientTests : IDisposable
         string? used = null;
         _answer = c => { used = c.Source; System.IO.File.WriteAllText(c.Output!, "not a pdf"); return new WorkerReply("done", c.Id, Files: [c.Output!]); };
         using var word = new WordConverter(TestPdf.CountPages, Client(), () => true);
-        var source = _temp.Write("보고서 원본.docx", "내용");
+        var source = _temp.File("보고서 원본.docx");
+        ZipFile.Open(source, ZipArchiveMode.Create).Dispose();
+        var before = System.IO.File.ReadAllBytes(source);
 
         var result = await word.ConvertAsync(Requests.For(source, FileKind.Docx, OutputFormat.Pdf, _temp.Folder("작업")), null, CancellationToken.None);
 
         Assert.Equal("BadOutput", Assert.Single(result.Issues).Code);
         Assert.Equal("in.docx", Path.GetFileName(used));
-        Assert.Equal("내용", System.IO.File.ReadAllText(source));
+        Assert.Equal(before, System.IO.File.ReadAllBytes(source));
+    }
+
+    /// <summary>오피스는 내용과 확장자가 다른 매크로·서식 파일을 열지 않는다.</summary>
+    [Theory]
+    [InlineData("견적.XLSM", FileKind.Xlsx, "in.xlsm")]
+    [InlineData("견적.xlsb", FileKind.Xlsx, "in.xlsb")]
+    [InlineData("틀.dotx", FileKind.Docx, "in.dotx")]
+    [InlineData("발표.ppsx", FileKind.Pptx, "in.ppsx")]
+    [InlineData("이름이 틀림.pdf", FileKind.Docx, "in.docx")]
+    public async Task 매크로와_서식_파일의_확장자를_지킨다(string name, FileKind kind, string expected)
+    {
+        string? used = null;
+        _answer = c => { used = c.Source; return new WorkerReply("error", c.Id, Code: WorkerErrors.OpenFailed); };
+        using OfficeConverter converter = kind switch
+        {
+            FileKind.Xlsx => new ExcelConverter(TestPdf.CountPages, Client(), () => true),
+            FileKind.Pptx => new PowerPointConverter(TestPdf.CountPages, Client(), () => true),
+            _ => new WordConverter(TestPdf.CountPages, Client(), () => true),
+        };
+        ZipFile.Open(_temp.File(name), ZipArchiveMode.Create).Dispose();
+
+        await converter.ConvertAsync(Requests.For(_temp.File(name), kind, OutputFormat.Pdf, _temp.Folder("작업")), null, CancellationToken.None);
+
+        Assert.Equal(expected, Path.GetFileName(used));
+    }
+
+    [Fact]
+    public async Task 바깥_그림에_연결된_문서는_워드로_열지_않는다()
+    {
+        using var word = new WordConverter(TestPdf.CountPages, Client(), () => true);
+        var source = _temp.Write("a.rtf", @"{\rtf1 {\field{\*\fldinst INCLUDEPICTURE ""http://server/x.png""}}}");
+
+        var result = await word.ConvertAsync(Requests.For(source, FileKind.Rtf, OutputFormat.Pdf, _temp.Folder("작업")), null, CancellationToken.None);
+
+        Assert.Equal("RemoteLink", Assert.Single(result.Issues).Code);
+        Assert.Empty(_workers);
     }
 
     [Fact]
@@ -305,6 +404,7 @@ public sealed class OfficeClientTests : IDisposable
         Assert.All((IConverter[])[word, excel, powerPoint], c => Assert.False(c.IsAvailable));
         Assert.All((IConverter[])[word, excel, powerPoint], c => Assert.Equal(10, c.Priority));
         Assert.False(word.CanConvert(new DetectedFile("a", FileKind.Html, 1), OutputFormat.Pdf));
+        Assert.False(excel.CanConvert(new DetectedFile("a", FileKind.Csv, 1), OutputFormat.Xlsx)); // 앞자리 0을 지운다
     }
 
     [Theory]
@@ -351,6 +451,8 @@ public sealed class OfficeClientTests : IDisposable
 
         public async Task<string?> ReadLineAsync() => await _out.Reader.ReadAsync();
         public async Task<bool> WaitForExitAsync(TimeSpan limit) => await Task.WhenAny(_exited.Task, Task.Delay(limit)) == _exited.Task;
+        public bool InputClosed { get; private set; }
+        public void CloseInput() => InputClosed = true;
         public void Kill() => Killed = true;
         public void Dispose() { }
     }
@@ -372,7 +474,13 @@ public sealed class OfficeClientTests : IDisposable
     {
         public List<string> Log { get; } = [];
         public string Name => "시험";
-        public void Register(string folder) => Log.Add("등록 " + folder);
+        /// <summary>다른 창이 쓰고 있음</summary>
+        public bool Busy { get; set; }
+        public bool Register(string folder)
+        {
+            if (!Busy) Log.Add("등록 " + folder);
+            return !Busy;
+        }
         public void Allow(string folder) => Log.Add("허용 " + folder);
         public void Unregister() => Log.Add("해제");
     }

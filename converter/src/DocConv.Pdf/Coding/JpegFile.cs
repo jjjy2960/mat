@@ -21,6 +21,9 @@ internal sealed class JpegFile
     /// <summary>PDF의 DCTDecode가 읽는 방식(기본·확장·점진, 8비트)이고 끝까지 온전한지</summary>
     public bool CanEmbed { get; private set; }
 
+    /// <summary>EXIF·위치·메모나 뒤에 붙은 자료처럼 WithoutMetadata가 빼는 것이 있는지. 색 프로필은 숨은 정보로 보지 않는다.</summary>
+    public bool HasMetadata { get; private set; }
+
     readonly byte[] data;
     readonly List<(int Start, int End)> kept = [];
     readonly SortedDictionary<int, byte[]> iccParts = [];
@@ -58,10 +61,10 @@ internal sealed class JpegFile
             switch (marker)
             {
                 case 0xE0: ReadJfif(body); break;
-                case 0xE1: ReadExif(body); keep = false; break;
-                case 0xE2: ReadIcc(body); keep = false; break;
+                case 0xE1: ReadExif(body); HasMetadata = true; keep = false; break;
+                case 0xE2: ReadIcc(body); HasMetadata |= !body.StartsWith("ICC_PROFILE\0"u8); keep = false; break;
                 case 0xEE: HasAdobeMarker |= body.StartsWith("Adobe"u8); break;
-                case >= 0xE3 and <= 0xEF or 0xFE: keep = false; break;
+                case >= 0xE3 and <= 0xEF or 0xFE: HasMetadata = true; keep = false; break;
                 case >= 0xC0 and <= 0xCF and not (0xC4 or 0xC8 or 0xCC):
                     frames++;
                     if (body.Length < 6) return false;
@@ -92,6 +95,7 @@ internal sealed class JpegFile
     bool Finish(int position, int frames)
     {
         end = position;
+        HasMetadata |= data.AsSpan(end).IndexOfAnyExcept("\0\r\n "u8) >= 0;
         if (iccParts.Count > 0) IccProfile = [.. iccParts.Values.SelectMany(b => b)];
         return frames == 1;
     }

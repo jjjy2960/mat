@@ -107,6 +107,22 @@ public sealed class WriteTests : IDisposable
         Assert.All(_service.Load(_temp["흑백.tif"]).Bgr, v => Assert.True(v is 0 or 255));
     }
 
+    [Theory]
+    [InlineData(MagickFormat.Png, FileKind.Png), InlineData(MagickFormat.Tiff, FileKind.Tiff)]
+    public async Task Page_name_is_removed_from_tiff_output(MagickFormat format, FileKind kind)
+    {
+        var source = _temp["원본"];
+        using (var image = Samples.Page(200, 100).ToMagick())
+        {
+            image.Label = "PRIVATE-LABEL";
+            image.Write(source, format);
+        }
+        bool Has(string path) => Encoding.Latin1.GetString(File.ReadAllBytes(path)).Contains("PRIVATE-LABEL", StringComparison.Ordinal);
+        Assert.True(Has(source));
+        Assert.False(Has((await Samples.Convert(source, kind, OutputFormat.Tiff, _temp.New("지움"))).Files.Single()));
+        Assert.True(Has((await Samples.Convert(source, kind, OutputFormat.Tiff, _temp.New("남김"), new ConvertOptions { StripMetadata = false })).Files.Single()));
+    }
+
     [Fact]
     public async Task Location_and_camera_are_removed_unless_kept()
     {

@@ -64,6 +64,8 @@ internal sealed unsafe class QpdfDocument : IDisposable
     }
 
     public bool IsEncrypted => Qpdf.qpdf_is_encrypted(q) != 0;
+    /// <summary>지금까지 고장 난 곳을 고쳐 읽은 일이 있는지. 필요한 만큼만 읽으므로 다 쓴 뒤에 본다.</summary>
+    public bool HasWarnings => Qpdf.qpdf_more_warnings(q) != 0;
     public QObj Trailer => Track(Qpdf.qpdf_get_trailer(q));
     public QObj Root => Track(Qpdf.qpdf_get_root(q));
 

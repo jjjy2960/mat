@@ -136,6 +136,24 @@ public sealed class LibreOfficeTests(LibreOfficeFixture fixture) : IClassFixture
         Assert.Contains(result.Issues, i => i.Code == "SeveralSheets");
     }
 
+    /// <summary>전화번호·우편번호·계좌번호·지번은 적힌 그대로 남아야 한다.</summary>
+    [EngineFact]
+    public async Task CSV의_번호와_지번을_숫자나_날짜로_바꾸지_않는다()
+    {
+        const string rows = "이름,전화,우편번호,번호,지번,날짜,금액\n\"홍, 길동\",01012345678,06236,12345678901234567890,1-2,2024-01-05,1000\n김,0212345678,12345,1,3/4,2024-02-05,2000";
+        var csv = Temp.Write("명부.csv", rows);
+        var tsv = Temp.Write("명부.tsv", rows.Replace("\"홍, 길동\"", "홍; 길동").Replace(',', '\t').Replace(';', ','));
+
+        foreach (var source in (string[])[csv, tsv])
+        {
+            var xlsx = await ConvertOk(source, FileKind.Csv, OutputFormat.Xlsx);
+            var back = File.ReadAllText(await ConvertOk(xlsx, FileKind.Xlsx, OutputFormat.Csv)).ReplaceLineEndings("\n").Trim();
+            Assert.Equal(rows, back);
+            // 날짜와 금액은 글자가 아니라 값으로 남아 계산할 수 있다
+            Assert.Contains("<c r=\"G2\" s=\"0\"><v>1000</v>", ZipRaw(xlsx, "xl/worksheets/sheet1.xml").Replace(" t=\"n\"", ""));
+        }
+    }
+
     [EngineFact]
     public async Task Presentation_and_metafile_routes()
     {
@@ -199,11 +217,13 @@ public sealed class LibreOfficeTests(LibreOfficeFixture fixture) : IClassFixture
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => fixture.Converter.ConvertAsync(request, null, cancel.Token));
     }
 
-    private static string ZipPart(string path, string name)
+    // 한글과 숫자는 따로 꾸며져 조각나므로 태그를 빼고 이어 붙인다.
+    private static string ZipPart(string path, string name) => System.Text.RegularExpressions.Regex.Replace(ZipRaw(path, name), "<[^>]*>", "");
+
+    private static string ZipRaw(string path, string name)
     {
         using var zip = ZipFile.OpenRead(path);
         using var reader = new StreamReader(zip.GetEntry(name)!.Open());
-        // 한글과 숫자는 따로 꾸며져 조각나므로 태그를 빼고 이어 붙인다.
-        return System.Text.RegularExpressions.Regex.Replace(reader.ReadToEnd(), "<[^>]*>", "");
+        return reader.ReadToEnd();
     }
 }

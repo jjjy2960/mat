@@ -29,12 +29,13 @@ public sealed class ExcelConverter : OfficeConverter
     public override string Id => "excel";
     public override string DisplayName => "엑셀";
     private protected override bool AcceptsPassword => true;
-    private protected override IReadOnlyCollection<FileKind> Sources { get; } = [FileKind.Xls, FileKind.Xlsx, FileKind.Ods, FileKind.Csv];
+    // CSV는 뺐다. 엑셀은 묻지 않고 앞자리 0을 지우고 1-2를 날짜로 바꾼다. 내장 엔진은 열마다 글자로 읽게 할 수 있다.
+    private protected override IReadOnlyCollection<FileKind> Sources { get; } = [FileKind.Xls, FileKind.Xlsx, FileKind.Ods];
     private protected override IReadOnlyCollection<OutputFormat> Targets { get; } = [OutputFormat.Pdf, OutputFormat.Xlsx, OutputFormat.Ods, OutputFormat.Csv];
 
     // 엑셀의 매크로 막기는 옛 매크로(엑셀 4.0)에 통하지 않는다.
     private protected override Issue? Refuse(DetectedFile source) => ExcelMacroSheets.Exist(source)
-        ? new Issue(IssueLevel.Warning, "HasMacro", "옛 매크로 시트가 든 문서라 엑셀로 열지 않습니다.") : null;
+        ? new Issue(IssueLevel.Warning, "HasMacro", "옛 매크로 시트가 든 문서라 엑셀로 열지 않습니다.") : base.Refuse(source);
 }
 
 /// <summary>PC에 깔린 파워포인트</summary>

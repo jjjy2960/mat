@@ -20,6 +20,7 @@ internal static unsafe partial class Qpdf
     [LibraryImport(L)] public static partial void qpdf_silence_errors(nint q);
     [LibraryImport(L)] public static partial void qpdf_set_suppress_warnings(nint q, int value);
     [LibraryImport(L)] public static partial int qpdf_has_error(nint q);
+    [LibraryImport(L)] public static partial int qpdf_more_warnings(nint q);
     [LibraryImport(L)] public static partial nint qpdf_get_error(nint q);
     [LibraryImport(L)] public static partial int qpdf_get_error_code(nint q, nint error);
     [LibraryImport(L)] public static partial nint qpdf_get_error_message_detail(nint q, nint error);

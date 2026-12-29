@@ -109,6 +109,7 @@ public sealed partial class LibreOfficeConverter : IConverter, IDisposable
         {
             var input = Path.Combine(job, "in." + route.Extension);
             CopyInput(source, kind, input);
+            if (kind == FileKind.Csv) route = route with { ImportFilter = LibreOfficeRoutes.CsvImport(CsvText.TextColumns(PlainText.Read(input))) };
             var outDir = Path.Combine(job, "out");
             var timeout = Timeout(new FileInfo(input).Length);
             var lastProblem = "";
@@ -157,7 +158,8 @@ public sealed partial class LibreOfficeConverter : IConverter, IDisposable
     {
         // 글자 파일은 UTF-8로 맞춰야 CP949 한글이 깨지지 않는다. HTML은 BOM보다 안에 적힌 글자 코드를 따르므로 그것도 바꾼다.
         if (kind == FileKind.Html) PlainText.WriteUtf8Bom(input, Charset().Replace(PlainText.Read(source), "${1}utf-8"));
-        else if (kind is FileKind.Txt or FileKind.Csv) PlainText.WriteUtf8Bom(input, PlainText.Read(source));
+        else if (kind == FileKind.Txt) PlainText.WriteUtf8Bom(input, PlainText.Read(source));
+        else if (kind == FileKind.Csv) PlainText.WriteUtf8Bom(input, CsvText.ToCommas(PlainText.Read(source), KindInfo.ExtensionOf(source) == "tsv"));
         else
         {
             File.Copy(source, input);

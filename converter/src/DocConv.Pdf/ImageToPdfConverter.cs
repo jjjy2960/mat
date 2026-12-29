@@ -26,7 +26,10 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
         var path = request.Source.Path;
         var options = request.Options;
         var untouched = request.Source.Kind == FileKind.Jpg && CanPassThrough(path, options);
+        var found = new List<Issue>();
         if (untouched && options.Quality == QualityPreset.Normal) return Smaller(path, request.WorkDir, options, progress, ct);
+        // 그대로 넣을 때도 한 번 풀어 본다. 풀지 않으면 그림이 손상된 것을 모른다.
+        if (untouched) images.Load(path, 0, null, found, ct);
         var count = untouched ? 1 : images.GetPageCount(path);
         if (count <= 0) throw new PdfException("image-empty", "이미지에 쪽이 없습니다.");
 
@@ -35,7 +38,7 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
             for (var i = first; i < last; i++)
             {
                 ct.ThrowIfCancellationRequested();
-                yield return untouched ? new PdfImagePage(null, path, null) : new PdfImagePage(images.Load(path, i), null, null);
+                yield return untouched ? new PdfImagePage(null, path, null) : new PdfImagePage(images.Load(path, i, null, found, ct), null, null);
                 progress?.Report((i + 1d) / count);
             }
         }
@@ -43,7 +46,8 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
         if (!options.SplitPages || count == 1)
         {
             var output = Path.Combine(request.WorkDir, "result.pdf");
-            return ([output], pdf.WriteImages(Pages(0, count), output, options, ct));
+            var written = pdf.WriteImages(Pages(0, count), output, options, ct);
+            return ([output], [.. found.Concat(written).Distinct()]);
         }
         var files = new List<string>();
         var issues = new List<Issue>();
@@ -52,7 +56,7 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
             files.Add(Path.Combine(request.WorkDir, $"result-{(i + 1).ToString("D" + Math.Max(3, count.ToString().Length))}.pdf"));
             issues.AddRange(pdf.WriteImages(Pages(i, i + 1), files[^1], options, ct));
         }
-        return (files, [.. issues.Distinct()]);
+        return (files, [.. found.Concat(issues).Distinct()]);
     }
 
     (IReadOnlyList<string>, IReadOnlyList<Issue>) Smaller(string path, string workDir, ConvertOptions options, IProgress<double>? progress, CancellationToken ct)
@@ -60,11 +64,12 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
         string same = Path.Combine(workDir, "result.pdf"), again = Path.Combine(workDir, "result-again.pdf");
         var issues = pdf.WriteImages([new PdfImagePage(null, path, null)], same, options, ct);
         progress?.Report(0.3);
-        var second = pdf.WriteImages([new PdfImagePage(images.Load(path), null, null)], again, options, ct);
+        var found = new List<Issue>();
+        var second = pdf.WriteImages([new PdfImagePage(images.Load(path, 0, null, found, ct), null, null)], again, options, ct);
         if (new FileInfo(again).Length <= new FileInfo(same).Length * WorthRecompressing) { File.Move(again, same, overwrite: true); issues = second; }
         else File.Delete(again);
         progress?.Report(1);
-        return ([same], issues);
+        return ([same], [.. found.Concat(issues).Distinct()]);
     }
 
     /// <summary>방향은 화소를 건드리지 않고 PDF에서 돌려 놓을 수 있어 그대로 넣는다. 색 프로필·CMYK·크기·색 바꿈이 있으면 다시 압축한다.</summary>

@@ -11,6 +11,8 @@ internal sealed class FakeImages : IImageService
     public Exception? FailSave;
     /// <summary>회색으로 부탁해도 3채널 JPEG을 주는 구현을 흉내 낸다.</summary>
     public bool AlwaysColorJpeg;
+    /// <summary>읽는 그림이 손상됐다고 알린다.</summary>
+    public bool Damaged;
 
     public int GetPageCount(string path) { using var c = new MagickImageCollection(path); return c.Count; }
 
@@ -27,6 +29,12 @@ internal sealed class FakeImages : IImageService
         image.ColorSpace = ColorSpace.sRGB;
         using var pixels = image.GetPixels();
         return new RasterImage((int)image.Width, (int)image.Height, pixels.ToByteArray(PixelMapping.BGR)!, dpi);
+    }
+
+    public RasterImage Load(string path, int page, int? maxLongSide, IList<Issue>? issues, CancellationToken ct = default)
+    {
+        if (Damaged) issues?.Add(new Issue(IssueLevel.Warning, "damaged", "파일이 손상되었습니다."));
+        return Load(path, page, maxLongSide);
     }
 
     public void Save(RasterImage image, string path, OutputFormat format, ConvertOptions options)

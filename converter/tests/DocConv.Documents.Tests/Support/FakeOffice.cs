@@ -41,12 +41,24 @@ public class FakeHwp
     public bool RegisterModule(string type, string name) { Calls.Add($"RegisterModule {type} {name}"); return AcceptGate; }
     public int GetMessageBoxMode() => Mode;
     public void SetMessageBoxMode(int mode) => Mode = mode;
-    public bool Open(string path, string format, string options) { Calls.Add($"Open '{format}' {options}"); return CanOpen; }
-    public bool SaveAs(string path, string format, string options) { Calls.Add("SaveAs " + format); File.WriteAllText(path, "x"); return true; }
+    /// <summary>이 일을 하는 동안 사용자가 자기 문서를 연다</summary>
+    public string? TakenDuring { get; set; }
+    public FakeHwpParameters HParameterSet { get; } = new();
+    public FakeHwpAction HAction => new(this);
+    public bool Open(string path, string format, string options) { Calls.Add($"Open '{format}' {options}"); Pass("Open"); return CanOpen; }
+    public bool SaveAs(string path, string format, string options) { Calls.Add("SaveAs " + format); File.WriteAllText(path, "x"); Pass("SaveAs"); return true; }
+    internal void Pass(string work) { if (work == TakenDuring) XHwpDocuments.Count = 2; }
     public void Clear(int option) => Calls.Add("Clear " + option);
     public void Quit() => Calls.Add("Quit");
 }
 
+public class FakeHwpParameters { public FakeHwpInsert HInsertText { get; } = new(); }
+public class FakeHwpInsert { public string Text { get; set; } = ""; public int HSet => 1; }
+public class FakeHwpAction(FakeHwp hwp)
+{
+    public bool GetDefault(string name, int set) => true;
+    public bool Execute(string name, int set) { hwp.Pass("Insert"); return true; }
+}
 public class FakeHwpWindows { public FakeHwpWindow Active_XHwpWindow { get; } = new(); }
 public class FakeHwpWindow { public int WindowHandle => 55; }
 

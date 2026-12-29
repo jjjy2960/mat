@@ -23,10 +23,23 @@ internal sealed class PdfShrinker(IImageService images, ConvertOptions options, 
             File.Copy(input, temporary, overwrite: true);
             issues.Add(reason);
         }
+        if (options.StripMetadata) RemoveHiddenInfo(temporary, issues);
         var length = new FileInfo(temporary).Length;
         if (SizeLimit.Check(length, options) is { } over) issues.Add(over);
         return issues;
     });
+
+    void RemoveHiddenInfo(string temporary, List<Issue> issues)
+    {
+        var cleaned = temporary + ".clean";
+        try
+        {
+            if (!HiddenInfo.TryRemove(temporary, cleaned, issues, ct)) return;
+            File.Move(cleaned, temporary, overwrite: true);
+            issues.RemoveAll(i => i.Code == "no-gain"); // 이제 원본 그대로가 아니다.
+        }
+        finally { File.Delete(cleaned); }
+    }
 
     /// <summary>줄였으면 null, 원본을 써야 하면 그 이유.</summary>
     Issue? TryShrink(string input, string temporary)
@@ -87,7 +100,7 @@ internal sealed class PdfShrinker(IImageService images, ConvertOptions options, 
     }
 
     /// <summary>PDF/A-1은 객체 묶음(압축 구조)을 허용하지 않으므로 원래 방식을 지킨다.</summary>
-    static bool IsArchive(QpdfDocument document, QObj root) =>
+    internal static bool IsArchive(QpdfDocument document, QObj root) =>
         root["/Metadata"] is { IsStream: true } xmp && document.StreamData(xmp, true) is { } data && data.AsSpan().IndexOf("pdfaid"u8) >= 0;
 
     bool Replace(QpdfDocument document, QObj image, ImageUsage.Place inches, ImageEncoder encoder)

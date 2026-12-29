@@ -20,7 +20,7 @@ public sealed class PdfService(IImageService images) : IPdfService
             var pages = Enumerable.Range(0, document.PageCount);
             return new PdfInfo(document.PageCount, [.. pages.Select(document.PageSizeMm)],
                 document.HasSecurity && !string.IsNullOrEmpty(password) && !OpensWithoutPassword(path),
-                document.IsSigned, pages.Any(document.HasText));
+                document.IsSigned, pages.Any(document.HasText)) { CanPrint = document.CanPrint, CanCopyText = document.CanCopyText };
         }
     }
 
@@ -68,6 +68,13 @@ public sealed class PdfService(IImageService images) : IPdfService
             return true;
         });
     }
+
+    public IReadOnlyList<Issue> RemoveHiddenInfo(string input, string output, CancellationToken ct) => OutputFile.Create(output, temporary =>
+    {
+        var issues = new List<Issue>();
+        if (!HiddenInfo.TryRemove(input, temporary, issues, ct)) File.Copy(input, temporary, overwrite: true);
+        return issues;
+    });
 
     public IReadOnlyList<Issue> CheckRedaction(string output, IReadOnlyList<RedactedArea> areas) => new RedactionChecker(output).Check(areas);
 }

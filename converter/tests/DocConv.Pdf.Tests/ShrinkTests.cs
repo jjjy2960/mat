@@ -21,9 +21,9 @@ public class ShrinkTests : Workspace
         return issues;
     }
 
-    void AssertShrunk(SamplePdf pdf, double ratio = 0.8)
+    void AssertShrunk(SamplePdf pdf, double ratio = 0.8, params string[] codes)
     {
-        Assert.Empty(Shrink(pdf));
+        Assert.Equal(codes, Codes(Shrink(pdf)));
         var (input, output) = (At("원본 문서.pdf"), At("줄인 문서.pdf"));
         Assert.True(new FileInfo(output).Length < new FileInfo(input).Length * ratio, $"{new FileInfo(input).Length} → {new FileInfo(output).Length}");
         AssertValid(output);
@@ -34,9 +34,9 @@ public class ShrinkTests : Workspace
         }
     }
 
-    void AssertUntouched(SamplePdf pdf, string code)
+    void AssertUntouched(SamplePdf pdf, params string[] codes)
     {
-        Assert.Equal([code], Codes(Shrink(pdf)));
+        Assert.Equal(codes, Codes(Shrink(pdf)));
         Assert.Equal(File.ReadAllBytes(At("원본 문서.pdf")), File.ReadAllBytes(At("줄인 문서.pdf")));
     }
 
@@ -193,7 +193,7 @@ public class ShrinkTests : Workspace
         var field = pdf.Add("<</Type/Annot/Subtype/Widget/FT/Sig/T(s)/Rect[0 0 0 0]/V<</Type/Sig/Filter/Adobe.PPKLite/ByteRange[0 1 2 3]/Contents<3003020101>>>>>");
         pdf.CatalogExtra = $"/AcroForm<</SigFlags 3/Fields[{field} 0 R]>>";
         pdf.Page(Placed, $"/I {pdf.Jpeg(Photo)} 0 R");
-        AssertUntouched(pdf, "signed");
+        AssertUntouched(pdf, "signed", "metadata-kept");
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public class ShrinkTests : Workspace
         Restricted.Save(source, At("제한.pdf"), allowPrint: true);
         foreach (var (name, code) in (ReadOnlySpan<(string, string)>)[("잠금.pdf", "encrypted"), ("제한.pdf", "restricted")])
         {
-            Assert.Equal([code], Codes(Service.Shrink(At(name), At("o" + name), Options(), default)));
+            Assert.Equal([code, "metadata-kept"], Codes(Service.Shrink(At(name), At("o" + name), Options(), default)));
             Assert.Equal(File.ReadAllBytes(At(name)), File.ReadAllBytes(At("o" + name)));
         }
     }
@@ -253,7 +253,7 @@ public class ShrinkTests : Workspace
         var pdf = new SamplePdf();
         pdf.CatalogExtra = $"/Metadata {pdf.Stream("/Type/Metadata/Subtype/XML", "<x xmlns:pdfaid='a'><pdfaid:part>1</pdfaid:part></x>")} 0 R";
         pdf.Page(Placed, $"/I {pdf.Jpeg(Photo)} 0 R");
-        AssertShrunk(pdf);
+        AssertShrunk(pdf, codes: "metadata-kept");
         Assert.True(File.ReadAllBytes(At("줄인 문서.pdf")).AsSpan().IndexOf("/ObjStm"u8) < 0);
     }
 

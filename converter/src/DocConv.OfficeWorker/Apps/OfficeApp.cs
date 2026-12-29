@@ -52,9 +52,14 @@ internal abstract class OfficeApp(IComHost host)
 
     public WorkerReply Convert(WorkerCommand command)
     {
+        StopIfTaken();
+        return ConvertCore(command) with { Id = command.Id, ServerPid = ServerPid };
+    }
+
+    protected void StopIfTaken()
+    {
         if (SomeoneElseIsUsingIt())
             throw new AppException(WorkerErrors.UserTookOver, $"사용자가 {Name}에서 문서를 열어 변환을 멈췄습니다.", fatal: true);
-        return ConvertCore(command) with { Id = command.Id, ServerPid = ServerPid };
     }
 
     protected dynamic CreateApp(string progId) =>

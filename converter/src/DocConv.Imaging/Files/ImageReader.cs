@@ -168,7 +168,11 @@ sealed class ImageReader : IDisposable
             image.Alpha(AlphaAction.Off);
         }
         image.ResetPage();
-        if (options.StripMetadata) image.Strip();
+        if (options.StripMetadata)
+        {
+            image.Strip();
+            image.RemoveAttribute("label"); // Strip이 남기는 쪽 이름. TIFF에 다시 적힌다.
+        }
         if (options.MaxLongSide is { } side) Shrink(image, side);
     }
 

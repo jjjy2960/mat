@@ -49,14 +49,15 @@ public sealed class PdfConverter(IImageService images) : IConverter
     (IReadOnlyList<string>, IReadOnlyList<Issue>) Split(PdfiumDocument document, ConvertRequest request, IProgress<double>? progress, CancellationToken ct)
     {
         var files = new List<string>();
+        var issues = new List<Issue>();
         for (var i = 0; i < document.PageCount; i++)
         {
             ct.ThrowIfCancellationRequested();
             files.Add(PageFile(request.WorkDir, i, document.PageCount, ".pdf"));
-            service.Assemble([new PdfPageRef(request.Source.Path, i, 0, request.Options.Password)], files[^1]);
+            issues.AddRange(PdfAssembler.Assemble([new PdfPageRef(request.Source.Path, i, 0, request.Options.Password)], files[^1], request.Options.StripMetadata, ct));
             progress?.Report((i + 1d) / document.PageCount);
         }
-        return (files, []);
+        return (files, [.. issues.Distinct()]);
     }
 
     (IReadOnlyList<string>, IReadOnlyList<Issue>) WriteImages(PdfiumDocument document, ConvertRequest request, IProgress<double>? progress, CancellationToken ct)

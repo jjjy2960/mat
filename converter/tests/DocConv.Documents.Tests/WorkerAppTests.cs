@@ -60,6 +60,36 @@ public sealed class WorkerAppTests : IDisposable
         Assert.DoesNotContain("Quit", hwp.Calls);
     }
 
+    /// <summary>한글은 "지금 문서"를 저장하고 지운다. 사용자가 막 연 문서를 결과로 내보내거나 지우면 안 된다.</summary>
+    [Theory]
+    [InlineData("Open", 0)]
+    [InlineData("SaveAs", 1)]
+    public void 변환_중에_사용자가_연_한글_문서는_저장하지도_지우지도_않는다(string during, int saves)
+    {
+        var hwp = new FakeHwp { TakenDuring = during };
+        var replies = Run(new FakeHost(hwp) { ImageName = "Hwp" }, StartHangul, Convert("pdf"));
+
+        Assert.Equal((WorkerErrors.UserTookOver, true), (replies[1].Code, replies[1].Fatal));
+        Assert.True(replies[^1].LeftRunning);
+        Assert.Equal(saves, hwp.Calls.Count(c => c.StartsWith("SaveAs", StringComparison.Ordinal)));
+        Assert.DoesNotContain("Clear 1", hwp.Calls);
+        Assert.DoesNotContain("Quit", hwp.Calls);
+        Assert.Equal(7, hwp.Mode);
+    }
+
+    [Theory]
+    [InlineData("Insert", 0)]
+    [InlineData("SaveAs", 1)]
+    public void 자가_시험_중에_사용자가_연_한글_문서도_그대로_둔다(string during, int saves)
+    {
+        var hwp = new FakeHwp { TakenDuring = during };
+        var replies = Run(new FakeHost(hwp) { ImageName = "Hwp" }, StartHangul, new WorkerCommand("selftest", 2, Folder: _temp.Path));
+
+        Assert.Equal(WorkerErrors.UserTookOver, replies[1].Code);
+        Assert.Equal(saves, hwp.Calls.Count(c => c.StartsWith("SaveAs", StringComparison.Ordinal)));
+        Assert.DoesNotContain("Clear 1", hwp.Calls);
+    }
+
     [Fact]
     public void Hangul_without_gate_is_refused()
     {

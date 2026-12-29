@@ -1,4 +1,5 @@
 using System.Security;
+using DocConv.Core;
 using ImageMagick;
 using ImageMagick.Configuration;
 
@@ -37,7 +38,9 @@ static class MagickSetup
               <policy domain="coder" rights="read|write" pattern="{{{Coders}}}"/>
             </policymap>
             """;
-        var folder = Directory.CreateTempSubdirectory("docconv-img-").FullName;
+        // 메모리가 모자라면 풀어 놓은 그림을 여기에 쓴다. 갑자기 꺼져도 다음 시작 때 지워지는 작업 폴더를 쓴다.
+        var folder = AppPaths.Default.CreateWorkFolder().Path;
+        MagickNET.SetTempDirectory(folder);
         WriteFontConfig(folder);
         MagickNET.SetFontConfigDirectory(folder);
         MagickNET.Initialize(config, folder);

@@ -41,22 +41,32 @@ internal sealed class HangulApp(IComHost host) : OfficeApp(host)
         {
             var pages = (int)_hwp.PageCount;
             var format = command.Format switch { "pdf" => "PDF", "hwpx" => "HWPX", "txt" => "UNICODE", var f => throw new AppException(WorkerErrors.SaveFailed, $"한글로 만들 수 없는 형식입니다: {f}") };
+            // 한글은 늘 "지금 문서"를 저장하고 지운다. 그 사이 사용자가 문서를 열었으면 그것이 지금 문서다.
+            StopIfTaken();
             if (!(bool)_hwp.SaveAs(command.Output, format, "")) throw new AppException(WorkerErrors.SaveFailed, "한글이 결과를 저장하지 못했습니다.");
+            StopIfTaken();
             return new WorkerReply("done", Pages: pages, Files: [command.Output!]);
         }
-        finally { Quietly(() => _hwp.Clear(1)); } // 1 = 바뀐 내용을 버림
+        finally { Quietly(ClearOurs); }
+    }
+
+    private void ClearOurs()
+    {
+        if (!SomeoneElseIsUsingIt()) _hwp!.Clear(1); // 1 = 바뀐 내용을 버림
     }
 
     /// <summary>견본을 만들어 저장하고, 다시 열어 PDF로 저장한다. 승인 창이 뜨는지는 본 프로그램이 밖에서 본다.</summary>
     public override WorkerReply SelfTest(WorkerCommand command)
     {
+        StopIfTaken();
         dynamic insert = _hwp!.HParameterSet.HInsertText;
         _hwp.HAction.GetDefault("InsertText", insert.HSet);
         insert.Text = "서류 변환 자가 시험 123";
         _hwp.HAction.Execute("InsertText", insert.HSet);
         var sample = Path.Combine(command.Folder!, "sample.hwp");
+        StopIfTaken();
         var saved = (bool)_hwp.SaveAs(sample, "HWP", "");
-        _hwp.Clear(1);
+        ClearOurs();
         if (!saved) throw new AppException(WorkerErrors.SaveFailed, "한글 자가 시험에서 견본을 저장하지 못했습니다.");
         return Convert(command with { Source = sample, Output = Path.Combine(command.Folder!, "sample.pdf"), Format = "pdf" });
     }

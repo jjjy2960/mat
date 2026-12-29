@@ -11,6 +11,8 @@ internal interface IWorkerProcess : IDisposable
     /// <returns>작업자가 끝났으면 null</returns>
     Task<string?> ReadLineAsync();
     Task<bool> WaitForExitAsync(TimeSpan limit);
+    /// <summary>더 줄 것이 없다고 알린다. 작업자는 하던 일을 마치고 바꾼 설정을 되돌린 뒤 스스로 끝난다.</summary>
+    void CloseInput();
     void Kill();
 }
 
@@ -52,6 +54,13 @@ internal sealed class WorkerProcess : IWorkerProcess
             return true;
         }
         catch (OperationCanceledException) { return false; }
+    }
+
+    public void CloseInput()
+    {
+        // Dispose는 한 번이라도 쓴 입력을 닫지 않는다.
+        try { _process.StandardInput.Close(); }
+        catch (Exception e) when (e is IOException or InvalidOperationException) { }
     }
 
     public void Kill()

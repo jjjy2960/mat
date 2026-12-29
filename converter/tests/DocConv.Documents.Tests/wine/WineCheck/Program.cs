@@ -96,6 +96,19 @@ await Case("갑자기 끝남", async () =>
     Is("성공", await Convert(h, "OK"), "다음 파일");
 });
 await Case("승인 DLL이 없음", async () => { using var h = Create(dll: Path.Combine(args[2], "없음.dll")); Is("SelfTestFailed", await Convert(h, "OK"), "쓰지 않음"); Is(true, h.DisabledReason?.Contains("승인"), "까닭 " + h.DisabledReason); Is(false, h.IsAvailable, "꺼짐"); });
+await Case("다른 창이 한글로 변환 중", async () =>
+{
+    using var first = Create();
+    Is("성공", await Convert(first, "OK"), "먼저 켠 창");
+    using (var second = Create())
+    {
+        Is("SelfTestFailed", await Convert(second, "OK"), "나중 창은 쓰지 않음");
+        Is(null, second.DisabledReason, "나중에 다시 쓸 수 있음");
+    }
+    Is(true, GateRegistered(), "먼저 켠 창의 등록이 남음");
+    Is("성공", await Convert(first, "OK"), "먼저 켠 창은 계속 됨");
+});
+await Gone("한글이 꺼짐");
 await Case("이미 켜진 한글", async () =>
 {
     using var user = Process.Start(Path.Combine(Path.GetDirectoryName(args[1])!, "Hwp.exe"));
@@ -118,6 +131,8 @@ await Case("변환 중에 사용자가 한글을 열었고 멈춤", async () =>
     Is(false, h.IsAvailable, "이번 실행에서는 쓰지 않음");
 });
 foreach (var p in Servers()) p.Kill(); // 이 시험이 띄운 가짜 한글뿐이다
+for (var i = 0; i < 100 && Workers() > 0; i++) await Task.Delay(100);
+Is(0, Workers(), "남겨 둔 작업자도 스스로 끝남");
 Is(false, GateRegistered(), "마지막에도 등록이 없음");
 Console.WriteLine($"failed={failed}");
 return failed;
@@ -133,6 +148,8 @@ async Task<string> Convert(HancomConverter hancom, string word)
     if (!result.Success) Console.WriteLine("     " + result.Issues[0].Message);
     return result.Success ? "성공" : result.Issues[0].Code;
 }
+
+int Workers() => Process.GetProcessesByName("DocConv.OfficeWorker").Length;
 
 Process[] Servers() => Process.GetProcessesByName("Hwp");
 
