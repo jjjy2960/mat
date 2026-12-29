@@ -158,4 +158,43 @@ public sealed class PipelineTests : IDisposable
         Assert.True(r.Saved);
         Assert.All(r.Outputs, o => Assert.Equal(0, Green(new ImageService().Load(o))));
     }
+
+    /// <summary>눕혀 찍고 만든이가 적힌 휴대폰 사진</summary>
+    string PhoneJpg()
+    {
+        string plain = Path.Combine(root, "그냥.jpg"), path = Path.Combine(root, "휴대폰.jpg");
+        new ImageService().Save(new ImageService().Load(Secret()), plain, OutputFormat.Jpg, new ConvertOptions());
+        byte[] tiff = [.. "II"u8, 42, 0, 8, 0, 0, 0, 2, 0,
+            0x12, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0,          // 방향 6: 오른쪽으로 돌려 보기
+            0x3B, 1, 2, 0, 12, 0, 0, 0, 38, 0, 0, 0,        // 만든이
+            0, 0, 0, 0, .. "HongGildong\0"u8];
+        byte[] body = [.. "Exif\0\0"u8, .. tiff];
+        int length = body.Length + 2;
+        File.WriteAllBytes(path, [0xFF, 0xD8, 0xFF, 0xE1, (byte)(length >> 8), (byte)length, .. body, .. File.ReadAllBytes(plain).AsSpan(2)]);
+        return path;
+    }
+
+    [Fact]
+    public async Task 제출_묶음에서_촬영_정보를_지우고_사진은_바로_세운다()
+    {
+        string photo = PhoneJpg();
+        var before = new ImageService().Load(photo);
+        Assert.Equal((400, 600), (before.Width, before.Height));
+        using var plan = await engines.Planner.PrepareAsync(new([photo], new SubmissionProfile("시험"), BundleMode.Separate, new ConvertOptions()));
+        Assert.True(plan.Ready);
+        Assert.Equal(-1, File.ReadAllBytes(plan.Files[0]).AsSpan().IndexOf("HongGildong"u8));
+        var after = new ImageService().Load(plan.Files[0]);
+        Assert.Equal((400, 600), (after.Width, after.Height));
+        Assert.DoesNotContain(plan.Issues, i => i.Issue.Code == IssueCodes.MetadataKept);
+    }
+
+    [Fact]
+    public async Task 제출_묶음은_잘린_사진을_정상으로_내보내지_않는다()
+    {
+        string cut = Path.Combine(root, "잘림.png");
+        byte[] whole = File.ReadAllBytes(Secret());
+        File.WriteAllBytes(cut, whole[..(whole.Length / 2)]);
+        using var plan = await engines.Planner.PrepareAsync(new([cut], new SubmissionProfile("시험"), BundleMode.Separate, new ConvertOptions()));
+        Assert.Contains(plan.Issues, i => i.Issue.Level != IssueLevel.Info);
+    }
 }
