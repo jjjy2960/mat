@@ -21,6 +21,7 @@ public sealed class EngineSet : IDisposable
     readonly HwpWorkerConverter hwp;
     readonly LibreOfficeConverter libreOffice;
     readonly IConverter[] converters;
+    readonly Func<AppSettings> settings;
 
     public AppPaths Paths { get; }
     public IImageService Images { get; }
@@ -33,6 +34,7 @@ public sealed class EngineSet : IDisposable
     public EngineSet(string appDir, AppPaths paths, Func<AppSettings> settings)
     {
         Paths = paths;
+        this.settings = settings;
         Images = new ImageService();
         Pdf = new PdfService(Images);
         var editor = new PageEditor();
@@ -78,6 +80,10 @@ public sealed class EngineSet : IDisposable
         var problems = new List<string>();
         if (hancom.IsAvailable && await hancom.SelfTestAsync(ct).ConfigureAwait(false) is { } h) problems.Add("한컴 한글: " + h);
         if (libreOffice.IsAvailable && await libreOffice.SelfTestHwpAsync(ct).ConfigureAwait(false) is { } l) problems.Add("내장 엔진: " + l);
+        // 쓸 수 없는 엔진은 위에서 건너뛰므로, 시험하지 않은 것을 "잘 됨"으로 보이지 않게 따로 알린다
+        if (settings().HancomEnabled && hancom.DisabledReason is { } off && !problems.Any(p => p.StartsWith("한컴 한글"))) problems.Add("한컴 한글: " + off);
+        if (!hwp.IsAvailable) problems.Add("내장 HWP 엔진: 프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요.");
+        if (!libreOffice.IsAvailable) problems.Add("내장 엔진: 프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요.");
         return problems;
     }
 

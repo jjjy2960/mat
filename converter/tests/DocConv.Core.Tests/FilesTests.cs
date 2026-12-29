@@ -89,7 +89,9 @@ public sealed class FilesTests : IDisposable
     [Fact]
     public void 작업_폴더는_영문_경로를_고른다()
     {
-        var ascii = Directory.CreateTempSubdirectory("docconv-ascii-").FullName;
+        // 사용자 이름이 한글인 PC에서는 임시 폴더가 영문이 아니다
+        var common = OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) : "/tmp";
+        var ascii = Directory.CreateDirectory(Path.Combine(common, "docconv-ascii-" + Guid.NewGuid().ToString("N"))).FullName;
         try
         {
             var paths = new AppPaths(_temp.Path, ascii, _temp.Path);

@@ -70,10 +70,13 @@ public static class EditProjectStore
         return g.Corners is null or { Count: 4 } && (g.Corners?.All(p => double.IsFinite(p.X) && double.IsFinite(p.Y)) ?? true)
             && g.QuarterTurns is >= 0 and <= 3 && Math.Abs(g.Angle) <= 360 && (g.Crop is not { } crop || IsArea(crop))
             && (g.Paper is not { } paper || paper is { Width: > 0 and < 10_000, Height: > 0 and < 10_000 })
-            && e.Stains.All(IsArea) && e.Masks.All(m => IsArea(m.Area));
+            && e.Stains.All(IsPlaced) && e.Masks.All(m => IsPlaced(m.Area));
     }
 
     private static bool IsArea(RectD r) => r is { Width: > 0 and <= 2, Height: > 0 and <= 2, X: >= -1 and <= 2, Y: >= -1 and <= 2 };
+
+    /// <summary>자르기 밖으로 나간 얼룩·가림은 0~1을 크게 벗어날 수 있다. 숫자가 아닌 것만 거른다.</summary>
+    private static bool IsPlaced(RectD r) => r is { Width: > 0 and < 1e6, Height: > 0 and < 1e6, X: > -1e6 and < 1e6, Y: > -1e6 and < 1e6 };
 
     private static EditProjectFile Fail(string error) => new(null, error, []);
 }

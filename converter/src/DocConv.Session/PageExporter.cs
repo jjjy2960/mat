@@ -73,6 +73,7 @@ public sealed class PageExporter(PageRenderer renderer, IImageService images, IP
             var part = new Part(progress, (double)step / steps.Length, 1.0 / steps.Length);
             var folder = work.Sub($"step{step}");
             var issues = new List<Issue>();
+            if (Privacy.HasResidentNumber(request.Name)) issues.Add(new(IssueLevel.Warning, "resident-number-in-name", "파일 이름에 주민등록번호처럼 보이는 숫자가 있습니다. 이름을 바꿔 주세요."));
             var files = request.Format == OutputFormat.Pdf
                 ? [WritePdf(request, steps[step], folder, issues, part, ct)]
                 : WriteImages(request, steps[step], folder, issues, part, ct);

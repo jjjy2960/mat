@@ -24,6 +24,7 @@ internal sealed class BuiltInPdfConverter(IPdfService pdf, IImageService? images
 
     private EngineResult Shrink(ConvertRequest request, CancellationToken ct)
     {
+        if (request.Options.SplitPages) return EngineResult.Fail(DisplayName, "unsupported", "쪽마다 나누지 못했습니다.");
         var output = Path.Combine(request.WorkDir, "result.pdf");
         var issues = pdf.Shrink(request.Source.Path, output, request.Options, ct);
         return new(true, [output], DisplayName, issues);
@@ -32,7 +33,9 @@ internal sealed class BuiltInPdfConverter(IPdfService pdf, IImageService? images
     private EngineResult ToText(ConvertRequest request, IProgress<double>? progress, CancellationToken ct)
     {
         var password = request.Options.Password;
-        var pages = pdf.GetInfo(request.Source.Path, password).PageCount;
+        var info = pdf.GetInfo(request.Source.Path, password);
+        if (!info.CanCopyText) return EngineResult.Fail(DisplayName, "restricted", "만든 사람이 글자 복사를 막아 둔 PDF입니다. 권한 암호를 넣어 주세요.");
+        var pages = info.PageCount;
         var output = Path.Combine(request.WorkDir, "result.txt");
         var any = false;
         // 메모장과 엑셀이 한글을 알아보도록 BOM을 붙인다.
@@ -54,7 +57,9 @@ internal sealed class BuiltInPdfConverter(IPdfService pdf, IImageService? images
     private EngineResult ToImages(ConvertRequest request, IProgress<double>? progress, CancellationToken ct)
     {
         var password = request.Options.Password;
-        var pages = pdf.GetInfo(request.Source.Path, password).PageCount;
+        var info = pdf.GetInfo(request.Source.Path, password);
+        if (!info.CanPrint) return EngineResult.Fail(DisplayName, "restricted", "만든 사람이 인쇄를 막아 둔 PDF라 그림으로 바꾸지 않습니다. 권한 암호를 넣어 주세요.");
+        var pages = info.PageCount;
         var files = new List<string>(pages);
         for (var page = 0; page < pages; page++)
         {

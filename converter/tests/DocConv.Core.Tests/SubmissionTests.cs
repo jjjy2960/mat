@@ -181,4 +181,48 @@ public sealed class SubmissionTests : IDisposable
         Assert.False(refused.Ready);
         Assert.Contains(refused.Issues, i => i.Path!.EndsWith("도면.dwg") && i.Issue.Code == IssueCodes.Refused);
     }
+
+    [Fact]
+    public async Task 그대로_내는_파일도_열어_보고_상했으면_막는다()
+    {
+        var (planner, _) = Planner();
+        foreach (var bad in new[] { _temp.Write("상함.pdf", "%PDF-1.4\n{잘림"), _temp.Write("상함.jpg", FakeImages.Bytes(OutputFormat.Jpg)[..12]) })
+        {
+            using var plan = await planner.PrepareAsync(new([bad], new("시험"), BundleMode.Separate, new()));
+            Assert.False(plan.Ready);
+            Assert.Contains(plan.Issues, i => i.Issue is { Level: IssueLevel.Error, Code: IssueCodes.ReadFailed });
+        }
+    }
+
+    [Fact]
+    public async Task 숨은_정보가_있으면_지우고_못_지우면_알린다()
+    {
+        var (planner, pdf) = Planner();
+        byte[] jpg = [0xFF, 0xD8, 0xFF, 0xE1, 0, 8, .. "Exif"u8, 0, 0, 0xFF, 0xDA, 0, 0, 1];
+        Assert.Equal(17, jpg.Length);
+        using (var plan = await planner.PrepareAsync(new([_temp.Write("사진.jpg", jpg), Pdf("글.pdf", 5, "가")], new("시험"), BundleMode.Separate, new())))
+        {
+            Assert.True(plan.Ready);
+            Assert.True(File.ReadAllBytes(plan.Files[0]).AsSpan().IndexOf("Exif"u8) < 0 || plan.Issues.Any(i => i.Issue.Code == IssueCodes.MetadataKept));
+            Assert.Equal(1, pdf.Cleaned);
+        }
+        using var kept = await planner.PrepareAsync(new([_temp.Write("사진2.jpg", jpg)], new("시험"), BundleMode.Separate, new() { StripMetadata = false }));
+        Assert.Equal(jpg, File.ReadAllBytes(kept.Files[0]));
+    }
+
+    [Fact]
+    public void 숨은_정보가_있는_이미지만_고른다()
+    {
+        bool Has(byte[] data, FileKind kind) => HiddenInfo.MayExist(_temp.Write(Guid.NewGuid() + ".x", data), kind);
+        byte[] plainJpg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 1, 0xFF, 0xDA, 0, 0];
+        Assert.False(Has(plainJpg, FileKind.Jpg));
+        Assert.True(Has([0xFF, 0xD8, 0xFF, 0xED, 0, 4, 1, 1, 0xFF, 0xDA], FileKind.Jpg));
+        Assert.True(Has(plainJpg[..7], FileKind.Jpg));
+        byte[] Png(string chunk) => [0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0, 0, 1, .. System.Text.Encoding.ASCII.GetBytes(chunk), 9, 0, 0, 0, 0, 0, 0, 0, 0, .. "IEND"u8, 0, 0, 0, 0];
+        Assert.False(Has(Png("IDAT"), FileKind.Png));
+        Assert.True(Has(Png("eXIf"), FileKind.Png));
+        byte[] Tiff(ushort tag) => [0x49, 0x49, 42, 0, 8, 0, 0, 0, 1, 0, (byte)tag, (byte)(tag >> 8), .. new byte[10], 0, 0, 0, 0];
+        Assert.False(Has(Tiff(256), FileKind.Tiff));
+        Assert.True(Has(Tiff(34853), FileKind.Tiff));
+    }
 }

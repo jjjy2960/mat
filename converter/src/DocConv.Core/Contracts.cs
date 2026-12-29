@@ -105,6 +105,13 @@ public readonly record struct PointD(double X, double Y);
 public readonly record struct RectD(double X, double Y, double Width, double Height);
 public readonly record struct SizeMm(double Width, double Height);
 
+/// <summary>이유를 구별할 이름이 있는 오류. 크기 제한(<see cref="TooLarge"/>)과 손상을 나눠 알리는 데 쓴다.</summary>
+public interface ICodedError
+{
+    const string TooLarge = "image-too-large";
+    string Code { get; }
+}
+
 /// <summary>이미지 읽기·쓰기·바꾸기 (DocConv.Imaging)</summary>
 public interface IImageService
 {

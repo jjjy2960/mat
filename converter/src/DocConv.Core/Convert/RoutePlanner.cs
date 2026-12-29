@@ -25,6 +25,8 @@ internal static class RoutePlanner
         }
         // 엔진 순서가 먼저다. 문서를 이미지로 바로 바꾸는 엔진은 첫 쪽만 만드는 일이 있어 PDF를 거치는 길을 앞세운다.
         var preferPdf = viaPdf && OutputFormatInfo.IsImage(target) && source.Kind is not (FileKind.Emf or FileKind.Wmf);
+        // PDF로 만들면 빠진 글자와 빈 쪽을 검사할 수 있다. 같은 엔진의 검사 없는 지름길은 쓰지 않는다.
+        if (preferPdf) routes.RemoveAll(d => d.ToPdf is null && routes.Any(r => ReferenceEquals(r.ToPdf, d.First)));
         return routes.OrderBy(r => r.First.Priority).ThenBy(r => r.ToPdf is null == preferPdf ? 1 : 0).ToArray();
     }
 }

@@ -117,10 +117,11 @@ public partial class ConvertView : UserControl
             else yield return Path.GetFullPath(p);
     }
 
-    void Retarget()
+    /// <param name="keepFinished">방금 끝난 결과는 그대로 두고 새로 들어온 파일만 다시 본다</param>
+    void Retarget(bool keepFinished = false)
     {
         if (!ready || IsRunning) return;
-        foreach (var r in rows) r.SetTarget(Target, services.Conversion.CanConvert(r.File, Target));
+        foreach (var r in rows.Where(r => r.Result is null || !keepFinished)) r.SetTarget(Target, services.Conversion.CanConvert(r.File, Target));
         Refresh();
     }
 
@@ -206,14 +207,26 @@ public partial class ConvertView : UserControl
     async void OnRetry(object sender, RoutedEventArgs e) =>
         await RunAsync([.. rows.Where(r => r.Possible && r.Result?.Status is ResultStatus.Failed or ResultStatus.Canceled)]);
 
-    public async Task RunAsync(IReadOnlyList<FileRow> work)
+    Task current = Task.CompletedTask;
+
+    public Task RunAsync(IReadOnlyList<FileRow> work) => IsRunning ? Task.CompletedTask : current = RunCoreAsync(work);
+
+    /// <summary>하던 일을 멈추고 끝날 때까지 기다린다.</summary>
+    public async Task StopAsync()
+    {
+        running?.Cancel();
+        try { await current; }
+        catch (Exception) { /* 닫는 중이라 알릴 곳이 없다 */ }
+    }
+
+    async Task RunCoreAsync(IReadOnlyList<FileRow> work)
     {
         if (work.Count == 0 || IsRunning || ReadOptions() is not { } options) return;
         var s = services.Settings;
         var jobs = work.Select((r, i) => new ConversionJob(r.Path, Target, options, s.OutputFolder) { Naming = new(s.NameTemplate), Number = i + 1 }).ToArray();
         using var cancel = new CancellationTokenSource();
         running = cancel;
-        foreach (var r in work) r.SetResult(null);
+        foreach (var r in work) { r.SetTarget(Target, true); r.SetResult(null); }
         Refresh();
         int done = 0;
         var progress = new Progress<BatchProgress>(p =>
@@ -230,7 +243,7 @@ public partial class ConvertView : UserControl
             for (int i = 0; i < work.Count; i++) work[i].SetResult(results[i]);
         }
         finally { running = null; }
-        Refresh();
+        Retarget(keepFinished: true);
     }
 
     void OnReport(object sender, RoutedEventArgs e)

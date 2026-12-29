@@ -63,6 +63,8 @@ public sealed class ConversionService
             var issues = new List<Issue>(outcome.Issues);
             if (source.ExtensionMismatch)
                 issues.Add(new(IssueLevel.Info, IssueCodes.ExtensionMismatch, $"확장자와 달리 실제 내용은 {KindInfo.Label(source.Kind)}입니다."));
+            if (source.Encrypted && issues.All(i => i.Code != "password-removed") && outputs.All(o => !FileDetector.Detect(o).Encrypted))
+                issues.Add(new(IssueLevel.Info, "password-removed", "원본에는 여는 암호가 있지만 결과 파일에는 암호가 없습니다."));
             var sizes = outputs.Select(o => new FileInfo(o).Length).ToArray();
             issues.RemoveAll(i => i.Code == IssueCodes.OverLimit); // 엔진이 알린 것은 중간 결과의 크기다
             if (job.Options.MaxBytes is { } max && sizes.Any(s => s > max))
@@ -194,12 +196,38 @@ public sealed class ConversionService
             {
                 var stage = await StageAsync(final, input, job.Target, route.ToPdf is null ? 0 : 0.6, 0.95).ConfigureAwait(false);
                 if (!Accept(final, stage, keepIncomplete)) continue;
+                var made = job.Target == OutputFormat.Pdf && KindInfo.IsDocument(_source.Kind);
+                if (made) stage = await Task.Run(() => Finish(stage), ct).ConfigureAwait(false);
                 stage = await FitAsync(final, input, stage).ConfigureAwait(false);
                 var issues = before.Concat(stage.Issues).Select(i => i.Level == IssueLevel.Error ? i with { Level = IssueLevel.Warning } : i).ToList();
                 if (issues.All(i => i.Code != "BuiltInHwp")) issues.AddRange(Simplified(route.First)); // LibreOffice는 스스로 더 센 말로 알린다
                 return new(stage.Files, engine.Length > 0 ? engine : stage.Engine, [.. issues.DistinctBy(i => (i.Code, i.Message))]);
             }
             return null;
+        }
+
+        /// <summary>문서 엔진이 만든 PDF: 만든이 같은 숨은 정보를 지우고, 문서에는 쓰지 못한 선택을 알린다.</summary>
+        private Stage Finish(Stage stage)
+        {
+            var issues = new List<Issue>(stage.Issues);
+            var file = stage.Files[0];
+            if (job.Options.StripMetadata)
+            {
+                var clean = Path.Combine(work.Sub("clean" + _stages.Count), "result.pdf");
+                try
+                {
+                    issues.AddRange(owner._pdf.RemoveHiddenInfo(file, clean, ct));
+                    file = clean;
+                }
+                catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException))
+                {
+                    issues.Add(new(IssueLevel.Warning, IssueCodes.MetadataKept, "만든이 같은 숨은 정보를 지우지 못했습니다."));
+                }
+            }
+            if (job.Options.Color != ColorMode.Color) issues.Add(new(IssueLevel.Info, "color-kept", "문서를 PDF로 바꿀 때는 색을 바꾸지 않습니다."));
+            if (job.Options.SplitPages && owner._pdf.GetInfo(file).PageCount > 1)
+                issues.Add(new(IssueLevel.Warning, "not-split", "문서는 쪽마다 나누지 않았습니다. 만든 PDF를 다시 넣어 나눠 주세요."));
+            return stage with { Files = [file], Issues = issues };
         }
 
         /// <summary>
@@ -211,7 +239,7 @@ public sealed class ConversionService
             if (job.Target != OutputFormat.Pdf || job.Options.MaxBytes is not { } max) return made;
             static long Largest(Stage s) => s.Files.Max(f => new FileInfo(f).Length);
             var best = made;
-            foreach (var quality in Enum.GetValues<QualityPreset>().Where(q => q > job.Options.Quality))
+            foreach (var quality in Enum.GetValues<QualityPreset>().Where(q => q > job.Options.Quality || q == job.Options.Quality && KindInfo.IsDocument(input.Kind)))
             {
                 if (Largest(best) <= max) break;
                 var options = job.Options with { Quality = quality };

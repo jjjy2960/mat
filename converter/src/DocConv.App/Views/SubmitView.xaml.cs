@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using DocConv.Core;
 using DocConv.Session;
@@ -32,6 +33,15 @@ public partial class SubmitView : UserControl
         Files.ItemsSource = files;
         foreach (var f in Formats) FormatPick.Children.Add(new CheckBox { Content = OutputFormatInfo.Label(f), Tag = f, Margin = new(0, 0, 14, 0) });
         Unloaded += (_, _) => DropPlan();
+        // 기준을 고치면 앞서 만든 결과는 그 기준으로 검사한 것이 아니다
+        Options.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(OnCriteria));
+        Options.AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler(OnCriteria));
+        Options.AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler(OnCriteria));
+    }
+
+    void OnCriteria(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is TextBox or CheckBox or RadioButton) DropPlan();
     }
 
     public bool IsRunning => running is not null;
@@ -174,7 +184,19 @@ public partial class SubmitView : UserControl
         await PrepareAsync();
     }
 
-    public async Task PrepareAsync()
+    Task current = Task.CompletedTask;
+
+    public Task PrepareAsync() => IsRunning ? Task.CompletedTask : current = PrepareCoreAsync();
+
+    /// <summary>하던 일을 멈추고 끝날 때까지 기다린다.</summary>
+    public async Task StopAsync()
+    {
+        running?.Cancel();
+        try { await current; }
+        catch (Exception) { /* 닫는 중이라 알릴 곳이 없다 */ }
+    }
+
+    async Task PrepareCoreAsync()
     {
         if (files.Count == 0 || ReadProfile() is not { } profile) return;
         DropPlan();

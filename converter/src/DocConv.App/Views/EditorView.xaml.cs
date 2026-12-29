@@ -180,7 +180,9 @@ public partial class EditorView : UserControl
     }
 
     /// <summary>보관하지 않은 편집이 있으면 묻는다. 계속해도 되면 true.</summary>
-    public bool ConfirmLeave() => !session.IsDirty || session.Pages.Count == 0
+    public bool HasUnsavedEdits => session.IsDirty && session.Pages.Count > 0;
+
+    public bool ConfirmLeave() => !HasUnsavedEdits
         || MessageBox.Show(Window.GetWindow(this), "저장하지 않은 편집이 있습니다. 버리고 계속할까요?", "서류 변환", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     void OnSave(object sender, RoutedEventArgs e)
@@ -477,7 +479,7 @@ public partial class EditorView : UserControl
     void ApplyShape(IReadOnlyList<PointD>? corners, double angle, SizeMm? paper, string? gesture = null)
     {
         if (session.Current is not { } page) return;
-        if (EditorSession.GeometryWouldDropMarks(page.Edits, corners, angle)
+        if (EditorSession.GeometryWouldDropMarks(page.Edits, corners, angle, paper)
             && MessageBox.Show(Window.GetWindow(this), "모양을 바꾸면 이미 표시한 가림·얼룩·글자의 위치가 맞지 않습니다.\n표시를 모두 지우고 모양을 바꿀까요?", "서류 변환", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
         {
             Refresh();
@@ -678,13 +680,15 @@ public partial class EditorView : UserControl
         BlankButton.IsEnabled = false;
         BlankButton.Content = "찾는 중…";
         var blank = new List<int>();
+        string? failed = null;
         try
         {
             blank = await Task.Run(() => pages.Where(p => pageEditor.LooksBlank(renderer.Before(p.Page, false))).Select(p => p.Id).ToList());
         }
-        catch (Exception ex) { StatusMessage.Text = ex.Message; }
+        catch (Exception ex) { failed = EngineMessage.Of(ex); }
         BlankButton.IsEnabled = true;
         BlankButton.Content = "빈 쪽 찾기";
+        if (failed is not null) { StatusMessage.Text = "빈 쪽을 찾지 못했습니다. " + failed; return; }
         session.Checked.Clear();
         session.Checked.UnionWith(blank);
         rows.Clear();

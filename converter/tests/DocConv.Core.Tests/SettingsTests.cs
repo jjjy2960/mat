@@ -54,6 +54,31 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(text, File.ReadAllText(_temp.File("settings.broken.json")));
     }
 
+    [Fact]
+    public void 잠긴_설정은_없는_것과_구별한다()
+    {
+        var path = _temp.File("settings.json");
+        new AppSettings { OutputFolder = "/결과" }.Save(path);
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            AppSettings.Load(path, out var unreadable);
+            Assert.True(unreadable);
+        }
+        Assert.Equal("/결과", AppSettings.Load(path, out var again).OutputFolder);
+        Assert.False(again);
+        AppSettings.Load(_temp.File("없음.json"), out var missing);
+        Assert.False(missing);
+    }
+
+    [Fact]
+    public void 자르기_밖으로_멀리_나간_가림도_다시_열린다()
+    {
+        var path = _temp.File("멀리.dcedit");
+        var far = new MaskArea(new RectD(-40, 12, 6, 6));
+        EditProjectStore.Save(new() { Pages = [new("a.jpg", 0, new() { Masks = [far] })] }, path);
+        Assert.Equal([far], EditProjectStore.Load(path).Project!.Pages[0].Edits.Masks);
+    }
+
     private static readonly EditProject Project = new()
     {
         Pages =

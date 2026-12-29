@@ -17,6 +17,7 @@ public partial class App : Application
     Mutex? single;
     AppServices? services;
     MainWindow? window;
+    Task opening = Task.CompletedTask;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -30,7 +31,8 @@ public partial class App : Application
         MainWindow = window = new MainWindow(services);
         window.Show();
         if (first) _ = ListenAsync();
-        await window.OpenAsync(LaunchRequest.Parse(e.Args));
+        if (services.SettingsUnreadable) MessageBox.Show(window, AppServices.UnreadableMessage, "서류 변환", MessageBoxButton.OK, MessageBoxImage.Warning);
+        await (opening = OpenNextAsync(opening, window, LaunchRequest.Parse(e.Args)));
     }
 
     static async Task<bool> HandOverAsync(string[] args)
@@ -40,7 +42,7 @@ public partial class App : Application
             using var pipe = new NamedPipeClientStream(".", InstanceName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
             await pipe.ConnectAsync(3000);
             // 상대 경로는 먼저 켜진 쪽의 작업 폴더에서 풀리면 안 된다
-            string[] full = [.. args.Select(a => File.Exists(a) || Directory.Exists(a) ? Path.GetFullPath(a) : a)];
+            string[] full = [.. args.Select((a, i) => (i == 0 || args[i - 1] != "--convert") && (File.Exists(a) || Directory.Exists(a)) ? Path.GetFullPath(a) : a)];
             await pipe.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(full));
             return true;
         }
@@ -60,10 +62,24 @@ public partial class App : Application
                 if (window is not { } w) continue;
                 if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
                 w.Activate();
-                await w.OpenAsync(LaunchRequest.Parse(args));
+                opening = OpenNextAsync(opening, w, LaunchRequest.Parse(args)); // 여는 동안에도 다음 실행을 받아야 창이 여러 개 뜨지 않는다
             }
             catch (Exception e) when (e is IOException or JsonException) { await Task.Delay(500); }
         }
+    }
+
+    static async Task OpenNextAsync(Task previous, MainWindow w, LaunchRequest request)
+    {
+        await previous;
+        try { await w.OpenAsync(request); }
+        catch (Exception e) { MessageBox.Show(w, EngineMessage.Of(e), "서류 변환", MessageBoxButton.OK, MessageBoxImage.Error); }
+    }
+
+    /// <summary>윈도우 종료·로그아웃·설치 프로그램이 닫으려 할 때, 저장하지 않은 편집이나 하던 일이 있으면 막는다.</summary>
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        if (window?.HasUnfinishedWork == true) e.Cancel = true;
     }
 
     void OnError(object sender, DispatcherUnhandledExceptionEventArgs e)

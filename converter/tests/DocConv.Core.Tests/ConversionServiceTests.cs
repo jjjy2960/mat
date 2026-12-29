@@ -44,8 +44,8 @@ public sealed class ConversionServiceTests : IDisposable
         Assert.Equal(before.Length, r.BytesBefore);
         Assert.Equal(new FileInfo(r.Outputs[0]).Length, r.BytesAfter);
         Assert.Equal(before, File.ReadAllBytes(_source));
-        Assert.True(AppPaths.IsAscii(first.Last!.Source.Path));
-        Assert.Equal("source.hwp", Path.GetFileName(first.Last.Source.Path));
+        if (AppPaths.IsAscii(Path.GetTempPath())) Assert.True(AppPaths.IsAscii(first.Last!.Source.Path));
+        Assert.Equal("source.hwp", Path.GetFileName(first.Last!.Source.Path));
     }
 
     [Fact]
@@ -313,5 +313,59 @@ public sealed class ConversionServiceTests : IDisposable
         Assert.Equal(1, most);
         Assert.Equal(8, results.Select(r => r.Outputs[0]).Distinct().Count());
         Assert.Equal("libreoffice", results[0].Engine);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("전혀 다른 글")]
+    public async Task 검사에_걸린_엔진의_그림은_쓰지_않고_다음_엔진으로_간다(string drawn)
+    {
+        var both = new FakeConverter("rhwp", 20, FileKind.Hwp5, OutputFormat.Pdf, r =>
+        {
+            var file = Path.Combine(r.WorkDir, "out");
+            File.WriteAllBytes(file, r.Target == OutputFormat.Pdf ? FakePdf.Bytes(drawn) : FakeImages.Bytes(OutputFormat.Jpg));
+            return new(true, [file], "rhwp", []);
+        }) { Also = OutputFormat.Jpg };
+        var next = Engine("LibreOffice", 30, Body);
+        var r = await Service([both, next]).ConvertAsync(Job(OutputFormat.Jpg));
+        Assert.Equal(1, next.Calls);
+        Assert.Contains(IssueCodes.EngineFallback, Codes(r));
+    }
+
+    [Theory]
+    [InlineData(OutputFormat.Txt)]
+    [InlineData(OutputFormat.Png)]
+    public async Task 복사나_인쇄를_막은_PDF는_바꾸지_않는다(OutputFormat target)
+    {
+        var locked = _temp.Write("제한.pdf", FakePdf.Bytes(new FakePdfFile([new("비밀")], null, 0, Locked: true)));
+        var r = await Service([]).ConvertAsync(new(locked, target, new()));
+        Assert.Equal(ResultStatus.Failed, r.Status);
+        Assert.Contains("restricted", Codes(r));
+    }
+
+    [Fact]
+    public async Task 문서는_작게를_골라도_용량에_맞춘다()
+    {
+        var big = FakeConverter.Writing("한컴 한글", 10, FileKind.Hwp5, OutputFormat.Pdf, FakePdf.Bytes(new FakePdfFile([new(Body)], null, 9000)));
+        var pdf = new FakePdf { ShrinkTo = (_, _) => 100 };
+        var service = new ConversionService([big], pdf, new FakeImages(), null, null, _temp.AppPaths());
+        var r = await service.ConvertAsync(new(_source, OutputFormat.Pdf, new() { Quality = QualityPreset.Small, MaxBytes = 2000 }));
+        Assert.InRange(r.BytesAfter, 1, 2000);
+        Assert.DoesNotContain(IssueCodes.OverLimit, Codes(r));
+        Assert.Equal(1, pdf.Cleaned);
+    }
+
+    [Fact]
+    public async Task 문서에_쓰지_못한_선택과_풀린_암호를_알린다()
+    {
+        var r = await Service([Engine("한컴 한글", 10, Body, Body)]).ConvertAsync(new(_source, OutputFormat.Pdf, new() { Color = ColorMode.Gray, SplitPages = true }));
+        Assert.Contains("color-kept", Codes(r));
+        Assert.Contains("not-split", Codes(r));
+        Assert.Equal(ResultStatus.NeedsCheck, r.Status);
+
+        var secret = _temp.Write("암호.pdf", FakePdf.Bytes(new FakePdfFile([new("글")], "x")));
+        var opened = await Service([]).ConvertAsync(new(secret, OutputFormat.Png, new() { Password = "x" }));
+        Assert.Equal(["password-removed"], Codes(opened));
+        Assert.Equal(ResultStatus.Ok, opened.Status);
     }
 }

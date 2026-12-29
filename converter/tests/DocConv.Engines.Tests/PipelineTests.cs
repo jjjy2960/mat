@@ -122,4 +122,40 @@ public sealed class PipelineTests : IDisposable
         var saved = new ImageService().Load(r.Outputs[0]);
         Assert.True(saved.Bgr[(200 * w + 250) * 3 + 2] > saved.Bgr[(200 * w + 250) * 3] + 100, "도장이 남아 있어야 한다");
     }
+
+    /// <summary>흰 종이 가운데 왼쪽 위에 초록 네모(숨길 것)가 있는 그림</summary>
+    string Secret()
+    {
+        const int w = 600, h = 400;
+        var pixels = new byte[w * h * 3];
+        Array.Fill(pixels, (byte)250);
+        for (int y = 60; y < 120; y++)
+            for (int x = 90; x < 210; x++) (pixels[(y * w + x) * 3], pixels[(y * w + x) * 3 + 1], pixels[(y * w + x) * 3 + 2]) = (0, 200, 0);
+        string path = Path.Combine(root, "비밀.png");
+        new ImageService().Save(new RasterImage(w, h, pixels, 200), path, OutputFormat.Png, new ConvertOptions());
+        return path;
+    }
+
+    static int Green(RasterImage image) =>
+        Enumerable.Range(0, image.Width * image.Height).Count(i => image.Bgr[i * 3 + 1] > 150 && image.Bgr[i * 3] < 90 && image.Bgr[i * 3 + 2] < 90);
+
+    [Theory]
+    [InlineData("오른쪽")]
+    [InlineData("왼쪽")]
+    [InlineData("자르기")]
+    [InlineData("나누기")]
+    public async Task 모양_바로잡기를_끄고_가린_뒤_돌리거나_잘라도_가린_것이_드러나지_않는다(string then)
+    {
+        var session = new EditorSession();
+        session.Load(new EditProject { Pages = [new EditPage(Secret(), 0, new())] });
+        session.Edit(CoordinateMap.TurnRight);
+        Assert.True(session.SetEnabled(EditSummary.Geometry, false));
+        session.Edit(e => e with { Masks = [new MaskArea(new RectD(0.14, 0.14, 0.22, 0.17))] });
+        if (then == "나누기") session.SplitCurrent();
+        else session.Edit(then switch { "오른쪽" => CoordinateMap.TurnRight, "왼쪽" => CoordinateMap.TurnLeft, _ => e => CoordinateMap.Crop(e, new RectD(0.05, 0.05, 0.9, 0.9)) });
+
+        var r = await engines.Exporter.SaveAsync(new ExportRequest(session.ToProject().Pages, OutputFormat.Png, Path.Combine(root, "결과"), "가림", new ConvertOptions()));
+        Assert.True(r.Saved);
+        Assert.All(r.Outputs, o => Assert.Equal(0, Green(new ImageService().Load(o))));
+    }
 }

@@ -83,12 +83,14 @@ public class EditorSessionTests
     {
         PointD[] corners = [new(0.1, 0.1), new(0.9, 0.1), new(0.9, 0.9), new(0.1, 0.9)];
         var e = Masked(0.1, 0.1, 0.1, 0.1);
-        Assert.True(EditorSession.GeometryWouldDropMarks(e, corners, 0));
+        Assert.True(EditorSession.GeometryWouldDropMarks(e, corners, 0, null));
         Assert.Empty(EditorSession.SetShape(e, corners, 0, null).Masks);
 
         // 종이 크기만 바꾸는 것은 위치와 관계없다
         var fixedShape = Masked(0.1, 0.1, 0.1, 0.1) with { Geometry = new() { Corners = corners } };
-        Assert.False(EditorSession.GeometryWouldDropMarks(fixedShape, [.. corners], 0));
+        Assert.False(EditorSession.GeometryWouldDropMarks(fixedShape, [.. corners], 0, new SizeMm(210, 297)));
+        var tilted = fixedShape with { Geometry = fixedShape.Geometry with { Angle = 5 } };
+        Assert.True(EditorSession.GeometryWouldDropMarks(tilted, [.. corners], 5, new SizeMm(210, 297)));
         Assert.Single(EditorSession.SetShape(fixedShape, [.. corners], 0, new(297, 420)).Masks);
     }
 

@@ -108,7 +108,8 @@ public sealed class SubmissionPlanner(ConversionService service, IPdfService pdf
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Fail(file, IssueCodes.ReadFailed, FileDetector.IoReason(e)); }
                 if (request.Mode == BundleMode.OnePdf && detected.Encrypted) return Fail(file, IssueCodes.PdfPassword, "암호나 권한 제한이 걸린 PDF는 다른 파일과 묶을 수 없습니다.");
                 if (request.Mode == BundleMode.OnePdf && detected.Signed) _issues.Add(new(file, new(IssueLevel.Warning, "signature-lost", "전자서명이 있는 PDF입니다. 묶으면 서명이 무효가 되니 따로 내 주세요.")));
-                return new(file, copy, detected.Kind);
+                if (await Task.Run(() => CheckOpens(file, copy, detected), ct).ConfigureAwait(false) is { } broken) return Fail(file, broken.Code, broken.Message);
+                return await WithoutHiddenInfoAsync(file, copy, detected.Kind).ConfigureAwait(false);
             }
             var target = request.Mode == BundleMode.OnePdf || allowed.Count == 0 || allowed.Contains(OutputFormat.Pdf) ? OutputFormat.Pdf : allowed[0];
             var options = request.Options with { Quality = QualityPreset.NearOriginal, MaxBytes = null };
@@ -118,6 +119,71 @@ public sealed class SubmissionPlanner(ConversionService service, IPdfService pdf
             if (result.Outputs.Count == 0) return null;
             if (result.Outputs.Count > 1) return Fail(file, "many-pages", $"여러 쪽이라 {OutputFormatInfo.Label(target)} 파일 하나로 만들 수 없습니다. 변환 탭에서 먼저 나누어 주세요.");
             return new(file, result.Outputs[0], OutputFormatInfo.Kind(target));
+        }
+
+        /// <summary>바꾸지 않고 그대로 낼 파일도 열어 본다. 열리지 않으면 이유, 일부만 상했으면 알림을 남긴다.</summary>
+        private Issue? CheckOpens(string file, string copy, DetectedFile detected)
+        {
+            try
+            {
+                if (detected.Kind == FileKind.Pdf)
+                {
+                    if (!detected.Encrypted && owner._pdf.GetInfo(copy).PageCount == 0) return new(IssueLevel.Error, IssueCodes.ReadFailed, Reasons.Damaged);
+                }
+                else if (KindInfo.IsImage(detected.Kind) && owner._images is { } images)
+                {
+                    var found = new List<Issue>();
+                    for (int page = 0, pages = images.GetPageCount(copy); page < pages; page++) images.Load(copy, page, null, found, ct);
+                    _issues.AddRange(found.Where(i => i.Level != IssueLevel.Info).DistinctBy(i => i.Code).Select(i => new SubmissionIssue(file, i)));
+                }
+                return null;
+            }
+            catch (Exception e) when (e is OutOfMemoryException or ICodedError { Code: ICodedError.TooLarge })
+            {
+                _issues.Add(new(file, new(IssueLevel.Warning, "not-opened", "너무 커서 열어 확인하지 못했습니다. 다른 프로그램으로 열어 보세요.")));
+                return null;
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { return new(IssueLevel.Error, IssueCodes.ReadFailed, Reasons.Damaged); }
+        }
+
+        /// <summary>촬영 위치·만든이 같은 숨은 정보를 뺀다. 빼지 못하면 그대로 내고 알린다.</summary>
+        private async Task<Input> WithoutHiddenInfoAsync(string file, string copy, FileKind kind)
+        {
+            var kept = new Input(file, copy, kind);
+            if (!request.Options.StripMetadata) return kept;
+            void Tell(IssueLevel level, string message) => _issues.Add(new(file, new(level, IssueCodes.MetadataKept, message)));
+            if (kind == FileKind.Pdf)
+            {
+                var clean = NewFile("pdf");
+                try
+                {
+                    var issues = await Task.Run(() => owner._pdf.RemoveHiddenInfo(copy, clean, ct), ct).ConfigureAwait(false);
+                    _issues.AddRange(issues.Select(i => new SubmissionIssue(file, i)));
+                    return kept with { File = clean };
+                }
+                catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException))
+                {
+                    Tell(IssueLevel.Warning, "만든이·촬영 위치 같은 숨은 정보가 남아 있을 수 있습니다.");
+                    return kept;
+                }
+            }
+            if (KindInfo.IsImage(kind))
+            {
+                if (!await Task.Run(() => HiddenInfo.MayExist(copy, kind), ct).ConfigureAwait(false)) return kept;
+                foreach (var same in Enum.GetValues<OutputFormat>().Where(f => OutputFormatInfo.Kind(f) == kind).Take(1))
+                {
+                    var options = request.Options with { Quality = QualityPreset.NearOriginal, MaxBytes = null, SplitPages = false };
+                    var made = await owner._conversion.ConvertAsync(new(copy, same, options, work.Sub($"c{_files++}")), null, ct).ConfigureAwait(false);
+                    ct.ThrowIfCancellationRequested();
+                    if (made.Outputs.Count != 1) continue;
+                    var known = _issues.Where(i => i.Path == file).Select(i => i.Issue.Code).ToHashSet();
+                    _issues.AddRange(made.Issues.Where(i => !known.Contains(i.Code)).Select(i => new SubmissionIssue(file, i)));
+                    return kept with { File = made.Outputs[0] };
+                }
+                Tell(IssueLevel.Warning, "촬영 위치 같은 숨은 정보가 남아 있을 수 있습니다. 걱정되면 JPG나 PDF로 바꿔 내세요.");
+            }
+            else if (KindInfo.IsDocument(kind)) Tell(IssueLevel.Info, "문서 파일에는 만든이 이름 같은 정보가 남아 있을 수 있습니다.");
+            return kept;
         }
 
         private Input? Fail(string file, string code, string message)

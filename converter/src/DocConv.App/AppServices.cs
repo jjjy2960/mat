@@ -16,12 +16,17 @@ public sealed class AppServices : IDisposable
     public ConversionService Conversion => Engines.Conversion;
     public SubmissionPlanner Planner => Engines.Planner;
 
+    /// <summary>설정 파일이 있는데 읽지 못했는지. 이때 저장하면 원래 설정이 지워지므로 저장하지 않는다.</summary>
+    public bool SettingsUnreadable { get; }
+    public const string UnreadableMessage = "설정 파일을 읽지 못해 기본값으로 켰습니다. 원래 설정을 지우지 않으려고 이번에는 설정을 저장하지 않습니다. 프로그램을 다시 켜 보세요.";
+
     /// <summary>설정이 바뀌었을 때</summary>
     public event Action? SettingsChanged;
 
     public AppServices(AppPaths paths)
     {
-        Settings = AppSettings.Load(paths.SettingsFile);
+        Settings = AppSettings.Load(paths.SettingsFile, out bool unreadable);
+        SettingsUnreadable = unreadable;
         Engines = new(AppContext.BaseDirectory, paths, () => Settings);
     }
 
@@ -33,6 +38,7 @@ public sealed class AppServices : IDisposable
         Settings = next;
         Conversion.Settings = next.ToConversionSettings();
         SettingsChanged?.Invoke();
+        if (SettingsUnreadable) return UnreadableMessage;
         try { next.Save(Paths.SettingsFile); return null; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "설정을 저장하지 못했습니다. " + EngineMessage.Of(e); }
     }

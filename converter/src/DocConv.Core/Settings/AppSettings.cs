@@ -49,12 +49,23 @@ public sealed record AppSettings
     };
 
     /// <summary>없거나 망가져도 던지지 않는다. 잘못된 항목만 기본값으로 두고 나머지는 살린다.</summary>
-    public static AppSettings Load(string path)
+    public static AppSettings Load(string path) => Load(path, out _);
+
+    /// <param name="unreadable">파일이 있는데 다른 프로그램이 잡고 있어 읽지 못했는지. 이때 저장하면 원래 설정이 지워진다.</param>
+    public static AppSettings Load(string path, out bool unreadable)
     {
-        string text;
-        try { text = File.ReadAllText(path); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new(); }
-        return Parse(text) ?? KeepBroken(path);
+        unreadable = false;
+        for (var attempt = 0; ; attempt++)
+        {
+            try { return Parse(File.ReadAllText(path)) ?? KeepBroken(path); }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return new(); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                if (attempt < 5) { Thread.Sleep(100); continue; }
+                unreadable = true;
+                return new();
+            }
+        }
     }
 
     internal static AppSettings? Parse(string text)

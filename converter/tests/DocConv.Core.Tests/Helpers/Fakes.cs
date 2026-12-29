@@ -5,12 +5,15 @@ namespace DocConv.Core.Tests;
 /// <param name="Ink">쪽에 무언가 그려져 있는지</param>
 internal sealed record FakePage(string Text, bool Ink = true, double Width = 210, double Height = 297);
 
-internal sealed record FakePdfFile(IReadOnlyList<FakePage> Pages, string? Password = null, int Padding = 0);
+internal sealed record FakePdfFile(IReadOnlyList<FakePage> Pages, string? Password = null, int Padding = 0, bool Locked = false);
 
 /// <summary>"%PDF-1.4" 뒤에 JSON을 적은 가짜 PDF를 읽고 쓴다.</summary>
 internal sealed class FakePdf : IPdfService
 {
     public Func<string, ConvertOptions, int>? ShrinkTo;
+    public int Cleaned;
+
+    public IReadOnlyList<Issue> RemoveHiddenInfo(string input, string output, CancellationToken ct) { Cleaned++; File.Copy(input, output); return []; }
 
     public static byte[] Bytes(params string[] pages) => Bytes(new FakePdfFile([.. pages.Select(p => new FakePage(p, p.Length > 0))]));
 
@@ -26,7 +29,7 @@ internal sealed class FakePdf : IPdfService
     public PdfInfo GetInfo(string path, string? password = null)
     {
         var f = Open(path, password);
-        return new(f.Pages.Count, [.. f.Pages.Select(p => new SizeMm(p.Width, p.Height))], f.Password is not null, false, f.Pages.Any(p => p.Text.Length > 0));
+        return new(f.Pages.Count, [.. f.Pages.Select(p => new SizeMm(p.Width, p.Height))], f.Password is not null, false, f.Pages.Any(p => p.Text.Length > 0)) { CanPrint = !f.Locked, CanCopyText = !f.Locked };
     }
 
     public RasterImage RenderPage(string path, int page, double dpi, string? password = null)
@@ -79,7 +82,8 @@ internal sealed class FakeConverter(string name, int priority, FileKind from, Ou
     public string DisplayName => name;
     public int Priority => priority;
     public bool IsAvailable { get; set; } = true;
-    public bool CanConvert(DetectedFile source, OutputFormat target) => source.Kind == from && target == to;
+    public bool CanConvert(DetectedFile source, OutputFormat target) => source.Kind == from && (target == to || target == Also);
+    public OutputFormat? Also { get; init; }
 
     public Task<EngineResult> ConvertAsync(ConvertRequest request, IProgress<double>? progress, CancellationToken ct)
     {

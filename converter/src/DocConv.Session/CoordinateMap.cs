@@ -12,17 +12,28 @@ public static class CoordinateMap
 
     public static RectD TurnRight(RectD r) => new(1 - r.Y - r.Height, r.X, r.Height, r.Width);
 
-    public static PageEdits TurnRight(PageEdits e) => e with
+    public static PageEdits TurnRight(PageEdits e)
     {
-        Geometry = e.Geometry with
+        e = DropDisabledShape(e);
+        return e with
         {
-            QuarterTurns = (e.Geometry.QuarterTurns + 1) % 4,
-            Crop = e.Geometry.Crop is { } c ? TurnRight(c) : null,
-        },
-        Stains = [.. e.Stains.Select(TurnRight)],
-        Marks = [.. e.Marks.Select(TurnRight)],
-        Masks = [.. e.Masks.Select(m => m with { Area = TurnRight(m.Area) })],
-    };
+            Geometry = e.Geometry with
+            {
+                QuarterTurns = (e.Geometry.QuarterTurns + 1) % 4,
+                Crop = e.Geometry.Crop is { } c ? TurnRight(c) : null,
+            },
+            Stains = [.. e.Stains.Select(TurnRight)],
+            Marks = [.. e.Marks.Select(TurnRight)],
+            Masks = [.. e.Masks.Select(m => m with { Area = TurnRight(m.Area) })],
+        };
+    }
+
+    /// <summary>
+    /// 모양 바로잡기를 꺼 둔 쪽을 돌리거나 자르면, 꺼 둔 값을 버리고 새로 시작한다.
+    /// 끈 채로 두면 그림은 그대로인데 가린 자리만 옮겨져 가린 내용이 드러난다. 되돌리기로 돌아갈 수 있다.
+    /// </summary>
+    static PageEdits DropDisabledShape(PageEdits e) => !e.Disabled.Contains(EditSummary.Geometry) ? e
+        : e with { Geometry = new(), Disabled = [.. e.Disabled.Where(k => k != EditSummary.Geometry)] };
 
     public static PageEdits TurnLeft(PageEdits e) => TurnRight(TurnRight(TurnRight(e)));
 
@@ -41,6 +52,7 @@ public static class CoordinateMap
     /// </summary>
     public static PageEdits Crop(PageEdits e, RectD? crop)
     {
+        e = DropDisabledShape(e);
         var from = e.Geometry.Crop ?? Full;
         var to = crop ?? Full;
         PointD P(PointD p) => new(

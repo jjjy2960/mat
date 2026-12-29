@@ -26,6 +26,7 @@ public static class IssueCodes
     public const string PdfPassword = "pdf-password";
     public const string OverLimit = "over-size-limit";
     public const string QualityLowered = "quality-lowered";
+    public const string MetadataKept = "metadata-kept";
     public const string SaveFailed = "save-failed";
     public const string Canceled = "canceled";
     public const string Unexpected = "unexpected-error";

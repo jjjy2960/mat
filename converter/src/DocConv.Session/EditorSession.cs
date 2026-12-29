@@ -88,7 +88,7 @@ public sealed class EditorSession
     public void SplitCurrent()
     {
         if (Current is not { } page) return;
-        var c = page.Edits.Geometry.Crop ?? CoordinateMap.Full;
+        var c = page.Edits.Disabled.Contains(EditSummary.Geometry) ? CoordinateMap.Full : page.Edits.Geometry.Crop ?? CoordinateMap.Full;
         double half = c.Width / 2;
         var left = page with { Page = page.Page with { Edits = CoordinateMap.Crop(page.Edits, c with { Width = half }) } };
         var right = Wrap(page.Page with { Edits = CoordinateMap.Crop(page.Edits, c with { X = c.X + half, Width = half }) });
@@ -120,17 +120,19 @@ public sealed class EditorSession
     public static bool HasPlacedEdits(PageEdits e) => e.Stains.Count + e.Marks.Count + e.Masks.Count > 0;
 
     /// <summary>이 변경을 하면 얼룩·표시·가림 위치를 믿을 수 없게 되는지</summary>
-    public static bool GeometryWouldDropMarks(PageEdits e, IReadOnlyList<PointD>? corners, double angle)
+    public static bool GeometryWouldDropMarks(PageEdits e, IReadOnlyList<PointD>? corners, double angle, SizeMm? paper)
     {
+        // 편 뒤에 기울인 쪽은 종이 비율만 달라져도 내용이 움직인다
+        bool moved = corners is not null && angle != 0 && paper != e.Geometry.Paper;
         bool same = angle == e.Geometry.Angle
             && (corners is null ? e.Geometry.Corners is null : e.Geometry.Corners is { } now && corners.SequenceEqual(now));
-        return !same && HasPlacedEdits(e);
+        return (!same || moved) && HasPlacedEdits(e);
     }
 
     /// <summary>모서리·기울기를 바꾼다. 위치가 있는 편집은 어긋난 채 남기지 않고 지운다.</summary>
     public static PageEdits SetShape(PageEdits e, IReadOnlyList<PointD>? corners, double angle, SizeMm? paper)
     {
-        bool drop = GeometryWouldDropMarks(e, corners, angle);
+        bool drop = GeometryWouldDropMarks(e, corners, angle, paper);
         bool newCorners = corners is null != e.Geometry.Corners is null
             || (corners is not null && !corners.SequenceEqual(e.Geometry.Corners!));
         return e with

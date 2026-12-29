@@ -62,6 +62,8 @@ public partial class SaveDialog : Window
         if (NameBox.Text.Trim().Length == 0) { Show("파일 이름을 적어 주세요.", "Warn"); NameBox.Focus(); return; }
         if (!Path.IsPathFullyQualified(FolderBox.Text.Trim())) { Show("저장할 폴더를 골라 주세요.", "Warn"); return; }
 
+        if (Privacy.HasResidentNumber(NameBox.Text) && MessageBox.Show(this, "파일 이름에 주민등록번호처럼 보이는 숫자가 있습니다. 이대로 저장할까요?", "서류 변환", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) { NameBox.Focus(); return; }
+
         var options = services.Settings.ToConvertOptions() with { Quality = ((Choice<QualityPreset>)QualityBox.SelectedItem).Value, MaxBytes = limit };
         var request = new ExportRequest(pages, Format, FolderBox.Text.Trim(), NameBox.Text.Trim(), options)
         {
