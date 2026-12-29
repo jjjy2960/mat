@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
+    <ProjectReference Include="..\DocConv.Hwp\DocConv.Hwp.csproj" />
     <ProjectReference Include="..\DocConv.Imaging\DocConv.Imaging.csproj" />
     <ProjectReference Include="..\DocConv.Pdf\DocConv.Pdf.csproj" />
     <ProjectReference Include="..\DocConv.Documents\DocConv.Documents.csproj" />

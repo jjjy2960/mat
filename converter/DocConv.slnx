@@ -5,6 +5,8 @@
     <Project Path="src/DocConv.Core/DocConv.Core.csproj" />
     <Project Path="src/DocConv.Documents/DocConv.Documents.csproj" />
     <Project Path="src/DocConv.Engines/DocConv.Engines.csproj" />
+    <Project Path="src/DocConv.Hwp/DocConv.Hwp.csproj" />
+    <Project Path="src/DocConv.HwpWorker/DocConv.HwpWorker.csproj" />
     <Project Path="src/DocConv.Imaging/DocConv.Imaging.csproj" />
     <Project Path="src/DocConv.OfficeWorker/DocConv.OfficeWorker.csproj" />
     <Project Path="src/DocConv.Pdf/DocConv.Pdf.csproj" />
@@ -14,6 +16,7 @@
     <Project Path="tests/DocConv.Core.Tests/DocConv.Core.Tests.csproj" />
     <Project Path="tests/DocConv.Documents.Tests/DocConv.Documents.Tests.csproj" />
     <Project Path="tests/DocConv.Engines.Tests/DocConv.Engines.Tests.csproj" />
+    <Project Path="tests/DocConv.Hwp.Tests/DocConv.Hwp.Tests.csproj" />
     <Project Path="tests/DocConv.Imaging.Tests/DocConv.Imaging.Tests.csproj" />
     <Project Path="tests/DocConv.Pdf.Tests/DocConv.Pdf.Tests.csproj" />
     <Project Path="tests/DocConv.Session.Tests/DocConv.Session.Tests.csproj" />

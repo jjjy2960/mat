@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <!-- 만든 PDF의 쪽 크기와 글을 우리 코드가 아닌 것으로 확인한다(Apache-2.0, 시험에만). -->
+    <PackageReference Include="PdfPig" Version="[0.1.11]" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- 작업자 실행 파일과 rhwp·fonts 폴더도 시험 폴더로 함께 복사된다. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DocConv.Hwp\DocConv.Hwp.csproj" />
+    <ProjectReference Include="..\..\src\DocConv.HwpWorker\DocConv.HwpWorker.csproj" />
+  </ItemGroup>
+
+</Project>

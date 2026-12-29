@@ -5,3 +5,4 @@ obj/
 /engine/out/
 *.user
 TestResults/
+/src/DocConv.HwpWorker/rhwp/

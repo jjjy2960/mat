@@ -2,6 +2,7 @@ using DocConv.Core;
 using DocConv.Documents;
 using DocConv.Documents.LibreOffice;
 using DocConv.Documents.Office;
+using DocConv.Hwp;
 using DocConv.Imaging;
 using DocConv.Pdf;
 using DocConv.Session;
@@ -17,6 +18,7 @@ public sealed class EngineSet : IDisposable
 {
     readonly HancomConverter hancom;
     readonly OfficeSwitch[] office;
+    readonly HwpWorkerConverter hwp;
     readonly LibreOfficeConverter libreOffice;
     readonly IConverter[] converters;
 
@@ -41,10 +43,19 @@ public sealed class EngineSet : IDisposable
         hancom = new(found, Pages, () => settings().HancomEnabled);
         office = [.. new OfficeConverter[] { new WordConverter(found, Pages), new ExcelConverter(found, Pages), new PowerPointConverter(found, Pages) }
             .Select(c => new OfficeSwitch(c, () => settings().OfficeEnabled))];
+        hwp = new(FindHwpWorker(appDir), new HwpWorkerOptions { FontFolders = found.FontsDir is { } fonts ? [fonts] : [] });
         libreOffice = new(found, Pages);
-        converters = [new ImageConverter(), new ImageToPdfConverter(Images, Pdf), new PdfConverter(Images), hancom, .. office, libreOffice];
+        converters = [new ImageConverter(), new ImageToPdfConverter(Images, Pdf), new PdfConverter(Images), hancom, .. office, hwp, libreOffice];
         Conversion = new(converters, Pdf, Images, settings().ToConversionSettings(), paths: paths);
         Planner = new(Conversion, Pdf, Images, paths);
+    }
+
+    /// <summary>설치본은 hwp 폴더, 시험할 때는 실행 파일 옆에 있다.</summary>
+    static string FindHwpWorker(string appDir)
+    {
+        string name = OperatingSystem.IsWindows() ? "DocConv.HwpWorker.exe" : "DocConv.HwpWorker";
+        string[] places = [Path.Combine(appDir, "hwp", name), Path.Combine(appDir, name)];
+        return places.FirstOrDefault(File.Exists) ?? places[0];
     }
 
     public IReadOnlyList<EngineStatus> Status()
@@ -54,7 +65,8 @@ public sealed class EngineSet : IDisposable
         [
             new("한컴 한글", "한글 문서", hancom.IsAvailable, hancom.IsAvailable ? "" : hancom.DisabledReason ?? "꺼 두었거나 이 PC에 없습니다"),
             new("워드·엑셀·파워포인트", "오피스 문서", office.Any(o => o.IsAvailable), string.Join(", ", office.Where(o => !o.IsAvailable).Select(o => $"{o.DisplayName}: {Why(o.Inner, o.On)}"))),
-            new("내장 엔진(LibreOffice)", "한글·오피스가 없을 때", libreOffice.IsAvailable, libreOffice.IsAvailable ? "" : "프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요"),
+            new("내장 HWP 엔진(rhwp)", "한글이 없을 때 HWP·HWPX", hwp.IsAvailable, hwp.IsAvailable ? "" : "프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요"),
+            new("내장 엔진(LibreOffice)", "오피스 문서, 다른 엔진이 실패했을 때", libreOffice.IsAvailable, libreOffice.IsAvailable ? "" : "프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요"),
             new("그림 보정", "모서리 펴기, 배경 정리", ImagingRuntime.CheckOpenCv(out var note), note),
         ];
     }
