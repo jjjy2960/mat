@@ -111,6 +111,8 @@ public interface IImageService
     int GetPageCount(string path);
     /// <summary>방향·sRGB·흰 바탕을 적용한 픽셀. maxLongSide를 주면 미리보기 크기로 줄여 읽는다.</summary>
     RasterImage Load(string path, int page = 0, int? maxLongSide = null);
+    /// <summary>위와 같고, 파일이 손상됐거나 색을 바꾼 것을 issues에 적는다.</summary>
+    RasterImage Load(string path, int page, int? maxLongSide, IList<Issue>? issues, CancellationToken ct = default) => Load(path, page, maxLongSide);
     void Save(RasterImage image, string path, OutputFormat format, ConvertOptions options);
 }
 
@@ -145,11 +147,22 @@ public interface IPdfService
     /// <summary>이미지 쪽들로 새 PDF를 처음부터 쓴다. 메타데이터를 넣지 않는다.</summary>
     IReadOnlyList<Issue> WriteImages(IEnumerable<PdfImagePage> pages, string output, ConvertOptions options, CancellationToken ct);
     void SetPassword(string input, string output, string userPassword);
+    /// <summary>
+    /// 만든이·제목·촬영 위치 같은 숨은 정보를 뺀 사본을 만든다. 글자와 모양은 그대로다.
+    /// 서명·암호·권한 제한이 있는 파일은 그대로 복사하고 이유를 돌려준다.
+    /// </summary>
+    IReadOnlyList<Issue> RemoveHiddenInfo(string input, string output, CancellationToken ct) { File.Copy(input, output); return []; }
     /// <summary>가린 곳에 글자·획·메타데이터·이전 판이 남았는지 저장된 파일에서 확인한다. 빈 목록이면 안전.</summary>
     IReadOnlyList<Issue> CheckRedaction(string output, IReadOnlyList<RedactedArea> areas);
 }
 
-public sealed record PdfInfo(int PageCount, IReadOnlyList<SizeMm> PageSizes, bool Encrypted, bool Signed, bool HasText);
+public sealed record PdfInfo(int PageCount, IReadOnlyList<SizeMm> PageSizes, bool Encrypted, bool Signed, bool HasText)
+{
+    /// <summary>만든 사람이 인쇄(그림으로 바꾸기)를 허락했는지</summary>
+    public bool CanPrint { get; init; } = true;
+    /// <summary>만든 사람이 글자 복사를 허락했는지</summary>
+    public bool CanCopyText { get; init; } = true;
+}
 /// <param name="Rotate">더할 회전(0·90·180·270)</param>
 public sealed record PdfPageRef(string Path, int Page, int Rotate = 0, string? Password = null);
 /// <summary>JpegPath가 있으면 다시 압축하지 않고 그대로 넣는다. 없으면 Image를 옵션에 맞게 압축한다.</summary>
