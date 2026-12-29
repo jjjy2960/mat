@@ -5,6 +5,7 @@
     <ProjectReference Include="..\DocConv.Imaging\DocConv.Imaging.csproj" />
     <ProjectReference Include="..\DocConv.Pdf\DocConv.Pdf.csproj" />
     <ProjectReference Include="..\DocConv.Documents\DocConv.Documents.csproj" />
+    <ProjectReference Include="..\DocConv.Session\DocConv.Session.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

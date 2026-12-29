@@ -7,11 +7,13 @@
     <Project Path="src/DocConv.Imaging/DocConv.Imaging.csproj" />
     <Project Path="src/DocConv.OfficeWorker/DocConv.OfficeWorker.csproj" />
     <Project Path="src/DocConv.Pdf/DocConv.Pdf.csproj" />
+    <Project Path="src/DocConv.Session/DocConv.Session.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DocConv.Core.Tests/DocConv.Core.Tests.csproj" />
     <Project Path="tests/DocConv.Documents.Tests/DocConv.Documents.Tests.csproj" />
     <Project Path="tests/DocConv.Imaging.Tests/DocConv.Imaging.Tests.csproj" />
     <Project Path="tests/DocConv.Pdf.Tests/DocConv.Pdf.Tests.csproj" />
+    <Project Path="tests/DocConv.Session.Tests/DocConv.Session.Tests.csproj" />
   </Folder>
 </Solution>
