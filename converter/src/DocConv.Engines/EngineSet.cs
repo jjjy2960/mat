@@ -1,0 +1,89 @@
+using DocConv.Core;
+using DocConv.Documents;
+using DocConv.Documents.LibreOffice;
+using DocConv.Documents.Office;
+using DocConv.Imaging;
+using DocConv.Pdf;
+using DocConv.Session;
+
+namespace DocConv.Engines;
+
+/// <param name="Available">지금 이 PC에서 쓸 수 있는지</param>
+/// <param name="Note">쓸 수 없을 때의 이유</param>
+public sealed record EngineStatus(string Name, string For, bool Available, string Note);
+
+/// <summary>프로그램이 쓰는 부품을 한 번 만들어 화면과 명령줄이 함께 쓴다. 설정은 실행 중에 바뀔 수 있어 그때그때 물어본다.</summary>
+public sealed class EngineSet : IDisposable
+{
+    readonly HancomConverter hancom;
+    readonly OfficeSwitch[] office;
+    readonly LibreOfficeConverter libreOffice;
+    readonly IConverter[] converters;
+
+    public AppPaths Paths { get; }
+    public IImageService Images { get; }
+    public IPdfService Pdf { get; }
+    public PageRenderer Renderer { get; }
+    public PageExporter Exporter { get; }
+    public ConversionService Conversion { get; }
+    public SubmissionPlanner Planner { get; }
+
+    public EngineSet(string appDir, AppPaths paths, Func<AppSettings> settings)
+    {
+        Paths = paths;
+        Images = new ImageService();
+        Pdf = new PdfService(Images);
+        Renderer = new(Images, Pdf, new PageEditor());
+        Exporter = new(Renderer, Images, Pdf, PageEditor.MaskAreasInResult, paths);
+
+        var found = EngineLocation.Find(appDir);
+        int Pages(string pdf) => Pdf.GetInfo(pdf).PageCount;
+        hancom = new(found, Pages, () => settings().HancomEnabled);
+        office = [.. new OfficeConverter[] { new WordConverter(found, Pages), new ExcelConverter(found, Pages), new PowerPointConverter(found, Pages) }
+            .Select(c => new OfficeSwitch(c, () => settings().OfficeEnabled))];
+        libreOffice = new(found, Pages);
+        converters = [new ImageConverter(), new ImageToPdfConverter(Images, Pdf), new PdfConverter(Images), hancom, .. office, libreOffice];
+        Conversion = new(converters, Pdf, Images, settings().ToConversionSettings(), paths: paths);
+        Planner = new(Conversion, Pdf, Images, paths);
+    }
+
+    public IReadOnlyList<EngineStatus> Status()
+    {
+        static string Why(OfficeConverter c, bool on) => c.IsAvailable && on ? "" : !on ? "꺼 두었습니다" : c.DisabledReason ?? "이 PC에 없습니다";
+        return
+        [
+            new("한컴 한글", "한글 문서", hancom.IsAvailable, hancom.IsAvailable ? "" : hancom.DisabledReason ?? "꺼 두었거나 이 PC에 없습니다"),
+            new("워드·엑셀·파워포인트", "오피스 문서", office.Any(o => o.IsAvailable), string.Join(", ", office.Where(o => !o.IsAvailable).Select(o => $"{o.DisplayName}: {Why(o.Inner, o.On)}"))),
+            new("내장 엔진(LibreOffice)", "한글·오피스가 없을 때", libreOffice.IsAvailable, libreOffice.IsAvailable ? "" : "프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요"),
+            new("그림 보정", "모서리 펴기, 배경 정리", ImagingRuntime.CheckOpenCv(out var note), note),
+        ];
+    }
+
+    /// <summary>쓸 수 있는 문서 엔진을 견본으로 시험한다. 문제가 없으면 빈 목록.</summary>
+    public async Task<IReadOnlyList<string>> SelfTestAsync(CancellationToken ct = default)
+    {
+        var problems = new List<string>();
+        if (hancom.IsAvailable && await hancom.SelfTestAsync(ct).ConfigureAwait(false) is { } h) problems.Add("한컴 한글: " + h);
+        if (libreOffice.IsAvailable && await libreOffice.SelfTestHwpAsync(ct).ConfigureAwait(false) is { } l) problems.Add("내장 엔진: " + l);
+        return problems;
+    }
+
+    public void Dispose()
+    {
+        foreach (var c in converters) (c as IDisposable)?.Dispose();
+    }
+
+    /// <summary>설정에서 오피스를 끄면 없는 것처럼 답한다.</summary>
+    sealed class OfficeSwitch(OfficeConverter inner, Func<bool> isOn) : IConverter, IDisposable
+    {
+        public OfficeConverter Inner => inner;
+        public bool On => isOn();
+        public string Id => inner.Id;
+        public string DisplayName => inner.DisplayName;
+        public int Priority => inner.Priority;
+        public bool IsAvailable => isOn() && inner.IsAvailable;
+        public bool CanConvert(DetectedFile source, OutputFormat target) => inner.CanConvert(source, target);
+        public Task<EngineResult> ConvertAsync(ConvertRequest request, IProgress<double>? progress, CancellationToken ct) => inner.ConvertAsync(request, progress, ct);
+        public void Dispose() => inner.Dispose();
+    }
+}

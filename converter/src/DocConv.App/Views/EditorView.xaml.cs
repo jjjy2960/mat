@@ -154,12 +154,15 @@ public partial class EditorView : UserControl
         if (!ConfirmLeave()) return;
         var d = new OpenFileDialog { Filter = "보관한 편집|*.dcedit" };
         if (d.ShowDialog() != true) return;
-        try
+        var file = EditProjectStore.Load(d.FileName);
+        if (file.Project is null) { Warn($"편집을 불러오지 못했습니다. {file.Error}"); return; }
+        if (file.MissingSources.Count > 0)
         {
-            session.Load(EditProjectStore.Load(d.FileName));
-            projectPath = d.FileName;
+            Warn("원본 파일을 찾을 수 없습니다. 아래 파일을 원래 자리나 편집 파일과 같은 폴더에 두고 다시 열어 주세요.\n\n" + string.Join("\n", file.MissingSources.Take(10)));
+            return;
         }
-        catch (Exception ex) { Warn($"편집을 불러오지 못했습니다. {ex.Message}"); }
+        session.Load(file.Project);
+        projectPath = d.FileName;
     }
 
     void OnSaveProject(object sender, RoutedEventArgs e)

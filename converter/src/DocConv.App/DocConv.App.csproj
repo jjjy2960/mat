@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
@@ -6,6 +6,7 @@
     <ProjectReference Include="..\DocConv.Pdf\DocConv.Pdf.csproj" />
     <ProjectReference Include="..\DocConv.Documents\DocConv.Documents.csproj" />
     <ProjectReference Include="..\DocConv.Session\DocConv.Session.csproj" />
+    <ProjectReference Include="..\DocConv.Engines\DocConv.Engines.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -14,6 +15,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon Condition="Exists('..\..\assets\app.ico')">..\..\assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

@@ -1,13 +1,81 @@
-﻿using System.Configuration;
-using System.Data;
+using System.IO;
+using System.IO.Pipes;
+using System.Text;
+using System.Text.Json;
 using System.Windows;
+using System.Windows.Threading;
+using DocConv.Core;
+using DocConv.Session;
 
 namespace DocConv.App;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
+/// <summary>창은 하나만 띄운다. 탐색기에서 여러 파일을 고르면 파일마다 실행되므로, 뒤에 켜진 것은 파일만 넘기고 끝난다.</summary>
 public partial class App : Application
 {
-}
+    static readonly string InstanceName = $"DocConv-{Environment.UserName}-{System.Diagnostics.Process.GetCurrentProcess().SessionId}";
 
+    Mutex? single;
+    AppServices? services;
+    MainWindow? window;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        DispatcherUnhandledException += OnError;
+        single = new Mutex(true, "Local\\" + InstanceName, out bool first);
+        if (!first && await HandOverAsync(e.Args)) { Shutdown(); return; }
+
+        services = new AppServices(AppPaths.Default);
+        _ = Task.Run(services.Paths.CleanLeftovers);
+        MainWindow = window = new MainWindow(services);
+        window.Show();
+        if (first) _ = ListenAsync();
+        await window.OpenAsync(LaunchRequest.Parse(e.Args));
+    }
+
+    static async Task<bool> HandOverAsync(string[] args)
+    {
+        try
+        {
+            using var pipe = new NamedPipeClientStream(".", InstanceName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
+            await pipe.ConnectAsync(3000);
+            // 상대 경로는 먼저 켜진 쪽의 작업 폴더에서 풀리면 안 된다
+            string[] full = [.. args.Select(a => File.Exists(a) || Directory.Exists(a) ? Path.GetFullPath(a) : a)];
+            await pipe.WriteAsync(JsonSerializer.SerializeToUtf8Bytes(full));
+            return true;
+        }
+        catch (Exception e) when (e is TimeoutException or IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    async Task ListenAsync()
+    {
+        while (true)
+        {
+            try
+            {
+                using var pipe = new NamedPipeServerStream(InstanceName, PipeDirection.In, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                await pipe.WaitForConnectionAsync();
+                using var reader = new StreamReader(pipe, Encoding.UTF8);
+                var args = JsonSerializer.Deserialize<string[]>(await reader.ReadToEndAsync()) ?? [];
+                if (window is not { } w) continue;
+                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                w.Activate();
+                await w.OpenAsync(LaunchRequest.Parse(args));
+            }
+            catch (Exception e) when (e is IOException or JsonException) { await Task.Delay(500); }
+        }
+    }
+
+    void OnError(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        MessageBox.Show(EngineMessage.Of(e.Exception) + "\n\n원본 파일은 바뀌지 않았습니다. 편집하던 것이 있으면 '편집 보관'으로 저장한 뒤 다시 켜 주세요.", "서류 변환", MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        services?.Dispose();
+        single?.Dispose();
+        base.OnExit(e);
+    }
+}

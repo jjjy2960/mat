@@ -14,7 +14,10 @@
       </StackPanel>
     </Border>
     <Grid>
+      <v:ConvertView x:Name="ConvertPage" Visibility="Collapsed"/>
       <v:EditorView x:Name="Editor" Visibility="Collapsed"/>
+      <v:SubmitView x:Name="SubmitPage" Visibility="Collapsed"/>
+      <v:SettingsView x:Name="SettingsPage" Visibility="Collapsed"/>
     </Grid>
   </DockPanel>
 </Window>

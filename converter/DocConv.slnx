@@ -4,6 +4,7 @@
     <Project Path="src/DocConv.Cli/DocConv.Cli.csproj" />
     <Project Path="src/DocConv.Core/DocConv.Core.csproj" />
     <Project Path="src/DocConv.Documents/DocConv.Documents.csproj" />
+    <Project Path="src/DocConv.Engines/DocConv.Engines.csproj" />
     <Project Path="src/DocConv.Imaging/DocConv.Imaging.csproj" />
     <Project Path="src/DocConv.OfficeWorker/DocConv.OfficeWorker.csproj" />
     <Project Path="src/DocConv.Pdf/DocConv.Pdf.csproj" />
