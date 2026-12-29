@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DocConv.App/DocConv.App.csproj" />
+    <Project Path="src/DocConv.Cli/DocConv.Cli.csproj" />
+    <Project Path="src/DocConv.Core/DocConv.Core.csproj" />
+    <Project Path="src/DocConv.Documents/DocConv.Documents.csproj" />
+    <Project Path="src/DocConv.Imaging/DocConv.Imaging.csproj" />
+    <Project Path="src/DocConv.OfficeWorker/DocConv.OfficeWorker.csproj" />
+    <Project Path="src/DocConv.Pdf/DocConv.Pdf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocConv.Core.Tests/DocConv.Core.Tests.csproj" />
+    <Project Path="tests/DocConv.Documents.Tests/DocConv.Documents.Tests.csproj" />
+    <Project Path="tests/DocConv.Imaging.Tests/DocConv.Imaging.Tests.csproj" />
+    <Project Path="tests/DocConv.Pdf.Tests/DocConv.Pdf.Tests.csproj" />
+  </Folder>
+</Solution>

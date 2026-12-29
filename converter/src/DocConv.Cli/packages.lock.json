@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "docconv.core": {
+        "type": "Project"
+      },
+      "docconv.documents": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )"
+        }
+      },
+      "docconv.imaging": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )"
+        }
+      },
+      "docconv.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "DocConv.Core": "[0.1.0, )"
+        }
+      }
+    }
+  }
+}
