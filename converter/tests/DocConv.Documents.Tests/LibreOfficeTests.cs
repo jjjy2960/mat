@@ -155,6 +155,27 @@ public sealed class LibreOfficeTests(LibreOfficeFixture fixture) : IClassFixture
     }
 
     [EngineFact]
+    public async Task CSV는_적힌_그대로_찍히고_없던_머리말이_붙지_않는다()
+    {
+        var csv = Temp.Write("조항.csv", "조항,점수,01월\n1.10,4.50,1200\n3.20,3.00,900");
+        var ods = await ConvertOk(csv, FileKind.Csv, OutputFormat.Ods);
+        Assert.DoesNotContain("<style:header>", ZipRaw(ods, "styles.xml"));
+
+        var xlsx = await Convert(csv, FileKind.Csv, OutputFormat.Xlsx);
+        Assert.Contains(xlsx.Issues, i => i.Code == "TrailingZeros");
+        Assert.Contains("<v>1200</v>", ZipRaw(xlsx.Files[0], "xl/worksheets/sheet1.xml"));
+        Assert.Contains("name=\"Sheet1\"", ZipRaw(xlsx.Files[0], "xl/workbook.xml"));
+
+        var pdf = await ConvertOk(csv, FileKind.Csv, OutputFormat.Pdf);
+        using var tool = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("pdftotext", ["-layout", pdf, "-"]) { RedirectStandardOutput = true })!;
+        var text = await tool.StandardOutput.ReadToEndAsync();
+        Assert.Contains("1.10", text);
+        Assert.Contains("4.50", text);
+        Assert.DoesNotContain("Page", text);
+        Assert.DoesNotContain("Sheet1", text);
+    }
+
+    [EngineFact]
     public async Task Presentation_and_metafile_routes()
     {
         var odp = Temp.File("발표.odp");

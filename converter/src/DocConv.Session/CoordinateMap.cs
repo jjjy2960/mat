@@ -102,7 +102,8 @@ public static class CoordinateMap
     static bool IsVisible(Mark mark) => mark switch
     {
         TextMark t => t.At is { X: >= 0 and <= 1, Y: >= 0 and <= 1 },
-        ArrowMark a => Clip(Bounds(a.From, a.To)) is not null || Clip(new(a.From.X, a.From.Y, 1e-6, 1e-6)) is not null,
+        // 똑바른 화살표는 폭이나 높이가 0이라 조금 넓혀서 본다
+        ArrowMark a => Bounds(a.From, a.To) is var b && Clip(new(b.X - 1e-6, b.Y - 1e-6, b.Width + 2e-6, b.Height + 2e-6)) is not null,
         BoxMark b => Clip(b.Area) is not null,
         ImageMark i => Clip(i.Area) is not null,
         _ => true,

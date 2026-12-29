@@ -20,6 +20,8 @@ public sealed class FileRow(DetectedFile file) : INotifyPropertyChanged
     JobResult? result;
 
     public DetectedFile File { get; } = file;
+    /// <summary>용량만 줄일 파일이면 그 파일의 형식. 화면에서 고른 형식 대신 쓴다.</summary>
+    public OutputFormat? Own { get; set; }
     public string Path => File.Path;
     public string Name { get; } = System.IO.Path.GetFileName(file.Path);
     public JobResult? Result => result;
@@ -61,7 +63,7 @@ public partial class ConvertView : UserControl
     readonly ObservableCollection<FileRow> rows = [];
     AppServices services = null!;
     CancellationTokenSource? running;
-    bool ready;
+    bool ready, adding;
 
     public ConvertView()
     {
@@ -98,15 +100,27 @@ public partial class ConvertView : UserControl
     QualityPreset Quality => (QualityPreset)QualityPick.Children.OfType<RadioButton>().First(b => b.IsChecked == true).Tag;
     OutputFormat Target => ((Choice<OutputFormat>)TargetBox.SelectedItem).Value;
 
-    public async Task AddAsync(IEnumerable<string> paths, OutputFormat? target = null, QualityPreset? quality = null)
+    public async Task AddAsync(IEnumerable<string> paths, OutputFormat? target = null, QualityPreset? quality = null, bool keepFormat = false)
     {
+        adding = true;
         if (target is { } t) TargetBox.SelectedItem = Labels.Of(t);
         if (quality is { } q) QualityPick.Children.OfType<RadioButton>().First(b => (QualityPreset)b.Tag == q).IsChecked = true;
+        adding = false;
+        paths = [.. paths];
         var known = rows.Select(r => r.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var files = await Task.Run(() => Expand(paths).Where(known.Add).Select(FileDetector.Detect).ToArray());
         foreach (var f in files) rows.Add(new(f));
+        if (keepFormat)
+        {
+            var asked = await Task.Run(() => Expand(paths).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            foreach (var r in rows.Where(r => asked.Contains(r.Path))) r.Own = SameFormat(r.File.Kind);
+        }
         Retarget();
     }
+
+    /// <summary>용량 줄이기는 형식을 바꾸는 일이 아니다. BMP는 줄지 않아 PNG로, 쓰지 못하는 형식은 JPG로 한다.</summary>
+    static OutputFormat SameFormat(FileKind kind) =>
+        kind == FileKind.Bmp ? OutputFormat.Png : Enum.GetValues<OutputFormat>().Cast<OutputFormat?>().FirstOrDefault(f => OutputFormatInfo.Kind(f!.Value) == kind) ?? OutputFormat.Jpg;
 
     static IEnumerable<string> Expand(IEnumerable<string> paths)
     {
@@ -121,13 +135,15 @@ public partial class ConvertView : UserControl
     void Retarget(bool keepFinished = false)
     {
         if (!ready || IsRunning) return;
-        foreach (var r in rows.Where(r => r.Result is null || !keepFinished)) r.SetTarget(Target, services.Conversion.CanConvert(r.File, Target));
+        foreach (var r in rows.Where(r => r.Result is null || !keepFinished)) r.SetTarget(r.Own ?? Target, services.Conversion.CanConvert(r.File, r.Own ?? Target));
         Refresh();
     }
 
     void OnOption(object sender, RoutedEventArgs e)
     {
         if (!ready) return;
+        // 사용자가 형식을 직접 고르면 모든 파일에 쓴다
+        if (sender == TargetBox && !adding) foreach (var r in rows) r.Own = null;
         services.Update(s => s with { Target = Target, Quality = Quality, Content = ((Choice<ContentType>)ContentBox.SelectedItem).Value, StripMetadata = StripBox.IsChecked == true });
         Retarget();
     }
@@ -223,10 +239,10 @@ public partial class ConvertView : UserControl
     {
         if (work.Count == 0 || IsRunning || ReadOptions() is not { } options) return;
         var s = services.Settings;
-        var jobs = work.Select((r, i) => new ConversionJob(r.Path, Target, options, s.OutputFolder) { Naming = new(s.NameTemplate), Number = i + 1 }).ToArray();
+        var jobs = work.Select((r, i) => new ConversionJob(r.Path, r.Own ?? Target, options, s.OutputFolder) { Naming = new(s.NameTemplate), Number = i + 1 }).ToArray();
         using var cancel = new CancellationTokenSource();
         running = cancel;
-        foreach (var r in work) { r.SetTarget(Target, true); r.SetResult(null); }
+        foreach (var r in work) { r.SetTarget(r.Own ?? Target, true); r.SetResult(null); }
         Refresh();
         int done = 0;
         var progress = new Progress<BatchProgress>(p =>

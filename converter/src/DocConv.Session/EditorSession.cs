@@ -126,7 +126,8 @@ public sealed class EditorSession
         bool moved = corners is not null && angle != 0 && paper != e.Geometry.Paper;
         bool same = angle == e.Geometry.Angle
             && (corners is null ? e.Geometry.Corners is null : e.Geometry.Corners is { } now && corners.SequenceEqual(now));
-        return (!same || moved) && HasPlacedEdits(e);
+        // 꺼 둔 모양을 새로 정하면 다시 켜지므로 그림이 움직인다
+        return (!same || moved || e.Disabled.Contains(EditSummary.Geometry)) && HasPlacedEdits(e);
     }
 
     /// <summary>모서리·기울기를 바꾼다. 위치가 있는 편집은 어긋난 채 남기지 않고 지운다.</summary>
@@ -141,6 +142,7 @@ public sealed class EditorSession
             Stains = drop ? [] : e.Stains,
             Marks = drop ? [] : e.Marks,
             Masks = drop ? [] : e.Masks,
+            Disabled = [.. e.Disabled.Where(k => k != EditSummary.Geometry)],
         };
     }
 

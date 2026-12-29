@@ -21,7 +21,9 @@ internal static partial class RemoteLinks
 
     [GeneratedRegex(@"^\s*" + Remote, RegexOptions.IgnoreCase)] private static partial Regex RemoteAddress();
     // INCLUDEPICTURE \d "주소": 스위치가 앞에 올 수도 있다
-    [GeneratedRegex("(?:" + Template + @"|INCLUDE(?:PICTURE|TEXT)\s+(?:\\[a-z*!]\S*\s+(?:\w+\s+)?)*)[""\s]*" + Remote, RegexOptions.IgnoreCase)] private static partial Regex RemoteField();
+    private const string Field = @"INCLUDE(?:PICTURE|TEXT)(?>\s+(?:\\[a-z*!]\S*\s+(?:\w+\s+)?)*)";
+    [GeneratedRegex(Field + @"[""\s]*" + Remote, RegexOptions.IgnoreCase, 10_000)] private static partial Regex RemoteField();
+    [GeneratedRegex("(?:" + Template + "|" + Field + @")[""\s]*" + Remote, RegexOptions.IgnoreCase, 10_000)] private static partial Regex RtfRemoteField();
     [GeneratedRegex(@"\\'(?<hex>[0-9a-f]{2})|\\u(?<code>-?\d+) ?(?:\\'[0-9a-f]{2}|[^\\{}])?|\\(?<char>[\\{}])|\\(?<word>[a-z]+)-?\d* ?|[{}\r\n]", RegexOptions.IgnoreCase)] private static partial Regex RtfToken();
 
     public static bool Exist(DetectedFile source)
@@ -32,12 +34,12 @@ internal static partial class RemoteLinks
             {
                 _ when source.Encrypted => false,
                 FileKind.Docx or FileKind.Xlsx or FileKind.Pptx or FileKind.Odt or FileKind.Ods or FileKind.Odp => InZip(source.Path),
-                FileKind.Rtf => RemoteField().IsMatch(RtfText(File.ReadAllText(source.Path, Encoding.Latin1))),
+                FileKind.Rtf => RtfRemoteField().IsMatch(RtfText(File.ReadAllText(source.Path, Encoding.Latin1))),
                 FileKind.Doc => InDoc(CompoundFile.Open(source.Path)),
                 _ => false,
             };
         }
-        catch (Exception e) when (HwpTextProvider.IsBadFile(e)) { return true; }
+        catch (Exception e) when (HwpTextProvider.IsBadFile(e) || e is RegexMatchTimeoutException) { return true; }
     }
 
     private static bool InZip(string path)
@@ -54,7 +56,7 @@ internal static partial class RemoteLinks
                 if (xml.NodeType != XmlNodeType.Element) continue;
                 var target = isRelations
                     ? xml.GetAttribute("TargetMode") == "External" && xml.GetAttribute("Type")?.EndsWith("/hyperlink", StringComparison.Ordinal) != true ? xml.GetAttribute("Target") : null
-                    : xml.LocalName != "a" ? xml.GetAttribute("href", "http://www.w3.org/1999/xlink") : null; // ODF
+                    : xml.LocalName is not ("a" or "event-listener" or "button" or "form") ? xml.GetAttribute("href", "http://www.w3.org/1999/xlink") : null; // ODF. 누를 때만 열리는 것은 뺀다
                 if (target is not null && RemoteAddress().IsMatch(Uri.UnescapeDataString(target))) return true;
             }
         }

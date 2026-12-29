@@ -1,3 +1,5 @@
+using ImageMagick;
+using ImageMagick.Drawing;
 using DocConv.Core;
 using DocConv.Engines;
 using DocConv.Imaging;
@@ -196,5 +198,113 @@ public sealed class PipelineTests : IDisposable
         File.WriteAllBytes(cut, whole[..(whole.Length / 2)]);
         using var plan = await engines.Planner.PrepareAsync(new([cut], new SubmissionProfile("시험"), BundleMode.Separate, new ConvertOptions()));
         Assert.Contains(plan.Issues, i => i.Issue.Level != IssueLevel.Info);
+    }
+
+    async Task<SubmissionPlan> Submit(string path, long? max = null) =>
+        await engines.Planner.PrepareAsync(new([path], new("시험") { MaxTotalBytes = max }, BundleMode.Separate, new()));
+
+    static bool Contains(string path, string text) => File.ReadAllBytes(path).AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes(text)) >= 0;
+
+    /// <summary>첫 쪽의 목록을 파일 끝에 새로 쓰면서 프로그램 이름(305)을 넣는다.</summary>
+    static void AddTiffSoftware(string path, string name)
+    {
+        var data = File.ReadAllBytes(path);
+        Assert.Equal((byte)'I', data[0]);
+        int at = BitConverter.ToInt32(data, 4), count = BitConverter.ToUInt16(data, at), next = BitConverter.ToInt32(data, at + 2 + count * 12);
+        byte[] text = [.. System.Text.Encoding.ASCII.GetBytes(name), 0, .. name.Length % 2 == 0 ? new byte[1] : []];
+        int start = data.Length + data.Length % 2;
+        var entries = Enumerable.Range(0, count).Select(i => data[(at + 2 + i * 12)..(at + 14 + i * 12)]).Where(e => BitConverter.ToUInt16(e) != 305)
+            .Append([.. BitConverter.GetBytes((ushort)305), 2, 0, .. BitConverter.GetBytes(name.Length + 1), .. BitConverter.GetBytes(start)]).OrderBy(e => BitConverter.ToUInt16(e)).ToArray();
+        byte[] all = [.. data, .. new byte[start - data.Length], .. text, .. BitConverter.GetBytes((ushort)entries.Length), .. entries.SelectMany(e => e), .. BitConverter.GetBytes(next)];
+        BitConverter.GetBytes(start + text.Length).CopyTo(all, 4);
+        File.WriteAllBytes(path, all);
+    }
+
+    [Fact]
+    public async Task 스캐너_이름이_든_흑백_TIFF를_크게_만들지_않고_이름만_지운다()
+    {
+        string path = Path.Combine(root, "스캔.tif");
+        using (var pages = new MagickImageCollection())
+        {
+            for (int n = 0; n < 3; n++)
+            {
+                var page = new MagickImage(MagickColors.White, 1200, 1600) { Density = new Density(150) };
+                for (int y = 100; y < 1500; y += 37) page.Draw(new Drawables().Line(80, y, 1100, y + n * 5));
+                page.ColorType = ColorType.Bilevel;
+                page.Settings.Compression = CompressionMethod.Group4;
+                pages.Add(page);
+            }
+            pages.Write(path, MagickFormat.Tiff);
+        }
+        AddTiffSoftware(path, "ScanSnap HONG");
+        Assert.True(Contains(path, "HONG"));
+        long size = new FileInfo(path).Length;
+
+        using var plan = await Submit(path, size * 11 / 10);
+
+        Assert.True(plan.Ready, string.Join("\n", plan.Issues.Select(i => i.Issue.Message)));
+        Assert.False(Contains(plan.Files[0], "HONG"), "이름이 남음");
+        Assert.True(new FileInfo(plan.Files[0]).Length <= size);
+        var images = engines.Images;
+        Assert.Equal(3, images.GetPageCount(plan.Files[0]));
+        Assert.Equal(images.Load(path, 2).Bgr, images.Load(plan.Files[0], 2).Bgr);
+        Assert.Equal(150, images.Load(plan.Files[0]).Dpi, 1.0);
+    }
+
+    [Fact]
+    public async Task 투명한_도장_PNG는_투명한_채로_만든이만_지운다()
+    {
+        string path = Path.Combine(root, "도장.png");
+        using (var stamp = new MagickImage(MagickColors.Transparent, 200, 200))
+        {
+            stamp.Draw(new Drawables().FillColor(MagickColors.Red).Circle(100, 100, 100, 20));
+            stamp.SetAttribute("Author", "HONG");
+            stamp.Write(path, MagickFormat.Png32);
+        }
+        Assert.True(Contains(path, "HONG"));
+
+        using var plan = await Submit(path);
+
+        Assert.False(Contains(plan.Files[0], "HONG"));
+        using var made = new MagickImage(plan.Files[0]);
+        Assert.True(made.HasAlpha);
+        Assert.Equal(0, made.GetPixels().GetPixel(0, 0).ToColor()!.A);
+    }
+
+    [Fact]
+    public async Task 누워_찍은_사진은_위치와_뒤에_붙은_동영상을_지우고도_바로_선다()
+    {
+        string plain = Photo("바탕.jpg"), path = Path.Combine(root, "휴대폰.jpg");
+        byte[] bytes = File.ReadAllBytes(plain);
+        // 방향 6(오른쪽으로 누움)과 만든이 HONG
+        byte[] exif = [.. "Exif\0\0MM"u8, 0, 42, 0, 0, 0, 8, 0, 2, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0x01, 0x3B, 0, 2, 0, 0, 0, 5, 0, 0, 0, 38, 0, 0, 0, 0, .. "HONG\0"u8];
+        File.WriteAllBytes(path, [0xFF, 0xD8, 0xFF, 0xE1, 0, (byte)(exif.Length + 2), .. exif, .. bytes[2..]]);
+        File.AppendAllText(path, "HONGVIDEO");
+
+        using var plan = await Submit(path);
+
+        Assert.False(Contains(plan.Files[0], "HONG"));
+        Assert.DoesNotContain(plan.Issues, i => i.Issue.Code == IssueCodes.MetadataKept);
+        RasterImage before = engines.Images.Load(path), after = engines.Images.Load(plan.Files[0]);
+        Assert.Equal((1200, 1600), (after.Width, after.Height));
+        Assert.Equal(before.Bgr, after.Bgr);
+    }
+
+    [Fact]
+    public async Task 안의_내용이_상한_문서는_내지_않는다()
+    {
+        string path = Path.Combine(root, "신청서.docx");
+        using (var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create))
+            foreach (string name in (string[])["[Content_Types].xml", "word/document.xml"])
+                using (var writer = new StreamWriter(zip.CreateEntry(name, System.IO.Compression.CompressionLevel.NoCompression).Open())) writer.Write("<w>" + new string('a', 5000) + "</w>");
+        using (var good = await Submit(path)) Assert.True(good.Ready, string.Join("\n", good.Issues.Select(i => i.Issue.Message)));
+        var bytes = File.ReadAllBytes(path);
+        bytes.AsSpan(7000, 300).Clear();
+        File.WriteAllBytes(path, bytes);
+
+        using var plan = await Submit(path);
+
+        Assert.False(plan.Ready);
+        Assert.Contains(plan.Issues, i => i.Issue.Code == IssueCodes.ReadFailed);
     }
 }

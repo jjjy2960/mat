@@ -49,6 +49,9 @@ public partial class App : Application
         catch (Exception e) when (e is TimeoutException or IOException or UnauthorizedAccessException) { return false; }
     }
 
+    /// <summary>창이 닫히는 동안 들어온 실행. 다 닫은 뒤 새로 켠다.</summary>
+    readonly List<string[]> later = [];
+
     async Task ListenAsync()
     {
         while (true)
@@ -60,6 +63,7 @@ public partial class App : Application
                 using var reader = new StreamReader(pipe, Encoding.UTF8);
                 var args = JsonSerializer.Deserialize<string[]>(await reader.ReadToEndAsync()) ?? [];
                 if (window is not { } w) continue;
+                if (w.IsLeaving) { later.Add(args); continue; }
                 if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
                 w.Activate();
                 opening = OpenNextAsync(opening, w, LaunchRequest.Parse(args)); // 여는 동안에도 다음 실행을 받아야 창이 여러 개 뜨지 않는다
@@ -92,6 +96,7 @@ public partial class App : Application
     {
         services?.Dispose();
         single?.Dispose();
+        foreach (var args in later) System.Diagnostics.Process.Start(Environment.ProcessPath!, args);
         base.OnExit(e);
     }
 }

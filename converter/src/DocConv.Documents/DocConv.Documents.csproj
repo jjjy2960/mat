@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DocConv.Core\DocConv.Core.csproj" />
     <InternalsVisibleTo Include="DocConv.Documents.Tests" />
+    <InternalsVisibleTo Include="DocConv.Engines" />
   </ItemGroup>
 
 </Project>

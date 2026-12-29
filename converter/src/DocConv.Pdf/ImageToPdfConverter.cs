@@ -10,6 +10,8 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
     /// <summary>JPEG을 다시 압축하면 화질을 잃으므로 이만큼 작아질 때만 한다.</summary>
     const double WorthRecompressing = 0.8;
 
+    static readonly Issue TooLargeToCheck = new(IssueLevel.Warning, "not-opened", "너무 커서 다시 압축하지 않고 그대로 넣었습니다. 열어서 잘 보이는지 확인해 주세요.");
+
     public string Id => "image-pdf";
     public string DisplayName => "내장 PDF 엔진";
     public int Priority => 10;
@@ -29,7 +31,11 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
         var found = new List<Issue>();
         if (untouched && options.Quality == QualityPreset.Normal) return Smaller(path, request.WorkDir, options, progress, ct);
         // 그대로 넣을 때도 한 번 풀어 본다. 풀지 않으면 그림이 손상된 것을 모른다.
-        if (untouched) images.Load(path, 0, null, found, ct);
+        if (untouched)
+        {
+            try { images.Load(path, 0, null, found, ct); }
+            catch (Exception e) when (e is ICodedError { Code: ICodedError.TooLarge }) { found.Add(TooLargeToCheck); }
+        }
         var count = untouched ? 1 : images.GetPageCount(path);
         if (count <= 0) throw new PdfException("image-empty", "이미지에 쪽이 없습니다.");
 
@@ -65,7 +71,10 @@ public sealed class ImageToPdfConverter(IImageService images, IPdfService pdf) :
         var issues = pdf.WriteImages([new PdfImagePage(null, path, null)], same, options, ct);
         progress?.Report(0.3);
         var found = new List<Issue>();
-        var second = pdf.WriteImages([new PdfImagePage(images.Load(path, 0, null, found, ct), null, null)], again, options, ct);
+        RasterImage picture;
+        try { picture = images.Load(path, 0, null, found, ct); }
+        catch (Exception e) when (e is ICodedError { Code: ICodedError.TooLarge }) { return ([same], [.. issues, TooLargeToCheck]); }
+        var second = pdf.WriteImages([new PdfImagePage(picture, null, null)], again, options, ct);
         if (new FileInfo(again).Length <= new FileInfo(same).Length * WorthRecompressing) { File.Move(again, same, overwrite: true); issues = second; }
         else File.Delete(again);
         progress?.Report(1);

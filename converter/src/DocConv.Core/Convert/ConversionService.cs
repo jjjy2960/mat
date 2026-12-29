@@ -64,11 +64,14 @@ public sealed class ConversionService
             if (source.ExtensionMismatch)
                 issues.Add(new(IssueLevel.Info, IssueCodes.ExtensionMismatch, $"확장자와 달리 실제 내용은 {KindInfo.Label(source.Kind)}입니다."));
             if (source.Encrypted && issues.All(i => i.Code != "password-removed") && outputs.All(o => !FileDetector.Detect(o).Encrypted))
-                issues.Add(new(IssueLevel.Info, "password-removed", "원본에는 여는 암호가 있지만 결과 파일에는 암호가 없습니다."));
+                issues.Add(new(IssueLevel.Info, "password-removed", source.Kind == FileKind.Pdf && OpensWithoutPassword(job.SourcePath)
+                    ? "편집이나 복사를 막아 둔 PDF였지만 결과 파일에는 제한이 없습니다." : "원본에는 여는 암호가 있지만 결과 파일에는 암호가 없습니다."));
             var sizes = outputs.Select(o => new FileInfo(o).Length).ToArray();
             issues.RemoveAll(i => i.Code == IssueCodes.OverLimit); // 엔진이 알린 것은 중간 결과의 크기다
             if (job.Options.MaxBytes is { } max && sizes.Any(s => s > max))
-                issues.Add(new(IssueLevel.Warning, IssueCodes.OverLimit, $"가장 작게 해도 {SizeText.Format(sizes.Max())}라 정한 용량({SizeText.Format(max)})을 넘습니다."));
+                issues.Add(new(IssueLevel.Warning, IssueCodes.OverLimit, source.Kind == FileKind.Pdf && (job.Target == OutputFormat.Tiff || job.Target == OutputFormat.Pdf && job.Options.SplitPages)
+                    ? $"{SizeText.Format(sizes.Max())}라 정한 용량({SizeText.Format(max)})을 넘습니다. 여기서는 용량을 줄이지 않으니 PDF를 먼저 줄인 뒤 다시 해 주세요."
+                    : $"가장 작게 해도 {SizeText.Format(sizes.Max())}라 정한 용량({SizeText.Format(max)})을 넘습니다."));
             var status = issues.Any(i => i.Level != IssueLevel.Info) ? ResultStatus.NeedsCheck : ResultStatus.Ok;
             return new(job.SourcePath, job.Target, outputs, status, outcome.Engine, issues, source.Length, sizes.Sum(), watch.Elapsed);
         }
@@ -80,6 +83,12 @@ public sealed class ConversionService
         catch (OutOfMemoryException) { return Failed(ResultStatus.Failed, "", Error(IssueCodes.Unexpected, "메모리가 모자랍니다. 다른 프로그램을 닫고 다시 해 주세요.")); }
         // 파일 하나의 오류가 배치를 멈추지 않게 한다. 예외 글에는 경로나 암호가 섞일 수 있어 종류만 남긴다.
         catch (Exception e) { return Failed(ResultStatus.Failed, "", Error(IssueCodes.Unexpected, $"예상하지 못한 오류가 났습니다({e.GetType().Name}).")); }
+    }
+
+    private bool OpensWithoutPassword(string pdf)
+    {
+        try { return _pdf.GetInfo(pdf).PageCount > 0; }
+        catch (Exception e) when (e is not OutOfMemoryException) { return false; }
     }
 
     private static IEnumerable<string> Names(ConversionJob job, int count)
@@ -198,6 +207,8 @@ public sealed class ConversionService
                 if (!Accept(final, stage, keepIncomplete)) continue;
                 var made = job.Target == OutputFormat.Pdf && KindInfo.IsDocument(_source.Kind);
                 if (made) stage = await Task.Run(() => Finish(stage), ct).ConfigureAwait(false);
+                else if (job.Options.StripMetadata && KindInfo.IsDocument(OutputFormatInfo.Kind(job.Target)) && job.Target is not (OutputFormat.Txt or OutputFormat.Csv))
+                    stage = stage with { Issues = [.. stage.Issues, new(IssueLevel.Info, IssueCodes.MetadataKept, "문서 파일에는 만든이 이름 같은 정보가 남아 있을 수 있습니다.")] };
                 stage = await FitAsync(final, input, stage).ConfigureAwait(false);
                 var issues = before.Concat(stage.Issues).Select(i => i.Level == IssueLevel.Error ? i with { Level = IssueLevel.Warning } : i).ToList();
                 if (issues.All(i => i.Code != "BuiltInHwp")) issues.AddRange(Simplified(route.First)); // LibreOffice는 스스로 더 센 말로 알린다

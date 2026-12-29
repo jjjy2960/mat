@@ -1,5 +1,5 @@
 #!/bin/bash
-# 시험 → 게시 → 한 폴더로 모으기 → DLL 검사 → 설치 파일(dist/). 리눅스용. 윈도우는 build_all.ps1.
+# 엔진 → 시험 → 게시 → 한 폴더로 모으기 → DLL 검사 → 설치 파일(dist/). 리눅스용. 윈도우는 build_all.ps1.
 # 쓰는 법: tools/build_all.sh [--skip-tests] [--keep-stage]
 # 먼저 필요한 것: engine/out (없으면 engine/fetch.sh와 engine/build_engine.sh를 대신 돌린다)
 set -euo pipefail
@@ -22,17 +22,18 @@ pack() { dotnet "$root/tools/PackTool/bin/Release/net10.0/PackTool.dll" "$@"; }
 trap '[ $keep = 1 ] || rm -rf "$work"' EXIT
 rm -rf "$work" "$setup" "$setup.sha256"; mkdir -p "$work/publish" "$stage"
 
-if [ $tests = 1 ]; then
-  step "시험"
-  for p in "$root"/tests/*/*.csproj "$root"/tools/PackTool.Tests/*.csproj; do dotnet test "$p" --nologo -v q; done
-fi
-
 step "엔진"
 dotnet build "$root/tools/PackTool" -c Release --nologo -v q
 if [ ! -f "$root/engine/out/engine.json" ]; then "$root/engine/fetch.sh"; "$root/engine/build_engine.sh"; fi
 tr -d '\n' < "$root/engine/out/engine.json"; echo
 
 [ -f "$root/src/DocConv.HwpWorker/rhwp/rhwp_bg.wasm" ] || "$root/src/DocConv.HwpWorker/fetch-rhwp.sh"
+
+if [ $tests = 1 ]; then
+  step "시험"
+  # 윈도우용 엔진은 여기서 돌지 않는다. LibreOffice 시험은 DOCCONV_ENGINE이나 깔린 soffice로 한다.
+  for p in "$root"/tests/*/*.csproj "$root"/tools/PackTool.Tests/*.csproj; do dotnet test "$p" --nologo; done
+fi
 
 step "게시 (win-x64, 닷넷 포함)"
 names=(App Cli OfficeWorker HwpWorker) # 앞의 것이 이긴다(merge)

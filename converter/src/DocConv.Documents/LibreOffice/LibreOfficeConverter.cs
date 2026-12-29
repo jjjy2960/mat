@@ -12,7 +12,7 @@ namespace DocConv.Documents.LibreOffice;
 public sealed partial class LibreOfficeConverter : IConverter, IDisposable
 {
     public const string EngineId = "libreoffice";
-    private const string SelfTestText = "서류변환 자가시험 OK 123";
+    internal const string SelfTestText = "서류변환 자가시험 OK 123";
 
     private readonly EngineLocation _engine;
     private readonly Func<string, int> _pdfPageCount;
@@ -61,7 +61,9 @@ public sealed partial class LibreOfficeConverter : IConverter, IDisposable
             return Fail("HwpFilterBroken", problem);
         try
         {
-            var result = await RunAsync(request.Source.Path, request.Source.Kind, request.Target, route, request.WorkDir, ct).ConfigureAwait(false);
+            var result = request.Source.Kind == FileKind.Csv
+                ? await ConvertCsvAsync(request, ct).ConfigureAwait(false)
+                : await RunAsync(request.Source.Path, request.Source.Kind, request.Target, route, request.WorkDir, ct).ConfigureAwait(false);
             if (result.Success) progress?.Report(1);
             return result;
         }
@@ -70,6 +72,41 @@ public sealed partial class LibreOfficeConverter : IConverter, IDisposable
             return Fail("EngineError", "내장 엔진을 실행하지 못했습니다: " + e.Message);
         }
     }
+
+    /// <summary>CSV는 ODS를 거친다. 바로 바꾸면 쪽마다 LibreOffice가 시트 이름과 "Page 1"을 찍는다.</summary>
+    private async Task<EngineResult> ConvertCsvAsync(ConvertRequest request, CancellationToken ct)
+    {
+        var table = CsvText.Read(PlainText.Read(request.Source.Path), KindInfo.ExtensionOf(request.Source.Path) == "tsv");
+        if (!table.FitsSheet) return Fail("TooManyRows", "표가 너무 커서 시트 하나(1,048,576줄, 16,384칸)에 들어가지 않습니다. 파일을 나누어 주세요.");
+        // PDF에는 적힌 그대로 나와야 한다. 엑셀로 바꿀 때는 금액을 계산할 수 있게 숫자로 두고 알린다.
+        var print = request.Target == OutputFormat.Pdf;
+        var clean = Path.Combine(request.WorkDir, "Sheet1.csv");
+        PlainText.WriteUtf8Bom(clean, table.Csv);
+        var toOds = LibreOfficeRoutes.Find(FileKind.Csv, OutputFormat.Ods)! with
+        {
+            ImportFilter = LibreOfficeRoutes.CsvImport(print ? table.TextColumns.Concat(table.ZeroColumns).Order() : table.TextColumns),
+        };
+        var result = await RunAsync(clean, FileKind.Csv, OutputFormat.Ods, toOds, request.WorkDir, ct).ConfigureAwait(false);
+        if (!result.Success) return result;
+        RemovePageHeader(result.Files[0]);
+        if (request.Target != OutputFormat.Ods)
+            result = await RunAsync(result.Files[0], FileKind.Ods, request.Target, LibreOfficeRoutes.Find(FileKind.Ods, request.Target)!, request.WorkDir, ct).ConfigureAwait(false);
+        return !result.Success || print || table.ZeroColumns.Count == 0 ? result
+            : result with { Issues = [.. result.Issues, new Issue(IssueLevel.Info, "TrailingZeros", "1.10 같은 값은 숫자로 바뀌어 끝의 0이 보이지 않습니다.")] };
+    }
+
+    private static void RemovePageHeader(string ods)
+    {
+        using var zip = System.IO.Compression.ZipFile.Open(ods, System.IO.Compression.ZipArchiveMode.Update);
+        if (zip.GetEntry("styles.xml") is not { } entry) return;
+        string xml;
+        using (var reader = new StreamReader(entry.Open())) xml = reader.ReadToEnd();
+        entry.Delete();
+        using var writer = new StreamWriter(zip.CreateEntry("styles.xml").Open());
+        writer.Write(PageHeader().Replace(xml, "<style:$1 style:display=\"false\"/>"));
+    }
+
+    [GeneratedRegex("<style:(header|footer)>.*?</style:\\1>", RegexOptions.Singleline)] private static partial Regex PageHeader();
 
     /// <summary>
     /// 견본 HWPX를 글자로 바꿔 내용이 같은지 본다. 확장이나 자바가 망가지면 HWP를 읽을 수 없으므로 한 번 실행할 때마다 처음에 확인한다.
@@ -107,9 +144,9 @@ public sealed partial class LibreOfficeConverter : IConverter, IDisposable
         var job = Directory.CreateDirectory(Path.Combine(workDir, "lo" + Guid.NewGuid().ToString("N")[..8])).FullName;
         try
         {
-            var input = Path.Combine(job, "in." + route.Extension);
+            // CSV는 파일 이름이 시트 이름이 된다
+            var input = Path.Combine(job, (kind == FileKind.Csv ? "Sheet1." : "in.") + route.Extension);
             CopyInput(source, kind, input);
-            if (kind == FileKind.Csv) route = route with { ImportFilter = LibreOfficeRoutes.CsvImport(CsvText.TextColumns(PlainText.Read(input))) };
             var outDir = Path.Combine(job, "out");
             var timeout = Timeout(new FileInfo(input).Length);
             var lastProblem = "";
@@ -159,7 +196,6 @@ public sealed partial class LibreOfficeConverter : IConverter, IDisposable
         // 글자 파일은 UTF-8로 맞춰야 CP949 한글이 깨지지 않는다. HTML은 BOM보다 안에 적힌 글자 코드를 따르므로 그것도 바꾼다.
         if (kind == FileKind.Html) PlainText.WriteUtf8Bom(input, Charset().Replace(PlainText.Read(source), "${1}utf-8"));
         else if (kind == FileKind.Txt) PlainText.WriteUtf8Bom(input, PlainText.Read(source));
-        else if (kind == FileKind.Csv) PlainText.WriteUtf8Bom(input, CsvText.ToCommas(PlainText.Read(source), KindInfo.ExtensionOf(source) == "tsv"));
         else
         {
             File.Copy(source, input);

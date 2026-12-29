@@ -1,4 +1,4 @@
-﻿# 시험 -> 게시 -> 한 폴더로 모으기 -> DLL 검사 -> 설치 파일(dist\). 윈도우용. 하는 일은 build_all.sh와 같다.
+﻿# 엔진 -> 시험 -> 게시 -> 한 폴더로 모으기 -> DLL 검사 -> 설치 파일(dist\). 윈도우용. 하는 일은 build_all.sh와 같다.
 # 쓰는 법: powershell -ExecutionPolicy Bypass -File tools\build_all.ps1 [-SkipTests] [-KeepStage]
 param([switch]$SkipTests, [switch]$KeepStage)
 . "$PSScriptRoot/common.ps1"
@@ -9,7 +9,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew()
 function Step([string]$Name) { Write-Host ("`n== {0} ({1}초)" -f $Name, [int]$clock.Elapsed.TotalSeconds) }
 function Pack([string[]]$Arguments) { Invoke-Tool dotnet (@("$root/tools/PackTool/bin/Release/net10.0/PackTool.dll") + $Arguments) }
 
-# src/DocConv.HwpWorker/fetch-rhwp.sh와 같은 일. curl과 tar는 윈도우 10부터 들어 있다.
+# src/DocConv.HwpWorker/fetch-rhwp.sh와 같은 일. curl과 tar는 윈도우 10부터 들어 있다. Git Bash의 tar는 C:를 다른 컴퓨터 이름으로 읽으므로 윈도우 것을 쓴다.
 function Get-Rhwp {
     $worker = "$root/src/DocConv.HwpWorker"
     if (Test-Path "$worker/rhwp/rhwp_bg.wasm") { return }
@@ -19,9 +19,9 @@ function Get-Rhwp {
         elseif ($section -eq 'rhwp-core' -and $line -match '^(\w+)\s*=\s*(.+?)\s*$') { $lock[$Matches[1]] = $Matches[2] }
     }
     New-Item -ItemType Directory -Force "$work/rhwp", "$worker/rhwp" | Out-Null
-    Invoke-Tool (Get-Command curl -CommandType Application | Select-Object -First 1).Source @('-fsSL', '--retry', '3', '-o', "$work/rhwp/core.tgz", $lock.url)
+    Invoke-Tool "$env:SystemRoot\System32\curl.exe" @('-fsSL', '--retry', '3', '-o', "$work/rhwp/core.tgz", $lock.url)
     if ((Get-FileHash "$work/rhwp/core.tgz" -Algorithm SHA256).Hash -ne $lock.sha256) { throw 'rhwp의 SHA-256이 assets.lock과 다릅니다.' }
-    Invoke-Tool tar @('-xzf', "$work/rhwp/core.tgz", '-C', "$work/rhwp", 'package/rhwp.js', 'package/rhwp_bg.wasm')
+    Invoke-Tool "$env:SystemRoot\System32\tar.exe" @('-xzf', "$work/rhwp/core.tgz", '-C', "$work/rhwp", 'package/rhwp.js', 'package/rhwp_bg.wasm')
     Move-Item "$work/rhwp/package/rhwp.js", "$work/rhwp/package/rhwp_bg.wasm" "$worker/rhwp" -Force
 }
 
@@ -32,11 +32,6 @@ foreach ($old in $work, $setup, "$setup.sha256") { if (Test-Path -LiteralPath $o
 New-Item -ItemType Directory -Force "$work/publish", $stage | Out-Null
 
 try {
-    if (-not $SkipTests) {
-        Step '시험'
-        foreach ($p in Get-ChildItem "$root/tests/*/*.csproj", "$root/tools/PackTool.Tests/*.csproj") { Invoke-Tool dotnet @('test', $p.FullName, '--nologo', '-v', 'q') }
-    }
-
     Step '엔진'
     Invoke-Tool dotnet @('build', "$root/tools/PackTool", '-c', 'Release', '--nologo', '-v', 'q')
     if (-not (Test-Path "$root/engine/out/engine.json")) { & "$root/engine/fetch.ps1"; & "$root/engine/build_engine.ps1" }
@@ -44,6 +39,15 @@ try {
     Get-Content "$root/engine/out/engine.json" -Encoding UTF8 | Out-Host
 
     Get-Rhwp
+
+    # 엔진을 먼저 만들어야 qpdf를 찾고, HWP와 LibreOffice 시험을 건너뛰지 않는다
+    if (-not $SkipTests) {
+        Step '시험'
+        $before = $env:DOCCONV_ENGINE
+        $env:DOCCONV_ENGINE = "$root/engine/out"
+        try { foreach ($p in Get-ChildItem "$root/tests/*/*.csproj", "$root/tools/PackTool.Tests/*.csproj") { Invoke-Tool dotnet @('test', $p.FullName, '--nologo') } }
+        finally { $env:DOCCONV_ENGINE = $before }
+    }
 
     Step '게시 (win-x64, 닷넷 포함)'
     $names = 'App', 'Cli', 'OfficeWorker', 'HwpWorker' # 앞의 것이 이긴다(merge)

@@ -53,11 +53,14 @@ public sealed class EngineSet : IDisposable
         Planner = new(Conversion, Pdf, Images, paths);
     }
 
-    /// <summary>설치본은 hwp 폴더, 시험할 때는 실행 파일 옆에 있다.</summary>
+    /// <summary>설치본은 hwp 폴더, 시험할 때는 실행 파일 옆에 있다. 개발 빌드(DOCCONV_ENGINE을 정한 때)에서는 작업자 프로젝트의 것을 쓴다.</summary>
     static string FindHwpWorker(string appDir)
     {
         string name = OperatingSystem.IsWindows() ? "DocConv.HwpWorker.exe" : "DocConv.HwpWorker";
-        string[] places = [Path.Combine(appDir, "hwp", name), Path.Combine(appDir, name)];
+        List<string> places = [Path.Combine(appDir, "hwp", name), Path.Combine(appDir, name)];
+        var build = new DirectoryInfo(appDir.TrimEnd(Path.DirectorySeparatorChar)); // src/DocConv.Cli/bin/Debug/net10.0
+        if (Environment.GetEnvironmentVariable("DOCCONV_ENGINE") is { Length: > 0 } && build.Parent is { } configuration && configuration.Parent?.Parent?.Parent is { } src)
+            places.Add(Path.Combine(src.FullName, "DocConv.HwpWorker", "bin", configuration.Name, "net10.0", name));
         return places.FirstOrDefault(File.Exists) ?? places[0];
     }
 
@@ -81,10 +84,26 @@ public sealed class EngineSet : IDisposable
         if (hancom.IsAvailable && await hancom.SelfTestAsync(ct).ConfigureAwait(false) is { } h) problems.Add("한컴 한글: " + h);
         if (libreOffice.IsAvailable && await libreOffice.SelfTestHwpAsync(ct).ConfigureAwait(false) is { } l) problems.Add("내장 엔진: " + l);
         // 쓸 수 없는 엔진은 위에서 건너뛰므로, 시험하지 않은 것을 "잘 됨"으로 보이지 않게 따로 알린다
-        if (settings().HancomEnabled && hancom.DisabledReason is { } off && !problems.Any(p => p.StartsWith("한컴 한글"))) problems.Add("한컴 한글: " + off);
+        if (settings().HancomEnabled && !hancom.IsAvailable && !problems.Any(p => p.StartsWith("한컴 한글")))
+            problems.Add("한컴 한글: " + (hancom.DisabledReason ?? "이 PC에 한글이 없거나 승인 파일(HwpGate.dll)이 없습니다."));
+        if (hwp.IsAvailable && !await HwpWorksAsync(ct).ConfigureAwait(false)) problems.Add("내장 HWP 엔진: 견본을 바꾸지 못했습니다. 프로그램을 다시 설치해 주세요.");
         if (!hwp.IsAvailable) problems.Add("내장 HWP 엔진: 프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요.");
         if (!libreOffice.IsAvailable) problems.Add("내장 엔진: 프로그램 폴더에 엔진이 없습니다. 다시 설치해 주세요.");
         return problems;
+    }
+
+    async Task<bool> HwpWorksAsync(CancellationToken ct)
+    {
+        using var work = Paths.CreateWorkFolder();
+        try
+        {
+            string sample = Path.Combine(work.Path, "sample.hwpx");
+            SampleHwpx.Write(sample, LibreOfficeConverter.SelfTestText);
+            var made = await hwp.ConvertAsync(new(FileDetector.Detect(sample), OutputFormat.Pdf, work.Sub("out"), new()), null, ct).ConfigureAwait(false);
+            static string Bare(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+            return made.Success && made.Files.Count > 0 && Bare(Pdf.ExtractText(made.Files[0], 0)).Contains(Bare(LibreOfficeConverter.SelfTestText));
+        }
+        catch (Exception e) when (e is not (OperationCanceledException or OutOfMemoryException)) { return false; }
     }
 
     public void Dispose()

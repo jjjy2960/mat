@@ -27,6 +27,8 @@ internal sealed class OfficeWorkerClient(string app, string displayName, Func<IW
     private IWorkerProcess? _worker;
     private Task<string?>? _pendingRead;
     private IServerProcess? _server;
+    /// <summary>프로그램이 켜지기 전에 그만두게 한 작업자. 스스로 정리하고 끝나기를 기다린다.</summary>
+    private Task _leaving = Task.CompletedTask;
     private int _serverPid, _files, _failures, _uses, _nextId;
     private bool _disposed;
 
@@ -51,6 +53,7 @@ internal sealed class OfficeWorkerClient(string app, string displayName, Func<IW
 
     private async Task<WorkerReply> RunOnceAsync(WorkerCommand command, string folder, TimeSpan timeout, CancellationToken ct)
     {
+        await _leaving.ConfigureAwait(false);
         if (DisabledReason is { } reason) return Error("Disabled", reason);
         if (_worker is null && await StartAsync(folder, ct).ConfigureAwait(false) is { } startProblem) return startProblem;
         gate?.Allow(folder);
@@ -190,13 +193,32 @@ internal sealed class OfficeWorkerClient(string app, string displayName, Func<IW
     /// </summary>
     private void Abandon()
     {
+        if (_server is null)
+        {
+            _leaving = LeaveAsync(_worker!);
+            _worker = null;
+            Close();
+            return;
+        }
         var mayKill = KillPolicy.MayKill(_server, _worker!.StartedUtc);
-        if (mayKill || _server is { HasExited: true }) _worker.Kill();
+        if (mayKill || _server.HasExited) _worker.Kill();
         else _worker.CloseInput();
-        if (mayKill) _server!.Kill();
-        else if (_server is null or { HasExited: false })
+        if (mayKill) _server.Kill();
+        else if (!_server.HasExited)
             DisabledReason ??= $"{Josa.Subject(displayName)} 아직 켜져 있어 이번에는 쓰지 않습니다. 쓰던 문서가 있으면 저장하고 닫아 주세요.";
         Close();
+    }
+
+    private async Task LeaveAsync(IWorkerProcess worker)
+    {
+        worker.CloseInput();
+        if (!await worker.WaitForExitAsync(limits.Quit).ConfigureAwait(false))
+        {
+            // 켜다가 멈춘 것이라 열린 사용자 문서가 없다
+            worker.Kill();
+            DisabledReason ??= $"{Josa.Subject(displayName)} 켜지지 않아 이번에는 쓰지 않습니다.";
+        }
+        worker.Dispose();
     }
 
     private void Close()
@@ -230,7 +252,7 @@ internal sealed class OfficeWorkerClient(string app, string displayName, Func<IW
         {
             if (_disposed) return;
             _disposed = true;
-            Task.Run(StopAsync).GetAwaiter().GetResult();
+            Task.Run(async () => { await StopAsync().ConfigureAwait(false); await _leaving.ConfigureAwait(false); }).GetAwaiter().GetResult();
         }
         finally { _turn.Release(); }
     }

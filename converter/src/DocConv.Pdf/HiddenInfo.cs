@@ -20,7 +20,8 @@ internal static class HiddenInfo
             using (var document = QpdfDocument.Open(input))
             {
                 if (original.IsSigned || document.Root["/Perms"].Keys.Count > 0) return Keep(issues, IssueLevel.Info, "전자서명이 깨지지 않도록 지우지 않아");
-                if (!Remove(document, issues, ct)) return false;
+                // 고쳐 저장한 PDF에는 예전 내용이 뒤에 남아 있다. 다시 쓰면 빠진다.
+                if (!Remove(document, issues, ct) && !HasOldRevision(input)) return false;
                 document.Write(output, objectStreams: false);
                 repaired = document.HasWarnings;
             }
@@ -31,6 +32,13 @@ internal static class HiddenInfo
         catch (PdfException e) when (e.Code == "pdf-password") { return Keep(issues, IssueLevel.Info, "암호나 제한이 걸린 PDF라 지우지 않아"); }
         catch (PdfException) { }
         return Keep(issues, IssueLevel.Warning, "PDF를 안전하게 고칠 수 없어");
+    }
+
+    static bool HasOldRevision(string path)
+    {
+        ReadOnlySpan<byte> data = File.ReadAllBytes(path);
+        var first = data.IndexOf("startxref"u8);
+        return first >= 0 && data[(first + 9)..].IndexOf("startxref"u8) >= 0;
     }
 
     static bool Keep(List<Issue> issues, IssueLevel level, string why)
@@ -72,6 +80,7 @@ internal static class HiddenInfo
                 o.Remove("/Metadata");
                 removed = true;
             }
+            if (o.Has("/PieceInfo")) { o.Remove("/PieceInfo"); removed = true; }
             if (o.IsStream && o["/Subtype"].Name == "/Image") CleanPhoto(o);
             foreach (var key in o.Keys) Next(o[key]);
         }
@@ -85,7 +94,9 @@ internal static class HiddenInfo
         void CleanPhoto(QObj image)
         {
             var filter = image["/Filter"];
-            if ((filter.IsArray && filter.Count > 0 ? filter[filter.Count - 1] : filter).Name is not ("/DCTDecode" or "/DCT")) return;
+            var last = (filter.IsArray && filter.Count > 0 ? filter[filter.Count - 1] : filter).Name;
+            if (last == "/JPXDecode") photoKept |= document.StreamData(image, decode: false) is not { } wavelet || wavelet.AsSpan().IndexOf("uuid"u8) >= 0 || wavelet.AsSpan().IndexOf("xml "u8) >= 0;
+            if (last is not ("/DCTDecode" or "/DCT")) return;
             if (filter.Count > 1) { photoKept = true; return; }
             if (document.StreamData(image, decode: false) is not { } raw) { photoKept = true; return; }
             if (JpegFile.Parse(raw) is not { CanEmbed: true } jpeg) { photoKept |= raw.AsSpan().IndexOf("Exif\0\0"u8) >= 0 || raw.AsSpan().IndexOf("ns.adobe.com/xap"u8) >= 0; return; }

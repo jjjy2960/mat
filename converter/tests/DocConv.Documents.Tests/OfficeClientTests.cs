@@ -484,4 +484,32 @@ public sealed class OfficeClientTests : IDisposable
         public void Allow(string folder) => Log.Add("허용 " + folder);
         public void Unregister() => Log.Add("해제");
     }
+
+    [LinuxFact]
+    public async Task 켜지는_동안_취소해도_다음_파일에서_다시_쓴다()
+    {
+        var ready = "read -r line; sleep 0.6; echo '{\"type\":\"ready\",\"id\":1,\"serverPid\":0}'; while read -r line; do :; done\n";
+        var script = _temp.Script("slow.sh", ready);
+        using var client = new OfficeWorkerClient("word", "워드", () => new WorkerProcess(script), _ => null, null, new WorkerLimits { Poll = TimeSpan.FromMilliseconds(20), Quit = TimeSpan.FromSeconds(5) });
+        using var cancel = new CancellationTokenSource(100);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.RunAsync(File, "C:\\job", TimeSpan.FromSeconds(5), cancel.Token));
+        var next = await client.RunAsync(File, "C:\\job", TimeSpan.FromMilliseconds(100), CancellationToken.None);
+
+        Assert.NotEqual("Disabled", next.Code);
+        Assert.Null(client.DisabledReason);
+    }
+
+    [LinuxFact]
+    public async Task 켜다가_멈춘_작업자는_남기지_않는다()
+    {
+        var proof = _temp.File("pid");
+        var script = _temp.Script("stuck.sh", $"echo $$ > '{proof}'\nexec sleep 60\n");
+        using (var client = new OfficeWorkerClient("word", "워드", () => new WorkerProcess(script), _ => null, null,
+            new WorkerLimits { Poll = TimeSpan.FromMilliseconds(20), Start = TimeSpan.FromMilliseconds(300), Quit = TimeSpan.FromMilliseconds(300) }))
+            Assert.Equal("Timeout", (await client.RunAsync(File, "C:\\job", TimeSpan.FromSeconds(5), CancellationToken.None)).Code);
+
+        await Task.Delay(200);
+        Assert.False(Directory.Exists("/proc/" + System.IO.File.ReadAllText(proof).Trim()) && !System.IO.File.ReadAllText($"/proc/{System.IO.File.ReadAllText(proof).Trim()}/stat").Contains(") Z"));
+    }
 }

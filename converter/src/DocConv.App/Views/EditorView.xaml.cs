@@ -634,8 +634,9 @@ public partial class EditorView : UserControl
     {
         var box = (CheckBox)sender;
         if (session.SetEnabled((string)box.Tag, box.IsChecked == true)) return;
-        box.IsChecked = true;
-        StatusMessage.Text = "표시한 가림·얼룩·글자의 기준이라 끌 수 없습니다. 표시를 먼저 지워 주세요.";
+        bool wanted = box.IsChecked == true;
+        box.IsChecked = !wanted;
+        StatusMessage.Text = $"표시한 가림·얼룩·글자의 기준이라 {(wanted ? "켤" : "끌")} 수 없습니다. 표시를 먼저 지워 주세요.";
     }
 
     // ---------- 쪽 목록 ----------

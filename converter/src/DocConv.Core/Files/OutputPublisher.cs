@@ -11,6 +11,7 @@ public static class OutputPublisher
 {
     private const int MaxCandidates = 10_000;
     private const int MaxRetries = 8;
+    private static readonly Lock Naming = new();
 
     /// <summary>모두 저장하거나, 하나라도 실패하면 저장한 것을 지우고 PublishException을 던진다.</summary>
     /// <param name="sources">절대 건드리지 않을 원본 경로</param>
@@ -79,7 +80,12 @@ public static class OutputPublisher
             }
             try
             {
-                File.Move(temporary, target, overwrite: false);
+                // 윈도우의 이름 바꾸기는 한 번에 끝나지만, 리눅스의 .NET은 있는지 보고 나서 바꿔 그 사이에 덮어쓸 수 있다.
+                lock (Naming)
+                {
+                    if (Path.Exists(target)) continue;
+                    File.Move(temporary, target, overwrite: false);
+                }
                 return target;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)

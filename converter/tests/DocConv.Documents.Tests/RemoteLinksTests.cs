@@ -103,4 +103,19 @@ public sealed class RemoteLinksTests : IDisposable
         Assert.False(RemoteLinks.Exist(Requests.Detected(path, FileKind.Docx) with { Encrypted = true }));
         Assert.False(RemoteLinks.Exist(Requests.Detected(path, FileKind.Txt)));
     }
+
+    [Fact]
+    public void 누를_때만_열리는_단추와_글자로_적은_주소는_괜찮다()
+    {
+        Assert.False(Package(FileKind.Odp, "content.xml", "<a:b xmlns:a=\"a\" xmlns:p=\"p\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"><p:event-listener xlink:href=\"http://www.korea.kr/\"/></a:b>"));
+        Assert.False(Bytes(FileKind.Rtf, Encoding.ASCII.GetBytes(@"{\rtf1 http://www.korea.kr}")));
+    }
+
+    [Fact]
+    public void 빈칸이_많은_파일에서_오래_걸리지_않는다()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Bytes(FileKind.Rtf, Encoding.ASCII.GetBytes(@"{\rtf1 {\field{\*\fldinst INCLUDEPICTURE" + new string(' ', 300_000) + "}}}"));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), watch.Elapsed.ToString());
+    }
 }

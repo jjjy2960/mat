@@ -18,6 +18,7 @@ public partial class SaveDialog : Window
     CancellationTokenSource? running;
     IReadOnlyList<string> saved = [];
 
+    public bool IsRunning => running is not null;
     public bool Saved => saved.Count > 0;
 
     public SaveDialog(AppServices services, IReadOnlyList<EditPage> pages)

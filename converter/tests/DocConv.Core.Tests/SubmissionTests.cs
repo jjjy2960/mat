@@ -214,7 +214,7 @@ public sealed class SubmissionTests : IDisposable
     public void 숨은_정보가_있는_이미지만_고른다()
     {
         bool Has(byte[] data, FileKind kind) => HiddenInfo.MayExist(_temp.Write(Guid.NewGuid() + ".x", data), kind);
-        byte[] plainJpg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 1, 0xFF, 0xDA, 0, 0];
+        byte[] plainJpg = [0xFF, 0xD8, 0xFF, 0xDB, 0, 4, 1, 1, 0xFF, 0xDA, 0, 2, 5, 0xFF, 0xD9];
         Assert.False(Has(plainJpg, FileKind.Jpg));
         Assert.True(Has([0xFF, 0xD8, 0xFF, 0xED, 0, 4, 1, 1, 0xFF, 0xDA], FileKind.Jpg));
         Assert.True(Has(plainJpg[..7], FileKind.Jpg));
@@ -224,5 +224,28 @@ public sealed class SubmissionTests : IDisposable
         byte[] Tiff(ushort tag) => [0x49, 0x49, 42, 0, 8, 0, 0, 0, 1, 0, (byte)tag, (byte)(tag >> 8), .. new byte[10], 0, 0, 0, 0];
         Assert.False(Has(Tiff(256), FileKind.Tiff));
         Assert.True(Has(Tiff(34853), FileKind.Tiff));
+    }
+
+    [Fact]
+    public void 문서_이름과_뒤에_붙은_자료와_GIF_주석도_숨은_정보로_본다()
+    {
+        bool Has(byte[] data, FileKind kind) => HiddenInfo.MayExist(_temp.Write(Guid.NewGuid() + ".x", data), kind);
+        byte[] jpg = [0xFF, 0xD8, 0xFF, 0xDA, 0, 2, 5, 0xFF, 0, 0xFF, 0xD9];
+        Assert.False(Has(jpg, FileKind.Jpg));
+        Assert.True(Has([.. jpg, 1, 2, 3], FileKind.Jpg));
+        Assert.True(Has([0xFF, 0xD8, 0xFF, 0xEB, 0, 4, 1, 1, .. jpg[2..]], FileKind.Jpg));
+        byte[] Tiff(ushort tag) => [0x49, 0x49, 42, 0, 8, 0, 0, 0, 1, 0, (byte)tag, (byte)(tag >> 8), 2, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0];
+        Assert.True(Has(Tiff(269), FileKind.Tiff));
+        Assert.True(Has(Tiff(285), FileKind.Tiff));
+        byte[] head = [.. "GIF89a"u8, 1, 0, 1, 0, 0, 0, 0], picture = [0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x4C, 1, 0, 0x3B];
+        Assert.False(Has([.. head, .. picture], FileKind.Gif));
+        Assert.True(Has([.. head, 0x21, 0xFE, 2, 65, 66, 0, .. picture], FileKind.Gif));
+    }
+
+    [Fact]
+    public void 고리가_있는_TIFF에서_멈추지_않는다()
+    {
+        byte[] loop = [0x49, 0x49, 42, 0, 8, 0, 0, 0, 0, 0, 8, 0, 0, 0];
+        Assert.False(HiddenInfo.TryRemove(_temp.Write("고리.tif", loop), FileKind.Tiff, Path.Combine(_temp.Path, "나옴.tif")));
     }
 }

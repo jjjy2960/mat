@@ -196,4 +196,22 @@ public class EditorSessionTests
         Assert.Equal(["모서리 A3 가로", "회색, 대비 -5", "1곳, 저장 때 확정"], rows.Select(r => r.Detail));
         Assert.Equal([true, false, true], rows.Select(r => r.Enabled));
     }
+
+    [Fact]
+    public void 꺼_둔_모양을_새로_정하면_다시_켜고_표시가_지워진다고_알린다()
+    {
+        var off = Masked(0.1, 0.1, 0.1, 0.1) with { Geometry = new() { Angle = 3 }, Disabled = [EditSummary.Geometry] };
+        Assert.True(EditorSession.GeometryWouldDropMarks(off, null, 3, null));
+        var e = EditorSession.SetShape(off, null, 5, null);
+        Assert.Empty(e.Disabled);
+        Assert.Empty(e.Masks);
+    }
+
+    [Fact]
+    public void 똑바른_화살표는_시작점이_잘려도_남는다()
+    {
+        var e = new PageEdits { Marks = [new ArrowMark(new(-0.4, 0.5), new(0.6, 0.5), 0.01, "#000000")] };
+        Assert.Single(CoordinateMap.ForRender(e).Marks);
+        Assert.Empty(CoordinateMap.ForRender(e with { Marks = [new ArrowMark(new(-0.4, 0.5), new(-0.1, 0.5), 0.01, "#000000")] }).Marks);
+    }
 }

@@ -21,13 +21,13 @@ public sealed record EngineLocation
             ? local : Path.GetTempPath(), "DocConv", "engine");
 
     /// <summary>
-    /// 프로그램 폴더에서 엔진을 찾는다. 리눅스 시험에서는 DOCCONV_ENGINE(엔진 폴더)을 먼저 보고,
-    /// 없으면 PC에 깔린 soffice를 쓴다.
+    /// 프로그램 폴더에서 엔진을 찾는다. 설치하지 않은 개발 빌드에는 엔진이 없으므로 DOCCONV_ENGINE(엔진 폴더)을 본다.
+    /// 리눅스에서는 그것도 없으면 깔린 soffice를 쓴다.
     /// </summary>
     public static EngineLocation Find(string appDir)
     {
         var engine = Path.Combine(appDir, "engine");
-        if (!OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("DOCCONV_ENGINE") is { Length: > 0 } fromEnv)
+        if ((!OperatingSystem.IsWindows() || !Directory.Exists(engine)) && Environment.GetEnvironmentVariable("DOCCONV_ENGINE") is { Length: > 0 } fromEnv)
             engine = fromEnv;
         var found = FromEngineDir(engine) with
         {

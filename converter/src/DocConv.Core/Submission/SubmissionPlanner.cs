@@ -136,6 +136,17 @@ public sealed class SubmissionPlanner(ConversionService service, IPdfService pdf
                     for (int page = 0, pages = images.GetPageCount(copy); page < pages; page++) images.Load(copy, page, null, found, ct);
                     _issues.AddRange(found.Where(i => i.Level != IssueLevel.Info).DistinctBy(i => i.Code).Select(i => new SubmissionIssue(file, i)));
                 }
+                else if (detected.Kind is FileKind.Docx or FileKind.Xlsx or FileKind.Pptx or FileKind.Odt or FileKind.Ods or FileKind.Odp or FileKind.Hwpx && !detected.Encrypted)
+                {
+                    // 끝까지 읽어야 안의 내용이 상한 것을 안다
+                    using var zip = ZipFile.OpenRead(copy);
+                    foreach (var entry in zip.Entries)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        using var stream = entry.Open();
+                        if (Crc32(stream) != entry.Crc32) return new(IssueLevel.Error, IssueCodes.ReadFailed, Reasons.Damaged);
+                    }
+                }
                 return null;
             }
             catch (Exception e) when (e is OutOfMemoryException or ICodedError { Code: ICodedError.TooLarge })
@@ -170,12 +181,16 @@ public sealed class SubmissionPlanner(ConversionService service, IPdfService pdf
             if (KindInfo.IsImage(kind))
             {
                 if (!await Task.Run(() => HiddenInfo.MayExist(copy, kind), ct).ConfigureAwait(false)) return kept;
+                var bare = NewFile(Path.GetExtension(copy).TrimStart('.'));
+                if (await Task.Run(() => HiddenInfo.TryRemove(copy, kind, bare) && SamePicture(copy, bare), ct).ConfigureAwait(false)) return kept with { File = bare };
                 foreach (var same in Enum.GetValues<OutputFormat>().Where(f => OutputFormatInfo.Kind(f) == kind).Take(1))
                 {
                     var options = request.Options with { Quality = QualityPreset.NearOriginal, MaxBytes = null, SplitPages = false };
                     var made = await owner._conversion.ConvertAsync(new(copy, same, options, work.Sub($"c{_files++}")), null, ct).ConfigureAwait(false);
                     ct.ThrowIfCancellationRequested();
                     if (made.Outputs.Count != 1) continue;
+                    // 다시 압축한 것이 훨씬 크면 받는 용량을 넘기기 쉽다. 원본을 내고 알린다.
+                    if (Size(made.Outputs[0]) > Size(copy) * 3 / 2) continue;
                     var known = _issues.Where(i => i.Path == file).Select(i => i.Issue.Code).ToHashSet();
                     _issues.AddRange(made.Issues.Where(i => !known.Contains(i.Code)).Select(i => new SubmissionIssue(file, i)));
                     return kept with { File = made.Outputs[0] };
@@ -184,6 +199,40 @@ public sealed class SubmissionPlanner(ConversionService service, IPdfService pdf
             }
             else if (KindInfo.IsDocument(kind)) Tell(IssueLevel.Info, "문서 파일에는 만든이 이름 같은 정보가 남아 있을 수 있습니다.");
             return kept;
+        }
+
+        private static uint Crc32(Stream stream)
+        {
+            var table = new uint[256];
+            for (var i = 0u; i < 256; i++)
+            {
+                table[i] = i;
+                for (var bit = 0; bit < 8; bit++) table[i] = (table[i] & 1) != 0 ? table[i] >> 1 ^ 0xEDB88320 : table[i] >> 1;
+            }
+            var crc = uint.MaxValue;
+            var buffer = new byte[1 << 16];
+            for (int read; (read = stream.Read(buffer)) > 0;)
+                foreach (var b in buffer.AsSpan(0, read)) crc = crc >> 8 ^ table[(byte)(crc ^ b)];
+            return ~crc;
+        }
+
+        /// <summary>숨은 정보를 뺀 파일이 원본과 똑같이 보이는지</summary>
+        private bool SamePicture(string before, string after)
+        {
+            if (owner._images is not { } images) return true;
+            try
+            {
+                var pages = images.GetPageCount(before);
+                if (images.GetPageCount(after) != pages) return false;
+                for (var page = 0; page < pages; page++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    RasterImage a = images.Load(before, page), b = images.Load(after, page);
+                    if ((a.Width, a.Height) != (b.Width, b.Height) || !a.Bgr.AsSpan().SequenceEqual(b.Bgr)) return false;
+                }
+                return true;
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { return false; }
         }
 
         private Input? Fail(string file, string code, string message)

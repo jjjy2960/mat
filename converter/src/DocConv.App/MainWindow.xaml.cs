@@ -16,7 +16,9 @@ public partial class MainWindow : Window
         Editor.SaveRequested += (session, _) =>
         {
             var dialog = new SaveDialog(services, session.ToProject().Pages) { Owner = this };
+            saving = dialog;
             dialog.ShowDialog();
+            saving = null;
             if (dialog.Saved) session.MarkSaved();
         };
         ConvertPage.Attach(services);
@@ -46,20 +48,18 @@ public partial class MainWindow : Window
         else
         {
             TabConvert.IsChecked = true;
-            // 용량 줄이기는 형식을 바꾸는 일이 아니므로 받은 파일의 형식을 그대로 쓴다
-            OutputFormat? target = request.Action switch
-            {
-                LaunchAction.Convert => request.Target,
-                LaunchAction.Shrink => OutputFormatInfo.Parse(System.IO.Path.GetExtension(request.Files[0])) ?? OutputFormat.Jpg,
-                _ => null,
-            };
-            await ConvertPage.AddAsync(request.Files, target, request.Action == LaunchAction.Shrink ? QualityPreset.Small : null);
+            bool shrink = request.Action == LaunchAction.Shrink;
+            await ConvertPage.AddAsync(request.Files, request.Action == LaunchAction.Convert ? request.Target : null, shrink ? QualityPreset.Small : null, keepFormat: shrink);
         }
     }
 
     bool leaving;
+    SaveDialog? saving;
 
-    public bool HasUnfinishedWork => ConvertPage.IsRunning || SubmitPage.IsRunning || Editor.HasUnsavedEdits;
+    /// <summary>하던 일을 멈추고 닫는 중이라 새 파일을 받을 수 없음</summary>
+    public bool IsLeaving => leaving;
+
+    public bool HasUnfinishedWork => saving?.IsRunning == true || ConvertPage.IsRunning || SubmitPage.IsRunning || Editor.HasUnsavedEdits;
 
     protected override void OnClosing(CancelEventArgs e)
     {
